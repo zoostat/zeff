@@ -147,6 +147,9 @@ pub enum MemoryNote {
         line: u32,
         own: usize,
         kept: usize,
+        /// Whether the frame lies in a copy mapped into memory (section 8.7), whose columns
+        /// count as they are read: `own` is then what has been read so far.
+        mapped: bool,
     },
     Freed {
         name: String,
@@ -217,6 +220,9 @@ pub struct Interpreter<'a> {
     line: u32,
     /// The memory budget of the run, in bytes, where it has one (section 8.3, point 7).
     budget: Option<u64>,
+    /// Where a statement's imports wait to be judged as each is made, in a run that keeps
+    /// copies of what it imports (`crate::budget::ImportRoom`).
+    import_room: Option<&'a crate::budget::ImportRoom>,
     /// Where the frames the run's bindings hold at its end are put, where someone wants
     /// them: the interface of a worker, which shows them (step 33e2).
     kept: Option<&'a std::cell::RefCell<Vec<(String, Frame)>>>,
@@ -334,6 +340,7 @@ impl<'a> Interpreter<'a> {
             listener: None,
             line: 0,
             budget: None,
+            import_room: None,
             kept: None,
             plots: None,
             prints: None,
@@ -400,6 +407,13 @@ impl<'a> Interpreter<'a> {
         self
     }
 
+    /// Where the imports of a statement wait to be judged against the budget as each is
+    /// made, for a run that keeps copies of what it imports.
+    pub fn with_import_room(mut self, room: Option<&'a crate::budget::ImportRoom>) -> Self {
+        self.import_room = room;
+        self
+    }
+
     /// What the run holds: the bytes of the frames its bindings hold, each buffer once
     /// however many frames share it.
     fn held(&self) -> u64 {
@@ -419,23 +433,24 @@ impl<'a> Interpreter<'a> {
     /// the statement may add by the rules of `crate::budget` (open decision #143). `None`
     /// where the estimate is within the budget.
     fn over_budget(&self, statement: &Statement, span: Span, budget: u64) -> Option<Fail> {
-        use crate::budget::{BYTES_OF_AN_ITEM, IMPORT_FACTOR, LIST_GROWTH, size_text};
+        use crate::budget::{BYTES_OF_AN_ITEM, LIST_GROWTH, size_text};
         let held = self.held();
         let mut parts: Vec<String> = Vec::new();
         // What the reader of the message can do about each part, said once each.
-        let mut ways: Vec<&str> = Vec::new();
+        let mut ways: Vec<&'static str> = Vec::new();
         let mut step: u64 = 0;
         // Rule 1: a file imported, held as text and built into columns.
+        // An import that a copy of an earlier parse may serve is judged when it is made,
+        // with its options in hand (`ImportRoom`): what it adds, and whether it waits.
+        let mut imports: Vec<(String, u64, bool)> = Vec::new();
         for path in crate::budget::imported(statement) {
             if let Some(size) = self.files.size(path) {
-                let bytes = size.saturating_mul(IMPORT_FACTOR);
+                let (bytes, part) = crate::budget::import_part(path, size);
                 step = step.saturating_add(bytes);
-                parts.push(format!(
-                    "{} to read `{path}`, a file of {} kept as text while its columns are built",
-                    size_text(bytes),
-                    size_text(size)
-                ));
-                ways.push("read fewer columns with `columns:`");
+                parts.push(part);
+                ways.push(crate::budget::IMPORT_WAY);
+                let waits = self.import_room.is_some() && self.files.import_may_be_kept(path);
+                imports.push((path.to_string(), bytes, waits));
             }
         }
         // Rule 2: a loop over a range written out. The range is walked, so the loop holds one
@@ -488,34 +503,58 @@ impl<'a> Interpreter<'a> {
             ways.push("keep fewer variables with `select`");
         }
         let estimate = held.saturating_add(step);
+        // Where the run keeps copies of what it imports, an import is judged when it is
+        // made, and knows whether it parses a file or reads a copy (`ImportRoom`). The other
+        // rules are judged here, as ever.
+        if let Some(room) = self.import_room {
+            room.close();
+            let waiting: u64 = imports
+                .iter()
+                .filter(|(_, _, waits)| *waits)
+                .fold(0, |sum, (_, bytes, _)| sum.saturating_add(*bytes));
+            let other = step - waiting;
+            if waiting > 0 && held.saturating_add(other) <= budget {
+                // The parts of the message that do not wait: the imports that parse for
+                // certain, and the other rules.
+                let stays = |at: usize| imports.get(at).is_none_or(|(_, _, waits)| !*waits);
+                let mut at = 0;
+                parts.retain(|_| {
+                    at += 1;
+                    stays(at - 1)
+                });
+                let mut at = 0;
+                ways.retain(|_| {
+                    at += 1;
+                    stays(at - 1)
+                });
+                room.open(crate::budget::Waiting {
+                    budget,
+                    held,
+                    other,
+                    parts,
+                    ways,
+                    paths: imports
+                        .into_iter()
+                        .filter_map(|(path, _, waits)| waits.then_some(path))
+                        .collect(),
+                    span,
+                    script: self.script.to_string(),
+                });
+                return None;
+            }
+        }
         if estimate <= budget {
             return None;
         }
-        // Two sizes that print alike are given to the byte.
-        let (needed, allowed) = if size_text(estimate) == size_text(budget) {
-            (format!("{estimate} bytes"), format!("{budget} bytes"))
-        } else {
-            (size_text(estimate), size_text(budget))
-        };
-        let mut error = Diagnostic::error(
-            "Z0704",
-            format!(
-                "this statement may need {needed} of memory, more than the budget of {allowed}"
-            ),
-        )
-        .in_file(self.script)
-        .primary(span, "not run")
-        .help(format!(
-            "the estimate is an upper bound, of {} the run keeps{}",
-            size_text(held),
-            parts
-                .iter()
-                .map(|part| format!(" and {part}"))
-                .collect::<String>()
-        ));
-        ways.push("raise the budget with `--memory` or `memory` in zeff.toml");
-        error = error.help(ways.join(", or "));
-        Some(fail(error))
+        Some(crate::budget::refusal(
+            self.script,
+            span,
+            held,
+            estimate,
+            budget,
+            &parts,
+            &ways,
+        ))
     }
 
     /// Who is told each step of the run.
@@ -914,6 +953,7 @@ impl<'a> Interpreter<'a> {
                     line,
                     own: size.own,
                     kept: size.kept,
+                    mapped: frame.table.lies_in_a_file(),
                 });
             }
             if self.free_bindings && !failed {

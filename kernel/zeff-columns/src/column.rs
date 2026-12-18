@@ -26,6 +26,7 @@ use arrow_buffer::{Buffer, NullBuffer, NullBufferBuilder, OffsetBuffer, ScalarBu
 use arrow_schema::{DataType, Field, TimeUnit};
 use std::collections::HashSet;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// The rows of a column under construction that are `NA`: what a reader keeps beside the
 /// values it gathers in one buffer, and hands with them to [`Column::ints_from_parts`] and its
@@ -242,10 +243,124 @@ enum Data {
 
 /// A column of one type, with `NA` where a value is missing, and its metadata store (section
 /// 4.3, rule 3).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone)]
 pub struct Column {
     data: Data,
     metadata: Metadata,
+    /// For a column whose values lie in a file mapped into memory: what of them has been
+    /// read (Engine and Project Specification, section 8.3, point 7).
+    lying: Option<Lying>,
+}
+
+/// Two columns are equal when their values and their stores are, wherever the values lie.
+impl PartialEq for Column {
+    fn eq(&self, other: &Column) -> bool {
+        self.data == other.data && self.metadata == other.metadata
+    }
+}
+
+impl std::fmt::Debug for Column {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Column")
+            .field("data", &self.data)
+            .field("metadata", &self.metadata)
+            .finish()
+    }
+}
+
+/// The rows of one block of a column that lies in a file: what is read of a column is kept
+/// block by block, so that the first rows a print shows do not count as the column.
+const BLOCK_ROWS: usize = 1024;
+
+/// What has been read of the values of a column that lies in a file mapped into memory. The
+/// memory budget counts such a column by this and not by its size (section 8.3, point 7: "a
+/// memory-mapped file counts by the pages a step has touched"). The pages themselves are the
+/// system's to know, and differ from one machine and one run to the next. The blocks of rows
+/// the engine has read are the same on every machine, so a run is refused on one exactly when
+/// it is refused on another.
+#[derive(Debug)]
+struct Read {
+    /// A bit for each block of the column's rows, set once a value of the block is read.
+    blocks: Vec<AtomicU64>,
+    /// The rows of the column as it lies in the file.
+    rows: usize,
+    /// The bytes of the column's buffers in the file.
+    bytes: usize,
+    /// Bytes the column holds outside the file, which count whatever is read: the levels of
+    /// a category.
+    beside: usize,
+}
+
+impl Read {
+    fn new(rows: usize, bytes: usize, beside: usize) -> Read {
+        let words = rows.div_ceil(BLOCK_ROWS).div_ceil(64);
+        Read {
+            blocks: (0..words).map(|_| AtomicU64::new(0)).collect(),
+            rows,
+            bytes,
+            beside,
+        }
+    }
+
+    fn row(&self, row: usize) {
+        let block = row / BLOCK_ROWS;
+        if let Some(word) = self.blocks.get(block / 64) {
+            let bit = 1u64 << (block % 64);
+            if word.load(Ordering::Relaxed) & bit == 0 {
+                word.fetch_or(bit, Ordering::Relaxed);
+            }
+        }
+    }
+
+    /// Rows `from..to` are read.
+    fn rows(&self, from: usize, to: usize) {
+        if from >= to {
+            return;
+        }
+        let (first, last) = (from / BLOCK_ROWS, (to - 1) / BLOCK_ROWS);
+        for at in first / 64..=last / 64 {
+            let low = if at == first / 64 { first % 64 } else { 0 };
+            let high = if at == last / 64 { last % 64 } else { 63 };
+            let mask = (u64::MAX >> (63 - high)) & (u64::MAX << low);
+            if let Some(word) = self.blocks.get(at)
+                && word.load(Ordering::Relaxed) & mask != mask
+            {
+                word.fetch_or(mask, Ordering::Relaxed);
+            }
+        }
+    }
+
+    /// The bytes that count: the share of the column's bytes that its read blocks are of its
+    /// blocks, rounded up, and what it holds beside the file.
+    fn counted(&self) -> usize {
+        let blocks = self.rows.div_ceil(BLOCK_ROWS);
+        let read: usize = self
+            .blocks
+            .iter()
+            .map(|word| word.load(Ordering::Relaxed).count_ones() as usize)
+            .sum();
+        if blocks == 0 || read == 0 {
+            return self.beside;
+        }
+        let share = (self.bytes as u128 * read.min(blocks) as u128).div_ceil(blocks as u128);
+        self.beside + share as usize
+    }
+}
+
+/// A column's place in what lies in a file: the record of what is read, shared with every
+/// column cut from the same one, and the row of the file's column at which this one begins.
+#[derive(Debug, Clone)]
+struct Lying {
+    read: Arc<Read>,
+    offset: usize,
+}
+
+/// The bytes of an array's buffers as they lie: their lengths, where Arrow's own count gives
+/// the room of the allocation each is cut from, which for a mapped file is the whole file.
+fn bytes_lying(data: &arrow_data::ArrayData) -> usize {
+    data.buffers().iter().map(Buffer::len).sum::<usize>()
+        + data.nulls().map_or(0, |nulls| nulls.buffer().len())
+        + data.child_data().iter().map(bytes_lying).sum::<usize>()
 }
 
 /// A column from its data, with an empty store.
@@ -253,6 +368,7 @@ fn column(data: Data) -> Column {
     Column {
         data,
         metadata: Metadata::new(),
+        lying: None,
     }
 }
 
@@ -510,7 +626,7 @@ impl Column {
     /// Whether row `row` (0-based) is missing; `false` beyond the end.
     pub fn is_na(&self, row: usize) -> bool {
         row < self.len()
-            && match &self.data {
+            && match self.at(row) {
                 Data::Bool(a) => a.is_null(row),
                 Data::Int(a) => a.is_null(row),
                 Data::Float(a) => a.is_null(row),
@@ -530,7 +646,7 @@ impl Column {
         if self.is_na(row) {
             return Some(Value::Na);
         }
-        Some(match &self.data {
+        Some(match self.at(row) {
             Data::Bool(a) => Value::Bool(a.value(row)),
             Data::Int(a) => Value::Int(a.value(row)),
             Data::Float(a) => Value::Float(a.value(row)),
@@ -560,14 +676,24 @@ impl Column {
         Column {
             data,
             metadata: self.metadata.clone(),
+            // A cut of a column that lies in a file lies there too, further on.
+            lying: self.lying.as_ref().map(|lying| Lying {
+                read: lying.read.clone(),
+                offset: lying.offset + offset,
+            }),
         }
     }
 
     /// The rows at `rows`, in that order, as a column of their own (a selection: `where`, `sort`,
     /// `head` of a non-contiguous choice). A row may appear more than once or not at all.
     pub fn take(&self, rows: &[usize]) -> Column {
+        if let Some(lying) = &self.lying {
+            for &row in rows {
+                lying.read.row(lying.offset + row);
+            }
+        }
         let indices = arrow_array::UInt64Array::from_iter_values(rows.iter().map(|&r| r as u64));
-        let taken = arrow_select::take::take(self.to_arrow().as_ref(), &indices, None)
+        let taken = arrow_select::take::take(self.arrow().as_ref(), &indices, None)
             .expect("row positions within the column");
         let data = match &self.data {
             Data::Opaque(kind, _) => Data::Opaque(*kind, taken),
@@ -593,12 +719,18 @@ impl Column {
         Column {
             data,
             metadata: self.metadata.clone(),
+            lying: None,
         }
     }
 
     /// The rows at `rows`, in that order, with `NA` where a position is `None`: what `lag`,
     /// `lead` and `fill_missing` build, each row taking its value from another row or none.
     pub fn take_optional(&self, rows: &[Option<usize>]) -> Column {
+        if let Some(lying) = &self.lying {
+            for row in rows.iter().flatten() {
+                lying.read.row(lying.offset + row);
+            }
+        }
         let indices: arrow_array::UInt64Array = rows.iter().map(|r| r.map(|r| r as u64)).collect();
         let data = match &self.data {
             Data::Category(a, info) => {
@@ -617,7 +749,7 @@ impl Column {
                     .expect("row positions within the column"),
             ),
             _ => {
-                let taken = arrow_select::take::take(self.to_arrow().as_ref(), &indices, None)
+                let taken = arrow_select::take::take(self.arrow().as_ref(), &indices, None)
                     .expect("row positions within the column");
                 Column::from_arrow(taken, self.ty())
                     .expect("the taken array has the column's type")
@@ -627,6 +759,7 @@ impl Column {
         Column {
             data,
             metadata: self.metadata.clone(),
+            lying: None,
         }
     }
 
@@ -634,42 +767,42 @@ impl Column {
 
     pub fn as_bools(&self) -> Option<impl Iterator<Item = Option<bool>> + '_> {
         match &self.data {
-            Data::Bool(a) => Some(a.iter()),
+            Data::Bool(a) => Some(self.whole(a).iter()),
             _ => None,
         }
     }
 
     pub fn as_ints(&self) -> Option<impl Iterator<Item = Option<i64>> + '_> {
         match &self.data {
-            Data::Int(a) => Some(a.iter()),
+            Data::Int(a) => Some(self.whole(a).iter()),
             _ => None,
         }
     }
 
     pub fn as_floats(&self) -> Option<impl Iterator<Item = Option<f64>> + '_> {
         match &self.data {
-            Data::Float(a) => Some(a.iter()),
+            Data::Float(a) => Some(self.whole(a).iter()),
             _ => None,
         }
     }
 
     pub fn as_strs(&self) -> Option<impl Iterator<Item = Option<&str>> + '_> {
         match &self.data {
-            Data::Str(a) => Some(a.iter()),
+            Data::Str(a) => Some(self.whole(a).iter()),
             _ => None,
         }
     }
 
     pub fn as_dates(&self) -> Option<impl Iterator<Item = Option<i32>> + '_> {
         match &self.data {
-            Data::Date(a) => Some(a.iter()),
+            Data::Date(a) => Some(self.whole(a).iter()),
             _ => None,
         }
     }
 
     pub fn as_datetimes(&self) -> Option<impl Iterator<Item = Option<i64>> + '_> {
         match &self.data {
-            Data::DateTime(a) => Some(a.iter()),
+            Data::DateTime(a) => Some(self.whole(a).iter()),
             _ => None,
         }
     }
@@ -678,7 +811,8 @@ impl Column {
     /// any other column.
     pub fn as_durations(&self) -> Option<impl Iterator<Item = Option<i64>> + '_> {
         match &self.data {
-            Data::Opaque(Opaque::Duration, a) => a
+            Data::Opaque(Opaque::Duration, a) => self
+                .whole(a)
                 .as_primitive_opt::<arrow_array::types::DurationMicrosecondType>()
                 .map(|a| a.iter()),
             _ => None,
@@ -688,7 +822,8 @@ impl Column {
     /// The counts of a column of periods, each from 1970 in the column's frequency.
     pub fn as_periods(&self) -> Option<impl Iterator<Item = Option<i64>> + '_> {
         match &self.data {
-            Data::Opaque(Opaque::Period(_), a) => a
+            Data::Opaque(Opaque::Period(_), a) => self
+                .whole(a)
                 .as_primitive_opt::<arrow_array::types::Int64Type>()
                 .map(|a| a.iter()),
             _ => None,
@@ -709,7 +844,7 @@ impl Column {
     /// The 0-based level position of each row of a category column.
     pub fn as_codes(&self) -> Option<impl Iterator<Item = Option<i32>> + '_> {
         match &self.data {
-            Data::Category(a, _) => Some(a.keys().iter()),
+            Data::Category(a, _) => Some(self.whole(a).keys().iter()),
             _ => None,
         }
     }
@@ -718,6 +853,7 @@ impl Column {
     pub fn as_labels(&self) -> Option<impl Iterator<Item = Option<&str>> + '_> {
         match &self.data {
             Data::Category(a, _) => {
+                let a = self.whole(a);
                 Some((0..a.len()).map(move |row| (!a.is_null(row)).then(|| category_label(a, row))))
             }
             _ => None,
@@ -739,6 +875,7 @@ impl Column {
                 .collect(),
             _ => return None,
         };
+        self.reads_all();
         Some(NumericValues { values, missing })
     }
 
@@ -833,16 +970,77 @@ impl Column {
     /// The column's array, shared.
     /// The bytes of the column's buffers, as Arrow counts them (Engine and Project
     /// Specification, section 8.3, point 7: a frame's reported size).
+    ///
+    /// A column that lies in a file mapped into memory counts by what has been read of it:
+    /// the share of its bytes that the blocks of rows read are of all its blocks.
     pub fn byte_size(&self) -> usize {
-        self.to_arrow().get_array_memory_size()
+        match &self.lying {
+            Some(lying) => lying.read.counted(),
+            None => self.arrow().get_array_memory_size(),
+        }
+    }
+
+    /// Whether the column's values lie in a file mapped into memory.
+    pub fn lies_in_a_file(&self) -> bool {
+        self.lying.is_some()
+    }
+
+    /// The column as one whose values lie in a file mapped into memory, of which nothing has
+    /// been read yet: what the reader of a working copy makes of each column it finds there
+    /// (Engine and Project Specification, section 8.7). The levels of a category are taken
+    /// out of the file, since columns made from this one share them, and a column made from
+    /// it is not in the file.
+    pub fn lying_in_a_file(mut self) -> Column {
+        let mut beside = 0;
+        if let Data::Category(array, _) = &mut self.data {
+            let levels: StringArray = array.values().as_string::<i32>().iter().collect();
+            beside = levels.get_array_memory_size();
+            *array = DictionaryArray::<Int32Type>::new(array.keys().clone(), Arc::new(levels));
+        }
+        let bytes = match &self.data {
+            Data::Category(array, _) => bytes_lying(&array.keys().to_data()),
+            _ => bytes_lying(&self.arrow().to_data()),
+        };
+        self.lying = Some(Lying {
+            read: Arc::new(Read::new(self.len(), bytes, beside)),
+            offset: 0,
+        });
+        self
+    }
+
+    /// Every value of the column is read.
+    fn reads_all(&self) {
+        if let Some(lying) = &self.lying {
+            lying.read.rows(lying.offset, lying.offset + self.len());
+        }
+    }
+
+    /// `array`, of this column, whose every value is about to be read.
+    fn whole<'a, A>(&self, array: &'a A) -> &'a A {
+        self.reads_all();
+        array
+    }
+
+    /// The column's data, of which row `row` is about to be read.
+    fn at(&self, row: usize) -> &Data {
+        if let Some(lying) = &self.lying {
+            lying.read.row(lying.offset + row);
+        }
+        &self.data
     }
 
     /// A number that two columns share exactly when they share their buffers: where the first
     /// buffer of the column's array lies. A frame made from another keeps the columns it did
     /// not change, so the memory budget counts such a column once (section 8.3, point 7). A
     /// column with no buffer gives 0.
+    ///
+    /// A column that lies in a file is known by its record of what is read, which every
+    /// column cut from it shares.
     pub fn identity(&self) -> usize {
-        self.to_arrow()
+        if let Some(lying) = &self.lying {
+            return Arc::as_ptr(&lying.read) as usize;
+        }
+        self.arrow()
             .to_data()
             .buffers()
             .first()
@@ -853,7 +1051,7 @@ impl Column {
     /// values of the column share exactly when they are the same value. `None` for a column
     /// that is not opaque, and for a stored layout that has no identity.
     pub fn opaque_identity(&self, row: usize) -> Option<Vec<u8>> {
-        let Data::Opaque(_, array) = &self.data else {
+        let Data::Opaque(_, array) = self.at(row) else {
             return None;
         };
         let mut out = Vec::new();
@@ -862,6 +1060,12 @@ impl Column {
     }
 
     pub fn to_arrow(&self) -> ArrayRef {
+        self.reads_all();
+        self.arrow()
+    }
+
+    /// The column's array, shared, for what does not read its values.
+    fn arrow(&self) -> ArrayRef {
         match &self.data {
             Data::Bool(a) => Arc::new(a.clone()),
             Data::Int(a) => Arc::new(a.clone()),
@@ -1094,7 +1298,7 @@ impl Column {
     /// where the row is `NA` or the column holds no lists. Lists of Ints, Floats, Bools and
     /// texts are read; a list of another kind gives `None`.
     pub fn list_items(&self, row: usize) -> Option<Column> {
-        let Data::Opaque(Opaque::List, array) = &self.data else {
+        let Data::Opaque(Opaque::List, array) = self.at(row) else {
             return None;
         };
         if row >= array.len() || array.is_null(row) {

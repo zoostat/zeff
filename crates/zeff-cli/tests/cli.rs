@@ -2678,13 +2678,27 @@ fn zeff_run_under_a_memory_budget_refuses_a_statement_that_would_pass_it() {
     let o = zeff(&project, &["run", "-q"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
     assert_eq!(out(&o), "start\n18412\n");
+    // That run kept a copy of the frame (the import cache, from release 0.11.0). It is put
+    // away, so that the file is parsed and the parse is what the budget judges.
+    let forget = || {
+        let _ = std::fs::remove_dir_all(project.join(".zeff/cache"));
+    };
+    forget();
     // `--memory`: the file counts five times its 875 kB, which 2 MB does not hold.
     let o = zeff(&project, &["run", "-q", "--memory", "2MB"]);
     assert_eq!(code(&o), 1);
     assert_eq!(out(&o), "start\n");
     insta::assert_snapshot!("run_over_the_memory_budget", err(&o));
+    assert!(!project.join(".zeff/cache/imports").exists());
     let o = zeff(&project, &["--memory=64MB", "run", "-q"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
+    // With the copy kept, the frame is read from it as its columns are used, and counts by
+    // what is read (Engine and Project Specification, section 8.3, point 7): a run that
+    // reads none of its columns is held by the 2 MB that refused the parse.
+    let o = zeff(&project, &["run", "-q", "--memory", "2MB"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(out(&o), "start\n18412\n");
+    forget();
     // `memory` of the project, and the option over it.
     let manifest = std::fs::read_to_string(project.join("zeff.toml")).unwrap();
     std::fs::write(

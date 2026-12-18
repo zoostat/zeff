@@ -203,6 +203,15 @@ impl Table {
         gathered
     }
 
+    /// Whether a column of the table lies in a file mapped into memory, and so counts by what
+    /// has been read of it (Engine and Project Specification, section 8.3, point 7).
+    pub fn lies_in_a_file(&self) -> bool {
+        self.columns.iter().any(|slot| match slot.pending_of() {
+            Some((source, _, _)) => source.lies_in_a_file(),
+            None => slot.column().lies_in_a_file(),
+        })
+    }
+
     /// The bytes the table holds, its own and the parent buffers it keeps alive.
     pub fn byte_size(&self) -> ByteSize {
         let mut size = ByteSize::default();

@@ -1440,15 +1440,23 @@ fn run_command(
                     line,
                     own,
                     kept,
+                    mapped,
                 } => {
                     let _ = writeln!(
                         err,
-                        "memory: `{name}` bound at line {line} holds {}{}",
+                        "memory: `{name}` bound at line {line} holds {}{}{}",
                         size_text(*own),
                         if *kept > 0 {
                             format!(", keeping {} of a parent", size_text(*kept))
                         } else {
                             String::new()
+                        },
+                        // A frame read from its copy in `.zeff/cache/` takes memory as its
+                        // columns are read, and none when it is bound.
+                        if *mapped {
+                            ", and takes more as its columns are read from its copy"
+                        } else {
+                            ""
                         }
                     );
                 }

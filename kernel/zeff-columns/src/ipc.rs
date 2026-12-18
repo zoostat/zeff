@@ -326,14 +326,18 @@ pub fn write_copy(table: &Table, packed: bool) -> Result<Vec<u8>, IpcError> {
 /// reader catches its own, and nothing outlives the reading but its result. The engine reads
 /// a copy only after its hash or its size and times were found unchanged, so that a damaged
 /// copy does not come this far, in the browser's build either, where a stop cannot be caught.
-pub fn read_copy(bytes: bytes::Bytes) -> Result<Table, IpcError> {
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| copy_read(bytes))).unwrap_or_else(
-        |_| {
+///
+/// `mapped` says that `bytes` are a file mapped into memory. Each column then knows that its
+/// values lie in the file and keeps what is read of them, which is what the memory budget
+/// counts it by (section 8.3, point 7). It is for a copy that is not packed: the columns of
+/// a packed copy are unpacked into memory of their own and count as any column does.
+pub fn read_copy(bytes: bytes::Bytes, mapped: bool) -> Result<Table, IpcError> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| copy_read(bytes, mapped)))
+        .unwrap_or_else(|_| {
             Err(IpcError::Malformed(
                 "the working copy is damaged".to_owned(),
             ))
-        },
-    )
+        })
 }
 
 /// Refuses Arrow bytes in which a packed buffer says it unpacks to more than its packing can
@@ -344,11 +348,15 @@ pub fn read_copy(bytes: bytes::Bytes) -> Result<Table, IpcError> {
 /// the three bytes that head a block. A length within these bounds is left to the Arrow
 /// crate, which then unpacks or refuses in its own words, as it does for everything else
 /// this walk cannot follow.
-fn packed_lengths(bytes: &[u8]) -> Result<(), IpcError> {
+///
+/// The walk gives the bytes that the packed buffers it met say they unpack to, with the 64
+/// bytes to which the room of each is rounded: the memory the unpacking will ask for.
+fn packed_lengths(bytes: &[u8]) -> Result<u64, IpcError> {
+    let mut unpacked: u64 = 0;
     if bytes.starts_with(b"ARROW1") {
         // An Arrow file: each block where the footer says it lies, as the reader finds it.
         let Some(trailer_at) = bytes.len().checked_sub(10) else {
-            return Ok(());
+            return Ok(unpacked);
         };
         let Some(footer) = <[u8; 10]>::try_from(&bytes[trailer_at..])
             .ok()
@@ -356,7 +364,7 @@ fn packed_lengths(bytes: &[u8]) -> Result<(), IpcError> {
             .and_then(|length| trailer_at.checked_sub(length))
             .and_then(|footer_at| arrow_ipc::root_as_footer(&bytes[footer_at..trailer_at]).ok())
         else {
-            return Ok(());
+            return Ok(unpacked);
         };
         let blocks = footer
             .dictionaries()
@@ -383,10 +391,10 @@ fn packed_lengths(bytes: &[u8]) -> Result<(), IpcError> {
                 .get(skip..)
                 .and_then(|rest| arrow_ipc::root_as_message(rest).ok())
             {
-                message_lengths(&message, &whole[head..])?;
+                unpacked = unpacked.saturating_add(message_lengths(&message, &whole[head..])?);
             }
         }
-        return Ok(());
+        return Ok(unpacked);
     }
     // A stream: a message after a message, each an optional mark, the length of its head, the
     // head, and its body.
@@ -403,30 +411,31 @@ fn packed_lengths(bytes: &[u8]) -> Result<(), IpcError> {
             .and_then(|length| usize::try_from(length).ok())
             .filter(|length| *length > 0)
         else {
-            return Ok(());
+            return Ok(unpacked);
         };
         let head_at = length_at + 4;
         let Some(head) = bytes.get(head_at..head_at.saturating_add(head_length)) else {
-            return Ok(());
+            return Ok(unpacked);
         };
         let Ok(message) = arrow_ipc::root_as_message(head) else {
-            return Ok(());
+            return Ok(unpacked);
         };
         let body_at = head_at + head_length;
         let Some(body) = usize::try_from(message.bodyLength())
             .ok()
             .and_then(|length| bytes.get(body_at..body_at.saturating_add(length)))
         else {
-            return Ok(());
+            return Ok(unpacked);
         };
-        message_lengths(&message, body)?;
+        unpacked = unpacked.saturating_add(message_lengths(&message, body)?);
         at = body_at + body.len();
     }
 }
 
 /// [`packed_lengths`] for one message and its body.
-fn message_lengths(message: &arrow_ipc::Message<'_>, body: &[u8]) -> Result<(), IpcError> {
+fn message_lengths(message: &arrow_ipc::Message<'_>, body: &[u8]) -> Result<u64, IpcError> {
     const BLOCK: u128 = 131_072;
+    let mut unpacked: u64 = 0;
     let batch = match message.header_type() {
         arrow_ipc::MessageHeader::RecordBatch => message.header_as_record_batch(),
         arrow_ipc::MessageHeader::DictionaryBatch => message
@@ -435,12 +444,12 @@ fn message_lengths(message: &arrow_ipc::Message<'_>, body: &[u8]) -> Result<(), 
         _ => None,
     };
     let Some(batch) = batch else {
-        return Ok(());
+        return Ok(unpacked);
     };
     let most: u128 = match batch.compression().map(|compression| compression.codec()) {
         Some(arrow_ipc::CompressionType::LZ4_FRAME) => 255,
         Some(arrow_ipc::CompressionType::ZSTD) => BLOCK / 3 + 1,
-        _ => return Ok(()),
+        _ => return Ok(unpacked),
     };
     for buffer in batch.buffers().into_iter().flatten() {
         let (Ok(offset), Ok(length)) = (
@@ -469,11 +478,24 @@ fn message_lengths(message: &arrow_ipc::Message<'_>, body: &[u8]) -> Result<(), 
                 "a packed buffer says it unpacks to more than it can hold".to_owned(),
             ));
         }
+        unpacked = unpacked.saturating_add(stated as u64).saturating_add(64);
     }
-    Ok(())
+    Ok(unpacked)
 }
 
-fn copy_read(bytes: bytes::Bytes) -> Result<Table, IpcError> {
+/// The memory that reading a working copy asks for beyond its own bytes: what its packed
+/// buffers unpack to, and nothing for a copy that is not packed, whose columns are read where
+/// they lie. `None` for bytes that are no copy.
+pub fn copy_unpacks_to(bytes: &[u8]) -> Option<u64> {
+    packed_lengths(bytes).ok()
+}
+
+/// [`Column::from_arrow_kept`] for a column of a copy mapped into memory.
+fn kept_in_a_file(array: ArrayRef, ty: ColumnType) -> Result<Column, ColumnError> {
+    Column::from_arrow_kept(array, ty).map(Column::lying_in_a_file)
+}
+
+fn copy_read(bytes: bytes::Bytes, mapped: bool) -> Result<Table, IpcError> {
     packed_lengths(&bytes)?;
     let buffer = arrow_buffer::Buffer::from(bytes);
     let short = || IpcError::Malformed("the working copy has no footer".to_owned());
@@ -522,7 +544,15 @@ fn copy_read(bytes: bytes::Bytes) -> Result<Table, IpcError> {
     if batches.len() > 1 {
         return Err(IpcError::SeveralBatches(batches.len()));
     }
-    table_of(&schema, batches.first(), Column::from_arrow_kept)
+    table_of(
+        &schema,
+        batches.first(),
+        if mapped {
+            kept_in_a_file
+        } else {
+            Column::from_arrow_kept
+        },
+    )
 }
 
 /// The table as an Arrow file: one record batch, its buffers not packed, so that the bytes are

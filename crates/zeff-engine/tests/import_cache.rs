@@ -404,11 +404,16 @@ fn property_cases(usual: u32) -> u32 {
 
 /// A project in a folder of the machine, with a file of a thousand rows.
 fn on_disk() -> (tempfile::TempDir, StdFileSystem, Project) {
+    on_disk_of(1_000)
+}
+
+/// The same, with a file of `rows` rows.
+fn on_disk_of(rows: usize) -> (tempfile::TempDir, StdFileSystem, Project) {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join("zeff.toml"), manifest()).unwrap();
     std::fs::create_dir(dir.path().join("data")).unwrap();
     let mut text = String::from("id,x,name,day\n");
-    for i in 0..1_000 {
+    for i in 0..rows {
         text.push_str(&format!(
             "{i},{}.25,n{i},2024-01-{:02}\n",
             i * 3,
@@ -534,6 +539,188 @@ fn a_changed_file_on_disk_is_parsed_again() {
             next.output.stdout
         );
     }
+}
+
+// ----- the memory budget and a copy (step 25b; section 8.3, point 7) -----
+
+fn run_within(fs: &dyn FileSystem, project: &Project, script: &str, memory: u64) -> Outcome {
+    let options = RunOptions {
+        memory: Some(memory),
+        ..RunOptions::default()
+    };
+    run_script_with(fs, project, "scripts/main.zeff", script, &options)
+}
+
+/// The bytes a run noted for the frame it bound to `name`.
+fn bound(outcome: &Outcome, name: &str) -> usize {
+    use zeff_engine::interpreter::MemoryNote;
+    outcome
+        .output
+        .memory
+        .iter()
+        .find_map(|note| match note {
+            MemoryNote::Bound {
+                name: bound, own, ..
+            } if bound == name => Some(*own),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("no frame bound to `{name}`"))
+}
+
+const SUMMED: &str =
+    "let d = import(\"data/big.csv\")\nprint(d.sum(x))\nd.save(\"all.arrow\")\nprint(d.n_rows())\n";
+
+#[test]
+fn a_frame_larger_than_the_budget_is_summarised_by_one_column_from_its_mapped_copy() {
+    let (dir, fs, project) = on_disk_of(20_000);
+    let file = std::fs::metadata(dir.path().join("data/big.csv"))
+        .unwrap()
+        .len();
+    // A run with no budget keeps the copy, and says what the frame takes in memory.
+    let free = run(&fs, &project, SUMMED);
+    assert_eq!(free.exit_code, 0, "{}", free.output.stderr);
+    let frame = bound(&free, "d") as u64;
+    assert!(frame > 500_000, "{frame}");
+    // The budget: six tenths of the frame, and far less than a parse of the file may take.
+    let budget = frame * 6 / 10;
+    assert!(5 * file > 4 * budget);
+    let within = run_within(&fs, &project, SUMMED, budget);
+    assert_eq!(within.output.imports_from_copies, ["data/big.csv"]);
+    // The import and the sum of one column run. Nothing of the frame counts when it is
+    // bound, and one column of four after the sum.
+    assert!(bound(&within, "d") < 4_096, "{}", bound(&within, "d"));
+    let sum = free.output.stdout.lines().next().unwrap();
+    assert_eq!(within.output.stdout, format!("{sum}\n"));
+    // `save` reads every column, and the frame then counts in full: the statement after
+    // it is not run, and the message says what the run keeps.
+    assert_ne!(within.exit_code, 0);
+    let said = &within.output.stderr;
+    assert!(said.contains("error[Z0704]"), "{said}");
+    assert!(said.contains("print(d.n_rows())"), "{said}");
+    assert!(
+        !within.output.stdout.contains("20000"),
+        "{}",
+        within.output.stdout
+    );
+    assert!(!said.contains("to read `data/big.csv`"), "{said}");
+    // Without the copy the same run is refused at the import, by the rule of a parse, and
+    // nothing is read.
+    let (_other_dir, other_fs, other) = on_disk_of(20_000);
+    let refused = run_within(&other_fs, &other, SUMMED, budget);
+    assert_ne!(refused.exit_code, 0);
+    let said = &refused.output.stderr;
+    assert!(said.contains("error[Z0704]"), "{said}");
+    assert!(said.contains("to read `data/big.csv`, a file of"), "{said}");
+    assert_eq!(refused.output.stdout, "");
+    // The refusal is, to the letter, what a run that keeps no copies says.
+    let plain = MemoryFileSystem::new();
+    plain.add_file("/p/zeff.toml", manifest());
+    plain.add_file(
+        "/p/data/big.csv",
+        std::fs::read(dir.path().join("data/big.csv")).unwrap(),
+    );
+    let plain_project = Project::open(&plain, Path::new("/p")).unwrap();
+    let as_before = run_within(&plain, &plain_project, SUMMED, budget);
+    assert_eq!(printed(&refused), printed(&as_before));
+}
+
+#[test]
+fn a_touched_file_is_served_by_its_copy_under_a_budget_that_refuses_a_parse() {
+    let (dir, fs, project) = on_disk_of(20_000);
+    let script = "let d = import(\"data/big.csv\")\nprint(d.sum(x))\n";
+    let free = run(&fs, &project, script);
+    let frame = bound(&free, "d") as u64;
+    // The file written again as it was: its hash is not known until it is read.
+    let path = dir.path().join("data/big.csv");
+    let text = std::fs::read(&path).unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    std::fs::write(&path, &text).unwrap();
+    let within = run_within(&fs, &project, script, frame / 2);
+    assert_eq!(within.exit_code, 0, "{}", within.output.stderr);
+    assert_eq!(within.output.imports_from_copies, ["data/big.csv"]);
+    assert_eq!(printed(&within), printed(&free));
+    // The file changed: no copy serves, and the parse is refused after the read.
+    std::fs::write(&path, [&text[..], b"1,2.5,x,2024-01-01\n"].concat()).unwrap();
+    let refused = run_within(&fs, &project, script, frame / 2);
+    assert_ne!(refused.exit_code, 0);
+    assert!(
+        refused
+            .output
+            .stderr
+            .contains("to read `data/big.csv`, a file of"),
+        "{}",
+        refused.output.stderr
+    );
+    assert!(refused.output.imports_from_copies.is_empty());
+}
+
+#[test]
+fn a_packed_copy_is_read_where_the_budget_has_room_for_what_it_unpacks_to() {
+    let (fs, project) = project(true);
+    let mut text = String::from("id,x,name\n");
+    for i in 0..20_000 {
+        text.push_str(&format!("{i},{}.5,n{}\n", i * 3, i % 50));
+    }
+    fs.add_file("/p/data/big.csv", &text);
+    let script = "let d = import(\"data/big.csv\")\nprint(d.sum(x))\n";
+    let file = text.len() as u64;
+    // A budget with room for the parse keeps the copy.
+    let first = run_within(&fs, &project, script, 6 * file);
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    let frame = bound(&first, "d") as u64;
+    assert!(frame < 4 * file && 2 * frame > file, "{frame} of {file}");
+    // A budget that a parse passes, and the copy does not: the copy is read.
+    let budget = 3 * file;
+    let second = run_within(&fs, &project, script, budget);
+    assert_eq!(second.exit_code, 0, "{}", second.output.stderr);
+    assert_eq!(second.output.imports_from_copies, ["data/big.csv"]);
+    assert_eq!(printed(&second), printed(&first));
+    // A packed copy is unpacked into memory of its own, and counts as any frame does.
+    assert!(bound(&second, "d") as u64 >= frame / 2);
+    // A budget with no room for what the copy unpacks to: the copy is not read, the parse
+    // is judged by its rule and refused, in the words of a run that keeps no copies.
+    let small = frame / 4;
+    let refused = run_within(&fs, &project, script, small);
+    assert_ne!(refused.exit_code, 0);
+    assert!(refused.output.imports_from_copies.is_empty());
+    let (plain, plain_project) = self::project(false);
+    plain.add_file("/p/data/big.csv", &text);
+    let as_before = run_within(&plain, &plain_project, script, small);
+    assert_eq!(printed(&refused), printed(&as_before));
+    assert!(
+        refused.output.stderr.contains("to read `data/big.csv`"),
+        "{}",
+        refused.output.stderr
+    );
+}
+
+#[test]
+fn the_imports_of_one_statement_share_the_budget() {
+    let (fs, project) = project(true);
+    let mut text = String::from("id,x\n");
+    for i in 0..5_000 {
+        text.push_str(&format!("{i},{}.5\n", i * 3));
+    }
+    fs.add_file("/p/data/a.csv", &text);
+    fs.add_file("/p/data/b.csv", &text);
+    let file = text.len() as u64;
+    let script =
+        "let d = import(\"data/a.csv\").append(import(\"data/b.csv\"))\nprint(d.n_rows())\n";
+    // Room for one parse and not for two: the second is refused, with both in the message,
+    // as a run that keeps no copies says it before the statement.
+    let (plain, plain_project) = self::project(false);
+    plain.add_file("/p/data/a.csv", &text);
+    plain.add_file("/p/data/b.csv", &text);
+    for budget in [7 * file, 12 * file] {
+        let (fresh, fresh_project) = self::project(true);
+        fresh.add_file("/p/data/a.csv", &text);
+        fresh.add_file("/p/data/b.csv", &text);
+        let with_copies = run_within(&fresh, &fresh_project, script, budget);
+        let as_before = run_within(&plain, &plain_project, script, budget);
+        assert_eq!(printed(&with_copies), printed(&as_before), "{budget}");
+        assert_eq!(with_copies.exit_code == 0, budget == 12 * file);
+    }
+    let _ = (fs, project);
 }
 
 // ----- the examples of the help pages -----

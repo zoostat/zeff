@@ -14,6 +14,7 @@ arrow-array = { version = "=60.0.0", default-features = false }
 arrow-schema = { version = "=60.0.0", default-features = false }
 arrow-ipc = { version = "=60.0.0", default-features = false, features = ["lz4", "zstd"] }
 arrow-buffer = { version = "=60.0.0", default-features = false }
+arrow-data = { version = "=60.0.0", default-features = false }
 arrow-select = { version = "=60.0.0", default-features = false }
 # Parquet files (the module `parquet`). Only the features used: the Arrow reader, and each
 # compression other writers use, every one of them in pure Rust. `zstd` is the workspace's own

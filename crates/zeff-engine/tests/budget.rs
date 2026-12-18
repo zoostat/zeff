@@ -232,7 +232,7 @@ fn a_loop_over_a_range_holds_one_item_and_a_list_it_builds_is_counted() {
     assert!(
         out.output
             .stderr
-            .contains("184 B for the one item its loop keeps at a time"),
+            .contains("192 B for the one item its loop keeps at a time"),
         "{}",
         out.output.stderr
     );

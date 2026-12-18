@@ -82,6 +82,22 @@ pub trait Files {
         None
     }
 
+    /// Whether a copy of an earlier import of the file `written`, with whatever options, is
+    /// kept and may serve an import of it. A run with a memory budget then judges the import
+    /// when it is made and not before its statement (section 8.3, point 7).
+    fn import_may_be_kept(&self, _written: &str) -> bool {
+        false
+    }
+
+    /// The `import` of the file `written` with `options` found no copy and is about to parse
+    /// the file: the run's memory budget may refuse it (Engine and Project Specification,
+    /// section 8.3, point 7; Z0704). It is asked before the file is read, with `read` false,
+    /// and again once it is read and still no copy serves, with `read` true. A run judges at
+    /// the first unless a copy may yet serve once the file's bytes are known.
+    fn before_parse(&self, _written: &str, _options: &str, _read: bool) -> Result<(), Fail> {
+        Ok(())
+    }
+
     /// Keep the frame that the `import` of the file `written` with `options` gave, and what
     /// it said, for [`Files::import_kept`] of a later run. The file is the one this run last
     /// read under that path. Nothing is said where the copy cannot be kept.

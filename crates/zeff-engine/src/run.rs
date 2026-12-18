@@ -36,6 +36,12 @@ pub struct ProjectFiles<'a> {
     sources: std::cell::RefCell<std::collections::HashMap<String, String>>,
     /// The imports taken from a copy of the import cache, by the path the script wrote.
     pub from_copies: std::cell::RefCell<Vec<String>>,
+    /// Where the imports of the statement at hand are judged against the memory budget
+    /// (`crate::budget::ImportRoom`), in a run that has a budget and keeps copies.
+    pub room: Option<&'a crate::budget::ImportRoom>,
+    /// The files a copy is kept of, by the path a script writes, read from the cache when
+    /// the memory budget first asks and added to as this run keeps copies.
+    paths_kept: std::cell::OnceCell<std::cell::RefCell<std::collections::HashSet<String>>>,
     /// The last import a copy was looked for and not found: its path, options and the hash
     /// of its file, so that the same question is not asked twice of one import.
     looked: std::cell::RefCell<Option<(String, String, String)>>,
@@ -79,6 +85,8 @@ impl<'a> ProjectFiles<'a> {
             sources: std::cell::RefCell::new(std::collections::HashMap::new()),
             from_copies: std::cell::RefCell::new(Vec::new()),
             looked: std::cell::RefCell::new(None),
+            paths_kept: std::cell::OnceCell::new(),
+            room: None,
         }
     }
 
@@ -86,6 +94,12 @@ impl<'a> ProjectFiles<'a> {
     /// the files it reads.
     fn keeps_copies(&self) -> bool {
         self.fs.copies() != crate::fs::Copies::None
+    }
+
+    fn paths_kept(&self) -> &std::cell::RefCell<std::collections::HashSet<String>> {
+        self.paths_kept.get_or_init(|| {
+            std::cell::RefCell::new(crate::imports::paths_kept(self.fs, &self.project.root))
+        })
     }
 
     fn hashes(&self) -> &crate::hashes::Hashes {
@@ -231,7 +245,14 @@ impl Files for ProjectFiles<'_> {
             if self.looked.borrow().as_ref() == Some(&asked) {
                 return None;
             }
-            let kept = crate::imports::kept(self.fs, &self.project.root, written, options, source);
+            let kept = crate::imports::kept(
+                self.fs,
+                &self.project.root,
+                written,
+                options,
+                source,
+                &|memory| self.room.is_none_or(|room| room.copy(written, memory)),
+            );
             if kept.is_none() {
                 *self.looked.borrow_mut() = Some(asked);
             }
@@ -266,11 +287,29 @@ impl Files for ProjectFiles<'_> {
         Some(kept)
     }
 
+    fn import_may_be_kept(&self, written: &str) -> bool {
+        self.keeps_copies() && self.paths_kept().borrow().contains(written)
+    }
+
+    fn before_parse(&self, written: &str, options: &str, read: bool) -> Result<(), Fail> {
+        let Some(room) = self.room.filter(|room| room.waits_for(written)) else {
+            return Ok(());
+        };
+        // A copy kept for this import, of whatever bytes the file then had, may serve once
+        // the file is read and its hash known. The import is then judged after the read, if
+        // the copy did not serve, and otherwise before it.
+        let may_serve = crate::imports::has_copy(self.fs, &self.project.root, written, options);
+        if may_serve != read {
+            return Ok(());
+        }
+        room.parse(written, self.size(written))
+    }
+
     fn keep_import(&self, written: &str, options: &str, table: &zeff_columns::Table, said: &str) {
         let Some(source) = self.sources.borrow().get(written).cloned() else {
             return;
         };
-        crate::imports::keep(
+        let kept = crate::imports::keep(
             self.fs,
             &self.project.root,
             written,
@@ -279,6 +318,10 @@ impl Files for ProjectFiles<'_> {
             table,
             said,
         );
+        // A later import of the file in this run may be served by the copy.
+        if kept && let Some(paths) = self.paths_kept.get() {
+            paths.borrow_mut().insert(written.to_string());
+        }
     }
 
     fn read(&self, written: &str, span: Span, script: &str) -> Result<Vec<u8>, Fail> {
@@ -891,9 +934,14 @@ fn run_controlled(
             .as_deref()
             .and_then(crate::budget::parse_size)
     });
+    // Where the run keeps copies of what it imports, an import is judged against the budget
+    // when it is made (`crate::budget::ImportRoom`).
+    let room = crate::budget::ImportRoom::default();
     let mut files = ProjectFiles::new(fs, project);
     files.schemas = Some(&schemas);
     files.budget = budget;
+    let room = (budget.is_some() && files.keeps_copies()).then_some(&room);
+    files.room = room;
     let interpreter = Interpreter::new(&checked.program, bodies, &files, script, &source)
         .with_zeff(zeff)
         .with_sources(&module_sources)
@@ -909,7 +957,8 @@ fn run_controlled(
         .with_kept(kept)
         .with_plots(plots)
         .with_prints(prints)
-        .with_budget(budget);
+        .with_budget(budget)
+        .with_import_room(room);
     let result = interpreter.run(&mut output);
     {
         let mut seen = files.seen.borrow_mut();

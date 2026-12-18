@@ -285,12 +285,14 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     if let Some(frame) = from_copy(ctx, &path, &options_key, path_span, false) {
         return Ok(frame);
     }
+    ctx.files.before_parse(&path, &options_key, false)?;
     let packed_bytes = ctx.files.read(&path, path_span, ctx.script)?;
     // Asked again of the bytes that were read: a file whose times have changed and whose
     // bytes have not is known only now, and its copy still spares the parse.
     if let Some(frame) = from_copy(ctx, &path, &options_key, path_span, true) {
         return Ok(frame);
     }
+    ctx.files.before_parse(&path, &options_key, true)?;
     // A file packed with gzip, or a zip archive of files, is unpacked first, and its reader
     // chosen by the name of the file inside (#117, #415).
     let member = match args.get(FILE) {

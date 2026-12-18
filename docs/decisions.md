@@ -10740,3 +10740,21 @@ Empty cells are counted with the rest, as the item asks. This is the change most
 **Dependencies.** `memmap2` 0.9.12 (MIT or Apache-2.0) maps a file into memory, on the desktop only. It is the one place in the engine that needs a call the compiler cannot check: `mapped.rs`, with the lint allowed for that call and the condition it rests on written beside it. `bytes` 1.12.1 (MIT), already in the tree through the Arrow crates, is now named by the engine.
 
 **Left for later steps.** `--fresh` (step 30) is to pass over the copies and the kept hashes, and the removal of the least recently used is to count the copies with the results: noted on step 30's line. A file is hashed twice on a first import, once for the kept hash and once for the frame's source line: step 26 measures whether that matters.
+
+## 18 December 2026: release 0.11.0, step 25b, a mapped copy in the memory budget
+
+**What counts.** Section 8.3, point 7, counts a mapped file by the pages a step has touched. The pages are the system's to know and differ from one machine and one run to the next, and a refusal must not. So a column that lies in a mapped copy keeps a bit for each block of 1,024 of its rows, set when a value of the block is read, and counts the share of its bytes that the read blocks are of all its blocks, rounded up. A value read alone (`get`, `is_na`, an item of a list) reads its block. The ways of reading a whole column read all of it. A choice of rows (`take`) reads the rows chosen and gives a column in memory of its own. A cut (`slice`, the head of a frame) lies in the file too and shares the record of what is read, so the two count once. The type, the length, the count of missing values and the metadata store read nothing. What is read stays read for the run.
+
+**The fault this mends.** Arrow counts a buffer by the room of the allocation it is cut from, which for a copy is the whole file, once for each buffer. Step 25 as committed (`e0420f20`) therefore counted a frame from a mapped copy at many times its size, thirty times in the kernel's test, and a project with a memory budget could have had its second run refused where its first ran. A mapped column now counts the lengths of its own buffers. The fault stood for one commit and was in no release.
+
+**The levels of a category.** They are taken out of the file when a mapped copy is read, and count from the first. A column made by choosing rows shares its levels with the column chosen from, and would otherwise hold on to the file and be counted at the file's size.
+
+**What the Arrow crate still reads.** Opening a copy checks every text column's bytes, so the system reads those pages through once although the budget counts them unread. Leaving the check out needs a call the compiler cannot verify, on a file the engine wrote and found unchanged. It is left in, and step 26 measures what it costs.
+
+**Rule 1 where copies are kept.** Whether an `import` parses its file or reads a copy is known only when it is made, with its options in hand. Where the run has a budget and keeps copies, and a copy of the file is kept under any options, the interpreter leaves the import to be judged then (`budget::ImportRoom`): a mapped copy passes, a packed copy needs room for its bytes and what they unpack to (read from the lengths in the copy when it is kept), and a parse is judged by rule 1 with the message as it was. An import of a file with no kept copy is judged before its statement, as ever. So a statement is refused after it has begun only where a copy was kept and could not serve, because the options or the file changed. A file under new times is judged after it is read, once its hash says whether the copy serves.
+
+**The size of a value.** A column gained a field, and a value in a list is 192 bytes, where it was 184. Rule 2's figures follow, and the stored message of the loop test.
+
+**The memory record.** A frame bound from a mapped copy is noted as such, and the verbose line says that it takes more as its columns are read.
+
+**Dependencies.** `arrow-data` 60.0.0 (Apache-2.0), already in the tree through the Arrow crates, is now named by the columns crate, which walks an array's buffers.
