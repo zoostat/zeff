@@ -8046,9 +8046,14 @@ impl Checker<'_> {
         // The arguments by the names of the parameters: the signature is put together from
         // the readers' options, and an option this pass does not know is no literal it can
         // send, so the run reads the file.
-        const KNOWN: [&str; 14] = [
+        const KNOWN: [&str; 19] = [
             "path",
             "format",
+            "file",
+            "columns",
+            "records",
+            "widths",
+            "positions",
             "sheet",
             "range",
             "delim",
@@ -8164,8 +8169,83 @@ impl Checker<'_> {
                 kind: ExprKind::Word(w),
                 ..
             }) => request.snake_names = w == "snake",
+            Some(Expr {
+                kind: ExprKind::List(items),
+                ..
+            }) => {
+                let mut names = Vec::with_capacity(items.len());
+                for item in items {
+                    match &item.kind {
+                        ExprKind::Str(s) => names.push(s.clone()),
+                        _ => return None,
+                    }
+                }
+                request.names_list = Some(names);
+            }
             Some(_) => return None,
         }
+        // A whole number as written, a negative one included.
+        let whole = |e: &Expr| -> Option<i64> {
+            match &e.kind {
+                ExprKind::Int(i) => Some(*i),
+                ExprKind::Unary {
+                    op: UnaryOp::Neg,
+                    operand,
+                } => match &operand.kind {
+                    ExprKind::Int(i) => i.checked_neg(),
+                    _ => None,
+                },
+                _ => None,
+            }
+        };
+        match literal("widths") {
+            None => {}
+            Some(Expr {
+                kind: ExprKind::List(items),
+                ..
+            }) => request.widths = Some(items.iter().map(whole).collect::<Option<Vec<_>>>()?),
+            Some(_) => return None,
+        }
+        match literal("positions") {
+            None => {}
+            Some(Expr {
+                kind: ExprKind::List(items),
+                ..
+            }) => {
+                let mut positions = Vec::with_capacity(items.len());
+                for item in items {
+                    match &item.kind {
+                        ExprKind::List(pair) if pair.len() == 2 => {
+                            positions.push((whole(&pair[0])?, whole(&pair[1])?));
+                        }
+                        _ => return None,
+                    }
+                }
+                request.positions = Some(positions);
+            }
+            Some(_) => return None,
+        }
+        // `columns:` as the names written, a range as `first..last`, as the readers take them.
+        match literal("columns") {
+            None => {}
+            Some(given) => {
+                let mut names = Vec::new();
+                let items: Vec<&Expr> = match &given.kind {
+                    ExprKind::List(items) => items.iter().collect(),
+                    _ => vec![given],
+                };
+                for item in items {
+                    match &item.kind {
+                        ExprKind::Var(name) => names.push(name.clone()),
+                        ExprKind::Vars(more) => names.extend(more.iter().cloned()),
+                        _ => return None,
+                    }
+                }
+                request.columns = Some(names);
+            }
+        }
+        request.records = text("records").ok()?;
+        request.file = text("file").ok()?;
         request.quote = text("quote").ok()?;
         request.decimal = text("decimal").ok()?;
         request.thousands = text("thousands").ok()?;
@@ -8194,11 +8274,21 @@ impl Checker<'_> {
             SchemaLookup::Problem(mut diagnostic) => {
                 // The engine knows no span: a label points at the path as written, or at the
                 // format where the engine says the label is about `format:`.
+                use crate::schema::{
+                    AT_CALL, AT_COLUMNS, AT_NAMES, AT_RANGE, AT_RECORDS, AT_SHEET, AT_TYPES,
+                };
+                let at = |name: &str| literal(name).map_or(path_span, |e| e.span);
                 for label in &mut diagnostic.labels {
-                    label.span = if label.span == crate::schema::AT_FORMAT {
-                        format_span
-                    } else {
-                        path_span
+                    label.span = match label.span {
+                        span if span == crate::schema::AT_FORMAT => format_span,
+                        span if span == AT_CALL => call.callee_span,
+                        span if span == AT_COLUMNS => at("columns"),
+                        span if span == AT_RECORDS => at("records"),
+                        span if span == AT_NAMES => at("names"),
+                        span if span == AT_TYPES => at("types"),
+                        span if span == AT_SHEET => at("sheet"),
+                        span if span == AT_RANGE => at("range"),
+                        _ => path_span,
                     };
                 }
                 self.report(diagnostic);

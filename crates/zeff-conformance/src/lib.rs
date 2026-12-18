@@ -2349,12 +2349,20 @@ fn parquet_cases() -> Vec<Line> {
         Ok(project) => project,
         Err(_) => return vec![text("parquet/read", "the project did not open")],
     };
-    let read = "let r = import(\"data/r_frame.parquet\")\nr\nr.describe()\nimport(\"data/r_gzip.parquet\").select([i, x, s, f, o])\nimport(\"data/r_zstd.parquet\").select([d, t, p, dt])\nimport(\"data/r_lz4.parquet\", columns: [raw, l, i])\nimport(\"data/r_snappy.parquet\", columns: [dt, x..b, s])\nimport(\"data/r_types.parquet\")\nlet g = import(\"data/r_groups.parquet\")\ng.describe()\ng.tail(3)\ng.mean(x)\nimport(\"data/r_levels.parquet\", columns: [o, f]).describe()\nimport(\"data/r_nested.parquet\")\nimport(\"data/r_zstd.arrow\").select([i, x, s, f])\nimport(\"data/r_frame.parquet\", columns: [i, eye])\n";
+    let read = "let r = import(\"data/r_frame.parquet\")\nr\nr.describe()\nimport(\"data/r_gzip.parquet\").select([i, x, s, f, o])\nimport(\"data/r_zstd.parquet\").select([d, t, p, dt])\nimport(\"data/r_lz4.parquet\", columns: [raw, l, i])\nimport(\"data/r_snappy.parquet\", columns: [dt, x..b, s])\nimport(\"data/r_types.parquet\")\nlet g = import(\"data/r_groups.parquet\")\ng.describe()\ng.tail(3)\ng.mean(x)\nimport(\"data/r_levels.parquet\", columns: [o, f]).describe()\nimport(\"data/r_nested.parquet\")\nimport(\"data/r_zstd.arrow\").select([i, x, s, f])\n";
     let outcome = run_script(&fs, &project, "scripts/main.zeff", read);
     let mut lines = vec![
         text("parquet/read/stdout", &outcome.output.stdout),
         text("parquet/read/stderr", &outcome.output.stderr),
     ];
+    // A column the file does not have, caught by the check before the run (step 24).
+    let missing = run_script(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        "import(\"data/r_frame.parquet\", columns: [i, eye])\n",
+    );
+    lines.push(text("parquet/read/missing", &missing.output.stderr));
     // Parquet files written (step 20; Engine and Project Specification, section 8.7): a frame
     // of every type a script builds, the built-in wages, a panel whose rows the writer puts
     // by unit and time, a frame without rows and one with opaque columns, each read back.

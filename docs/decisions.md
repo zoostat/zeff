@@ -10702,3 +10702,13 @@ Empty cells are counted with the rest, as the item asks. This is the change most
 
 **No new crate.** `flate2` 1.1.11 with `rust_backend`, already in the lock file for the Parquet reader and the zip crate, is named by the kernel crate itself, which adds one line to the lock file and no package (MIT or Apache-2.0).
 
+
+## 18 December 2026: release 0.11.0, step 24, every reader in the schema pass
+
+**The checker sends every option.** The checker's request for an `import` gains `columns:`, `records:`, `widths:`, `positions:`, `names:` as a list and `file:`, each as written; a call that gives one of them as anything but a literal still goes to the run. They join the cache key only where given, so that an entry cached before them is still found. The engine builds the readers' options from the request as the run builds them from the arguments, and a value the run would refuse (a width of 0, an empty path of records, a name given twice) leaves the frame to the run, which reports it at the option.
+
+**What the check reads.** A Parquet, Arrow or Stata file gives its columns from its header alone. Delimited and fixed-width text, a workbook and a JSON file give them only from their cells, since the types are guessed from the values; the check reads such a file once for each change of its content and keeps the columns under `.zeff/schemas/`, as it has done for text since 0.6.0. A packed file is unpacked as the run unpacks it, with no limit, since the check runs before any memory budget is known; a file that cannot be unpacked is the run's to report.
+
+**Places.** The engine gives a reader stand-in places for the call and for each option, and the checker puts each label where the script writes the option, or at the path where it does not. A reader's own message is at the call in the check as it is in the run; until this step the check put it at the path.
+
+**`save`.** OpenDocument (`.ods`), JSON (`.json`, `.jsonl`, `.ndjson`) and fixed-width (`format: "fwf"`) are refused by name with Z0716, saying that `import` reads them and listing the formats `save` writes, under #370, item 5. The catalogue row of `save` said it writes JSON, which #370 dropped: corrected and logged.

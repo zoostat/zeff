@@ -135,8 +135,17 @@ const ENGINE: &str = env!("CARGO_PKG_VERSION");
 /// A format of a later release, with the release that brings it.
 fn later(name: &str) -> Option<(&'static str, &'static str)> {
     match name {
-        "json" => Some(("JSON", "0.11.0")),
         "sav" | "spss" => Some(("SPSS", "1.1")),
+        _ => None,
+    }
+}
+
+/// A format `import` reads and `save` does not write (open decision #370, item 5).
+fn read_only(name: &str) -> Option<&'static str> {
+    match name {
+        "json" | "jsonl" | "ndjson" => Some("JSON"),
+        "ods" | "opendocument" => Some("OpenDocument"),
+        "fwf" => Some("fixed-width"),
         _ => None,
     }
 }
@@ -183,7 +192,17 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         "xlsx" | "excel" => Format::Xlsx,
         "dta" | "stata" => Format::Dta,
         other => {
-            let d = if let Some((what, release)) = later(other) {
+            let d = if let Some(what) = read_only(other) {
+                Diagnostic::error(
+                    "Z0716",
+                    format!("`save` does not write {what} files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel and Stata"),
+                )
+                .primary(
+                    if format_option.is_some() { ctx.span_of(2) } else { span },
+                    format!("{what} is read, not written"),
+                )
+                .help("write `.parquet` or `.arrow`, which keep every type and label, `.xlsx` for a spreadsheet, or `.csv` for any program")
+            } else if let Some((what, release)) = later(other) {
                 Diagnostic::error(
                     "Z0716",
                     format!("`save` writes {what} files from release {release}. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata"),

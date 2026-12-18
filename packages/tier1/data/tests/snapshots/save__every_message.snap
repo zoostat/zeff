@@ -34,13 +34,43 @@ error[Z0716]: `.docx` is not a format `save` writes
 
 frame(x = [1]).save("x.csv", format: "json")
 ---
-error[Z0716]: `save` writes JSON files from release 0.11.0. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
+error[Z0716]: `save` does not write JSON files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel and Stata
  --> scripts/main.zeff:1:38
   |
 1 | frame(x = [1]).save("x.csv", format: "json")
-  |                                      ^^^^^^ JSON arrives with release 0.11.0
+  |                                      ^^^^^^ JSON is read, not written
   |
-  = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
+  = help: write `.parquet` or `.arrow`, which keep every type and label, `.xlsx` for a spreadsheet, or `.csv` for any program
+
+frame(x = [1]).save("output/x.ods")
+---
+error[Z0716]: `save` does not write OpenDocument files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel and Stata
+ --> scripts/main.zeff:1:21
+  |
+1 | frame(x = [1]).save("output/x.ods")
+  |                     ^^^^^^^^^^^^^^ OpenDocument is read, not written
+  |
+  = help: write `.parquet` or `.arrow`, which keep every type and label, `.xlsx` for a spreadsheet, or `.csv` for any program
+
+frame(x = [1]).save("output/x.jsonl")
+---
+error[Z0716]: `save` does not write JSON files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel and Stata
+ --> scripts/main.zeff:1:21
+  |
+1 | frame(x = [1]).save("output/x.jsonl")
+  |                     ^^^^^^^^^^^^^^^^ JSON is read, not written
+  |
+  = help: write `.parquet` or `.arrow`, which keep every type and label, `.xlsx` for a spreadsheet, or `.csv` for any program
+
+frame(x = [1]).save("output/x.txt", format: "fwf")
+---
+error[Z0716]: `save` does not write fixed-width files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel and Stata
+ --> scripts/main.zeff:1:45
+  |
+1 | frame(x = [1]).save("output/x.txt", format: "fwf")
+  |                                             ^^^^^ fixed-width is read, not written
+  |
+  = help: write `.parquet` or `.arrow`, which keep every type and label, `.xlsx` for a spreadsheet, or `.csv` for any program
 
 frame(x = [1]).save("output/x.xlsx", bom: true)
 ---

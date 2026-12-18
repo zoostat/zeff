@@ -2070,3 +2070,7 @@ The Z0612 row of section 11 gave a zip archive named `wages.csv` as a file refus
 
 The register gains #415, raised by this step and decided by the recommended option under the owner's standing rule of 12 November 2026. It records what section 6.1 and #117 leave open: unpacking by the first bytes, the reader chosen by the name inside, `file:` by a path or a name, the folders passed over, the limit, and the refusals.
 
+
+## 18 December 2026 — zeff_functions.csv, row 124 (save): the formats written (#370; release 0.11.0, step 24)
+
+The description of `save` said that it writes JSON. #370, item 5, dropped JSON, OpenDocument and fixed-width from `save`, and section 6.1 already says they are read by `import` and not written. The row now lists CSV, TSV, Parquet, Arrow, Stata and Excel, chosen by the extension or `format:`, and says the three are refused by name.

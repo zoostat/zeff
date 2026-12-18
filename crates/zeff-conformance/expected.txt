@@ -322,6 +322,7 @@ arrow/read/stdout 386f4d1ba8c5c385
 arrow/read/stderr f95cfe0cd6b6e2bb
 parquet/read/stdout 9f2134109f76290a
 parquet/read/stderr 97eb7861f132d76a
+parquet/read/missing 8b51709bac5dc0eb
 parquet/save/stdout 54d9ca0ddb2fe142
 parquet/save/stderr 127cc332286efea9
 parquet/save/sample.parquet 1342d3c0cbbb320b

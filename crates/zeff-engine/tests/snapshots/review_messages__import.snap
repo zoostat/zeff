@@ -48,10 +48,10 @@ import("data/f.csv")
 ---- exit 1
 ---- said
 error[Z0607]: data row 2 (line 4) of `data/f.csv` has 1 field, but the header has 2
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/f.csv")
-  |        ^^^^^^^^^^^^ every row must have the same number of fields
+  | ^^^^^^ every row must have the same number of fields
   |
   = help: a delimiter inside a value must be in quotes, as in "Smith, John". Otherwise fix the row
 
@@ -60,10 +60,10 @@ import("data/q.csv")
 ---- exit 1
 ---- said
 error[Z0607]: line 3 of `data/q.csv` opens a quote that is never closed
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/q.csv")
-  |        ^^^^^^^^^^^^ the rest of the file was read as one value
+  | ^^^^^^ the rest of the file was read as one value
   |
   = help: a quotation mark inside a quoted value is written twice: "5"" tall"
 

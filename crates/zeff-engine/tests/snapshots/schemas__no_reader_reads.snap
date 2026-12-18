@@ -13,10 +13,10 @@ error[Z0612]: `data/wages.csv` is an Excel workbook, not delimited text
 ----
 > import("data/wages.csv", format: "xlsx")
 error[Z0612]: `data/wages.csv` is not a whole file of an Excel workbook
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/wages.csv", format: "xlsx")
-  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)

@@ -223,10 +223,10 @@ error[Z0606]: row 2 of `data/r_beyond.parquet` holds 9223372036854775808 in colu
 === no_type_for_it (exit 1) ===
 --- stderr ---
 error[Z0613]: column `gap` of `data/r_no_type.parquet` is of a type Zeff has none for: Decimal256(40, 2)
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/r_no_type.parquet")
-  |        ^^^^^^^^^^^^^^^^^^^^^^^^ a column that cannot be read
+  | ^^^^^^ a column that cannot be read
   |
   = help: write the file without the column, or turn it into numbers or text in the program that made the file
 
@@ -242,10 +242,10 @@ note: data/r_no_type.parquet read as Parquet: 2 rows × 1 variable of the file's
 === cut_short (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/cut.parquet` is not a whole Parquet file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/cut.parquet")
-  |        ^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Parquet file
+  | ^^^^^^ the file is damaged, cut short, or not a Parquet file
   |
   = help: write the file again from the program that made it
   = help: the Parquet reader says: the file does not end as a Parquet file does
@@ -253,10 +253,10 @@ error[Z0612]: `data/cut.parquet` is not a whole Parquet file
 === the_end_missing (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/no_end.parquet` is not a whole Parquet file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/no_end.parquet")
-  |        ^^^^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Parquet file
+  | ^^^^^^ the file is damaged, cut short, or not a Parquet file
   |
   = help: write the file again from the program that made it
   = help: the Parquet reader says: the file does not end as a Parquet file does
@@ -264,20 +264,20 @@ error[Z0612]: `data/no_end.parquet` is not a whole Parquet file
 === text_named_parquet (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/text.parquet` is not a Parquet file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/text.parquet")
-  |        ^^^^^^^^^^^^^^^^^^^ it does not begin as a Parquet file does
+  | ^^^^^^ it does not begin as a Parquet file does
   |
   = help: a file of delimited text is read with `format: "csv"`, whatever its name. A Parquet file is written by R's `arrow::write_parquet` or by `pandas.DataFrame.to_parquet`
 
 === text_given_as_parquet (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/wages.csv` is not a Parquet file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/wages.csv", format: "parquet")
-  |        ^^^^^^^^^^^^^^^^ it does not begin as a Parquet file does
+  | ^^^^^^ it does not begin as a Parquet file does
   |
   = help: a file of delimited text is read with `format: "csv"`, whatever its name. A Parquet file is written by R's `arrow::write_parquet` or by `pandas.DataFrame.to_parquet`
 
@@ -314,20 +314,20 @@ error[Z0612]: `data/r_frame.parquet` is a Parquet file, not an Arrow file
 === an_empty_file (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/empty.parquet` is an empty file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/empty.parquet")
-  |        ^^^^^^^^^^^^^^^^^^^^ a file of no bytes
+  | ^^^^^^ a file of no bytes
   |
   = help: write the file again from the program that made it
 
 === an_encrypted_file (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/locked.parquet` is an encrypted Parquet file, which `import` does not read
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/locked.parquet")
-  |        ^^^^^^^^^^^^^^^^^^^^^ its columns cannot be read without the key
+  | ^^^^^^ its columns cannot be read without the key
   |
   = help: write the file again without encryption, in the program that holds the key
 

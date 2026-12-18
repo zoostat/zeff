@@ -59,7 +59,19 @@ missing value is `.`. The file is of version 118, which Stata 14 and later read,
 than the frame, and the Details list each case. R reads the file with `haven::read_dta`, and
 Stata opens it with `use`. `bom:` and `codes:` are refused for a Stata file too (Z0401).
 
-SPSS arrives with release 1.1 and is refused by name until then (Z0716). `save` is allowed in
+What each format loses, a line for each:
+
+- CSV and TSV: the types, which `import` guesses again from the text, the labels, value labels
+  and units, a category's levels and their order, and the panel declaration.
+- Parquet and Arrow: nothing. R and Python read a category's levels in the order its rows
+  meet them, and `import` reads them in their own order.
+- Excel: the labels, value labels and units, a category's levels and their order, the panel
+  declaration, and the values a cell cannot hold, which the Details list.
+- Stata: the units, a category's order and contrasts, the panel declaration, the codes of
+  missing values, a name Stata cannot hold, and the values the Details list.
+
+OpenDocument, JSON and fixed-width files are read by `import` and not written, and are refused
+by name (Z0716). SPSS arrives with release 1.1 and is refused by name until then (Z0716). `save` is allowed in
 a script, not inside a function (Z0110).
 
 ## Arguments

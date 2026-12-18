@@ -179,20 +179,20 @@ error[Z0405]: `names` is given twice
 import("data/people.fwf")
 ---
 error[Z0401]: `data/people.fwf` is read as fixed-width text, which needs `widths:` or `positions:`
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/people.fwf")
-  |        ^^^^^^^^^^^^^^^^^ no places to cut the fields at
+  | ^^^^^^ no places to cut the fields at
   |
   = help: give the width of each field, as in `widths: [4, 10, 8]`, or the first and last character of each, as in `positions: [[1, 4], [5, 14]]`
 
 import("data/people.txt", format: "fwf")
 ---
 error[Z0401]: `data/people.txt` is read as fixed-width text, which needs `widths:` or `positions:`
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/people.txt", format: "fwf")
-  |        ^^^^^^^^^^^^^^^^^ no places to cut the fields at
+  | ^^^^^^ no places to cut the fields at
   |
   = help: give the width of each field, as in `widths: [4, 10, 8]`, or the first and last character of each, as in `positions: [[1, 4], [5, 14]]`
 

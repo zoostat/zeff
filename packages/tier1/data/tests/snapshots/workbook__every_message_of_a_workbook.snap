@@ -147,10 +147,10 @@ error[Z0401]: `range: "A0:B2"` is not a range of cells
 === two_columns_with_one_name (exit 1) ===
 --- stderr ---
 error[Z0605]: `data/made.xlsx` has two columns called `1`, in cells A2 and H2
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/made.xlsx", range: "A2:H3")
-  |        ^^^^^^^^^^^^^^^^ column names must be distinct
+  | ^^^^^^ column names must be distinct
   |
   = help: rename one of them in the workbook, or read the names as data with `header: false` and rename the columns with `rename`
 
@@ -190,40 +190,40 @@ note: data/made.xlsx read as Excel: 6 rows × 8 variables from sheet `kinds`, 1 
 === a_type_a_cell_does_not_fit (exit 1) ===
 --- stderr ---
 error[Z0606]: cell B2 of `data/made.xlsx` holds 1.5, which is not a whole number
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:33
   |
 1 | import("data/made.xlsx", types: {decimal: Int})
-  |        ^^^^^^^^^^^^^^^^ decimal declared as Int by `types:`
+  |                                 ^^^^^^^^^^^^^^ decimal declared as Int by `types:`
   |
   = help: declare another type for decimal, or mend the cell in the workbook
 
 === a_datetime_declared_a_date (exit 1) ===
 --- stderr ---
 error[Z0606]: cell G2 of `data/made.xlsx` holds 2026-01-31T09:30:00.250000, which is not a date
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:33
   |
 1 | import("data/made.xlsx", types: {at: Date})
-  |        ^^^^^^^^^^^^^^^^ at declared as Date by `types:`
+  |                                 ^^^^^^^^^^ at declared as Date by `types:`
   |
   = help: declare another type for at, or mend the cell in the workbook
 
 === text_declared_a_number (exit 1) ===
 --- stderr ---
 error[Z0606]: cell D5 of `data/made.xlsx` holds "x", which is not a number
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:50
   |
 1 | import("data/made.xlsx", sheet: "offset", types: {b: Float})
-  |        ^^^^^^^^^^^^^^^^ b declared as Float by `types:`
+  |                                                  ^^^^^^^^^^ b declared as Float by `types:`
   |
   = help: declare another type for b, add "x" to `na_values:`, or mend the cell in the workbook
 
 === a_type_for_a_column_the_sheet_lacks (exit 1) ===
 --- stderr ---
 error[Z0101]: no column `wholes` in `data/made.xlsx`
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:33
   |
 1 | import("data/made.xlsx", types: {wholes: Int})
-  |        ^^^^^^^^^^^^^^^^ named in `types:`, but not in the sheet
+  |                                 ^^^^^^^^^^^^^ named in `types:`, but not in the sheet
   |
   = help: did you mean `whole`?
 
@@ -255,10 +255,10 @@ note: data/book.ods read as OpenDocument: 1 row × 1 variable from sheet `Notes`
 === cut_short (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/cut.xlsx` is not a whole file of an Excel workbook
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/cut.xlsx")
-  |        ^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
@@ -266,10 +266,10 @@ error[Z0612]: `data/cut.xlsx` is not a whole file of an Excel workbook
 === text_named_xlsx (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/text.xlsx` is not a whole file of an Excel workbook
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/text.xlsx")
-  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
@@ -277,10 +277,10 @@ error[Z0612]: `data/text.xlsx` is not a whole file of an Excel workbook
 === an_empty_file (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/empty.xlsx` is an empty file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/empty.xlsx")
-  |        ^^^^^^^^^^^^^^^^^ a file of no bytes
+  | ^^^^^^ a file of no bytes
   |
   = help: write the file again from the program that made it
 
@@ -303,10 +303,10 @@ note: `mixed` is read as Str, as its cells hold values of more than one kind, su
 === text_given_as_excel (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/wages.csv` is not a whole file of an Excel workbook
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/wages.csv", format: "xlsx")
-  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)

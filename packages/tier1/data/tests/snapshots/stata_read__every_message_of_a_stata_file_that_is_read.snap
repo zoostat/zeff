@@ -198,30 +198,30 @@ error[Z0612]: `data/stata.csv` is a Stata file, not delimited text
 import("data/later.dta")
 ---
 error[Z0612]: `data/later.dta` is a Stata file of version 120, which `import` does not read
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/later.dta")
-  |        ^^^^^^^^^^^^^^^^ the versions read are 102, 103, 104, 105, 108, 110, 111, 113, 114, 115, 117, 118 and 119
+  | ^^^^^^ the versions read are 102, 103, 104, 105, 108, 110, 111, 113, 114, 115, 117, 118 and 119
   |
   = help: write the file again in Stata with `saveold`, which writes an earlier version, and import that
 
 import("data/never.dta")
 ---
 error[Z0612]: `data/never.dta` is a Stata file of version 112, which `import` does not read
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/never.dta")
-  |        ^^^^^^^^^^^^^^^^ the versions read are 102, 103, 104, 105, 108, 110, 111, 113, 114, 115, 117, 118 and 119
+  | ^^^^^^ the versions read are 102, 103, 104, 105, 108, 110, 111, 113, 114, 115, 117, 118 and 119
   |
   = help: no Stata that was released writes this version. Write the file again from the program that made it
 
 import("data/cut.dta")
 ---
 error[Z0612]: `data/cut.dta` is not a whole Stata file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/cut.dta")
-  |        ^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Stata file
+  | ^^^^^^ the file is damaged, cut short, or not a Stata file
   |
   = help: write the file again from the program that made it
   = help: the Stata reader says: the file ends inside the labels of the variables
@@ -229,10 +229,10 @@ error[Z0612]: `data/cut.dta` is not a whole Stata file
 import("data/cut_fixed.dta")
 ---
 error[Z0612]: `data/cut_fixed.dta` is not a whole Stata file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/cut_fixed.dta")
-  |        ^^^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Stata file
+  | ^^^^^^ the file is damaged, cut short, or not a Stata file
   |
   = help: write the file again from the program that made it
   = help: the Stata reader says: the file ends inside the names of the variables
@@ -240,10 +240,10 @@ error[Z0612]: `data/cut_fixed.dta` is not a whole Stata file
 import("data/no_type.dta")
 ---
 error[Z0612]: `data/no_type.dta` is not a whole Stata file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/no_type.dta")
-  |        ^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Stata file
+  | ^^^^^^ the file is damaged, cut short, or not a Stata file
   |
   = help: write the file again from the program that made it
   = help: the Stata reader says: variable `b` has the storage type 250, which version 113 does not have
@@ -251,50 +251,50 @@ error[Z0612]: `data/no_type.dta` is not a whole Stata file
 import("data/not_utf8.dta")
 ---
 error[Z0608]: the label of `f` in `data/not_utf8.dta` cannot be decoded as UTF-8
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/not_utf8.dta")
-  |        ^^^^^^^^^^^^^^^^^^^ bytes the encoding does not have
+  | ^^^^^^ bytes the encoding does not have
   |
   = help: a Stata file from version 118 holds UTF-8. This one holds bytes that are not, so name the encoding they are in, as in `encoding: "windows-1252"`
 
 import("data/built_115.dta", encoding: "utf-8")
 ---
 error[Z0608]: the label of `f` in `data/built_115.dta` cannot be decoded as UTF-8
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/built_115.dta", encoding: "utf-8")
-  |        ^^^^^^^^^^^^^^^^^^^^ bytes the encoding does not have
+  | ^^^^^^ bytes the encoding does not have
   |
   = help: name the encoding the file was written in. Without `encoding:` a Stata file before version 118 is read as Windows-1252, which has a character for almost every byte
 
 import("data/twice.dta")
 ---
 error[Z0605]: `data/twice.dta` has two variables called `b`
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/twice.dta")
-  |        ^^^^^^^^^^^^^^^^ column names must be distinct
+  | ^^^^^^ column names must be distinct
   |
   = help: rename one of them in the program that made the file
 
 import("data/text.dta")
 ---
 error[Z0612]: `data/text.dta` is not a Stata file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/text.dta")
-  |        ^^^^^^^^^^^^^^^ it does not begin as a Stata file does
+  | ^^^^^^ it does not begin as a Stata file does
   |
   = help: a file of delimited text is read with `format: "csv"`, whatever its name. A Stata file is written by Stata, by `save`, or by R's `haven::write_dta`
 
 import("data/nothing.dta")
 ---
 error[Z0612]: `data/nothing.dta` is an empty file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/nothing.dta")
-  |        ^^^^^^^^^^^^^^^^^^ a file of no bytes
+  | ^^^^^^ a file of no bytes
   |
   = help: write the file again from the program that made it
 

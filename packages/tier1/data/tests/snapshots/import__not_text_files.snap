@@ -112,20 +112,20 @@ error[Z0612]: `data/xz.csv` is an xz-compressed file, which `import` does not un
 
 > import("data/wages.xlsx")
 error[Z0612]: `data/wages.xlsx` is not a whole file of an Excel workbook
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/wages.xlsx")
-  |        ^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/wages.xls")
 error[Z0612]: `data/wages.xls` is not a whole file of an Excel workbook
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/wages.xls")
-  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: Xls error, Cfb error, Invalid CFB file (12 bytes is too small)
@@ -141,10 +141,10 @@ error[Z0612]: `import` reads SPSS files from release 1.1. This release reads del
 
 > import("data/wages.parquet")
 error[Z0612]: `data/wages.parquet` is not a whole Parquet file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/wages.parquet")
-  |        ^^^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Parquet file
+  | ^^^^^^ the file is damaged, cut short, or not a Parquet file
   |
   = help: write the file again from the program that made it
   = help: the Parquet reader says: Parquet error, Unexpected list/set element type 15
@@ -178,20 +178,20 @@ error[Z0612]: `data/report.pdf` is a PDF document, not a data file
 
 > import("data/wages")
 error[Z0612]: `data/wages` is not a whole file of an Excel workbook
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/wages")
-  |        ^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/workbook.csv", format: "xlsx")
 error[Z0612]: `data/workbook.csv` is not a whole file of an Excel workbook
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/workbook.csv", format: "xlsx")
-  |        ^^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
@@ -225,10 +225,10 @@ error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
 
 > import("data/text.xlsx")
 error[Z0612]: `data/text.xlsx` is not a whole file of an Excel workbook
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/text.xlsx")
-  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)

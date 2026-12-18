@@ -174,3 +174,14 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 **For the owner.** #415 was decided by the recommended option and is his to overturn: a packed file is known by its bytes, not its name; the limit is a fifth of the memory budget; `file:` takes a file's name alone where no other file in the archive has it.
 
 **Next.** Step 24, `[engine]` (model 2 · high): every reader in the schema pass, and `save`'s formats.
+
+## 18 December 2026, step 24: every reader in the schema pass, and `save`'s formats
+
+**Done.** `zeff check` now knows the columns of an `import` of any format before the run, with every option a reader takes: `columns:`, `records:`, `widths:`, `positions:`, `names:` as a list and `file:` join the options it already knew, and a packed file is unpacked as the run unpacks it. A misspelt variable after an Excel sheet, an OpenDocument sheet, a Parquet, Arrow or Stata file, JSON, JSON Lines, fixed-width text, a gzip file or a file of a zip archive is an error before anything runs, with the nearest name offered. A message about an option now points at the option in the check as in the run. `save` refuses OpenDocument, JSON and fixed-width by name, as files `import` reads and `save` does not write (#370), and its help gives a line for each format saying what it loses. The catalogue row of `save` no longer says it writes JSON.
+
+**Green.** The routine (3,638 tests in 456 programs, 11.7 minutes), the lints and the web tests (13, 1 and 10 pass). The engine's file is 4,060.6 kB as sent (81 per cent of its limit), the readers' file 2,150.4 kB and the cold start 52.8 ms. A new test imports sixteen files of every format, with the options each takes, and finds the misspelt variable after each before the run. The conformance report moves its Parquet case of a missing column into a case of its own, since the check now stops it before the earlier reads print.
+
+**For the owner.** Nothing new to decide.
+
+**Next.** Step 25, `[engine]` (model 1 · high): the import cache.
+

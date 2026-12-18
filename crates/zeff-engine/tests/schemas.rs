@@ -424,3 +424,97 @@ fn the_check_reads_the_columns_of_a_packed_file() {
     );
     assert!(found[0].contains("did you mean `wage`?"), "{}", found[0]);
 }
+
+#[test]
+fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
+    // Every reader in the schema pass, with the options each takes (release 0.11.0, step
+    // 24): the check reads the file's columns, and a variable the file does not have is an
+    // error before anything runs.
+    let fs = MemoryFileSystem::new();
+    let project = project(&fs);
+    let reference = |path: &str| {
+        std::fs::read(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../tests/reference")
+                .join(path),
+        )
+        .unwrap()
+    };
+    fs.add_file("/p/data/book.ods", reference("r/workbooks/book.ods"));
+    fs.add_file(
+        "/p/data/sample.parquet",
+        reference("exports/sample.parquet"),
+    );
+    fs.add_file("/p/data/lines.jsonl", reference("json/lines.jsonl"));
+    fs.add_file("/p/data/several.zip", reference("packed/several.zip"));
+    fs.add_file("/p/data/people.csv.gz", reference("packed/people.csv.gz"));
+    fs.add_file("/p/data/people.fwf", reference("fwf/people.fwf"));
+    fs.add_file("/p/data/semi.txt", "id;wage\n1;12,5\n2;9,75\n");
+    let cases = [
+        ("import(\"zeff:wages.csv\")", "wag", "wage"),
+        ("import(\"data/semi.txt\", decimal: \",\")", "wag", "wage"),
+        ("import(\"zeff:firms.xlsx\")", "sise", "size"),
+        (
+            "import(\"zeff:firms.xlsx\", sheet: \"Sheet1\", range: \"A1:B20\")",
+            "size",
+            "",
+        ),
+        ("import(\"data/book.ods\")", "flg", "flag"),
+        ("import(\"data/sample.parquet\")", "nots", "note"),
+        (
+            "import(\"data/sample.parquet\", columns: [id, x])",
+            "note",
+            "",
+        ),
+        (
+            "import(\"zeff:wages.arrow\", columns: [worker, year, wage])",
+            "educ",
+            "",
+        ),
+        ("import(\"zeff:sleep.dta\")", "extr", "extra"),
+        (
+            "import(\"zeff:sleep.json\", records: \"rows\")",
+            "extr",
+            "extra",
+        ),
+        ("import(\"data/lines.jsonl\")", "place", ""),
+        (
+            "import(\"zeff:sleep.fwf\", widths: [6, 6, 6], names: [\"extra\", \"group\", \"id\"])",
+            "extr",
+            "extra",
+        ),
+        (
+            "import(\"data/people.fwf\", positions: [[1, 5], [9, 20]], names: [\"id\", \"town\"])",
+            "age",
+            "",
+        ),
+        ("import(\"data/people.csv.gz\")", "wages", "wage"),
+        (
+            "import(\"data/several.zip\", file: \"firms.csv\")",
+            "staf",
+            "staff",
+        ),
+        (
+            "import(\"zeff:sleep.zip\", file: \"sleep.json\", records: \"rows\")",
+            "grop",
+            "group",
+        ),
+    ];
+    for (call, wrong, near) in cases {
+        let script = format!("let d = {call}\nd.select({wrong})\n");
+        let found = check(&fs, &project, &script);
+        assert_eq!(found.len(), 1, "{call}: {found:?}");
+        assert!(
+            found[0].starts_with(&format!("error[Z0101]: no variable `{wrong}` in `d`")),
+            "{call}: {}",
+            found[0]
+        );
+        if !near.is_empty() {
+            assert!(
+                found[0].contains(&format!("`{near}`")),
+                "{call}: {}",
+                found[0]
+            );
+        }
+    }
+}

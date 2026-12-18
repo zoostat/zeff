@@ -19,7 +19,9 @@ use zeff_data::csv::{CsvOptions, NameRule, TypeSpec};
 use zeff_data::reader::{Place, ReadOptions, WorkbookOptions, choose};
 use zeff_dates::DateFormat;
 use zeff_diagnostics::{Span, json_string};
-use zeff_ir::schema::{AT_FORMAT, AT_PATH};
+use zeff_ir::schema::{
+    AT_CALL, AT_COLUMNS, AT_FORMAT, AT_NAMES, AT_PATH, AT_RANGE, AT_RECORDS, AT_SHEET, AT_TYPES,
+};
 use zeff_ir::{FrameSchema, ImportRequest, SchemaLookup, Schemas};
 
 /// The cache file, under the project.
@@ -209,14 +211,18 @@ impl<'a> SchemaCache<'a> {
         };
         // A packed file is unpacked as the run unpacks it, and one that cannot be is the run's
         // to report, where the call and its options are known (#415).
-        let Ok(opened) =
-            zeff_data::packed::open(&request.path, bytes, request.format.as_deref(), None, None)
-        else {
+        let Ok(opened) = zeff_data::packed::open(
+            &request.path,
+            bytes,
+            request.format.as_deref(),
+            request.file.as_deref(),
+            None,
+        ) else {
             return SchemaLookup::Unknown;
         };
         let packed_bytes = bytes;
         let bytes: &[u8] = &opened.bytes;
-        let chosen = match choose(&opened.name, request.format.as_deref(), bytes) {
+        let mut chosen = match choose(&opened.name, request.format.as_deref(), bytes) {
             Ok(chosen) => chosen,
             Err(refused) => {
                 let at_format = request.format.as_ref().map(|_| AT_FORMAT);
@@ -228,8 +234,32 @@ impl<'a> SchemaCache<'a> {
                 ));
             }
         };
-        // A call with `columns:` is not sent here: the checker does not know the option yet
-        // and leaves such a frame to the run (release 0.11.0, step 24).
+        // Text read with `widths:` or `positions:` is fixed-width text, as the run reads it.
+        let fixed_asked = request.widths.is_some() || request.positions.is_some();
+        if request.format.is_none() && chosen.reader.format().name == "csv" && fixed_asked {
+            chosen.reader = &zeff_data::fixed::FixedWidth;
+        }
+        // The options of the readers as the run takes them (release 0.11.0, step 24). One
+        // the run would refuse is the run's to report, at the option as written.
+        let Some(fixed) = fixed_options(request) else {
+            return SchemaLookup::Unknown;
+        };
+        if request.names_list.is_some() && chosen.reader.format().name != "fwf" {
+            return SchemaLookup::Unknown;
+        }
+        let records = match &request.records {
+            Some(path) if path.trim().is_empty() || path.trim().split('.').any(str::is_empty) => {
+                return SchemaLookup::Unknown;
+            }
+            records => records.as_ref().map(|path| path.trim().to_owned()),
+        };
+        let columns = match &request.columns {
+            Some(names) if names.is_empty() => return SchemaLookup::Unknown,
+            names => names.as_ref().map(|names| zeff_data::reader::Asked {
+                names: names.clone(),
+                span: AT_COLUMNS,
+            }),
+        };
         // A sheet's number below 1 and a range not written as one are the run's to refuse.
         let sheet = match (&request.sheet_name, request.sheet_number) {
             (Some(name), _) => Some(Sheet::Name(name.clone())),
@@ -246,19 +276,27 @@ impl<'a> SchemaCache<'a> {
         }
         let mut options = ReadOptions {
             text,
-            columns: None,
+            columns,
             workbook: WorkbookOptions {
+                sheet_span: sheet.as_ref().map(|_| AT_SHEET),
                 sheet,
+                range_span: request.range.as_ref().map(|_| AT_RANGE),
                 range: request.range.as_ref().map(|r| r.trim().to_owned()),
-                ..WorkbookOptions::default()
+                types_span: (!request.types.is_empty()).then_some(AT_TYPES),
             },
-            json: Default::default(),
-            fixed: Default::default(),
+            json: zeff_data::reader::JsonOptions {
+                records_span: records.as_ref().map(|_| AT_RECORDS),
+                records,
+            },
+            fixed: zeff_data::reader::FixedOptions {
+                names_span: fixed.names.as_ref().map(|_| AT_NAMES),
+                ..fixed
+            },
         };
         chosen.settle(&mut options);
         let place = Place {
             path: &request.path,
-            span: AT_PATH,
+            span: AT_CALL,
             file: "",
         };
         match chosen.reader.schema(bytes, &options, &place) {
@@ -292,6 +330,53 @@ impl<'a> SchemaCache<'a> {
     }
 }
 
+/// `widths:`, `positions:` and `names:` as a list, as the run takes them, or `None` for a
+/// value the run refuses (#414).
+fn fixed_options(request: &ImportRequest) -> Option<zeff_data::reader::FixedOptions> {
+    if request.widths.is_some() && request.positions.is_some() {
+        return None;
+    }
+    let widths = match &request.widths {
+        Some(widths)
+            if widths.iter().any(|&w| w == 0 || w.unsigned_abs() > 1 << 30)
+                || !widths.iter().any(|&w| w > 0) =>
+        {
+            return None;
+        }
+        widths => widths.clone(),
+    };
+    let positions = match &request.positions {
+        Some(pairs) if pairs.is_empty() => return None,
+        Some(pairs) => Some(
+            pairs
+                .iter()
+                .map(|&(first, last)| {
+                    (first >= 1 && last >= first && last <= 1 << 30)
+                        .then_some((first as usize, last as usize))
+                })
+                .collect::<Option<Vec<_>>>()?,
+        ),
+        None => None,
+    };
+    let names = match &request.names_list {
+        Some(names) => {
+            let distinct: std::collections::BTreeSet<&str> =
+                names.iter().map(String::as_str).collect();
+            if names.iter().any(|n| n.trim().is_empty()) || distinct.len() != names.len() {
+                return None;
+            }
+            Some(names.clone())
+        }
+        None => None,
+    };
+    Some(zeff_data::reader::FixedOptions {
+        widths,
+        positions,
+        names,
+        names_span: None,
+    })
+}
+
 impl Schemas for SchemaCache<'_> {
     fn import(&self, request: &ImportRequest) -> SchemaLookup {
         // The `zeff:` data root: the shipped files, known at compile time.
@@ -304,7 +389,18 @@ impl Schemas for SchemaCache<'_> {
             return match zeff_datasets::file(name) {
                 // A file that a reader of this release reads. Any other, as an Arrow file
                 // until its reader arrives, is the run's to read or refuse.
-                Some(bytes) if choose(&request.path, request.format.as_deref(), bytes).is_ok() => {
+                Some(bytes)
+                    if zeff_data::packed::open(
+                        &request.path,
+                        bytes,
+                        request.format.as_deref(),
+                        request.file.as_deref(),
+                        None,
+                    )
+                    .is_ok_and(|opened| {
+                        choose(&opened.name, request.format.as_deref(), &opened.bytes).is_ok()
+                    }) =>
+                {
                     self.schema_of_bytes(request, bytes, None)
                 }
                 Some(_) | None => SchemaLookup::Unknown,

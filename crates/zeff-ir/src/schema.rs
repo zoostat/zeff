@@ -160,6 +160,18 @@ pub struct ImportRequest {
     pub sheet_number: Option<i64>,
     /// `range:` of a workbook, as written.
     pub range: Option<String>,
+    /// `columns:`, the names as written, a range as `first..last` (release 0.11.0, step 24).
+    pub columns: Option<Vec<String>>,
+    /// `records:` of a JSON file, as written.
+    pub records: Option<String>,
+    /// `widths:` of fixed-width text.
+    pub widths: Option<Vec<i64>>,
+    /// `positions:` of fixed-width text, each the first and last character.
+    pub positions: Option<Vec<(i64, i64)>>,
+    /// `names:` given as a list, for fixed-width text.
+    pub names_list: Option<Vec<String>>,
+    /// `file:`, the file of a zip archive.
+    pub file: Option<String>,
 }
 
 impl ImportRequest {
@@ -185,7 +197,32 @@ impl ImportRequest {
             // Only where one is given, as `format:`.
             (None, None, None) => String::new(),
             (name, number, range) => format!(";sheet={name:?}/{number:?};range={range:?}"),
+        } + &self.later_key()
+    }
+
+    /// The options of release 0.11.0, step 24, in the key where any is given, so that an entry
+    /// cached before them is still found.
+    fn later_key(&self) -> String {
+        let mut key = String::new();
+        if let Some(columns) = &self.columns {
+            key.push_str(&format!(";columns={columns:?}"));
         }
+        if let Some(records) = &self.records {
+            key.push_str(&format!(";records={records:?}"));
+        }
+        if let Some(widths) = &self.widths {
+            key.push_str(&format!(";widths={widths:?}"));
+        }
+        if let Some(positions) = &self.positions {
+            key.push_str(&format!(";positions={positions:?}"));
+        }
+        if let Some(names) = &self.names_list {
+            key.push_str(&format!(";names={names:?}"));
+        }
+        if let Some(file) = &self.file {
+            key.push_str(&format!(";file={file:?}"));
+        }
+        key
     }
 }
 
@@ -196,6 +233,18 @@ pub const AT_PATH: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 0, e
 /// The place of `format:` in such a problem: a label with this span is put at the format as
 /// written, where the call writes one.
 pub const AT_FORMAT: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 1, end: 1 };
+
+/// The places of the call and of its options in such a problem, as the run labels them: the
+/// reader's own messages are at the call, and those about an option at the option as written
+/// (release 0.11.0, step 24). The checker puts each label at its place in the script, or at the
+/// path where the call does not write the option.
+pub const AT_CALL: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 2, end: 2 };
+pub const AT_COLUMNS: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 3, end: 3 };
+pub const AT_RECORDS: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 4, end: 4 };
+pub const AT_NAMES: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 5, end: 5 };
+pub const AT_TYPES: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 6, end: 6 };
+pub const AT_SHEET: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 7, end: 7 };
+pub const AT_RANGE: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 8, end: 8 };
 
 /// What the engine answers for an `import`.
 #[derive(Debug, Clone, PartialEq)]

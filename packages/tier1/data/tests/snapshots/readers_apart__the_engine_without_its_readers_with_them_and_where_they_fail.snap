@@ -184,10 +184,10 @@ note: 1 merged area (B2:B3) read as the value of its first cell, the other cells
 === a sheet the workbook has not (exit 1) ===
 --- stderr ---
 error[Z0101]: no sheet `kind` in `data/m.xlsx`
- --> scripts/main.zeff:1:16
+ --> scripts/main.zeff:1:38
   |
 1 | let d = import("data/m.xlsx", sheet: "kind")
-  |                ^^^^^^^^^^^^^ named in `sheet:`, but not in the file
+  |                                      ^^^^^^ named in `sheet:`, but not in the file
   |
   = help: did you mean `kinds`?
 
@@ -225,10 +225,10 @@ note: output/s.xlsx read as Excel: 20 rows × 3 variables from its one sheet `Sh
 === a Parquet file (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/r.parquet` is not a whole Parquet file
- --> scripts/main.zeff:2:16
+ --> scripts/main.zeff:2:9
   |
 2 | let d = import("data/r.parquet")
-  |                ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a Parquet file
+  |         ^^^^^^ the file is damaged, cut short, or not a Parquet file
   |
   = help: write the file again from the program that made it
   = help: the Parquet reader says: a page of the file is not as the format says
@@ -254,10 +254,10 @@ error[Z9001]: internal error: this is a bug in Zeff, not in your script (writing
 === an Excel workbook read (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/m.xlsx` is not a whole file of an Excel workbook
- --> scripts/main.zeff:2:16
+ --> scripts/main.zeff:2:9
   |
 2 | let d = import("data/m.xlsx")
-  |                ^^^^^^^^^^^^^ the file is damaged, cut short, or of another kind
+  |         ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: a page of the file is not as the format says
@@ -266,10 +266,10 @@ error[Z0612]: `data/m.xlsx` is not a whole file of an Excel workbook
 === a Parquet file (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/r.parquet` could not be read, as the reader ran out of memory
- --> scripts/main.zeff:2:16
+ --> scripts/main.zeff:2:9
   |
 2 | let d = import("data/r.parquet")
-  |                ^^^^^^^^^^^^^^^^ too large to read here
+  |         ^^^^^^ too large to read here
   |
   = help: read fewer of its columns with `columns:`, or read the file with the `zeff` program on a computer
 
@@ -298,9 +298,9 @@ error[Z0707]: cannot write `s.xlsx`: the writer ran out of memory
 === an Excel workbook read (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/m.xlsx` could not be read, as the reader ran out of memory
- --> scripts/main.zeff:2:16
+ --> scripts/main.zeff:2:9
   |
 2 | let d = import("data/m.xlsx")
-  |                ^^^^^^^^^^^^^ too large to read here
+  |         ^^^^^^ too large to read here
   |
   = help: read part of the sheet with `range:`, or read the file with the `zeff` program on a computer

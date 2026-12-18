@@ -73,10 +73,10 @@ note: p holds times of the zone Europe/Paris. The instants are kept, and are sho
 === feather_version_1 (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/r_old.feather` is a Feather file of the first version, which `import` does not read
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/r_old.feather")
-  |        ^^^^^^^^^^^^^^^^^^^^ written before Feather became Arrow's file layout
+  | ^^^^^^ written before Feather became Arrow's file layout
   |
   = help: write it again as an Arrow file. In R, `arrow::write_feather(d, path)` writes the second version
 
@@ -93,30 +93,30 @@ error[Z0606]: row 2 of `data/r_beyond.arrow` holds 9223372036854775808 in column
 === no_type_for_it (exit 1) ===
 --- stderr ---
 error[Z0613]: column `gap` of `data/r_no_type.arrow` is of a type Zeff has none for: Decimal256(40, 2)
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/r_no_type.arrow")
-  |        ^^^^^^^^^^^^^^^^^^^^^^ a column that cannot be read
+  | ^^^^^^ a column that cannot be read
   |
   = help: write the file without the column, or turn it into numbers or text in the program that made the file
 
 === a_repeated_name (exit 1) ===
 --- stderr ---
 error[Z0605]: `data/r_repeated.arrow` has two columns called `a`
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/r_repeated.arrow")
-  |        ^^^^^^^^^^^^^^^^^^^^^^^ column names must be distinct
+  | ^^^^^^ column names must be distinct
   |
   = help: rename one of them in the program that made the file
 
 === cut_short (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/cut.arrow` is not a whole Arrow file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/cut.arrow")
-  |        ^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not an Arrow file
+  | ^^^^^^ the file is damaged, cut short, or not an Arrow file
   |
   = help: write the file again from the program that made it
   = help: the Arrow reader says: Parser error, Arrow file does not contain correct footer
@@ -124,20 +124,20 @@ error[Z0612]: `data/cut.arrow` is not a whole Arrow file
 === text_named_arrow (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/text.arrow` is not an Arrow file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/text.arrow")
-  |        ^^^^^^^^^^^^^^^^^ it does not begin as an Arrow file does
+  | ^^^^^^ it does not begin as an Arrow file does
   |
   = help: a file of delimited text is read with `format: "csv"`, whatever its name. An Arrow file is written by `save`, or by R's `arrow::write_feather`
 
 === text_given_as_arrow (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/wages.csv` is not an Arrow file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/wages.csv", format: "arrow")
-  |        ^^^^^^^^^^^^^^^^ it does not begin as an Arrow file does
+  | ^^^^^^ it does not begin as an Arrow file does
   |
   = help: a file of delimited text is read with `format: "csv"`, whatever its name. An Arrow file is written by `save`, or by R's `arrow::write_feather`
 
@@ -164,10 +164,10 @@ error[Z0612]: `data/r_frame.arrow` is an Arrow file, not delimited text
 === an_empty_file (exit 1) ===
 --- stderr ---
 error[Z0612]: `data/empty.arrow` is an empty file
- --> scripts/main.zeff:1:8
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/empty.arrow")
-  |        ^^^^^^^^^^^^^^^^^^ a file of no bytes
+  | ^^^^^^ a file of no bytes
   |
   = help: write the file again from the program that made it
 
