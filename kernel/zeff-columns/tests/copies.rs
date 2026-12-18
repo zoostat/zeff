@@ -118,6 +118,49 @@ fn a_copy_gives_the_table_back_packed_or_not() {
     }
 }
 
+/// A writer that takes a few bytes at each call, as a file or a pipe may.
+struct Trickle(Vec<u8>, usize);
+
+impl std::io::Write for Trickle {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        let taken = bytes.len().min(self.1);
+        self.0.extend_from_slice(&bytes[..taken]);
+        Ok(taken)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// A copy written as a stream is the copy written whole, byte for byte, however few bytes
+/// the writer takes at a time, and a writer that fails is reported.
+#[test]
+fn a_copy_written_as_a_stream_is_the_copy_written_whole() {
+    let table = every_type(3_000);
+    for packed in [false, true] {
+        let whole = write_copy(&table, packed).unwrap();
+        for at_a_time in [1usize, 7, 4_096, usize::MAX] {
+            let mut out = Trickle(Vec::new(), at_a_time);
+            zeff_columns::write_copy_to(&table, packed, &mut out).unwrap();
+            assert!(
+                out.0 == whole,
+                "packed {packed}, {at_a_time} bytes at a time"
+            );
+        }
+    }
+    struct Full;
+    impl std::io::Write for Full {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("no room"))
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    assert!(zeff_columns::write_copy_to(&table, false, &mut Full).is_err());
+}
+
 #[test]
 fn a_packed_copy_is_smaller_and_a_plain_one_is_read_where_it_lies() {
     let table = every_type(20_000);

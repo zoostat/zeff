@@ -303,18 +303,26 @@ pub fn write(table: &Table) -> Result<Vec<u8>, IpcError> {
 /// is. `packed`, each buffer is packed with LZ4, for a machine that cannot map a file and
 /// keeps its files in little room, as a browser does.
 pub fn write_copy(table: &Table, packed: bool) -> Result<Vec<u8>, IpcError> {
+    let mut bytes = Vec::new();
+    write_copy_to(table, packed, &mut bytes)?;
+    Ok(bytes)
+}
+
+/// [`write_copy`] into `out` as the bytes are made, so that a copy written to a file is never
+/// held whole in memory beside the table: the same bytes, in the same order.
+pub fn write_copy_to(
+    table: &Table,
+    packed: bool,
+    out: &mut dyn std::io::Write,
+) -> Result<(), IpcError> {
     let (schema, batch) = schema_and_batch(table, Layout::default())?;
     let options = arrow_ipc::writer::IpcWriteOptions::default()
         .try_with_compression(packed.then_some(arrow_ipc::CompressionType::LZ4_FRAME))
         .map_err(malformed)?;
-    let mut bytes = Vec::new();
-    {
-        let mut writer =
-            FileWriter::try_new_with_options(&mut bytes, &schema, options).map_err(malformed)?;
-        writer.write(&batch).map_err(malformed)?;
-        writer.finish().map_err(malformed)?;
-    }
-    Ok(bytes)
+    let mut writer = FileWriter::try_new_with_options(out, &schema, options).map_err(malformed)?;
+    writer.write(&batch).map_err(malformed)?;
+    writer.finish().map_err(malformed)?;
+    Ok(())
 }
 
 /// The table of a working copy [`write_copy`] wrote. Nothing is copied out of `bytes` where

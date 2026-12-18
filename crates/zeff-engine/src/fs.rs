@@ -90,6 +90,20 @@ pub trait FileSystem {
         self.write(path, bytes)
     }
 
+    /// [`FileSystem::replace`] for contents that are made as they are written, so that a large
+    /// file need not be held whole in memory beside what it is made from: `write` is called
+    /// once and writes the contents in order. Where it fails, the file is as it was. A file
+    /// system that keeps its files in memory gathers the contents and replaces the file.
+    fn replace_with(
+        &self,
+        path: &Path,
+        write: &mut dyn FnMut(&mut dyn io::Write) -> io::Result<()>,
+    ) -> io::Result<()> {
+        let mut bytes = Vec::new();
+        write(&mut bytes)?;
+        self.replace(path, &bytes)
+    }
+
     /// The machine's local wall-clock time as microseconds since 1970-01-01 00:00:00, with no
     /// zone, for `today()` and `now()`; `None` when this file system has no clock. The plain
     /// file system has none: the command line wraps it with the machine's clock, so that the
@@ -145,6 +159,27 @@ impl FileSystem for StdFileSystem {
         std::fs::rename(&part, path).inspect_err(|_| {
             let _ = std::fs::remove_file(&part);
         })
+    }
+
+    /// The contents go to the file beside as they are made, and the file is moved into place
+    /// once all of them are written. A part that could not be finished is removed.
+    fn replace_with(
+        &self,
+        path: &Path,
+        write: &mut dyn FnMut(&mut dyn io::Write) -> io::Result<()>,
+    ) -> io::Result<()> {
+        let mut name = path.file_name().unwrap_or_default().to_os_string();
+        name.push(format!(".{}.part", std::process::id()));
+        let part = path.with_file_name(name);
+        let made = (|| {
+            let mut out = io::BufWriter::with_capacity(1 << 20, std::fs::File::create(&part)?);
+            write(&mut out)?;
+            io::Write::flush(&mut out)
+        })();
+        made.and_then(|()| std::fs::rename(&part, path))
+            .inspect_err(|_| {
+                let _ = std::fs::remove_file(&part);
+            })
     }
 
     fn list(&self, dir: &Path) -> io::Result<Vec<String>> {

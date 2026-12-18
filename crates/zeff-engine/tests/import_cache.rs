@@ -189,6 +189,29 @@ fn a_file_system_that_keeps_no_copies_runs_as_before() {
     assert!(fs.reads() > reads, "the file is read again");
 }
 
+/// The frame names its source by the hash of the file's bytes, whether the files took the
+/// hash as they read (where copies are kept) or the import took it (where none are): the
+/// Arrow file saved from the frame is the same bytes, and holds the hash.
+#[test]
+fn the_source_of_a_frame_is_the_hash_of_its_file_wherever_it_is_taken() {
+    let script = "let d = import(\"data/csv/plain.csv\")\nd.save(\"output/d.arrow\")\n";
+    let saved = |copies: bool| -> Vec<u8> {
+        let (fs, project) = project(copies);
+        let outcome = run(&fs, &project, script);
+        assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+        fs.read(Path::new("/p/output/d.arrow")).unwrap()
+    };
+    let (kept, plain) = (saved(true), saved(false));
+    assert_eq!(kept, plain);
+    let (fs, _) = project(false);
+    let bytes = fs.read(Path::new("/p/data/csv/plain.csv")).unwrap();
+    let named = format!("data/csv/plain.csv blake3:{}", zeff_hash::hash_hex(&bytes));
+    assert!(
+        kept.windows(named.len()).any(|w| w == named.as_bytes()),
+        "the saved file names its source by the hash of the file"
+    );
+}
+
 #[test]
 fn the_file_is_not_read_when_its_copy_is() {
     let (fs, project) = project(true);
@@ -486,6 +509,58 @@ fn a_copy_cut_short_or_changed_is_passed_over_and_written_anew() {
         assert_eq!(after.output.imports_from_copies, ["data/big.csv"]);
         assert_eq!(printed(&after), printed(&first));
     }
+}
+
+/// On a desktop the copy goes to its file as it is made and is hashed on the way: the hash
+/// kept beside it is the hash of the file, the file is the copy written whole, and nothing
+/// is left of the name it was written under.
+#[test]
+fn the_copy_written_as_a_stream_is_the_file_its_entry_describes() {
+    let (dir, fs, project) = on_disk();
+    let first = run(&fs, &project, BIG);
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    let (copy, beside) = the_copy(dir.path());
+    let bytes = std::fs::read(&copy).unwrap();
+    let entry = std::fs::read_to_string(&beside).unwrap();
+    assert!(
+        entry.contains(&format!("\"hash\": \"{}\"", zeff_hash::hash_hex(&bytes))),
+        "{entry}"
+    );
+    assert!(
+        entry.contains(&format!("\"size\": {}", bytes.len())),
+        "{entry}"
+    );
+    let table = zeff_columns::read_copy(bytes.clone().into(), false).unwrap();
+    assert_eq!(zeff_columns::write_copy(&table, false).unwrap(), bytes);
+    let names: Vec<String> = std::fs::read_dir(copy.parent().unwrap())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(names.len(), 2, "{names:?}");
+    // A copy that cannot be written whole leaves the file that was there, and no part.
+    let failed = fs.replace_with(&copy, &mut |out| {
+        out.write_all(b"half")?;
+        Err(std::io::Error::other("stopped"))
+    });
+    assert!(failed.is_err());
+    assert_eq!(std::fs::read(&copy).unwrap(), bytes);
+    assert_eq!(
+        std::fs::read_dir(copy.parent().unwrap()).unwrap().count(),
+        2
+    );
+    // A file system that keeps its files in memory gathers the contents first.
+    let memory = MemoryFileSystem::new();
+    memory.add_file("/p/a.txt", "old");
+    let failed = memory.replace_with(Path::new("/p/a.txt"), &mut |out| {
+        out.write_all(b"half")?;
+        Err(std::io::Error::other("stopped"))
+    });
+    assert!(failed.is_err());
+    assert_eq!(memory.read(Path::new("/p/a.txt")).unwrap(), b"old");
+    memory
+        .replace_with(Path::new("/p/a.txt"), &mut |out| out.write_all(b"new"))
+        .unwrap();
+    assert_eq!(memory.read(Path::new("/p/a.txt")).unwrap(), b"new");
 }
 
 #[test]

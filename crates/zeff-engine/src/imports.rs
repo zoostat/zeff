@@ -200,12 +200,33 @@ pub fn keep(
     {
         return true;
     }
-    let Ok(bytes) = zeff_columns::write_copy(table, packed) else {
-        return false;
-    };
     let written_out = || -> std::io::Result<()> {
         ensure_folder(fs, root, IMPORTS_FOLDER)?;
-        fs.replace(&copy, &bytes)?;
+        // A packed copy is made whole, since what it unpacks to is read from it. A copy to
+        // be mapped is as large as the frame, and goes to its file as it is made, hashed on
+        // the way, so that a run holds the frame once while it keeps the copy.
+        let (memory, hash) = if packed {
+            let bytes = zeff_columns::write_copy(table, true).map_err(std::io::Error::other)?;
+            fs.replace(&copy, &bytes)?;
+            let unpacked = zeff_columns::copy_unpacks_to(&bytes).unwrap_or(u64::MAX);
+            (
+                (bytes.len() as u64).saturating_add(unpacked),
+                zeff_hash::hash_hex(&bytes),
+            )
+        } else {
+            let mut hash = String::new();
+            fs.replace_with(&copy, &mut |out| {
+                let mut passing = Passing {
+                    out,
+                    hasher: zeff_hash::Hasher::new(),
+                };
+                zeff_columns::write_copy_to(table, false, &mut passing)
+                    .map_err(std::io::Error::other)?;
+                hash = passing.hasher.finish_hex();
+                Ok(())
+            })?;
+            (0, hash)
+        };
         let info = fs.metadata(&copy)?;
         let entry = Entry {
             engine: crate::VERSION.to_string(),
@@ -215,20 +236,33 @@ pub fn keep(
             said: said.to_string(),
             rows: table.rows() as u64,
             packed,
-            memory: if packed {
-                (bytes.len() as u64)
-                    .saturating_add(zeff_columns::copy_unpacks_to(&bytes).unwrap_or(u64::MAX))
-            } else {
-                0
-            },
+            memory,
             size: info.size,
             modified: info.modified,
             changed: info.changed,
-            hash: zeff_hash::hash_hex(&bytes),
+            hash,
         };
         fs.replace(&beside, write(&entry).as_bytes())
     };
     written_out().is_ok()
+}
+
+/// The bytes of a copy on their way to its file, hashed as they pass.
+struct Passing<'a> {
+    out: &'a mut dyn std::io::Write,
+    hasher: zeff_hash::Hasher,
+}
+
+impl std::io::Write for Passing<'_> {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        let written = self.out.write(bytes)?;
+        self.hasher.update(&bytes[..written]);
+        Ok(written)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.out.flush()
+    }
 }
 
 fn write(entry: &Entry) -> String {

@@ -7138,6 +7138,24 @@ Causes 1 to 3 are removed by a reader that parses each value once, straight into
 
 Zeff's times are the reader's alone. The file took a further 0.02 s and 0.01 s to arrive from the disk, which `fread`'s figure includes. Zeff's memory includes the file itself, which the engine holds whole while it is read, and `fread` maps the file instead. On one thread the reader is now level with `fread` or a little ahead, and what `fread` gains from its threads is left for the thread pool of 1.1. Causes 4 and 5 stand as they were: the types are still guessed from the first 1,000 rows, and each value is still checked as UTF-8, now once for the whole file where the delimiter and the quote are single ASCII characters. The join, the group sums and the stacking script are step 26.
 
+*Built (18 December 2026, step 26 of 0.11.0): the join, the group sums and the stacking script.* The three are in the benchmark suite, on the suite's own wide and long files: the first shop's sales stacked into 5,832,737 rows, joined to the 6,841,121 prices on shop, item and week, summed by group and week, and fitted with an effect absorbed for each of 3,049 items. Their results are checked against stored digests before they are timed. The same script, statement by statement:
+
+| Statement | Zeff 0.10.0 | Zeff now, first run | Zeff now, from the kept copies | `data.table`, one thread | `data.table`, five threads |
+| --- | --- | --- | --- | --- | --- |
+| Read the wide file, 30,490 rows of 1,919, 119 MB | 5.45 s | 1.27 s | 0.007 s | 0.71 s | 0.32 s |
+| Read the long file, 6,841,121 rows of 4, 209 MB | 2.10 s | 1.13 s | 0.039 s | 0.59 s | 0.33 s |
+| Stack one shop's 3,049 rows into 5,832,737 | 0.85 s | 0.77 s | 0.79 s | 0.98 s | 0.92 s |
+| Add the week of each day | 0.28 s | 0.28 s | 0.28 s | 0.03 s | 0.03 s |
+| Join the 5,832,737 rows to the 6,841,121 prices | 8.28 s | 8.37 s | 8.34 s | 0.44 s | 0.28 s |
+| Sum and count by group and week, 1,918 groups | 3.85 s | 3.87 s | 3.86 s | 0.18 s | 0.05 s |
+| Regression with 3,049 absorbed effects on 5,745,769 rows, clustered | 1.57 s | 1.59 s | 1.62 s | 0.42 s | 0.44 s |
+| The whole script | 22.5 s | 17.3 s | 14.9 s | 4.0 s | 3.0 s |
+| Peak memory of the run | 9,362 MB | 6,695 MB | 6,081 MB | 2,184 MB | 2,211 MB |
+
+The owner's Mac, the optimised builds, the file cache warm, the fastest of three runs (of two for 0.10.0). Each statement's time is the engine's own, by `timer`. Peak memory is the largest resident size by `/usr/bin/time -l`. R is 4.6.0 with `data.table` 1.18.4: `fread`, `melt`, `merge` and a grouped sum, and the regression by the within transformation written out by hand, which is less work than `reg` does. The sums and the coefficient with its clustered standard error are the same in the three (0.0002478 and 0.0001464 in R, printed 0.0002 and 0.0001 by Zeff).
+
+What 0.11.0 gained is in reading the files, by the reader of #51 and the import cache. The join and the grouping are as they were, 19 and 21 times slower than `data.table` on one thread, and the run holds three times R's memory. These first measurements are the targets of option A. The examination of the join and grouping kernels left the step on 13 December 2026 by the owner's word, and is made if a later figure breaks a target, when it is entered here with its release.
+
 ### 340. Canonical correlation
 
 The catalogue has no canonical correlation (R's `cancor`, Stata's `canon`), and the owner's folder holds a file prepared for it.

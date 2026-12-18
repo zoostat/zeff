@@ -68,6 +68,14 @@ impl zeff_engine::fs::FileSystem for ClockedFileSystem {
         self.0.replace(path, bytes)
     }
 
+    fn replace_with(
+        &self,
+        path: &std::path::Path,
+        write: &mut dyn FnMut(&mut dyn std::io::Write) -> std::io::Result<()>,
+    ) -> std::io::Result<()> {
+        self.0.replace_with(path, write)
+    }
+
     fn write(&self, path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
         self.0.write(path, bytes)
     }

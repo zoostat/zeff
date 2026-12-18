@@ -10758,3 +10758,42 @@ Empty cells are counted with the rest, as the item asks. This is the change most
 **The memory record.** A frame bound from a mapped copy is noted as such, and the verbose line says that it takes more as its columns are read.
 
 **Dependencies.** `arrow-data` 60.0.0 (Apache-2.0), already in the tree through the Arrow crates, is now named by the columns crate, which walks an array's buffers.
+
+## 18 December 2026: release 0.11.0, step 26, speed and memory on large files (#339)
+
+**The cases.** The benchmark suite gained three cases in its group "large files", beside the two imports of step 16. They read the suite's own wide and long files, so nothing new is generated. *The stacking script* is a script run through the engine as `zeff run` runs it: both files read, the first shop's rows stacked with `to_long`, the week of each day added, the prices joined with `merge` on shop, item and week, the units summed by group and week with `aggregate`, and `reg` of the units on the price with an effect absorbed for each item and errors clustered by the item. *The join* is `merge` called on the two frames made once. *The group sums* is the reducer `sum` with `by:` on the joined frame. A price is known only from an item's first week, so 86,968 stacked rows find none, as in the review's files. The digests of all three are checked at a small size on every push (300 rows of the wide file, 573,900 stacked rows, in four seconds) and at full size before the nightly suite times them. The suite's other digests are unchanged.
+
+**The figures.**
+
+| Statement | Zeff 0.10.0 | Zeff now, first run | Zeff now, from the kept copies | `data.table`, one thread | `data.table`, five threads |
+| --- | --- | --- | --- | --- | --- |
+| Read the wide file, 30,490 rows of 1,919, 119 MB | 5.45 s | 1.27 s | 0.007 s | 0.71 s | 0.32 s |
+| Read the long file, 6,841,121 rows of 4, 209 MB | 2.10 s | 1.13 s | 0.039 s | 0.59 s | 0.33 s |
+| Stack one shop's 3,049 rows into 5,832,737 | 0.85 s | 0.77 s | 0.79 s | 0.98 s | 0.92 s |
+| Add the week of each day | 0.28 s | 0.28 s | 0.28 s | 0.03 s | 0.03 s |
+| Join the 5,832,737 rows to the 6,841,121 prices | 8.28 s | 8.37 s | 8.34 s | 0.44 s | 0.28 s |
+| Sum and count by group and week, 1,918 groups | 3.85 s | 3.87 s | 3.86 s | 0.18 s | 0.05 s |
+| Regression with 3,049 absorbed effects on 5,745,769 rows, clustered | 1.57 s | 1.59 s | 1.62 s | 0.42 s | 0.44 s |
+| The whole script | 22.5 s | 17.3 s | 14.9 s | 4.0 s | 3.0 s |
+| Peak memory of the run | 9,362 MB | 6,695 MB | 6,081 MB | 2,184 MB | 2,211 MB |
+
+The owner's Mac, the optimised builds, the file cache warm, the fastest of three runs (of two for 0.10.0). Each statement's time is the engine's own, by `timer`. Peak memory is the largest resident size by `/usr/bin/time -l`. R is 4.6.0 with `data.table` 1.18.4: `fread`, `melt`, `merge` and a grouped sum, and the regression by the within transformation written out by hand, which is less work than `reg` does. The sums and the coefficient with its clustered standard error are the same in the three (0.0002478 and 0.0001464 in R, printed 0.0002 and 0.0001 by Zeff).
+
+In the suite itself, where the join and the sums are timed on frames made once and the script runs on files held in memory with no copies kept: the join 7.67 s, the group sums by one reducer 1.09 s, the stacking script 16.3 s, and the two imports 0.42 s and 0.47 s.
+
+**What the figures say.** Every second gained since 0.10.0 is in reading the files: the reader of step 16 on a first run, and the kept copies of step 25 on every later one. The join, the grouping and the peak memory of the frames are as they were. Against `data.table` on one thread the join is 19 times slower and the sums 21 times, and against its five threads 30 and 77 times. The run holds three times R's memory. Stacking is level with R, and the regression does more than the hand-written one it is set beside.
+
+**Targets.** The first measurements are the targets (#30, #339, option A): on the owner's Mac, the join 8.4 s, the sums by `aggregate` 3.9 s, the script 17.3 s on a first run and 14.9 s from copies, its peak 6.7 GB, and the first imports 1.27 s and 1.13 s. A later figure more than a tenth above its target is a slow-down that the release notes explain. The examination of the join and grouping kernels left this step on 13 December by the owner's word, and is made if a target is broken. The suite reports times and judges none, as the handbook says.
+
+**A first import, taken apart.** For the wide file, timed part by part in a trial: the parse 0.48 s, the hash of the file 0.14 s, the copy made and written 0.18 s, and the hash of the copy 0.53 s. As the import now stands it takes 1.27 s in all, 2.7 times the parse, and every later one takes a hundredth of a second. Two things were mended.
+
+- *The file was hashed twice*, once by the files as they read it and once by `import` for the frame's `source`. The files now give `import` the hash they took (`Files::hash_read`), which spares 0.14 s on the wide file and 0.24 s on the long one. Where no copies are kept the files take no hash, and `import` takes it as before. A test holds that the saved frame names the same source either way.
+- *The copy was held whole in memory before it was written*, beside the frame and the file's bytes: 1,077 MB at the peak for the wide file and 869 MB for the long one, where step 16 had measured 614 and 549. The copy for a desktop now goes to its file as the Arrow writer makes it (`write_copy_to`, `FileSystem::replace_with`), hashed as it passes (`zeff_hash::Hasher`), and `import` lets go of the file's bytes before the copy is kept. The peaks are 620 MB and 546 MB. A copy that cannot be written whole leaves no part behind. The browser's packed copy is still made whole, since what it unpacks to is read from it and its files are in memory in any case.
+
+**Hashing is single-threaded.** It runs at about 900 MB a second, and is now the larger half of a first import beside the parse. Section 8.7 says BLAKE3 runs on all cores. The crate's own note puts that mode at the run record, which hashes every file read and written, so it is judged at step 28 and the checklist says so.
+
+**Opening a copy.** The wide file's copy opens in 0.007 s. The long file's takes 0.039 s, because the Arrow reader checks the text of its two text columns, 116 MB, as step 25b noted. That is a tenth of the parse it spares, and the check is left in.
+
+**Rule 1 of the memory budget.** An import is counted at five times its file. The measured peaks are 5.2 times for the wide file and 2.6 times for the long one, with the engine's own 20 MB or so in each. The rule is left as it is: it is near the truth for the file that needs it most, and step 16's question of restating it is closed.
+
+**The 0.10.0 engine** was built from the tag `v0.10.0` in a folder outside the repository, and ran the same script on the same two files.

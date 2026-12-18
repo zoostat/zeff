@@ -305,6 +305,10 @@ impl Files for ProjectFiles<'_> {
         room.parse(written, self.size(written))
     }
 
+    fn hash_read(&self, written: &str) -> Option<String> {
+        self.sources.borrow().get(written).cloned()
+    }
+
     fn keep_import(&self, written: &str, options: &str, table: &zeff_columns::Table, said: &str) {
         let Some(source) = self.sources.borrow().get(written).cloned() else {
             return;

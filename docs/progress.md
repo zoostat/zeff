@@ -161,3 +161,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 
 **Next.** Step 26, `[engine]` (model 1 · high): speed and memory on large files.
 
+## 18 December 2026, step 26: speed and memory on large files (#339)
+
+**Done.** The join, the group sums and the stacking script joined the benchmark suite beside the long and the wide file, on generated files of the review's shapes: one shop's sales stacked into 5,832,737 rows, joined to 6,841,121 prices, summed by group and week, and fitted with 3,049 absorbed effects. Each is checked against a stored digest before it is timed, at a small size on every push and at full size in the nightly run. The script was timed on today's engine, on the 0.10.0 engine built from its tag, and in R, and the figures are in entry #339 and in `docs/decisions.md`. Two faults of step 25 were found by the measuring and mended: a first import hashed its file twice, and it held the whole copy in memory before writing it, so the wide file's import peaked at 1,077 MB where step 16 had brought it to 614. The copy now goes to its file as it is made, and the peak is 620 MB.
+
+**Green.** The routine (3,682 tests in 458 programs, 14.8 minutes with every crate built again), the lints and the web tests (13, 1 and 10 pass). Every digest of the suite on the optimised build, the three large sizes included: unchanged, with the six new ones. The engine's file for the browser is 4,114.5 kB as sent (82 per cent of its limit), the readers' file 2,163.7 kB and the cold start 53.2 ms. New tests: a copy written as a stream is the copy written whole, byte for byte, and a copy that cannot be finished leaves no part; a hash taken in parts is the hash of the whole; a frame names the same source whether the files or the import took the hash.
+
+**For the owner.** No decision is due, and one thing to know. The whole script now runs in 17.3 s the first time and 14.9 s from the kept copies, where 0.10.0 took 22.5 s, and its peak memory fell from 9.4 GB to 6.7 GB. All of that gain is in reading the files. The join (8.4 s) and the group sums (3.9 s) are as slow as in 0.10.0: 19 and 21 times slower than `data.table` on one thread, and the run holds three times R's memory. By the owner's word of 13 December the join and grouping kernels are examined only if a later figure breaks a target, and these first figures are now the targets. If he would rather have them examined in a named release, that is his to say.
+
+**Next.** Step 27, `[engine]` (model 1 · high): the schema of results.
+

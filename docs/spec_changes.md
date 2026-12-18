@@ -2106,3 +2106,7 @@ At the owner's request, 241 of Zeff's functions were set beside R's complete out
 - the class B and C items wait for the plans after 1.0, except the untrue sentences on help pages, which are fixed at 0.11.0.
 
 No normative text changes now; the catalogue rows, help pages and sections are amended at the building steps, logged.
+
+## 18 December 2026 — zeff_open_decisions.md, #339: built note for the join, the group sums and the stacking script (release 0.11.0, step 26)
+
+The note says what was added to the benchmark suite and what was measured on the 0.10.0 engine, on the engine as it stands and in R, and that these first measurements are the targets of option A. It changes no decision.

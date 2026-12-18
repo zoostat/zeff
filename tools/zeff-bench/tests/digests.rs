@@ -3,8 +3,8 @@
 //! under `--ignored`, to regenerate them after a deliberate change of results).
 
 use zeff_bench::{
-    CASES, LARGE_EXPECTED, LONG_ROWS, SIZES, WIDE_ROWS, csv, digests, import, large_csv,
-    large_mismatch, mismatches,
+    CASES, LARGE_EXPECTED, LONG_ROWS, SIZES, STACK_ROWS, WIDE_ROWS, csv, digests, import,
+    large_csv, large_mismatch, mismatches, stack_digests, stack_mismatches,
 };
 
 fn report(rows: usize) -> Vec<String> {
@@ -56,4 +56,28 @@ fn the_long_and_the_wide_file_read_as_stored_at_full_size() {
         let table = import(&large_csv(name, rows));
         assert_eq!(large_mismatch(name, rows, &table), None);
     }
+}
+
+/// The stacking script of open decision #339, its join and its group sums give their stored
+/// digests (release 0.11.0, step 26): at the small size on every push. The first shop's 300
+/// rows are stacked into 573,900, of which the prices of the long file reach a part.
+#[test]
+fn the_stacking_script_the_join_and_the_group_sums_hold() {
+    let (wide, long) = STACK_ROWS[0];
+    let (found, frames) = stack_digests(&large_csv("wide", wide), &large_csv("long", long));
+    assert_eq!(frames.weeks.rows(), wide * zeff_bench::WIDE_COUNTS);
+    assert_eq!(frames.sold.rows(), frames.weeks.rows());
+    assert_eq!(frames.prices.rows(), long);
+    let wrong = stack_mismatches(0, &found);
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+#[ignore = "the sizes of the review's files: 5.8 million stacked rows; the nightly benchmark checks them"]
+fn the_stacking_script_the_join_and_the_group_sums_hold_at_full_size() {
+    let (wide, long) = STACK_ROWS[1];
+    let (found, frames) = stack_digests(&large_csv("wide", wide), &large_csv("long", long));
+    assert_eq!(frames.sold.rows(), 3_049 * zeff_bench::WIDE_COUNTS);
+    let wrong = stack_mismatches(1, &found);
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

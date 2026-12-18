@@ -635,6 +635,194 @@ pub fn mismatches(rows: usize, found: &[String; 7]) -> Vec<String> {
         .collect()
 }
 
+// ----- the stacking script, the join and the group sums (open decision #339; release 0.11.0,
+// step 26) -----
+
+/// The rows of the wide and of the long file the stacking script reads: a small size, whose
+/// digests are checked on every push, and the size of the review's files. The first shop's
+/// rows of the wide file are stacked, 1,913 rows for each: 573,900 rows at the small size and
+/// 5,832,737 at the full one, which is the review's "5.8 million rows".
+pub const STACK_ROWS: [(usize, usize); 2] = [(300, LONG_ROWS[0]), (WIDE_ROWS[1], LONG_ROWS[1])];
+
+/// The statements that make the frames of the stacking script: the sales of the first shop
+/// stacked into one row for an item and a day, the day's week beside it, and the price of the
+/// item in that week joined on. A price is known only from an item's first week, so some
+/// rows find none, as in the review's files.
+pub const STACK_FRAMES: &str = "let sales = import(\"data/wide.csv\")
+let prices = import(\"data/long.csv\")
+let days = sales.where(shop == \"shop_01\").to_long(\"d_\", id: id, names_to: \"day\", values_to: \"units\", names_type: Int)
+let weeks = days.add(week = 11347 + div(day + 6, 7))
+let sold = weeks.merge(prices, on: [shop, item, week], relation: many_to_one)
+";
+
+/// What the stacking script does with the joined frame: the units of each group of items in
+/// each week, and the regression of the units on the price with an effect absorbed for each
+/// item and errors clustered by the item.
+pub const STACK_RESULTS: &str =
+    "print(sold.aggregate(units = sum(units), days = n(), by: [group, week]))
+print(sold.reg(units ~ price, fe: item, cluster: item))
+";
+
+/// The stacked digests at each size of [`STACK_ROWS`]: what the stacking script prints and
+/// reports, the joined frame, and the group sums.
+pub const STACK_EXPECTED: [[&str; 3]; 2] = [
+    [
+        "61d6f9ab20dad6ec3b7d3614767c6c893788790d0b6e256e72023c4f38b8db00",
+        "892d5e679a7604eb82a211acd76f3da7d7062fd8b47ccd766a4f8b30183b170a",
+        "489ce21dfd4dbcb30bf7a8ff3dd7d0f2eb8ba1ff04ce22542704e81c9c69978d",
+    ],
+    [
+        "f6ba1e2ff0f8fa7799c9456989dadbb3323110bd0a98303a6f610f12b603fa66",
+        "e2ce97b818feea729a9fa0d2759313fc1ceba2d41c44bf9b0fd81c2980e864ed",
+        "88fee03a2df476d5b1738392428897196d84b183a5801c20f5a57b33c3b1da62",
+    ],
+];
+
+/// The cases of the stacking script, in the order of their digests.
+pub const STACK_CASES: [&str; 3] = ["stacking script", "join", "group sums"];
+
+/// The project of the stacking script: the wide file and the long one as its data.
+fn stack_project(wide: &[u8], long: &[u8]) -> zeff_engine::fs::MemoryFileSystem {
+    let fs = zeff_engine::fs::MemoryFileSystem::new();
+    fs.add_file(
+        "/b/zeff.toml",
+        format!(
+            "[project]\nname = \"b\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    fs.add_file("/b/data/wide.csv", wide);
+    fs.add_file("/b/data/long.csv", long);
+    fs
+}
+
+/// The stacking script run through the engine as `zeff run` runs it: what it printed, then
+/// what it reported. The two files are read, the sales stacked and joined to the prices, the
+/// sums taken and the regression fitted.
+pub fn stacking(wide: &[u8], long: &[u8]) -> String {
+    use zeff_engine::project::Project;
+    let fs = stack_project(wide, long);
+    let project = Project::open(&fs, std::path::Path::new("/b")).expect("the project opens");
+    let text = format!("{STACK_FRAMES}{STACK_RESULTS}");
+    let outcome = zeff_engine::run::run_script(&fs, &project, "scripts/main.zeff", &text);
+    assert_eq!(
+        outcome.exit_code, 0,
+        "the stacking script failed:\n{}",
+        outcome.output.stderr
+    );
+    format!("{}{}", outcome.output.stdout, outcome.output.stderr)
+}
+
+/// The frames the join and the group sums are timed on, made once by the engine from the two
+/// files: the stacked sales with their week, the prices, and the two joined.
+pub struct StackFrames {
+    pub weeks: Table,
+    pub prices: Table,
+    pub sold: Table,
+}
+
+/// The frames of [`STACK_FRAMES`], as the engine binds them.
+pub fn stack_frames(wide: &[u8], long: &[u8]) -> StackFrames {
+    use zeff_engine::project::Project;
+    let fs = stack_project(wide, long);
+    let project = Project::open(&fs, std::path::Path::new("/b")).expect("the project opens");
+    let (outcome, frames) = zeff_engine::run::run_script_keeping(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        STACK_FRAMES,
+        &zeff_engine::run::RunOptions::default(),
+        &zeff_engine::control::Control::new(),
+        None,
+    );
+    assert_eq!(
+        outcome.exit_code, 0,
+        "the frames of the stacking script failed:\n{}",
+        outcome.output.stderr
+    );
+    let frame = |name: &str| -> Table {
+        frames
+            .iter()
+            .find(|(bound, _)| bound == name)
+            .map(|(_, frame)| (*frame.table).clone())
+            .unwrap_or_else(|| panic!("the run bound no frame `{name}`"))
+    };
+    StackFrames {
+        weeks: frame("weeks"),
+        prices: frame("prices"),
+        sold: frame("sold"),
+    }
+}
+
+/// The join: `weeks.merge(prices, on: [shop, item, week], relation: many_to_one)`, every
+/// stacked row kept with the price of its item in its week where one is known.
+pub fn join(weeks: &Table, prices: &Table) -> Value {
+    call(
+        zeff_data::merge::merge,
+        weeks,
+        vec![
+            Some(Value::Frame(Frame::new(prices.clone()))),
+            Some(Value::Vars(vec![
+                "shop".to_string(),
+                "item".to_string(),
+                "week".to_string(),
+            ])),
+            None,
+            Some(Value::Word("many_to_one".to_string())),
+        ],
+    )
+}
+
+/// The group sums: `sold.sum(units, by: [group, week])`, one grouped reducer over the joined
+/// rows, by a text key and a whole number.
+pub fn group_sums(sold: &Table) -> Value {
+    call(
+        zeff_data::reducers::sum,
+        sold,
+        vec![
+            Some(Value::Var("units".to_string())),
+            Some(Value::Vars(vec!["group".to_string(), "week".to_string()])),
+        ],
+    )
+}
+
+/// The digests of the three cases at the sizes of `STACK_ROWS[size]`, in the order of
+/// [`STACK_CASES`], and the frames the last two were made on.
+pub fn stack_digests(wide: &[u8], long: &[u8]) -> ([String; 3], StackFrames) {
+    let frames = stack_frames(wide, long);
+    let joined = join(&frames.weeks, &frames.prices);
+    // The join made through the package body is the frame the script bound.
+    if let Value::Frame(frame) = &joined {
+        assert_eq!(
+            table_digest(&frame.table),
+            table_digest(&frames.sold),
+            "the join differs from the frame the script joined"
+        );
+    }
+    let found = [
+        zeff_hash::hash_hex(stacking(wide, long).as_bytes()),
+        value_digest(&joined),
+        value_digest(&group_sums(&frames.sold)),
+    ];
+    (found, frames)
+}
+
+/// The cases of the stacking script whose digest differs from the stored one, as lines to
+/// report. Empty when every case holds.
+pub fn stack_mismatches(size: usize, found: &[String; 3]) -> Vec<String> {
+    STACK_CASES
+        .iter()
+        .zip(found.iter().zip(STACK_EXPECTED[size].iter()))
+        .filter(|(_, (found, stored))| found.as_str() != **stored)
+        .map(|(name, (found, stored))| {
+            format!(
+                "{name} at {} and {} rows: stored {stored}, found \"{found}\"",
+                STACK_ROWS[size].0, STACK_ROWS[size].1
+            )
+        })
+        .collect()
+}
+
 // ----- the browser build (release 0.7.0, step 33e3; testing handbook, section 6) -----
 
 /// The sizes the browser build is timed at: the ten million rows of the native suite are a

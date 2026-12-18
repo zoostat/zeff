@@ -7,9 +7,9 @@ use std::time::Duration;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use zeff_bench::{
-    LONG_ROWS, RANK_SUM_EXPECTED, RANK_SUM_ROWS, SIZES, WIDE_ROWS, aggregate_by, chain, csv,
-    digests, import, large_csv, large_mismatch, mean_by, mismatches, rank_sum, reg, reg_two_way,
-    summary_by, with_units,
+    LONG_ROWS, RANK_SUM_EXPECTED, RANK_SUM_ROWS, SIZES, STACK_ROWS, WIDE_ROWS, aggregate_by, chain,
+    csv, digests, group_sums, import, join, large_csv, large_mismatch, mean_by, mismatches,
+    rank_sum, reg, reg_two_way, stack_digests, stack_mismatches, stacking, summary_by, with_units,
 };
 
 fn suite(c: &mut Criterion) {
@@ -72,6 +72,31 @@ fn suite(c: &mut Criterion) {
             b.iter(|| import(black_box(&bytes)))
         });
     }
+    // The stacking script on the same two files, with its join and its group sums apart (step
+    // 26): 5,832,737 stacked rows joined to 6,841,121 prices. The script is timed whole, as a
+    // run of it is, with the reading of both files. The join and the sums are timed on frames
+    // made once.
+    let (wide, long) = STACK_ROWS[1];
+    let (wide, long) = (large_csv("wide", wide), large_csv("long", long));
+    let (found, frames) = stack_digests(&wide, &long);
+    let wrong = stack_mismatches(1, &found);
+    assert!(
+        wrong.is_empty(),
+        "a result differs from its stored digest:\n{}",
+        wrong.join("\n")
+    );
+    group.bench_function("join", |b| {
+        b.iter(|| join(black_box(&frames.weeks), black_box(&frames.prices)))
+    });
+    group.bench_function("group sums", |b| {
+        b.iter(|| group_sums(black_box(&frames.sold)))
+    });
+    // The script makes its own frames, and the machine need not hold these beside them.
+    drop(frames);
+    group.measurement_time(Duration::from_secs(60));
+    group.bench_function("stacking script", |b| {
+        b.iter(|| stacking(black_box(&wide), black_box(&long)))
+    });
     group.finish();
 }
 

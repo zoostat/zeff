@@ -502,16 +502,25 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     // Every reader fills the `source` key (section 4.3, rule 3) with the path and the BLAKE3 hash
     // of the file's bytes, the hash the run record will carry (Engine Specification, section 8.3,
     // point 10).
-    // A file of a zip archive is known by the archive's hash and its own (#117).
+    // A file of a zip archive is known by the archive's hash and its own (#117). Where the
+    // files hashed the bytes as they read them, that hash is the one written, so that a large
+    // file is hashed once.
+    let of_the_file = match ctx.files.hash_read(&path) {
+        Some(hash) => format!("{}:{hash}", zeff_hash::ALGORITHM),
+        None => zeff_hash::labelled(&packed_bytes),
+    };
     let source = match &opened.packing {
         Some(Packing::Zip(member)) => format!(
-            "{path} {}, file {member} {}",
-            zeff_hash::labelled(&packed_bytes),
+            "{path} {of_the_file}, file {member} {}",
             zeff_hash::labelled(bytes)
         ),
-        _ => format!("{path} {}", zeff_hash::labelled(&packed_bytes)),
+        _ => format!("{path} {of_the_file}"),
     };
     let table = read.table.with_source(&source);
+    // The file's bytes are let go before the copy is kept: the frame holds nothing of them,
+    // and the two together with the copy on its way out are more than an import need hold.
+    drop(opened);
+    drop(packed_bytes);
     if let Some(said) = said {
         ctx.files.keep_import(&path, &options_key, &table, &said);
     }

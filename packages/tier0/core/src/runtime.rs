@@ -82,6 +82,13 @@ pub trait Files {
         None
     }
 
+    /// The BLAKE3 hash, as 64 hexadecimal digits, of the bytes the last `read` of `written`
+    /// gave, where the files took it while reading: an import then names its source by this
+    /// hash and does not hash the file a second time. `None` where no hash was taken.
+    fn hash_read(&self, _written: &str) -> Option<String> {
+        None
+    }
+
     /// Whether a copy of an earlier import of the file `written`, with whatever options, is
     /// kept and may serve an import of it. A run with a memory budget then judges the import
     /// when it is made and not before its statement (section 8.3, point 7).

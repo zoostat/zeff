@@ -86,7 +86,7 @@ jobs:
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
         run: cargo test -p zeff-glm --locked --release --test nightly_truth -- --ignored --nocapture 2>&1 | tee -a truth.log
 
-      - name: Run the benchmark suite (import, summary, mean and aggregate by group, reg, reg with two-way fixed effects, the column chain; 10⁴, 10⁶ and 10⁷ rows; the long and the wide file)
+      - name: Run the benchmark suite (import, summary, mean and aggregate by group, reg, reg with two-way fixed effects, the column chain; 10⁴, 10⁶ and 10⁷ rows; the long and the wide file, the join, the group sums and the stacking script)
         run: cargo bench -p zeff-bench --locked --bench suite 2>&1 | tee bench-suite.log
 
       # The browser build in the suite (testing handbook, section 6): the same generated file,
