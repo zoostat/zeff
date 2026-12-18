@@ -2074,3 +2074,14 @@ The register gains #415, raised by this step and decided by the recommended opti
 ## 18 December 2026 — zeff_functions.csv, row 124 (save): the formats written (#370; release 0.11.0, step 24)
 
 The description of `save` said that it writes JSON. #370, item 5, dropped JSON, OpenDocument and fixed-width from `save`, and section 6.1 already says they are read by `import` and not written. The row now lists CSV, TSV, Parquet, Arrow, Stata and Excel, chosen by the extension or `format:`, and says the three are refused by name.
+
+## 18 December 2026 — zeff_open_decisions.md, #416 new and decided; #61, #271 and #279 given the deadline 0.13.0
+
+At the owner's request, Zeff's functions were audited against R, Stata and SPSS, area by area, every built function run in the engine of 0.11.0 being built. The audit is kept outside the repositories. Shown its five questions, the owner answered "Small ones before 1.0" and took the recommended answer to the other four. A new entry, decided:
+- the 25 small routine gaps that no plan held are built before 1.0, at 0.12.0 and 0.13.0, and the 11 larger ones after 1.0 with their families;
+- `ci: bootstrap` comes on every function that prints an interval, at 0.13.0, refused where the bootstrap is unsound;
+- eleven routine items that #99's question 3, #53 and #104 had placed after 1.0 come to 0.12.0, 0.13.0 and 0.14.0;
+- statistical process control is planned after 1.0 as a release of its own;
+- weighted quantiles under frequency weights follow R's replicated rows and `type:`.
+
+The deadlines of #61, #271 and #279, which serve the bootstrap of 0.13.0, become 0.13.0 in their summary rows. No normative text changes now; the catalogue rows, the help contract's definition of done and the sections concerned are amended at the building steps, logged.

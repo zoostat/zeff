@@ -214,7 +214,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 58 | Latent-variable releases after 1.11 | Multilevel latent models, latent interactions, item response, mixtures over time, composite models, in that order; the 1.3 and 1.4 likelihoods written so that groups and levels can follow | 1.3 (what stays open); 1.11 (the order) |
 | 59 | Bayesian models of the user's own, in the manner of Stan and BUGS | No new reserved word: `model { }` lines with a distribution on the right of `~`, or a log-density written as a function | 1.0.0 (the reserved word); 1.10 (the design) |
 | 60 | Reverse-mode differentiation | Reverse mode beside forward mode at 1.8, every sum in a fixed order, so gradients of many parameters cost one pass | 1.8 |
-| 61 | Results that carry draws | A result may hold bootstrap replicates or posterior draws, and every derived quantity follows the result's own kind of uncertainty | 1.1 |
+| 61 | Results that carry draws | A result may hold bootstrap replicates or posterior draws, and every derived quantity follows the result's own kind of uncertainty | 1.1; brought to 0.13.0 by #416 |
 | 62 | Prediction after 1.5: stacking and conformal prediction | `spec.stack` and `conformal` as roadmap rows once named; `tune` and `folds` keep out-of-fold predictions from 1.5 | 1.5 |
 | 63 | Neural networks, pretrained models and sequential decisions | Feed-forward networks built in; larger networks and pretrained weights through packages under #55; Markov decision processes and off-policy evaluation in `decide` | 1.11 |
 | 64 | A new value of an option counts as an addition | Say so in section 14, Version numbers, beside new functions and options | 1.0.0 |
@@ -307,7 +307,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 268 | A result made by a project function, so that `report`, `estimates`, `ci` and printing work for an estimator written in Zeff | Recommended A: one constructor, `result(estimates: Frame, n_obs: Int, method: Str)`, the frame holding `term`, `estimate` and `std_error` (with `ci_lower` and `ci_upper` optional), giving a value of the result interface; placed in a release before 1.0.0 | 0.11.0 (to be placed before 1.0.0); **moved to 0.12.0** on 13 December 2026 by the owner's word at the opening of 0.11.0 ("check if anything can be postponed as number of steps is still above 60"), the option taken as recommended |
 | 269 | The help page a private helper in `functions/` must carry | Recommended A: a function whose name starts with `_` needs only the summary line, as a function in a script does (W0303 without it); public functions keep the full page of Z0319 | 0.11.0; taken as recommended on 13 December 2026 (the owner's "go, as recommended" at the opening of 0.11.0), built at 0.11.0 |
 | 270 | The variables of a formula inside a project function | Recommended A: `drop_missing` accepts a `Formula`, meaning every variable it names, and `f.variables()` lists them; at once, Z0101's message names the type when a bare name is a parameter holding a value of another type | 1.2 (the message: engineering, at once) |
-| 271 | `bootstrap` of a function that gives several numbers | Recommended A: `bootstrap(f, data, reps:)` accepts `Fn(Frame) -> Record` of named numbers as well as `Fn(Frame) -> Float`, and gives a standard error and an interval for each | 1.6 |
+| 271 | `bootstrap` of a function that gives several numbers | Recommended A: `bootstrap(f, data, reps:)` accepts `Fn(Frame) -> Record` of named numbers as well as `Fn(Frame) -> Float`, and gives a standard error and an interval for each | 1.6; brought to 0.13.0 by #416 |
 | 272 | Comparing two sets of coefficients in a project function | Recommended A: no addition; the `Vector` of 1.15 gives `coef()` as a vector, so that `max(abs(new - old))` can stop an `iterate` | 1.15 |
 | 273 | A block whose value begins with a minus sign, `if p <= 0 { -Inf } else { … }` | Recommended A: allowed directly after `{` on the same line, and refused elsewhere with Z0305 and its help, as section 3.1 says; the engine's present silent `Nothing` is a fault, fixed as engineering at once | 0.11.0; taken as recommended on 13 December 2026 (the owner's "go, as recommended" at the opening of 0.11.0), built at 0.11.0 |
 | 274 | Formulas built inside a project function: a list of variables or terms, and a new outcome | Recommended A: a `Vars` or `Terms` parameter stands for its variables in a formula as a `Var` parameter already does, and `f.with_outcome(v)` gives the formula with another outcome | 0.11.0 (with #268); taken as recommended on 13 December 2026 (the owner's "go, as recommended" at the opening of 0.11.0), built at 0.11.0 |
@@ -315,7 +315,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 276 | Words reserved for later use that are everyday words of statistics (`trait`, `type`) | Recommended B: keep all eight reserved, since freeing a word later breaks nothing and reserving one does; at 1.15, when user-defined types are designed, free those with no use | 1.15 |
 | 277 | W0101 when a script binds `n` | Recommended A: no warning for `n`, whose function `n()` is used only inside a frame's methods, where a binding cannot hide it; widened by #290 | 0.11.0; taken as recommended on 13 December 2026 (the owner's "go, as recommended" at the opening of 0.11.0), built at 0.11.0 |
 | 278 | A frame from a list of records | Recommended A: `frame(list)` makes one row a record, the fields as variables, as R's `do.call(rbind, …)` and dplyr's `bind_rows` | 1.1 |
-| 279 | Shuffling rows or a column | Recommended A: `sample(..., order: original \| drawn = original)`, `drawn` giving the rows in the order drawn as R does; settled with `permutation_test` | 1.6 |
+| 279 | Shuffling rows or a column | Recommended A: `sample(..., order: original \| drawn = original)`, `drawn` giving the rows in the order drawn as R does; settled with `permutation_test` | 1.6; brought to 0.13.0 by #416 |
 | 280 | A single time series without a unit | Recommended A: `panel(time: t)` with `unit:` optional, so that `lag`, `lead` and `diff` work on one series | 1.2 |
 | 281 | `len` of a list of variables and a column chosen by a `Var` | Recommended A: `len(vars)` counts the variables, and `data[v]` accepts a `Var` as `data["name"]` | 1.1 |
 | 282 | A variable passed through `iterate`'s `args:` from a script | Recommended A: in `args:`, a bare name given to a `Var` parameter of the step function is a column, as in a call | 1.1 |
@@ -452,6 +452,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 413 | How a JSON file becomes a frame: what holds the records, the order and type of each variable, arrays and objects inside a record, and what is refused | Decided: an array of objects, JSON Lines, or the array `records:` names; variables in the order they first appear; Int, Float, Bool or Str by the values, Str where they are of more than one kind, each value as the file writes it; arrays as columns of lists; strict RFC 8259, refused with line and column; a key given twice refused | 0.11.0, step 23 |
 | 414 | How fixed-width text becomes a frame: which files are read so, how the fields are placed and named, and how their values are read | Decided: `.fwf`, and any text file read with `widths:` or `positions:`; widths in characters, a negative one passing over characters, or the first and last character of each field from 1; `names:` as a list for these files alone, `v1`, `v2`, … without it; each field trimmed and read by the rules of delimited text; a blank line passed over | 0.11.0, step 23b |
 | 415 | How packed files are unpacked by `import`: which files, by what name the reader is chosen, how `file:` names a file, and the limit on unpacking | Decided: a gzip file or a zip archive of files known by its first bytes whatever its name; the reader chosen by the name inside; `file:` by the path in the archive or a name no other file has; folders and `__MACOSX` passed over; unpacking stopped at a fifth of the memory budget, or at 4.3 GB without one; a file packed twice refused (A, 18 December 2026) | 0.11.0 |
+| 416 | The gap audit against R, Stata and SPSS: 286 gaps, 101 of them routine, and where each routine one is built | Decided: the 25 small routine gaps in no plan built before 1.0 (twelve at 0.12.0, thirteen at 0.13.0) and the 11 larger ones after 1.0 with their families; `ci: bootstrap` on every function that prints an interval, refused where unsound, at 0.13.0; eleven routine items of #99, #53 and #104 brought from after 1.0 to 0.12.0, 0.13.0 and 0.14.0; statistical process control planned after 1.0 as a release of its own; weighted quantiles following R's replicated rows under frequency weights | decided 18 December 2026 (the owner: "Small ones before 1.0", then the recommended answer to each of four questions); 0.12.0 to 0.14.0, and after 1.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -9061,3 +9062,100 @@ R's `arrow` 24.0.0 on the owner's machine cannot read a file packed with Brotli.
 *Release.* 0.11.0, step 23c.
 
 *Specification.* Section 6.1's sentence on compressed files is amended to say how a packed file is read, with `file:`, the limit and the refusals; the catalogue row of `import` gains `file: Str`; the Z0612 row of section 11 names the packed files that cannot be unpacked, and the Z0704 row the limit. Logged.
+
+### 416. The gap audit against R, Stata and SPSS: what is built before 1.0, what after, and a bootstrap interval wherever an interval is printed
+
+Raised on 18 December 2026 by the owner: "Audit all the functions of zeff and find if there are any gaps. Compare with R STATA SPSS capabilities, in many cases they can produce more information than zeff. For example let a zeff function can only estimate but other software produces estimates and bootstrap ci. so bootstrap ci needs to introduced in zeff if it is legible. this is an example only. Similarly for plots or data manipulation etc."
+
+**The audit.** It covered seven areas:
+- descriptives and tables;
+- tests;
+- linear regression and what follows a fit;
+- generalised linear models and classification;
+- plots;
+- data management;
+- capabilities across procedures, with the coverage of whole families.
+
+**How it was checked.** Every built function was run in the engine of 0.11.0 being built, on the shipped datasets. A gap was listed only where the engine refused the option or printed nothing for it. R 4.6.0 was run for the comparison. Stata and SPSS were read from their manuals, never run. The items of #99 and #351 were not counted again.
+
+**What it found.** 286 gaps: 101 routine (class A as in #99), 151 less common (B) and 34 of wording (C). With the overlaps between areas merged, the routine ones are:
+- 37 in no plan;
+- about 45 planned only after 1.0, most by #99's question 3;
+- the rest planned before 1.0.
+
+The audit and its seven area reports are kept outside the repositories (the handbook folder, `zeff-gap-audit/`); the numbers G1 to G37 and L1 to L15 below are its own. Shown the audit with five questions, the owner answered the first "Small ones before 1.0", and took the recommended answer to each of the other four.
+
+*Decided.*
+
+1. **The routine gaps in no plan.** The 25 small ones (a printed line, or an option on machinery that exists) are built before 1.0, at the release whose own work they sit beside.
+
+   | Release | Gaps |
+   | --- | --- |
+   | 0.12.0 | G3, the results of a mapping by group gathered into one frame by `estimates()` (Stata's `statsby`); G7, the interval of a mean or a share in `summary(stats:)`, by group and weighted; G8, cumulative and valid per cent in a one-way `tabulate`, and `ci:` for each category's share; G12, a reducer `mode`; G18, `report` keeping, dropping and ordering terms, rows such as "Controls: yes" and the mean of the outcome; G29, `describe(detail: true)` as a codebook, with variable and value labels, distinct values and range; G31, `recode` and `label` on a list or range of variables; G32, `aggregate` over several variables and statistics by `each:`; G33, `distinct`, `duplicates` and `drop_missing` on whole rows when no variable is named; G34, `@` in the stub of `to_long` (`w@_inc`); G35, a note from `panel` on balance, span and gaps; G36, `lag`, `lead` and `diff` inside `add(by:)` by row order when the frame is not a panel |
+   | 0.13.0 | G2, an effect size with its interval on every test that estimates something (d for one sample and for pairs, the rank-biserial r, ε² of Kruskal–Wallis, Cramér's V, Fisher's odds ratio from `effect_size()`), as part of the definition of done; G9, the risk ratio, risk difference and odds ratio with intervals for a 2 × 2 table; G11, partial and part correlations (`correlation(controls:)`, and the zero-order, partial and part columns of a fit's `summary`); G13, the adjusted means with errors and intervals above `posthoc`'s comparisons; G14, Dunn's test after `kruskal_test`; G15, the overall F (a Wald F under robust errors), the residual standard error and the ANOVA table of a regression, and the likelihood-ratio χ² against the empty model under a glm; G16, the change in R² in `compare`; G19, `influence()` of a glm; G21, `exponentiate:` on `estimates`, `ci` and `report`; G22, intervals for every share of `confusion`; G24, `overlay: normal \| density` on `histogram`; G26, `plot()` and `coef_plot()` of a `margins` result; G27, `scale: count \| percent \| fraction` on `bar` and `bars` |
+
+   The 11 larger ones come after 1.0, each placed with its family when the plan of releases after 1.0 is next revised:
+   - G4, `each(...)` of #80;
+   - G5, survey designs reaching the descriptives, `tabulate` and the Rao–Scott test, with subpopulations (with the survey estimators);
+   - G6, imputed estimates of tests and descriptives pooled (with `impute`);
+   - G10, the Cochran–Mantel–Haenszel test with Breslow–Day (with the cross-tables of several variables);
+   - G17, the F test of absorbed fixed effects, and `compare` of such a fit with the pooled one;
+   - G20, the test of a whole term and the analysis of deviance;
+   - G23, the ROC curve of a measured marker without a model;
+   - G25, the means and profile plot of an `anova` or `t_test` result;
+   - G28, a lowess curve in `residual_plot` and `scatter`;
+   - G30, missing values kept apart by their codes;
+   - G37, monthly and quarterly periods in a panel.
+
+2. **A bootstrap interval wherever an interval is printed.** `bootstrap` becomes a word of the `ci:` option on every function that prints an interval, at 0.13.0 with the general `bootstrap()` it rests on. It comes with the shared `reps:`, `seed:` and `type: percentile | bca | normal`. In a panel, or under a study (#373), it resamples the unit and not the row.
+
+   It is refused, with a message naming the route to take, where the bootstrap is unsound:
+   - the minimum, the maximum and extreme quantiles;
+   - the p-value of a test that estimates nothing, which is `permutation_test`'s work;
+   - the adjusted intervals of `posthoc`;
+   - Fisher's test and exact binomial intervals, which are exact already.
+
+   Models keep `se: bootstrap` as #252 and #357 have it.
+
+3. **Routine items planned after 1.0, brought forward.** Each comes to the release that builds its family. This amends #99's question 3 in these items, #53 in the weights of `tabulate` and `correlation` and in Newey–West errors, and #104 in simple effects.
+
+   | | Items | Release |
+   | --- | --- | --- |
+   | L1 | Expected counts, raw, standardised and adjusted residuals, Cramér's V and the likelihood-ratio χ² of a cross-table | 0.13.0 |
+   | L2 | The interval and the one-sided p-value of a correlation | 0.13.0 |
+   | L3 | Weights on `tabulate` and `correlation` | 0.12.0 |
+   | L4 | The interval of a median or of any quantile | 0.13.0 |
+   | L5 | The upper-tail quantile of a distribution | 0.12.0 |
+   | L6 | The exact binomial test, the two-sample Kolmogorov–Smirnov test, `level:` on `fisher_test`, McNemar's odds ratio | 0.13.0 |
+   | L7 | Simple effects after an interaction; Dunnett's comparison with a control | 0.13.0 |
+   | L9 | HC0, clustering on two variables, Newey–West errors | 0.13.0 |
+   | L10 | DFBETAS, DFFITS and standardised residuals; GVIF; the Stock–Yogo critical values beside the Cragg–Donald F; the likelihood-ratio test in `compare` | 0.13.0 |
+   | L11 | The Breusch–Pagan test for random effects, with `panel_reg` | 0.14.0 |
+   | L12 | Profile-likelihood intervals; the cloglog and log links; the test of parallel lines with `ordinal`; Firth's logit | 0.13.0 |
+
+   These stay after 1.0, as planned:
+   - L8, repeated-measures ANOVA and the Friedman and sign tests;
+   - L13, the further plots (means with error bars computed, several plots in one figure, violins, scatter-plot matrices, added-variable plots);
+   - L14, interpolation, rolling windows and `lag` on one series;
+   - L15, the whole families.
+
+4. **Statistical process control** is planned after 1.0 as a release of its own: Shewhart charts (x̄, R, s, p, np, c, u), EWMA and CUSUM charts, Pareto charts of defects, and process capability. It is placed when the plan of releases after 1.0 is next revised.
+
+5. **Weighted quantiles follow R.** Under frequency weights, `median` and `quantile` give the quantile of the replicated rows under `type:`, so weights of 1 on every row give the unweighted result: 2.5 for the median of 1, 2, 3, 4, where the rule of October gave 2. Under analytic and sampling weights they follow Stata's rule, the mean of the two values on either side where the cumulative weight reaches the share exactly. This revises the weighted formulas recorded in `docs/decisions.md` (question 1 of October 2026) and the pages of `median` and `quantile`. It is built at 0.12.0, with #240's descriptives.
+
+*Not ruled here.* The following are kept in the audit's reports, and come back when each release after 1.0 is planned:
+- the class B and C items;
+- the families in no plan other than process control: multiple-response sets, seasonal decomposition, spectral analysis, probit dose–response, optimal scaling, fitting a distribution, relative importance and Bayes factors for the tests;
+- the k-nearest neighbours and neural networks dropped by #371.
+
+*Found on the way.* The faults the audit met are passed to the session building 0.11.0:
+- on a monthly panel timed by dates, every `lag` and `diff` is missing with no warning;
+- `effect:` is accepted and ignored by a one-sample or paired `t_test`;
+- `compare` refuses a fit with fixed effects with a message about row counts that are equal;
+- `bars(position: fill)` titles its axis "count";
+- `influence_plot` cuts a label at the panel's edge;
+- a statement in a loop repeats its warning once for each different count.
+
+#61, #271 and #279 serve the bootstrap of 0.13.0, so their deadlines become 0.13.0.
+
+*Specification.* Under the freeze (#40) nothing is changed now. The catalogue rows, the help contract's definition of done (point 1, G2) and the sections that describe each function are amended at the steps that build them, logged in `docs/spec_changes.md`. The plans of 0.12.0 and 0.13.0 take these steps when they are written, kept near sixty steps by the owner's rule of 13 December.
