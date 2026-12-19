@@ -1,0 +1,16 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 0,
+  "value": {
+    "type": "Formula",
+    "text": "log(wage) ~ educ + exper^2 + female:union - 1",
+    "outcome": "log(wage)",
+    "terms": ["educ", "exper^2", "female:union"],
+    "intercept": false,
+    "state": 0
+  }
+}

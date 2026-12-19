@@ -134,3 +134,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 
 **Next.** Step 27c, `[engine]` (model 1 · high): the schema of results, plots, formulas, graphs and functions, and the whole suite.
 
+## 19 December 2026, step 27c: plots, formulas, graphs and functions in the schema of results
+
+**Done.** Every kind of value the language has is now written in the schema and read back as itself. A plot is public as its scene, the versioned form every writer of figures reads, with its printed form, and its state holds what the script asked for. A formula, terms, instruments and an expression are public as they are written, and their state holds the terms as the engine reads them. A causal graph and a function are public whole. The page is complete, with sections 9 to 12 for the new kinds. The cross-platform report now reads back every value its own scripts print, on each target, and says how many.
+
+**Green.** The full routine: 10 parts in 13.2 minutes, 3,713 tests passed and 20 ignored in 459 test programs. Both lints clean, and the lint of the browser build. The web tests: 13, 1 and 10 pass. The engine file is 4,116.7 kB as sent, the readers' file 2,157.7 kB, a cold start 57.3 ms, and all three limits hold. The conformance report gained 30 lines and changed three, the two that digest its script and the one value whose line number moved, and two runs of it agree. Against R: the 20 counts of a histogram's scene are those of `hist`, and a density's 512 heights are within 9.7e-06 of `density`. CI: the run of step 27b passed. The run of step 27 lost its macOS runner part-way, with no log, and that job was started again.
+
+**For the owner.** Nothing to decide. One fault of step 19b was found on the way and is mended in the commit after this one: the build script of the columns crate made every build command compile the engine again, which had also pushed the nightly fuzzing past its time limit.
+
+**Next.** Step 28, `[engine]` (model 1 · high): the run record, version 1.
+

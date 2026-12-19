@@ -960,6 +960,8 @@ pub(super) fn test_restore(
     })
 }
 
+pub(super) mod plots;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1202,6 +1204,302 @@ mod tests {
             residual_ms: 0.75,
             n: 12.0,
         }));
+    }
+
+    /// Every case of every choice a plot holds, and a diagram with its graph.
+    #[test]
+    fn every_part_of_a_plot_is_kept() {
+        use zeff_core::dag::{Dag, Edge, Link};
+        use zeff_core::value::{
+            Aesthetic, Arrangement, AxisKind, BinRule, BinScale, Coord, Diagram, FacetScales,
+            Kernel, LegendPlace, Mark, Palette, PlotAxis, PlotComputed, PlotConstant, PlotFacet,
+            PlotLabels, PlotLayer, PlotMapping, PlotScale, PlotSetting, PlotTheme, Sides, Stacking,
+            Stairs, Stat, ThemeMode, ThemeName,
+        };
+        use zeff_numeric::random::Stream;
+        let aesthetics = [
+            Aesthetic::X,
+            Aesthetic::Y,
+            Aesthetic::Color,
+            Aesthetic::Fill,
+            Aesthetic::Size,
+            Aesthetic::Shape,
+            Aesthetic::Group,
+            Aesthetic::Label,
+            Aesthetic::Linetype,
+            Aesthetic::Low,
+            Aesthetic::High,
+        ];
+        let settings = [
+            PlotSetting::Colour {
+                hex: "#4682b4".to_string(),
+                written: "steelblue".to_string(),
+            },
+            PlotSetting::Size(2.5),
+            PlotSetting::Place(-0.0),
+            PlotSetting::Moment(1e15),
+        ];
+        let mut constants: Vec<PlotConstant> = aesthetics
+            .iter()
+            .zip(settings.iter().cycle())
+            .map(|(aesthetic, value)| PlotConstant {
+                aesthetic: *aesthetic,
+                value: value.clone(),
+            })
+            .collect();
+        for name in zeff_plot::shape::NAMED {
+            constants.push(PlotConstant {
+                aesthetic: Aesthetic::Shape,
+                value: PlotSetting::Shape(name),
+            });
+        }
+        for line in zeff_plot::drawing::LineType::ALL {
+            constants.push(PlotConstant {
+                aesthetic: Aesthetic::Linetype,
+                value: PlotSetting::Line(line.name()),
+            });
+        }
+        same(&constants);
+        let marks = vec![
+            Mark::Points,
+            Mark::Lines,
+            Mark::Step(Stairs::LevelFirst),
+            Mark::Step(Stairs::UprightFirst),
+            Mark::Step(Stairs::Halfway),
+            Mark::Area(Stacking::Overlay),
+            Mark::Area(Stacking::Stack),
+            Mark::Area(Stacking::Share),
+            Mark::Ribbon,
+            Mark::Hline,
+            Mark::Vline,
+            Mark::Rug(Sides::X),
+            Mark::Rug(Sides::Y),
+            Mark::Rug(Sides::Both),
+            Mark::Bars(Arrangement::Stack),
+            Mark::Bars(Arrangement::Dodge),
+            Mark::Bars(Arrangement::Share),
+            Mark::Tile,
+            Mark::Text,
+            Mark::Box(true),
+            Mark::Box(false),
+            Mark::Errorbars,
+        ];
+        let mut stats = vec![
+            None,
+            Some(Stat::Line { level: 0.9 }),
+            Some(Stat::Confidence { level: 0.99 }),
+        ];
+        for (rule, scale) in [
+            (BinRule::Count(40), BinScale::Count),
+            (BinRule::Sturges, BinScale::Density),
+            (BinRule::Scott, BinScale::Fraction),
+            (BinRule::Fd, BinScale::Percent),
+        ] {
+            stats.push(Some(Stat::Bins {
+                rule,
+                binwidth: Some(0.5),
+                start: None,
+                scale,
+            }));
+        }
+        for kernel in [
+            Kernel::Gaussian,
+            Kernel::Epanechnikov,
+            Kernel::Rectangular,
+            Kernel::Triangular,
+            Kernel::Biweight,
+            Kernel::Cosine,
+        ] {
+            stats.push(Some(Stat::Density {
+                bandwidth: None,
+                adjust: 1.5,
+                kernel,
+            }));
+        }
+        let values = Rc::new(Column::floats([Some(1.5), None, Some(-0.0)]).0);
+        let mut stream = Stream::for_call(u64::MAX - 5, 3, 1, 2);
+        for _ in 0..7 {
+            stream.next_u32();
+        }
+        let layers: Vec<PlotLayer> = marks
+            .into_iter()
+            .zip(stats.into_iter().cycle())
+            .enumerate()
+            .map(|(i, (mark, stat))| PlotLayer {
+                mark,
+                data: None,
+                alpha: 0.3,
+                size: (i % 2 == 0).then_some(2.0),
+                jitter: 0.25,
+                nudge: (0.5, -0.5),
+                width: None,
+                stream: (i % 3 == 0).then(|| stream.clone()),
+                stat,
+                computed: vec![(Aesthetic::Y, values.clone())],
+                mappings: vec![PlotMapping {
+                    aesthetic: Aesthetic::X,
+                    variable: "log(wage)".to_string(),
+                    computed: Some(PlotComputed {
+                        expr: ColumnExpr::Var("wage".to_string()),
+                        values: values.clone(),
+                    }),
+                }],
+                constants: Vec::new(),
+            })
+            .collect();
+        same(&layers);
+        same(&vec![
+            Coord::Cartesian,
+            Coord::Flip,
+            Coord::Fixed(1.5),
+            Coord::Polar,
+        ]);
+        same(&vec![
+            PlotScale {
+                aesthetic: Aesthetic::Color,
+                palette: Palette::OkabeIto,
+                limits: None,
+            },
+            PlotScale {
+                aesthetic: Aesthetic::Fill,
+                palette: Palette::Viridis,
+                limits: Some((0.0, 1.0)),
+            },
+            PlotScale {
+                aesthetic: Aesthetic::Color,
+                palette: Palette::Colours(vec![("#ff0000".to_string(), "red".to_string())]),
+                limits: None,
+            },
+            PlotScale {
+                aesthetic: Aesthetic::Size,
+                palette: Palette::Sizes {
+                    smallest: None,
+                    largest: 4.0,
+                },
+                limits: None,
+            },
+            PlotScale {
+                aesthetic: Aesthetic::Shape,
+                palette: Palette::Shapes(zeff_plot::shape::NAMED.to_vec()),
+                limits: None,
+            },
+        ]);
+        for kind in [
+            AxisKind::Linear,
+            AxisKind::Log,
+            AxisKind::Sqrt,
+            AxisKind::Date,
+        ] {
+            same(&PlotAxis {
+                aesthetic: Aesthetic::X,
+                kind,
+                limits: (None, Some(10.0)),
+                breaks: Some(vec![1.0, 10.0]),
+                labels: Some(vec!["one".to_string(), "ten".to_string()]),
+                pattern: Some("%Y".to_string()),
+            });
+        }
+        for scales in [
+            FacetScales::Fixed,
+            FacetScales::Free,
+            FacetScales::FreeX,
+            FacetScales::FreeY,
+        ] {
+            same(&PlotFacet {
+                by: vec!["industry".to_string()],
+                rows: None,
+                cols: Some("female".to_string()),
+                scales,
+            });
+        }
+        for (name, mode) in [
+            (ThemeName::Journal, ThemeMode::Light),
+            (ThemeName::Minimal, ThemeMode::Dark),
+            (ThemeName::Slide, ThemeMode::Light),
+            (ThemeName::Screen, ThemeMode::Dark),
+        ] {
+            same(&PlotTheme {
+                name,
+                base_size: Some(11.0),
+                mode,
+            });
+        }
+        same(&vec![
+            LegendPlace::Right,
+            LegendPlace::Top,
+            LegendPlace::Bottom,
+            LegendPlace::None,
+            LegendPlace::Direct,
+        ]);
+        same(&PlotLabels {
+            title: Some("a \"title\"".to_string()),
+            subtitle: None,
+            x: Some(String::new()),
+            y: None,
+            color: Some("é".to_string()),
+            caption: None,
+            fill: None,
+            size: None,
+            shape: None,
+        });
+        let dag = Dag::new(
+            vec!["z".to_string(), "x".to_string(), "y".to_string()],
+            vec![
+                Edge {
+                    from: 0,
+                    to: 1,
+                    link: Link::Directed,
+                },
+                Edge {
+                    from: 1,
+                    to: 2,
+                    link: Link::Bidirected,
+                },
+                Edge {
+                    from: 0,
+                    to: 2,
+                    link: Link::Undirected,
+                },
+            ],
+            vec![2, 0],
+            vec![1],
+        );
+        same(&Diagram {
+            dag: Rc::new(dag),
+            exposure: Some(1),
+            outcome: None,
+            right: true,
+            same_rank: vec![vec![0, 1], Vec::new()],
+            spacing: Some((1.5, 2.0)),
+            at: Some(vec![(0.0, 1.0), (-1.0, 0.5), (2.0, 2.0)]),
+        });
+        // A stream is kept wherever it stands, and what is no stream is refused.
+        let mut r = Reader {
+            tables: &[],
+            used: Vec::new(),
+            depth: 0,
+            state: None,
+        };
+        let parse = |text: &str| Json::parse(text).unwrap();
+        assert!(Stream::restore(&parse("[\"1\", \"2\", \"0\", \"0\", \"0\"]"), &mut r).is_ok());
+        assert!(Stream::restore(&parse("[\"1\", \"2\", \"0\", \"0\"]"), &mut r).is_err());
+        assert!(Stream::restore(&parse("[\"1\", \"g\", \"0\", \"0\", \"0\"]"), &mut r).is_err());
+        assert!(
+            Stream::restore(
+                &parse("[\"1\", \"100000000\", \"0\", \"0\", \"0\"]"),
+                &mut r
+            )
+            .is_err()
+        );
+        assert!(Mark::restore(&parse("{\"is\": \"pie\"}"), &mut r).is_err());
+        assert!(
+            PlotSetting::restore(&parse("{\"is\": \"shape\", \"name\": \"heart\"}"), &mut r)
+                .is_err()
+        );
+        assert!(
+            PlotSetting::restore(&parse("{\"is\": \"line\", \"name\": \"wavy\"}"), &mut r).is_err()
+        );
+        assert!(Coord::restore(&parse("{\"is\": \"map\"}"), &mut r).is_err());
     }
 
     #[test]

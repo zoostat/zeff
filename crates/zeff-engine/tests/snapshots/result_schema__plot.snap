@@ -1,0 +1,141 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: "round(&values[1]).description"
+---
+{
+  "zeff_result": 1,
+  "tables": 2,
+  "value": {
+    "type": "Plot",
+    "scene": {
+      "zeff_scene": 1,
+      "layout": {
+        "rows": 1,
+        "columns": 1
+      },
+      "scales": [
+        {
+          "id": "x",
+          "kind": "linear",
+          "title": "x",
+          "limits": [0.9, 3.1],
+          "breaks": [1, 1.5, 2, 2.5, 3],
+          "labels": ["1", "1.5", "2", "2.5", "3"],
+          "range": null
+        },
+        {
+          "id": "y",
+          "kind": "linear",
+          "title": "y",
+          "limits": [0.85, 4.15],
+          "breaks": [1, 1.5, 2, 2.5, 3, 3.5, 4],
+          "labels": ["1", "1.5", "2", "2.5", "3", "3.5", "4"],
+          "range": null
+        }
+      ],
+      "guides": {
+        "axes": [
+          {
+            "scale": "x",
+            "position": "bottom"
+          },
+          {
+            "scale": "y",
+            "position": "left"
+          }
+        ],
+        "legends": []
+      },
+      "panels": [
+        {
+          "row": 1,
+          "column": 1,
+          "x": "x",
+          "y": "y",
+          "layers": [
+            {
+              "mark": "points",
+              "x": [1, 2, 3],
+              "y": [2.5, 1, 4],
+              "color": null,
+              "size": 4.5,
+              "shape": "circle",
+              "alpha": 1,
+              "data": "d",
+              "rows": [1, 2, 3]
+            }
+          ]
+        }
+      ],
+      "notes": []
+    },
+    "summary": {
+      "type": "Table",
+      "title": "plot: d, y against x",
+      "before": [],
+      "columns": [
+        {
+          "name": "axis",
+          "align": "left"
+        },
+        {
+          "name": "title",
+          "align": "left"
+        },
+        {
+          "name": "scale",
+          "align": "left"
+        },
+        {
+          "name": "limits",
+          "align": "left"
+        },
+        {
+          "name": "breaks",
+          "align": "left"
+        }
+      ],
+      "rows": 2,
+      "cells": 0,
+      "rules": [],
+      "after": [],
+      "more": [
+        {
+          "type": "Table",
+          "title": "",
+          "before": [],
+          "columns": [
+            {
+              "name": "layer",
+              "align": "right"
+            },
+            {
+              "name": "mark",
+              "align": "left"
+            },
+            {
+              "name": "data",
+              "align": "left"
+            },
+            {
+              "name": "marks",
+              "align": "right"
+            },
+            {
+              "name": "settings",
+              "align": "left"
+            }
+          ],
+          "rows": 1,
+          "cells": 1,
+          "rules": [],
+          "after": [],
+          "more": [],
+          "behind": null
+        }
+      ],
+      "behind": null
+    },
+    "state": 0
+  }
+}

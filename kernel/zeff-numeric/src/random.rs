@@ -99,11 +99,76 @@ impl Stream {
     pub fn draws(&self) -> u64 {
         self.position / 2
     }
+
+    /// The stream as it stands, as five whole numbers from which [`Stream::from_state`]
+    /// makes it again: the seed, the ordinal, the pass, the call, and the number of words
+    /// handed out so far. A stream kept with a value is written by these (the schema of
+    /// results; release 0.11.0, step 27c).
+    pub fn state(&self) -> [u64; 5] {
+        [
+            u64::from(self.key[0]) | (u64::from(self.key[1]) << 32),
+            u64::from(self.ordinal),
+            u64::from(self.pass),
+            u64::from(self.call),
+            self.position,
+        ]
+    }
+
+    /// The stream [`Stream::state`] describes, which draws on as that one would; `None` for
+    /// five numbers that are the state of no stream.
+    pub fn from_state(state: [u64; 5]) -> Option<Stream> {
+        let [seed, ordinal, pass, call, position] = state;
+        let mut stream = Stream::for_call(
+            seed,
+            u32::try_from(ordinal).ok()?,
+            u32::try_from(pass).ok()?,
+            u32::try_from(call).ok()?,
+        );
+        // The block a stream holds is the block of the last word it handed out.
+        let block_index = position.checked_sub(1).map_or(0, |last| last / 4);
+        if block_index > u64::from(u32::MAX) {
+            return None;
+        }
+        if block_index != 0 {
+            stream.block = philox4x32_10(
+                [block_index as u32, stream.call, stream.ordinal, stream.pass],
+                stream.key,
+            );
+            stream.block_index = block_index;
+        }
+        stream.position = position;
+        Some(stream)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A stream made again from its state is the same stream, wherever it stood, and draws
+    /// the same numbers from there on.
+    #[test]
+    fn a_stream_is_made_again_from_its_state() {
+        for (seed, ordinal, pass, call) in [(0, 0, 0, 0), (42, 3, 0, 1), (u64::MAX, 7, 2, 5)] {
+            let mut stream = Stream::for_call(seed, ordinal, pass, call);
+            for drawn in 0..23 {
+                let mut again = Stream::from_state(stream.state()).expect("a state");
+                assert_eq!(again, stream, "after {drawn} words");
+                let mut onward = stream.clone();
+                for _ in 0..9 {
+                    assert_eq!(again.next_u32(), onward.next_u32());
+                }
+                stream.next_u32();
+            }
+        }
+        assert_eq!(
+            Stream::from_state([1, u64::from(u32::MAX) + 1, 0, 0, 0]),
+            None
+        );
+        assert_eq!(Stream::from_state([1, 0, u64::MAX, 0, 0]), None);
+        assert_eq!(Stream::from_state([1, 0, 0, 1 << 40, 0]), None);
+        assert_eq!(Stream::from_state([1, 0, 0, 0, u64::MAX]), None);
+    }
 
     /// The known-answer vectors of the Random123 library (kat_vectors, philox4x32-10).
     #[test]

@@ -2118,3 +2118,7 @@ The page `docs/spec/zeff_result_schema.md` is new: version 1 of the schema secti
 ## 18 December 2026 — zeff_result_schema.md, sections 1, 3 and 7 to 10: fits and test results, the state, and the preview (release 0.11.0, step 27b)
 
 The page gains section 7, the public members of a fitted model with its coefficient table, section 8, those of a test result, and section 9, the state: the engine's own files beside a result, which are no part of the schema. Section 3 lists the two types, and the old section 7 is section 10. Section 1 names the state's files and says that until Zeff 1.0 the schema is in preview with the language, as the edition is. No other document changes.
+
+## 19 December 2026 — zeff_result_schema.md, sections 1, 3 and 9 to 14: plots, formulas, graphs and functions (release 0.11.0, step 27c)
+
+The page gains section 9, a plot as its scene, section 10, a formula, section 11, a causal graph, and section 12, a function. The state is now section 13 and what a reader may rely on section 14. Section 3 lists the seven new types, says that a `Term` that is an expression has a state, and no longer says that kinds are still to come. Section 1 names a plot and a formula among the values with a state. No other document changes.

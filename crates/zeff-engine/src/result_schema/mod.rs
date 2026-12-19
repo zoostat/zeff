@@ -19,9 +19,12 @@ pub mod json;
 mod state;
 
 use json::Json;
+use state::Kept;
 use std::rc::Rc;
 use zeff_columns::{Column, ColumnType, Table as Columns};
-use zeff_core::value::{Align, Behind, Distribution, Failure, Frame, Table, TypeValue, Value};
+use zeff_core::value::{
+    Align, Behind, Distribution, Failure, Frame, FunctionValue, Table, Term, TypeValue, Value,
+};
 
 /// The version of the schema this engine writes, the member `zeff_result` of a description.
 pub const VERSION: u32 = 1;
@@ -60,10 +63,11 @@ pub struct State {
 /// Why a value was not written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NotWritten {
-    /// A kind of value whose part of the schema is built in a later step: the kind's name.
-    Later(&'static str),
     /// A table could not be made as an Arrow file.
     Table(String),
+    /// The scene of a plot is not JSON as this schema holds it, which is a fault of the
+    /// engine.
+    Scene,
     /// The value nests deeper than [`DEEPEST`]: a list in a list in a list, and so on.
     Deep,
 }
@@ -71,15 +75,10 @@ pub enum NotWritten {
 impl std::fmt::Display for NotWritten {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            NotWritten::Later(ty) => {
-                write!(
-                    f,
-                    "a value of type {ty} is not yet in the schema of results"
-                )
-            }
             NotWritten::Table(why) => {
                 write!(f, "a table of the result could not be written: {why}")
             }
+            NotWritten::Scene => write!(f, "the scene of a plot could not be written"),
             NotWritten::Deep => write!(
                 f,
                 "a value nested more than {DEEPEST} deep is not in the schema of results"
@@ -388,6 +387,11 @@ impl Writer {
             return Err(NotWritten::Deep);
         }
         Ok(())
+    }
+
+    /// Terms as they are written, one text for each.
+    fn written(terms: &[Term]) -> Json {
+        Json::Array(terms.iter().map(|term| Json::text(&term.text)).collect())
     }
 
     /// Keep the state `write` makes, whose tables go beside the state and not beside the
@@ -723,14 +727,99 @@ impl Writer {
                 members.push(("state", state));
                 Self::typed("TestResult", members)
             }
-            Value::Plot(_) => return Err(NotWritten::Later("Plot")),
-            Value::Formula(_) => return Err(NotWritten::Later("Formula")),
-            Value::Dag(_) => return Err(NotWritten::Later("Dag")),
-            Value::Terms(_) => return Err(NotWritten::Later("Terms")),
-            Value::Instruments { .. } => return Err(NotWritten::Later("Instruments")),
-            Value::Function(_) => return Err(NotWritten::Later("Fn")),
-            Value::TermExpr { .. } => return Err(NotWritten::Later("TermExpr")),
-            Value::Expr { .. } => return Err(NotWritten::Later("Expr")),
+            Value::Plot(plot) => {
+                let mut members = state::plots::plot_public(plot, self)?;
+                members.push(("state", self.state(|w| state::plots::plot_state(plot, w))?));
+                Self::typed("Plot", members)
+            }
+            // A formula, terms and an expression are public as they are written. The tree
+            // the engine holds of each is its state.
+            Value::Formula(formula) => Self::typed(
+                "Formula",
+                vec![
+                    ("text", Json::text(formula.to_string())),
+                    (
+                        "outcome",
+                        Json::optional_text(formula.outcome.as_ref().map(|t| t.text.as_str())),
+                    ),
+                    ("terms", Self::written(&formula.terms)),
+                    ("intercept", Json::Bool(formula.intercept)),
+                    ("state", self.state(|w| formula.keep(w))?),
+                ],
+            ),
+            Value::Dag(dag) => {
+                let Json::Object(members) = dag.keep(self)? else {
+                    unreachable!("a graph is kept as an object")
+                };
+                let mut node = vec![("type".to_string(), Json::text("Dag"))];
+                node.extend(members);
+                Json::Object(node)
+            }
+            Value::Terms(terms) => Self::typed(
+                "Terms",
+                vec![
+                    ("terms", Self::written(terms)),
+                    ("state", self.state(|w| terms.keep(w))?),
+                ],
+            ),
+            Value::Instruments {
+                endogenous,
+                excluded,
+                included,
+            } => Self::typed(
+                "Instruments",
+                vec![
+                    ("endogenous", Self::written(endogenous)),
+                    ("excluded", Self::written(excluded)),
+                    ("included", Self::written(included)),
+                    (
+                        "state",
+                        self.state(|w| {
+                            Ok(Json::object(vec![
+                                ("endogenous", endogenous.keep(w)?),
+                                ("excluded", excluded.keep(w)?),
+                                ("included", included.keep(w)?),
+                            ]))
+                        })?,
+                    ),
+                ],
+            ),
+            Value::Function(function) => {
+                let mut captured = Vec::with_capacity(function.captured.len());
+                for (binding, value) in &function.captured {
+                    captured.push(Json::object(vec![
+                        ("binding", Json::count(*binding)),
+                        ("value", self.node(value)?),
+                    ]));
+                }
+                Self::typed(
+                    "Fn",
+                    vec![
+                        ("package", Json::optional_text(function.package.as_deref())),
+                        ("name", Json::text(&function.name)),
+                        ("signature", Json::text(&function.signature)),
+                        ("arity", Json::count(function.arity)),
+                        ("rest", Json::Bool(function.rest)),
+                        ("script", function.script.map_or(Json::Null, Json::count)),
+                        ("captured", Json::Array(captured)),
+                    ],
+                )
+            }
+            // A term that is an expression is a term with a state.
+            Value::TermExpr { expr, text } => Self::typed(
+                "Term",
+                vec![
+                    ("name", Json::text(text)),
+                    ("state", self.state(|w| expr.keep(w))?),
+                ],
+            ),
+            Value::Expr { expr, text } => Self::typed(
+                "Expr",
+                vec![
+                    ("text", Json::text(text)),
+                    ("state", self.state(|w| expr.keep(w))?),
+                ],
+            ),
         })
     }
 }
@@ -859,6 +948,15 @@ impl<'a> Reader<'a> {
             state.used = of_state.used;
         }
         out
+    }
+
+    /// What the state of a value holds whose state is the whole of what is read back: a
+    /// formula, terms, an expression.
+    fn kept<T: Kept>(&mut self, node: &Json, what: &str) -> Result<T, Malformed> {
+        self.with_state(node, |state, _, s| {
+            let state = state.ok_or_else(|| wrong(format!("{what} has no state")))?;
+            T::restore(state, s)
+        })
     }
 
     /// The table a member names, which no other part of the value may name.
@@ -1137,7 +1235,66 @@ impl<'a> Reader<'a> {
             "Var" => Value::Var(text_of(node, "name")?),
             "Vars" => Value::Vars(texts_of(node, "names")?),
             "Word" => Value::Word(text_of(node, "word")?),
-            "Term" => Value::Term(text_of(node, "name")?),
+            // A term with a state is an expression. A term by its name has none.
+            "Term" => match node.get("state") {
+                None | Some(Json::Null) => Value::Term(text_of(node, "name")?),
+                Some(_) => Value::TermExpr {
+                    expr: self.kept(node, "a term that is an expression")?,
+                    text: text_of(node, "name")?,
+                },
+            },
+            "Expr" => Value::Expr {
+                expr: self.kept(node, "an expression")?,
+                text: text_of(node, "text")?,
+            },
+            "Formula" => Value::Formula(self.kept(node, "a formula")?),
+            "Terms" => Value::Terms(self.kept(node, "terms")?),
+            "Instruments" => {
+                let (endogenous, excluded, included) = self.with_state(node, |state, _, s| {
+                    let state = state.ok_or_else(|| wrong("instruments have no state"))?;
+                    Ok((
+                        Kept::restore(member(state, "endogenous")?, s)?,
+                        Kept::restore(member(state, "excluded")?, s)?,
+                        Kept::restore(member(state, "included")?, s)?,
+                    ))
+                })?;
+                Value::Instruments {
+                    endogenous,
+                    excluded,
+                    included,
+                }
+            }
+            "Dag" => Value::Dag(Rc::new(Kept::restore(node, self)?)),
+            "Fn" => {
+                let mut captured = Vec::new();
+                for kept in array_of(node, "captured")? {
+                    captured.push((
+                        count_of(kept, "binding")?,
+                        self.node(member(kept, "value")?)?,
+                    ));
+                }
+                Value::Function(FunctionValue {
+                    package: optional_text_of(node, "package")?,
+                    name: text_of(node, "name")?,
+                    script: match member(node, "script")? {
+                        Json::Null => None,
+                        _ => Some(count_of(node, "script")?),
+                    },
+                    arity: count_of(node, "arity")?,
+                    rest: member(node, "rest")?
+                        .as_bool()
+                        .ok_or_else(|| wrong("`rest` is not true or false"))?,
+                    signature: text_of(node, "signature")?,
+                    captured,
+                })
+            }
+            "Plot" => {
+                let plot = self.with_state(node, |state, p, s| {
+                    let state = state.ok_or_else(|| wrong("a plot has no state"))?;
+                    state::plots::plot_restore(node, state, p, s)
+                })?;
+                Value::Plot(Rc::new(plot))
+            }
             "Type" => Value::Type(TypeValue {
                 name: text_of(node, "name")?,
                 format: optional_text_of(node, "format")?,

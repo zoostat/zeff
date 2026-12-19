@@ -5214,8 +5214,40 @@ fn kept(text: &str) {
     });
 }
 
-/// Run a script of a case: the engine's `run_script`, through which every case goes, so that
-/// the scripts of the suite can be listed.
+thread_local! {
+    /// The values the scripts of the cases have printed and the frames they have bound, by
+    /// type: how many were written in the schema of results and read back as written, and
+    /// each that was not, for the line `results/suite`.
+    static READ_BACK: std::cell::RefCell<(std::collections::BTreeMap<&'static str, usize>, Vec<String>)> =
+        const { std::cell::RefCell::new((std::collections::BTreeMap::new(), Vec::new())) };
+}
+
+/// Why a value is not read back as it was written; `None` when it is. The value read from
+/// its files prints as the value did and writes the same files again, byte for byte.
+fn not_read_back(value: &zeff_core::value::Value) -> Option<String> {
+    use zeff_engine::result_schema::{read_files, write};
+    let files = match write(value).and_then(|written| written.files()) {
+        Ok(files) => files,
+        Err(error) => return Some(error.to_string()),
+    };
+    let back = match read_files(&files) {
+        Ok(back) => back,
+        Err(error) => return Some(error.to_string()),
+    };
+    if zeff_core::display::show(&back) != zeff_core::display::show(value) {
+        return Some("the value read back prints otherwise".to_string());
+    }
+    match write(&back).and_then(|written| written.files()) {
+        Ok(again) if again == files => None,
+        Ok(_) => Some("the value read back writes other files".to_string()),
+        Err(error) => Some(error.to_string()),
+    }
+}
+
+/// Run a script of a case: the engine's run, through which every case goes, so that the
+/// scripts of the suite can be listed. Every value the script prints and every frame it
+/// binds is written in the schema of results and read back (release 0.11.0, step 27c),
+/// and the count is kept for `results/suite`.
 fn run_script(
     fs: &dyn zeff_engine::fs::FileSystem,
     project: &zeff_engine::project::Project,
@@ -5223,7 +5255,70 @@ fn run_script(
     text: &str,
 ) -> zeff_engine::run::Outcome {
     kept(text);
-    zeff_engine::run::run_script(fs, project, script, text)
+    let (outcome, showing) = zeff_engine::run::run_script_showing(
+        fs,
+        project,
+        script,
+        text,
+        &zeff_engine::run::RunOptions::default(),
+        &zeff_engine::control::Control::new(),
+        None,
+    );
+    let printed = showing
+        .prints
+        .into_iter()
+        .flatten()
+        .map(|shown| shown.value);
+    let bound = showing
+        .frames
+        .into_iter()
+        .map(|(_, frame)| zeff_core::value::Value::Frame(frame));
+    for value in printed.chain(bound) {
+        let failure = not_read_back(&value);
+        READ_BACK.with(|read_back| {
+            let mut read_back = read_back.borrow_mut();
+            *read_back.0.entry(value.type_name()).or_default() += 1;
+            if let Some(why) = failure {
+                read_back.1.push(format!("a {}: {why}", value.type_name()));
+            }
+        });
+    }
+    outcome
+}
+
+/// What the scripts of the cases printed and bound, written and read back: the count by
+/// type, and every value that was not read back as written.
+fn suite_line() -> Line {
+    text("results/suite", &suite_report())
+}
+
+/// The report `results/suite` digests. It empties the count, so it is read once after the
+/// cases have run.
+fn suite_report() -> String {
+    let (counts, failures) =
+        READ_BACK.with(|read_back| std::mem::take(&mut *read_back.borrow_mut()));
+    let total: usize = counts.values().sum();
+    let by_type: Vec<String> = counts
+        .iter()
+        .map(|(ty, count)| format!("{ty} {count}"))
+        .collect();
+    let mut report = format!(
+        "{total} values written and read back: {}\n{} not read back as written\n",
+        by_type.join(", "),
+        failures.len()
+    );
+    for failure in &failures {
+        report.push_str(failure);
+        report.push('\n');
+    }
+    report
+}
+
+/// What the scripts of the cases printed and bound, written in the schema of results and
+/// read back: the text `results/suite` digests. The cases are run to find it.
+pub fn read_back() -> String {
+    let _ = all_cases_before_the_suite();
+    suite_report()
 }
 
 /// Every script the cases run, each once, in the order of the cases: what the formatter is
@@ -5258,7 +5353,7 @@ fn result_cases() -> Vec<Line> {
         Ok(project) => project,
         Err(_) => return vec![text("results/stderr", "the project did not open")],
     };
-    let script = "let d = frame(id = [1, 1, 2, 2], year = [2020, 2021, 2020, 2021], x = [1.5, -0.0, NA, 1e300], flag = [true, false, NA, true], note = [\"plain\", \"with, comma\", NA, \"é 😀\"], day = [to(\"2026-01-01\", Date), NA, to(\"1969-12-31\", Date), to(\"2026-03-01\", Date)], at = [to(\"2026-01-01 09:30:00\", DateTime), NA, to(\"1969-12-31 23:59:59\", DateTime), to(\"2026-03-01 00:00:00\", DateTime)], size = [\"small\", \"large\", NA, \"small\"])
+    let script = "seed(20261219)\nlet d = frame(id = [1, 1, 2, 2], year = [2020, 2021, 2020, 2021], x = [1.5, -0.0, NA, 1e300], flag = [true, false, NA, true], note = [\"plain\", \"with, comma\", NA, \"é 😀\"], day = [to(\"2026-01-01\", Date), NA, to(\"1969-12-31\", Date), to(\"2026-03-01\", Date)], at = [to(\"2026-01-01 09:30:00\", DateTime), NA, to(\"1969-12-31 23:59:59\", DateTime), to(\"2026-03-01 00:00:00\", DateTime)], size = [\"small\", \"large\", NA, \"small\"])
 let e = d.add(size = category(size, levels: [\"small\", \"medium\", \"large\"], ordered: true), code = id - 1).label(code, [0 => \"no\", 1 => \"yes\"]).panel(unit: id, time: year)
 let w = dataset(wages)
 let early = w.add(before = lag(wage)).head(5)
@@ -5286,6 +5381,20 @@ print(recent.t_test(wage, group: female))
 print(recent.anova(wage, group: industry))
 print(recent.anova(wage ~ industry * female))
 print(recent.glm(union ~ educ + exper, family: binomial).curve(type: roc))
+print(log(wage) ~ educ + exper^2 + female * union - 1)
+let g = dag {
+    ability -> training -> productivity
+    ability -> productivity
+    training -> tenure -> productivity
+    [age, region] -> training
+    latent ability
+}
+print(g)
+print(g.plot(exposure: training, outcome: productivity))
+print(recent.scatter(educ, wage, fit: linear, color: female))
+print(plot(recent, x: educ, y: wage, color: female).points(alpha: 0.3, jitter: 0.2).facet(by: industry, scales: free_y).scale_y(log).labels(title: \"Schooling and wages\", y: \"wage\").theme(minimal))
+print(plot(recent, x: wage).density())
+print(recent.histogram(wage, bins: 20))
 ";
     let (outcome, showing) = run_script_showing(
         &fs,
@@ -5334,6 +5443,13 @@ print(recent.glm(union ~ educ + exper, family: binomial).curve(type: roc))
 }
 
 fn all_cases() -> Vec<Line> {
+    let mut lines = all_cases_before_the_suite();
+    lines.push(suite_line());
+    lines
+}
+
+fn all_cases_before_the_suite() -> Vec<Line> {
+    READ_BACK.with(|read_back| *read_back.borrow_mut() = Default::default());
     let mut lines = reducer_cases();
     lines.extend(canary_cases());
     lines.extend(maths_cases());
@@ -5470,6 +5586,35 @@ mod tests {
             "a result changed: if that is intended, regenerate expected.txt with \
              `cargo run -p zeff-conformance > crates/zeff-conformance/expected.txt`"
         );
+    }
+
+    /// Every value the scripts of the cases print, and every frame they bind, is written
+    /// in the schema of results and read back as written (release 0.11.0, step 27c).
+    #[test]
+    fn every_value_of_the_scripts_is_read_back_as_written() {
+        let report = read_back();
+        println!("{report}");
+        let total: usize = report
+            .split(' ')
+            .next()
+            .and_then(|count| count.parse().ok())
+            .unwrap_or(0);
+        assert!(total > 500, "{report}");
+        assert!(
+            report.contains("\n0 not read back as written\n"),
+            "{report}"
+        );
+        for kind in [
+            "Frame",
+            "Table",
+            "Plot",
+            "RegFit",
+            "TestResult",
+            "Formula",
+            "Dag",
+        ] {
+            assert!(report.contains(&format!("{kind} ")), "{kind}: {report}");
+        }
     }
 
     #[test]

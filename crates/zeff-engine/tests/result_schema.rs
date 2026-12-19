@@ -9,7 +9,8 @@ use std::path::Path;
 use std::rc::Rc;
 use zeff_columns::{Column, Table as Columns};
 use zeff_core::value::{
-    Align, Behind, Distribution, Failure, Fit, Frame, Table, TestResult, TypeValue, Value,
+    Align, Behind, ColumnExpr, Distribution, Failure, FigureFormat, FigureRequest, FigureSize, Fit,
+    Frame, FunctionValue, Plot, Table, TestResult, TypeValue, Value,
 };
 use zeff_engine::control::Control;
 use zeff_engine::fs::MemoryFileSystem;
@@ -39,6 +40,19 @@ fn same(a: &Value, b: &Value) -> bool {
         }
         (Value::Fit(x), Value::Fit(y)) => same_fit(x, y),
         (Value::TestResult(x), Value::TestResult(y)) => same_test(x, y),
+        (Value::Plot(x), Value::Plot(y)) => same_plot(x, y),
+        (Value::Function(x), Value::Function(y)) => {
+            let captured = x.captured.len() == y.captured.len()
+                && x.captured
+                    .iter()
+                    .zip(&y.captured)
+                    .all(|((i, x), (j, y))| i == j && same(x, y));
+            let bare = |f: &FunctionValue| FunctionValue {
+                captured: Vec::new(),
+                ..f.clone()
+            };
+            captured && bare(x) == bare(y)
+        }
         (Value::Mapping(x), Value::Mapping(y)) => {
             x.len() == y.len()
                 && x.iter()
@@ -110,6 +124,22 @@ fn same_fit(a: &Fit, b: &Fit) -> bool {
     frames && plain(a) == plain(b)
 }
 
+/// Two plots are the same plot: every field, as the debugger prints it, and the frame.
+fn same_plot(a: &Plot, b: &Plot) -> bool {
+    let plain = |plot: &Plot| {
+        let mut plot = plot.clone();
+        plot.frame = through_a_file(&plot.frame);
+        for layer in &mut plot.layers {
+            if let Some(data) = &mut layer.data {
+                *data = through_a_file(data);
+            }
+        }
+        frames_through_files(&mut plot.summary);
+        format!("{plot:?}")
+    };
+    same_frame(&a.frame, &b.frame) && plain(a) == plain(b)
+}
+
 fn same_test(a: &TestResult, b: &TestResult) -> bool {
     let plain = |test: &TestResult| {
         let mut test = test.clone();
@@ -151,6 +181,20 @@ fn round(value: &Value) -> Written {
         same(&from_files, value),
         "read from files:\n{from_files:?}\n{value:?}"
     );
+    // A plot read back gives the same scene and is drawn as the same figure.
+    if let (Value::Plot(plot), Value::Plot(back)) = (value, &from_files) {
+        assert_eq!(
+            zeff_plot::scene::scene(back).to_json(),
+            zeff_plot::scene::scene(plot).to_json()
+        );
+        let request = FigureRequest {
+            format: FigureFormat::Svg,
+            size: FigureSize::OneColumn,
+            notes: true,
+        };
+        let drawn = |plot: &Plot| plot.figure.map(|writer| (writer.0)(plot, &request));
+        assert!(drawn(back) == drawn(plot), "the figure of a plot read back");
+    }
     let again = write(&from_files).unwrap().files().unwrap();
     for ((name, a), (_, b)) in again.iter().zip(&files) {
         assert!(
@@ -510,24 +554,296 @@ fn a_long_list_of_one_plain_type_is_a_column_and_any_other_list_is_its_items() {
     );
 }
 
-/// The kinds whose part of the schema is built in step 27c are reported, by the name of
-/// their kind, and nothing is written for them.
+/// Formulas, a causal graph, and plots of every sort: a diagram, the shorthands, a
+/// layered plot with panels, a scale and a theme, computed layers, fixed shapes and lines,
+/// and the plot of a fit.
+const KINDS: &str = r#"seed(20261219)
+let w = dataset(wages).where(year >= 2020)
+let k = 3
+print(wage ~ educ + exper^2 + female * union)
+print(log(wage) ~ educ + category(year) - 1)
+let g = dag {
+    ability -> training -> productivity
+    ability -> productivity
+    training -> tenure -> productivity
+    [age, region] -> training
+    latent ability
+}
+print(g)
+print(g.plot(exposure: training, outcome: productivity))
+print(w.scatter(educ, wage, fit: linear, color: female))
+print(plot(w, x: educ, y: wage, color: female).points(alpha: 0.3, jitter: 0.2).facet(by: industry, scales: free_y).scale_y(log).labels(title: "Schooling and wages", y: "wage").theme(minimal))
+print(w.histogram(wage, bins: 20))
+print(plot(w, x: wage).density())
+print(plot(w, x: industry, y: wage).boxplot().coord(flip))
+print(plot(w, x: educ, y: wage, shape: female, size: hours).points(color: "steelblue").scale(shape: ["circle", "triangle_open"], size: [1, 4]).hline(at: 25, style: dash_dot).legend(bottom).scale_x(limits: [8, 20], breaks: [8, 12, 16, 20]))
+print(w.reg(wage ~ educ + exper + female).coef_plot())
+print({m: wage ~ educ, g: g, k: k})
+"#;
+
 #[test]
-fn a_kind_of_a_later_step_is_reported_and_not_written() {
+fn formulas_graphs_and_plots_are_read_back() {
     let (fs, project) = project();
-    let script = "let w = dataset(wages)\nprint(wage ~ educ)\nprint({n: 1, model: wage ~ educ})\nprint(w.scatter(educ, wage))\n";
-    let values = values_of(&fs, &project, script);
-    let later: Vec<Result<Written, NotWritten>> = values.iter().map(write).collect();
-    assert_eq!(later[0], Err(NotWritten::Later("Formula")));
-    // A value inside another is met where it lies, and nothing of the outer one is written.
-    assert_eq!(later[1], Err(NotWritten::Later("Formula")));
-    assert_eq!(later[2], Err(NotWritten::Later("Plot")));
-    assert!(later[3].is_ok(), "the frame `w`");
-    assert_eq!(later.len(), 4);
+    let mut values = values_of(&fs, &project, KINDS);
+    assert!(matches!(values.pop(), Some(Value::Frame(_))));
+    let mut kinds = std::collections::BTreeMap::<&str, usize>::new();
+    for value in &values {
+        let written = round(value);
+        *kinds.entry(value.type_name()).or_default() += 1;
+        match value {
+            // A plot is its scene, in the scene's own versioned form, and a state.
+            Value::Plot(plot) => {
+                assert!(written.state.is_some());
+                let scene = zeff_plot::scene::scene(plot).to_json();
+                assert!(scene.contains("\"zeff_scene\""));
+                assert!(written.description.contains("\"zeff_scene\": "));
+                // The scene in the description is the scene, whatever the spacing.
+                let bare = |text: &str| -> String {
+                    text.chars().filter(|c| !c.is_whitespace()).collect()
+                };
+                assert!(bare(&written.description).contains(&bare(&scene)));
+            }
+            // A formula is public as it is written, and its tree is its state.
+            Value::Formula(formula) => {
+                assert!(written.state.is_some() && written.tables.is_empty());
+                assert!(
+                    written
+                        .description
+                        .contains(&format!("\"text\": \"{formula}\""))
+                );
+            }
+            // A graph is public whole.
+            Value::Dag(_) => assert!(written.state.is_none() && written.tables.is_empty()),
+            Value::Record(_) => assert!(written.state.is_some()),
+            other => panic!("{}", other.type_name()),
+        }
+    }
     assert_eq!(
-        NotWritten::Later("Plot").to_string(),
-        "a value of type Plot is not yet in the schema of results"
+        kinds.into_iter().collect::<Vec<_>>(),
+        [("Dag", 1), ("Formula", 2), ("Plot", 8), ("Record", 1)]
     );
+}
+
+/// The kinds a script hands to a function and does not print, made by hand: terms,
+/// instruments, a term that is an expression, an expression, and functions, one of them with
+/// a frame and a fit among the values it keeps.
+fn kinds_by_hand() -> Vec<(&'static str, Value)> {
+    let call = ColumnExpr::Call {
+        package: "core".to_string(),
+        name: "log".to_string(),
+        args: vec![Some(ColumnExpr::Var("wage".to_string()))],
+        rest: Vec::new(),
+        lifted: true,
+        returns: "Float".to_string(),
+    };
+    let ratio = ColumnExpr::Binary {
+        op: zeff_core::operators::Op::Div,
+        lhs: Box::new(ColumnExpr::Var("educ".to_string())),
+        rhs: Box::new(ColumnExpr::Float(2.5)),
+    };
+    let fit = fits().remove(0);
+    let frame = frames().remove(0);
+    vec![
+        (
+            "formula",
+            Value::Formula(zeff_testkit::formula(
+                "log(wage) ~ educ + exper^2 + female:union - 1",
+            )),
+        ),
+        (
+            "terms",
+            Value::Terms(zeff_testkit::terms("firm + industry:year")),
+        ),
+        (
+            "instruments",
+            Value::Instruments {
+                endogenous: zeff_testkit::terms("educ"),
+                excluded: zeff_testkit::terms("nearc4 + nearc2"),
+                included: zeff_testkit::terms("exper"),
+            },
+        ),
+        (
+            "term_expression",
+            Value::TermExpr {
+                expr: call,
+                text: "log(wage)".to_string(),
+            },
+        ),
+        (
+            "expression",
+            Value::Expr {
+                expr: ratio,
+                text: "educ / 2.5".to_string(),
+            },
+        ),
+        (
+            "function",
+            Value::Function(FunctionValue {
+                package: Some("stats".to_string()),
+                name: "mean".to_string(),
+                script: None,
+                arity: 1,
+                rest: false,
+                signature: "mean(x)".to_string(),
+                captured: Vec::new(),
+            }),
+        ),
+        (
+            "function_of_the_script",
+            Value::Function(FunctionValue {
+                package: None,
+                name: "scaled".to_string(),
+                script: Some(2),
+                arity: 2,
+                rest: true,
+                signature: "fn(x, by)".to_string(),
+                captured: vec![(4, Value::Int(3)), (9, frame), (11, fit)],
+            }),
+        ),
+    ]
+}
+
+/// Each of them is read back as itself, and its description is the stored one. The last
+/// is not stored: it holds a fit, whose description step 27b stores.
+#[test]
+fn the_kinds_a_script_does_not_print_are_read_back_and_described_as_stored() {
+    let kinds = kinds_by_hand();
+    assert_eq!(kinds.len(), 7);
+    for (name, value) in kinds {
+        let written = round(&value);
+        let stateless = matches!(&value, Value::Function(f) if f.captured.is_empty());
+        assert_eq!(written.state.is_none(), stateless, "{name}");
+        if name != "function_of_the_script" {
+            insta::assert_snapshot!(name, written.description);
+        } else {
+            assert_eq!(written.tables.len(), 3, "a frame, and a fit's two tables");
+        }
+    }
+    // A graph and a plot of three points, from a script.
+    let (fs, project) = project();
+    let script = "let d = frame(x = [1, 2, 3], y = [2.5, 1, 4])\nprint(dag {\n    z -> x -> y\n    z -> y\n    u <-> y\n    latent z\n})\nprint(d.scatter(x, y))\n";
+    let values = values_of(&fs, &project, script);
+    insta::assert_snapshot!("graph", round(&values[0]).description);
+    insta::assert_snapshot!("plot", round(&values[1]).description);
+}
+
+/// A description of one of these kinds that is not of the schema is refused.
+#[test]
+fn a_graph_or_a_function_that_is_not_of_the_schema_is_refused() {
+    let graph = |nodes: &str, edges: &str, latent: &str| {
+        format!(
+            "{{\"zeff_result\": 1, \"tables\": 0, \"value\": {{\"type\": \"Dag\", \"nodes\": {nodes}, \"edges\": {edges}, \"latent\": {latent}, \"selected\": []}}}}"
+        )
+    };
+    assert!(
+        read(
+            &graph(
+                "[\"x\", \"y\"]",
+                "[{\"from\": \"x\", \"to\": \"y\", \"link\": \"->\"}]",
+                "[]"
+            ),
+            &[]
+        )
+        .is_ok()
+    );
+    for (nodes, edges, latent, why) in [
+        ("[\"x\", \"x\"]", "[]", "[]", "a graph names a node twice"),
+        (
+            "[\"x\"]",
+            "[{\"from\": \"x\", \"to\": \"y\", \"link\": \"->\"}]",
+            "[]",
+            "a graph names a node it does not have",
+        ),
+        (
+            "[\"x\"]",
+            "[]",
+            "[\"z\"]",
+            "a graph names a node it does not have",
+        ),
+        (
+            "[\"x\", \"y\"]",
+            "[{\"from\": \"x\", \"to\": \"y\", \"link\": \"=>\"}]",
+            "[]",
+            "a word of Link was expected",
+        ),
+        ("[\"x\"]", "{}", "[]", "a list of edges was expected"),
+    ] {
+        assert_eq!(refused(&graph(nodes, edges, latent), &[]), why);
+    }
+    let function = |rest: &str, script: &str| {
+        format!(
+            "{{\"zeff_result\": 1, \"tables\": 0, \"value\": {{\"type\": \"Fn\", \"package\": null, \"name\": \"f\", \"signature\": \"f()\", \"arity\": 0, \"rest\": {rest}, \"script\": {script}, \"captured\": []}}}}"
+        )
+    };
+    assert!(read(&function("false", "null"), &[]).is_ok());
+    assert!(read(&function("true", "3"), &[]).is_ok());
+    assert_eq!(
+        refused(&function("0", "null"), &[]),
+        "`rest` is not true or false"
+    );
+    assert_eq!(
+        refused(&function("true", "-1"), &[]),
+        "`script` is not a count"
+    );
+    // A formula, terms, an expression and a plot are read with their state, and without
+    // it are refused: a term with no state is a term by its name.
+    for (name, value) in kinds_by_hand() {
+        let written = write(&value).unwrap();
+        if written.state.is_some() {
+            assert_eq!(
+                refused(&written.description, &written.tables),
+                "the value has a state, which is not beside it: only the engine that wrote the result reads it whole",
+                "{name}"
+            );
+        }
+    }
+    let term = "{\"zeff_result\": 1, \"tables\": 0, \"value\": {\"type\": \"Term\", \"name\": \"educ\", \"state\": null}}";
+    assert!(matches!(read(term, &[]), Ok(Value::Term(name)) if name == "educ"));
+}
+
+/// The sections of the specification's sample script that run whole on the shipped data
+/// (sections 7, 10, 12 and 13): every value they print and every frame they bind is written
+/// and read back.
+#[test]
+fn every_value_of_the_sample_script_is_written_and_read_back() {
+    let script = include_str!("../../../docs/spec/zeff_samples.zeff");
+    let section = |from: &str, to: &str| {
+        let start = script.find(from).unwrap_or_else(|| panic!("{from}"));
+        let end = script.find(to).unwrap_or_else(|| panic!("{to}"));
+        script[start..end].to_string()
+    };
+    let (fs, project) = project();
+    fs.add_file(
+        "/p/data/card.csv",
+        include_bytes!("../../../tests/reference/data/card.csv").as_slice(),
+    );
+    let sections = [
+        section("// # 7. Instrumental variables", "// # 8. "),
+        format!(
+            "let wages = dataset(wages)\n{}",
+            section("// # 10. Binary outcomes", "// # 11.")
+        ),
+        section("// # 12. Reliability of a survey scale", "// # 13.")
+            .replace("import(\"data/engagement.csv\")", "dataset(engagement)"),
+        section(
+            "// # 13. Causal graph: check the model against its assumptions",
+            "// # 14.",
+        )
+        .replace(
+            "import(\"data/staff.csv\")",
+            "dataset(staff).add(firm = site)",
+        ),
+    ];
+    let mut kinds = std::collections::BTreeMap::<&str, usize>::new();
+    for text in &sections {
+        for value in values_of(&fs, &project, text) {
+            round(&value);
+            *kinds.entry(value.type_name()).or_default() += 1;
+        }
+    }
+    // Frames, tables and test results at the least: the fits of these sections are bound
+    // and not printed.
+    assert!(kinds["Frame"] >= 6 && kinds["TestResult"] >= 5, "{kinds:?}");
 }
 
 /// Every kind of fit and of test result, with what the engine's own tests of fits try by
@@ -1123,13 +1439,13 @@ fn the_files_of_a_result_are_its_description_and_its_tables_and_nothing_else() {
 }
 
 /// Every value the examples of the help pages print, and every frame they bind, is written
-/// and read back, or is of a kind that a later step writes.
+/// and read back.
 #[test]
 fn every_value_the_help_examples_print_is_written_and_read_back() {
     use zeff_engine::examples::fixture_project;
     use zeff_engine::registry::registry;
     let registry = registry().unwrap_or_else(|e| panic!("{e:?}"));
-    let (mut written, mut later) = (0usize, std::collections::BTreeMap::new());
+    let mut written = std::collections::BTreeMap::<&str, usize>::new();
     for function in registry.functions() {
         let mut script = String::new();
         for example in &function.doc.examples {
@@ -1159,21 +1475,40 @@ fn every_value_the_help_examples_print_is_written_and_read_back() {
             .collect();
         values.extend(showing.frames.into_iter().map(|(_, f)| Value::Frame(f)));
         for value in &values {
-            match write(value) {
-                Ok(_) => {
-                    round(value);
-                    written += 1;
-                }
-                Err(NotWritten::Later(ty)) => *later.entry(ty).or_insert(0usize) += 1,
-                Err(other) => panic!("`{}`: {other}", function.spec.name),
-            }
+            round(value);
+            *written.entry(value.type_name()).or_default() += 1;
         }
     }
-    assert!(written > 1_000, "{written} values written, {later:?}");
-    // The kinds left for step 27c, and no other.
-    for ty in later.keys() {
-        assert!(["Plot", "Formula", "Dag", "Fn"].contains(ty), "{ty}");
+    // More than 1,500 values, of every kind a script prints.
+    assert!(written.values().sum::<usize>() > 1_500, "{written:?}");
+    for kind in [
+        "Bool",
+        "Column",
+        "Dag",
+        "Date",
+        "DateTime",
+        "Distribution",
+        "Failed",
+        "Float",
+        "Formula",
+        "Frame",
+        "GlmFit",
+        "Int",
+        "IvFit",
+        "List",
+        "Mapping",
+        "NA",
+        "Plot",
+        "Record",
+        "RegFit",
+        "Str",
+        "Table",
+        "TestResult",
+        "Vars",
+    ] {
+        assert!(written.contains_key(kind), "{kind}: {written:?}");
     }
+    assert!(written["Plot"] >= 222, "{written:?}");
 }
 
 fn plain() -> impl Strategy<Value = Value> {

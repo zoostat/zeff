@@ -11,7 +11,7 @@ A result is one description and any number of tables, none included.
 - The description is a JSON object in UTF-8. It says what type the value is and holds everything of the value that is not a column of data.
 - A table is an Arrow file of the Zeff Parquet profile, version 1 (`zeff_parquet_profile.md`): every column under its type's extension name, with its labels, levels and metadata. The description names a table by its number, counted from 0.
 - As files, the description is `result.json` and table `k` is `table-<k>.arrow`. These are the public files of a result.
-- A fitted model, and a test that leaves something for a call that follows it, has a state beside them: `state.json` and `state-<k>.arrow` (section 9). The state is the engine's own and no part of the schema.
+- A fitted model, a plot, a formula, and a test that leaves something for a call that follows it, has a state beside them: `state.json` and `state-<k>.arrow` (section 13). The state is the engine's own and no part of the schema.
 
 A value that is written is read back as the same value: every number to the last bit, every text, every frame with its columns' types, levels, labels and declarations. The files of one value are the same bytes on every machine and from every engine of one version of the schema, so the hash of the files is a hash of the value.
 
@@ -70,14 +70,21 @@ Each value is an object with the member `type` and the members of its row.
 | `Var` | `name` | The name of a variable, as `vars(wage)` gives one |
 | `Vars` | `names` | A list of variable names |
 | `Word` | `word` | A word of an option, such as `robust` |
-| `Term` | `name` | A term of a model by its name, such as `educ:female` |
+| `Term` | `name`, and `state` where it has one | A term of a model as it is written, such as `educ:female` or `log(wage)`. A term that is an expression has a state (section 13), and a term by its name has none |
 | `Type` | `name`, `format` | A type's name as the language writes it. `format` is the format of a Date or DateTime type, or `null` |
 | `Distribution` | `family`, and the members of its kind | Section 6 |
 | `Fit` | `kind`, `coefficients`, `summary` and the members of section 7 | A fitted model |
 | `TestResult` | `method`, `statistic`, `p_value` and the members of section 8 | The result of a test |
+| `Plot` | `scene`, `summary`, `state` | A plot (section 9) |
+| `Formula` | `text`, `outcome`, `terms`, `intercept`, `state` | A model formula (section 10) |
+| `Terms` | `terms`, `state` | Terms as `fe:` takes them: each as it is written, in order |
+| `Instruments` | `endogenous`, `excluded`, `included`, `state` | What `instruments:` takes: three lists of terms, each term as it is written |
+| `Expr` | `text`, `state` | An expression over the variables of a frame, as it is written, such as `educ / exper` |
+| `Dag` | `nodes`, `edges`, `latent`, `selected` | A causal graph (section 11) |
+| `Fn` | `package`, `name`, `signature`, `arity`, `rest`, `script`, `captured` | A function as a value (section 12) |
 | `Failed` | `code`, `message`, `line`, `file` | What `attempt` keeps of a failure: the diagnostic's code and message, the line, and the file when the line is in a module of `functions/`, which is `null` when it is in the script that ran |
 
-Plots, formulas, causal graphs and functions are added to version 1 before Zeff 0.11.0 is released, each with its row here. Until then the engine does not write such a value.
+These are all the types of a value of the language. The engine writes every value a script can give.
 
 A value may nest 100 deep: a value in a list is 2 deep. The engine writes none deeper and reads none deeper.
 
@@ -163,7 +170,7 @@ A value of type `Fit` is what `reg`, `ivreg` or `glm` gives. Its public members 
 | `levels` | A list of objects, each a `variable` of the model that is a category and its `levels` in order |
 | `notes`, `warnings` | The lines the fit printed with its summary |
 | `summary` | The printed summary, a value of type `Table` |
-| `state` | The number of the fit's state (section 9) |
+| `state` | The number of the fit's state (section 13) |
 
 The coefficient table has a row for each term with an estimate, in the model's order, and seven columns: `term`, the term's name, and `estimate`, `std_error`, `statistic`, `p_value`, `ci_lower` and `ci_upper`, each a Float at full precision. A figure that could not be computed is a missing value.
 
@@ -191,22 +198,75 @@ A value of type `TestResult` is what a test such as `t_test`, `anova` or `chi2_t
 | `after`, `notes` | The lines printed under the figures |
 | `n` | The rows used |
 | `dropped` | The rows left out for a missing value |
-| `state` | The number of the test's state (section 9), or `null` for a test that leaves nothing for a later call |
+| `state` | The number of the test's state (section 13), or `null` for a test that leaves nothing for a later call |
 
 An estimate is an object of `label`, what is estimated in words, `value`, `ci`, a list of the lower and the upper limit or `null`, `decimals`, the places it is printed to, `std_error` or `null`, and `reached`, the level its interval reached where that is not the level asked, or `null`.
 
-## 9. The state
+## 9. A plot
 
-The engine can read a result back as the value it was, to answer `fit.predict()` or `fit.margins()` from a fit kept in its cache. For that a fit needs more than its public members: its covariance matrix, the vectors over its rows, its model, and the frame it was fitted on. A test needs what it left for `posthoc` or a plot. That is the state.
+A value of type `Plot` is written as its scene. The scene is the plot as it is drawn: the marks in data coordinates with their scales, guides and layout (Language Reference, section 7.6). It is a format of its own with a version of its own, the member `zeff_scene`, and it is the form every writer of figures and every viewer reads.
+
+| Member | Value |
+|---|---|
+| `scene` | The scene, an object whose first member is `zeff_scene` |
+| `summary` | The printed form of the plot, a value of type `Table` |
+| `state` | The number of the plot's state (section 13) |
+
+A tool that draws the plot or reads its marks needs the scene and nothing else. The state holds what the script asked for, from which the engine derives the scene: the frame, the mappings and the layers. The same plot always gives the same scene.
+
+## 10. A formula
+
+A value of type `Formula` is a model as it is written.
+
+| Member | Value |
+|---|---|
+| `text` | The formula, `log(wage) ~ educ + exper^2` |
+| `outcome` | The left side as it is written, or `null` for a formula with none |
+| `terms` | The terms of the right side, each as it is written, in order |
+| `intercept` | `false` for a formula that takes the intercept out with `- 1` |
+| `state` | The number of the formula's state (section 13) |
+
+The state holds each term as the engine reads it: which function a call is, and what an expression is made of. `Terms`, `Instruments`, `Expr` and a `Term` that is an expression are written in the same way, as texts with a state.
+
+## 11. A causal graph
+
+A value of type `Dag` is public whole and has no state.
+
+| Member | Value |
+|---|---|
+| `nodes` | The names of the nodes, in the order the graph first names them |
+| `edges` | A list of objects, each `from` and `to`, two names of nodes, and `link`: `"->"` for an arrow from the first to the second, `"<->"` for an arrow at both ends, `"--"` for a line with none |
+| `latent` | The names of the nodes that are not observed |
+| `selected` | The names of the nodes the data are selected on |
+
+## 12. A function
+
+A value of type `Fn` is a function handed to another function, such as the `fn(i) i / n` of a `map`. A script cannot print one.
+
+| Member | Value |
+|---|---|
+| `package` | The package of a function of Zeff, or `null` for a function of the script |
+| `name` | Its name |
+| `signature` | How it is printed, `mean(x)` |
+| `arity` | The number of its parameters |
+| `rest` | `true` for a function that takes further values after them |
+| `script` | For a function of the script, its place among the script's functions, counted from 0, and otherwise `null` |
+| `captured` | For a function written in place, a list of objects, each a `binding`, the number of a binding of the script, and its `value` when the function was made. Empty for any other function |
+
+A function of the script is read back as it stood in the run of that script and means nothing outside it.
+
+## 13. The state
+
+The engine can read a result back as the value it was, to answer `fit.predict()` or `fit.margins()` from a fit kept in its cache. For that a fit needs more than its public members: its covariance matrix, the vectors over its rows, its model, and the frame it was fitted on. A test needs what it left for `posthoc` or a plot. A plot needs what the script asked for, and a formula its terms as the engine reads them. That is the state.
 
 - The state is `state.json`, with tables `state-<k>.arrow`, beside the public files. It has the same form as they do, JSON and Arrow tables.
 - Its member `zeff_state` is the version of the engine that wrote it. Only that version reads it. Another version computes the value again.
 - It is no part of the schema. Its members may change with any release, and no other tool should read it.
 - The public files do not depend on it: they are the same bytes whether the state is beside them or not, and the hash of a result is the hash of its public files.
 
-The member `state` of a fit or a test is the number of its value in the state's list `values`, counted from 0.
+The member `state` of a value is the number of its state in the state's list `values`, counted from 0.
 
-## 10. What a reader may rely on
+## 14. What a reader may rely on
 
 - The description alone says the type of every part of the value and how large each frame, column, list and table is.
 - A reader that knows only Arrow reads every table.

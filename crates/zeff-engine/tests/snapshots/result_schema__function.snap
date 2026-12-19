@@ -1,0 +1,18 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: written.description
+---
+{
+  "zeff_result": 1,
+  "tables": 0,
+  "value": {
+    "type": "Fn",
+    "package": "stats",
+    "name": "mean",
+    "signature": "mean(x)",
+    "arity": 1,
+    "rest": false,
+    "script": null,
+    "captured": []
+  }
+}

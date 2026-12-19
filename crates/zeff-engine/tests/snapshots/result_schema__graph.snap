@@ -1,0 +1,36 @@
+---
+source: crates/zeff-engine/tests/result_schema.rs
+expression: "round(&values[0]).description"
+---
+{
+  "zeff_result": 1,
+  "tables": 0,
+  "value": {
+    "type": "Dag",
+    "nodes": ["z", "x", "y", "u"],
+    "edges": [
+      {
+        "from": "z",
+        "to": "x",
+        "link": "->"
+      },
+      {
+        "from": "x",
+        "to": "y",
+        "link": "->"
+      },
+      {
+        "from": "z",
+        "to": "y",
+        "link": "->"
+      },
+      {
+        "from": "u",
+        "to": "y",
+        "link": "<->"
+      }
+    ],
+    "latent": ["z"],
+    "selected": []
+  }
+}
