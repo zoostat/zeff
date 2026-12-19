@@ -2166,3 +2166,16 @@ Section 2 gains the member `asked`, the statements a partial run was asked to ru
 ## 19 December 2026 — zeff_engine_specification.md, section 2: the passes in a recorded run (#175, C23; release 0.11.0, step 29)
 
 The row "Recorded runs" adds the passes of each loop a statement runs to what a run stores.
+
+## 19 December 2026 — zeff_open_decisions.md, #421 new and decided
+
+Asked whether reading several files at once was planned, including files of different formats, the owner brought it to 0.12.0 "with an upper limit", and took the recommended answer to four questions. A new entry, decided:
+- `import` takes a pattern or a list of paths;
+- each file is read by its own reader, so formats may be mixed;
+- the rows are stacked with a first variable `file`;
+- variables are matched by name, and one that some files lack is `NA` with a note;
+- a type that differs between files is refused, naming the files, as are value labels that give one code two meanings;
+- at most 1,000 files are read unless `max_files:` raises the limit;
+- `file:` of a zip archive takes a pattern in the same way.
+
+This moves the first half of #351 W13 from after 1.0 to 0.12.0. No normative text changes now; section 6.1, the catalogue row of `import` and the rows of section 11 are amended at the building step, logged.

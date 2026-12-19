@@ -457,6 +457,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 418 | The function-level audit against R, Stata and SPSS: 42 routine additions placed, eight faults, the ties of `round`, and the Kruskal–Wallis effect size | Decided: the 42 routine additions built where placed (three faults at 0.11.0, sixteen at 0.12.0, twenty-two at 0.13.0, EPS after 1.0); `round` keeps deciding ties on the stored value, with its page corrected (amends #338 item 8); ε² alone for the Kruskal–Wallis effect size; class B and C items after 1.0, untrue help sentences fixed at 0.11.0 | decided 18 December 2026 (the owner: "Record as placed", then "Keep, fix the page", "ε² only" and the recommended answer on B and C); 0.11.0 to 0.13.0, and after 1.0 |
 | 419 | `zeff run --replay`: named by the specification, promised for 0.11.0 by the page of W0703, and with no step in the checklist | Decided under the standing instruction: A, built at 0.11.0 as step 30b, before `zeff verify`, which needs it | decided 19 December 2026 (the standing instruction; the owner may overturn before step 30); 0.11.0 |
 | 420 | The faults the two audits met that #418 does not place: where each is mended | Decided under the standing instruction: A, in the plan of 0.12.0, each as a fault; none added to 0.11.0, which stands at 59 steps | decided 19 December 2026 (the standing instruction; the owner may overturn when 0.12.0 is planned); 0.12.0 |
+| 421 | Several files read by one `import`: a pattern or a list, any mix of formats, stacked with a `file` variable, at most 1,000 files unless raised | Decided: `import` takes a pattern or a list of paths; each file read by its own reader, any mix of formats; a first variable `file`; variables matched by name, a missing one `NA` with a note, a type that differs refused naming the files; conflicting value labels refused; at most 1,000 files, `max_files:` to raise; `file:` of a zip takes a pattern; moves #351 W13's first half from after 1.0 | decided 19 December 2026 (the owner: "bring to 0.12.0 with an upper limit", then the recommended answer to four questions; the labels under the standing instruction); 0.12.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -9351,3 +9352,58 @@ None gives a wrong figure in silence: 7 stops with an error, 8 gives NA, and the
 | C | All nine at 0.11.0 | Nothing carried | Some six steps more |
 
 *Recommendation.* A. **Decided (19 December 2026):** A, under the standing instruction; the owner may overturn it when 0.12.0 is planned. The known issues of 0.11.0 name 7 at the pre-release routine. No normative text changes.
+
+### 421. Several files read by one `import`: a pattern or a list, any mix of formats, stacked with a `file` variable, at most 1,000 files unless raised
+
+Raised on 19 December 2026 by the owner: "have we planned about multifile import (and if they are with different extensions)".
+
+**Where it stood.**
+- **The engine of 0.11.0 reads one file for each `import`.** I ran both forms. A pattern, `import("data/sales/*.csv")`, is refused as a file that is not there (Z0715). A list of paths is refused as not a `Str` (Z0401). Files are read one by one and joined with `append`. A zip archive of several files gives one member through `file:` (#415).
+- **#351 W13 (8 December 2026) placed after 1.0** an `import("data/sales_*.csv")` that stacks the files a pattern names. Its pattern assumed one extension, and no entry says what happens when the formats differ.
+- **#393 brings `files(path, pattern:)` at 0.12.0.** It lists a folder, but reading and stacking the files is still left to the user.
+
+**The others.**
+- R's `readr::read_csv(files, id =)` reads a vector of CSV files into one table.
+- Stata's `append using a b c, generate()` stacks several Stata files and marks where each row came from.
+- SPSS's ADD FILES stacks up to 50 files.
+
+None of them reads a mix of formats in one call.
+
+*Decided.* The owner: "bring to 0.12.0 with an upper limit", then the recommended answer to each of four questions (the limit, a type that differs, a variable some files lack, and the name of the new variable).
+
+1. **What `import` takes.** `path` takes either:
+   - a pattern, with `*` and `?` in the file name, matched in one folder; or
+   - a list of paths, such as the `path` variable of a `files(..., recursive: true)` frame.
+
+   A pattern's files are stacked in the order of their names, a list's in its own order.
+2. **Any mix of formats.** Each file is read by the reader its extension or its first bytes choose, as one file is (#415). So a CSV file, a workbook and a Stata file may stand in one call.
+   - An option that belongs to one format (`delim:`, `sheet:`) applies to the files of that format.
+   - The note lists each file with its format and its count of rows.
+3. **The `file` variable.**
+   - The result gains a first variable, `file`, holding each row's file as a path in the project. The name is the owner's.
+   - A file that already holds a variable of that name is refused with a message, so nothing is overwritten.
+4. **Variables are matched by name,** as `append` matches them.
+   - A variable that some files lack is kept, with `NA` in the rows of those files, and the note names the files.
+   - Whole numbers and decimals stack as decimals, as `append` stacks them.
+   - A variable whose type differs between files in any other way (numbers in one, text in another) is refused. The message names the variable and the files that read it as each type, and says to convert one with `to` first. The variable is never turned into text silently.
+5. **Labels.** A variable's label and value labels are kept where a file carries them. Under the standing instruction (12 November 2026), by the recommended option, the following was decided and announced to the owner:
+   - When two files give one code different value labels (1 is "yes" in one and "no" in the other), the call is refused, naming the files, because the codes would no longer mean one thing.
+   - When two files give one variable different labels, the first file's label is kept, and the note says so.
+6. **The upper limit.**
+   - One call reads at most 1,000 files. A pattern or list with more is refused, with the count.
+   - `max_files:` raises the limit for a large folder, which the user then names in the script.
+   - The total read stays under the memory budget, as an unpacked file does (#415).
+   - A pattern that matches no file is refused (Z0715), naming the pattern.
+7. **Packed files.** `file:` of a zip archive takes a pattern in the same way, so the members it names are stacked under these rules. Their `file` holds the archive's path and the member's path together (`data/2025.zip/jan.csv`). This extends #415 point A, where `file:` names one member.
+8. **Reproducibility.** The run record keeps each file's hash, as it does for one file. So a script reads the same rows again only while its files are unchanged, and a file added to the folder is reported by `verify`.
+9. **`append`'s message.** On a type that differs, `append` today says "`sales` is a column of Int in the frame and of Str in the frame". It is mended in the same step to name each side: the frame it is called on and the frame given, or, inside `import`, each file.
+
+W13's other half, `import(path, format: "lines")`, stays after 1.0 as #351 placed it.
+
+*Release.* 0.12.0, as one step beside #393's `files()`: `[engine]` (readers, types and labels across formats) — model 1 · high. It moves W13's first half from after 1.0. The 0.12.0 plan keeps near sixty steps by the owner's rule of 13 December.
+
+*Specification.* Under the freeze (#40) nothing changes now. At the building step:
+- section 6.1 and the catalogue row of `import` gain the pattern, the list, `max_files:` and the `file` variable;
+- the rows of Z0715, Z0609 and Z0704 in section 11 are amended;
+
+all of this logged.
