@@ -95,11 +95,16 @@ fn main() {
         let folder = root.join(folder);
         for name in ["Cargo.toml", "build.rs"] {
             let path = folder.join(name);
+            // Only a file that is there is watched. Cargo takes a watched file that is
+            // missing for one that has changed, runs this script on every build and
+            // compiles this crate and all above it again (found on 19 December 2026, when
+            // each target of the nightly fuzzing built twice before it ran). Most of these
+            // crates have no build script.
             if path.is_file() {
                 let inside = path.strip_prefix(&root).expect("below the root");
                 found.push((inside.to_string_lossy().replace('\\', "/"), path.clone()));
+                println!("cargo:rerun-if-changed={}", path.display());
             }
-            println!("cargo:rerun-if-changed={}", path.display());
         }
         files_below(&root, &folder.join("src"), &mut found);
         println!("cargo:rerun-if-changed={}", folder.join("src").display());

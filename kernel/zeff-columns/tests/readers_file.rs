@@ -171,3 +171,32 @@ fn the_mark_is_thirty_two_digits_from_many_sources() {
         "{sources} sources"
     );
 }
+
+/// Every file the build script asks cargo to watch is there. Cargo takes a watched file
+/// that is missing for one that has changed: it then runs the script on every build and
+/// compiles this crate and every crate above it again, whatever was built before (found on
+/// 19 December 2026). What the script printed is kept by cargo beside its output folder.
+#[test]
+fn the_build_script_watches_only_files_that_are_there() {
+    let printed = Path::new(env!("OUT_DIR"))
+        .parent()
+        .expect("the folder of the build script's run")
+        .join("output");
+    let printed = std::fs::read_to_string(&printed)
+        .unwrap_or_else(|e| panic!("what the build script printed, {}: {e}", printed.display()));
+    let watched: Vec<&str> = printed
+        .lines()
+        .filter_map(|line| line.strip_prefix("cargo:rerun-if-changed="))
+        .collect();
+    // The two files of the root, and for each crate its manifest and its sources.
+    assert!(
+        watched.len() >= 2 + 2 * MARK_CRATES.split(',').count(),
+        "{watched:?}"
+    );
+    for path in watched {
+        assert!(
+            Path::new(path).exists(),
+            "`{path}` is watched and is not there"
+        );
+    }
+}

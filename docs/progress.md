@@ -144,3 +144,13 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 
 **Next.** Step 28, `[engine]` (model 1 · high): the run record, version 1.
 
+## 19 December 2026, between steps: every build command compiled the engine again
+
+**Done.** The build script of the columns crate (step 19b) watched seven files that do not exist, so cargo ran it on every command and compiled the engine's crates again. It now watches only files that are there, and a test holds it to that. This had pushed the nightly fuzzing past its limit of 110 minutes.
+
+**Green.** A second build of the engine compiles nothing (0.07 s). The new test fails with the fault put back. The full routine after the mend: 10 parts in 12.1 minutes, 3,714 tests passed and 20 ignored in 459 test programs. Both lints clean.
+
+**For the owner.** Nothing to decide. The fuzzing job was started by hand to see it finish within its limit.
+
+**Next.** Step 28, `[engine]` (model 1 · high): the run record, version 1.
+
