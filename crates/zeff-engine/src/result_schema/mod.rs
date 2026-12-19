@@ -140,6 +140,7 @@ pub fn hash_knowing(
         state_tables: Vec::new(),
         state_values: Vec::new(),
         public_only: true,
+        placed: false,
     };
     let node = writer.node(value)?;
     let description = Json::object(vec![
@@ -197,14 +198,73 @@ fn hash_of_files(
     })
 }
 
+/// What a value is to a statement that reads it (Engine and Project Specification, section
+/// 8.3, point 4: a statement's result is kept under the hashes of its inputs).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Identity {
+    /// A hash of the value whole: of its public files, as [`hash`] takes it, and of its state
+    /// taken the same way, the state's description and then each of its tables. Two values
+    /// with one hash are the same value to every statement that reads them. The state names
+    /// the engine that wrote it, so the hash is of one version of the engine.
+    pub hash: String,
+    /// Whether the value holds a place of the script: a failure that `attempt` kept, which
+    /// has the line it happened at, or a function, which is known by its number among the
+    /// functions of the project and by the numbers of the bindings it took with it. Such a
+    /// value means the same only in the script as it was written, to the byte.
+    pub placed: bool,
+}
+
+/// The hash of a result and its identity, taken together.
+pub struct Identified {
+    /// The hash of the public files, as [`hash_knowing`] gives it.
+    pub public: Hashed,
+    pub identity: Identity,
+    /// The bytes of the Arrow files of the state that were made to be hashed.
+    pub state_bytes: u64,
+}
+
+/// The hash and the identity of a value, where `known` gives the hash of a table's Arrow
+/// file for a table it knows, as [`hash_knowing`] takes it. The state is made, which a hash
+/// alone does not ask for, and its tables are hashed as their files are made, none held
+/// whole.
+pub fn identify(
+    value: &Value,
+    known: &dyn Fn(&Columns) -> Option<String>,
+) -> Result<Identified, NotWritten> {
+    let (written, placed) = write_noting(value)?;
+    let public = hash_of_files(&written.description, &written.tables, known)?;
+    let mut whole = format!("zeff value 1\n{}\n", public.hash);
+    let mut state_bytes = 0;
+    if let Some(state) = &written.state {
+        let hashed = hash_of_files(&state.description, &state.tables, known)?;
+        whole.push_str(&hashed.hash);
+        state_bytes = hashed.bytes;
+    }
+    whole.push('\n');
+    Ok(Identified {
+        public,
+        identity: Identity {
+            hash: zeff_hash::hash_hex(whole.as_bytes()),
+            placed,
+        },
+        state_bytes,
+    })
+}
+
 /// The value as a result of the schema.
 pub fn write(value: &Value) -> Result<Written, NotWritten> {
+    write_noting(value).map(|(written, _)| written)
+}
+
+/// [`write`], and whether the value holds a place of the script ([`Identity::placed`]).
+fn write_noting(value: &Value) -> Result<(Written, bool), NotWritten> {
     let mut writer = Writer {
         tables: Vec::new(),
         depth: 0,
         state_tables: Vec::new(),
         state_values: Vec::new(),
         public_only: false,
+        placed: false,
     };
     let node = writer.node(value)?;
     let description = Json::object(vec![
@@ -222,11 +282,14 @@ pub fn write(value: &Value) -> Result<Written, NotWritten> {
         .write(),
         tables: writer.state_tables,
     });
-    Ok(Written {
-        description,
-        tables: writer.tables,
-        state,
-    })
+    Ok((
+        Written {
+            description,
+            tables: writer.tables,
+            state,
+        },
+        writer.placed,
+    ))
 }
 
 /// The value a description and its tables are, for a value that has no state.
@@ -448,6 +511,8 @@ struct Writer {
     /// Whether only the public part is wanted, as for a hash: a state is then counted, so
     /// that the description is the one a whole writing gives, and not made.
     public_only: bool,
+    /// Whether a value met so far holds a place of the script ([`Identity::placed`]).
+    placed: bool,
 }
 
 impl Writer {
@@ -511,8 +576,10 @@ impl Writer {
             state_tables: Vec::new(),
             state_values: Vec::new(),
             public_only: false,
+            placed: false,
         };
         let value = write(&mut state)?;
+        self.placed |= state.placed;
         self.state_tables = state.tables;
         self.state_values.push(value);
         Ok(Json::count(self.state_values.len() - 1))
@@ -810,15 +877,18 @@ impl Writer {
                 self.depth += 1;
                 node
             }
-            Value::Failed(failure) => Self::typed(
-                "Failed",
-                vec![
-                    ("code", Json::text(&failure.code)),
-                    ("message", Json::text(&failure.message)),
-                    ("line", Json::count(failure.line as usize)),
-                    ("file", Json::optional_text(failure.file.as_deref())),
-                ],
-            ),
+            Value::Failed(failure) => {
+                self.placed = true;
+                Self::typed(
+                    "Failed",
+                    vec![
+                        ("code", Json::text(&failure.code)),
+                        ("message", Json::text(&failure.message)),
+                        ("line", Json::count(failure.line as usize)),
+                        ("file", Json::optional_text(failure.file.as_deref())),
+                    ],
+                )
+            }
             Value::Fit(fit) => {
                 let mut members = state::fit_public(fit, self)?;
                 members.push(("state", self.state(|w| state::fit_state(fit, w))?));
@@ -891,6 +961,7 @@ impl Writer {
                 ],
             ),
             Value::Function(function) => {
+                self.placed = true;
                 let mut captured = Vec::with_capacity(function.captured.len());
                 for (binding, value) in &function.captured {
                     captured.push(Json::object(vec![

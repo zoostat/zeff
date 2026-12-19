@@ -59,6 +59,10 @@ pub struct StatementOutput {
     /// Whether a partial run left it out, as neither asked for nor needed (C12 of open
     /// decision #175): it did not run, and nothing else of it is filled.
     pub skipped: bool,
+    /// The key of its result (`crate::result_cache`), in a run that takes the keys: what the
+    /// statement is and what it was given, and nothing of where it stands. None for a
+    /// statement that reads a value with no identity.
+    pub key: Option<crate::result_cache::Key>,
 }
 
 /// A message of a run, for its record: the code, the kind and the message's own sentence.
@@ -309,6 +313,13 @@ pub struct Interpreter<'a> {
     /// When the pass that closed last ended: the next pass begins then, so that the clock is
     /// read once a pass.
     pass_clock: Option<Option<i64>>,
+    /// In a run that takes the key of each statement's result (Engine and Project
+    /// Specification, section 8.3, point 4): what every key of the run rests on, and the
+    /// identity of the value each `let` of the top level has bound, `None` for a value that
+    /// has none. A binding that is let go keeps its identity, since a later statement that
+    /// reads it could not have been written.
+    keys: Option<crate::result_cache::Setting>,
+    identities: HashMap<zeff_ir::BindingId, Option<crate::result_schema::Identity>>,
     /// Under `zeff test`: the checks of the statement being run, each with the error of a
     /// failed one; `None` in a run, where a failed `assert` stops the script.
     checks: Option<Vec<Option<Diagnostic>>>,
@@ -446,6 +457,8 @@ impl<'a> Interpreter<'a> {
             pass_steps: None,
             loops: Vec::new(),
             pass_clock: None,
+            keys: None,
+            identities: HashMap::new(),
             checks: None,
             control: None,
             listener: None,
@@ -730,6 +743,37 @@ impl<'a> Interpreter<'a> {
     pub fn with_result_hashes(mut self, take: bool) -> Self {
         self.hash_results = take;
         self
+    }
+
+    /// Take the key of each statement's result, under what every key of the run rests on.
+    /// The identity of each value a `let` binds is then taken with its hash, which makes the
+    /// state of a fit or a test where a hash alone does not.
+    pub fn with_keys(mut self, setting: Option<crate::result_cache::Setting>) -> Self {
+        self.keys = setting;
+        self
+    }
+
+    /// The key of a statement of the top level, as the run stands before it.
+    fn key_of(&self, statement: &Statement) -> Option<crate::result_cache::Key> {
+        let setting = self.keys.as_ref()?;
+        let source = self.source;
+        let sources = self.sources;
+        let script = self.script;
+        crate::result_cache::key(
+            setting,
+            self.program,
+            statement,
+            &|file| {
+                if file == script {
+                    Some(source.text())
+                } else {
+                    sources
+                        .and_then(|sources| sources.get(file))
+                        .map(Source::text)
+                }
+            },
+            &|binding| self.identities.get(&binding).cloned().flatten(),
+        )
     }
 
     /// Run only these statements, by their places from 0: a partial run (C12 of open decision
@@ -1019,6 +1063,9 @@ impl<'a> Interpreter<'a> {
             let mut valued: Option<Value> = None;
             let hash_results = self.hash_results;
             let drawn_before = self.random.drawing;
+            // The key of the result, as the run stands before the statement.
+            let key = self.key_of(statement);
+            let keyed = self.keys.is_some();
             let began = self.files.now();
             let evaluation = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 if let Some(budget) = self.budget
@@ -1218,7 +1265,7 @@ impl<'a> Interpreter<'a> {
             // What the imports of the statement learnt is taken in any case, so that the
             // files hold no frame.
             let learnt = self.files.tables_hashed();
-            let hash = if !hash_results || failed {
+            let hash = if !(hash_results || keyed) || failed {
                 None
             } else {
                 self.table_hashes.extend(learnt);
@@ -1226,7 +1273,7 @@ impl<'a> Interpreter<'a> {
                 // Where it gives nothing and prints, as `print(...)` does, what it printed,
                 // or the list of what it printed where that is more than one value. A
                 // statement that gives nothing and prints nothing has no result.
-                if matches!(valued, None | Some(Value::Nothing)) {
+                if hash_results && matches!(valued, None | Some(Value::Nothing)) {
                     valued = match printed_values.len() {
                         0 => None,
                         1 => printed_values.pop(),
@@ -1238,17 +1285,35 @@ impl<'a> Interpreter<'a> {
                     _ => valued.as_ref(),
                 };
                 let known = &self.table_hashes;
-                let hashed = value
-                    .filter(|value| !matches!(value, Value::Nothing))
-                    .and_then(|value| {
-                        crate::result_schema::hash_knowing(value, &|table| {
-                            known
-                                .iter()
-                                .find(|(hashed, _)| hashed.is_the_table(table))
-                                .map(|(_, hash)| hash.clone())
-                        })
-                        .ok()
-                    });
+                let knows = |table: &zeff_columns::Table| {
+                    known
+                        .iter()
+                        .find(|(hashed, _)| hashed.is_the_table(table))
+                        .map(|(_, hash)| hash.clone())
+                };
+                // In a run that takes keys, the value a `let` binds is given its identity,
+                // and its hash is taken on the way: whatever it is, nothing among them,
+                // since a later statement may read it.
+                let (hashed, identity) = match (statement, value) {
+                    (Statement::Let { .. }, Some(value)) if keyed => {
+                        match crate::result_schema::identify(value, &knows) {
+                            Ok(identified) => {
+                                output.hashed_bytes += identified.state_bytes;
+                                (Some(identified.public), Some(identified.identity))
+                            }
+                            Err(_) => (None, None),
+                        }
+                    }
+                    (_, Some(value)) if hash_results => {
+                        (crate::result_schema::hash_knowing(value, &knows).ok(), None)
+                    }
+                    _ => (None, None),
+                };
+                if let Statement::Let { binding, .. } = statement
+                    && keyed
+                {
+                    self.identities.insert(*binding, identity);
+                }
                 if let Some(hashed) = &hashed {
                     output.hashed_bytes += hashed.bytes;
                 }
@@ -1263,7 +1328,11 @@ impl<'a> Interpreter<'a> {
                     self.table_hashes
                         .push(((*frame.table).clone(), of_the_frame.clone()));
                 }
-                hashed.map(|hashed| hashed.hash)
+                // The record has the hash in a run that asks for hashes. A statement that
+                // gives nothing has no result, and so no hash of one.
+                hashed
+                    .filter(|_| hash_results && !matches!(value, Some(Value::Nothing)))
+                    .map(|hashed| hashed.hash)
             };
             drop(valued);
             drop(printed_values);
@@ -1282,6 +1351,7 @@ impl<'a> Interpreter<'a> {
                 hash,
                 loops: std::mem::take(&mut self.loops),
                 skipped: false,
+                key,
             });
             if let Some(plots) = self.plots {
                 let made = match statement {

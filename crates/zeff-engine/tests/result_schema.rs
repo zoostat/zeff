@@ -17,7 +17,7 @@ use zeff_engine::fs::MemoryFileSystem;
 use zeff_engine::project::Project;
 use zeff_engine::result_schema::{
     DEEPEST, INLINE_ITEMS, Malformed, NotWritten, State, VERSION, Written, hash, hash_knowing,
-    read, read_files, read_with_state, write,
+    identify, read, read_files, read_with_state, write,
 };
 use zeff_engine::run::{RunOptions, run_script_showing};
 
@@ -1688,4 +1688,139 @@ proptest! {
             let _ = read(&description, &written.tables);
         }
     }
+}
+
+// ----- The identity of a value (step 30) -----
+
+/// The identity of a value, with no table known beforehand.
+fn identity_of(value: &Value) -> zeff_engine::result_schema::Identity {
+    identify(value, &|_| None).unwrap().identity
+}
+
+#[test]
+fn the_identity_of_a_value_is_taken_with_its_hash_and_is_its_own() {
+    let mut kinds = every_kind();
+    kinds.extend(kinds_by_hand());
+    kinds.extend(fits().into_iter().map(|value| ("a fit or a test", value)));
+    let mut by_hash: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for (kind, value) in &kinds {
+        let identified = identify(value, &|_| None).unwrap();
+        // The hash taken on the way is the hash of the result.
+        assert_eq!(identified.public.hash, hash(value).unwrap(), "{kind}");
+        // The same value has the same identity, taken twice and of a copy.
+        assert_eq!(identity_of(value), identified.identity, "{kind}");
+        assert_eq!(identity_of(&value.clone()), identified.identity, "{kind}");
+        assert_eq!(identified.identity.hash.len(), 64);
+        // The identity is no hash of the public files alone.
+        assert_ne!(identified.identity.hash, identified.public.hash, "{kind}");
+        // The same public files met twice: a value with no state is then the same value.
+        // One with a state may be another, as the test of the two fits below shows.
+        if let Some(of) = by_hash.insert(
+            identified.public.hash.clone(),
+            identified.identity.hash.clone(),
+        ) && write(value).unwrap().state.is_none()
+        {
+            assert_eq!(of, identified.identity.hash, "{kind}");
+        }
+        // Only a failure and a function hold a place of the script.
+        assert_eq!(
+            identified.identity.placed,
+            matches!(value, Value::Failed(_) | Value::Function(_)),
+            "{kind}"
+        );
+    }
+    // Two values with other public files have other identities.
+    let distinct: std::collections::HashSet<&String> = by_hash.values().collect();
+    assert_eq!(distinct.len(), by_hash.len());
+    assert!(by_hash.len() > 40);
+}
+
+#[test]
+fn a_failure_or_a_function_inside_a_value_marks_it() {
+    let failure = Value::Failed(Failure {
+        code: "Z0801".to_string(),
+        message: "no rows".to_string(),
+        line: 12,
+        file: None,
+    });
+    let function = Value::Function(FunctionValue {
+        package: Some("core".to_string()),
+        name: "sqrt".to_string(),
+        script: None,
+        arity: 1,
+        rest: false,
+        signature: "sqrt(x)".to_string(),
+        captured: Vec::new(),
+    });
+    for inner in [&failure, &function] {
+        assert!(identity_of(inner).placed);
+        assert!(identity_of(&Value::List(vec![Value::Int(1), inner.clone()])).placed);
+        assert!(
+            identity_of(&Value::Record(vec![(
+                "kept".to_string(),
+                Value::List(vec![inner.clone()])
+            )]))
+            .placed
+        );
+        assert!(identity_of(&Value::Mapping(vec![(Value::Int(1), inner.clone())])).placed);
+    }
+    assert!(
+        !identity_of(&Value::List(vec![
+            Value::Int(1),
+            Value::Str("a".to_string())
+        ]))
+        .placed
+    );
+    assert!(
+        !identity_of(&Value::Record(vec![(
+            "kept".to_string(),
+            Value::Float(1.5)
+        )]))
+        .placed
+    );
+    // The line of a failure is part of what it is.
+    let later = Value::Failed(Failure {
+        code: "Z0801".to_string(),
+        message: "no rows".to_string(),
+        line: 13,
+        file: None,
+    });
+    assert_ne!(identity_of(&failure).hash, identity_of(&later).hash);
+}
+
+#[test]
+fn the_identity_of_a_fit_covers_the_frame_it_was_fitted_on() {
+    let (fs, project) = project();
+    // Two frames that differ in a variable the model does not name.
+    let script = "let d = frame(y = [1.0, 2.0, 4.0, 3.0, 6.0], x = [1.0, 2.0, 3.0, 4.0, 5.0], z = [1, 2, 3, 4, 5])\n\
+                  let e = d.add(z = z * 2)\n\
+                  print(d.reg(y ~ x))\n\
+                  print(e.reg(y ~ x))\n\
+                  print(d.reg(y ~ x))\n";
+    let values = values_of(&fs, &project, script);
+    let (one, two, again) = (&values[0], &values[1], &values[2]);
+    assert!(matches!(one, Value::Fit(_)) && matches!(two, Value::Fit(_)));
+    // What the two fits say is the same to the byte, and they are not the same value: a
+    // statement that reads one may ask for the frame, as `predict` and `residuals` do.
+    assert_eq!(hash(one).unwrap(), hash(two).unwrap());
+    assert_ne!(identity_of(one).hash, identity_of(two).hash);
+    // The same fit made twice is the same value.
+    assert_eq!(identity_of(one).hash, identity_of(again).hash);
+    // A table whose hash is known is not made into its file again, and the identity is
+    // the one taken without that knowledge.
+    let Value::Frame(d) = &values[3] else {
+        panic!("the frame `d` follows the fits")
+    };
+    let of_d = hash_knowing(&Value::Frame(d.clone()), &|_| None)
+        .unwrap()
+        .tables[0]
+        .clone();
+    let unknown = identify(one, &|_| None).unwrap();
+    let known = identify(one, &|table| {
+        d.table.is_the_table(table).then(|| of_d.clone())
+    })
+    .unwrap();
+    assert_eq!(known.identity, unknown.identity);
+    assert!(known.state_bytes < unknown.state_bytes);
+    assert!(unknown.state_bytes > 0);
 }

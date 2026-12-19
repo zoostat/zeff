@@ -1,6 +1,7 @@
 //! The typed intermediate representation and the checker that produces it.
 
 pub mod check;
+pub mod form;
 pub mod ir;
 pub mod schema;
 pub mod ty;

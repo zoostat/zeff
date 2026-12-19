@@ -975,6 +975,7 @@ mod tests {
             state_tables: Vec::new(),
             state_values: Vec::new(),
             public_only: false,
+            placed: false,
         };
         let json = value.keep(&mut w).unwrap();
         let json = Json::parse(&json.write()).unwrap();
@@ -1538,6 +1539,7 @@ mod tests {
             state_tables: Vec::new(),
             state_values: Vec::new(),
             public_only: false,
+            placed: false,
         };
         assert_eq!(deep.keep(&mut w), Err(NotWritten::Deep));
     }

@@ -88,46 +88,9 @@ Steps 11 and 12 closed the loopholes of #231 in the engine. A script writes into
 
 The first `import` of a file that is not Parquet or Arrow keeps a copy of its frame under `.zeff/cache/imports/`, and a later import of the same file with the same options reads the copy and parses nothing; a file's hash is kept while its size and its two times stand (L8), and a changed file or option is parsed again (step 25; `memmap2` 0.9.12 added). A frame read from its mapped copy is counted in the memory budget as its columns are read, so a frame larger than the budget can be imported and summarised by a few columns (step 25b). The join, the group sums and the stacking script joined the benchmark suite with stored digests, and the script of the review was timed: 17.3 s the first time and 14.9 s from the kept copies where 0.10.0 took 22.5 s, peak memory 6.7 GB against 9.4 GB; the join (8.4 s) and the group sums (3.9 s) are as in 0.10.0, 19 and 21 times slower than `data.table` on one thread, and by the owner's word of 13 December those kernels are examined only if a later figure breaks a target, unless he names a release (step 26; #339). `.zeff/cache/` grows by one copy for each import and may be deleted at any time.
 
-## 18 December 2026, step 27: the schema of results, its form and the plain kinds
+## 18 and 19 December 2026, steps 27 to 27c of release 0.11.0: the schema of results (folded)
 
-**Done.** The step was split in three: 27 fixes the form and writes the plain kinds, 27b fits and test results, 27c plots, formulas, graphs and functions. A result is now written as a description in JSON and any number of Arrow tables, under version 1, and read back as the same value: numbers to the last bit, frames with their types, levels, labels and declarations, printed tables with their cells and the frame behind them, lists, records, mappings, distributions and the failures `attempt` keeps. The public page is `docs/spec/zeff_result_schema.md`. Writing every value twice found a fault in the Arrow writer, which is mended: a frame cut from a longer one, as `head` gives, was saved with the marks of missing values of up to seven rows past its end.
-
-**Green.** The routine (3,699 tests in 459 programs, 13.0 minutes), the lints and the web tests (13, 1 and 10 pass). The engine's file for the browser is 4,116.9 kB as sent (82 per cent of its limit), the readers' file 2,157.7 kB and the cold start 53.6 ms. Thirteen tests of the schema, three of its JSON and one of the writer, 28 stored descriptions, and 31 new lines of the conformance report. The 918 lines the report had are unchanged, and the shipped datasets rebuild to the same bytes. R's `arrow` 24.0.0 and `jsonlite` 2.0.0 read a written result as Zeff holds it: the wages frame as 18,412 rows of 11 variables, the mean wage 27.3695368386 and its standard deviation 14.0269459652 as Zeff gives them, the twelve levels of the industry in their order, and one third as the same number to the last bit.
-
-**For the owner.** Nothing to decide. One thing to know: before this step, `w.head(6).save("first.arrow")` wrote a file one of whose bytes said which of rows 7 and 8 were missing, and for a Bool column what they held. No number in any file was wrong and no reader shows those bits, but a file should hold nothing of rows it was not given. Files of whole frames, the shipped datasets among them, are the same bytes as before.
-
-**Next.** Step 27b, `[engine]` (model 1 · high): the schema of results, fits and test results.
-
-## 18 December 2026, step 27b: fits and test results in the schema of results
-
-**Done.** A fitted model and a test result are written in the schema and read back as the same value, field by field. A fit has two parts. Its public members are what the result interface gives: the coefficient table as an Arrow table at full precision, the measures of fit and the printed summary. Its state is the rest the engine holds: the covariance matrix, the vectors over its rows, the model, the frame it was fitted on, the fixed effects, the first stages. The state is JSON and Arrow like the rest, lies beside the public files as `state.json` and `state-<k>.arrow`, names the engine's version and is read only by that version. A test result is public whole, apart from what it leaves for a later call. The page gained sections 7 to 9.
-
-**Green.** The full routine: 10 parts in 12.6 minutes, 3,706 tests passed and 20 ignored in 459 test programs. One test was added after it, of the 35 methods on a value read back, and its file was run again: 17 pass. Both lints clean, and the lint of the browser build. The web tests: 13, 1 and 10 pass. The engine file is 4,116.7 kB as sent, the readers' file 2,157.7 kB, a cold start 53.3 ms, and all three limits hold. The conformance report gained 64 lines and changed the two that digest its script, and the 918 lines of earlier steps are unchanged. Against R: the coefficient table read by `arrow` agrees with `lm` to 3.7e-13, and the Welch test with `t.test` to twelve digits.
-
-**For the owner.** One choice was taken by the recommended option and is his to overturn: until Zeff 1.0 the schema is in preview with the language, so a release may still change it and its notes then say so. Without that, the names of every member of a fit and a test would be fixed from today. The covariance matrix and the residuals of a fit are in the engine's state and not yet public members: they can be added to the public part whenever Zemp or an export needs them, and nothing else changes.
-
-**Next.** Step 27c, `[engine]` (model 1 · high): the schema of results, plots, formulas, graphs and functions, and the whole suite.
-
-## 19 December 2026, step 27c: plots, formulas, graphs and functions in the schema of results
-
-**Done.** Every kind of value the language has is now written in the schema and read back as itself. A plot is public as its scene, the versioned form every writer of figures reads, with its printed form, and its state holds what the script asked for. A formula, terms, instruments and an expression are public as they are written, and their state holds the terms as the engine reads them. A causal graph and a function are public whole. The page is complete, with sections 9 to 12 for the new kinds. The cross-platform report now reads back every value its own scripts print, on each target, and says how many.
-
-**Green.** The full routine: 10 parts in 13.2 minutes, 3,713 tests passed and 20 ignored in 459 test programs. Both lints clean, and the lint of the browser build. The web tests: 13, 1 and 10 pass. The engine file is 4,116.7 kB as sent, the readers' file 2,157.7 kB, a cold start 57.3 ms, and all three limits hold. The conformance report gained 30 lines and changed three, the two that digest its script and the one value whose line number moved, and two runs of it agree. Against R: the 20 counts of a histogram's scene are those of `hist`, and a density's 512 heights are within 9.7e-06 of `density`. CI: the run of step 27b passed. The run of step 27 lost its macOS runner part-way, with no log, and that job was started again.
-
-**For the owner.** Nothing to decide. One fault of step 19b was found on the way and is mended in the commit after this one: the build script of the columns crate made every build command compile the engine again, which had also pushed the nightly fuzzing past its time limit.
-
-**Next.** Step 28, `[engine]` (model 1 · high): the run record, version 1.
-
-## 19 December 2026, between steps: every build command compiled the engine again
-
-**Done.** The build script of the columns crate (step 19b) watched seven files that do not exist, so cargo ran it on every command and compiled the engine's crates again. It now watches only files that are there, and a test holds it to that. This had pushed the nightly fuzzing past its limit of 110 minutes.
-
-**Green.** A second build of the engine compiles nothing (0.07 s). The new test fails with the fault put back. The full routine after the mend: 10 parts in 12.1 minutes, 3,714 tests passed and 20 ignored in 459 test programs. Both lints clean.
-
-**For the owner.** Nothing to decide. The fuzzing job was started by hand to see it finish within its limit.
-
-**Next.** Step 28, `[engine]` (model 1 · high): the run record, version 1.
-
+A result is written as a description in JSON and any number of Arrow tables, under version 1, and read back as the same value: the plain kinds (step 27), fits and test results, whose public members are what the result interface gives and whose state is the rest the engine holds, read only by the version that wrote it (step 27b), and plots, formulas, graphs and functions (step 27c). The public page is `docs/spec/zeff_result_schema.md`, and until Zeff 1.0 the schema is in preview with the language, a choice taken by the recommended option. Two faults were found and mended on the way: `w.head(6).save("first.arrow")` wrote a byte that said which of the rows after the sixth were missing, and the build script of the columns crate made every build command compile the engine again, which had pushed the nightly fuzzing past its limit. R's `arrow` and `jsonlite` read a written result as Zeff holds it, and the coefficient table agrees with `lm` to 3.7e-13.
 
 ## 19 December 2026, step 28: the run record, version 1
 
@@ -178,3 +141,13 @@ The first `import` of a file that is not Parquet or Arrow keeps a copy of its fr
 **For the owner.** Nothing to decide. One thing to know: the record's page had said that a record holds nothing of the data beyond what a message quotes. A loop's passes keep what the loop variable held and each state of `iterate`, which decision #76 asks for and which can be values of the data, so the page now says so (logged as a correction). A record stays on his machine; a bug report does not carry it.
 
 **Next.** Step 30, `[engine]` (model 1 · xhigh): the result cache.
+
+## 19 December 2026, step 30: the key of a statement's result, and the step split in three
+
+**Done.** The result cache was too large for one step and is three now: the key a result is kept under (step 30, done), keeping and reuse (step 30a), and the fresh run over the whole cache with the removal of the least recently used (step 30c). Each statement can now be given a key: a hash of what the statement is and of what it is given, which says nothing of where it stands. A statement moved down the script, or one below a new line, has the key it had. A statement that is changed, that reaches a changed function, or that reads another value has a new one. A statement that is changed and gives the value it gave leaves the statements after it with their keys. Nothing a user sees is changed: `zeff run` takes no keys until step 30a keeps results under them.
+
+**Green.** The routine (3,776 tests passed and 20 ignored in 463 programs, 13.4 minutes), both lints, the lint of the browser build, and the web tests (13, 1 and 10 pass). The engine's file for the browser is 4,219.9 kB as sent (84 per cent of its limit, 7.4 kB more than before), the readers' file 2,156.8 kB and the cold start 55.5 ms. The conformance report is unchanged. The house style has 0 places to read and the grammar reads 317 scripts with none differing. Of the 28 new tests, the one that matters most generates pairs of scripts that share statements, values and functions, and holds that two statements with one key always give one result. With the values read left out of the key it fails, and so do three others. With the functions left out it fails with one other.
+
+**For the owner.** Nothing to decide. One thing to know, taken by the recommended option and his to overturn: the specification lists the seed among the parts of every statement's key. A statement that draws no random number gives the same result under every seed, so the seed will count only for the statements that draw, and with it their place among the drawing statements, which the specification's sentence leaves out. Otherwise changing `seed(1)` to `seed(2)` would fit every regression of a script again. The sentence is corrected in step 30a, where reuse is built.
+
+**Next.** Step 30a, `[engine]` (model 1 · xhigh): the result cache, keeping and reuse.

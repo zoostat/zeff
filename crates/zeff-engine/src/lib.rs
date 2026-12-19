@@ -41,6 +41,7 @@ pub mod pragmas;
 pub mod project;
 pub mod readers_file;
 pub mod registry;
+pub mod result_cache;
 pub mod result_schema;
 pub mod run;
 pub mod run_record;

@@ -706,6 +706,13 @@ pub struct RunOptions {
     /// from 1. The run runs them with every statement they need (`Graph::needed_for`), in the
     /// script's order, and leaves out the rest. `None` runs the whole script.
     pub statements: Option<Vec<usize>>,
+    /// Take the key of each statement's result (Engine and Project Specification, section
+    /// 8.3, point 4; `crate::result_cache`): what the result cache keeps a result under. Off
+    /// by default, since a key asks for the identity of every value a `let` binds.
+    pub result_keys: bool,
+    /// What the host says of its build beyond the engine's version, for the keys: a build
+    /// from source names itself here, since its code changes while its version stands.
+    pub build: Option<String>,
 }
 
 impl Default for RunOptions {
@@ -720,6 +727,8 @@ impl Default for RunOptions {
             hash_results: false,
             memory: None,
             statements: None,
+            result_keys: false,
+            build: None,
         }
     }
 }
@@ -1084,6 +1093,14 @@ fn run_controlled(
         .with_denied_warnings(options.deny_warnings)
         .with_checks(options.collect_checks)
         .with_result_hashes(options.hash_results)
+        .with_keys(options.result_keys.then(|| crate::result_cache::Setting {
+            engine: crate::result_cache::Setting::engine_of(options.build.as_deref()),
+            edition: project.manifest.edition.name().to_string(),
+            script: script.to_string(),
+            width: options.width,
+            fused: options.fused,
+            checks: options.collect_checks,
+        }))
         .with_statements(to_run)
         .with_control(control)
         .with_listener(listener)
