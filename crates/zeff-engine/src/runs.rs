@@ -345,23 +345,30 @@ impl RunRecord {
 }
 
 /// What the kept records say of one file of a project: the latest run that read it and the
-/// latest that wrote it, each in words.
+/// latest that wrote it, each in words, and the latest that wrote it by its name, which is
+/// its folder's, and its script (open decision #231, L10).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Earlier {
     pub read_by: Option<String>,
     pub wrote_by: Option<String>,
+    pub wrote: Option<(String, String)>,
 }
 
-/// The texts of the records kept in a project, in the order of the runs: what a run looks
-/// through when a script overwrites a file or reads one that a script may have written.
-pub fn kept_texts(fs: &dyn FileSystem, root: &Path) -> Vec<String> {
+/// The texts of the records kept in a project, each with its run's name, in the order of
+/// the runs: what a run looks through when a script overwrites a file or reads one that a
+/// script may have written. A record of release 0.11.0 is named by its folder, a provisional
+/// one by its file without the ending.
+pub fn kept_texts(fs: &dyn FileSystem, root: &Path) -> Vec<(String, String)> {
     let mut folder = root.to_path_buf();
     for part in FOLDER.split('/') {
         folder.push(part);
     }
     records_in(fs, &folder)
         .into_iter()
-        .map(|(_, text)| text)
+        .map(|(name, text)| {
+            let run = name.strip_suffix(".toml").unwrap_or(&name).to_string();
+            (run, text)
+        })
         .collect()
 }
 
@@ -408,10 +415,10 @@ fn records_in(fs: &dyn FileSystem, folder: &Path) -> Vec<(String, String)> {
 
 /// What the records `texts` say of the file `name`. A record whose text does not hold the
 /// name is not parsed, so that a project with many runs is looked through quickly.
-pub fn earlier(texts: &[String], name: &str) -> Earlier {
+pub fn earlier(texts: &[(String, String)], name: &str) -> Earlier {
     let needle = quoted(name);
     let mut found = Earlier::default();
-    for text in texts.iter().filter(|text| text.contains(&needle)) {
+    for (run, text) in texts.iter().filter(|(_, text)| text.contains(&needle)) {
         let Some(record) = RunRecord::read(text) else {
             continue;
         };
@@ -420,6 +427,7 @@ pub fn earlier(texts: &[String], name: &str) -> Earlier {
         }
         if record.wrote.iter().any(|file| file == name) {
             found.wrote_by = Some(record.described());
+            found.wrote = Some((run.clone(), record.script.clone()));
         }
     }
     found

@@ -133,9 +133,13 @@ pub struct FileRead {
     pub root: Option<String>,
     /// Whether an `import` took it from a copy of the import cache and did not parse it.
     pub from_copy: bool,
-    /// The earlier run that wrote the file, where one is recorded and this run did not
-    /// write it first: its name and its script (open decision #231, L10).
+    /// The run that wrote the file, by its name and its script (open decision #231, L10):
+    /// the latest earlier run that is recorded as having written it, or this run where it
+    /// wrote the file before reading it. This run's name is empty until the record is kept,
+    /// as `id` is.
     pub written_by: Option<(String, String)>,
+    /// Whether a data root's file was not the file the last run read (W0701; L12).
+    pub changed: bool,
 }
 
 /// A file the run wrote, with the hash of the bytes last written.
@@ -385,7 +389,12 @@ impl Record {
                     bytes,
                     root: None,
                     from_copy: output.imports_from_copies.contains(path),
-                    written_by: None,
+                    written_by: if output.read_own.contains(path) {
+                        Some((String::new(), script.to_string()))
+                    } else {
+                        output.written_by.get(path).cloned()
+                    },
+                    changed: false,
                 }
             })
             .collect();
@@ -400,6 +409,7 @@ impl Record {
                     root: path.split_once(':').map(|(root, _)| root.to_string()),
                     from_copy: output.imports_from_copies.contains(path),
                     written_by: None,
+                    changed: output.roots_changed.contains(path),
                 }),
         );
         let wrote = output
@@ -598,6 +608,7 @@ impl Record {
                                             ])
                                         }),
                                 ),
+                                ("changed", Json::Bool(file.changed)),
                             ])
                         })
                         .collect(),
@@ -781,6 +792,7 @@ impl Record {
                         Json::Null => None,
                         by => Some((text_at(by, "run")?, text_at(by, "script")?)),
                     },
+                    changed: file.get("changed")?.as_bool()?,
                 })
             })?,
             wrote: list_at(&json, "wrote", |file| {
@@ -932,6 +944,14 @@ pub fn keep(fs: &dyn FileSystem, root: &Path, record: &mut Record) -> std::io::R
     }
     let own = folder.join(&id);
     fs.create_dir(&own)?;
+    // A file this run wrote and then read was written by the run that now has its name.
+    for file in &mut record.read {
+        if let Some((run, _)) = &mut file.written_by
+            && run.is_empty()
+        {
+            run.clone_from(&id);
+        }
+    }
     record.id = id;
     fs.write(&own.join(FILE), record.text().as_bytes())?;
     Ok(format!("{FOLDER}/{}", record.id))

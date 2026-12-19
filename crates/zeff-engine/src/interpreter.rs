@@ -180,6 +180,13 @@ pub struct Output {
     pub hashes_read: std::collections::BTreeMap<String, (String, u64)>,
     pub hashes_written: std::collections::BTreeMap<String, (String, u64)>,
     pub roots_read: Vec<(String, String, u64)>,
+    /// For the run's record: each file of the project that was read and that an earlier
+    /// recorded run wrote, with that run's name and its script; the files read that this run
+    /// had written first; and the files of data roots that were not the files the last run
+    /// read, in the order met (open decision #231, L10 and L12).
+    pub written_by: std::collections::BTreeMap<String, (String, String)>,
+    pub read_own: std::collections::BTreeSet<String>,
+    pub roots_changed: Vec<String>,
     /// The messages of the check that were shown before the run began.
     pub checked: Vec<Said>,
     /// When the run began and how long it took, as each statement's are kept.

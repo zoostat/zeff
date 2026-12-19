@@ -315,9 +315,17 @@ fn the_record_of_a_run() {
         applied,
         [(5, "print"), (6, "print"), (6, "vif"), (7, "residuals")]
     );
-    // Every member the page gives, and no other.
+    // Every member the page gives, and no other. The run that wrote a file read is met in
+    // the record of a second run, which reads the file this one wrote (step 28c).
     let page = members_of_the_page();
-    let met: BTreeSet<String> = agrees_with_the_page(&record, &page).into_iter().collect();
+    let mut met: BTreeSet<String> = agrees_with_the_page(&record, &page).into_iter().collect();
+    let (_, mut second) = recorded(&fs, &project, "let back = import(\"output/joined.csv\")\n");
+    keep(&fs, &project.root, &mut second).expect("kept");
+    assert_eq!(
+        second.read[0].written_by,
+        Some((record.id.clone(), "scripts/main.zeff".to_string()))
+    );
+    met.extend(agrees_with_the_page(&second, &page));
     let published: BTreeSet<String> = page.keys().cloned().collect();
     assert_eq!(
         met, published,
@@ -720,6 +728,15 @@ fn an_earlier_run_is_named_from_a_record_of_either_form() {
             None
         )
     );
+    // Each by its run's name too: a provisional record's file without its ending, and the
+    // folder of a record of this release.
+    let script = "scripts/main.zeff".to_string();
+    assert_eq!(
+        old.wrote,
+        Some(("20261121-093000".to_string(), script.clone()))
+    );
+    assert_eq!(new.wrote, Some((record.id.clone(), script)));
+    assert_eq!(record.id, "2026-11-22T14-03-22");
     // The later of the runs that read a file is the one named.
     assert_eq!(
         earlier(&texts, "data/wages.csv").read_by.as_deref(),

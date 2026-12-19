@@ -1,0 +1,10 @@
+---
+source: crates/zeff-engine/tests/data_manifest.rs
+expression: nothing
+---
+W0707: `data/wages.csv` is missing: the data manifest lists it, 72 B, read by `scripts/clean.zeff`
+  help: put the file at `data/wages.csv`. `zeff check` then compares it with the hash the manifest holds, blake3:0e10d5d73feb
+W0707: `lfs:more.csv` is missing: the data manifest lists it, 27 B, read by `scripts/main.zeff`
+  help: the file belongs to the data root `lfs`. See that the root is declared on this machine and holds the file. `zeff check` then compares it with the hash the manifest holds, blake3:9c8645ab8d7c
+W0707: `output/clean.csv` is missing: the data manifest lists it, 63 B, read by `scripts/main.zeff`
+  help: `scripts/clean.zeff` writes this file. Run it first, with `zeff run scripts/clean.zeff`

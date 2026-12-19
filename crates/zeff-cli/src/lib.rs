@@ -1402,6 +1402,12 @@ fn run_command(
             registry,
         );
         recorded = zeff_engine::run_record::keep(command.fs, &project.root, &mut record).ok();
+        // The data manifest follows the record (open decision #231, L11): the list of the
+        // files the project's scripts read, which a repository carries where it leaves the
+        // data out. Like the record, it is left out where the project cannot be written.
+        if recorded.is_some() {
+            let _ = zeff_engine::data_manifest::keep(command.fs, &project, &record);
+        }
         if as_json {
             // Each statement with its result's type and dimensions, what it printed and said,
             // and what it depends on (open decision #175, C5).
@@ -1416,7 +1422,7 @@ fn run_command(
             );
             let _ = writeln!(
                 out,
-                "{{\"script\": {}, \"exit_code\": {}, \"width\": {}, \"stderr\": {}, \"record\": {}, \"statements\": {}}}",
+                "{{\"script\": {}, \"exit_code\": {}, \"width\": {}, \"stderr\": {}, \"record\": {}, \"changed\": [{}], \"statements\": {}}}",
                 zeff_diagnostics::json_string(&shown),
                 outcome.exit_code,
                 command.settings.width,
@@ -1424,6 +1430,13 @@ fn run_command(
                 recorded
                     .as_deref()
                     .map_or("null".to_string(), zeff_diagnostics::json_string),
+                outcome
+                    .output
+                    .roots_changed
+                    .iter()
+                    .map(|path| zeff_diagnostics::json_string(path))
+                    .collect::<Vec<_>>()
+                    .join(", "),
                 zeff_engine::statements::json(&statements)
             );
         }
@@ -1523,13 +1536,50 @@ fn run_command(
             started.elapsed().as_millis()
         );
     }
-    // The closing line. Under `--format json` the record is named in the output instead.
-    if let Some(recorded) = recorded
-        && !as_json
-    {
-        let _ = writeln!(err, "run recorded: {recorded}");
+    // The closing line. Under `--format json` the record is named in the output instead. A
+    // file of a data root that was not the file the last run read is said here once more,
+    // where the warning has scrolled past (W0701; open decision #231, L12).
+    if !as_json {
+        let changed = changed_said(&outcome.output.roots_changed);
+        match (recorded, changed) {
+            (Some(recorded), Some(changed)) => {
+                let _ = writeln!(err, "run recorded: {recorded}; {changed}");
+            }
+            (Some(recorded), None) => {
+                let _ = writeln!(err, "run recorded: {recorded}");
+            }
+            (None, Some(changed)) => {
+                let _ = writeln!(err, "{changed}");
+            }
+            (None, None) => {}
+        }
     }
     outcome.exit_code
+}
+
+/// What the closing line of a run says of the files of data roots that were not the files
+/// the last run read: the first three by name, and how many more.
+fn changed_said(changed: &[String]) -> Option<String> {
+    let named: Vec<String> = changed
+        .iter()
+        .take(3)
+        .map(|path| format!("`{path}`"))
+        .collect();
+    let more = match changed.len().saturating_sub(named.len()) {
+        0 => String::new(),
+        n => format!(" and {n} more"),
+    };
+    match changed.len() {
+        0 => None,
+        1 => Some(format!(
+            "a data root's file has changed since the last run (W0701): {}",
+            named[0]
+        )),
+        n => Some(format!(
+            "{n} files of data roots have changed since the last run (W0701): {}{more}",
+            named.join(", ")
+        )),
+    }
 }
 
 /// `zeff check [script]`: parse and check a script against the registry, report every problem,
@@ -1564,11 +1614,15 @@ fn check_command(
     // After the script's own messages, what the project's folder holds that a run would
     // stumble on (open decision #231, L17 and L18): a project inside it, a sync's copy.
     let folder = zeff_engine::folder::folder_warnings(command.fs, &project.root);
+    // Then the project's data against its manifest (L11): a file that is missing, and a
+    // file that is not the one listed.
+    let data = zeff_engine::data_manifest::warnings(command.fs, &project);
     let diagnostics: Vec<Diagnostic> = in_project
         .checked
         .diagnostics
         .iter()
         .chain(folder.iter())
+        .chain(data.iter())
         .map(|diagnostic| {
             if deny && zeff_engine::pragmas::deniable(diagnostic) {
                 refused += 1;
@@ -2672,6 +2726,29 @@ impl Console<'_, '_, '_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_closing_line_names_the_changed_files_of_data_roots() {
+        let files =
+            |n: usize| -> Vec<String> { (1..=n).map(|k| format!("lfs:f{k}.csv")).collect() };
+        assert_eq!(changed_said(&files(0)), None);
+        assert_eq!(
+            changed_said(&files(1)).as_deref(),
+            Some("a data root's file has changed since the last run (W0701): `lfs:f1.csv`")
+        );
+        assert_eq!(
+            changed_said(&files(3)).as_deref(),
+            Some(
+                "3 files of data roots have changed since the last run (W0701): `lfs:f1.csv`, `lfs:f2.csv`, `lfs:f3.csv`"
+            )
+        );
+        assert_eq!(
+            changed_said(&files(5)).as_deref(),
+            Some(
+                "5 files of data roots have changed since the last run (W0701): `lfs:f1.csv`, `lfs:f2.csv`, `lfs:f3.csv` and 2 more"
+            )
+        );
+    }
 
     #[test]
     fn options_are_taken_from_anywhere_on_the_line() {

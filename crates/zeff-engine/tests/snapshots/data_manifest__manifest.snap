@@ -1,0 +1,33 @@
+---
+source: crates/zeff-engine/tests/data_manifest.rs
+expression: text
+---
+{
+  "zeff_data": 1,
+  "files": [
+    {
+      "path": "data/wages.csv",
+      "hash": "blake3:0e10d5d73feb8300c9de68c21b7f2ae3ff396eb9913f3aabff77effc1dcac98f",
+      "bytes": 72,
+      "root": null,
+      "written_by": null,
+      "read_by": ["scripts/clean.zeff"]
+    },
+    {
+      "path": "lfs:more.csv",
+      "hash": "blake3:9c8645ab8d7c5fae86ae8c48f25c02b584f5bf404dff0379e6d2b3c022649591",
+      "bytes": 27,
+      "root": "lfs",
+      "written_by": null,
+      "read_by": ["scripts/main.zeff"]
+    },
+    {
+      "path": "output/clean.csv",
+      "hash": "blake3:3c1a36346af4dc24281143f4972e9f03cc1e6bf6833eef679fd1b9d999151e75",
+      "bytes": 63,
+      "root": null,
+      "written_by": "scripts/clean.zeff",
+      "read_by": ["scripts/main.zeff"]
+    }
+  ]
+}

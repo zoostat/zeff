@@ -11,7 +11,7 @@ Every `zeff run` writes one record, whether the script ran to its end, stopped a
 - The record is one JSON object in UTF-8, written with two spaces a level and a line break at the end.
 - It lies in the project, in a folder of its own that carries the run's name: `.zeff/runs/<id>/run.json`.
 - The name is the day and the time the run began by the machine's clock, `2026-12-19T14-03-22`. A second run that began within the same second is `2026-12-19T14-03-22-2`, a third `-3`. A run on a machine with no clock is `undated`, then `undated-2`.
-- The last line a run writes on standard error names the record: `run recorded: .zeff/runs/2026-12-19T14-03-22`. Under `--format json` nothing is written on standard error, and the output's member `record` holds the same path.
+- The last line a run writes on standard error names the record: `run recorded: .zeff/runs/2026-12-19T14-03-22`. Under `--format json` nothing is written on standard error, and the output's member `record` holds the same path. Where a file of a data root was not the file the last run read (W0701), the line names it after the record, and the output as JSON lists it under `changed` (section 8).
 - A project that cannot be written still runs. The record is then left out, and so is the line.
 
 The record stays in the project and is sent nowhere. The `.gitignore` that `zeff new` writes leaves `.zeff/runs/` out of a repository.
@@ -156,7 +156,17 @@ Every hash of a record is written with its algorithm's name: `blake3:` and the 6
 | `bytes` | number | The file's size in bytes |
 | `root` | text or null | The data root's name, for a file of one; null for a file of the project |
 | `from_copy` | true or false | True where an `import` took the frame from its copy in the import cache and did not parse the file. The hash is then the one kept with the copy, which holds while the file's size and times are unchanged |
-| `written_by` | null | Kept for the run that wrote the file |
+| `written_by` | object or null | The run that wrote the file, as said below. Null for a file that no recorded run wrote: data that is given |
+| `changed` | true or false | True for a file of a data root that was not the file the last run read (W0701), which the run's closing line names too. False for every file of the project |
+
+*Members of `read.written_by`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `run` | text | The run's name, which is the `id` of its record: the latest earlier run recorded as having written the file, or this run itself where it wrote the file before reading it. A run recorded by release 0.9.0 or 0.10.0 is named by its file without the ending, `20261122-140322` |
+| `script` | text | That run's script |
+
+A script that reads a file another script writes rests on that script's run. `written_by` names it, so that a reader of the records can put the scripts of a project in the order their files ask for.
 
 `wrote` lists every file the run wrote, once each, in the order first written.
 
@@ -283,3 +293,37 @@ Those releases kept a smaller, provisional record for `zeff audit`: one file `.z
 - A hash that names its algorithm, and that is the same for the same bytes on every machine.
 - `messages`, `silenced`, `read`, `wrote`, `calls` and `statements` without their times the same for two runs of the same script on the same files, engine and options, whatever the machine, where the script sets its seed if it draws and does not read the clock.
 - Nothing of the data beyond what a message quotes: no value of a result, no row of a frame.
+
+## 16. The data manifest
+
+A record says what one run read. The data manifest says it of the project: one file, `.zeff/data.json`, which lists every file the project's scripts read. A repository carries it where it leaves the data out, as the `.gitignore` of `zeff new` does, so that a copy made from the repository says which files it needs and checks each one that is supplied (Engine and Project Specification, section 2, "Data manifest").
+
+Every run that keeps its record brings the manifest up to date from it:
+
+- Each file of the record's `read` that the run had not itself written is listed as the run found it, with the run's script among its readers.
+- A run that ended with exit code 0 read every file its script reads, so its script is taken from the readers of every other file. A run that failed may have stopped before a read, and takes nothing away.
+- A reader whose script is no longer in the project is taken away, and a file left with no reader is no longer listed.
+
+The manifest holds no time and no name of a run, and its files are in the order of their paths. Runs that read the same files therefore leave it as it was, byte for byte, and in a repository it changes only when the data or the scripts that read them change. A project whose runs have read no file has no manifest. A repository whose own `.gitignore` leaves all of `.zeff/` out does not carry the manifest: the lines that `zeff new` writes leave out the folders of `.zeff/` one by one, and not this file. A manifest that cannot be read, or that is of another version, is passed over and written anew by the next run.
+
+*What the manifest holds.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `zeff_data` | number | The version of the manifest's form: 1 |
+| `files` | list | The files, as below |
+
+*What each of `files` holds.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `path` | text | The file as a record's `read` names it: a file of the project by its path from the project folder, a file of a data root by the path a script writes |
+| `hash` | text | The hash of the file's bytes as the latest run that read it found them, written as a record writes a hash |
+| `bytes` | number | The file's size in bytes |
+| `root` | text or null | The data root's name, for a file of one; null for a file of the project |
+| `written_by` | text or null | The script of the latest recorded run that wrote the file: the file is made by running that script. Null for a file that is given |
+| `read_by` | list of text | The scripts whose latest runs read the file, in order |
+
+`zeff check` compares the project with its manifest and changes nothing: a file listed that is not there is named with its size and its readers, and with the script that writes it where one does (W0707); a file that is there and whose hash is not the one listed is named with the first digits of both hashes (W0708). A run that does not find a file the manifest lists says what the manifest knows of it (Z0715).
+
+The manifest is in preview with the record until Zeff 1.0.

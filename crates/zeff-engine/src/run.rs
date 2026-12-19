@@ -67,8 +67,16 @@ pub struct FilesSeen {
     found: std::collections::BTreeSet<String>,
     /// The files W0704 has been raised for, so that each is warned about once.
     warned: std::collections::BTreeSet<String>,
-    /// The texts of the records of earlier runs, read from `.zeff/runs/` when first needed.
-    records: Option<Vec<String>>,
+    /// For the run's record: each file read that an earlier recorded run wrote and this run
+    /// had not written first, with that run's name and its script (open decision #231, L10);
+    /// the files read that this run had written first; and the files of data roots that
+    /// were not the files the last run read (W0701; L12), by the path the script writes.
+    pub written_by: std::collections::BTreeMap<String, (String, String)>,
+    pub read_own: std::collections::BTreeSet<String>,
+    pub roots_changed: Vec<String>,
+    /// The texts of the records of earlier runs, each with its run's name, read from
+    /// `.zeff/runs/` when first needed.
+    records: Option<Vec<(String, String)>>,
 }
 
 impl FilesSeen {
@@ -162,6 +170,10 @@ impl<'a> ProjectFiles<'a> {
         {
             let modified = info.as_ref().and_then(|m| m.modified);
             if let Some((_, previous)) = schemas.root_read(written, &hash, modified) {
+                self.seen
+                    .borrow_mut()
+                    .roots_changed
+                    .push(written.to_string());
                 // The time to the second, as a clock on the wall shows it.
                 let when = |t: Option<i64>| -> String {
                     t.map_or("an unknown time".to_string(), |t| {
@@ -189,11 +201,17 @@ impl<'a> ProjectFiles<'a> {
             if !seen.read.contains(&name) {
                 seen.read.push(name.clone());
                 seen.hashes_read.insert(name.clone(), (hash, size));
+                if seen.written.contains(&name) {
+                    seen.read_own.insert(name.clone());
+                }
             }
             if !seen.written.contains(&name) {
                 seen.found.insert(name.clone());
                 if self.project.where_scripts_write(&name) && seen.warned.insert(name.clone()) {
                     let earlier = seen.earlier(self.fs, &self.project.root, &name);
+                    if let Some(wrote) = earlier.wrote.clone() {
+                        seen.written_by.insert(name.clone(), wrote);
+                    }
                     let in_output = name.starts_with("output/");
                     let warning = match earlier.wrote_by {
                         Some(run) => Some(
@@ -425,7 +443,14 @@ impl Files for ProjectFiles<'_> {
                 Diagnostic::error("Z0715", format!("no file `{written}` in the project"))
                     .in_file(script)
                     .primary(span, "the file is not there")
-                    .help(format!("put the file in the project and write its path from the project folder, as in `data/{}`", Path::new(written).file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_else(|| "wages.csv".into()))),
+                    .help(
+                        // A file the data manifest lists is one the project is known to
+                        // need, and is named as `zeff check` names it (#231, L11).
+                        match crate::data_manifest::DataManifest::load(self.fs, &self.project.root).0.file(written) {
+                            Some(listed) => crate::data_manifest::missing_help(listed, true),
+                            None => format!("put the file in the project and write its path from the project folder, as in `data/{}`", Path::new(written).file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_else(|| "wages.csv".into())),
+                        },
+                    ),
             ));
         }
         // The file as it is before it is read, to keep its hash by (section 8.7, "Hashing").
@@ -1052,6 +1077,13 @@ fn run_controlled(
         output.hashes_read = std::mem::take(&mut seen.hashes_read);
         output.hashes_written = std::mem::take(&mut seen.hashes_written);
         output.roots_read = std::mem::take(&mut seen.roots_read);
+        output.written_by = std::mem::take(&mut seen.written_by);
+        output.read_own = std::mem::take(&mut seen.read_own);
+        for changed in std::mem::take(&mut seen.roots_changed) {
+            if !output.roots_changed.contains(&changed) {
+                output.roots_changed.push(changed);
+            }
+        }
         output.imports_from_copies = std::mem::take(&mut files.from_copies.borrow_mut());
     }
     for (statement, columns) in std::mem::take(&mut output.produced) {

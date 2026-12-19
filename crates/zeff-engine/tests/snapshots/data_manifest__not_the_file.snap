@@ -1,0 +1,8 @@
+---
+source: crates/zeff-engine/tests/data_manifest.rs
+expression: wrong
+---
+W0708: `data/wages.csv` is not the file the data manifest lists: its hash begins blake3:ec77e135d89e, and the manifest's begins blake3:0e10d5d73feb
+  help: the file has changed since `scripts/clean.zeff` last read it. If the change was meant, run it again and the manifest follows. In a copy of another's project, this is not the file their results rest on
+W0707: `output/clean.csv` is missing: the data manifest lists it, 63 B, read by `scripts/main.zeff`
+  help: `scripts/clean.zeff` writes this file. Run it first, with `zeff run scripts/clean.zeff`

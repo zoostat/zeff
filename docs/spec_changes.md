@@ -2142,3 +2142,15 @@ The page said that the hash of a result is the hash of its public files and did 
 ## 19 December 2026 — zeff_run_record.md, section 10: the member `result` of a statement (release 0.11.0, step 28b)
 
 The row of `result`, which was kept empty by step 28, now says what it holds, and a passage under the table says what a statement's result is (what a `let` binds, an expression gives, or a statement that gives nothing printed), which statements have none, that a name is part of a frame's or a fit's value, how `result` differs from `printed`, and that taking the hash changes nothing a run does.
+
+## 19 December 2026 — zeff_run_record.md, section 8 and new section 16: the run that wrote a file read, a changed root file, and the data manifest (#231, L10 to L12; release 0.11.0, step 28c)
+
+In section 8 the row of `written_by`, which step 28 kept empty, says what it holds, with a table of its two members, `run` and `script`; and `read` gains the member `changed`, true for a data root's file that was not the file the last run read. The new section 16 gives the data manifest, `.zeff/data.json`: what it lists, how each run brings it up to date, that it holds no time, its members, and what `zeff check` and a run say from it.
+
+## 19 December 2026 — zeff_engine_specification.md, sections 2 and 2.1: the data manifest, the closing line and `zeff check` (#231, L11 and L12; release 0.11.0, step 28c)
+
+The layout of a project gains the line of `.zeff/data.json`, and the table of section 2 the row "Data manifest". In section 2.1, "Running" says that the closing line also names each file of a data root that has changed since the last run, and the row of `zeff check` that it compares the project's data with the manifest (W0707, W0708).
+
+## 19 December 2026 — zeff_language_reference.md, section 11, the table of codes: W0707 and W0708 (#231, L11; release 0.11.0, step 28c)
+
+Two rows: a file the data manifest lists that is not there, and a file whose hash is not the one the manifest holds.

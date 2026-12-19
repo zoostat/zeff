@@ -136,7 +136,8 @@ expression: text
       "bytes": 92,
       "root": null,
       "from_copy": false,
-      "written_by": null
+      "written_by": null,
+      "changed": false
     },
     {
       "path": "lfs:more.csv",
@@ -144,7 +145,8 @@ expression: text
       "bytes": 27,
       "root": "lfs",
       "from_copy": false,
-      "written_by": null
+      "written_by": null,
+      "changed": false
     }
   ],
   "wrote": [

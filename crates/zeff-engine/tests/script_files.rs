@@ -486,12 +486,14 @@ fn the_record_keeps_what_a_run_read_and_wrote() {
     assert_eq!(outcome.exit_code, 0);
     let texts = kept_texts(&fs, &project.root);
     assert_eq!(texts.len(), 1);
+    // Each record's text comes with its run's name.
+    let (name, text) = &texts[0];
+    assert_eq!(name, "20261122-140322");
     assert!(
-        texts[0].contains("read = [\"data/wages.csv\"]\nwrote = [\"output/wages.csv\"]\n"),
-        "{}",
-        texts[0]
+        text.contains("read = [\"data/wages.csv\"]\nwrote = [\"output/wages.csv\"]\n"),
+        "{text}"
     );
-    let record = RunRecord::read(&texts[0]).expect("the record reads back");
+    let record = RunRecord::read(text).expect("the record reads back");
     assert_eq!(record.read, ["data/wages.csv"]);
     assert_eq!(record.wrote, ["output/wages.csv"]);
     assert_eq!(RunRecord::read(&record.text()), Some(record.clone()));
@@ -501,9 +503,15 @@ fn the_record_keeps_what_a_run_read_and_wrote() {
         Some(run)
     );
     assert_eq!(earlier(&texts, "data/wages.csv").wrote_by, None);
+    assert_eq!(earlier(&texts, "data/wages.csv").wrote, None);
     assert_eq!(
         earlier(&texts, "output/wages.csv").wrote_by.as_deref(),
         Some(run)
+    );
+    // The run that wrote a file is also given by its name and its script (L10).
+    assert_eq!(
+        earlier(&texts, "output/wages.csv").wrote,
+        Some((name.clone(), "scripts/main.zeff".to_string()))
     );
     // A name that is part of another is not that file.
     assert_eq!(earlier(&texts, "wages.csv"), Default::default());

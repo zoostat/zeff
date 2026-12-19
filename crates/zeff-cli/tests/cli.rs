@@ -2062,8 +2062,169 @@ fn zeff_check_carries_schemas_through_verbs_and_the_last_run() {
         err(&o)
     );
     assert_eq!(out(&o), "2\n");
+    // The closing line says it once more, after everything the run said (open decision
+    // #231, L12): the record's name, then the file.
+    let said = String::from_utf8_lossy(&o.stderr).into_owned();
+    let last = said.lines().last().expect("a closing line");
+    let (named, changed) = last.split_once("; ").expect("two parts");
+    assert!(named.starts_with("run recorded: .zeff/runs/"), "{last}");
+    assert_eq!(
+        changed,
+        "a data root's file has changed since the last run (W0701): `lfs:r.csv`"
+    );
+    // The next run reads the file the last run read, and its closing line is the name alone.
     let o = zeff(&project, &["run"]);
     assert!(!err(&o).contains("has changed"), "{}", err(&o));
+    let said = String::from_utf8_lossy(&o.stderr).into_owned();
+    assert!(!said.contains("W0701"), "{said}");
+    let o = zeff(&project, &["run", "--format", "json"]);
+    assert!(out(&o).contains("\"changed\": [], "), "{}", out(&o));
+    // As JSON, where there is no closing line, the output names the file.
+    std::thread::sleep(std::time::Duration::from_millis(1_100));
+    std::fs::write(shared.join("r.csv"), "a,b\n1,2\n3,4\n5,6\n").unwrap();
+    let o = zeff(&project, &["run", "--format", "json"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert!(
+        out(&o).contains("\"changed\": [\"lfs:r.csv\"], "),
+        "{}",
+        out(&o)
+    );
+    // The record marks the file, and the data manifest lists it as this run found it.
+    let record = std::fs::read_to_string(
+        project
+            .join(recorded_json(&o).expect("the output names the record"))
+            .join("run.json"),
+    )
+    .unwrap();
+    assert!(record.contains("\"changed\": true"), "{record}");
+    let manifest = std::fs::read_to_string(project.join(".zeff/data.json")).unwrap();
+    assert!(
+        manifest.contains("\"path\": \"lfs:r.csv\"") && manifest.contains("\"bytes\": 16,"),
+        "{manifest}"
+    );
+}
+
+/// The record a run named in its output as JSON, by its path from the project folder.
+fn recorded_json(o: &Output) -> Option<String> {
+    let text = out(o);
+    let rest = text.split_once("\"record\": \"")?.1;
+    Some(rest.split_once('"')?.0.to_string())
+}
+
+/// A copy of a project that has its data manifest and none of its data says what is missing
+/// and checks each file supplied (open decision #231, L11; release 0.11.0, step 28c): what a
+/// repository carries of a project made by `zeff new` is its scripts, `zeff.toml` and
+/// `.zeff/data.json`, and `zeff check` reads the last.
+#[test]
+fn a_copy_without_its_data_names_every_file_it_needs() {
+    let (dir, project) = demo();
+    let wages = "id,wage,educ\n1,12.5,10\n2,14.0,12\n3,9.75,8\n4,21.0,16\n5,17.25,14\n6,11.0,9\n";
+    let clean =
+        "let w = import(\"data/wages.csv\")\nw.where(wage > 10).save(\"output/clean.csv\")\n";
+    let main = "let c = import(\"output/clean.csv\")\nprint(c.mean(wage))\n";
+    std::fs::write(project.join("data/wages.csv"), wages).unwrap();
+    std::fs::write(project.join("scripts/clean.zeff"), clean).unwrap();
+    std::fs::write(project.join("scripts/main.zeff"), main).unwrap();
+    let o = zeff(&project, &["run", "scripts/clean.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(out(&o), "15.15\n");
+    let manifest = std::fs::read_to_string(project.join(".zeff/data.json")).unwrap();
+    // The `.gitignore` of `zeff new` leaves the data, the records and the caches out, and
+    // not the manifest.
+    let ignored = std::fs::read_to_string(project.join(".gitignore")).unwrap();
+    assert!(ignored.contains("data/\n") && ignored.contains(".zeff/runs/\n"));
+    assert!(!ignored.contains("data.json") && !ignored.contains(".zeff/\n"));
+    // With its data, the project has nothing to say.
+    let o = zeff(&project, &["check"]);
+    assert_eq!(err(&o), "checked scripts/main.zeff: no problems\n");
+    // The copy.
+    let copy = dir.path().join("copy");
+    for folder in ["scripts", "data", ".zeff"] {
+        std::fs::create_dir_all(copy.join(folder)).unwrap();
+    }
+    for file in [
+        "zeff.toml",
+        "scripts/clean.zeff",
+        "scripts/main.zeff",
+        ".zeff/data.json",
+    ] {
+        std::fs::copy(project.join(file), copy.join(file)).unwrap();
+    }
+    let o = zeff(&copy, &["check"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let said = err(&o);
+    let hash = manifest
+        .split_once("\"hash\": \"")
+        .map(|(_, rest)| &rest[..19])
+        .expect("a hash");
+    assert!(
+        said.contains(&format!(
+            "warning[W0707]: `data/wages.csv` is missing: the data manifest lists it, 72 B, read by `scripts/clean.zeff`\n  = help: put the file at `data/wages.csv`. `zeff check` then compares it with the hash the manifest holds, {hash}\n"
+        )),
+        "{said}"
+    );
+    assert!(
+        said.contains(
+            "warning[W0707]: `output/clean.csv` is missing: the data manifest lists it, 63 B, read by `scripts/main.zeff`\n  = help: `scripts/clean.zeff` writes this file. Run it first, with `zeff run scripts/clean.zeff`\n"
+        ),
+        "{said}"
+    );
+    assert!(
+        said.ends_with("scripts/main.zeff: 0 errors, 2 warnings\n"),
+        "{said}"
+    );
+    // The whole of what is said, as the program prints it.
+    insta::assert_snapshot!("check_data_missing", said);
+    // As JSON, and refused under `--deny-warnings`.
+    let o = zeff(&copy, &["check", "--format", "json"]);
+    assert_eq!(
+        out(&o).matches("\"code\": \"W0707\"").count(),
+        2,
+        "{}",
+        out(&o)
+    );
+    let o = zeff(&copy, &["check", "--deny-warnings"]);
+    assert_eq!(code(&o), 3, "{}", err(&o));
+    // A run in the copy says what the manifest knows of the file it does not find.
+    let o = zeff(&copy, &["run"]);
+    assert_eq!(code(&o), 1);
+    assert!(
+        err(&o).contains("= help: `scripts/clean.zeff` writes this file. Run it first, with `zeff run scripts/clean.zeff`"),
+        "{}",
+        err(&o)
+    );
+    // A file supplied that is not the file listed.
+    std::fs::write(copy.join("data/wages.csv"), wages.replace("11.0", "11.5")).unwrap();
+    let o = zeff(&copy, &["check"]);
+    insta::assert_snapshot!("check_data_not_the_file", err(&o));
+    assert!(
+        err(&o).contains(&format!(
+            "warning[W0708]: `data/wages.csv` is not the file the data manifest lists: its hash begins blake3:ec77e135d89e, and the manifest's begins {hash}\n"
+        )),
+        "{}",
+        err(&o)
+    );
+    // The file itself, and the script that makes the other: nothing left to say, the same
+    // result, and the manifest of the copy is the manifest it came with.
+    std::fs::write(copy.join("data/wages.csv"), wages).unwrap();
+    let o = zeff(&copy, &["run", "scripts/clean.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let o = zeff(&copy, &["check"]);
+    assert_eq!(err(&o), "checked scripts/main.zeff: no problems\n");
+    let o = zeff(&copy, &["run"]);
+    assert_eq!(out(&o), "15.15\n");
+    assert_eq!(
+        std::fs::read_to_string(copy.join(".zeff/data.json")).unwrap(),
+        manifest
+    );
+    // The two pages.
+    for code_page in ["W0707", "W0708"] {
+        let o = zeff(&copy, &["explain", code_page]);
+        assert_eq!(code(&o), 0, "{}", err(&o));
+        assert!(out(&o).contains("data manifest"), "{}", out(&o));
+    }
 }
 
 /// Pragmas and `--deny-warnings` through the program (Language Reference, section 11.1; the
