@@ -48,6 +48,11 @@ pub struct StatementOutput {
     pub said: Vec<Said>,
     /// The seed in force when it ended, and whether the engine chose it.
     pub seed: Option<(i64, bool)>,
+    /// The hash of its result in the schema of results (`crate::result_schema::hash`), in a
+    /// run that takes them: of the value a `let` bound, an expression gave or a `print`
+    /// printed. None for a statement that gives no value, that failed, or whose value is not
+    /// of the schema.
+    pub hash: Option<String>,
 }
 
 /// A message of a run, for its record: the code, the kind and the message's own sentence.
@@ -165,6 +170,9 @@ pub struct Output {
     /// and Project Specification, section 8.7), each as the script writes its path, once for
     /// each import, in the order met.
     pub imports_from_copies: Vec<String>,
+    /// The bytes of the Arrow files made to take the hashes of the statements' results, in a
+    /// run that takes them. A frame whose hash was known adds none.
+    pub hashed_bytes: u64,
     /// For the run's record: the hash of each file of the project that was read, as it was
     /// when first read, and of each that was written, as last written, with its size in
     /// bytes, by the names of the two lists above; and each file of a data root that was
@@ -259,6 +267,16 @@ pub struct Interpreter<'a> {
     allowed: Vec<Allowed>,
     /// `--deny-warnings`: a warning no pragma allows stops the run as an error.
     deny_warnings: bool,
+    /// Whether the hash of each statement's result is taken, for the run's record.
+    hash_results: bool,
+    /// The frames whose Arrow file has been hashed in this run, each with that hash: the
+    /// frames bound by a `let`, and the frames imports gave from or into a copy that is
+    /// that file. A frame is hashed once however many statements give it. Only frames the
+    /// run still holds are kept here, so that none outlives its binding.
+    table_hashes: Vec<(zeff_columns::Table, String)>,
+    /// The values given to `print` by the statement at hand, in order, in a run that takes
+    /// the hash of each result: the result of a statement that gives nothing and prints.
+    given_to_print: Vec<Value>,
     /// Under `zeff test`: the checks of the statement being run, each with the error of a
     /// failed one; `None` in a run, where a failed `assert` stops the script.
     checks: Option<Vec<Option<Diagnostic>>>,
@@ -386,6 +404,9 @@ impl<'a> Interpreter<'a> {
             allows: None,
             allowed: Vec::new(),
             deny_warnings: false,
+            hash_results: false,
+            table_hashes: Vec::new(),
+            given_to_print: Vec::new(),
             checks: None,
             control: None,
             listener: None,
@@ -665,6 +686,12 @@ impl<'a> Interpreter<'a> {
         self
     }
 
+    /// Take the hash of each statement's result, for the run's record.
+    pub fn with_result_hashes(mut self, take: bool) -> Self {
+        self.hash_results = take;
+        self
+    }
+
     /// As a statement ends: the notes a later call of the statement withdrew are taken out with
     /// their marks (open decision #130), and then, out of `messages` from position `from` on,
     /// every warning that a pragma on the
@@ -774,6 +801,10 @@ impl<'a> Interpreter<'a> {
             let mut shown_plot = None;
             // The value of a statement that is an expression, for what is said of its result.
             let mut given: Option<ResultFacts> = None;
+            // The value a statement that is an expression or a `print` gave, kept until its
+            // hash is taken.
+            let mut valued: Option<Value> = None;
+            let hash_results = self.hash_results;
             let drawn_before = self.random.drawing;
             let began = self.files.now();
             let evaluation = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -813,6 +844,9 @@ impl<'a> Interpreter<'a> {
                             if let Value::Plot(plot) = &v {
                                 shown_plot = Some(plot.clone());
                             }
+                            if hash_results {
+                                valued = Some(v);
+                            }
                         })
                     }
                     Statement::Expr { value, .. } => {
@@ -820,6 +854,9 @@ impl<'a> Interpreter<'a> {
                             given = ResultFacts::of(None, &v);
                             if let Value::Plot(plot) = &v {
                                 shown_plot = Some(plot.clone());
+                            }
+                            if hash_results {
+                                valued = Some(v);
                             }
                         })
                     }
@@ -940,6 +977,7 @@ impl<'a> Interpreter<'a> {
             }
             output.stdout.push_str(&printed);
             output.stderr.push_str(&statement_errors);
+            let mut printed_values = std::mem::take(&mut self.given_to_print);
             if let Some(prints) = self.prints {
                 // Kept only where the value's text stands as it was printed: a piece whose
                 // text was dropped, or moved, is left to the output as it is.
@@ -959,6 +997,64 @@ impl<'a> Interpreter<'a> {
                 _ if failed => None,
                 _ => given.take(),
             };
+            // How long the statement took is read before the hash of its result is taken:
+            // the hash is the record's work, and no part of the statement's.
+            let took = began
+                .zip(self.files.now())
+                .map(|(began, ended)| (ended - began).max(0));
+            // What the imports of the statement learnt is taken in any case, so that the
+            // files hold no frame.
+            let learnt = self.files.tables_hashed();
+            let hash = if !hash_results || failed {
+                None
+            } else {
+                self.table_hashes.extend(learnt);
+                // The result of a statement: what a `let` binds or an expression gives.
+                // Where it gives nothing and prints, as `print(...)` does, what it printed,
+                // or the list of what it printed where that is more than one value. A
+                // statement that gives nothing and prints nothing has no result.
+                if matches!(valued, None | Some(Value::Nothing)) {
+                    valued = match printed_values.len() {
+                        0 => None,
+                        1 => printed_values.pop(),
+                        _ => Some(Value::List(std::mem::take(&mut printed_values))),
+                    };
+                }
+                let value = match statement {
+                    Statement::Let { binding, .. } => self.env.get(binding),
+                    _ => valued.as_ref(),
+                };
+                let known = &self.table_hashes;
+                let hashed = value
+                    .filter(|value| !matches!(value, Value::Nothing))
+                    .and_then(|value| {
+                        crate::result_schema::hash_knowing(value, &|table| {
+                            known
+                                .iter()
+                                .find(|(hashed, _)| hashed.is_the_table(table))
+                                .map(|(_, hash)| hash.clone())
+                        })
+                        .ok()
+                    });
+                if let Some(hashed) = &hashed {
+                    output.hashed_bytes += hashed.bytes;
+                }
+                if let (Statement::Let { .. }, Some(Value::Frame(frame)), Some(hashed)) =
+                    (statement, value, &hashed)
+                    && let Some(of_the_frame) = hashed.tables.first()
+                    && !self
+                        .table_hashes
+                        .iter()
+                        .any(|(hashed, _)| hashed.is_the_table(&frame.table))
+                {
+                    self.table_hashes
+                        .push(((*frame.table).clone(), of_the_frame.clone()));
+                }
+                hashed.map(|hashed| hashed.hash)
+            };
+            drop(valued);
+            drop(printed_values);
+            self.hold_only_hashes_of_frames_held();
             output.statements.push(StatementOutput {
                 line,
                 stdout: printed,
@@ -967,11 +1063,10 @@ impl<'a> Interpreter<'a> {
                 drew: self.random.drawing != drawn_before,
                 error: record,
                 began,
-                took: began
-                    .zip(self.files.now())
-                    .map(|(began, ended)| (ended - began).max(0)),
+                took,
                 said,
                 seed: self.random.seed.map(|seed| (seed, self.random.chosen)),
+                hash,
             });
             if let Some(plots) = self.plots {
                 let made = match statement {
@@ -1033,6 +1128,7 @@ impl<'a> Interpreter<'a> {
             }
             if self.free_bindings && !failed {
                 self.free_after(index, line, output);
+                self.hold_only_hashes_of_frames_held();
             }
             if !cancelled {
                 self.tell(crate::control::Event::Finished {
@@ -1088,6 +1184,19 @@ impl<'a> Interpreter<'a> {
                 variables,
             });
         }
+    }
+
+    /// Let go of the hash of every frame no binding holds, and with it of the frame.
+    fn hold_only_hashes_of_frames_held(&mut self) {
+        if self.table_hashes.is_empty() {
+            return;
+        }
+        let env = &self.env;
+        self.table_hashes.retain(|(hashed, _)| {
+            env.values().any(
+                |value| matches!(value, Value::Frame(frame) if frame.table.is_the_table(hashed)),
+            )
+        });
     }
 
     /// Free every top-level binding whose last use is the statement at `index` (or that was never
@@ -2565,6 +2674,16 @@ impl<'a> Interpreter<'a> {
         let enclosing = self.receivers.last().map(|r| r.current().clone());
         let rest_spans = vec![callee_span; rest.len()];
         let before = messages.len();
+        if self.hash_results && (package, name) == ("core", "print") {
+            self.given_to_print.extend(
+                values
+                    .first()
+                    .cloned()
+                    .flatten()
+                    .into_iter()
+                    .chain(rest.iter().cloned()),
+            );
+        }
         let mut ctx = CallContext {
             files: self.files,
             script: self.script,
@@ -4513,6 +4632,16 @@ impl<'a> Interpreter<'a> {
             }
         }
         let before = messages.len();
+        if self.hash_results && (call.package.as_str(), call.name.as_str()) == ("core", "print") {
+            self.given_to_print.extend(
+                values
+                    .first()
+                    .cloned()
+                    .flatten()
+                    .into_iter()
+                    .chain(rest.iter().cloned()),
+            );
+        }
         let mut ctx = CallContext {
             files: self.files,
             script: self.script,

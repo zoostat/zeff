@@ -980,6 +980,17 @@ impl Column {
         }
     }
 
+    /// The column for what looks at its values without being the run's own work, as a hash
+    /// of a result is: the same values in the same buffers, and nothing read of them is
+    /// counted where they lie in a file.
+    pub(crate) fn looked_at(&self) -> Column {
+        Column {
+            data: self.data.clone(),
+            metadata: self.metadata.clone(),
+            lying: None,
+        }
+    }
+
     /// Whether the column's values lie in a file mapped into memory.
     pub fn lies_in_a_file(&self) -> bool {
         self.lying.is_some()

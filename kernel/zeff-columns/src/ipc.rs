@@ -130,6 +130,9 @@ pub(crate) struct Layout<'a> {
     /// Whether the columns' keys are repeated in the file's own metadata, as a kept file
     /// has them.
     pub columns: bool,
+    /// Whether the table is only looked at, as for a hash of it: it is then left as it was
+    /// (`Table::columns_looked_at`). The bytes are the same either way.
+    pub looked_at: bool,
 }
 
 /// Whether a key of the store may be kept as the JSON its text already is: an object of
@@ -358,7 +361,19 @@ pub(crate) fn schema_and_batch(
 ) -> Result<(SchemaRef, RecordBatch), IpcError> {
     let mut fields = Vec::with_capacity(table.n_cols());
     let mut arrays: Vec<ArrayRef> = Vec::with_capacity(table.n_cols());
-    for (name, column) in table.columns() {
+    let columns: Vec<(&String, std::borrow::Cow<'_, Column>)> = if layout.looked_at {
+        table
+            .columns_looked_at()
+            .map(|(name, column)| (name, std::borrow::Cow::Owned(column)))
+            .collect()
+    } else {
+        table
+            .columns()
+            .map(|(name, column)| (name, std::borrow::Cow::Borrowed(column)))
+            .collect()
+    };
+    for (name, column) in &columns {
+        let (name, column): (&String, &Column) = (name, column);
         let array = as_written(column.to_arrow());
         let mut field = Field::new(name, array.data_type().clone(), true)
             .with_metadata(field_metadata(column, layout));
@@ -684,18 +699,41 @@ pub fn write_file_by(table: &Table, engine: &str) -> Result<Vec<u8>, IpcError> {
             engine: Some(engine),
             levels: false,
             columns: true,
+            looked_at: false,
         },
     )
 }
 
-fn file_of(table: &Table, layout: Layout<'_>) -> Result<Vec<u8>, IpcError> {
+/// The bytes of [`write_file`] given to `out` and not kept, for a hash of the table. The
+/// table is left as it was: no pending column is gathered into it, and no column that lies
+/// in a file is counted as read, so that taking the hash changes nothing a run would
+/// otherwise do or be refused.
+pub fn look_at_file(table: &Table, out: &mut dyn std::io::Write) -> Result<(), IpcError> {
+    file_to(
+        table,
+        Layout {
+            looked_at: true,
+            ..Layout::default()
+        },
+        out,
+    )
+}
+
+fn file_to(
+    table: &Table,
+    layout: Layout<'_>,
+    out: &mut dyn std::io::Write,
+) -> Result<(), IpcError> {
     let (schema, batch) = schema_and_batch(table, layout)?;
+    let mut writer = FileWriter::try_new(out, &schema).map_err(malformed)?;
+    writer.write(&batch).map_err(malformed)?;
+    writer.finish().map_err(malformed)?;
+    Ok(())
+}
+
+fn file_of(table: &Table, layout: Layout<'_>) -> Result<Vec<u8>, IpcError> {
     let mut bytes = Vec::new();
-    {
-        let mut writer = FileWriter::try_new(&mut bytes, &schema).map_err(malformed)?;
-        writer.write(&batch).map_err(malformed)?;
-        writer.finish().map_err(malformed)?;
-    }
+    file_to(table, layout, &mut bytes)?;
     Ok(bytes)
 }
 

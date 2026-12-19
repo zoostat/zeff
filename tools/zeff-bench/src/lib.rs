@@ -698,19 +698,36 @@ fn stack_project(wide: &[u8], long: &[u8]) -> zeff_engine::fs::MemoryFileSystem 
 
 /// The stacking script run through the engine as `zeff run` runs it: what it printed, then
 /// what it reported. The two files are read, the sales stacked and joined to the prices, the
-/// sums taken and the regression fitted.
+/// sums taken and the regression fitted. The hash of each statement's result is taken, as a
+/// run takes it for its record (step 28b).
 pub fn stacking(wide: &[u8], long: &[u8]) -> String {
     use zeff_engine::project::Project;
     let fs = stack_project(wide, long);
     let project = Project::open(&fs, std::path::Path::new("/b")).expect("the project opens");
     let text = format!("{STACK_FRAMES}{STACK_RESULTS}");
-    let outcome = zeff_engine::run::run_script(&fs, &project, "scripts/main.zeff", &text);
+    let options = zeff_engine::run::RunOptions {
+        hash_results: true,
+        ..zeff_engine::run::RunOptions::default()
+    };
+    let outcome =
+        zeff_engine::run::run_script_with(&fs, &project, "scripts/main.zeff", &text, &options);
     assert_eq!(
         outcome.exit_code, 0,
         "the stacking script failed:\n{}",
         outcome.output.stderr
     );
+    assert!(
+        outcome.output.statements.iter().all(|s| s.hash.is_some()),
+        "a statement of the stacking script has no result hash"
+    );
     format!("{}{}", outcome.output.stdout, outcome.output.stderr)
+}
+
+/// The hash of a frame as a run's record names it (step 28b): the frame's Arrow file made
+/// and hashed, in blocks on every core.
+pub fn result_hash(table: &Table) -> String {
+    zeff_engine::result_schema::hash(&Value::Frame(Frame::new(table.clone())))
+        .expect("a frame of the schema")
 }
 
 /// The frames the join and the group sums are timed on, made once by the engine from the two

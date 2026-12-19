@@ -678,6 +678,27 @@ fn a_frame_larger_than_the_budget_is_summarised_by_one_column_from_its_mapped_co
         within.output.stdout
     );
     assert!(!said.contains("to read `data/big.csv`"), "{said}");
+    // A run that takes the hash of each result, as `zeff run` does, is refused nothing more
+    // and holds nothing more: the frame's hash is its copy's, and no column is read for it.
+    let hashing = run_hashing(&fs, &project, SUMMED, Some(budget));
+    assert_eq!(printed(&hashing), printed(&within));
+    assert_eq!(hashing.output.memory, within.output.memory);
+    assert!(hashing.output.statements[0].hash.is_some());
+    assert_eq!(hashing.output.hashed_bytes, 0);
+    // Frames made from it are hashed by looking at them, which counts no column as read
+    // and gathers no selection: the run holds what it held, and says the same.
+    let derived = "let d = import(\"data/big.csv\")\nlet part = d.select([id, name])\nlet some = d.where(x > 100.0)\nprint(d.sum(x))\nprint(part.n_rows())\nprint(d.n_rows())\n";
+    let plain = run_within(&fs, &project, derived, budget);
+    let hashing = run_hashing(&fs, &project, derived, Some(budget));
+    assert_eq!(plain.exit_code, 0, "{}", plain.output.stderr);
+    assert_eq!(printed(&hashing), printed(&plain));
+    assert_eq!(hashing.output.memory, plain.output.memory);
+    assert!(hashing.output.hashed_bytes > 100_000);
+    assert!(
+        hashing.output.statements[..3]
+            .iter()
+            .all(|s| s.hash.is_some())
+    );
     // Without the copy the same run is refused at the import, by the rule of a parse, and
     // nothing is read.
     let (_other_dir, other_fs, other) = on_disk_of(20_000);
@@ -848,4 +869,80 @@ fn every_help_example_that_imports_prints_the_same_from_its_copies() {
     }
     assert!(pages >= 3, "{pages} pages import a file");
     assert!(from_copies >= 12, "{from_copies} imports came from copies");
+}
+
+// ----- the hash of an imported frame (step 28b) -----
+
+/// A run that takes the hash of each statement's result, as `zeff run` does.
+fn run_hashing(
+    fs: &dyn FileSystem,
+    project: &Project,
+    script: &str,
+    memory: Option<u64>,
+) -> Outcome {
+    let options = RunOptions {
+        hash_results: true,
+        memory,
+        ..RunOptions::default()
+    };
+    run_script_with(fs, project, "scripts/main.zeff", script, &options)
+}
+
+/// The hash of an imported frame is the same wherever the frame is taken from: parsed in a
+/// project that keeps no copies, where it is the hash of the frame's Arrow file made to be
+/// hashed; parsed on a desktop, where it is the hash of the copy as it was written; and
+/// taken from the copy, where it is the hash the copy was written under, and the frame is
+/// not read. Held for every edge-case file.
+#[test]
+fn the_hash_of_an_imported_frame_is_the_same_parsed_or_from_its_copy() {
+    let (plain_fs, plain) = project(false);
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("zeff.toml"), manifest()).unwrap();
+    for (from, to) in FOLDERS {
+        let folder = dir.path().join("data").join(to);
+        std::fs::create_dir_all(&folder).unwrap();
+        for (name, bytes) in files_of(from) {
+            std::fs::write(folder.join(name), bytes).unwrap();
+        }
+    }
+    let fs = StdFileSystem;
+    let on_disk = Project::open(&fs, dir.path()).unwrap();
+    assert_eq!(fs.copies(), Copies::Mapped);
+    let hash = |outcome: &Outcome| {
+        outcome
+            .output
+            .statements
+            .first()
+            .and_then(|statement| statement.hash.clone())
+    };
+    let mut served = 0;
+    for (path, call) in calls() {
+        let script = format!("let d = {call}\n");
+        let parsed = run_hashing(&plain_fs, &plain, &script, None);
+        let first = run_hashing(&fs, &on_disk, &script, None);
+        let second = run_hashing(&fs, &on_disk, &script, None);
+        assert_eq!(first.exit_code, parsed.exit_code, "{call}");
+        assert_eq!(second.exit_code, parsed.exit_code, "{call}");
+        if parsed.exit_code != 0 {
+            assert_eq!(
+                (hash(&parsed), hash(&first), hash(&second)),
+                (None, None, None)
+            );
+            continue;
+        }
+        assert!(hash(&parsed).is_some(), "{call}");
+        assert!(parsed.output.hashed_bytes > 0, "{call}");
+        assert_eq!(hash(&first), hash(&parsed), "{call}: parsed on disk");
+        assert_eq!(hash(&second), hash(&parsed), "{call}: from the copy");
+        if second.output.imports_from_copies.is_empty() {
+            // A Parquet or an Arrow file is read in place, and its frame hashed each time.
+            assert!(second.output.hashed_bytes > 0, "{call}");
+            continue;
+        }
+        assert_eq!(second.output.imports_from_copies, [path.as_str()], "{call}");
+        assert_eq!(first.output.hashed_bytes, 0, "{call}: the copy as written");
+        assert_eq!(second.output.hashed_bytes, 0, "{call}: the copy kept");
+        served += 1;
+    }
+    assert!(served >= 80, "{served} frames had the hash of their copy");
 }

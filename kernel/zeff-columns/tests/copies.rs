@@ -579,3 +579,96 @@ proptest! {
         }
     }
 }
+
+// ----- a table looked at for its hash (release 0.11.0, step 28b) -----
+
+/// The bytes a table is looked at as.
+fn looked_at(table: &Table) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    zeff_columns::look_at_arrow_file(table, &mut bytes).unwrap();
+    bytes
+}
+
+/// A copy that is not packed is the Arrow file of its table, byte for byte, and so is what
+/// the table read back from the copy is looked at as, read whole or where the copy lies. The
+/// hash of the copy is then the hash of the table's Arrow file, which a run needs of each
+/// frame it gives, and an imported frame has it without being read.
+#[test]
+fn a_copy_that_is_not_packed_is_the_arrow_file_of_its_table() {
+    for rows in [0usize, 1, 7, 64, 1_000] {
+        let table = every_type(rows);
+        let copy = write_copy(&table, false).unwrap();
+        assert!(
+            copy == zeff_columns::write_arrow_file(&table).unwrap(),
+            "{rows} rows"
+        );
+        assert!(copy == looked_at(&table), "{rows} rows, looked at");
+        for mapped in [false, true] {
+            let back = read_copy(bytes::Bytes::from(copy.clone()), mapped).unwrap();
+            assert!(
+                copy == looked_at(&back),
+                "{rows} rows, read back, mapped {mapped}"
+            );
+            assert!(
+                copy == zeff_columns::write_arrow_file(&back).unwrap(),
+                "{rows} rows, read back and written, mapped {mapped}"
+            );
+        }
+        // A packed copy is other bytes, and no file of the table's.
+        if rows > 0 {
+            assert!(write_copy(&table, true).unwrap() != copy);
+        }
+    }
+}
+
+/// Looking at a table changes nothing a run would see of it. A column that lies in a mapped
+/// file is not counted as read, and a column a selection has not gathered stays as it was.
+/// The bytes are those the table is written as.
+#[test]
+fn a_table_looked_at_is_left_as_it_was() {
+    let table = every_type(5_000);
+    let copy = bytes::Bytes::from(write_copy(&table, false).unwrap());
+    let mapped = read_copy(copy.clone(), true).unwrap();
+    assert!(mapped.lies_in_a_file());
+    let before = mapped.byte_size();
+    let seen = looked_at(&mapped);
+    assert_eq!(mapped.byte_size(), before, "a mapped table looked at");
+    assert!(seen == copy);
+    // A selection of most rows is pending: its columns are gathered when first read.
+    let rows: Vec<usize> = (0..5_000).filter(|row| row % 5 != 0).collect();
+    let chosen = mapped.select_rows(rows.clone(), mapped.token());
+    let pending = chosen.byte_size();
+    let seen = looked_at(&chosen);
+    assert_eq!(chosen.byte_size(), pending, "a selection looked at");
+    assert_eq!(mapped.byte_size(), before, "the table it was selected from");
+    // The same bytes as the rows gathered, which reading the selection then does.
+    assert!(seen == zeff_columns::write_arrow_file(&table.take_rows(&rows)).unwrap());
+    assert!(seen == zeff_columns::write_arrow_file(&chosen).unwrap());
+    assert_ne!(chosen.byte_size(), pending, "the selection written");
+    assert_ne!(mapped.byte_size(), before, "the table read");
+}
+
+/// A table is itself and each copy of itself, found without reading a value. A table made
+/// apart is another, equal though it is, and so is one with a column, a name or a key of
+/// the store changed.
+#[test]
+fn a_table_is_the_table_its_copies_are_and_no_other() {
+    let table = every_type(100);
+    let copy = table.clone();
+    assert!(table.is_the_table(&copy) && copy.is_the_table(&table));
+    let apart = every_type(100);
+    assert_eq!(apart, table);
+    assert!(!table.is_the_table(&apart));
+    let all: Vec<usize> = (0..table.n_cols()).collect();
+    assert!(table.is_the_table(&table.select(&all)));
+    assert!(!table.is_the_table(&table.select(&all[1..])));
+    let mut turned = all.clone();
+    turned.swap(0, 1);
+    assert!(!table.is_the_table(&table.select(&turned)));
+    assert!(!table.is_the_table(&table.rename(0, "other").unwrap()));
+    assert!(!table.is_the_table(&table.clone().with_source("data/other.csv blake3:11")));
+    let mut metadata = table.metadata().clone();
+    metadata.panel = None;
+    assert!(!table.is_the_table(&table.clone().with_metadata(metadata)));
+    assert!(!table.is_the_table(&table.take_rows(&(0..100).collect::<Vec<_>>())));
+}

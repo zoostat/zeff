@@ -59,6 +59,16 @@ fn place(root: &Path, written: &str, options: &str) -> (PathBuf, PathBuf) {
     )
 }
 
+/// A copy found: the frame, what its import said, and the hash of the frame's Arrow file
+/// where the copy is that file, which a copy that is not packed is. A run that takes the
+/// hash of each result then has the hash of this one without reading the frame.
+#[derive(Debug, PartialEq)]
+pub struct Kept {
+    pub table: Table,
+    pub said: String,
+    pub file_hash: Option<String>,
+}
+
 /// The frame kept for the import of `written` with `options`, and what that import said,
 /// where a copy is kept of the file whose hash is `source`, by this engine.
 pub fn kept(
@@ -68,7 +78,7 @@ pub fn kept(
     options: &str,
     source: &str,
     room: &dyn Fn(u64) -> bool,
-) -> Option<(Table, String)> {
+) -> Option<Kept> {
     let copies = fs.copies();
     if copies == Copies::None {
         return None;
@@ -128,7 +138,11 @@ pub fn kept(
         }
     };
     let table = zeff_columns::read_copy(bytes, copies == Copies::Mapped).ok()?;
-    (table.rows() as u64 == entry.rows).then_some((table, entry.said))
+    (table.rows() as u64 == entry.rows).then_some(Kept {
+        table,
+        said: entry.said,
+        file_hash: (!entry.packed).then_some(entry.hash),
+    })
 }
 
 /// The paths, as scripts write them, of the files a copy is kept of by this engine, with
@@ -165,9 +179,10 @@ pub fn has_copy(fs: &dyn FileSystem, root: &Path, written: &str, options: &str) 
 }
 
 /// Keep the frame the import of `written` with `options` gave, and what it said, as the copy
-/// of the file whose hash is `source`. Whether it was kept: `false` where this file system
+/// of the file whose hash is `source`. Whether it was kept: `None` where this file system
 /// keeps no copies or the copy could not be written, which changes nothing but the time of
-/// the next import.
+/// the next import. Where it was kept, the hash of the frame's Arrow file where the copy is
+/// that file, as [`Kept`] has it.
 pub fn keep(
     fs: &dyn FileSystem,
     root: &Path,
@@ -176,10 +191,10 @@ pub fn keep(
     source: &str,
     table: &Table,
     said: &str,
-) -> bool {
+) -> Option<Option<String>> {
     let copies = fs.copies();
     if copies == Copies::None {
-        return false;
+        return None;
     }
     let packed = copies == Copies::Packed;
     let (copy, beside) = place(root, written, options);
@@ -198,9 +213,9 @@ pub fn keep(
         && info.modified.is_some()
         && (info.size, info.modified, info.changed) == (entry.size, entry.modified, entry.changed)
     {
-        return true;
+        return Some((!packed).then_some(entry.hash));
     }
-    let written_out = || -> std::io::Result<()> {
+    let written_out = || -> std::io::Result<Option<String>> {
         ensure_folder(fs, root, IMPORTS_FOLDER)?;
         // A packed copy is made whole, since what it unpacks to is read from it. A copy to
         // be mapped is as large as the frame, and goes to its file as it is made, hashed on
@@ -240,11 +255,12 @@ pub fn keep(
             size: info.size,
             modified: info.modified,
             changed: info.changed,
-            hash,
+            hash: hash.clone(),
         };
-        fs.replace(&beside, write(&entry).as_bytes())
+        fs.replace(&beside, write(&entry).as_bytes())?;
+        Ok((!packed).then_some(hash))
     };
-    written_out().is_ok()
+    written_out().ok()
 }
 
 /// The bytes of a copy on their way to its file, hashed as they pass.
@@ -370,7 +386,10 @@ mod tests {
         let fs = MemoryFileSystem::new();
         fs.add_dir("/p");
         let root = Path::new("/p");
-        assert!(!keep(&fs, root, "data/w.csv", "o", "ab", &table(), "said"));
+        assert_eq!(
+            keep(&fs, root, "data/w.csv", "o", "ab", &table(), "said"),
+            None
+        );
         assert!(!fs.is_dir(Path::new("/p/.zeff")));
         assert_eq!(kept(&fs, root, "data/w.csv", "o", "ab", &|_| true), None);
     }
@@ -381,18 +400,21 @@ mod tests {
         fs.add_dir("/p");
         fs.keep_copies();
         let root = Path::new("/p");
-        assert!(keep(
-            &fs,
-            root,
-            "data/w.csv",
-            "o",
-            "ab",
-            &table(),
-            "said so"
-        ));
+        // A packed copy is no Arrow file of the frame's, and has no hash to give for it.
+        assert_eq!(
+            keep(&fs, root, "data/w.csv", "o", "ab", &table(), "said so"),
+            Some(None)
+        );
+        let found = |table: Table, said: &str| {
+            Some(Kept {
+                table,
+                said: said.to_string(),
+                file_hash: None,
+            })
+        };
         assert_eq!(
             kept(&fs, root, "data/w.csv", "o", "ab", &|_| true),
-            Some((table(), "said so".to_string()))
+            found(table(), "said so")
         );
         // The copy is known by its path, and by its path and options.
         assert_eq!(
@@ -422,11 +444,14 @@ mod tests {
         assert_eq!(kept(&fs, root, "data/w.csv", "o", "cd", &|_| true), None);
         // A copy of the changed file takes the place of the first.
         let other = table().head(1).with_source("data/w.csv blake3:cd");
-        assert!(keep(&fs, root, "data/w.csv", "o", "cd", &other, "again"));
+        assert_eq!(
+            keep(&fs, root, "data/w.csv", "o", "cd", &other, "again"),
+            Some(None)
+        );
         assert_eq!(kept(&fs, root, "data/w.csv", "o", "ab", &|_| true), None);
         assert_eq!(
             kept(&fs, root, "data/w.csv", "o", "cd", &|_| true),
-            Some((other, "again".to_string()))
+            found(other, "again")
         );
         assert_eq!(fs.list(&root.join(IMPORTS_FOLDER)).unwrap().len(), 2);
     }
@@ -437,7 +462,7 @@ mod tests {
         fs.add_dir("/p");
         fs.keep_copies();
         let root = Path::new("/p");
-        assert!(keep(&fs, root, "data/w.csv", "o", "ab", &table(), "said"));
+        assert!(keep(&fs, root, "data/w.csv", "o", "ab", &table(), "said").is_some());
         let (copy, beside) = place(root, "data/w.csv", "o");
         let good = fs.read(&copy).unwrap();
         // One byte of the copy changed, the copy cut short, and the copy gone.

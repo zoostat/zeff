@@ -1379,6 +1379,18 @@ fn every_sample_project_runs_to_its_stored_output() {
             record.statements.iter().all(|s| s.ran && !s.failed),
             "{name}"
         );
+        // The hash of each statement's result (step 28b), which names no machine and no
+        // engine: the same wherever the project runs, and held as stored on every target.
+        let results: String = record
+            .statements
+            .iter()
+            .map(|s| format!("{} {}\n", s.index, s.result.as_deref().unwrap_or("none")))
+            .collect();
+        let stored = std::fs::read(sample.join("expected/results.txt")).unwrap();
+        assert!(
+            results.as_bytes() == stored,
+            "the results of samples/{name} changed; where that is intended, expected/results.txt is now:\n{results}"
+        );
         let checked = zeff(&sample, &["check"]);
         assert_eq!(code(&checked), 0, "{name}: {}", err(&checked));
     }

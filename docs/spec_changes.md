@@ -2134,3 +2134,11 @@ The example of notes named a run's folder `.zeff/runs/2026-10-15T21-04/`, to the
 ## 19 December 2026 — zeff_open_decisions.md: new entry #419, `zeff run --replay` has no step (release 0.11.0, step 28)
 
 The option is in section 2.1 and promised for 0.11.0 by the page of W0703; the checklist had no step for it. Entered with three options and decided A under the standing instruction: built at 0.11.0 as step 30b, since `zeff verify` needs it. No normative text changes.
+
+## 19 December 2026 — zeff_result_schema.md, section 1: how the hash of a result is taken of its files (release 0.11.0, step 28b)
+
+The page said that the hash of a result is the hash of its public files and did not say how several files make one hash. Section 1 now says it: each file hashed by itself with BLAKE3, the description first and then each table; the 64 digits of each hash written as a line; the hash of those lines. An omission found while coding the run record's result hashes.
+
+## 19 December 2026 — zeff_run_record.md, section 10: the member `result` of a statement (release 0.11.0, step 28b)
+
+The row of `result`, which was kept empty by step 28, now says what it holds, and a passage under the table says what a statement's result is (what a `let` binds, an expression gives, or a statement that gives nothing printed), which statements have none, that a name is part of a frame's or a fit's value, how `result` differs from `printed`, and that taking the hash changes nothing a run does.

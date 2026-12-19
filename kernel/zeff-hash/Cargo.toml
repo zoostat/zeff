@@ -11,5 +11,5 @@ workspace = true
 
 [dependencies]
 # Pure Rust on every target (no C or assembly build), so the build is the same everywhere;
-# the multi-core mode arrives with the run record, when large files are hashed in earnest.
+# a long input is hashed in blocks on every core by this crate, with the library joining them.
 blake3 = { version = "=1.8.9", default-features = false, features = ["std", "pure"] }

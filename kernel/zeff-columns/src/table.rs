@@ -325,6 +325,35 @@ impl Table {
         self
     }
 
+    /// The columns with their names, in order, for what looks at the table without being
+    /// the run's own work, as a hash of a result is. The table is left as it was: a pending
+    /// column is gathered for the caller alone and stays pending, and a column that lies in
+    /// a file is not counted as read.
+    pub(crate) fn columns_looked_at(&self) -> impl Iterator<Item = (&String, Column)> {
+        self.names
+            .iter()
+            .zip(self.columns.iter().map(|slot| match slot.pending_of() {
+                Some((source, rows, _)) => source.looked_at().take(&rows),
+                None => slot.column().looked_at(),
+            }))
+    }
+
+    /// Whether `other` is this table: the same names, rows and store, and each column the
+    /// very column of this one, held once for both. It is found without reading a value, and
+    /// it holds of a table and its copies. Two tables made apart are not the same table,
+    /// equal though they may be.
+    pub fn is_the_table(&self, other: &Table) -> bool {
+        self.rows == other.rows
+            && self.columns.len() == other.columns.len()
+            && self
+                .columns
+                .iter()
+                .zip(&other.columns)
+                .all(|(one, two)| Arc::ptr_eq(one, two))
+            && self.names == other.names
+            && self.metadata == other.metadata
+    }
+
     /// The columns with their names, in order, each gathered if it was pending.
     pub fn columns(&self) -> impl Iterator<Item = (&String, &Column)> {
         self.names

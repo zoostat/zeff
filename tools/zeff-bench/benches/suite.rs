@@ -9,7 +9,8 @@ use criterion::{Criterion, criterion_group, criterion_main};
 use zeff_bench::{
     LONG_ROWS, RANK_SUM_EXPECTED, RANK_SUM_ROWS, SIZES, STACK_ROWS, WIDE_ROWS, aggregate_by, chain,
     csv, digests, group_sums, import, join, large_csv, large_mismatch, mean_by, mismatches,
-    rank_sum, reg, reg_two_way, stack_digests, stack_mismatches, stacking, summary_by, with_units,
+    rank_sum, reg, reg_two_way, result_hash, stack_digests, stack_mismatches, stacking, summary_by,
+    with_units,
 };
 
 fn suite(c: &mut Criterion) {
@@ -90,6 +91,10 @@ fn suite(c: &mut Criterion) {
     });
     group.bench_function("group sums", |b| {
         b.iter(|| group_sums(black_box(&frames.sold)))
+    });
+    // The hash a run's record names for the joined frame (step 28b).
+    group.bench_function("hash of the joined frame", |b| {
+        b.iter(|| result_hash(black_box(&frames.sold)))
     });
     // The script makes its own frames, and the machine need not hold these beside them.
     drop(frames);

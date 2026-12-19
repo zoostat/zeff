@@ -76,6 +76,7 @@ pub(crate) fn write_here(table: &Table, engine: Option<&str>) -> Result<Vec<u8>,
         engine,
         levels: true,
         columns: true,
+        looked_at: false,
     };
     let (schema, batch) = ipc::schema_and_batch(table, layout)?;
     let keys = ipc::file_metadata(table, layout)

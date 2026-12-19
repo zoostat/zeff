@@ -435,7 +435,8 @@ pub fn sample_run(sample: &Sample) -> zeff_engine::run::Outcome {
 }
 
 /// Run a sample project on an in-memory copy of its files: what it printed, and the files it
-/// wrote under `output/`, by name in order, with their bytes.
+/// wrote under `output/`, by name in order, with their bytes. The hash of each statement's
+/// result is taken, as in every run of a case (`run_script`).
 pub fn sample_run_with_outputs(
     sample: &Sample,
 ) -> (zeff_engine::run::Outcome, Vec<(String, Vec<u8>)>) {
@@ -493,6 +494,24 @@ fn sample_cases() -> Vec<Line> {
                     Some(f64::from(outcome.exit_code)),
                 ),
             ];
+            // The hash of each statement's result (release 0.11.0, step 28b), which a run's
+            // record names: of the value's files in the schema of results, so that the four
+            // targets and the browser prove every value of every sample is the same to the
+            // last bit, printed or not.
+            let results: String = outcome
+                .output
+                .statements
+                .iter()
+                .enumerate()
+                .map(|(at, statement)| {
+                    format!(
+                        "{} {}\n",
+                        at + 1,
+                        statement.hash.as_deref().unwrap_or("none")
+                    )
+                })
+                .collect();
+            lines.push(text(&format!("{prefix}/results"), &results));
             // The files the sample exported (step 19's Word and LaTeX tables), so that the four
             // targets prove they write the same bytes.
             for (name, data) in &outputs {
@@ -5238,8 +5257,24 @@ fn not_read_back(value: &zeff_core::value::Value) -> Option<String> {
         return Some("the value read back prints otherwise".to_string());
     }
     match write(&back).and_then(|written| written.files()) {
-        Ok(again) if again == files => None,
-        Ok(_) => Some("the value read back writes other files".to_string()),
+        Ok(again) if again == files => {}
+        Ok(_) => return Some("the value read back writes other files".to_string()),
+        Err(error) => return Some(error.to_string()),
+    }
+    // The hash of the value (step 28b) is the hash of its public files: each hashed by
+    // itself, the hashes written as lines, and the lines hashed.
+    let hex = |bytes: &[u8]| {
+        let named = zeff_engine::run_record::hash_of(bytes);
+        named.trim_start_matches("blake3:").to_string()
+    };
+    let lines: String = files
+        .iter()
+        .filter(|(name, _)| !name.starts_with("state"))
+        .map(|(_, bytes)| format!("{}\n", hex(bytes)))
+        .collect();
+    match zeff_engine::result_schema::hash(value) {
+        Ok(hash) if hash == hex(lines.as_bytes()) => None,
+        Ok(_) => Some("the hash of the value is not the hash of its files".to_string()),
         Err(error) => Some(error.to_string()),
     }
 }
@@ -5247,7 +5282,9 @@ fn not_read_back(value: &zeff_core::value::Value) -> Option<String> {
 /// Run a script of a case: the engine's run, through which every case goes, so that the
 /// scripts of the suite can be listed. Every value the script prints and every frame it
 /// binds is written in the schema of results and read back (release 0.11.0, step 27c),
-/// and the count is kept for `results/suite`.
+/// and the count is kept for `results/suite`. The hash of each statement's result is taken,
+/// as `zeff run` takes it for the run's record (step 28b), and the hash of each value is held
+/// against its files.
 fn run_script(
     fs: &dyn zeff_engine::fs::FileSystem,
     project: &zeff_engine::project::Project,
@@ -5260,7 +5297,10 @@ fn run_script(
         project,
         script,
         text,
-        &zeff_engine::run::RunOptions::default(),
+        &zeff_engine::run::RunOptions {
+            hash_results: true,
+            ..zeff_engine::run::RunOptions::default()
+        },
         &zeff_engine::control::Control::new(),
         None,
     );

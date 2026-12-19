@@ -82,6 +82,15 @@ pub trait Files {
         None
     }
 
+    /// The frames given by imports since this was last asked whose Arrow file the files have
+    /// hashed already, each with that hash as 64 hexadecimal digits: a copy kept of an
+    /// import is the frame's Arrow file. Asking takes them, so that the files hold no frame
+    /// a run has let go. A run that takes the hash of each result has the hash of such a
+    /// frame without reading it.
+    fn tables_hashed(&self) -> Vec<(zeff_columns::Table, String)> {
+        Vec::new()
+    }
+
     /// The BLAKE3 hash, as 64 hexadecimal digits, of the bytes the last `read` of `written`
     /// gave, where the files took it while reading: an import then names its source by this
     /// hash and does not hash the file a second time. `None` where no hash was taken.

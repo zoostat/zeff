@@ -3,10 +3,14 @@
 //! back as it was written; its members against the published page,
 //! `docs/spec/zeff_run_record.md`, on the record of every section of the sample script; the
 //! names records are kept under; and the records of releases 0.9.0 and 0.10.0 read beside
-//! the new ones by `zeff audit` and by the rules on the files of a project.
+//! the new ones by `zeff audit` and by the rules on the files of a project. And the hash of
+//! each statement's result (step 28b): of the value by hand, the same on a second run,
+//! changed where the data a statement reads changed and nowhere else, and taken once of a
+//! frame however many statements give it.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use zeff_core::value::Value;
 use zeff_engine::audit::audit;
 use zeff_engine::fs::{FileSystem, MemoryFileSystem};
 use zeff_engine::known_issues;
@@ -81,7 +85,11 @@ fn build() -> Build {
 /// Run `text` as `scripts/main.zeff` and make the run's record.
 fn recorded(fs: &MemoryFileSystem, project: &Project, text: &str) -> (Outcome, Record) {
     let registry = zeff_engine::registry::registry().expect("the registry builds");
-    let options = RunOptions::default();
+    // As `zeff run` runs a script: the hash of each statement's result is taken.
+    let options = RunOptions {
+        hash_results: true,
+        ..RunOptions::default()
+    };
     let outcome = run_script_with(fs, project, "scripts/main.zeff", text, &options);
     let record = Record::of(
         fs,
@@ -735,4 +743,156 @@ fn an_earlier_run_is_named_from_a_record_of_either_form() {
         "{}",
         later.output.stderr
     );
+}
+
+// ----- the hash of each statement's result (step 28b) -----
+
+/// The hash of a value as a record names it.
+fn hash_of_value(value: &Value) -> Option<String> {
+    Some(format!(
+        "blake3:{}",
+        zeff_engine::result_schema::hash(value).expect("a value of the schema")
+    ))
+}
+
+/// The result of each statement of `record`, in order.
+fn results(record: &Record) -> Vec<Option<String>> {
+    record
+        .statements
+        .iter()
+        .map(|statement| statement.result.clone())
+        .collect()
+}
+
+/// The result of a statement is the hash of the value a `let` binds or an expression gives,
+/// and of what a statement that gives nothing printed: the value, or the list of the values
+/// where they are several. A statement that gives and prints nothing has none.
+#[test]
+fn each_statement_has_the_hash_of_its_result() {
+    let (fs, project) = a_project(None);
+    let script = "let a = 2.5\nlet b = [1.5, 3.0]\nprint(1.5)\nprint(\"a\", 2)\nfor k in [1, 2] {\n    print(k * 1.5)\n}\nlet t = true\nb\nlet w = import(\"data/wages.csv\")\nw.save(\"w.csv\")\nseed(3)\n";
+    let (outcome, record) = recorded(&fs, &project, script);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let pair = Value::List(vec![Value::Float(1.5), Value::Float(3.0)]);
+    let expected = [
+        hash_of_value(&Value::Float(2.5)),
+        hash_of_value(&pair),
+        hash_of_value(&Value::Float(1.5)),
+        hash_of_value(&Value::List(vec![
+            Value::Str("a".to_string()),
+            Value::Int(2),
+        ])),
+        hash_of_value(&pair),
+        hash_of_value(&Value::Bool(true)),
+        hash_of_value(&pair),
+    ];
+    let found = results(&record);
+    assert_eq!(found[..7], expected);
+    // A frame has a hash, of 64 hexadecimal digits under the algorithm's name, and the
+    // statements that give nothing and print nothing have none.
+    let frame = found[7].as_deref().expect("the frame's hash");
+    assert_eq!(frame.len(), "blake3:".len() + 64);
+    assert!(
+        frame["blake3:".len()..]
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+    );
+    assert_eq!(found[8..], [None, None]);
+    // The record's file names them, and they are read back.
+    let text = record.text();
+    assert!(text.contains(&format!("\"result\": \"{frame}\"")), "{text}");
+    assert_eq!(results(&Record::read(&text).expect("read back")), found);
+}
+
+/// A statement that failed, and one that did not run, have no result. A value printed
+/// again has the hash it had when it was bound.
+#[test]
+fn a_statement_that_failed_or_did_not_run_has_no_result() {
+    let (fs, project) = a_project(Some(A_SUNDAY));
+    let (outcome, record) = recorded(&fs, &project, SCRIPT);
+    assert_eq!(outcome.exit_code, 1);
+    let found = results(&record);
+    let has: Vec<bool> = found.iter().map(Option::is_some).collect();
+    // seed; w; more; fit; print(fit); print(fit.vif()); res; some; stamp; moment; a file
+    // saved; the loop that prints; the assert that fails; the statement after it.
+    assert_eq!(
+        has,
+        [
+            false, true, true, true, true, true, true, true, true, true, false, true, false, false
+        ]
+    );
+    assert_eq!(found[4], found[3], "`print(fit)` and `let fit`");
+    let distinct: BTreeSet<&Option<String>> = found.iter().filter(|r| r.is_some()).collect();
+    assert_eq!(distinct.len(), 9);
+}
+
+/// A second run of the same script on the same files gives every statement the same hash. A
+/// changed value in a data file changes the hash of each statement that reads the frame, and
+/// of no other.
+#[test]
+fn the_hashes_are_the_same_on_a_second_run_and_change_with_the_data() {
+    let (fs, project) = a_project(Some(A_SUNDAY));
+    let (_, first) = recorded(&fs, &project, SCRIPT);
+    let (_, second) = recorded(&fs, &project, SCRIPT);
+    assert_eq!(results(&second), results(&first));
+    assert_eq!(second.text(), first.text());
+    // Another project with one wage changed, 10.5 to 10.25.
+    let (other_fs, other_project) = a_project(Some(A_SUNDAY));
+    other_fs.add_file("/p/data/wages.csv", WAGES.replacen("10.5", "10.25", 1));
+    let (_, other) = recorded(&other_fs, &other_project, SCRIPT);
+    let changed: Vec<usize> = results(&first)
+        .iter()
+        .zip(results(&other))
+        .enumerate()
+        .filter(|(_, (one, two))| *one != two)
+        .map(|(at, _)| at + 1)
+        .collect();
+    // The frame, the fit and its print, its residuals, the draw from the frame and the
+    // loop that prints its mean. Not the variance inflation factors, which the wage has no
+    // part in, nor the other file's frame, nor the clock.
+    assert_eq!(changed, [2, 4, 5, 7, 8, 12]);
+}
+
+/// A frame is hashed once, however many statements give it: bound again, printed, given as
+/// an expression. The bytes made are those of one file. A frame bound to another name is
+/// another result, since a frame is printed under its name, with the same table.
+#[test]
+fn a_frame_given_again_is_not_hashed_again() {
+    let (fs, project) = a_project(None);
+    let once = "let w = import(\"data/wages.csv\")\n";
+    let (first, record) = recorded(&fs, &project, once);
+    let frame = results(&record)[0].clone();
+    let bytes = first.output.hashed_bytes;
+    assert!(frame.is_some() && bytes > 500, "{bytes}");
+    let often = "let w = import(\"data/wages.csv\")\nlet v = w\nprint(w)\nw\nprint(v)\n";
+    let (again, record) = recorded(&fs, &project, often);
+    assert_eq!(again.exit_code, 0, "{}", again.output.stderr);
+    let found = results(&record);
+    assert_eq!(
+        [&found[0], &found[2], &found[3]],
+        [&frame, &frame, &frame],
+        "`w`, each time"
+    );
+    assert!(found[1].is_some() && found[1] != frame, "`let v = w`");
+    assert_eq!(found[4], found[1], "`print(v)`");
+    assert_eq!(again.output.hashed_bytes, bytes);
+    // A frame made from it is another, and is hashed.
+    let (more, record) = recorded(
+        &fs,
+        &project,
+        "let w = import(\"data/wages.csv\")\nlet part = w.select([id, wage])\n",
+    );
+    assert_eq!(more.exit_code, 0, "{}", more.output.stderr);
+    assert_ne!(results(&record)[1], results(&record)[0]);
+    assert!(more.output.hashed_bytes > bytes);
+    // A run that keeps no record takes no hash.
+    let plain = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        often,
+        &RunOptions::default(),
+    );
+    assert_eq!(plain.output.hashed_bytes, 0);
+    assert!(plain.output.statements.iter().all(|s| s.hash.is_none()));
 }

@@ -105,6 +105,98 @@ fn wrong(what: impl Into<String>) -> Malformed {
     Malformed(what.into())
 }
 
+/// The hash of a result: of the value's public files, which name no engine, so that it is
+/// the same on every machine and from every engine of one version of the schema. Each file
+/// is hashed by itself, the description and then each table as its Arrow file; the hash of
+/// the result is the hash of those hashes, each written as its 64 hexadecimal digits and a
+/// line break, in that order. A tool that holds the files can so take the hash with any
+/// BLAKE3 program. A table is hashed as its file is made and is never held whole, and the
+/// value's state is not made at all.
+pub fn hash(value: &Value) -> Result<String, NotWritten> {
+    hash_knowing(value, &|_| None).map(|hashed| hashed.hash)
+}
+
+/// The hash of a result, and what was learnt in taking it.
+pub struct Hashed {
+    pub hash: String,
+    /// The hash of each table's Arrow file, in the order of the tables. The table of a
+    /// frame is the first.
+    pub tables: Vec<String>,
+    /// The bytes of the Arrow files made to be hashed: none for a table whose hash was
+    /// known.
+    pub bytes: u64,
+}
+
+/// [`hash`], where `known` gives the hash of a table's Arrow file for a table it knows, as a
+/// run does of a frame it has hashed before or imported from a copy that is that file. A
+/// table it knows is not made into its file again.
+pub fn hash_knowing(
+    value: &Value,
+    known: &dyn Fn(&Columns) -> Option<String>,
+) -> Result<Hashed, NotWritten> {
+    let mut writer = Writer {
+        tables: Vec::new(),
+        depth: 0,
+        state_tables: Vec::new(),
+        state_values: Vec::new(),
+        public_only: true,
+    };
+    let node = writer.node(value)?;
+    let description = Json::object(vec![
+        ("zeff_result", Json::count(VERSION as usize)),
+        ("tables", Json::count(writer.tables.len())),
+        ("value", node),
+    ])
+    .write();
+    hash_of_files(&description, &writer.tables, known)
+}
+
+/// The bytes of a file on their way to nowhere, hashed and counted as they pass.
+struct Hashing(zeff_hash::Hasher, u64);
+
+impl std::io::Write for Hashing {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.0.update(bytes);
+        self.1 += bytes.len() as u64;
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+fn hash_of_files(
+    description: &str,
+    tables: &[Columns],
+    known: &dyn Fn(&Columns) -> Option<String>,
+) -> Result<Hashed, NotWritten> {
+    let mut hashes = zeff_hash::hash_hex(description.as_bytes());
+    hashes.push('\n');
+    let mut of_tables = Vec::with_capacity(tables.len());
+    let mut bytes = 0;
+    for table in tables {
+        let hash = match known(table) {
+            Some(hash) => hash,
+            None => {
+                let mut hashing = Hashing(zeff_hash::Hasher::new(), 0);
+                zeff_columns::look_at_arrow_file(table, &mut hashing)
+                    .map_err(|e| NotWritten::Table(e.to_string()))?;
+                bytes += hashing.1;
+                hashing.0.finish_hex()
+            }
+        };
+        hashes.push_str(&hash);
+        hashes.push('\n');
+        of_tables.push(hash);
+    }
+    Ok(Hashed {
+        hash: zeff_hash::hash_hex(hashes.as_bytes()),
+        tables: of_tables,
+        bytes,
+    })
+}
+
 /// The value as a result of the schema.
 pub fn write(value: &Value) -> Result<Written, NotWritten> {
     let mut writer = Writer {
@@ -112,6 +204,7 @@ pub fn write(value: &Value) -> Result<Written, NotWritten> {
         depth: 0,
         state_tables: Vec::new(),
         state_values: Vec::new(),
+        public_only: false,
     };
     let node = writer.node(value)?;
     let description = Json::object(vec![
@@ -251,6 +344,11 @@ fn arrow_file(table: &Columns) -> Result<Vec<u8>, NotWritten> {
 }
 
 impl Written {
+    /// The hash of the result, as [`hash`] takes it of the value.
+    pub fn hash(&self) -> Result<String, NotWritten> {
+        hash_of_files(&self.description, &self.tables, &|_| None).map(|hashed| hashed.hash)
+    }
+
     /// The public files of the result: the description, then each table as an Arrow file.
     /// Their bytes are the same on every machine and from every engine of one version of the
     /// schema, so their hash is a hash of the value.
@@ -347,6 +445,9 @@ struct Writer {
     /// The state of the fits and test results met so far, and the tables it names.
     state_tables: Vec<Columns>,
     state_values: Vec<Json>,
+    /// Whether only the public part is wanted, as for a hash: a state is then counted, so
+    /// that the description is the one a whole writing gives, and not made.
+    public_only: bool,
 }
 
 impl Writer {
@@ -400,11 +501,16 @@ impl Writer {
         &mut self,
         write: impl FnOnce(&mut Writer) -> Result<Json, NotWritten>,
     ) -> Result<Json, NotWritten> {
+        if self.public_only {
+            self.state_values.push(Json::Null);
+            return Ok(Json::count(self.state_values.len() - 1));
+        }
         let mut state = Writer {
             tables: std::mem::take(&mut self.state_tables),
             depth: self.depth,
             state_tables: Vec::new(),
             state_values: Vec::new(),
+            public_only: false,
         };
         let value = write(&mut state)?;
         self.state_tables = state.tables;

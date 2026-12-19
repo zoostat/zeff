@@ -36,6 +36,9 @@ pub struct ProjectFiles<'a> {
     sources: std::cell::RefCell<std::collections::HashMap<String, String>>,
     /// The imports taken from a copy of the import cache, by the path the script wrote.
     pub from_copies: std::cell::RefCell<Vec<String>>,
+    /// The frames imports gave whose Arrow file is a copy kept, each with that copy's hash,
+    /// until the run takes them (`Files::tables_hashed`).
+    tables_hashed: std::cell::RefCell<Vec<(zeff_columns::Table, String)>>,
     /// Where the imports of the statement at hand are judged against the memory budget
     /// (`crate::budget::ImportRoom`), in a run that has a budget and keeps copies.
     pub room: Option<&'a crate::budget::ImportRoom>,
@@ -90,6 +93,7 @@ impl<'a> ProjectFiles<'a> {
             hashes: std::cell::OnceCell::new(),
             sources: std::cell::RefCell::new(std::collections::HashMap::new()),
             from_copies: std::cell::RefCell::new(Vec::new()),
+            tables_hashed: std::cell::RefCell::new(Vec::new()),
             looked: std::cell::RefCell::new(None),
             paths_kept: std::cell::OnceCell::new(),
             room: None,
@@ -273,7 +277,14 @@ impl Files for ProjectFiles<'_> {
             if kept.is_none() {
                 *self.looked.borrow_mut() = Some(asked);
             }
-            kept
+            kept.map(|kept| {
+                if let Some(hash) = kept.file_hash {
+                    self.tables_hashed
+                        .borrow_mut()
+                        .push((kept.table.clone(), hash));
+                }
+                (kept.table, kept.said)
+            })
         };
         if read {
             // The file has just been read: its hash is that of the bytes read, and the read
@@ -339,10 +350,20 @@ impl Files for ProjectFiles<'_> {
             table,
             said,
         );
+        let Some(file_hash) = kept else {
+            return;
+        };
+        if let Some(hash) = file_hash {
+            self.tables_hashed.borrow_mut().push((table.clone(), hash));
+        }
         // A later import of the file in this run may be served by the copy.
-        if kept && let Some(paths) = self.paths_kept.get() {
+        if let Some(paths) = self.paths_kept.get() {
             paths.borrow_mut().insert(written.to_string());
         }
+    }
+
+    fn tables_hashed(&self) -> Vec<(zeff_columns::Table, String)> {
+        std::mem::take(&mut self.tables_hashed.borrow_mut())
     }
 
     fn read(&self, written: &str, span: Span, script: &str) -> Result<Vec<u8>, Fail> {
@@ -649,6 +670,10 @@ pub struct RunOptions {
     /// `zeff test`: a failed `assert` is kept among the output's checks and the script
     /// carries on, so that every check is reported.
     pub collect_checks: bool,
+    /// Take the hash of each statement's result, for the run's record (`zeff run` does).
+    /// Off by default: a run that keeps no record has no use for the hashes, and the hash
+    /// of a large frame costs the time of writing it.
+    pub hash_results: bool,
     /// `--memory`: the memory budget of the run, in bytes (section 8.3, point 7). `None`
     /// leaves the budget to the project's `memory`, and a project that sets none has none.
     pub memory: Option<u64>,
@@ -663,6 +688,7 @@ impl Default for RunOptions {
             fused: std::env::var_os("ZEFF_UNFUSED").is_none(),
             deny_warnings: false,
             collect_checks: false,
+            hash_results: false,
             memory: None,
         }
     }
@@ -1010,6 +1036,7 @@ fn run_controlled(
         .with_allows(&allows)
         .with_denied_warnings(options.deny_warnings)
         .with_checks(options.collect_checks)
+        .with_result_hashes(options.hash_results)
         .with_control(control)
         .with_listener(listener)
         .with_kept(kept)

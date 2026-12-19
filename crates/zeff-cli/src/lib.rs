@@ -1347,6 +1347,11 @@ fn run_command(
     // With `--format json` the run is given whole at its end, statement by statement, and
     // nothing is written as it goes.
     let as_json = command.settings.format == Format::Json;
+    // A run keeps its record, and the record holds the hash of each statement's result.
+    let options = RunOptions {
+        hash_results: true,
+        ..command.run_options()
+    };
     let outcome = {
         let streams = std::cell::RefCell::new((&mut *out, &mut *err));
         let listener = |event: &zeff_engine::control::Event| {
@@ -1368,7 +1373,7 @@ fn run_command(
             &project,
             &shown,
             &text,
-            &command.run_options(),
+            &options,
             &command.env.cancel,
             Some(&listener),
         )
@@ -1385,7 +1390,7 @@ fn run_command(
             &shown,
             &text,
             &outcome,
-            &command.run_options(),
+            &options,
             zeff_engine::run_record::Build {
                 version: VERSION.to_string(),
                 build: build_kind().to_string(),

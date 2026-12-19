@@ -202,12 +202,19 @@ One item for each statement of the script, in order, whether it ran or not. A st
 | `began` | text or null | When it began, `2026-12-19T14:03:22.123456` (section 13) |
 | `duration_us` | number or null | How long it took, in microseconds (section 13) |
 | `cached` | true or false | Whether its result came from the result cache and was not computed |
-| `result` | null | Kept for the hash of the statement's result |
+| `result` | text or null | The hash of the statement's result, as said below. Null for a statement that has none |
 | `printed` | text or null | The hash of what it printed on standard output; null where it printed nothing |
 | `reads` | list of numbers | The earlier statements whose bindings it reads, by their `index` |
 | `calls` | list | The built-in functions called inside it, as in section 9 |
 | `functions` | list of text | The functions of the project it calls or names |
 | `drew` | true or false | Whether it drew from the run's stream of random numbers |
+
+The result of a statement is the value a `let` binds or an expression gives. A statement that gives nothing and prints, as `print(fit)` does, has for its result the value it printed, and where it printed several, the list of them in the order printed. Its hash is the hash of a result of the Zeff result schema (`zeff_result_schema.md`, section 1), which is taken of the value's public files and names no machine and no engine: the same script on the same data gives the same hash wherever it runs.
+
+- A statement that gives nothing and prints nothing has no result: a file saved, a seed set, an `assert`. Nor has a statement that failed or did not run, or a value nested deeper than the schema holds.
+- A frame or a fit that a `let` binds is printed under its name, and the name is part of the value. `let v = w` is then another result than `w`, with the same table.
+- `printed` is the hash of the text, at the width of the run. `result` is the hash of the value, to the last bit of every number.
+- The hash costs the run little. A frame is hashed once however many statements give it, and a frame that `import` took from its copy in the import cache has the hash the copy was written under and is not read. Taking it changes nothing the run does or is refused: a frame is looked at and left as it was, and the memory budget counts nothing for it.
 
 *Members of `statements.calls`.*
 

@@ -346,7 +346,7 @@ impl Record {
                 began: ran.and_then(|ran| ran.began).map(moment),
                 duration_us: ran.and_then(|ran| ran.took),
                 cached: false,
-                result: None,
+                result: ran.and_then(|ran| ran.hash.as_deref()).map(named),
                 printed: (!fact.stdout.is_empty())
                     .then(|| named(&zeff_hash::hash_hex(fact.stdout.as_bytes()))),
                 reads: fact.reads.clone(),

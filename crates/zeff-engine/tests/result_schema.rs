@@ -16,8 +16,8 @@ use zeff_engine::control::Control;
 use zeff_engine::fs::MemoryFileSystem;
 use zeff_engine::project::Project;
 use zeff_engine::result_schema::{
-    DEEPEST, INLINE_ITEMS, Malformed, NotWritten, State, VERSION, Written, read, read_files,
-    read_with_state, write,
+    DEEPEST, INLINE_ITEMS, Malformed, NotWritten, State, VERSION, Written, hash, hash_knowing,
+    read, read_files, read_with_state, write,
 };
 use zeff_engine::run::{RunOptions, run_script_showing};
 
@@ -207,6 +207,22 @@ fn round(value: &Value) -> Written {
     }
     assert_eq!(again.len(), files.len());
     assert!(write(value).unwrap().files().unwrap() == files);
+    // The hash of the value is the hash of the hashes of its public files, each hashed by
+    // itself and written as a line: taken of the value, which makes no state, of what was
+    // written, and here by hand of the files.
+    let mut lines = String::new();
+    for (_, bytes) in &public {
+        lines.push_str(&zeff_hash::hash_hex(bytes));
+        lines.push('\n');
+    }
+    let by_hand = zeff_hash::hash_hex(lines.as_bytes());
+    assert_eq!(hash(value).unwrap(), by_hand, "{}", written.description);
+    assert_eq!(written.hash().unwrap(), by_hand);
+    assert_eq!(
+        hash(&from_files).unwrap(),
+        by_hand,
+        "of the value read back"
+    );
     written
 }
 
@@ -1436,6 +1452,49 @@ fn the_files_of_a_result_are_its_description_and_its_tables_and_nothing_else() {
     swapped[1].0 = b;
     swapped[2].0 = a;
     assert!(read_files(&swapped).is_err());
+}
+
+/// A table whose hash is known is not made into its file again: the hash known stands in
+/// its place, and the frame's own table is the first of the result's.
+#[test]
+fn a_table_whose_hash_is_known_is_not_made_again() {
+    for value in frames() {
+        let Value::Frame(frame) = &value else {
+            panic!("a frame");
+        };
+        let plain = hash_knowing(&value, &|_| None).unwrap();
+        assert_eq!(plain.hash, hash(&value).unwrap());
+        assert_eq!(plain.tables.len(), 1);
+        let file = zeff_columns::write_arrow_file(&frame.table).unwrap();
+        assert_eq!(plain.tables[0], zeff_hash::hash_hex(&file));
+        assert_eq!(plain.bytes, file.len() as u64);
+        // Known by the frame's own table, the hash is the same and no byte is made.
+        let known = hash_knowing(&value, &|table| {
+            table
+                .is_the_table(&frame.table)
+                .then(|| plain.tables[0].clone())
+        })
+        .unwrap();
+        assert_eq!((known.hash.as_str(), known.bytes), (plain.hash.as_str(), 0));
+        // Another hash for the table is another hash for the result: it is the table's
+        // hash that stands in the result's, whoever took it.
+        let other = hash_knowing(&value, &|_| Some("0".repeat(64))).unwrap();
+        assert_ne!(other.hash, plain.hash);
+        assert_eq!(other.tables, ["0".repeat(64)]);
+    }
+    // A value with several tables: each is asked for, in the order of the files.
+    let table = Value::Table(a_table());
+    let asked = std::cell::RefCell::new(0);
+    let hashed = hash_knowing(&table, &|_| {
+        *asked.borrow_mut() += 1;
+        None
+    })
+    .unwrap();
+    assert_eq!((*asked.borrow(), hashed.tables.len()), (2, 2));
+    let files = write(&table).unwrap().public_files().unwrap();
+    for (hash, (name, bytes)) in hashed.tables.iter().zip(&files[1..]) {
+        assert_eq!(hash, &zeff_hash::hash_hex(bytes), "{name}");
+    }
 }
 
 /// Every value the examples of the help pages print, and every frame they bind, is written
