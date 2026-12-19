@@ -9,7 +9,7 @@ use crate::pragmas::{Allowed, Allows};
 use crate::project::Project;
 use crate::registry::{self, Bodies, ZeffBodies};
 use std::path::{Path, PathBuf};
-use zeff_core::runtime::{Fail, Files, fail};
+use zeff_core::runtime::{Fail, Files, Replay, fail};
 use zeff_diagnostics::{Diagnostic, Severity, Source, Sources, Span};
 use zeff_registry::Registry;
 
@@ -51,6 +51,12 @@ pub struct ProjectFiles<'a> {
     /// What the statement at hand has met of the world outside its values, until the run
     /// takes it ([`ProjectFiles::take_met`]).
     met: std::cell::RefCell<Met>,
+    /// The readings of the clock a replayed run gives again, and how many have been asked
+    /// for.
+    pub replay: Option<&'a Replaying>,
+    replayed: std::cell::Cell<usize>,
+    /// The readings of the clock scripts were given since they were last taken.
+    readings: std::cell::RefCell<Vec<(String, String)>>,
 }
 
 /// What a statement met as it ran, of what lies outside the values it was given (Engine and
@@ -139,6 +145,9 @@ impl<'a> ProjectFiles<'a> {
             paths_kept: std::cell::OnceCell::new(),
             room: None,
             met: std::cell::RefCell::new(Met::default()),
+            replay: None,
+            replayed: std::cell::Cell::new(0),
+            readings: std::cell::RefCell::new(Vec::new()),
         }
     }
 
@@ -339,6 +348,62 @@ impl Files for ProjectFiles<'_> {
 
     fn clock(&self) -> Option<i64> {
         self.fs.now()
+    }
+
+    fn reading_made(&self, function: &str, value: &str) {
+        self.readings
+            .borrow_mut()
+            .push((function.to_string(), value.to_string()));
+    }
+
+    fn take_readings(&self) -> Vec<(String, String)> {
+        std::mem::take(&mut self.readings.borrow_mut())
+    }
+
+    fn replayed(&self, function: &str) -> Replay {
+        let Some(replay) = self.replay else {
+            return Replay::NotAsked;
+        };
+        // A value given again rests on the record and not on the statement's inputs: such
+        // a statement is kept out of the result cache as one that read the clock is.
+        self.met.borrow_mut().clock = true;
+        let at = self.replayed.get();
+        self.replayed.set(at + 1);
+        let Some(run) = &replay.run else {
+            return Replay::Absent("no run of this script is recorded".to_string());
+        };
+        let Some((of, value)) = replay.readings.get(at) else {
+            let made = match replay.readings.len() {
+                0 => "did not read the clock".to_string(),
+                1 => "read the clock once, and this is the second reading".to_string(),
+                n => format!("read the clock {n} times, and this is reading {}", at + 1),
+            };
+            return Replay::Absent(format!("the run {run} {made}"));
+        };
+        if of != function {
+            return Replay::Absent(format!(
+                "reading {} of the run {run} was made by `{of}()`",
+                at + 1
+            ));
+        }
+        let micros = match function {
+            "today" => {
+                zeff_dates::parse_iso_date(value).map(|days| i64::from(days) * 86_400_000_000)
+            }
+            _ => zeff_dates::parse_iso_datetime(value)
+                .filter(|parsed| !parsed.had_offset)
+                .map(|parsed| parsed.micros),
+        };
+        match micros {
+            Some(micros) => Replay::Recorded {
+                micros,
+                run: run.clone(),
+            },
+            None => Replay::Absent(format!(
+                "reading {} of the run {run} is `{value}`, which is no value of `{function}()`",
+                at + 1
+            )),
+        }
     }
 
     fn take_messages(&self) -> Vec<Diagnostic> {
@@ -819,6 +884,36 @@ pub struct RunOptions {
     /// gives its frames, plots, printed values or checks, and a partial run, computes every
     /// statement.
     pub results: Option<ResultUse>,
+    /// `zeff run --replay` (Language Reference, section 3.8): `today()` and `now()` give the
+    /// values a recorded run of the script read, call by call. `None` reads the clock.
+    pub replay: Option<Replaying>,
+}
+
+/// The recorded run a run replays the clock of.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Replaying {
+    /// The name of the recorded run; none where no run of the script is recorded.
+    pub run: Option<String>,
+    /// Its readings of the clock in the order made: the function, `today` or `now`, and
+    /// the value as the record writes it.
+    pub readings: Vec<(String, String)>,
+}
+
+impl Replaying {
+    /// The clock of the last whole run of `script` recorded in the project at `root`.
+    pub fn of_the_last_run(fs: &dyn FileSystem, root: &Path, script: &str) -> Replaying {
+        match crate::run_record::last_of(fs, root, script) {
+            Some(record) => Replaying {
+                run: Some(record.id),
+                readings: record
+                    .clock
+                    .into_iter()
+                    .map(|read| (read.function, read.value))
+                    .collect(),
+            },
+            None => Replaying::default(),
+        }
+    }
 }
 
 /// How a run uses the result cache.
@@ -848,6 +943,7 @@ impl Default for RunOptions {
             result_keys: false,
             build: None,
             results: None,
+            replay: None,
         }
     }
 }
@@ -1182,6 +1278,7 @@ fn run_controlled(
     let mut files = ProjectFiles::new(fs, project);
     files.schemas = Some(&schemas);
     files.budget = budget;
+    files.replay = options.replay.as_ref();
     let room = (budget.is_some() && files.keeps_copies()).then_some(&room);
     files.room = room;
     // A partial run: the statements asked for, those of the script, and all they need.

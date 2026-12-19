@@ -34,6 +34,11 @@ expression: text
   ],
   "clock": [
     {
+      "statement": 9,
+      "function": "today",
+      "value": "2026-11-22"
+    },
+    {
       "statement": 10,
       "function": "now",
       "value": "2026-11-22T14:03:22"

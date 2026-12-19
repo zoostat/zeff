@@ -6,8 +6,8 @@ Current date, read from the clock and noted
 ## Description
 The date of the machine's clock, the day a clock on the wall shows where the script runs, with no
 zone. With `now`, it is the only function whose value depends on when a script runs, so each use
-is noted (W0703) with the value, and `zeff run --replay` reuses the recorded value once run
-records arrive with release 0.11.0. A statement that depends on it is never served from the
+is noted (W0703) with the value, and `zeff run --replay` gives each call the value the last
+recorded run of the script read. A statement that depends on it is never served from the
 result cache. It may be called in a script only (Z0110), never inside a function, so that a
 function's result depends on its arguments alone.
 
@@ -51,19 +51,19 @@ now, date, time_between
 > today()
 2026-11-01
 note[W0703]: today() read the clock: 2026-11-01 (line 1)
-  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read
 
 // Whole days from today to a date.
 > time_between(today(), date("2027-01-01"))
 61
 note[W0703]: today() read the clock: 2026-11-01 (line 2)
-  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read
 
 // Bound to a name, the clock is read once and the day used three times.
 > let on = today()
 > [year(on), month(on), day(on)]
 note[W0703]: today() read the clock: 2026-11-01 (line 3)
-  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read
 2026
 11
 1
@@ -77,4 +77,4 @@ frame: 3 rows × 5 variables
   2      2   Agriculture      5   1957-07-02    69
   3      3   Agriculture      3   1998-11-07    27
 note[W0703]: today() read the clock: 2026-11-01 (line 5)
-  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read

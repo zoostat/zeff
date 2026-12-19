@@ -98,6 +98,8 @@ Options:
                           `// zeff: allow(CODE) reason` pragma allows is an error (exit code 3)
   --fresh                 for `run`: compute every statement, taking no result from the
                           result cache of earlier runs
+  --replay                for `run`: `today()` and `now()` give the values the last
+                          recorded run of the script read, call by call
   --check                 for `fmt`: write nothing; exit code 1 if a script would change
   --include-data          for `report-bug`: write the data files the kept statements read
                           beside the report, shrunk to the lines the failure needs
@@ -133,12 +135,11 @@ const LATER: [&str; 7] = [
 ];
 
 /// Options the specification names that this release does not have yet.
-const LATER_OPTIONS: [&str; 7] = [
+const LATER_OPTIONS: [&str; 6] = [
     "--install",
     "-y",
     "--yes",
     "--threads",
-    "--replay",
     "--no-external",
     "--refresh",
 ];
@@ -194,6 +195,9 @@ struct Settings {
     deny_warnings: bool,
     /// `--fresh`, of `zeff run`: no result is taken from the result cache.
     fresh: bool,
+    /// `--replay`, of `zeff run`: the clock's readings of the last recorded run are given
+    /// again.
+    replay: bool,
     /// `--check`, of `zeff fmt`: nothing is written.
     check: bool,
     /// `--stdio`, of `zeff lsp`: said by the editors that start a server so; it is the only
@@ -223,6 +227,7 @@ impl Default for Settings {
             verbose: false,
             deny_warnings: false,
             fresh: false,
+            replay: false,
             check: false,
             stdio: false,
             memory: None,
@@ -314,6 +319,7 @@ fn take_options<'a>(words: &[&'a str]) -> Result<(Vec<&'a str>, Settings), Strin
             "-v" | "--verbose" => settings.verbose = true,
             "--deny-warnings" => settings.deny_warnings = true,
             "--fresh" => settings.fresh = true,
+            "--replay" => settings.replay = true,
             "--check" => settings.check = true,
             "--stdio" => settings.stdio = true,
             "--memory" => {
@@ -543,6 +549,9 @@ pub fn run(
     }
     if settings.fresh && words.first() != Some(&"run") {
         return usage_error(&mut err, "`--fresh` applies to `zeff run`");
+    }
+    if settings.replay && words.first() != Some(&"run") {
+        return usage_error(&mut err, "`--replay` applies to `zeff run`");
     }
     if settings.stdio && words.first() != Some(&"lsp") {
         return usage_error(&mut err, "`--stdio` applies to `zeff lsp`");
@@ -1394,6 +1403,10 @@ fn run_command(
             from_us: KEPT_FROM_US,
         }),
         build,
+        // `--replay`: the clock as the last recorded run of this script read it.
+        replay: command.settings.replay.then(|| {
+            zeff_engine::run::Replaying::of_the_last_run(command.fs, &project.root, &shown)
+        }),
         ..command.run_options()
     };
     let outcome = {

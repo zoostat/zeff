@@ -378,18 +378,15 @@ impl Record {
                 for said in &ran.said {
                     let mut kept = message(Some(fact.index), said);
                     kept.line = Some(fact.line);
-                    if said.code == "W0703"
-                        && let Some((function, value)) =
-                            said.message.split_once("() read the clock: ")
-                    {
-                        clock.push(ClockRead {
-                            statement: fact.index,
-                            function: function.to_string(),
-                            value: value.to_string(),
-                        });
-                    }
                     messages.push(kept);
                 }
+                // Each reading as the script was given it, and not as its note tells: a
+                // note may be silenced by a pragma, or said once for the passes of a loop.
+                clock.extend(ran.clock.iter().map(|(function, value)| ClockRead {
+                    statement: fact.index,
+                    function: function.clone(),
+                    value: value.clone(),
+                }));
                 // The seed where a statement sets it, and where the engine chose one.
                 if let Some((seed, chosen)) = ran.seed
                     && (fact.seeds || ran.seed != in_force)
@@ -1153,6 +1150,39 @@ fn optional_count_at(json: &Json, name: &str) -> Option<Option<u64>> {
 
 fn list_at<T>(json: &Json, name: &str, item: impl Fn(&Json) -> Option<T>) -> Option<Vec<T>> {
     json.get(name)?.as_array()?.iter().map(item).collect()
+}
+
+/// The record of the last whole run of `script` in the project at `root`, which
+/// `zeff run --replay` takes the clock from. Runs are in the order of their names, the day
+/// and the time they began and then their number within the second; a run with no clock
+/// comes before every dated one. A partial run is passed over: it made only some of the
+/// script's readings.
+pub fn last_of(fs: &dyn FileSystem, root: &Path, script: &str) -> Option<Record> {
+    let folder = root.join(FOLDER);
+    let mut names: Vec<(bool, String, u32, String)> = fs
+        .list(&folder)
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|name| {
+            // `2026-12-19T14-03-22`, `2026-12-19T14-03-22-2`, `undated`, `undated-2`.
+            let dated =
+                name.len() >= 19 && name.is_char_boundary(19) && !name.starts_with("undated");
+            let stem_len = if dated { 19 } else { "undated".len() };
+            let (stem, rest) = (name.get(..stem_len)?, name.get(stem_len..)?);
+            let number = match rest.strip_prefix('-') {
+                Some(number) => number.parse().ok()?,
+                None if rest.is_empty() => 1,
+                None => return None,
+            };
+            Some((dated, stem.to_string(), number, name))
+        })
+        .collect();
+    names.sort();
+    names.into_iter().rev().find_map(|(_, _, _, name)| {
+        let text = fs.read(&folder.join(&name).join(FILE)).ok()?;
+        let record = Record::read(std::str::from_utf8(&text).ok()?)?;
+        (record.script == script && record.asked.is_none()).then_some(record)
+    })
 }
 
 /// Keep `record` in the project at `root`: `.zeff/runs/<id>/run.json`, the name being the

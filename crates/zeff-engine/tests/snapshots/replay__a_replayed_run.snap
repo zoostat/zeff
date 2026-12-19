@@ -1,0 +1,8 @@
+---
+source: crates/zeff-engine/tests/replay.rs
+expression: again.output.stderr
+---
+note[W0703]: today() took the recorded value: 2026-11-22 (line 1)
+  = help: `--replay` gave the value the run 2026-11-22T14-03-22 read, not the clock's
+note[W0703]: now() took the recorded value: 2026-11-22T14:03:22 (line 3)
+  = help: `--replay` gave the value the run 2026-11-22T14-03-22 read, not the clock's

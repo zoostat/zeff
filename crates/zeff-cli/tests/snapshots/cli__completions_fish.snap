@@ -73,6 +73,7 @@ complete -c zeff -l install -s y -d 'install the engine the project pins without
 complete -c zeff -l yes -d 'the same as --install'
 complete -c zeff -l deny-warnings -d 'a warning that no pragma allows is an error'
 complete -c zeff -l fresh -d 'for run: compute every statement, taking no kept result'
+complete -c zeff -l replay -d 'for run: today() and now() give what the last recorded run read'
 complete -c zeff -l check -d 'for fmt: write nothing, say which scripts would change'
 complete -c zeff -l stdio -d 'for lsp: talk on standard input and output'
 complete -c zeff -l include-data -d 'for report-bug: write the data files beside the report'

@@ -532,9 +532,9 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   `time_between`). Years run from 1 to 9999, a result outside
   them is `NA` (W0203); `add_time` by months clamps to the month's last day, so it does not undo itself
   there; `format` prints weekday and month names in English. (Since 0.6.0; by design.)
-- **`today()` and `now()` are recorded only by their note.** Each use prints W0703 with the
-  value it gave; the run record that keeps it, and `zeff run --replay`, arrive at 0.11.0. Both
-  are refused inside a function (Z0110). (Since 0.6.0.)
+- **`today()` and `now()` are refused inside a function (Z0110).** Each use in a script prints
+  W0703 with the value it gave, the run's record keeps it, and `zeff run --replay` gives it
+  again (from 0.11.0). (Since 0.6.0; by design.)
 - **A frame's columns are not known to the checker after `to_wide`, after an import of a file
   that does not exist yet, or after a project function whose returns differ** in their columns;
   such a frame is marked "checked at run time", its variables are checked when the statement

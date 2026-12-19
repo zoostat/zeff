@@ -208,13 +208,18 @@ fn the_record_of_a_run() {
             .collect::<Vec<_>>(),
         [(1, 7, false)]
     );
-    assert_eq!(record.clock.len(), 1);
+    // Both readings are kept, the one whose note a pragma silenced among them: a replay
+    // gives each call its value (`zeff run --replay`).
     assert_eq!(
-        (
-            record.clock[0].function.as_str(),
-            record.clock[0].value.as_str()
-        ),
-        ("now", "2026-11-22T14:03:22")
+        record
+            .clock
+            .iter()
+            .map(|read| (read.statement, read.function.as_str(), read.value.as_str()))
+            .collect::<Vec<_>>(),
+        [
+            (9, "today", "2026-11-22"),
+            (10, "now", "2026-11-22T14:03:22")
+        ]
     );
     assert_eq!(record.silenced.len(), 1);
     assert_eq!(

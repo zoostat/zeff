@@ -142,6 +142,37 @@ pub trait Files {
     fn clock(&self) -> Option<i64> {
         self.now()
     }
+
+    /// What a run that replays a recorded run (`zeff run --replay`; Language Reference,
+    /// section 3.8) gives the next reading of the clock by `function`, `today` or `now`.
+    /// Each asking is one reading, in the order the script makes them.
+    fn replayed(&self, _function: &str) -> Replay {
+        Replay::NotAsked
+    }
+
+    /// `function`, `today` or `now`, gave a script `value`, written as it is printed: the
+    /// run keeps each such reading in the order made, for its record. The note of a
+    /// reading (W0703) may be silenced by a pragma or said once for the passes of a loop;
+    /// the readings are kept whatever becomes of the notes.
+    fn reading_made(&self, _function: &str, _value: &str) {}
+
+    /// The readings made since this was last asked, each the function and its value.
+    fn take_readings(&self) -> Vec<(String, String)> {
+        Vec::new()
+    }
+}
+
+/// What a replayed run holds for one reading of the clock.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Replay {
+    /// The run replays nothing: the clock is read.
+    NotAsked,
+    /// The recorded run made this reading: its value, as microseconds since 1970-01-01
+    /// 00:00:00 with no zone, and the name of the run.
+    Recorded { micros: i64, run: String },
+    /// The run replays, and has no value for this reading: why, in words that end a
+    /// sentence. The clock is read.
+    Absent(String),
 }
 
 /// The run's randomness (Engine and Project Specification, section 8.3, point 3): the seed the

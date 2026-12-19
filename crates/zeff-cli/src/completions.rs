@@ -183,6 +183,12 @@ pub const OPTIONS: &[(&str, Option<&str>, Takes, &str)] = &[
         "for run: compute every statement, taking no kept result",
     ),
     (
+        "--replay",
+        None,
+        Takes::Nothing,
+        "for run: today() and now() give what the last recorded run read",
+    ),
+    (
         "--check",
         None,
         Takes::Nothing,

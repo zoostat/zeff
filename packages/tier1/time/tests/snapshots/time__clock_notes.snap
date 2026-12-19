@@ -3,14 +3,14 @@ source: packages/tier1/time/tests/time.rs
 expression: outcome.output.stderr
 ---
 note[W0703]: today() read the clock: 2026-11-01 (line 1)
-  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read
 note[W0703]: now() read the clock: 2026-11-01T09:30:00 (line 2)
-  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read
 note[W0703]: today() read the clock: 2026-11-01 (line 3)
-  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read
 note[W0703]: now() read the clock: 2026-11-01T09:30:00 (line 5)
-  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read
 note[W0703]: now() read the clock: 2026-11-01T09:30:00 (line 6)
-  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read
 note[W0703]: today() read the clock: 2026-11-01 (line 6)
-  = help: the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)
+  = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read

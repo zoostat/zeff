@@ -8,7 +8,7 @@
 //! one computes in the dates kernel, in integer arithmetic; the clock is the run's, given by the
 //! command line or fixed by a test, never read by the engine itself.
 
-use zeff_core::runtime::{Args, CallContext, Fail, Function, fail};
+use zeff_core::runtime::{Args, CallContext, Fail, Function, Replay, fail};
 use zeff_core::value::Value;
 use zeff_dates::{
     DateFormat, EpochUnit, FixedUnit, Period, civil_from_days, days_of_micros, format_iso_date,
@@ -562,23 +562,48 @@ fn clock(ctx: &mut CallContext<'_>, function: &str) -> Result<i64, Fail> {
     })
 }
 
+/// A reading by `function`, `today` or `now`, noted (W0703): the clock's, or under
+/// `zeff run --replay` the value the recorded run read at this call, where it made one.
+/// `shown` writes the value as the function gives it.
+fn reading(
+    ctx: &mut CallContext<'_>,
+    function: &str,
+    shown: fn(i64) -> String,
+) -> Result<i64, Fail> {
+    let (micros, said, help) = match ctx.files.replayed(function) {
+        Replay::Recorded { micros, run } => (
+            micros,
+            "took the recorded value",
+            format!("`--replay` gave the value the run {run} read, not the clock's"),
+        ),
+        Replay::Absent(why) => (
+            clock(ctx, function)?,
+            "read the clock",
+            format!("the value depends on when the script runs. `--replay` had no value for this call: {why}"),
+        ),
+        Replay::NotAsked => (
+            clock(ctx, function)?,
+            "read the clock",
+            "the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read".to_string(),
+        ),
+    };
+    let value = shown(micros);
+    ctx.files.reading_made(function, &value);
+    ctx.message(Diagnostic::note("W0703", format!("{function}() {said}: {value}")).help(help));
+    Ok(micros)
+}
+
 /// `today()`: the clock's date.
 fn today(ctx: &mut CallContext<'_>, _args: Args) -> Result<Value, Fail> {
-    let days = days_of_micros(clock(ctx, "today")?);
-    ctx.message(
-        Diagnostic::note("W0703", format!("today() read the clock: {}", format_iso_date(days)))
-            .help("the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)"),
-    );
-    Ok(Value::Date(days))
+    let micros = reading(ctx, "today", |micros| {
+        format_iso_date(days_of_micros(micros))
+    })?;
+    Ok(Value::Date(days_of_micros(micros)))
 }
 
 /// `now()`: the clock's date and time, the machine's local wall-clock time with no zone.
 fn now(ctx: &mut CallContext<'_>, _args: Args) -> Result<Value, Fail> {
-    let micros = clock(ctx, "now")?;
-    ctx.message(
-        Diagnostic::note("W0703", format!("now() read the clock: {}", format_iso_datetime(micros)))
-            .help("the value depends on when the script runs. `zeff run --replay` will reuse it (release 0.11.0)"),
-    );
+    let micros = reading(ctx, "now", format_iso_datetime)?;
     Ok(Value::DateTime(micros))
 }
 

@@ -65,6 +65,9 @@ pub struct StatementOutput {
     pub key: Option<crate::result_cache::Key>,
     /// Whether its result came from the result cache and was not computed.
     pub cached: bool,
+    /// Each reading `today()` or `now()` gave it, in the order made: the function and the
+    /// value as printed.
+    pub clock: Vec<(String, String)>,
 }
 
 /// What a kept result gives the run beyond what it prints, says and binds.
@@ -1771,6 +1774,7 @@ impl<'a> Interpreter<'a> {
                 skipped: false,
                 key,
                 cached: reused.is_some(),
+                clock: self.files.take_readings(),
             });
             if let Some(plots) = self.plots {
                 let made = match statement {

@@ -1,0 +1,6 @@
+---
+source: crates/zeff-engine/tests/replay.rs
+expression: none.output.stderr
+---
+note[W0703]: today() read the clock: 2026-11-22 (line 1)
+  = help: the value depends on when the script runs. `--replay` had no value for this call: no run of this script is recorded

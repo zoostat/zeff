@@ -1526,6 +1526,77 @@ print(big.head(n))\n",
     );
 }
 
+/// `zeff run --replay` (Engine and Project Specification, section 2.1; Language Reference,
+/// section 3.8; open decision #419): a script that reads the clock gives what its last
+/// recorded run gave, and a call the record has no reading for reads the clock and says so.
+#[test]
+fn zeff_run_replay_gives_the_clock_the_last_recorded_run_read() {
+    let (_dir, project) = demo();
+    let script = project.join("scripts/main.zeff");
+    // No run is recorded yet: the clock is read, and the note says why.
+    std::fs::write(&script, "let at = now()\nprint(at)\nprint(today())\n").unwrap();
+    let none = zeff(&project, &["run", "--replay"]);
+    assert_eq!(code(&none), 0, "{}", err(&none));
+    assert!(
+        err(&none)
+            .contains("`--replay` had no value for this call: no run of this script is recorded"),
+        "{}",
+        err(&none)
+    );
+    // That run is recorded. A later one replays it to the microsecond, and names it.
+    let first = record_of(&project, &none);
+    assert_eq!(first.clock.len(), 2);
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    let again = zeff(&project, &["run", "--replay"]);
+    assert_eq!(code(&again), 0, "{}", err(&again));
+    assert_eq!(again.stdout, none.stdout);
+    assert!(
+        err(&again).contains(&format!(
+            "now() took the recorded value: {}",
+            first.clock[0].value
+        )),
+        "{}",
+        err(&again)
+    );
+    assert!(
+        err(&again).contains(&format!("the run {} read", first.id)),
+        "{}",
+        err(&again)
+    );
+    // The replayed run is a record like any other, and can be replayed in its turn.
+    let second = record_of(&project, &again);
+    assert_eq!(second.clock, first.clock);
+    assert_ne!(second.id, first.id);
+    let third = zeff(&project, &["run", "--replay"]);
+    assert_eq!(third.stdout, none.stdout);
+    assert!(err(&third).contains(&format!("the run {} read", second.id)));
+    // Without the option the clock is read, and has moved on.
+    let plain = zeff(&project, &["run"]);
+    assert_ne!(plain.stdout, none.stdout);
+    // One more call than the record holds: the first two are replayed, the third reads
+    // the clock and says which reading it is.
+    std::fs::write(
+        &script,
+        "let at = now()\nprint(at)\nprint(today())\nlet late = now()\n",
+    )
+    .unwrap();
+    let more = zeff(&project, &["run", "--replay"]);
+    assert_eq!(code(&more), 0, "{}", err(&more));
+    assert!(
+        err(&more).contains("read the clock 2 times, and this is reading 3"),
+        "{}",
+        err(&more)
+    );
+    // The option is `run`'s.
+    let o = zeff(&project, &["check", "--replay"]);
+    assert_eq!(code(&o), 1);
+    assert!(
+        err(&o).contains("`--replay` applies to `zeff run`"),
+        "{}",
+        err(&o)
+    );
+}
+
 // ----- the options of section 2.1 -----
 
 /// A file wide enough to wrap at a narrow page.
