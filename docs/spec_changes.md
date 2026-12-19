@@ -2158,3 +2158,11 @@ Two rows: a file the data manifest lists that is not there, and a file whose has
 ## 19 December 2026 — zeff_open_decisions.md: new entry #420, the audits' faults that #418 does not place (release 0.11.0, after step 28c)
 
 Nine faults the owner's audits met and passed to the session building 0.11.0, with no place in any plan. Entered with three options and decided A under the standing instruction: all nine in the plan of 0.12.0. No normative text changes.
+
+## 19 December 2026 — zeff_run_record.md, sections 2, 10, 13 and 15: each pass of a loop, partial runs, and the data a record holds (#175, C12 and C23; #76; release 0.11.0, step 29)
+
+Section 2 gains the member `asked`, the statements a partial run was asked to run. Section 10 gains each statement's `loops`, and two parts: "Loops and their passes", with which loops are kept, the bound of 300 passes, and the tables of `statements.loops`, its `start`, `kept`, and each pass's `steps`, `state` and `messages`; and "Partial runs", with what such a run runs and why every drawing statement before the last one needed is run too. The row of `ran` says that a partial run leaves statements out. Section 13 adds each pass's `duration_us` to the times. Section 15's last point said that a record holds nothing of the data beyond what a message quotes; C23 asks for what a loop variable held and each state of `iterate`, so the point was an error of the page, written before the passes, and now names them.
+
+## 19 December 2026 — zeff_engine_specification.md, section 2: the passes in a recorded run (#175, C23; release 0.11.0, step 29)
+
+The row "Recorded runs" adds the passes of each loop a statement runs to what a run stores.

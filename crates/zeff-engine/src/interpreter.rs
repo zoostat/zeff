@@ -53,6 +53,12 @@ pub struct StatementOutput {
     /// printed. None for a statement that gives no value, that failed, or whose value is not
     /// of the schema.
     pub hash: Option<String>,
+    /// The loops it ran, each with its passes, in a run that keeps a record (C23 of open
+    /// decision #175).
+    pub loops: Vec<crate::run_record::LoopRecord>,
+    /// Whether a partial run left it out, as neither asked for nor needed (C12 of open
+    /// decision #175): it did not run, and nothing else of it is filled.
+    pub skipped: bool,
 }
 
 /// A message of a run, for its record: the code, the kind and the message's own sentence.
@@ -192,6 +198,8 @@ pub struct Output {
     /// When the run began and how long it took, as each statement's are kept.
     pub began: Option<i64>,
     pub took: Option<i64>,
+    /// For a partial run, the statements it was asked to run, by their places from 1.
+    pub asked: Option<Vec<usize>>,
 }
 
 /// An `assert` evaluated under `zeff test`, where a failed one is kept and the script carries
@@ -284,6 +292,23 @@ pub struct Interpreter<'a> {
     /// The values given to `print` by the statement at hand, in order, in a run that takes
     /// the hash of each result: the result of a statement that gives nothing and prints.
     given_to_print: Vec<Value>,
+    /// For a partial run, the statements to run, by their places from 0, in order: those asked
+    /// for with all they need. `None` runs every statement.
+    to_run: Option<Vec<usize>>,
+    /// How deep the run stands below the statement at hand: one for each call of a function of
+    /// the project and each pass of a loop it is inside. A loop met at depth 0 is the
+    /// statement's own and its passes are recorded; a `let` met at depth 1 inside a recorded
+    /// pass is a step of that pass.
+    depth: u32,
+    /// The loop of the statement whose passes are being recorded, the pass that is open, the
+    /// steps of that pass, and the loops the statement has finished.
+    recorder: Option<LoopRecorder>,
+    open_pass: Option<OpenPass>,
+    pass_steps: Option<Vec<RawStep>>,
+    loops: Vec<crate::run_record::LoopRecord>,
+    /// When the pass that closed last ended: the next pass begins then, so that the clock is
+    /// read once a pass.
+    pass_clock: Option<Option<i64>>,
     /// Under `zeff test`: the checks of the statement being run, each with the error of a
     /// failed one; `None` in a run, where a failed `assert` stops the script.
     checks: Option<Vec<Option<Diagnostic>>>,
@@ -414,6 +439,13 @@ impl<'a> Interpreter<'a> {
             hash_results: false,
             table_hashes: Vec::new(),
             given_to_print: Vec::new(),
+            to_run: None,
+            depth: 0,
+            recorder: None,
+            open_pass: None,
+            pass_steps: None,
+            loops: Vec::new(),
+            pass_clock: None,
             checks: None,
             control: None,
             listener: None,
@@ -693,10 +725,167 @@ impl<'a> Interpreter<'a> {
         self
     }
 
-    /// Take the hash of each statement's result, for the run's record.
+    /// Take the hash of each statement's result, and keep the passes of each loop, for the
+    /// run's record.
     pub fn with_result_hashes(mut self, take: bool) -> Self {
         self.hash_results = take;
         self
+    }
+
+    /// Run only these statements, by their places from 0: a partial run (C12 of open decision
+    /// #175). The others are left out, each with an output that says so.
+    pub fn with_statements(mut self, to_run: Option<Vec<usize>>) -> Self {
+        self.to_run = to_run;
+        self
+    }
+
+    /// Whether a loop that begins now is the statement's own, and its passes are recorded.
+    fn records_loop(&self) -> bool {
+        self.hash_results && self.depth == 0 && self.recorder.is_none()
+    }
+
+    /// A pass of the recorded loop opens: what the loop variable holds, and where the pass's
+    /// messages begin.
+    fn pass_opens(&mut self, pass: u64, value: Option<Value>, from: usize) {
+        self.depth += 1;
+        self.pass_steps = Some(Vec::new());
+        let began = match self.pass_clock.take() {
+            Some(ended) => ended,
+            None => self.files.now(),
+        };
+        self.open_pass = Some(OpenPass {
+            pass,
+            value,
+            from,
+            began,
+        });
+    }
+
+    /// The open pass closes: how it ended, the value it gave or the state it returned, and
+    /// what `done` said.
+    fn pass_closes(
+        &mut self,
+        ended: &'static str,
+        value: Option<&Value>,
+        state: Option<Vec<(String, crate::result_schema::json::Json)>>,
+        done: Option<bool>,
+        messages: &[Diagnostic],
+        error: Option<&Diagnostic>,
+    ) {
+        let Some(open) = self.open_pass.take() else {
+            return;
+        };
+        self.depth = self.depth.saturating_sub(1);
+        let steps = self.pass_steps.take().unwrap_or_default();
+        let said: Vec<crate::run_record::Message> = messages
+            .get(open.from..)
+            .unwrap_or_default()
+            .iter()
+            .chain(error)
+            .map(|message| self.pass_message(message))
+            .collect();
+        let now = self.files.now();
+        self.pass_clock = Some(now);
+        let record = RawPass {
+            pass: open.pass,
+            value: open.value,
+            steps,
+            given: value.and_then(RawFacts::of),
+            state,
+            done,
+            ended,
+            messages: said,
+            duration_us: open
+                .began
+                .zip(now)
+                .map(|(began, ended)| (ended - began).max(0)),
+        };
+        if let Some(recorder) = self.recorder.as_mut() {
+            recorder.push(record);
+        }
+    }
+
+    /// A message raised in a pass, as the record keeps it: the line it points at in the
+    /// script, where it points at the script.
+    fn pass_message(&self, message: &Diagnostic) -> crate::run_record::Message {
+        let said = Said::of(message);
+        let line = match message.file.as_deref() {
+            Some(file) if file != self.script => None,
+            _ => message
+                .labels
+                .first()
+                .map(|label| self.source.line_of(label.span.start)),
+        };
+        crate::run_record::Message {
+            statement: None,
+            file: None,
+            line,
+            code: said.code,
+            severity: said.severity.to_string(),
+            message: said.message,
+        }
+    }
+
+    /// The recorded loop ends, the way `result` says: a pass still open failed with its error.
+    fn loop_ends<T>(&mut self, result: &Result<T, Fail>, messages: &[Diagnostic]) {
+        if self.open_pass.is_some() {
+            let error = result.as_ref().err().map(|error| &**error);
+            self.pass_closes("failed", None, None, None, messages, error);
+        }
+        self.pass_clock = None;
+        if let Some(recorder) = self.recorder.take() {
+            let record = recorder.finish(|pass| self.pass_record(pass));
+            self.loops.push(record);
+        }
+    }
+
+    /// A pass kept, in the words of the record.
+    fn pass_record(&self, pass: RawPass) -> crate::run_record::PassRecord {
+        let given = pass.given;
+        crate::run_record::PassRecord {
+            pass: pass.pass,
+            value: pass.value.as_ref().map(Self::in_brief),
+            steps: pass
+                .steps
+                .into_iter()
+                .map(|step| crate::run_record::StepRecord {
+                    line: step.line,
+                    name: self.program.bindings[step.binding].name.clone(),
+                    ty: step.facts.ty.to_string(),
+                    rows: step.facts.rows,
+                    columns: step.facts.columns,
+                    length: step.facts.length,
+                })
+                .collect(),
+            ty: given.map(|facts| facts.ty.to_string()),
+            rows: given.and_then(|facts| facts.rows),
+            columns: given.and_then(|facts| facts.columns),
+            length: given.and_then(|facts| facts.length),
+            state: pass.state,
+            done: pass.done,
+            ended: pass.ended.to_string(),
+            messages: pass.messages,
+            duration_us: pass.duration_us,
+        }
+    }
+
+    /// A field of `iterate`'s state as the record keeps it: a number, a logical value or `NA`
+    /// as itself, and anything else in a few words.
+    fn state_json(fields: &[(String, Value)]) -> Vec<(String, crate::result_schema::json::Json)> {
+        use crate::result_schema::json::Json;
+        fields
+            .iter()
+            .map(|(name, value)| {
+                let json = match value {
+                    Value::Int(n) => Json::int(*n),
+                    Value::Float(x) => Json::float(*x),
+                    Value::Bool(b) => Json::Bool(*b),
+                    Value::Na => Json::Null,
+                    other => Json::text(Self::in_brief(other)),
+                };
+                (name.clone(), json)
+            })
+            .collect()
     }
 
     /// As a statement ends: the notes a later call of the statement withdrew are taken out with
@@ -778,6 +967,23 @@ impl<'a> Interpreter<'a> {
             self.statement += 1;
             self.random.pass = 0;
             self.jump = None;
+            self.depth = 0;
+            self.recorder = None;
+            self.open_pass = None;
+            self.pass_steps = None;
+            self.pass_clock = None;
+            self.loops.clear();
+            // A partial run leaves out what it was not asked for and does not need.
+            if let Some(to_run) = &self.to_run
+                && to_run.binary_search(&index).is_err()
+            {
+                output.statements.push(StatementOutput {
+                    line: self.source.line_of(statement_span(statement).start),
+                    skipped: true,
+                    ..StatementOutput::default()
+                });
+                continue;
+            }
             let mut printed = String::new();
             let mut messages: Vec<Diagnostic> = Vec::new();
             let span = match statement {
@@ -1074,6 +1280,8 @@ impl<'a> Interpreter<'a> {
                 said,
                 seed: self.random.seed.map(|seed| (seed, self.random.chosen)),
                 hash,
+                loops: std::mem::take(&mut self.loops),
+                skipped: false,
             });
             if let Some(plots) = self.plots {
                 let made = match statement {
@@ -1301,8 +1509,25 @@ impl<'a> Interpreter<'a> {
         messages: &mut Vec<Diagnostic>,
     ) -> Result<(), Fail> {
         match statement {
-            Statement::Let { binding, value, .. } => {
+            Statement::Let {
+                binding,
+                value,
+                span,
+            } => {
                 let v = self.eval(value, printed, messages)?;
+                if self.depth == 1
+                    && self.pass_steps.is_some()
+                    && let Some(facts) = RawFacts::of(&v)
+                {
+                    let line = self.source.line_of(span.start);
+                    if let Some(steps) = self.pass_steps.as_mut() {
+                        steps.push(RawStep {
+                            line,
+                            binding: *binding,
+                            facts,
+                        });
+                    }
+                }
                 self.bind(*binding, v);
             }
             Statement::Expr { value, .. } | Statement::Print { value, .. } => {
@@ -1391,7 +1616,42 @@ impl<'a> Interpreter<'a> {
         binding: zeff_ir::BindingId,
         iter: &Expr,
         body: &Block,
+        collected: Option<&mut Vec<Value>>,
+        printed: &mut String,
+        messages: &mut Vec<Diagnostic>,
+    ) -> Result<(), Fail> {
+        // The statement's own loop keeps its passes for the record; a loop inside a pass or a
+        // function is part of that pass or call, and counts as one level deeper.
+        let recorded = self.records_loop();
+        if recorded {
+            let variable = &self.program.bindings[binding];
+            self.recorder = Some(LoopRecorder::new(
+                "for",
+                self.source.line_of(variable.span.start),
+                Some(variable.name.clone()),
+                None,
+            ));
+        } else {
+            self.depth += 1;
+        }
+        let result =
+            self.run_for_passes(binding, iter, body, collected, recorded, printed, messages);
+        if recorded {
+            self.loop_ends(&result, messages);
+        } else {
+            self.depth -= 1;
+        }
+        result
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn run_for_passes(
+        &mut self,
+        binding: zeff_ir::BindingId,
+        iter: &Expr,
+        body: &Block,
         mut collected: Option<&mut Vec<Value>>,
+        recorded: bool,
         printed: &mut String,
         messages: &mut Vec<Diagnostic>,
     ) -> Result<(), Fail> {
@@ -1415,6 +1675,9 @@ impl<'a> Interpreter<'a> {
         for (at, item) in items.enumerate() {
             self.pass_begins(at + 1, passes, iter.span)?;
             self.random.pass += 1;
+            if recorded {
+                self.pass_opens(at as u64 + 1, Some(item.clone()), messages.len());
+            }
             self.bind(binding, item);
             made += 1;
             // An error that leaves a pass takes with it the pass and what the loop variable
@@ -1438,6 +1701,16 @@ impl<'a> Interpreter<'a> {
                     }
                     error
                 })?;
+            if recorded {
+                let ended = match &self.jump {
+                    Some(Jump::Break) => "break",
+                    Some(Jump::Continue) => "continue",
+                    Some(Jump::Return(_)) => "return",
+                    None => "next",
+                };
+                let given = (self.jump.is_none() && collected.is_some()).then_some(&value);
+                self.pass_closes(ended, given, None, None, messages, None);
+            }
             match self.jump.take() {
                 Some(Jump::Break) => break,
                 Some(Jump::Continue) => continue,
@@ -1836,7 +2109,10 @@ impl<'a> Interpreter<'a> {
         // What the function was given, in a few words, should it fail: said before the values
         // go to the call.
         let given = Self::given(f, &values);
+        // A loop inside the function is part of the call, not a loop of the statement.
+        self.depth += 1;
         let result = self.run_user(f, callee_span, args, values, false, printed, messages);
+        self.depth -= 1;
         self.script = saved_script;
         self.source = saved_source;
         self.receivers = saved;
@@ -2178,6 +2454,64 @@ impl<'a> Interpreter<'a> {
         let names: Vec<String> = start.iter().map(|(n, _)| n.clone()).collect();
         let step_span = span_of(1);
         let done_span = span_of(2);
+        let recorded = self.records_loop();
+        if recorded {
+            self.recorder = Some(LoopRecorder::new(
+                "iterate",
+                self.source.line_of(call.callee_span.start),
+                None,
+                Some(Self::state_json(&start)),
+            ));
+        } else {
+            self.depth += 1;
+        }
+        let result = self.iterate_passes(
+            IterateParts {
+                start,
+                step,
+                done,
+                further,
+                max,
+                keep,
+                names,
+                callee_span: call.callee_span,
+                step_span,
+                done_span,
+            },
+            recorded,
+            printed,
+            messages,
+        );
+        if recorded {
+            self.loop_ends(&result, messages);
+        } else {
+            self.depth -= 1;
+        }
+        result
+    }
+
+    /// The passes of `iterate`, from the parts its call was given.
+    fn iterate_passes(
+        &mut self,
+        parts: IterateParts,
+        recorded: bool,
+        printed: &mut String,
+        messages: &mut Vec<Diagnostic>,
+    ) -> Result<Value, Fail> {
+        let IterateParts {
+            start,
+            step,
+            done,
+            further,
+            max,
+            keep,
+            names,
+            callee_span,
+            step_span,
+            done_span,
+        } = parts;
+        let script = self.script;
+        let at = move |d: Diagnostic, span: Span| d.in_file(script).primary(span, "in this call");
         let mut state = start;
         let mut states: Vec<Value> = Vec::new();
         let mut passes: i64 = 0;
@@ -2188,8 +2522,11 @@ impl<'a> Interpreter<'a> {
             self.pass_begins(
                 usize::try_from(pass).unwrap_or(usize::MAX),
                 None,
-                call.callee_span,
+                callee_span,
             )?;
+            if recorded {
+                self.pass_opens(pass as u64, None, messages.len());
+            }
             let mut given: Vec<Option<Value>> = Vec::with_capacity(1 + further.len());
             given.push(Some(Value::Record(state.clone())));
             given.extend(further.iter().cloned());
@@ -2261,6 +2598,10 @@ impl<'a> Interpreter<'a> {
                 }
             };
             passes = pass;
+            if recorded {
+                let kept = Self::state_json(&new);
+                self.pass_closes("next", None, Some(kept), Some(stop), messages, None);
+            }
             if keep {
                 states.push(Value::Record(new.clone()));
             }
@@ -5641,6 +5982,189 @@ fn append_note(message: &Diagnostic) -> Option<(u64, u64, Vec<String>)> {
 /// and place are; the one kept stands where the first was raised. Never across statements:
 /// this is called for the passes of one loop. W1006 has its own rule and its own words (one
 /// for the fits of a statement, `once_for_the_statement`); errors end the loop.
+/// Where a statement of the script stands.
+fn statement_span(statement: &Statement) -> Span {
+    match statement {
+        Statement::Let { span, .. }
+        | Statement::Print { span, .. }
+        | Statement::Expr { span, .. }
+        | Statement::For { span, .. }
+        | Statement::Break { span }
+        | Statement::Continue { span }
+        | Statement::Return { span, .. } => *span,
+    }
+}
+
+/// A pass of a recorded loop while it runs: its number, what the loop variable holds, where
+/// its messages begin, and when it began.
+#[derive(Debug)]
+struct OpenPass {
+    pass: u64,
+    value: Option<Value>,
+    from: usize,
+    began: Option<i64>,
+}
+
+/// The type and dimensions of a value, as a pass keeps them before they are put in words.
+#[derive(Debug, Clone, Copy)]
+struct RawFacts {
+    ty: &'static str,
+    rows: Option<u64>,
+    columns: Option<u64>,
+    length: Option<u64>,
+}
+
+impl RawFacts {
+    fn of(value: &Value) -> Option<RawFacts> {
+        let (rows, columns, length) = match value {
+            Value::Nothing => return None,
+            Value::Frame(frame) => (
+                Some(frame.table.rows() as u64),
+                Some(frame.table.names().len() as u64),
+                None,
+            ),
+            Value::Table(table) => (
+                Some(table.rows.len() as u64),
+                Some(table.columns.len() as u64),
+                None,
+            ),
+            Value::Column(column) => (None, None, Some(column.len() as u64)),
+            Value::List(items) => (None, None, Some(items.len() as u64)),
+            Value::Record(fields) => (None, None, Some(fields.len() as u64)),
+            _ => (None, None, None),
+        };
+        Some(RawFacts {
+            ty: value.type_name(),
+            rows,
+            columns,
+            length,
+        })
+    }
+}
+
+/// A `let` of a pass's body, as the pass keeps it.
+#[derive(Debug)]
+struct RawStep {
+    line: u32,
+    binding: zeff_ir::BindingId,
+    facts: RawFacts,
+}
+
+/// A pass of a recorded loop as it is kept while the loop runs: nothing is put in words
+/// until the loop ends, and then only for the passes the record keeps, so that a loop of a
+/// million passes pays for little more than reading the clock.
+#[derive(Debug)]
+struct RawPass {
+    pass: u64,
+    value: Option<Value>,
+    steps: Vec<RawStep>,
+    given: Option<RawFacts>,
+    state: Option<Vec<(String, crate::result_schema::json::Json)>>,
+    done: Option<bool>,
+    ended: &'static str,
+    messages: Vec<crate::run_record::Message>,
+    duration_us: Option<i64>,
+}
+
+impl RawPass {
+    /// Whether a long loop keeps the pass among those between its first and its last: it
+    /// failed, raised a warning or an error, or a step or its value kept no rows.
+    fn found(&self) -> bool {
+        self.ended == "failed"
+            || self
+                .messages
+                .iter()
+                .any(|message| message.severity != "note")
+            || self.given.is_some_and(|facts| facts.rows == Some(0))
+            || self.steps.iter().any(|step| step.facts.rows == Some(0))
+    }
+}
+
+/// The passes of one loop as they are made, kept as [`crate::run_record::KEPT_FIRST`] says.
+#[derive(Debug)]
+struct LoopRecorder {
+    kind: &'static str,
+    line: u32,
+    variable: Option<String>,
+    start: Option<Vec<(String, crate::result_schema::json::Json)>>,
+    passes: u64,
+    first: Vec<RawPass>,
+    found: Vec<RawPass>,
+    last: std::collections::VecDeque<RawPass>,
+}
+
+impl LoopRecorder {
+    fn new(
+        kind: &'static str,
+        line: u32,
+        variable: Option<String>,
+        start: Option<Vec<(String, crate::result_schema::json::Json)>>,
+    ) -> LoopRecorder {
+        LoopRecorder {
+            kind,
+            line,
+            variable,
+            start,
+            passes: 0,
+            first: Vec::new(),
+            found: Vec::new(),
+            last: std::collections::VecDeque::new(),
+        }
+    }
+
+    fn push(&mut self, pass: RawPass) {
+        use crate::run_record::{KEPT_FIRST, KEPT_FOUND, KEPT_LAST};
+        self.passes += 1;
+        if self.first.len() < KEPT_FIRST {
+            self.first.push(pass);
+            return;
+        }
+        self.last.push_back(pass);
+        if self.last.len() > KEPT_LAST
+            && let Some(between) = self.last.pop_front()
+            && self.found.len() < KEPT_FOUND
+            && between.found()
+        {
+            self.found.push(between);
+        }
+    }
+
+    /// The loop's record, each pass kept put in words by `words`.
+    fn finish(
+        self,
+        mut words: impl FnMut(RawPass) -> crate::run_record::PassRecord,
+    ) -> crate::run_record::LoopRecord {
+        crate::run_record::LoopRecord {
+            kind: self.kind.to_string(),
+            line: self.line,
+            variable: self.variable,
+            start: self.start,
+            passes: self.passes,
+            kept: self
+                .first
+                .into_iter()
+                .chain(self.found)
+                .chain(self.last)
+                .map(&mut words)
+                .collect(),
+        }
+    }
+}
+
+/// What a call of `iterate` was given, once read.
+struct IterateParts {
+    start: Vec<(String, Value)>,
+    step: FunctionValue,
+    done: FunctionValue,
+    further: Vec<Option<Value>>,
+    max: i64,
+    keep: bool,
+    names: Vec<String>,
+    callee_span: Span,
+    step_span: Span,
+    done_span: Span,
+}
+
 fn once_for_the_passes(messages: &mut Vec<Diagnostic>, from: usize, made: usize, what: &str) {
     let repeated =
         |d: &Diagnostic| d.severity != zeff_diagnostics::Severity::Error && d.code != "W1006";

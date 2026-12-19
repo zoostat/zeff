@@ -326,6 +326,14 @@ fn the_record_of_a_run() {
         Some((record.id.clone(), "scripts/main.zeff".to_string()))
     );
     met.extend(agrees_with_the_page(&second, &page));
+    // The steps of a pass and the states of `iterate` are met in a run of a third script
+    // (step 29).
+    let (_, third) = recorded(
+        &fs,
+        &project,
+        "let w = import(\"data/wages.csv\")\nfor c in [10] {\n    let k = w.where(educ > c)\n}\n/// Halve.\nfn halve(s: Record) -> Record { {x: s.x / 2} }\n/// Near.\nfn near(old: Record, new: Record) -> Bool { new.x < 1 }\nlet h = iterate(start: {x: 4.0}, step: halve, done: near)\n",
+    );
+    met.extend(agrees_with_the_page(&third, &page));
     let published: BTreeSet<String> = page.keys().cloned().collect();
     assert_eq!(
         met, published,
@@ -912,4 +920,200 @@ fn a_frame_given_again_is_not_hashed_again() {
     );
     assert_eq!(plain.output.hashed_bytes, 0);
     assert!(plain.output.statements.iter().all(|s| s.hash.is_none()));
+}
+
+// ----- each pass, and partial runs (step 29) -----
+
+/// The loops of each statement that ran one, as the record writes them: the statement's
+/// place and its `loops`.
+fn loops_of(record: &Record) -> String {
+    let json = record.json();
+    let statements = json
+        .get("statements")
+        .and_then(Json::as_array)
+        .expect("statements");
+    Json::Array(
+        statements
+            .iter()
+            .filter(|statement| {
+                statement
+                    .get("loops")
+                    .and_then(Json::as_array)
+                    .is_some_and(|loops| !loops.is_empty())
+            })
+            .map(|statement| {
+                Json::object(vec![
+                    ("index", statement.get("index").expect("index").clone()),
+                    ("loops", statement.get("loops").expect("loops").clone()),
+                ])
+            })
+            .collect(),
+    )
+    .write()
+}
+
+/// A loop over a frame, a list made by `[for ...]`, a loop that leaves passes early, and
+/// `iterate`: each pass with what the loop variable held, the rows each `let` of the body
+/// kept, the value a pass of `[for ...]` gave, how the pass ended and what it said; each
+/// state of `iterate` and what `done` gave. The clock stands still, so each pass took no time.
+#[test]
+fn each_pass_of_a_loop_is_in_the_record() {
+    let (fs, project) = a_project(Some(A_SUNDAY));
+    let text = r#"let w = import("data/wages.csv")
+for cut in [10, 14, 99] {
+    let kept = w.where(educ > cut)
+    let hours = kept.select(hours)
+    print(n_rows(kept))
+}
+let means = [for y in vars(wage, educ) { w.mean(y) }]
+for k in [1, 2, 3] {
+    if k == 2 { continue }
+    if k == 3 { break }
+    print(k)
+}
+/// Newton's step for the square root of `a`.
+fn newton(s: Record, a: Float) -> Record { {x: (s.x + a / s.x) / 2} }
+/// Whether two states are as good as equal.
+fn close(old: Record, new: Record) -> Bool { abs(new.x - old.x) < 1e-12 }
+let root = iterate(start: {x: 1.0}, step: newton, args: {a: 2.0}, done: close)
+"#;
+    let (outcome, record) = recorded(&fs, &project, text);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    insta::assert_snapshot!("passes", loops_of(&record));
+    // Read back as written.
+    assert_eq!(Record::read(&record.text()).as_ref(), Some(&record));
+}
+
+/// A pass that fails ends the loop and the run: it is kept with its error, and the passes
+/// before it with theirs. A loop inside a pass, or inside a function of the project, is part
+/// of that pass or of that call and has no record of its own.
+#[test]
+fn a_failed_pass_and_loops_within_loops() {
+    let (fs, project) = a_project(Some(A_SUNDAY));
+    let text = r#"let w = import("data/wages.csv")
+/// The mean wage, times each of two.
+fn twice(data: Frame) -> List { [for k in [1, 2] { data.mean(wage) * k }] }
+let t = twice(w)
+for a in [1, 2] {
+    for b in [3, 4] {
+        print(a * b)
+    }
+}
+for k in [2, 1, 0] {
+    assert(k > 0, "k is positive")
+}
+"#;
+    let (outcome, record) = recorded(&fs, &project, text);
+    assert_eq!(outcome.exit_code, 1);
+    insta::assert_snapshot!("passes_failed", loops_of(&record));
+    let loops: Vec<usize> = record.statements.iter().map(|s| s.loops.len()).collect();
+    assert_eq!(loops, [0, 0, 1, 1]);
+    let failed = &record.statements[3].loops[0];
+    assert_eq!((failed.passes, failed.kept.len()), (3, 3));
+    assert_eq!(failed.kept[2].ended, "failed");
+    assert_eq!(failed.kept[2].messages.len(), 1);
+    assert_eq!(failed.kept[2].messages[0].severity, "error");
+}
+
+/// However many passes a loop makes, the record keeps at most 300: the first 100, the last
+/// 100, and up to 100 between that failed, warned or kept no rows, with the count of those
+/// left out. A loop of 200 passes or fewer is kept whole.
+#[test]
+fn a_long_loop_is_kept_in_part() {
+    let (fs, project) = a_project(Some(A_SUNDAY));
+    let text = r#"let w = import("data/wages.csv")
+for i in 1..20000 {
+    let kept = if i == 2500 || i == 7000 { w.where(educ > 99) } else { w }
+}
+for i in 1..200 {
+    let kept = w
+}
+"#;
+    let (outcome, record) = recorded(&fs, &project, text);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let long = &record.statements[1].loops[0];
+    let kept: Vec<u64> = long.kept.iter().map(|pass| pass.pass).collect();
+    let mut expected: Vec<u64> = (1..=100).collect();
+    expected.extend([2500, 7000]);
+    expected.extend(19901..=20000);
+    assert_eq!((long.passes, kept), (20000, expected));
+    let whole = &record.statements[2].loops[0];
+    assert_eq!((whole.passes, whole.kept.len()), (200, 200));
+    // A record does not grow with the passes: twice as many give the same size, but for
+    // the digits of the passes' numbers.
+    let (_, twice) = recorded(&fs, &project, &text.replacen("1..20000", "1..40000", 1));
+    let (size, twice) = (record.text().len(), twice.text().len());
+    assert!(twice.abs_diff(size) < 1_000, "{size} and {twice} bytes");
+    assert!(size < 300_000, "{size} bytes");
+    let json = record.json();
+    let omitted = json
+        .get("statements")
+        .and_then(Json::as_array)
+        .and_then(|statements| statements[1].get("loops"))
+        .and_then(Json::as_array)
+        .and_then(|loops| loops[0].get("omitted"))
+        .and_then(Json::as_count);
+    assert_eq!(omitted, Some(20000 - 202));
+}
+
+/// A partial run runs the statements asked for with what they need: the statements whose
+/// bindings they read, a seed set before them, and every statement before them that draws,
+/// so that each draw is the one a run of the whole script makes. The others are left out and
+/// the record says which were asked.
+#[test]
+fn a_partial_run_runs_what_it_needs_and_draws_the_same() {
+    let (fs, project) = a_project(Some(A_SUNDAY));
+    let text = r#"seed(3)
+let w = import("data/wages.csv")
+let one = w.sample(n: 2)
+let m = w.mean(wage)
+let second = w.sample(n: 2)
+print(second)
+"#;
+    let registry = zeff_engine::registry::registry().expect("the registry builds");
+    let run = |asked: Option<Vec<usize>>| {
+        let options = RunOptions {
+            hash_results: true,
+            statements: asked,
+            ..RunOptions::default()
+        };
+        let outcome = run_script_with(&fs, &project, "scripts/main.zeff", text, &options);
+        let record = Record::of(
+            &fs,
+            &project,
+            "scripts/main.zeff",
+            text,
+            &outcome,
+            &options,
+            build(),
+            registry,
+        );
+        (outcome, record)
+    };
+    let (_, whole) = run(None);
+    let (outcome, part) = run(Some(vec![6]));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let ran: Vec<bool> = part.statements.iter().map(|s| s.ran).collect();
+    assert_eq!(ran, [true, true, true, false, true, true]);
+    assert_eq!(part.asked, Some(vec![6]));
+    assert_eq!(whole.asked, None);
+    // The second draw is the one the whole script makes.
+    assert_eq!(part.statements[4].result, whole.statements[4].result);
+    assert!(part.statements[4].result.is_some());
+    assert_eq!(part.statements[5].printed, whole.statements[5].printed);
+    // A statement left out has nothing of a run.
+    let left_out = &part.statements[3];
+    assert_eq!(
+        (&left_out.ty, &left_out.result, left_out.duration_us),
+        (&None, &None, None)
+    );
+    // A statement that draws nothing needs no draw before it; one asked twice, or out of
+    // the script, is asked once or not at all.
+    let (_, mean_only) = run(Some(vec![4, 4, 99]));
+    let ran: Vec<bool> = mean_only.statements.iter().map(|s| s.ran).collect();
+    assert_eq!(ran, [true, true, false, true, false, false]);
+    assert_eq!(mean_only.asked, Some(vec![4]));
+    assert_eq!(Record::read(&mean_only.text()).as_ref(), Some(&mean_only));
+    let json = mean_only.json();
+    insta::assert_snapshot!("partial_asked", json.get("asked").expect("asked").write());
 }

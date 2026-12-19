@@ -1,0 +1,114 @@
+---
+source: crates/zeff-engine/tests/run_record.rs
+expression: loops_of(&record)
+---
+[
+  {
+    "index": 3,
+    "loops": [
+      {
+        "kind": "for",
+        "line": 5,
+        "variable": "a",
+        "start": null,
+        "passes": 2,
+        "omitted": 0,
+        "kept": [
+          {
+            "pass": 1,
+            "value": "1",
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 2,
+            "value": "2",
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "index": 4,
+    "loops": [
+      {
+        "kind": "for",
+        "line": 10,
+        "variable": "k",
+        "start": null,
+        "passes": 3,
+        "omitted": 0,
+        "kept": [
+          {
+            "pass": 1,
+            "value": "2",
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 2,
+            "value": "1",
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 3,
+            "value": "0",
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "failed",
+            "messages": [
+              {
+                "file": null,
+                "line": 11,
+                "code": "Z0001",
+                "severity": "error",
+                "message": "k is positive"
+              }
+            ],
+            "duration_us": 0
+          }
+        ]
+      }
+    ]
+  }
+]

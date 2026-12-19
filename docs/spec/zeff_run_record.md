@@ -37,6 +37,7 @@ Until Zeff 1.0 the language is in its preview edition, and so is this record: a 
 | `at` | text or null | The time of day it began, `14:03:22`; null with `on` |
 | `duration_us` | number or null | How long the run took, in microseconds (section 13) |
 | `exit_code` | number | How the run ended: 0, 1 for an error of the script, 2 for an internal error, 3 for a warning that `--deny-warnings` refused |
+| `asked` | list of numbers or null | For a partial run, the statements it was asked to run, by their `index` (section 10); null for a run of the whole script |
 | `options` | object | How the run was asked for (section 4) |
 | `seeds` | list | The seed in force, from the statement that set it (section 5) |
 | `clock` | list | Each reading of the clock by the script (section 5) |
@@ -201,7 +202,7 @@ One item for each statement of the script, in order, whether it ran or not. A st
 | `index` | number | Its place among the statements, from 1 |
 | `line` | number | The line it begins on |
 | `end_line` | number | The line it ends on |
-| `ran` | true or false | Whether the run reached it. A run that stops leaves the statements after it not run |
+| `ran` | true or false | Whether the run reached it. A run that stops leaves the statements after it not run, and a partial run those it left out (below) |
 | `failed` | true or false | Whether the run stopped at it |
 | `name` | text or null | The name a `let` binds |
 | `type` | text or null | The type of its result, as `type_of` names it: `Frame`, `RegFit`, `Float`. Null for a statement that gives no value or did not run |
@@ -218,6 +219,7 @@ One item for each statement of the script, in order, whether it ran or not. A st
 | `calls` | list | The built-in functions called inside it, as in section 9 |
 | `functions` | list of text | The functions of the project it calls or names |
 | `drew` | true or false | Whether it drew from the run's stream of random numbers |
+| `loops` | list | Each loop it ran, with its passes, as said below; empty for a statement that ran none |
 
 The result of a statement is the value a `let` binds or an expression gives. A statement that gives nothing and prints, as `print(fit)` does, has for its result the value it printed, and where it printed several, the list of them in the order printed. Its hash is the hash of a result of the Zeff result schema (`zeff_result_schema.md`, section 1), which is taken of the value's public files and names no machine and no engine: the same script on the same data gives the same hash wherever it runs.
 
@@ -233,6 +235,80 @@ The result of a statement is the value a `let` binds or an expression gives. A s
 | `function` | text | As in section 9 |
 | `package` | text | As in section 9 |
 | `options` | list of text | As in section 9 |
+
+### Loops and their passes
+
+A loop that a statement runs keeps each of its passes, as the loop inspector shows them (C23 of open decision #175, as #383 leaves it; #76): a `for` written in the statement, `[for ...]` among them, and a call of `iterate`. A loop inside a pass of another, or inside a function of the project, is part of that pass or of that call and has no item of its own. Each pass is kept with its time. Its messages are counted once each, so a note printed once for all the passes, as section 6 keeps it, is here at every pass that raised it.
+
+However many passes a loop makes, at most 300 are kept: every pass of a loop of 200 or fewer. A longer loop keeps its first 100 passes, its last 100, and up to 100 of those between that failed, raised a warning or an error, or in which a step or the value kept no rows, the first of them met. `omitted` counts the passes left out, so that a reader can say how many there were.
+
+*Members of `statements.loops`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `kind` | text | `for`, for a loop or a list made by `[for ...]`; `iterate` |
+| `line` | number | The line it is written on: of the loop variable of a `for`, of the call of `iterate` |
+| `variable` | text or null | The loop variable of a `for`; null for `iterate` |
+| `start` | list or null | For `iterate`, the state it began from, field by field, as each pass's `state` holds it; null for a `for` |
+| `passes` | number | The passes it made |
+| `omitted` | number | The passes not kept, as said above: 0 for a loop kept whole |
+| `kept` | list | The passes kept, in order |
+
+*Members of `statements.loops.start`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `name` | text | The field's name |
+| `value` | number, true or false, text or null | A number, `true` or `false` as itself, `NA` as null, and any other value in a few words, as `value` of a pass says it |
+
+*Members of `statements.loops.kept`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `pass` | number | Its number, from 1 |
+| `value` | text or null | What the loop variable held, in a few words, as an error's chain says it: a number or a logical value as it is, a text in quotes and cut at 24 characters, a variable by its name, a frame by its rows and variables, anything else by its type. Null for `iterate` |
+| `steps` | list | Each `let` of the loop's body that ran in the pass, in order, with what it bound |
+| `type` | text or null | For a pass of `[for ...]`, the type of the value it gave to the list; null otherwise |
+| `rows` | number or null | The rows of that value, as a statement's `rows` |
+| `columns` | number or null | Its columns, as a statement's `columns` |
+| `length` | number or null | Its length, as a statement's `length` |
+| `state` | list or null | For `iterate`, the state the pass returned, field by field, as `start`; null for a `for` |
+| `done` | true, false or null | For `iterate`, what `done` gave on the pass; null for a `for` |
+| `ended` | text | How it ended: `next` for a pass that ran to its end, `continue`, `break`, `return`, or `failed` for a pass that stopped the run with an error |
+| `messages` | list | Every error, warning and note it raised, in order; a failed pass ends with its error |
+| `duration_us` | number or null | How long it took, in microseconds (section 13) |
+
+*Members of `statements.loops.kept.steps`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `line` | number | The line of the `let` |
+| `name` | text | The name it binds |
+| `type` | text | The type of what it bound |
+| `rows` | number or null | Its rows, as a statement's `rows` |
+| `columns` | number or null | Its columns, as a statement's `columns` |
+| `length` | number or null | Its length, as a statement's `length` |
+
+*Members of `statements.loops.kept.state`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `name` | text | The field's name |
+| `value` | number, true or false, text or null | As in `start` |
+
+*Members of `statements.loops.kept.messages`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `file` | null | Kept null: a pass is of the script |
+| `line` | number or null | The line of the script it points at; null for a message that points at none |
+| `code` | text or null | As in section 6 |
+| `severity` | text | As in section 6 |
+| `message` | text | As in section 6 |
+
+### Partial runs
+
+An interface may run some statements of a script and not the rest: **Run to here**, or the statements a change has put out of date (C12 of #175). Such a run runs the statements asked for with every statement they need, in the script's order: the statements whose bindings they read, and theirs; a statement that sets the seed before them; and, where any of these draws random numbers, every statement before the last of them that draws, with what it needs. The stream of random numbers is keyed by the place of a drawing statement among those that draw (Engine and Project Specification, section 8.3, point 3), so each statement of a partial run draws the numbers a run of the whole script gives it. The record's `asked` lists the statements asked for; every statement of the script has its item, and one the run left out has `ran` false and nothing else of a run.
 
 ## 11. Fits
 
@@ -278,7 +354,7 @@ These are written by every run and are empty. A later release fills them without
 
 ## 13. Times
 
-`on`, `at`, `duration_us` and each statement's `began` and `duration_us` are read from the machine's clock: local time with no zone, as a `DateTime` of the language has none. On a machine with no clock they are null and the run is `undated`.
+`on`, `at`, `duration_us`, each statement's `began` and `duration_us`, and the `duration_us` of each pass of a loop are read from the machine's clock: local time with no zone, as a `DateTime` of the language has none. On a machine with no clock they are null and the run is `undated`.
 
 They are facts of one run on one machine and differ at every run. No hash holds them, and nothing compares them: two runs that differ only in their times are the same run.
 
@@ -292,7 +368,7 @@ Those releases kept a smaller, provisional record for `zeff audit`: one file `.z
 - Every member of sections 2 to 11 present, with the type its row gives.
 - A hash that names its algorithm, and that is the same for the same bytes on every machine.
 - `messages`, `silenced`, `read`, `wrote`, `calls` and `statements` without their times the same for two runs of the same script on the same files, engine and options, whatever the machine, where the script sets its seed if it draws and does not read the clock.
-- Nothing of the data beyond what a message quotes: no value of a result, no row of a frame.
+- Nothing of the data beyond what a message quotes and what a loop's passes keep (section 10): what a loop variable held, in a few words, and the fields of `iterate`'s state. No other value of a result, and no row of a frame.
 
 ## 16. The data manifest
 

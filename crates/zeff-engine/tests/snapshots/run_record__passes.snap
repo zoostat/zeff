@@ -1,0 +1,364 @@
+---
+source: crates/zeff-engine/tests/run_record.rs
+expression: loops_of(&record)
+---
+[
+  {
+    "index": 2,
+    "loops": [
+      {
+        "kind": "for",
+        "line": 2,
+        "variable": "cut",
+        "start": null,
+        "passes": 3,
+        "omitted": 0,
+        "kept": [
+          {
+            "pass": 1,
+            "value": "10",
+            "steps": [
+              {
+                "line": 3,
+                "name": "kept",
+                "type": "Frame",
+                "rows": 5,
+                "columns": 4,
+                "length": null
+              },
+              {
+                "line": 4,
+                "name": "hours",
+                "type": "Frame",
+                "rows": 5,
+                "columns": 1,
+                "length": null
+              }
+            ],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 2,
+            "value": "14",
+            "steps": [
+              {
+                "line": 3,
+                "name": "kept",
+                "type": "Frame",
+                "rows": 3,
+                "columns": 4,
+                "length": null
+              },
+              {
+                "line": 4,
+                "name": "hours",
+                "type": "Frame",
+                "rows": 3,
+                "columns": 1,
+                "length": null
+              }
+            ],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 3,
+            "value": "99",
+            "steps": [
+              {
+                "line": 3,
+                "name": "kept",
+                "type": "Frame",
+                "rows": 0,
+                "columns": 4,
+                "length": null
+              },
+              {
+                "line": 4,
+                "name": "hours",
+                "type": "Frame",
+                "rows": 0,
+                "columns": 1,
+                "length": null
+              }
+            ],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [
+              {
+                "file": null,
+                "line": null,
+                "code": null,
+                "severity": "note",
+                "message": "no row kept: the result is empty"
+              }
+            ],
+            "duration_us": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "index": 3,
+    "loops": [
+      {
+        "kind": "for",
+        "line": 7,
+        "variable": "y",
+        "start": null,
+        "passes": 2,
+        "omitted": 0,
+        "kept": [
+          {
+            "pass": 1,
+            "value": "wage",
+            "steps": [],
+            "type": "Float",
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [
+              {
+                "file": null,
+                "line": null,
+                "code": "W0201",
+                "severity": "warning",
+                "message": "1 row with NA in wage was skipped"
+              }
+            ],
+            "duration_us": 0
+          },
+          {
+            "pass": 2,
+            "value": "educ",
+            "steps": [],
+            "type": "Float",
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "index": 4,
+    "loops": [
+      {
+        "kind": "for",
+        "line": 8,
+        "variable": "k",
+        "start": null,
+        "passes": 3,
+        "omitted": 0,
+        "kept": [
+          {
+            "pass": 1,
+            "value": "1",
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 2,
+            "value": "2",
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "continue",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 3,
+            "value": "3",
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "break",
+            "messages": [],
+            "duration_us": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "index": 5,
+    "loops": [
+      {
+        "kind": "iterate",
+        "line": 17,
+        "variable": null,
+        "start": [
+          {
+            "name": "x",
+            "value": 1.0
+          }
+        ],
+        "passes": 6,
+        "omitted": 0,
+        "kept": [
+          {
+            "pass": 1,
+            "value": null,
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": [
+              {
+                "name": "x",
+                "value": 1.5
+              }
+            ],
+            "done": false,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 2,
+            "value": null,
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": [
+              {
+                "name": "x",
+                "value": 1.4166666666666665
+              }
+            ],
+            "done": false,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 3,
+            "value": null,
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": [
+              {
+                "name": "x",
+                "value": 1.4142156862745097
+              }
+            ],
+            "done": false,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 4,
+            "value": null,
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": [
+              {
+                "name": "x",
+                "value": 1.4142135623746899
+              }
+            ],
+            "done": false,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 5,
+            "value": null,
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": [
+              {
+                "name": "x",
+                "value": 1.414213562373095
+              }
+            ],
+            "done": false,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          },
+          {
+            "pass": 6,
+            "value": null,
+            "steps": [],
+            "type": null,
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": [
+              {
+                "name": "x",
+                "value": 1.414213562373095
+              }
+            ],
+            "done": true,
+            "ended": "next",
+            "messages": [],
+            "duration_us": 0
+          }
+        ]
+      }
+    ]
+  }
+]

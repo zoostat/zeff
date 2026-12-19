@@ -311,6 +311,32 @@ impl Graph {
         }
     }
 
+    /// What a partial run of the statements at `asked` runs, in order (C12 of open decision
+    /// #175): each with what it needs ([`Graph::needed_by`]), and, when any of these draws from
+    /// the run's stream, every statement before the last of them that draws, with what that
+    /// needs. The stream is keyed by the place of a drawing statement among those of the run
+    /// that draw (section 8.3, point 3), so a statement asked for draws the same numbers in a
+    /// partial run as in a run of the whole script.
+    pub fn needed_for(&self, asked: &[usize]) -> Vec<usize> {
+        let mut kept: BTreeSet<usize> = BTreeSet::new();
+        for at in asked {
+            kept.extend(self.needed_by(*at).statements);
+        }
+        if let Some(last) = kept
+            .iter()
+            .copied()
+            .filter(|at| self.statements[*at].draws)
+            .max()
+        {
+            for (earlier, node) in self.statements.iter().enumerate().take(last) {
+                if node.draws && !kept.contains(&earlier) {
+                    kept.extend(self.needed_by(earlier).statements);
+                }
+            }
+        }
+        kept.into_iter().collect()
+    }
+
     /// The functions of the project the statements given call, with the functions those call,
     /// in order.
     pub fn called_by(&self, statements: &[usize]) -> Vec<FnId> {

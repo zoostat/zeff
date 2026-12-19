@@ -702,6 +702,10 @@ pub struct RunOptions {
     /// `--memory`: the memory budget of the run, in bytes (section 8.3, point 7). `None`
     /// leaves the budget to the project's `memory`, and a project that sets none has none.
     pub memory: Option<u64>,
+    /// A partial run (C12 of open decision #175): the statements asked for, by their places
+    /// from 1. The run runs them with every statement they need (`Graph::needed_for`), in the
+    /// script's order, and leaves out the rest. `None` runs the whole script.
+    pub statements: Option<Vec<usize>>,
 }
 
 impl Default for RunOptions {
@@ -715,6 +719,7 @@ impl Default for RunOptions {
             collect_checks: false,
             hash_results: false,
             memory: None,
+            statements: None,
         }
     }
 }
@@ -1051,6 +1056,23 @@ fn run_controlled(
     files.budget = budget;
     let room = (budget.is_some() && files.keeps_copies()).then_some(&room);
     files.room = room;
+    // A partial run: the statements asked for, those of the script, and all they need.
+    let asked: Option<Vec<usize>> = options.statements.as_ref().map(|asked| {
+        let mut asked: Vec<usize> = asked
+            .iter()
+            .copied()
+            .filter(|at| (1..=checked.program.statements.len()).contains(at))
+            .collect();
+        asked.sort_unstable();
+        asked.dedup();
+        asked
+    });
+    output.asked = asked.clone();
+    let to_run = asked.map(|asked| {
+        let graph = crate::dependencies::graph_in(&checked.program, script, Some(registry));
+        let from_zero: Vec<usize> = asked.iter().map(|at| at - 1).collect();
+        graph.needed_for(&from_zero)
+    });
     let interpreter = Interpreter::new(&checked.program, bodies, &files, script, &source)
         .with_zeff(zeff)
         .with_sources(&module_sources)
@@ -1062,6 +1084,7 @@ fn run_controlled(
         .with_denied_warnings(options.deny_warnings)
         .with_checks(options.collect_checks)
         .with_result_hashes(options.hash_results)
+        .with_statements(to_run)
         .with_control(control)
         .with_listener(listener)
         .with_kept(kept)

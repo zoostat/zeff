@@ -182,6 +182,71 @@ pub struct StatementRecord {
     pub calls: Vec<CallMade>,
     pub functions: Vec<String>,
     pub drew: bool,
+    /// The loops it ran, each with its passes (C23 of open decision #175).
+    pub loops: Vec<LoopRecord>,
+}
+
+/// The passes a loop keeps in full; beyond them a loop keeps the first [`KEPT_FIRST`], the
+/// last [`KEPT_LAST`] and up to [`KEPT_FOUND`] of those between that failed, raised a
+/// warning or kept no rows, so that a record is bounded however many passes a loop makes
+/// (open decision #76: "a long `for` loop needs the inspector to fold"; #184).
+pub const KEPT_FIRST: usize = 100;
+pub const KEPT_LAST: usize = 100;
+pub const KEPT_FOUND: usize = 100;
+
+/// A loop a statement ran, with its passes as the loop inspector shows them (C23 of open
+/// decision #175, as #383 leaves it; #76): a `for` written in the statement, `[for ...]`
+/// among them, or a call of `iterate`. A loop that runs inside a pass of another, or inside a
+/// function of the project, is part of that pass or of that call and is not listed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoopRecord {
+    /// `for` or `iterate`.
+    pub kind: String,
+    /// The line it is written on.
+    pub line: u32,
+    /// The loop variable of a `for`.
+    pub variable: Option<String>,
+    /// The state `iterate` began from, field by field; none for a `for`.
+    pub start: Option<Vec<(String, Json)>>,
+    /// The passes it made.
+    pub passes: u64,
+    /// The passes kept, in order: every pass, or as [`KEPT_FIRST`] says.
+    pub kept: Vec<PassRecord>,
+}
+
+/// One pass of a loop.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PassRecord {
+    /// Its number, from 1.
+    pub pass: u64,
+    /// What the loop variable held, in a few words, as an error's chain gives it.
+    pub value: Option<String>,
+    /// Each `let` of the body that ran in the pass, with what it bound.
+    pub steps: Vec<StepRecord>,
+    /// The type and dimensions of the value the body gave, where it gave one.
+    pub ty: Option<String>,
+    pub rows: Option<u64>,
+    pub columns: Option<u64>,
+    pub length: Option<u64>,
+    /// For `iterate`: the state the pass returned, field by field, and what `done` gave.
+    pub state: Option<Vec<(String, Json)>>,
+    pub done: Option<bool>,
+    /// How it ended: `next`, `continue`, `break`, `return` or `failed`.
+    pub ended: String,
+    /// The messages it raised, and the error it failed on.
+    pub messages: Vec<Message>,
+    pub duration_us: Option<i64>,
+}
+
+/// A `let` of a loop's body, in one pass: the name, and the type and dimensions of the value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StepRecord {
+    pub line: u32,
+    pub name: String,
+    pub ty: String,
+    pub rows: Option<u64>,
+    pub columns: Option<u64>,
+    pub length: Option<u64>,
 }
 
 /// A fitted model a `let` bound, with what later statements did with it: every built-in
@@ -208,6 +273,9 @@ pub struct Record {
     pub at: Option<String>,
     pub duration_us: Option<i64>,
     pub exit_code: i32,
+    /// For a partial run, the statements it was asked to run, by index (C12 of open
+    /// decision #175); none for a run of the whole script.
+    pub asked: Option<Vec<usize>>,
     pub options: Options,
     pub seeds: Vec<Seed>,
     pub clock: Vec<ClockRead>,
@@ -305,7 +373,7 @@ impl Record {
         let mut in_force: Option<(i64, bool)> = None;
         let mut statements = Vec::with_capacity(facts.len());
         for (at, fact) in facts.iter().enumerate() {
-            let ran = output.statements.get(at);
+            let ran = output.statements.get(at).filter(|ran| !ran.skipped);
             if let Some(ran) = ran {
                 for said in &ran.said {
                     let mut kept = message(Some(fact.index), said);
@@ -357,6 +425,7 @@ impl Record {
                 calls: calls.get(at).cloned().unwrap_or_default(),
                 functions: fact.calls.clone(),
                 drew: fact.drew,
+                loops: ran.map_or_else(Vec::new, |ran| ran.loops.clone()),
             });
         }
         let fits = statements
@@ -433,6 +502,7 @@ impl Record {
             at,
             duration_us: output.took,
             exit_code: outcome.exit_code,
+            asked: output.asked.clone(),
             options: Options {
                 width: options.width,
                 deny_warnings: options.deny_warnings,
@@ -504,6 +574,12 @@ impl Record {
             ("at", Json::optional_text(self.at.as_deref())),
             ("duration_us", optional_int(self.duration_us)),
             ("exit_code", Json::int(i64::from(self.exit_code))),
+            (
+                "asked",
+                self.asked.as_ref().map_or(Json::Null, |asked| {
+                    Json::Array(asked.iter().map(|at| Json::count(*at)).collect())
+                }),
+            ),
             (
                 "options",
                 Json::object(vec![
@@ -668,6 +744,10 @@ impl Record {
                                 ),
                                 ("functions", Json::texts(&statement.functions)),
                                 ("drew", Json::Bool(statement.drew)),
+                                (
+                                    "loops",
+                                    Json::Array(statement.loops.iter().map(loop_json).collect()),
+                                ),
                             ])
                         })
                         .collect(),
@@ -737,6 +817,10 @@ impl Record {
             at: optional_text_at(&json, "at")?,
             duration_us: optional_int_at(&json, "duration_us")?,
             exit_code: i32::try_from(json.get("exit_code")?.as_int()?).ok()?,
+            asked: match json.get("asked")? {
+                Json::Null => None,
+                _ => Some(list_at(&json, "asked", Json::as_count)?),
+            },
             options: Options {
                 width: options.get("width")?.as_count()?,
                 deny_warnings: options.get("deny_warnings")?.as_bool()?,
@@ -827,6 +911,7 @@ impl Record {
                         name.as_str().map(str::to_string)
                     })?,
                     drew: statement.get("drew")?.as_bool()?,
+                    loops: list_at(statement, "loops", loop_read)?,
                 })
             })?,
             fits: list_at(&json, "fits", |fit| {
@@ -845,6 +930,161 @@ impl Record {
                 .collect::<Option<Vec<_>>>()?,
         })
     }
+}
+
+fn fields_json(fields: Option<&Vec<(String, Json)>>) -> Json {
+    match fields {
+        None => Json::Null,
+        Some(fields) => Json::Array(
+            fields
+                .iter()
+                .map(|(name, value)| {
+                    Json::object(vec![("name", Json::text(name)), ("value", value.clone())])
+                })
+                .collect(),
+        ),
+    }
+}
+
+fn fields_read(json: &Json, name: &str) -> Option<Option<Vec<(String, Json)>>> {
+    match json.get(name)? {
+        Json::Null => Some(None),
+        fields => Some(Some(
+            fields
+                .as_array()?
+                .iter()
+                .map(|field| Some((text_at(field, "name")?, field.get("value")?.clone())))
+                .collect::<Option<Vec<_>>>()?,
+        )),
+    }
+}
+
+fn message_json(message: &Message) -> Json {
+    Json::object(vec![
+        ("file", Json::optional_text(message.file.as_deref())),
+        ("line", optional_int(message.line.map(i64::from))),
+        (
+            "code",
+            Json::optional_text(Some(message.code.as_str()).filter(|code| !code.is_empty())),
+        ),
+        ("severity", Json::text(&message.severity)),
+        ("message", Json::text(&message.message)),
+    ])
+}
+
+fn message_read(json: &Json) -> Option<Message> {
+    Some(Message {
+        statement: None,
+        file: optional_text_at(json, "file")?,
+        line: match optional_int_at(json, "line")? {
+            Some(line) => Some(u32::try_from(line).ok()?),
+            None => None,
+        },
+        code: optional_text_at(json, "code")?.unwrap_or_default(),
+        severity: text_at(json, "severity")?,
+        message: text_at(json, "message")?,
+    })
+}
+
+fn loop_json(record: &LoopRecord) -> Json {
+    let kept = record.kept.len() as u64;
+    Json::object(vec![
+        ("kind", Json::text(&record.kind)),
+        ("line", Json::int(i64::from(record.line))),
+        ("variable", Json::optional_text(record.variable.as_deref())),
+        ("start", fields_json(record.start.as_ref())),
+        ("passes", optional_count(Some(record.passes))),
+        (
+            "omitted",
+            optional_count(Some(record.passes.saturating_sub(kept))),
+        ),
+        (
+            "kept",
+            Json::Array(
+                record
+                    .kept
+                    .iter()
+                    .map(|pass| {
+                        Json::object(vec![
+                            ("pass", optional_count(Some(pass.pass))),
+                            ("value", Json::optional_text(pass.value.as_deref())),
+                            (
+                                "steps",
+                                Json::Array(
+                                    pass.steps
+                                        .iter()
+                                        .map(|step| {
+                                            Json::object(vec![
+                                                ("line", Json::int(i64::from(step.line))),
+                                                ("name", Json::text(&step.name)),
+                                                ("type", Json::text(&step.ty)),
+                                                ("rows", optional_count(step.rows)),
+                                                ("columns", optional_count(step.columns)),
+                                                ("length", optional_count(step.length)),
+                                            ])
+                                        })
+                                        .collect(),
+                                ),
+                            ),
+                            ("type", Json::optional_text(pass.ty.as_deref())),
+                            ("rows", optional_count(pass.rows)),
+                            ("columns", optional_count(pass.columns)),
+                            ("length", optional_count(pass.length)),
+                            ("state", fields_json(pass.state.as_ref())),
+                            ("done", pass.done.map_or(Json::Null, Json::Bool)),
+                            ("ended", Json::text(&pass.ended)),
+                            (
+                                "messages",
+                                Json::Array(pass.messages.iter().map(message_json).collect()),
+                            ),
+                            ("duration_us", optional_int(pass.duration_us)),
+                        ])
+                    })
+                    .collect(),
+            ),
+        ),
+    ])
+}
+
+fn loop_read(json: &Json) -> Option<LoopRecord> {
+    let record = LoopRecord {
+        kind: text_at(json, "kind")?,
+        line: u32::try_from(json.get("line")?.as_int()?).ok()?,
+        variable: optional_text_at(json, "variable")?,
+        start: fields_read(json, "start")?,
+        passes: optional_count_at(json, "passes")??,
+        kept: list_at(json, "kept", |pass| {
+            Some(PassRecord {
+                pass: optional_count_at(pass, "pass")??,
+                value: optional_text_at(pass, "value")?,
+                steps: list_at(pass, "steps", |step| {
+                    Some(StepRecord {
+                        line: u32::try_from(step.get("line")?.as_int()?).ok()?,
+                        name: text_at(step, "name")?,
+                        ty: text_at(step, "type")?,
+                        rows: optional_count_at(step, "rows")?,
+                        columns: optional_count_at(step, "columns")?,
+                        length: optional_count_at(step, "length")?,
+                    })
+                })?,
+                ty: optional_text_at(pass, "type")?,
+                rows: optional_count_at(pass, "rows")?,
+                columns: optional_count_at(pass, "columns")?,
+                length: optional_count_at(pass, "length")?,
+                state: fields_read(pass, "state")?,
+                done: match pass.get("done")? {
+                    Json::Null => None,
+                    done => Some(done.as_bool()?),
+                },
+                ended: text_at(pass, "ended")?,
+                messages: list_at(pass, "messages", message_read)?,
+                duration_us: optional_int_at(pass, "duration_us")?,
+            })
+        })?,
+    };
+    // The count of passes left out is the passes made less those kept.
+    let omitted = optional_count_at(json, "omitted")??;
+    (omitted == record.passes.checked_sub(record.kept.len() as u64)?).then_some(record)
 }
 
 fn message(statement: Option<usize>, said: &Said) -> Message {

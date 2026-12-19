@@ -73,7 +73,8 @@ pub fn statement_facts(
         .iter()
         .enumerate()
         .map(|(at, node)| {
-            let ran = output.statements.get(at);
+            // A statement a partial run left out did not run.
+            let ran = output.statements.get(at).filter(|ran| !ran.skipped);
             // A statement ends before the line break that follows it.
             let last = node.span.end.saturating_sub(1).max(node.span.start);
             StatementFacts {

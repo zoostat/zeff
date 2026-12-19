@@ -19,6 +19,7 @@ expression: text
   "at": "14:03:22",
   "duration_us": 0,
   "exit_code": 1,
+  "asked": null,
   "options": {
     "width": 118,
     "deny_warnings": false,
@@ -255,7 +256,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 2,
@@ -283,7 +285,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 3,
@@ -311,7 +314,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 4,
@@ -339,7 +343,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 5,
@@ -367,7 +372,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 6,
@@ -400,7 +406,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 7,
@@ -428,7 +435,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 8,
@@ -456,7 +464,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": true
+      "drew": true,
+      "loops": []
     },
     {
       "index": 9,
@@ -484,7 +493,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 10,
@@ -512,7 +522,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 11,
@@ -545,7 +556,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 12,
@@ -578,7 +590,63 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": [
+        {
+          "kind": "for",
+          "line": 13,
+          "variable": "k",
+          "start": null,
+          "passes": 2,
+          "omitted": 0,
+          "kept": [
+            {
+              "pass": 1,
+              "value": "1",
+              "steps": [],
+              "type": null,
+              "rows": null,
+              "columns": null,
+              "length": null,
+              "state": null,
+              "done": null,
+              "ended": "next",
+              "messages": [
+                {
+                  "file": null,
+                  "line": null,
+                  "code": "W0201",
+                  "severity": "warning",
+                  "message": "1 row with NA in wage was skipped"
+                }
+              ],
+              "duration_us": 0
+            },
+            {
+              "pass": 2,
+              "value": "2",
+              "steps": [],
+              "type": null,
+              "rows": null,
+              "columns": null,
+              "length": null,
+              "state": null,
+              "done": null,
+              "ended": "next",
+              "messages": [
+                {
+                  "file": null,
+                  "line": null,
+                  "code": "W0201",
+                  "severity": "warning",
+                  "message": "1 row with NA in wage was skipped"
+                }
+              ],
+              "duration_us": 0
+            }
+          ]
+        }
+      ]
     },
     {
       "index": 13,
@@ -611,7 +679,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     },
     {
       "index": 14,
@@ -639,7 +708,8 @@ expression: text
         }
       ],
       "functions": [],
-      "drew": false
+      "drew": false,
+      "loops": []
     }
   ],
   "fits": [
