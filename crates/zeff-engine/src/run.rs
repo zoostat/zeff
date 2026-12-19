@@ -8,7 +8,7 @@ use crate::paths::PathProblem;
 use crate::pragmas::{Allowed, Allows};
 use crate::project::Project;
 use crate::registry::{self, Bodies, ZeffBodies};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use zeff_core::runtime::{Fail, Files, fail};
 use zeff_diagnostics::{Diagnostic, Severity, Source, Sources, Span};
 use zeff_registry::Registry;
@@ -48,6 +48,39 @@ pub struct ProjectFiles<'a> {
     /// The last import a copy was looked for and not found: its path, options and the hash
     /// of its file, so that the same question is not asked twice of one import.
     looked: std::cell::RefCell<Option<(String, String, String)>>,
+    /// What the statement at hand has met of the world outside its values, until the run
+    /// takes it ([`ProjectFiles::take_met`]).
+    met: std::cell::RefCell<Met>,
+}
+
+/// What a statement met as it ran, of what lies outside the values it was given (Engine and
+/// Project Specification, section 8.3, point 4): the result cache keeps a result only with
+/// this, and looks at it again before the result is used.
+#[derive(Debug, Default, Clone)]
+pub struct Met {
+    /// Each file of the project or of a data root it read, in the order read: the path as
+    /// the script wrote it, the hash of the bytes read, and where the read was written, the
+    /// file and the place in it. A file that ships with Zeff is not among them, since it is
+    /// the same for as long as the engine is.
+    pub reads: Vec<FileRead>,
+    /// Whether it wrote a file, or tried to.
+    pub wrote: bool,
+    /// Whether it asked the time: `now()`, `today()` or `timer`.
+    pub clock: bool,
+    /// The frames its imports gave that the import cache holds a copy of, kept just now or
+    /// read from one: a statement that binds such a frame as it is leaves it to that cache.
+    pub imported: Vec<zeff_columns::Table>,
+    /// Whether it asked the files for anything at all, a read that failed among them.
+    pub asked: bool,
+}
+
+/// One file a statement read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileRead {
+    pub written: String,
+    pub hash: String,
+    pub script: String,
+    pub span: Span,
 }
 
 /// What a run has read and written so far, each file by its path from the project folder as
@@ -105,7 +138,56 @@ impl<'a> ProjectFiles<'a> {
             looked: std::cell::RefCell::new(None),
             paths_kept: std::cell::OnceCell::new(),
             room: None,
+            met: std::cell::RefCell::new(Met::default()),
         }
+    }
+
+    /// What the statements have met since this was last asked.
+    pub fn take_met(&self) -> Met {
+        std::mem::take(&mut self.met.borrow_mut())
+    }
+
+    /// The hash of the bytes the file a script writes as `written` holds now, with its path.
+    /// The hash kept of a file whose size and times stand is taken as it is (section 8.7,
+    /// "Hashing"); any other file is read and hashed, and that hash is kept.
+    fn hash_now(&self, written: &str) -> Option<(PathBuf, String)> {
+        let path = self.project.resolve_script_read(self.fs, written).ok()?;
+        if !self.fs.is_file(&path) {
+            return None;
+        }
+        let keeps = self.keeps_copies();
+        let before = self.fs.metadata(&path).ok()?;
+        if keeps && let Some(kept) = self.hashes().kept(&self.hash_name(&path), &before) {
+            return Some((path, kept));
+        }
+        let bytes = self.fs.read(&path).ok()?;
+        let hash = zeff_hash::hash_hex(&bytes);
+        if keeps && self.fs.metadata(&path).ok() == Some(before) {
+            self.hashes().keep(&self.hash_name(&path), &before, &hash);
+        }
+        Some((path, hash))
+    }
+
+    /// Whether the file a script writes as `written` holds the bytes whose hash is `hash`:
+    /// what the result cache asks of each file a kept result was computed from.
+    pub fn holds(&self, written: &str, hash: &str) -> bool {
+        self.hash_now(written).is_some_and(|(_, now)| now == hash)
+    }
+
+    /// A result taken from the result cache was computed from the file `written`, which
+    /// [`ProjectFiles::holds`] the same bytes: the run has then read the file, in all that
+    /// it remembers of its reads and all that it warns of (W0701, W0704), as if the read
+    /// written at `span` of `script` had been made.
+    pub fn read_again(&self, written: &str, hash: &str, span: Span, script: &str) {
+        let Ok(path) = self.project.resolve_script_read(self.fs, written) else {
+            return;
+        };
+        if self.keeps_copies() {
+            self.sources
+                .borrow_mut()
+                .insert(written.to_string(), hash.to_string());
+        }
+        self.has_read(written, &path, || hash.to_string(), span, script);
     }
 
     /// Whether this run keeps the copies of the import cache, and with them the hashes of
@@ -156,6 +238,12 @@ impl<'a> ProjectFiles<'a> {
     ) {
         // The record of the run keeps the hash of every file read (section 8.7, "Hashing").
         let hash = hash();
+        self.met.borrow_mut().reads.push(FileRead {
+            written: written.to_string(),
+            hash: hash.clone(),
+            script: script.to_string(),
+            span,
+        });
         let info = self.fs.metadata(path).ok();
         let size = info.as_ref().map_or(0, |info| info.size);
         if crate::paths::split_root(written).is_some() {
@@ -245,6 +333,11 @@ impl<'a> ProjectFiles<'a> {
 
 impl Files for ProjectFiles<'_> {
     fn now(&self) -> Option<i64> {
+        self.met.borrow_mut().clock = true;
+        self.fs.now()
+    }
+
+    fn clock(&self) -> Option<i64> {
         self.fs.now()
     }
 
@@ -273,6 +366,7 @@ impl Files for ProjectFiles<'_> {
         script: &str,
         read: bool,
     ) -> Option<(zeff_columns::Table, String)> {
+        self.met.borrow_mut().asked = true;
         if !self.keeps_copies() {
             return None;
         }
@@ -301,6 +395,7 @@ impl Files for ProjectFiles<'_> {
                         .borrow_mut()
                         .push((kept.table.clone(), hash));
                 }
+                self.met.borrow_mut().imported.push(kept.table.clone());
                 (kept.table, kept.said)
             })
         };
@@ -338,6 +433,7 @@ impl Files for ProjectFiles<'_> {
     }
 
     fn before_parse(&self, written: &str, options: &str, read: bool) -> Result<(), Fail> {
+        self.met.borrow_mut().asked = true;
         let Some(room) = self.room.filter(|room| room.waits_for(written)) else {
             return Ok(());
         };
@@ -374,6 +470,7 @@ impl Files for ProjectFiles<'_> {
         if let Some(hash) = file_hash {
             self.tables_hashed.borrow_mut().push((table.clone(), hash));
         }
+        self.met.borrow_mut().imported.push(table.clone());
         // A later import of the file in this run may be served by the copy.
         if let Some(paths) = self.paths_kept.get() {
             paths.borrow_mut().insert(written.to_string());
@@ -385,6 +482,7 @@ impl Files for ProjectFiles<'_> {
     }
 
     fn read(&self, written: &str, span: Span, script: &str) -> Result<Vec<u8>, Fail> {
+        self.met.borrow_mut().asked = true;
         // The `zeff:` data root: the files of the shipped datasets (section 8.5).
         if let Some(name) = written.strip_prefix("zeff:") {
             if self.keeps_copies()
@@ -487,6 +585,7 @@ impl Files for ProjectFiles<'_> {
     /// project, in a data root, through a link, or in a folder scripts do not write into is
     /// Z0707. A file a run has read is not overwritten (Z0718).
     fn write(&self, written: &str, bytes: &[u8], span: Span, script: &str) -> Result<(), Fail> {
+        self.met.borrow_mut().wrote = true;
         let (path, name) = self
             .project
             .resolve_script_write(self.fs, written)
@@ -713,6 +812,25 @@ pub struct RunOptions {
     /// What the host says of its build beyond the engine's version, for the keys: a build
     /// from source names itself here, since its code changes while its version stands.
     pub build: Option<String>,
+    /// Keep each statement's result in the result cache of the project, and take from it
+    /// what is kept and still stands (Engine and Project Specification, section 8.3, point
+    /// 4; `crate::result_store`): `zeff run` does. `None` keeps and takes nothing. The cache
+    /// is for a run of a whole script that is asked for its output alone: a run that also
+    /// gives its frames, plots, printed values or checks, and a partial run, computes every
+    /// statement.
+    pub results: Option<ResultUse>,
+}
+
+/// How a run uses the result cache.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ResultUse {
+    /// `zeff run --fresh`: no kept result is read. What the run computes is kept, in the
+    /// place of what was kept before.
+    pub fresh: bool,
+    /// A statement that took less than this many microseconds is not kept, since it is
+    /// computed again sooner than its entry is read. A run with no clock times nothing, and
+    /// keeps a statement only where this is 0.
+    pub from_us: i64,
 }
 
 impl Default for RunOptions {
@@ -729,6 +847,7 @@ impl Default for RunOptions {
             statements: None,
             result_keys: false,
             build: None,
+            results: None,
         }
     }
 }
@@ -1082,6 +1201,28 @@ fn run_controlled(
         let from_zero: Vec<usize> = asked.iter().map(|at| at - 1).collect();
         graph.needed_for(&from_zero)
     });
+    let results = options
+        .results
+        .filter(|_| {
+            kept.is_none()
+                && plots.is_none()
+                && prints.is_none()
+                && !options.collect_checks
+                && options.statements.is_none()
+        })
+        .map(|results| crate::result_store::Results {
+            fs,
+            root: &project.root,
+            files: &files,
+            fresh: results.fresh,
+            from_us: results.from_us,
+            sources: crate::result_store::sources_hash(
+                (script, text),
+                module_sources
+                    .iter()
+                    .map(|(name, source)| (name.as_str(), source.text())),
+            ),
+        });
     let interpreter = Interpreter::new(&checked.program, bodies, &files, script, &source)
         .with_zeff(zeff)
         .with_sources(&module_sources)
@@ -1093,13 +1234,16 @@ fn run_controlled(
         .with_denied_warnings(options.deny_warnings)
         .with_checks(options.collect_checks)
         .with_result_hashes(options.hash_results)
-        .with_keys(options.result_keys.then(|| crate::result_cache::Setting {
-            engine: crate::result_cache::Setting::engine_of(options.build.as_deref()),
-            edition: project.manifest.edition.name().to_string(),
-            script: script.to_string(),
-            width: options.width,
-            fused: options.fused,
-            checks: options.collect_checks,
+        .with_results(results.as_ref())
+        .with_keys((options.result_keys || results.is_some()).then(|| {
+            crate::result_cache::Setting {
+                engine: crate::result_cache::Setting::engine_of(options.build.as_deref()),
+                edition: project.manifest.edition.name().to_string(),
+                script: script.to_string(),
+                width: options.width,
+                fused: options.fused,
+                checks: options.collect_checks,
+            }
         }))
         .with_statements(to_run)
         .with_control(control)

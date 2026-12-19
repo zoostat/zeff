@@ -71,6 +71,31 @@ fn code(o: &Output) -> i32 {
     o.status.code().expect("exited normally")
 }
 
+/// The files of `from` copied into `to`, but for what runs leave behind: the folder
+/// `.zeff` and the folder `output`. A project copied so is as a fresh checkout has it.
+fn copy_project(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name();
+        let target = to.join(&name);
+        if entry.file_type().unwrap().is_dir() {
+            if name != ".zeff" && name != "output" {
+                copy_project(&entry.path(), &target);
+            }
+        } else {
+            std::fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
+/// The record of a run, read from the folder its closing line names.
+fn record_of(project: &Path, o: &Output) -> zeff_engine::run_record::Record {
+    let named = recorded(o).expect("the run names its record");
+    let kept = std::fs::read_to_string(project.join(&named).join("run.json")).unwrap();
+    zeff_engine::run_record::Record::read(&kept).expect("the record reads")
+}
+
 /// A new project called `demo` in a fresh temporary folder.
 fn demo() -> (tempfile::TempDir, std::path::PathBuf) {
     let dir = tempfile::tempdir().unwrap();
@@ -1352,7 +1377,12 @@ fn every_sample_project_runs_to_its_stored_output() {
         "binary",
         "causal_graph",
     ] {
-        let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../samples/{name}"));
+        // The sample is run in a copy of its folder, so that the repository's own keeps
+        // no record and no cache of the tests' runs.
+        let stored = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../samples/{name}"));
+        let dir = tempfile::tempdir().unwrap();
+        let sample = dir.path().join(name);
+        copy_project(&stored, &sample);
         let o = zeff(&sample, &["run"]);
         assert_eq!(code(&o), 0, "{name}: {}", err(&o));
         let stdout = std::fs::read(sample.join("expected/stdout.txt")).unwrap();
@@ -1386,14 +1416,114 @@ fn every_sample_project_runs_to_its_stored_output() {
             .iter()
             .map(|s| format!("{} {}\n", s.index, s.result.as_deref().unwrap_or("none")))
             .collect();
-        let stored = std::fs::read(sample.join("expected/results.txt")).unwrap();
+        let stored_results = std::fs::read(sample.join("expected/results.txt")).unwrap();
         assert!(
-            results.as_bytes() == stored,
+            results.as_bytes() == stored_results,
             "the results of samples/{name} changed; where that is intended, expected/results.txt is now:\n{results}"
         );
         let checked = zeff(&sample, &["check"]);
         assert_eq!(code(&checked), 0, "{name}: {}", err(&checked));
+        // Cached and fresh runs (step 30a; section 12 of the Engine and Project
+        // Specification): a second run, which takes from the result cache what the first
+        // kept, and a run with `--fresh`, which takes nothing, print the same bytes and
+        // record the same results. Which statements are slow enough to be kept differs from
+        // one machine to the next, so that is not held here.
+        assert!(record.statements.iter().all(|s| !s.cached), "{name}");
+        for options in [&["run"][..], &["run", "--fresh"], &["run"]] {
+            let again = zeff(&sample, options);
+            assert_eq!(code(&again), 0, "{name} {options:?}: {}", err(&again));
+            assert!(
+                again.stdout == stdout,
+                "{name} {options:?}:\n{}",
+                out(&again)
+            );
+            assert!(
+                err(&again).as_bytes() == stderr,
+                "{name} {options:?}:\n{}",
+                err(&again)
+            );
+            let record = record_of(&sample, &again);
+            let results: String = record
+                .statements
+                .iter()
+                .map(|s| format!("{} {}\n", s.index, s.result.as_deref().unwrap_or("none")))
+                .collect();
+            assert!(
+                results.as_bytes() == stored_results,
+                "{name} {options:?}:\n{results}"
+            );
+            if options.contains(&"--fresh") {
+                assert!(record.statements.iter().all(|s| !s.cached), "{name}");
+            }
+        }
     }
+}
+
+/// The result cache through the program (Engine and Project Specification, section 8.3,
+/// point 4; release 0.11.0, step 30a): a statement that takes long enough is kept, a second
+/// run takes it from the cache and its record says so, and `--fresh` computes it.
+#[test]
+fn zeff_run_takes_a_slow_statement_from_the_cache_and_fresh_computes_it() {
+    let (_dir, project) = demo();
+    // A million numbers sorted: far over the hundredth of a second from which a result is
+    // kept, on any machine.
+    std::fs::write(
+        project.join("scripts/main.zeff"),
+        "let big = frame(x = dist.normal().draw(n: 1000000, seed: 1)).sort(x)\n\
+let n = 2\n\
+print(big.head(n))\n",
+    )
+    .unwrap();
+    let cached = |o: &Output| -> Vec<bool> {
+        record_of(&project, o)
+            .statements
+            .iter()
+            .map(|s| s.cached)
+            .collect()
+    };
+    let first = zeff(&project, &["run"]);
+    assert_eq!(code(&first), 0, "{}", err(&first));
+    assert_eq!(cached(&first), [false, false, false]);
+    assert!(project.join(".zeff/cache/results/tables").is_dir());
+    // The second run takes the frame; a statement of no length is computed sooner than read.
+    let second = zeff(&project, &["run"]);
+    assert_eq!(code(&second), 0, "{}", err(&second));
+    assert!(cached(&second)[0], "{:?}", cached(&second));
+    assert!(!cached(&second)[1]);
+    assert_eq!(second.stdout, first.stdout);
+    assert_eq!(err(&second), err(&first));
+    // `--fresh` takes nothing, and keeps what it computes for the run after it.
+    let fresh = zeff(&project, &["run", "--fresh"]);
+    assert_eq!(code(&fresh), 0, "{}", err(&fresh));
+    assert_eq!(cached(&fresh), [false, false, false]);
+    assert_eq!(fresh.stdout, first.stdout);
+    let after = zeff(&project, &["run"]);
+    assert!(cached(&after)[0]);
+    assert_eq!(after.stdout, first.stdout);
+    // The statement edited: it is computed, and the edit is seen.
+    std::fs::write(
+        project.join("scripts/main.zeff"),
+        "let big = frame(x = dist.normal().draw(n: 1000000, seed: 2)).sort(x)\n\
+let n = 2\n\
+print(big.head(n))\n",
+    )
+    .unwrap();
+    let edited = zeff(&project, &["run"]);
+    assert_eq!(cached(&edited), [false, false, false]);
+    assert_ne!(edited.stdout, first.stdout);
+    // The cache thrown away: the run computes, and prints what it printed.
+    std::fs::remove_dir_all(project.join(".zeff/cache")).unwrap();
+    let cleared = zeff(&project, &["run"]);
+    assert_eq!(cached(&cleared), [false, false, false]);
+    assert_eq!(cleared.stdout, edited.stdout);
+    // The option is `run`'s.
+    let o = zeff(&project, &["check", "--fresh"]);
+    assert_eq!(code(&o), 1);
+    assert!(
+        err(&o).contains("`--fresh` applies to `zeff run`"),
+        "{}",
+        err(&o)
+    );
 }
 
 // ----- the options of section 2.1 -----

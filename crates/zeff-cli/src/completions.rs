@@ -177,6 +177,12 @@ pub const OPTIONS: &[(&str, Option<&str>, Takes, &str)] = &[
         "a warning that no pragma allows is an error",
     ),
     (
+        "--fresh",
+        None,
+        Takes::Nothing,
+        "for run: compute every statement, taking no kept result",
+    ),
+    (
         "--check",
         None,
         Takes::Nothing,

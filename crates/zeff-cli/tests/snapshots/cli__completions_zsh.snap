@@ -44,6 +44,7 @@ _zeff() {
         '-y:install the engine the project pins without asking'
         '--yes:the same as --install'
         '--deny-warnings:a warning that no pragma allows is an error'
+        '--fresh:for run: compute every statement, taking no kept result'
         '--check:for fmt: write nothing, say which scripts would change'
         '--stdio:for lsp: talk on standard input and output'
         '--include-data:for report-bug: write the data files beside the report'

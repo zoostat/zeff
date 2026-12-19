@@ -221,6 +221,11 @@ pub struct Identified {
     pub identity: Identity,
     /// The bytes of the Arrow files of the state that were made to be hashed.
     pub state_bytes: u64,
+    /// The value as it is written, and the hash of the Arrow file of each table of its
+    /// state, in their order: with the hashes of the public tables, what the result cache
+    /// keeps a value as.
+    pub written: Written,
+    pub state_tables: Vec<String>,
 }
 
 /// The hash and the identity of a value, where `known` gives the hash of a table's Arrow
@@ -235,10 +240,12 @@ pub fn identify(
     let public = hash_of_files(&written.description, &written.tables, known)?;
     let mut whole = format!("zeff value 1\n{}\n", public.hash);
     let mut state_bytes = 0;
+    let mut state_tables = Vec::new();
     if let Some(state) = &written.state {
         let hashed = hash_of_files(&state.description, &state.tables, known)?;
         whole.push_str(&hashed.hash);
         state_bytes = hashed.bytes;
+        state_tables = hashed.tables;
     }
     whole.push('\n');
     Ok(Identified {
@@ -248,6 +255,8 @@ pub fn identify(
             placed,
         },
         state_bytes,
+        written,
+        state_tables,
     })
 }
 

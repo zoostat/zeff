@@ -96,6 +96,8 @@ Options:
   --yes                   the same as --install
   --deny-warnings         for `run`, `check` and `test`: a warning that no
                           `// zeff: allow(CODE) reason` pragma allows is an error (exit code 3)
+  --fresh                 for `run`: compute every statement, taking no result from the
+                          result cache of earlier runs
   --check                 for `fmt`: write nothing; exit code 1 if a script would change
   --include-data          for `report-bug`: write the data files the kept statements read
                           beside the report, shrunk to the lines the failure needs
@@ -131,12 +133,11 @@ const LATER: [&str; 7] = [
 ];
 
 /// Options the specification names that this release does not have yet.
-const LATER_OPTIONS: [&str; 8] = [
+const LATER_OPTIONS: [&str; 7] = [
     "--install",
     "-y",
     "--yes",
     "--threads",
-    "--fresh",
     "--replay",
     "--no-external",
     "--refresh",
@@ -191,6 +192,8 @@ struct Settings {
     verbose: bool,
     /// `--deny-warnings`: a warning that no pragma allows is an error (exit code 3).
     deny_warnings: bool,
+    /// `--fresh`, of `zeff run`: no result is taken from the result cache.
+    fresh: bool,
     /// `--check`, of `zeff fmt`: nothing is written.
     check: bool,
     /// `--stdio`, of `zeff lsp`: said by the editors that start a server so; it is the only
@@ -219,6 +222,7 @@ impl Default for Settings {
             quiet: false,
             verbose: false,
             deny_warnings: false,
+            fresh: false,
             check: false,
             stdio: false,
             memory: None,
@@ -309,6 +313,7 @@ fn take_options<'a>(words: &[&'a str]) -> Result<(Vec<&'a str>, Settings), Strin
             "-q" | "--quiet" => settings.quiet = true,
             "-v" | "--verbose" => settings.verbose = true,
             "--deny-warnings" => settings.deny_warnings = true,
+            "--fresh" => settings.fresh = true,
             "--check" => settings.check = true,
             "--stdio" => settings.stdio = true,
             "--memory" => {
@@ -536,6 +541,9 @@ pub fn run(
     if settings.check && words.first() != Some(&"fmt") {
         return usage_error(&mut err, "`--check` applies to `zeff fmt`");
     }
+    if settings.fresh && words.first() != Some(&"run") {
+        return usage_error(&mut err, "`--fresh` applies to `zeff run`");
+    }
     if settings.stdio && words.first() != Some(&"lsp") {
         return usage_error(&mut err, "`--stdio` applies to `zeff lsp`");
     }
@@ -736,6 +744,34 @@ fn build_kind() -> &'static str {
         _ => "source",
     }
 }
+
+/// What this build is, for the keys of the result cache (Engine and Project Specification,
+/// section 8.3, point 4), which hold a result for one engine alone: the kind of build, the
+/// target and the commit. A build from source adds the size and the time of its own program
+/// file, since its code changes while its version and commit stand; where it cannot read
+/// them it is `None`, and the run keeps and takes no result.
+fn build_identity() -> Option<String> {
+    let build = format!(
+        "{} {} {}",
+        build_kind(),
+        target_name(),
+        env!("ZEFF_BUILD_COMMIT")
+    );
+    if build_kind() == "official" {
+        return Some(build);
+    }
+    let program = std::fs::metadata(std::env::current_exe().ok()?).ok()?;
+    let written = program
+        .modified()
+        .ok()?
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?;
+    Some(format!("{build} {} {}", program.len(), written.as_nanos()))
+}
+
+/// A statement that took less than this, in microseconds, is not kept in the result cache:
+/// it is computed again sooner than its entry is read.
+const KEPT_FROM_US: i64 = 10_000;
 
 /// `zeff version`: the version; with `--verbose`, what the build says of itself, one fact to a
 /// line: the launcher that started it, the target, the commit, the toolchain, and whether it
@@ -1347,9 +1383,17 @@ fn run_command(
     // With `--format json` the run is given whole at its end, statement by statement, and
     // nothing is written as it goes.
     let as_json = command.settings.format == Format::Json;
-    // A run keeps its record, and the record holds the hash of each statement's result.
+    // A run keeps its record, and the record holds the hash of each statement's result. It
+    // keeps each result too, in the result cache, and takes from it what earlier runs kept
+    // and still stands; `--fresh` computes every statement.
+    let build = build_identity();
     let options = RunOptions {
         hash_results: true,
+        results: build.is_some().then_some(zeff_engine::run::ResultUse {
+            fresh: command.settings.fresh,
+            from_us: KEPT_FROM_US,
+        }),
+        build,
         ..command.run_options()
     };
     let outcome = {

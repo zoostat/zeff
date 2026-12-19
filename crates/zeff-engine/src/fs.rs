@@ -238,7 +238,7 @@ pub struct MemoryFileSystem {
     state: Mutex<MemoryState>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 struct MemoryState {
     files: BTreeMap<PathBuf, Vec<u8>>,
     dirs: BTreeSet<PathBuf>,
@@ -307,6 +307,13 @@ impl MemoryFileSystem {
             }
             state.files.insert(path.clone(), contents.as_ref().to_vec());
             state.touch(path);
+        }
+    }
+
+    /// A file system that holds what this one holds now, and goes its own way from here.
+    pub fn copy(&self) -> MemoryFileSystem {
+        MemoryFileSystem {
+            state: Mutex::new(self.with(|s| Ok(s.clone())).unwrap_or_default()),
         }
     }
 

@@ -63,6 +63,44 @@ pub struct StatementOutput {
     /// statement is and what it was given, and nothing of where it stands. None for a
     /// statement that reads a value with no identity.
     pub key: Option<crate::result_cache::Key>,
+    /// Whether its result came from the result cache and was not computed.
+    pub cached: bool,
+}
+
+/// What a kept result gives the run beyond what it prints, says and binds.
+struct Reused {
+    /// What is said of the result of a statement that is an expression or a `print`.
+    facts: Option<ResultFacts>,
+    /// The hash of the result, where the run that kept it took one.
+    hash: Option<String>,
+}
+
+/// The value a `let` bound, as the result cache keeps it.
+struct ValueRan {
+    written: crate::result_schema::Written,
+    /// The hash of the Arrow file of each public table, and of each table of the state.
+    public: Vec<String>,
+    state_tables: Vec<String>,
+    identity: crate::result_schema::Identity,
+    is_a_frame: bool,
+}
+
+/// A statement that ran to its end, for the result cache.
+struct Ran<'r> {
+    printed: &'r str,
+    /// Its own messages, as raised.
+    raised: &'r [Diagnostic],
+    silenced_inside: bool,
+    facts: Option<&'r ResultFacts>,
+    hash: Option<&'r String>,
+    value: Option<&'r ValueRan>,
+    met: &'r crate::run::Met,
+    took: Option<i64>,
+    drew: bool,
+    /// The seed before it ran, and whether the engine had chosen it.
+    seeded_before: (Option<i64>, bool),
+    /// How many frames the run held before it.
+    held_before: usize,
 }
 
 /// A message of a run, for its record: the code, the kind and the message's own sentence.
@@ -273,6 +311,8 @@ pub struct Interpreter<'a> {
     /// `is` to an item that may be a failed value (open decision #170): the parameter may
     /// then hold it, where any other function is refused a failed value as an argument.
     admit_failed: bool,
+    /// Whether an `attempt` of the statement that is running has caught a failure.
+    caught: bool,
     /// The sources of the project's modules, by file, so that a module function's body runs
     /// under its own file and lines.
     sources: Option<&'a HashMap<String, Source>>,
@@ -320,6 +360,10 @@ pub struct Interpreter<'a> {
     /// reads it could not have been written.
     keys: Option<crate::result_cache::Setting>,
     identities: HashMap<zeff_ir::BindingId, Option<crate::result_schema::Identity>>,
+    /// The result cache of the run, where it has one (`crate::result_store`): a statement's
+    /// result is taken from it where one is kept under the statement's key and still
+    /// stands, and kept in it otherwise.
+    results: Option<&'a crate::result_store::Results<'a>>,
     /// Under `zeff test`: the checks of the statement being run, each with the error of a
     /// failed one; `None` in a run, where a failed `assert` stops the script.
     checks: Option<Vec<Option<Diagnostic>>>,
@@ -441,6 +485,7 @@ impl<'a> Interpreter<'a> {
             statement: 0,
             jump: None,
             admit_failed: false,
+            caught: false,
             sources: None,
             zeff: None,
             fusion: true,
@@ -448,6 +493,7 @@ impl<'a> Interpreter<'a> {
             allowed: Vec::new(),
             deny_warnings: false,
             hash_results: false,
+            results: None,
             table_hashes: Vec::new(),
             given_to_print: Vec::new(),
             to_run: None,
@@ -753,6 +799,309 @@ impl<'a> Interpreter<'a> {
         self
     }
 
+    /// Keep each statement's result in the result cache, and take from it what is kept
+    /// (Engine and Project Specification, section 8.3, point 4). It is for a run that takes
+    /// the keys ([`Interpreter::with_keys`]).
+    pub fn with_results(mut self, results: Option<&'a crate::result_store::Results<'a>>) -> Self {
+        self.results = results;
+        self
+    }
+
+    /// The stretches of text a result of `statement` may point into: the statement, and each
+    /// function of the project it reaches, in the order of its key.
+    fn anchors(&self, span: Span, key: &crate::result_cache::Key) -> crate::result_store::Anchors {
+        let mut stretches = vec![(self.script.to_string(), span)];
+        for function in &key.functions {
+            let function = &self.program.functions[*function];
+            stretches.push((function.file.clone(), function.span));
+        }
+        let mut files = vec![self.script.to_string()];
+        if let Some(sources) = self.sources {
+            files.extend(sources.keys().cloned());
+        }
+        crate::result_store::Anchors { stretches, files }
+    }
+
+    /// The value an entry of the result cache keeps. A table that a frame of the run holds
+    /// is that frame's, so that a fit read back shares the frame it was made on; any other
+    /// is read from the cache. `None` where a table is not to be had or the value does not
+    /// read.
+    fn kept_value(
+        &self,
+        results: &crate::result_store::Results<'_>,
+        kept: &crate::result_store::KeptValue,
+    ) -> Option<Value> {
+        let table = |hash: &String| {
+            self.table_hashes
+                .iter()
+                .find(|(_, of)| of == hash)
+                .map(|(table, _)| table.clone())
+                .or_else(|| crate::result_store::kept_table(results.fs, results.root, hash))
+        };
+        let tables = kept
+            .tables
+            .iter()
+            .map(table)
+            .collect::<Option<Vec<zeff_columns::Table>>>()?;
+        let state = match &kept.state {
+            Some((description, hashes)) => Some(crate::result_schema::State {
+                description: description.clone(),
+                tables: hashes
+                    .iter()
+                    .map(table)
+                    .collect::<Option<Vec<zeff_columns::Table>>>()?,
+            }),
+            None => None,
+        };
+        crate::result_schema::read_with_state(&kept.description, &tables, state.as_ref()).ok()
+    }
+
+    /// The kept result of `statement`, where one is kept under `key` and all that the
+    /// statement met when it was computed is as it was: the text of the project where the
+    /// result holds a place of it, the seed and the statement's place among those that draw
+    /// where it drew, and every file it read. The run then stands as if the statement had
+    /// run: the value of a `let` is bound, what the statement printed and the messages it
+    /// raised are in `printed` and `messages`, its files have been read and its draws drawn.
+    /// Nothing is changed where no result is taken.
+    fn reuse(
+        &mut self,
+        statement: &Statement,
+        key: &crate::result_cache::Key,
+        span: Span,
+        printed: &mut String,
+        messages: &mut Vec<Diagnostic>,
+    ) -> Option<Reused> {
+        let results = self.results?;
+        if results.fresh || key.timers {
+            return None;
+        }
+        let entry = crate::result_store::find(results.fs, results.root, &key.hash)?;
+        let binding = match statement {
+            Statement::Let { binding, .. } => Some(*binding),
+            _ => None,
+        };
+        if entry.value.is_some() != binding.is_some() || (self.hash_results && !entry.hashed) {
+            return None;
+        }
+        if (key.placed || entry.sources.is_some())
+            && entry.sources.as_deref() != Some(results.sources.as_str())
+        {
+            return None;
+        }
+        if let Some((seed, place)) = entry.drew
+            && (self.random.seed != Some(seed)
+                || self.random.chosen
+                || self.random.drawing.checked_add(1) != Some(place))
+        {
+            return None;
+        }
+        if !entry
+            .reads
+            .iter()
+            .all(|read| results.files.holds(&read.written, &read.hash))
+        {
+            return None;
+        }
+        let anchors = self.anchors(span, key);
+        let said = entry
+            .messages
+            .iter()
+            .map(|kept| crate::result_store::restore_message(kept, self.script, &anchors))
+            .collect::<Option<Vec<Diagnostic>>>()?;
+        let read_at = entry
+            .reads
+            .iter()
+            .map(|read| crate::result_store::restore_read(read, &anchors))
+            .collect::<Option<Vec<Span>>>()?;
+        let value = match &entry.value {
+            Some(kept) => Some(self.kept_value(results, kept)?),
+            None => None,
+        };
+        // The result stands. From here on the run is brought to where the statement would
+        // have left it.
+        for (read, at) in entry.reads.iter().zip(read_at) {
+            results
+                .files
+                .read_again(&read.written, &read.hash, at, &read.script);
+        }
+        if let Some((_, place)) = entry.drew {
+            self.random.drawing = place;
+            self.random.used = true;
+            self.random.last_statement = self.statement;
+            self.random.last_pass = 0;
+            self.random.calls_in_statement = 0;
+        }
+        if let (Some(binding), Some(value), Some(kept)) = (binding, value, &entry.value) {
+            self.bind(binding, value);
+            self.identities.insert(binding, Some(kept.identity.clone()));
+            if let Some(Value::Frame(frame)) = self.env.get(&binding)
+                && let Some(of_the_frame) = kept.tables.first()
+                && !self
+                    .table_hashes
+                    .iter()
+                    .any(|(hashed, _)| hashed.is_the_table(&frame.table))
+            {
+                self.table_hashes
+                    .push(((*frame.table).clone(), of_the_frame.clone()));
+            }
+        }
+        printed.push_str(&entry.printed);
+        *messages = said;
+        Some(Reused {
+            facts: entry.facts,
+            hash: entry.hash,
+        })
+    }
+
+    /// Keep the result of a statement that ran to its end, under its key, where it is one
+    /// that may be kept (`crate::result_store`). Never kept, so always run: a statement that
+    /// wrote a file, so that every check on writing is made and the file is there; that
+    /// asked the time; that set the seed, or drew under a seed the engine chose; inside
+    /// which a pragma silenced a warning, whose record is the run's; in which a failure
+    /// was caught that the files or a cancelled run may have caused;
+    /// whose value is not of the schema of results; and an `import` alone, whose frame the
+    /// import cache keeps.
+    fn keep(
+        &self,
+        statement: &Statement,
+        key: &crate::result_cache::Key,
+        span: Span,
+        ran: Ran<'_>,
+    ) {
+        use crate::result_store::{BYTES_A_MICROSECOND, BYTES_ALWAYS, Entry, KeptValue};
+        let Some(results) = self.results else {
+            return;
+        };
+        let seeded = (self.random.seed, self.random.chosen);
+        // A failure that `attempt` caught is a result like any other where it came of the
+        // values alone, as a model that does not converge. Where the statement asked the
+        // files for anything, the failure may be theirs, a file that is not there or an
+        // import the memory budget refused, and it holds only until they change. So does a
+        // failure caught in a run that has been cancelled, which may be the cancelling.
+        let outside = self.caught
+            && (ran.met.asked || self.control.is_some_and(|control| control.is_cancelled()));
+        if key.timers
+            || outside
+            || ran.met.wrote
+            || ran.met.clock
+            || ran.silenced_inside
+            || seeded != ran.seeded_before
+            || (ran.drew && (seeded.0.is_none() || seeded.1))
+            || ran.took.unwrap_or(0) < results.from_us
+        {
+            return;
+        }
+        let is_let = matches!(statement, Statement::Let { .. });
+        if is_let != ran.value.is_some() {
+            return;
+        }
+        let anchors = self.anchors(span, key);
+        let Some(messages) = ran
+            .raised
+            .iter()
+            .map(|message| crate::result_store::keep_message(message, self.script, &anchors))
+            .collect::<Option<Vec<_>>>()
+        else {
+            return;
+        };
+        // The tables the value holds, each with the hash of its file, once each.
+        let mut tables: Vec<(&zeff_columns::Table, &String)> = Vec::new();
+        if let Some(value) = ran.value {
+            let of_state = value
+                .written
+                .state
+                .iter()
+                .flat_map(|state| state.tables.iter())
+                .zip(&value.state_tables);
+            for (table, hash) in value
+                .written
+                .tables
+                .iter()
+                .zip(&value.public)
+                .chain(of_state)
+            {
+                if !tables.iter().any(|(_, of)| *of == hash) {
+                    tables.push((table, hash));
+                }
+            }
+            // The frame an `import` gave, as it gave it: the import cache keeps it, and the
+            // import reads it from there as soon as an entry would be read from here.
+            if let Some((frame, _)) = tables.first()
+                && value.is_a_frame
+                && ran
+                    .met
+                    .imported
+                    .iter()
+                    .any(|given| given.is_the_table(frame))
+            {
+                return;
+            }
+        }
+        // A table that a frame of the run holds is not written: the statement was given
+        // the frame, and a run that takes this result holds the frame too. Nor is one that
+        // is kept already.
+        let held = &self.table_hashes[..ran.held_before.min(self.table_hashes.len())];
+        let to_write: Vec<(&zeff_columns::Table, &String)> = tables
+            .into_iter()
+            .filter(|(_, hash)| {
+                !held.iter().any(|(_, of)| of == *hash)
+                    && !crate::result_store::has_table(results.fs, results.root, hash)
+            })
+            .collect();
+        let bytes = to_write
+            .iter()
+            .map(|(table, _)| {
+                let size = table.byte_size();
+                (size.own + size.kept) as u64
+            })
+            .sum::<u64>()
+            .saturating_add(ran.printed.len() as u64);
+        let room = BYTES_ALWAYS.saturating_add(
+            (ran.took.unwrap_or(0).max(0) as u64).saturating_mul(BYTES_A_MICROSECOND),
+        );
+        if ran.took.is_some() && bytes > room {
+            return;
+        }
+        // A value that holds a place of the script, and a result that rests on one, stand
+        // only in the project's text as it is.
+        let bound = key.placed || ran.value.is_some_and(|value| value.identity.placed);
+        let entry = Entry {
+            key: key.hash.clone(),
+            printed: ran.printed.to_string(),
+            messages,
+            facts: if is_let { None } else { ran.facts.cloned() },
+            hashed: self.hash_results,
+            hash: ran.hash.cloned(),
+            value: ran.value.map(|value| KeptValue {
+                description: value.written.description.clone(),
+                tables: value.public.to_vec(),
+                state: value
+                    .written
+                    .state
+                    .as_ref()
+                    .map(|state| (state.description.clone(), value.state_tables.clone())),
+                identity: value.identity.clone(),
+            }),
+            reads: ran
+                .met
+                .reads
+                .iter()
+                .map(|read| crate::result_store::keep_read(read, &anchors))
+                .collect(),
+            drew: ran
+                .drew
+                .then(|| (seeded.0.unwrap_or(0), self.random.drawing)),
+            sources: bound.then(|| results.sources.clone()),
+        };
+        // The tables first, and the entry only where every one of them is kept: an entry
+        // never names a table that was not written.
+        if to_write.iter().all(|(table, hash)| {
+            crate::result_store::keep_table(results.fs, results.root, table, hash)
+        }) {
+            crate::result_store::keep(results.fs, results.root, &entry);
+        }
+    }
+
     /// The key of a statement of the top level, as the run stands before it.
     fn key_of(&self, statement: &Statement) -> Option<crate::result_cache::Key> {
         let setting = self.keys.as_ref()?;
@@ -795,7 +1144,7 @@ impl<'a> Interpreter<'a> {
         self.pass_steps = Some(Vec::new());
         let began = match self.pass_clock.take() {
             Some(ended) => ended,
-            None => self.files.now(),
+            None => self.files.clock(),
         };
         self.open_pass = Some(OpenPass {
             pass,
@@ -828,7 +1177,7 @@ impl<'a> Interpreter<'a> {
             .chain(error)
             .map(|message| self.pass_message(message))
             .collect();
-        let now = self.files.now();
+        let now = self.files.clock();
         self.pass_clock = Some(now);
         let record = RawPass {
             pass: open.pass,
@@ -1066,74 +1415,100 @@ impl<'a> Interpreter<'a> {
             // The key of the result, as the run stands before the statement.
             let key = self.key_of(statement);
             let keyed = self.keys.is_some();
-            let began = self.files.now();
-            let evaluation = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                if let Some(budget) = self.budget
-                    && !cancelled
-                    && let Some(over) = self.over_budget(statement, span, budget)
-                {
-                    return Err(over);
+            let began = self.files.clock();
+            // What the statements before this one met is theirs.
+            if let Some(results) = self.results {
+                let _ = results.files.take_met();
+            }
+            let seeded_before = (self.random.seed, self.random.chosen);
+            self.caught = false;
+            // A result kept under the key is taken in place of running the statement, where
+            // all that the statement met when it was computed is as it was (section 8.3,
+            // point 4). A run that was cancelled stops here whatever is kept.
+            let reused = match &key {
+                Some(key) if !cancelled && self.panic_at_line != Some(line) => {
+                    self.reuse(statement, key, span, &mut printed, &mut messages)
                 }
-                if cancelled {
-                    return Err(fail(
+                _ => None,
+            };
+            if let Some(reused) = &reused {
+                given = reused.facts.clone();
+            }
+            let evaluation = if reused.is_some() {
+                Ok(Ok(()))
+            } else {
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    if let Some(budget) = self.budget
+                        && !cancelled
+                        && let Some(over) = self.over_budget(statement, span, budget)
+                    {
+                        return Err(over);
+                    }
+                    if cancelled {
+                        return Err(fail(
                         Diagnostic::error("Z0705", "the run was cancelled before this statement")
                             .in_file(self.script)
                             .primary(span, "not run")
                             .help("the statements before it ran, and what they printed is above. This one and those after it did not run"),
                     ));
-                }
-                if self.panic_at_line == Some(line) {
-                    panic!("a test panic injected at line {line}");
-                }
-                match statement {
-                    Statement::Let { binding, value, .. } => self
-                        .eval(value, &mut printed, &mut messages)
-                        .map(|v| self.bind(*binding, v)),
-                    Statement::Print { value, .. } => {
-                        self.eval(value, &mut printed, &mut messages).map(|v| {
-                            let text = show_width(&v, self.width);
-                            if self.prints.is_some() && !text.is_empty() {
-                                self.shown.push(Shown {
-                                    at: printed.len(),
-                                    len: text.len(),
-                                    value: v.clone(),
-                                });
-                            }
-                            printed.push_str(&text);
-                            given = ResultFacts::of(None, &v);
-                            if let Value::Plot(plot) = &v {
-                                shown_plot = Some(plot.clone());
-                            }
-                            if hash_results {
-                                valued = Some(v);
-                            }
-                        })
                     }
-                    Statement::Expr { value, .. } => {
-                        self.eval(value, &mut printed, &mut messages).map(|v| {
-                            given = ResultFacts::of(None, &v);
-                            if let Value::Plot(plot) = &v {
-                                shown_plot = Some(plot.clone());
-                            }
-                            if hash_results {
-                                valued = Some(v);
-                            }
-                        })
+                    if self.panic_at_line == Some(line) {
+                        panic!("a test panic injected at line {line}");
                     }
-                    Statement::For {
-                        binding,
-                        iter,
-                        body,
-                        ..
-                    } => self
-                        .run_for(*binding, iter, body, None, &mut printed, &mut messages)
-                        .map(|_| ()),
-                    // Outside a loop or a function the parser refuses these (Z0313).
-                    Statement::Break { .. }
-                    | Statement::Continue { .. }
-                    | Statement::Return { .. } => Ok(()),
-                }
-            }));
+                    match statement {
+                        Statement::Let { binding, value, .. } => self
+                            .eval(value, &mut printed, &mut messages)
+                            .map(|v| self.bind(*binding, v)),
+                        Statement::Print { value, .. } => {
+                            self.eval(value, &mut printed, &mut messages).map(|v| {
+                                let text = show_width(&v, self.width);
+                                if self.prints.is_some() && !text.is_empty() {
+                                    self.shown.push(Shown {
+                                        at: printed.len(),
+                                        len: text.len(),
+                                        value: v.clone(),
+                                    });
+                                }
+                                printed.push_str(&text);
+                                given = ResultFacts::of(None, &v);
+                                if let Value::Plot(plot) = &v {
+                                    shown_plot = Some(plot.clone());
+                                }
+                                if hash_results {
+                                    valued = Some(v);
+                                }
+                            })
+                        }
+                        Statement::Expr { value, .. } => {
+                            self.eval(value, &mut printed, &mut messages).map(|v| {
+                                given = ResultFacts::of(None, &v);
+                                if let Value::Plot(plot) = &v {
+                                    shown_plot = Some(plot.clone());
+                                }
+                                if hash_results {
+                                    valued = Some(v);
+                                }
+                            })
+                        }
+                        Statement::For {
+                            binding,
+                            iter,
+                            body,
+                            ..
+                        } => self
+                            .run_for(*binding, iter, body, None, &mut printed, &mut messages)
+                            .map(|_| ()),
+                        // Outside a loop or a function the parser refuses these (Z0313).
+                        Statement::Break { .. }
+                        | Statement::Continue { .. }
+                        | Statement::Return { .. } => Ok(()),
+                    }
+                }))
+            };
+            // For the result cache: the statement's own messages as it raised them, before
+            // any pragma on it silences one, and whether a pragma inside it has done so.
+            let raised = (self.results.is_some() && reused.is_none()).then(|| messages.clone());
+            let silenced_inside = !self.allowed.is_empty();
             let result = match evaluation {
                 Ok(result) => result,
                 Err(payload) => Err(fail(
@@ -1260,12 +1635,22 @@ impl<'a> Interpreter<'a> {
             // How long the statement took is read before the hash of its result is taken:
             // the hash is the record's work, and no part of the statement's.
             let took = began
-                .zip(self.files.now())
+                .zip(self.files.clock())
                 .map(|(began, ended)| (ended - began).max(0));
             // What the imports of the statement learnt is taken in any case, so that the
             // files hold no frame.
             let learnt = self.files.tables_hashed();
-            let hash = if !(hash_results || keyed) || failed {
+            // For the result cache: the frames the run held before the statement, and the
+            // value a `let` bound as it is written.
+            let held_before = self.table_hashes.len();
+            let mut written_value = None;
+            // A statement that failed has no result, whether it was computed or its kept
+            // result was refused under `--deny-warnings`.
+            let hash = if failed {
+                None
+            } else if let Some(reused) = &reused {
+                reused.hash.clone().filter(|_| hash_results)
+            } else if !(hash_results || keyed) {
                 None
             } else {
                 self.table_hashes.extend(learnt);
@@ -1299,6 +1684,13 @@ impl<'a> Interpreter<'a> {
                         match crate::result_schema::identify(value, &knows) {
                             Ok(identified) => {
                                 output.hashed_bytes += identified.state_bytes;
+                                written_value = Some(ValueRan {
+                                    written: identified.written,
+                                    public: identified.public.tables.clone(),
+                                    state_tables: identified.state_tables,
+                                    identity: identified.identity.clone(),
+                                    is_a_frame: matches!(value, Value::Frame(_)),
+                                });
                                 (Some(identified.public), Some(identified.identity))
                             }
                             Err(_) => (None, None),
@@ -1334,6 +1726,32 @@ impl<'a> Interpreter<'a> {
                     .filter(|_| hash_results && !matches!(value, Some(Value::Nothing)))
                     .map(|hashed| hashed.hash)
             };
+            // The result is kept for the next run, where it may be.
+            if let (Some(key), Some(raised), false) = (&key, &raised, failed) {
+                let met = self
+                    .results
+                    .map(|results| results.files.take_met())
+                    .unwrap_or_default();
+                self.keep(
+                    statement,
+                    key,
+                    span,
+                    Ran {
+                        printed: &printed,
+                        raised,
+                        silenced_inside,
+                        facts: facts.as_ref(),
+                        hash: hash.as_ref(),
+                        value: written_value.as_ref(),
+                        met: &met,
+                        took,
+                        drew: self.random.drawing != drawn_before,
+                        seeded_before,
+                        held_before,
+                    },
+                );
+            }
+            drop(written_value);
             drop(valued);
             drop(printed_values);
             self.hold_only_hashes_of_frames_held();
@@ -1352,6 +1770,7 @@ impl<'a> Interpreter<'a> {
                 loops: std::mem::take(&mut self.loops),
                 skipped: false,
                 key,
+                cached: reused.is_some(),
             });
             if let Some(plots) = self.plots {
                 let made = match statement {
@@ -3786,6 +4205,7 @@ impl<'a> Interpreter<'a> {
                 Ok(value) => value,
                 Err(error) if error.code.starts_with("Z9") => return Err(error),
                 Err(error) => {
+                    self.caught = true;
                     // The line is read in the file the error names: the script's, or a module's
                     // when the failure happened inside a module function.
                     let module = error

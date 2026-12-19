@@ -133,6 +133,15 @@ pub trait Files {
     fn now(&self) -> Option<i64> {
         None
     }
+
+    /// The same clock, as the run reads it for its own account: when a statement or a pass
+    /// of a loop began and how long it took. [`Files::now`] is what a script's `now()`,
+    /// `today()` and `timer` read. They are two calls so that the files can tell a
+    /// statement that asked the time, whose result rests on when it ran, from one that was
+    /// only timed.
+    fn clock(&self) -> Option<i64> {
+        self.now()
+    }
 }
 
 /// The run's randomness (Engine and Project Specification, section 8.3, point 3): the seed the

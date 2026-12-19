@@ -264,9 +264,9 @@ pub fn keep(
 }
 
 /// The bytes of a copy on their way to its file, hashed as they pass.
-struct Passing<'a> {
-    out: &'a mut dyn std::io::Write,
-    hasher: zeff_hash::Hasher,
+pub(crate) struct Passing<'a> {
+    pub(crate) out: &'a mut dyn std::io::Write,
+    pub(crate) hasher: zeff_hash::Hasher,
 }
 
 impl std::io::Write for Passing<'_> {

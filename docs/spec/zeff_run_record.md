@@ -212,14 +212,14 @@ One item for each statement of the script, in order, whether it ran or not. A st
 | `n` | number or null | The observations a fit or a test used |
 | `began` | text or null | When it began, `2026-12-19T14:03:22.123456` (section 13) |
 | `duration_us` | number or null | How long it took, in microseconds (section 13) |
-| `cached` | true or false | Whether its result came from the result cache and was not computed |
+| `cached` | true or false | Whether its result came from the result cache and was not computed. Its `began` and `duration_us` are then those of reading the result back |
 | `result` | text or null | The hash of the statement's result, as said below. Null for a statement that has none |
 | `printed` | text or null | The hash of what it printed on standard output; null where it printed nothing |
 | `reads` | list of numbers | The earlier statements whose bindings it reads, by their `index` |
 | `calls` | list | The built-in functions called inside it, as in section 9 |
 | `functions` | list of text | The functions of the project it calls or names |
 | `drew` | true or false | Whether it drew from the run's stream of random numbers |
-| `loops` | list | Each loop it ran, with its passes, as said below; empty for a statement that ran none |
+| `loops` | list | Each loop it ran, with its passes, as said below; empty for a statement that ran none, and for one whose result came from the cache, which ran nothing |
 
 The result of a statement is the value a `let` binds or an expression gives. A statement that gives nothing and prints, as `print(fit)` does, has for its result the value it printed, and where it printed several, the list of them in the order printed. Its hash is the hash of a result of the Zeff result schema (`zeff_result_schema.md`, section 1), which is taken of the value's public files and names no machine and no engine: the same script on the same data gives the same hash wherever it runs.
 

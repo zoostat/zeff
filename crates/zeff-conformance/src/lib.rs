@@ -5286,12 +5286,16 @@ fn not_read_back(value: &zeff_core::value::Value) -> Option<String> {
 /// as `zeff run` takes it for the run's record (step 28b), and the hash of each value is held
 /// against its files.
 fn run_script(
-    fs: &dyn zeff_engine::fs::FileSystem,
+    fs: &zeff_engine::fs::MemoryFileSystem,
     project: &zeff_engine::project::Project,
     script: &str,
     text: &str,
 ) -> zeff_engine::run::Outcome {
     kept(text);
+    // The same script with the result cache, on copies of the files as they stand before
+    // the run, while the crate's own test of cached runs is asking.
+    #[cfg(test)]
+    cached::beside(fs, project, script, text);
     let (outcome, showing) = zeff_engine::run::run_script_showing(
         fs,
         project,
@@ -5606,6 +5610,240 @@ pub fn report() -> String {
     text
 }
 
+/// The scripts of the cases under the result cache: a test of this crate, and no part of
+/// what it gives a program.
+#[cfg(test)]
+mod cached {
+    thread_local! {
+        /// What `cached_runs` has found so far, while it is asking.
+        static CACHED: std::cell::RefCell<Option<CachedRuns>> = const { std::cell::RefCell::new(None) };
+    }
+
+    /// What the scripts of the cases gave when they were run with the result cache.
+    #[derive(Debug, Default)]
+    pub struct CachedRuns {
+        /// How many runs of a script the cases make.
+        pub scripts: usize,
+        /// How many statements those scripts ran, and how many of them took their result from
+        /// the cache on the second run.
+        pub statements: usize,
+        pub taken: usize,
+        /// Every run with the cache that did not tell what the run without it told.
+        pub differences: Vec<String>,
+    }
+
+    /// Every script the cases run, run with the result cache and without it (release 0.11.0,
+    /// step 30a; Engine and Project Specification, section 8.3, point 4, and the line "Cached
+    /// and fresh runs" of section 12): on the files the case gives it, the script is run with an
+    /// empty cache, then with what that run kept, then twice more with the entries of every
+    /// other statement forgotten, the first, third and fifth, then the second, fourth and
+    /// sixth, so that each statement is computed on values read back from the cache, and
+    /// last under `--deny-warnings`. Each run must tell what a run without the cache tells,
+    /// and leave the same files. The cases are run to find the scripts.
+    pub fn cached_runs() -> CachedRuns {
+        CACHED.with(|cached| *cached.borrow_mut() = Some(CachedRuns::default()));
+        let _ = super::all_cases();
+        CACHED.with(|cached| cached.borrow_mut().take().unwrap_or_default())
+    }
+
+    /// Everything of a run that is the same whether its results were computed or taken from the
+    /// result cache: what it printed and said and how it ended; of each statement what it
+    /// printed and said, the facts and the hash of its result, whether it drew and under which
+    /// seed, and its key; the files the run read and wrote, with their hashes; the frames it
+    /// bound; and the warnings its pragmas silenced. When a statement began and how long it took
+    /// are the run's own, and so are the passes of its loops, which a statement that did not run
+    /// has none of.
+    pub fn told(outcome: &zeff_engine::run::Outcome) -> String {
+        let output = &outcome.output;
+        let mut all = format!(
+            "exit {}\nstdout:\n{}\nstderr:\n{}\n",
+            outcome.exit_code, output.stdout, output.stderr
+        );
+        for statement in &output.statements {
+            all.push_str(&format!(
+                "line {}: {:?} {:?} {:?} drew {} error {:?} said {:?} seed {:?} hash {:?} skipped {} key {:?}\n",
+                statement.line,
+                statement.stdout,
+                statement.stderr,
+                statement.result,
+                statement.drew,
+                statement.error,
+                statement.said,
+                statement.seed,
+                statement.hash,
+                statement.skipped,
+                statement.key.as_ref().map(|key| &key.hash),
+            ));
+        }
+        all.push_str(&format!(
+            "read {:?}\nwritten {:?}\nhashes read {:?}\nhashes written {:?}\nroots {:?}\nwritten by {:?}\nread own {:?}\nroots changed {:?}\nallowed {:?}\nchecked {:?}\nproduced {:?}\nframes {:?}\n",
+            output.files_read,
+            output.files_written,
+            output.hashes_read,
+            output.hashes_written,
+            output.roots_read,
+            output.written_by,
+            output.read_own,
+            output.roots_changed,
+            output.allowed,
+            output.checked,
+            output.produced,
+            output.frames,
+        ));
+        all
+    }
+
+    /// Every file under `folder` outside `.zeff`, with its bytes.
+    fn files_outside_the_cache(
+        fs: &zeff_engine::fs::MemoryFileSystem,
+        folder: &std::path::Path,
+        found: &mut Vec<(std::path::PathBuf, Vec<u8>)>,
+    ) {
+        use zeff_engine::fs::FileSystem;
+        let mut names = fs.list(folder).unwrap_or_default();
+        names.sort();
+        for name in names {
+            let path = folder.join(&name);
+            if fs.is_dir(&path) {
+                if name != ".zeff" {
+                    files_outside_the_cache(fs, &path, found);
+                }
+            } else if let Ok(bytes) = fs.read(&path) {
+                found.push((path, bytes));
+            }
+        }
+    }
+
+    /// One script with the result cache, in `with`, and without it, in `without`, two file
+    /// systems that hold the same files: how many statements it ran, how many took their result
+    /// from the cache on the second run, and every difference found.
+    fn with_and_without_the_cache(
+        with: &zeff_engine::fs::MemoryFileSystem,
+        without: &zeff_engine::fs::MemoryFileSystem,
+        project: &zeff_engine::project::Project,
+        script: &str,
+        text: &str,
+    ) -> (usize, usize, Vec<String>) {
+        use zeff_engine::run::{ResultUse, RunOptions, run_script_with};
+        let keeping = RunOptions {
+            hash_results: true,
+            results: Some(ResultUse {
+                fresh: false,
+                from_us: 0,
+            }),
+            ..RunOptions::default()
+        };
+        // The run without the cache takes the keys, so that it tells them too.
+        let computing = RunOptions {
+            hash_results: true,
+            result_keys: true,
+            ..RunOptions::default()
+        };
+        let mut differences = Vec::new();
+        let mut statements = 0;
+        let mut taken = 0;
+        let mut first: Option<zeff_engine::run::Outcome> = None;
+        for round in [
+            "empty",
+            "kept",
+            "odd forgotten",
+            "even forgotten",
+            "warnings refused",
+        ] {
+            // Forget the entry of every other statement, by the keys of the first run.
+            if let Some(first) = &first
+                && round.ends_with("forgotten")
+            {
+                let parity = usize::from(round == "even forgotten");
+                for (at, statement) in first.output.statements.iter().enumerate() {
+                    if at % 2 == parity
+                        && let Some(key) = &statement.key
+                    {
+                        with.add_file(
+                            project
+                                .root
+                                .join(zeff_engine::result_store::RESULTS_FOLDER)
+                                .join(format!("{}.json", key.hash)),
+                            "",
+                        );
+                    }
+                }
+            }
+            // The last round is run under `--deny-warnings`, on a full cache: a kept
+            // warning is refused as a new one is.
+            let deny = round == "warnings refused";
+            let cached = run_script_with(
+                with,
+                project,
+                script,
+                text,
+                &RunOptions {
+                    deny_warnings: deny,
+                    ..keeping.clone()
+                },
+            );
+            let plain = run_script_with(
+                without,
+                project,
+                script,
+                text,
+                &RunOptions {
+                    deny_warnings: deny,
+                    ..computing.clone()
+                },
+            );
+            let (one, two) = (told(&cached), told(&plain));
+            if one != two {
+                differences.push(format!(
+                    "round `{round}` of\n{text}\n--- with the cache\n{one}\n--- without\n{two}"
+                ));
+            }
+            let (mut held, mut plainly) = (Vec::new(), Vec::new());
+            files_outside_the_cache(with, &project.root, &mut held);
+            files_outside_the_cache(without, &project.root, &mut plainly);
+            if held != plainly {
+                differences.push(format!("round `{round}` leaves other files:\n{text}"));
+            }
+            match round {
+                "empty" => {
+                    if cached.output.statements.iter().any(|s| s.cached) {
+                        differences.push(format!("a result taken from an empty cache:\n{text}"));
+                    }
+                    first = Some(cached);
+                }
+                "kept" => {
+                    statements = cached.output.statements.len();
+                    taken = cached.output.statements.iter().filter(|s| s.cached).count();
+                }
+                _ => {}
+            }
+        }
+        (statements, taken, differences)
+    }
+
+    /// Run `text` with the cache and without it beside the run a case makes, while
+    /// `cached_runs` is asking.
+    pub fn beside(
+        fs: &zeff_engine::fs::MemoryFileSystem,
+        project: &zeff_engine::project::Project,
+        script: &str,
+        text: &str,
+    ) {
+        if !CACHED.with(|cached| cached.borrow().is_some()) {
+            return;
+        }
+        let found = with_and_without_the_cache(&fs.copy(), &fs.copy(), project, script, text);
+        CACHED.with(|cached| {
+            if let Some(runs) = cached.borrow_mut().as_mut() {
+                runs.scripts += 1;
+                runs.statements += found.0;
+                runs.taken += found.1;
+                runs.differences.extend(found.2);
+            }
+        });
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -5655,6 +5893,35 @@ mod tests {
         ] {
             assert!(report.contains(&format!("{kind} ")), "{kind}: {report}");
         }
+    }
+
+    /// Cached and fresh runs (section 12 of the Engine and Project Specification; release
+    /// 0.11.0, step 30a): every script of the cases tells with the result cache what it
+    /// tells without it, on an empty cache, on a full one, and with every other entry
+    /// forgotten.
+    #[test]
+    fn every_script_tells_with_the_result_cache_what_it_tells_without_it() {
+        let runs = super::cached::cached_runs();
+        assert!(
+            runs.differences.is_empty(),
+            "{} of {} runs differ; the first:\n{}",
+            runs.differences.len(),
+            runs.scripts,
+            runs.differences[0]
+        );
+        // The cases run some hundreds of scripts, and most of their statements are taken
+        // from the cache on a second run: a test that took none would prove nothing.
+        assert!(runs.scripts > 150, "{} scripts", runs.scripts);
+        assert!(
+            runs.taken * 10 > runs.statements * 6,
+            "{} of {} statements were taken from the cache",
+            runs.taken,
+            runs.statements
+        );
+        println!(
+            "{} scripts, {} statements, {} taken from the cache on a second run",
+            runs.scripts, runs.statements, runs.taken
+        );
     }
 
     #[test]
