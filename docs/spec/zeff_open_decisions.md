@@ -456,6 +456,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 417 | What `reliability` adds beside psych, Stata and SPSS: λ6, the scale score, the item–total correlation, the figures as data, pairwise rows and omega | Decided: λ6, the median inter-item correlation, the scale score's mean and sd, and the standard error of alpha always (R1); the item–total correlation with the item included (R2); the figures and the item table as data (R3); `missing: complete \| pairwise = complete` (R4); McDonald's omega total from one factor, on `efa` (R5); split-half figures, the greatest lower bound and unidimensionality after 1.0 (R6) | decided 18 December 2026 (the owner: "Record"); 0.14.0, R6 after 1.0 |
 | 418 | The function-level audit against R, Stata and SPSS: 42 routine additions placed, eight faults, the ties of `round`, and the Kruskal–Wallis effect size | Decided: the 42 routine additions built where placed (three faults at 0.11.0, sixteen at 0.12.0, twenty-two at 0.13.0, EPS after 1.0); `round` keeps deciding ties on the stored value, with its page corrected (amends #338 item 8); ε² alone for the Kruskal–Wallis effect size; class B and C items after 1.0, untrue help sentences fixed at 0.11.0 | decided 18 December 2026 (the owner: "Record as placed", then "Keep, fix the page", "ε² only" and the recommended answer on B and C); 0.11.0 to 0.13.0, and after 1.0 |
 | 419 | `zeff run --replay`: named by the specification, promised for 0.11.0 by the page of W0703, and with no step in the checklist | Decided under the standing instruction: A, built at 0.11.0 as step 30b, before `zeff verify`, which needs it | decided 19 December 2026 (the standing instruction; the owner may overturn before step 30); 0.11.0 |
+| 420 | The faults the two audits met that #418 does not place: where each is mended | Decided under the standing instruction: A, in the plan of 0.12.0, each as a fault; none added to 0.11.0, which stands at 59 steps | decided 19 December 2026 (the standing instruction; the owner may overturn when 0.12.0 is planned); 0.12.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -9326,3 +9327,27 @@ Raised on 19 December 2026 at release 0.11.0, step 28. Section 2.1 of the Engine
 | C | Left unplaced | Nothing to do | The note goes on promising a release that has passed |
 
 *Recommendation.* A. **Decided (19 December 2026):** A, under the standing instruction, as step 30b of the checklist; the owner may overturn it before step 30. No normative text changes: the option is already in section 2.1.
+
+### 420. The faults the two audits met that #418 does not place
+
+Raised on 19 December 2026 at release 0.11.0, after step 28c, when the owner had the three faults and the help sentences of #418 added to the checklist ("Add them"; steps 64c to 64f). The owner's audits (#416, #418) met more faults in the engine of 0.11.0 than those three, and the note passed to the session building 0.11.0 leaves the place of each to that session: "Fix each where it fits in 0.11.0, or note it for 0.12.0." Two of them #418 has placed already at 0.12.0 as additions: `describe` given a list of variables (A8) and `delim: " "` on a file lined up with spaces (A13). The rest have no place:
+
+1. On a panel timed by the first of each month, every `lag` and `diff` is NA and nothing is said. The values follow the Language Reference, which counts gaps in days; the silence is the fault. A warning is wanted when every row of a lag is a gap.
+2. `t_test(wage, mu: 25, effect: d)` and the paired form accept `effect:` and print no effect size. It should be refused there until 0.13.0 honours it (#416, G2).
+3. `compare` of a fit with `fe:` and one without is refused as "two regressions on the same rows, but these used 18,201 and 18,201 rows": the counts are equal and the message hides the reason.
+4. `bars(position: fill)` draws shares under the axis title "count".
+5. A row's label in `influence_plot` is cut off at the left edge of the panel.
+6. A statement in a loop of 999 passes printed 33 lines of W0201, one for each count of missing rows, where one with the range would do; and the note of `sample` in a loop reads as if every pass drew the same rows.
+7. `wilcoxon_test(exact: true)` stops with an internal error (Z9001, an overflow) from about 128 differences in the signed-rank form and about 140 values in the rank-sum form. The counts need another arithmetic, or the call a refusal that names the limit.
+8. `std_errors()` of a t test is NA, though its printed interval implies one.
+9. `report([t])` takes a test's result, which its page does not name: documented or refused.
+
+None gives a wrong figure in silence: 7 stops with an error, 8 gives NA, and the others are a message, a title or a label.
+
+| Option | What it is | For | Against |
+| --- | --- | --- | --- |
+| A | All nine in the plan of 0.12.0, as faults, with A8 and A13 | 0.11.0 stands at 59 steps, the largest release so far, and its remaining steps are the record, the cache and the replication package; 0.12.0 already takes sixteen of the audit's additions in the same functions | The internal error of 7 stays through one more release, with its known issue |
+| B | 7 at 0.11.0, the rest at 0.12.0 | An internal error is the worst of them | One more step here, numerically delicate (model 1), in a release at its limit |
+| C | All nine at 0.11.0 | Nothing carried | Some six steps more |
+
+*Recommendation.* A. **Decided (19 December 2026):** A, under the standing instruction; the owner may overturn it when 0.12.0 is planned. The known issues of 0.11.0 name 7 at the pre-release routine. No normative text changes.

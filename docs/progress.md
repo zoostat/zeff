@@ -158,3 +158,13 @@ The first `import` of a file that is not Parquet or Arrow keeps a copy of its fr
 **For the owner.** Three choices were mine to make under #231 ("the form of the manifest is engineering") and are his to overturn before 1.0: the file is `.zeff/data.json`, beside the records and not at the project's top; a file that differs from the manifest is a warning of `zeff check` and not of `zeff run`, since a run on edited data is ordinary work and the run's record already holds the new hash; and the manifest lists the files that scripts make for one another as well as the data that is given, each marked with the script that makes it.
 
 **Next.** Step 29, `[engine]` (model 2 · high): each pass in the record, and partial runs.
+
+## 19 December 2026, after step 28c: four steps added from decision #418
+
+**Done.** By the owner's word ("Add them"), the checklist gains steps 64c to 64f, which #418 places at this release: the quantile of a count distribution at an exact jump (model 1 · high), `lower` and `upper` on the letters whose full mapping is longer, the authors' initials in the reference files, and the help sentences that are not true (each model 2 · high). The release now has 59 steps to build. The nine other faults the audits met are entered as #420 and go to the plan of 0.12.0. No code changed.
+
+**Green.** The house style and the grammar check; the format test that reads the specification. No source changed since the routine of step 28c.
+
+**For the owner.** #420 is his to overturn when 0.12.0 is planned: of its nine faults, `wilcoxon_test(exact: true)` stopping with an internal error above some 130 values is the one he may want mended sooner.
+
+**Next.** Step 29, `[engine]` (model 2 · high): each pass in the record, and partial runs.

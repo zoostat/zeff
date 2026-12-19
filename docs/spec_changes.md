@@ -2154,3 +2154,7 @@ The layout of a project gains the line of `.zeff/data.json`, and the table of se
 ## 19 December 2026 — zeff_language_reference.md, section 11, the table of codes: W0707 and W0708 (#231, L11; release 0.11.0, step 28c)
 
 Two rows: a file the data manifest lists that is not there, and a file whose hash is not the one the manifest holds.
+
+## 19 December 2026 — zeff_open_decisions.md: new entry #420, the audits' faults that #418 does not place (release 0.11.0, after step 28c)
+
+Nine faults the owner's audits met and passed to the session building 0.11.0, with no place in any plan. Entered with three options and decided A under the standing instruction: all nine in the plan of 0.12.0. No normative text changes.
