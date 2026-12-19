@@ -54,6 +54,12 @@ pub struct FilesSeen {
     /// Every file read, and every file written, once each, in the order met.
     pub read: Vec<String>,
     pub written: Vec<String>,
+    /// For the run's record: the hash and the size of each file read, as it was when first
+    /// read, and of each file written, as last written; and each file of a data root that
+    /// was read, by the path the script writes, in the order met.
+    pub hashes_read: std::collections::BTreeMap<String, (String, u64)>,
+    pub hashes_written: std::collections::BTreeMap<String, (String, u64)>,
+    pub roots_read: Vec<(String, String, u64)>,
     /// The files read before this run had written them: what it found, not what it made.
     found: std::collections::BTreeSet<String>,
     /// The files W0704 has been raised for, so that each is warned about once.
@@ -136,11 +142,21 @@ impl<'a> ProjectFiles<'a> {
         span: Span,
         script: &str,
     ) {
+        // The record of the run keeps the hash of every file read (section 8.7, "Hashing").
+        let hash = hash();
+        let info = self.fs.metadata(path).ok();
+        let size = info.as_ref().map_or(0, |info| info.size);
+        if crate::paths::split_root(written).is_some() {
+            let mut seen = self.seen.borrow_mut();
+            if !seen.roots_read.iter().any(|(name, ..)| name == written) {
+                seen.roots_read
+                    .push((written.to_string(), hash.clone(), size));
+            }
+        }
         if let Some(schemas) = self.schemas
             && crate::paths::split_root(written).is_some()
         {
-            let hash = hash();
-            let modified = self.fs.metadata(path).ok().and_then(|m| m.modified);
+            let modified = info.as_ref().and_then(|m| m.modified);
             if let Some((_, previous)) = schemas.root_read(written, &hash, modified) {
                 // The time to the second, as a clock on the wall shows it.
                 let when = |t: Option<i64>| -> String {
@@ -168,6 +184,7 @@ impl<'a> ProjectFiles<'a> {
             let mut seen = self.seen.borrow_mut();
             if !seen.read.contains(&name) {
                 seen.read.push(name.clone());
+                seen.hashes_read.insert(name.clone(), (hash, size));
             }
             if !seen.written.contains(&name) {
                 seen.found.insert(name.clone());
@@ -493,6 +510,10 @@ impl Files for ProjectFiles<'_> {
             .write(&path, bytes)
             .map_err(|e| unwritable(e.to_string()))?;
         let mut seen = self.seen.borrow_mut();
+        seen.hashes_written.insert(
+            name.clone(),
+            (zeff_hash::hash_hex(bytes), bytes.len() as u64),
+        );
         if !seen.written.contains(&name) {
             seen.written.push(name);
         }
@@ -852,7 +873,17 @@ fn run_controlled(
             });
         }
     };
-    let mut output = Output::default();
+    let mut output = Output {
+        began: fs.now(),
+        ..Output::default()
+    };
+    // How long the run took by the same clock, for its record.
+    let took = |output: &Output| {
+        output
+            .began
+            .zip(fs.now())
+            .map(|(began, ended)| (ended - began).max(0))
+    };
     let checked = check_in_project(fs, project, script, text, registry);
     let source = Source::new(script, text);
     // `zeff run` stops at the first error (section 11); warnings from the check are shown.
@@ -874,6 +905,24 @@ fn run_controlled(
     }
     output.allowed = checked.allowed;
     let checked = checked.checked;
+    // A message of the check as the run's record keeps it, with the file and the line it
+    // points at.
+    let of_the_check = |message: &Diagnostic| {
+        let mut said = crate::interpreter::Said::of(message);
+        let file = message.file.as_deref().unwrap_or(script);
+        let within = if file == script {
+            Some(&source)
+        } else {
+            module_sources.get(file)
+        };
+        said.file = Some(file.to_string());
+        said.line = message
+            .labels
+            .first()
+            .zip(within)
+            .map(|(label, source)| source.line_of(label.span.start));
+        said
+    };
     if let Some(first) = checked
         .diagnostics
         .iter()
@@ -890,10 +939,13 @@ fn run_controlled(
                 .is_some_and(|l| l.span.start < first.labels.first().map_or(0, |f| f.span.start))
             {
                 output.stderr.push_str(&warning.render(&sources));
+                output.checked.push(of_the_check(warning));
             }
         }
         output.stderr.push_str(&first.render(&sources));
+        output.checked.push(of_the_check(first));
         said(&output);
+        output.took = took(&output);
         let internal = first.code.starts_with("Z9");
         return Outcome {
             output,
@@ -908,10 +960,11 @@ fn run_controlled(
             .iter()
             .find(|d| crate::pragmas::deniable(d))
     {
-        output
-            .stderr
-            .push_str(&crate::pragmas::denied(first).render(&sources));
+        let denied = crate::pragmas::denied(first);
+        output.stderr.push_str(&denied.render(&sources));
+        output.checked.push(of_the_check(&denied));
         said(&output);
+        output.took = took(&output);
         return Outcome {
             output,
             exit_code: 3,
@@ -926,6 +979,7 @@ fn run_controlled(
         .filter(|d| d.severity != Severity::Note)
     {
         output.stderr.push_str(&warning.render(&sources));
+        output.checked.push(of_the_check(warning));
     }
     said(&output);
     // The schema cache of the run: the data-root files it reads, and the columns of the
@@ -968,6 +1022,9 @@ fn run_controlled(
         let mut seen = files.seen.borrow_mut();
         output.files_read = std::mem::take(&mut seen.read);
         output.files_written = std::mem::take(&mut seen.written);
+        output.hashes_read = std::mem::take(&mut seen.hashes_read);
+        output.hashes_written = std::mem::take(&mut seen.hashes_written);
+        output.roots_read = std::mem::take(&mut seen.roots_read);
         output.imports_from_copies = std::mem::take(&mut files.from_copies.borrow_mut());
     }
     for (statement, columns) in std::mem::take(&mut output.produced) {
@@ -978,6 +1035,7 @@ fn run_controlled(
     }
     let _ = schemas.save();
     files.finish();
+    output.took = took(&output);
     match result {
         Ok(()) => Outcome {
             output,

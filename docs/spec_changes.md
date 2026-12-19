@@ -2122,3 +2122,15 @@ The page gains section 7, the public members of a fitted model with its coeffici
 ## 19 December 2026 — zeff_result_schema.md, sections 1, 3 and 9 to 14: plots, formulas, graphs and functions (release 0.11.0, step 27c)
 
 The page gains section 9, a plot as its scene, section 10, a formula, section 11, a causal graph, and section 12, a function. The state is now section 13 and what a reader may rely on section 14. Section 3 lists the seven new types, says that a `Term` that is an expression has a state, and no longer says that kinds are still to come. Section 1 names a plot and a formula among the values with a state. No other document changes.
+
+## 19 December 2026 — zeff_run_record.md, new; zeff_engine_specification.md, section 8.3, point 5; README.md: the Zeff run record, version 1 (#206, #134, #229, #372; release 0.11.0, step 28)
+
+A new public page says what every run keeps of itself: where the record lies and how it is named, every member with its type and meaning, the members kept empty for later commands, what is said of times, and how the records of 0.9.0 and 0.10.0 are still read. Section 8.3, point 5, of the Engine and Project Specification names the page where it names run records, and the README lists it. The page is in preview with the language until Zeff 1.0, as the result schema is.
+
+## 19 December 2026 — zeff_language_reference.md, section 10.2, the example of notes: a run's folder named to the second (release 0.11.0, step 28)
+
+The example of notes named a run's folder `.zeff/runs/2026-10-15T21-04/`, to the minute. Two runs within one minute need two names, so the folder is named to the second, `2026-10-15T21-04-07/`, and the run record's page says how a second run within one second is numbered. An error found while coding.
+
+## 19 December 2026 — zeff_open_decisions.md: new entry #419, `zeff run --replay` has no step (release 0.11.0, step 28)
+
+The option is in section 2.1 and promised for 0.11.0 by the page of W0703; the checklist had no step for it. Entered with three options and decided A under the standing instruction: built at 0.11.0 as step 30b, since `zeff verify` needs it. No normative text changes.

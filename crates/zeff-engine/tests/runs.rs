@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use zeff_engine::VERSION;
 use zeff_engine::fs::{FileInfo, FileSystem, MemoryFileSystem};
 use zeff_engine::project::Project;
-use zeff_engine::runs::{RunRecord, day_and_time, keep, kept};
+use zeff_engine::runs::{RunRecord, day_and_time, keep_provisional, kept};
 
 /// The files of a project in memory, with a clock that stands at one reading.
 struct Clocked {
@@ -192,7 +192,7 @@ fn records_are_kept_by_their_day_and_time_and_read_in_order() {
     let (fs, project) = project(Some(A_SUNDAY));
     let first = record(&fs, &project, 0);
     assert_eq!(
-        keep(&fs, &project.root, &first).unwrap(),
+        keep_provisional(&fs, &project.root, &first).unwrap(),
         PathBuf::from("/p/.zeff/runs/20261122-140322.toml")
     );
     // A second run within the same second, and a third.
@@ -201,11 +201,11 @@ fn records_are_kept_by_their_day_and_time_and_read_in_order() {
         ..first.clone()
     };
     assert_eq!(
-        keep(&fs, &project.root, &second).unwrap(),
+        keep_provisional(&fs, &project.root, &second).unwrap(),
         PathBuf::from("/p/.zeff/runs/20261122-140322-2.toml")
     );
     assert!(
-        keep(&fs, &project.root, &first)
+        keep_provisional(&fs, &project.root, &first)
             .unwrap()
             .ends_with("20261122-140322-3.toml")
     );
@@ -215,19 +215,19 @@ fn records_are_kept_by_their_day_and_time_and_read_in_order() {
         at: Some("09:00:00".to_string()),
         ..first.clone()
     };
-    keep(&fs, &project.root, &later).unwrap();
+    keep_provisional(&fs, &project.root, &later).unwrap();
     let undated = RunRecord {
         on: None,
         at: None,
         ..first.clone()
     };
     assert!(
-        keep(&fs, &project.root, &undated)
+        keep_provisional(&fs, &project.root, &undated)
             .unwrap()
             .ends_with("undated.toml")
     );
     assert!(
-        keep(&fs, &project.root, &undated)
+        keep_provisional(&fs, &project.root, &undated)
             .unwrap()
             .ends_with("undated-2.toml")
     );
@@ -240,15 +240,15 @@ fn records_are_kept_by_their_day_and_time_and_read_in_order() {
     assert_eq!(
         names,
         [
+            "20261122-140322.toml",
             "20261122-140322-2.toml",
             "20261122-140322-3.toml",
-            "20261122-140322.toml",
             "20261123-090000.toml",
-            "undated-2.toml",
             "undated.toml",
+            "undated-2.toml",
         ]
     );
-    assert_eq!(found[0].1, second);
+    assert_eq!(found[1].1, second);
     assert_eq!(found[3].1, later);
     // A project with no run has none.
     let (fresh, fresh_project) = project_named();

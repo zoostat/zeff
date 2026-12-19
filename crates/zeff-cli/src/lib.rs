@@ -1373,24 +1373,30 @@ fn run_command(
             Some(&listener),
         )
     };
-    // Kept for `zeff audit` (open decision #206): what this run was, in the project's folder
-    // of runs. A project that cannot be written is no reason for the run to fail, and nothing
-    // is printed for it.
+    let mut recorded: Option<String> = None;
+    // The run's record (Engine and Project Specification, section 2, "Recorded runs"): what
+    // this run was, in the project's folder of runs, and the closing line that names it, on
+    // standard error (section 2.1, "Running"). A project that cannot be written is no reason
+    // for the run to fail: the record is then left out, and so is the line.
     if let Ok(registry) = zeff_engine::registry::registry() {
-        let mut record = zeff_engine::runs::RunRecord::of(
+        let mut record = zeff_engine::run_record::Record::of(
             command.fs,
             &project,
             &shown,
             &text,
-            outcome.exit_code,
-            build_kind(),
+            &outcome,
+            &command.run_options(),
+            zeff_engine::run_record::Build {
+                version: VERSION.to_string(),
+                build: build_kind().to_string(),
+                target: Some(target_name()),
+                commit: Some(env!("ZEFF_BUILD_COMMIT").to_string()),
+                toolchain: Some(env!("ZEFF_BUILD_TOOLCHAIN").to_string()),
+                launcher: command.env.launcher.clone(),
+            },
             registry,
         );
-        // What the run read and wrote, so that a later run overwrites no file this one read
-        // and can name the run that wrote a file it reads (open decision #231, L1 and L3).
-        record.read = outcome.output.files_read.clone();
-        record.wrote = outcome.output.files_written.clone();
-        let _ = zeff_engine::runs::keep(command.fs, &project.root, &record);
+        recorded = zeff_engine::run_record::keep(command.fs, &project.root, &mut record).ok();
         if as_json {
             // Each statement with its result's type and dimensions, what it printed and said,
             // and what it depends on (open decision #175, C5).
@@ -1405,11 +1411,14 @@ fn run_command(
             );
             let _ = writeln!(
                 out,
-                "{{\"script\": {}, \"exit_code\": {}, \"width\": {}, \"stderr\": {}, \"statements\": {}}}",
+                "{{\"script\": {}, \"exit_code\": {}, \"width\": {}, \"stderr\": {}, \"record\": {}, \"statements\": {}}}",
                 zeff_diagnostics::json_string(&shown),
                 outcome.exit_code,
                 command.settings.width,
                 zeff_diagnostics::json_string(&outcome.output.stderr),
+                recorded
+                    .as_deref()
+                    .map_or("null".to_string(), zeff_diagnostics::json_string),
                 zeff_engine::statements::json(&statements)
             );
         }
@@ -1508,6 +1517,12 @@ fn run_command(
             if n == 1 { "statement" } else { "statements" },
             started.elapsed().as_millis()
         );
+    }
+    // The closing line. Under `--format json` the record is named in the output instead.
+    if let Some(recorded) = recorded
+        && !as_json
+    {
+        let _ = writeln!(err, "run recorded: {recorded}");
     }
     outcome.exit_code
 }

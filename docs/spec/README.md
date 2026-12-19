@@ -15,6 +15,7 @@ These are the documents an implementation must follow. Anything in them marked "
 | `zemp_specification.md` | The Zemp Specification, including the Zemp release plan. |
 | `zeff_parquet_profile.md` | The Zeff Parquet profile: what an Arrow or a Parquet file written by Zeff holds beyond the two formats (Engine Specification, section 8.7). |
 | `zeff_result_schema.md` | The Zeff result schema: a result as a JSON description and Arrow tables (Engine Specification, section 8.3, point 5). |
+| `zeff_run_record.md` | The Zeff run record: what every run keeps of itself in `.zeff/runs/` (Engine Specification, sections 2 and 8.3, point 5). |
 
 ## Supporting documents
 

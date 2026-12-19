@@ -51,8 +51,20 @@ fn out(o: &Output) -> String {
     String::from_utf8_lossy(&o.stdout).into_owned()
 }
 
+/// What was said on standard error, without the closing line of a run (`run recorded:
+/// .zeff/runs/<id>`), whose name is the time of the run: [`recorded`] gives that.
 fn err(o: &Output) -> String {
-    String::from_utf8_lossy(&o.stderr).into_owned()
+    String::from_utf8_lossy(&o.stderr)
+        .split_inclusive('\n')
+        .filter(|line| !line.starts_with("run recorded: "))
+        .collect()
+}
+
+/// The record a run named in its closing line, by its path from the project folder.
+fn recorded(o: &Output) -> Option<String> {
+    String::from_utf8_lossy(&o.stderr)
+        .lines()
+        .find_map(|line| line.strip_prefix("run recorded: ").map(str::to_string))
 }
 
 fn code(o: &Output) -> i32 {
@@ -1351,9 +1363,21 @@ fn every_sample_project_runs_to_its_stored_output() {
             out(&o)
         );
         assert!(
-            o.stderr == stderr,
+            err(&o).as_bytes() == stderr,
             "the messages of samples/{name} changed:\n{}",
             err(&o)
+        );
+        // The run's record, in the form this engine writes: read back, it is written again
+        // to the same bytes, so that it holds every member of the schema and no other.
+        let named = recorded(&o).unwrap_or_else(|| panic!("{name}: no record"));
+        let kept = std::fs::read_to_string(sample.join(&named).join("run.json")).unwrap();
+        let record = zeff_engine::run_record::Record::read(&kept)
+            .unwrap_or_else(|| panic!("{name}: the record does not read:\n{kept}"));
+        assert_eq!(record.text(), kept, "{name}");
+        assert_eq!(record.exit_code, 0, "{name}");
+        assert!(
+            record.statements.iter().all(|s| s.ran && !s.failed),
+            "{name}"
         );
         let checked = zeff(&sample, &["check"]);
         assert_eq!(code(&checked), 0, "{name}: {}", err(&checked));
@@ -3225,10 +3249,11 @@ words=({list}); CURRENT=$#words; _zeff; exit 0",
     }
 }
 
-/// Every `zeff run` leaves a small record in the project for `zeff audit` (open decision
-/// #206; release 0.9.0, step 22b), and says nothing of it: what a run prints is unchanged.
+/// Every `zeff run` leaves its record in the project (Engine and Project Specification,
+/// section 2, "Recorded runs"; release 0.11.0, step 28) and names it in its closing line, on
+/// standard error. The provisional record of releases 0.9.0 and 0.10.0 is no longer written.
 #[test]
-fn a_run_leaves_its_record_in_the_project_and_prints_nothing_for_it() {
+fn a_run_leaves_its_record_in_the_project_and_names_it_in_its_closing_line() {
     let (_dir, project) = demo();
     let runs = project.join(".zeff").join("runs");
     assert!(!runs.exists(), "a new project has no run");
@@ -3239,7 +3264,13 @@ fn a_run_leaves_its_record_in_the_project_and_prints_nothing_for_it() {
     .unwrap();
     let o = zeff(&project, &["run"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
-    // The script's own warnings and nothing else: no line is printed for the record.
+    // The script's own warnings, and after them the closing line, which is the last line of
+    // standard error and no part of standard output.
+    let said = String::from_utf8_lossy(&o.stderr).into_owned();
+    let last = said.lines().last().expect("a closing line");
+    let named = recorded(&o).expect("the run names its record");
+    assert_eq!(last, format!("run recorded: {named}"));
+    assert!(!out(&o).contains("run recorded"), "{}", out(&o));
     assert_eq!(
         err(&o)
             .lines()
@@ -3248,6 +3279,17 @@ fn a_run_leaves_its_record_in_the_project_and_prints_nothing_for_it() {
         0,
         "{}",
         err(&o)
+    );
+    // The name is a folder of the project that holds the record, called by the day and the
+    // time the run began: `.zeff/runs/2026-12-19T14-03-22`.
+    let id = named.strip_prefix(".zeff/runs/").expect("in the runs");
+    assert!(
+        id.len() >= 19
+            && id.as_bytes()[10] == b'T'
+            && id
+                .bytes()
+                .all(|b| b.is_ascii_digit() || b == b'-' || b == b'T'),
+        "{id}"
     );
     let records = |runs: &Path| -> Vec<String> {
         let mut names: Vec<_> = std::fs::read_dir(runs)
@@ -3258,22 +3300,59 @@ fn a_run_leaves_its_record_in_the_project_and_prints_nothing_for_it() {
         names.sort();
         names
             .iter()
-            .map(|path| std::fs::read_to_string(path).unwrap())
+            .map(|path| {
+                assert!(path.is_dir(), "no provisional record is written: {path:?}");
+                std::fs::read_to_string(path.join("run.json")).unwrap()
+            })
             .collect()
     };
     let kept = records(&runs);
     assert_eq!(kept.len(), 1);
-    let record = &kept[0];
-    for line in [
-        "format = 0\n".to_string(),
-        format!("engine = \"{VERSION}\"\n"),
-        "build = \"source\"\n".to_string(),
-        "\non = \"20".to_string(),
-        "script = \"scripts/main.zeff\"\nexit_code = 0\n".to_string(),
-        "[[call]]\nfunction = \"mean\"\npackage = \"data\"\noptions = [\"weights\"]\n".to_string(),
+    assert_eq!(
+        std::fs::read_to_string(project.join(&named).join("run.json")).unwrap(),
+        kept[0]
+    );
+    let record = zeff_engine::run_record::Record::read(&kept[0]).expect("a record");
+    assert_eq!(record.id, id);
+    assert_eq!(record.text(), kept[0], "written as this engine writes it");
+    // What the build says of itself, as `zeff version --verbose` gives it.
+    assert_eq!(
+        (record.engine.version.as_str(), record.engine.build.as_str()),
+        (VERSION, "source")
+    );
+    let version = zeff(&project, &["version", "--verbose"]);
+    for fact in [
+        &record.engine.target,
+        &record.engine.commit,
+        &record.engine.toolchain,
     ] {
-        assert!(record.contains(&line), "{line:?} in\n{record}");
+        let fact = fact.as_deref().expect("the build says it");
+        assert!(out(&version).contains(fact), "{fact} in {}", out(&version));
     }
+    assert_eq!(
+        (record.script.as_str(), record.exit_code),
+        ("scripts/main.zeff", 0)
+    );
+    assert!(
+        record.calls.iter().any(|call| {
+            (call.function.as_str(), call.package.as_str()) == ("mean", "data")
+                && call.options == ["weights"]
+        }),
+        "{:?}",
+        record.calls
+    );
+    // Each statement with when it began and how long it took.
+    assert_eq!(record.statements.len(), 2);
+    for statement in &record.statements {
+        assert!(statement.ran && statement.began.is_some() && statement.duration_us.is_some());
+    }
+    assert!(record.duration_us.is_some() && record.on.is_some() && record.at.is_some());
+    // Under `--format json` the record is named in the output, and nothing is said.
+    let o = zeff(&project, &["run", "--format", "json"]);
+    assert_eq!(code(&o), 0);
+    assert_eq!(String::from_utf8_lossy(&o.stderr), "");
+    assert!(out(&o).contains("\"record\": \".zeff/runs/"), "{}", out(&o));
+    assert_eq!(records(&runs).len(), 2);
     // A run that stops is a run, with how it ended; `check` and `eval` are not runs.
     std::fs::write(
         project.join("scripts/main.zeff"),
@@ -3282,15 +3361,18 @@ fn a_run_leaves_its_record_in_the_project_and_prints_nothing_for_it() {
     .unwrap();
     let o = zeff(&project, &["run"]);
     assert_eq!(code(&o), 1);
+    assert!(recorded(&o).is_some(), "a run that stops is recorded");
     let _ = zeff(&project, &["check"]);
     let _ = zeff(&project, &["eval", "1 + 1"]);
     let kept = records(&runs);
-    assert_eq!(kept.len(), 2);
+    assert_eq!(kept.len(), 3);
     assert!(
-        kept.iter().any(|record| record.contains("exit_code = 1\n")),
+        kept.iter()
+            .any(|record| record.contains("\"exit_code\": 1,\n")),
         "{kept:?}"
     );
-    // A project that cannot be written still runs, and says nothing more.
+    // A project that cannot be written still runs: the record is left out, and so is the
+    // line.
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -3299,10 +3381,14 @@ fn a_run_leaves_its_record_in_the_project_and_prints_nothing_for_it() {
         let o = zeff(&project, &["run"]);
         std::fs::set_permissions(&runs, std::fs::Permissions::from_mode(0o755)).unwrap();
         assert_eq!(
-            (code(&o), out(&o).as_str(), err(&o).as_str()),
+            (
+                code(&o),
+                out(&o).as_str(),
+                String::from_utf8_lossy(&o.stderr).as_ref()
+            ),
             (0, "2\n", "")
         );
-        assert_eq!(records(&runs).len(), 2);
+        assert_eq!(records(&runs).len(), 3);
     }
 }
 
@@ -3626,23 +3712,53 @@ fn a_script_writes_into_output_and_reads_nothing_of_the_engines() {
     let o = zeff(&project, &["run", "scripts/make.zeff"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
     // The records hold what each run read and wrote.
-    let mut records: Vec<String> = std::fs::read_dir(project.join(".zeff/runs"))
-        .unwrap()
-        .flatten()
-        .filter(|entry| entry.path().extension().is_some_and(|e| e == "toml"))
-        .map(|entry| std::fs::read_to_string(entry.path()).unwrap())
-        .collect();
-    records.retain(|record| record.contains("exit_code = 0"));
+    let mut records: Vec<zeff_engine::run_record::Record> =
+        std::fs::read_dir(project.join(".zeff/runs"))
+            .unwrap()
+            .flatten()
+            .filter(|entry| entry.path().is_dir())
+            .map(|entry| std::fs::read_to_string(entry.path().join("run.json")).unwrap())
+            .map(|text| zeff_engine::run_record::Record::read(&text).expect("a record"))
+            .collect();
+    records.retain(|record| record.exit_code == 0);
+    let paths = |record: &zeff_engine::run_record::Record| -> (Vec<String>, Vec<String>) {
+        (
+            record.read.iter().map(|file| file.path.clone()).collect(),
+            record.wrote.iter().map(|file| file.path.clone()).collect(),
+        )
+    };
     assert!(
-        records.iter().any(|record| record
-            .contains("read = [\"data/wages.csv\"]\nwrote = [\"output/clean.csv\"]\n")),
+        records.iter().any(|record| paths(record)
+            == (
+                vec!["data/wages.csv".to_string()],
+                vec!["output/clean.csv".to_string()]
+            )),
         "{records:?}"
     );
     assert!(
         records
             .iter()
-            .any(|record| record.contains("read = [\"output/clean.csv\"]\n")),
+            .any(|record| paths(record).0 == ["output/clean.csv"]),
         "{records:?}"
+    );
+    // Each file with the hash of its bytes: what one run wrote is what the next read.
+    let made = records
+        .iter()
+        .find_map(|record| record.wrote.first())
+        .expect("a file written");
+    let used = records
+        .iter()
+        .find_map(|record| {
+            record
+                .read
+                .iter()
+                .find(|file| file.path == "output/clean.csv")
+        })
+        .expect("the file read");
+    assert_eq!((&made.hash, made.bytes), (&used.hash, used.bytes));
+    assert_eq!(
+        made.hash,
+        zeff_engine::run_record::hash_of(&std::fs::read(project.join("output/clean.csv")).unwrap())
     );
     // With `data/` declared writable, the input a run has read is still not replaced by a
     // later run of another script.

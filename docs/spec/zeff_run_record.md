@@ -1,0 +1,278 @@
+# The Zeff run record, version 1
+
+This page says what Zeff keeps of every run of a script: what ran, on which engine, when, what it read and wrote, what it said, and each statement with its time. It is for anyone who reads a record in another tool, and for the commands of Zeff that read records: `zeff audit`, `zeff runs`, `zeff export replication` and `zeff verify`.
+
+The page is published with Zeff 0.11.0. It belongs to the Engine and Project Specification, section 2 ("Recorded runs"), section 2.1 ("Running") and section 8.3, point 5: "Everything that leaves the engine has a versioned schema".
+
+## 1. The rule of the record
+
+Every `zeff run` writes one record, whether the script ran to its end, stopped at an error or was refused by the check. `zeff check`, `zeff eval`, `zeff test` and the console write none.
+
+- The record is one JSON object in UTF-8, written with two spaces a level and a line break at the end.
+- It lies in the project, in a folder of its own that carries the run's name: `.zeff/runs/<id>/run.json`.
+- The name is the day and the time the run began by the machine's clock, `2026-12-19T14-03-22`. A second run that began within the same second is `2026-12-19T14-03-22-2`, a third `-3`. A run on a machine with no clock is `undated`, then `undated-2`.
+- The last line a run writes on standard error names the record: `run recorded: .zeff/runs/2026-12-19T14-03-22`. Under `--format json` nothing is written on standard error, and the output's member `record` holds the same path.
+- A project that cannot be written still runs. The record is then left out, and so is the line.
+
+The record stays in the project and is sent nowhere. The `.gitignore` that `zeff new` writes leaves `.zeff/runs/` out of a repository.
+
+Every member of this page is always written. A member that has nothing to hold is `null`, `false` or an empty list, as its row says. The members of section 12 are kept for commands that come later and are empty until then, so that the form need not change when those commands come.
+
+The version is the member `zeff_run`. A member may be added to version 1, and a reader passes by a member it does not know. No member of version 1 is removed or changes its meaning. The version changes only with an edition of the language.
+
+Until Zeff 1.0 the language is in its preview edition, and so is this record: a release may change it, and its notes then say what changed.
+
+## 2. The record's members
+
+*Members of the record.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `zeff_run` | number | The version of this form: 1 |
+| `id` | text | The run's name, which is its folder's |
+| `engine` | object | What the engine says of itself (section 3) |
+| `script` | text | The script, by its path from the project folder: `scripts/main.zeff` |
+| `script_hash` | text | The hash of the script's text as it was run (section 8) |
+| `on` | text or null | The day the run began, `2026-12-19`; null on a machine with no clock |
+| `at` | text or null | The time of day it began, `14:03:22`; null with `on` |
+| `duration_us` | number or null | How long the run took, in microseconds (section 13) |
+| `exit_code` | number | How the run ended: 0, 1 for an error of the script, 2 for an internal error, 3 for a warning that `--deny-warnings` refused |
+| `options` | object | How the run was asked for (section 4) |
+| `seeds` | list | The seed in force, from the statement that set it (section 5) |
+| `clock` | list | Each reading of the clock by the script (section 5) |
+| `messages` | list | Every error, warning and note the run printed (section 6) |
+| `silenced` | list | Every warning a pragma silenced, with its reason (section 7) |
+| `read` | list | Every file the run read (section 8) |
+| `wrote` | list | Every file the run wrote (section 8) |
+| `calls` | list | Every distinct call of a built-in function (section 9) |
+| `statements` | list | Each statement of the script (section 10) |
+| `fits` | list | Each fitted model the script bound, with what was done with it (section 11) |
+| `previous` | null | Kept for later (section 12) |
+| `plan` | null | Kept for later (section 12) |
+| `declared` | list, empty | Kept for later (section 12) |
+| `signature` | null | Kept for later (section 12) |
+| `git` | null | Kept for later (section 12) |
+| `stand_ins` | list, empty | Kept for later (section 12) |
+| `anonymous` | false | Kept for later (section 12) |
+| `certificates` | list, empty | Kept for later (section 12) |
+| `external` | list, empty | Kept for later (section 12) |
+| `fetched` | list, empty | Kept for later (section 12) |
+| `peak_memory_bytes` | null | Kept for later (section 12) |
+
+## 3. The engine
+
+What `zeff version --verbose` prints of the build that ran the script.
+
+*Members of `engine`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `version` | text | The engine's version: `0.11.0` |
+| `build` | text | `official` for a build of the release workflow, `source` for any other |
+| `target` | text or null | The machine it was built for, as the archives name it: `macos-arm64` |
+| `commit` | text or null | The commit of the sources, twelve characters |
+| `toolchain` | text or null | The compiler, as it names itself |
+| `launcher` | text or null | The version of the launcher that started the engine; null for an engine run on its own |
+
+A host that does not know one of the last four writes null.
+
+## 4. The options
+
+Only the options that bear on what a run gives.
+
+*Members of `options`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `width` | number | The page width frames and tables were printed at |
+| `deny_warnings` | true or false | Whether `--deny-warnings` was given |
+| `memory` | number or null | The memory budget in bytes that `--memory` gave; null where the option was not given |
+
+## 5. Seeds and the clock
+
+`seeds` holds the seed in force, at the statement from which it was: the statement that calls `seed(n)` or, in a script that sets none, the first statement that drew random numbers, for which the engine chose one. A script sets its seed once, so the list has one item, or none for a script that neither sets a seed nor draws.
+
+*Members of `seeds`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `statement` | number | The statement, by its `index` (section 10) |
+| `seed` | number | The seed in force from that statement on |
+| `chosen` | true or false | True where the engine chose it, false where the script gave it |
+
+`clock` has one item for each call of `today()` or `now()` (W0703), in the order made.
+
+*Members of `clock`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `statement` | number | The statement that read the clock |
+| `function` | text | `today` or `now` |
+| `value` | text | What it gave, as it is printed: `2026-12-19` for `today`, `2026-12-19T14:03:22.123456` for `now` |
+
+## 6. Messages
+
+Every error, warning and note the run printed, in the order printed: first those of the check, before any statement ran, then each statement's. A warning printed once for many cases is one item, as it was printed. A warning that `--deny-warnings` refused is here as the error it was made.
+
+*Members of `messages`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `statement` | number or null | The statement that raised it; null for a message of the check |
+| `file` | text or null | For a message of the check, the file it points at; null for a statement's message |
+| `line` | number or null | The line it points at: for a statement's message, the line the statement begins on |
+| `code` | text or null | The code, `W1001`; null for a note that has none |
+| `severity` | text | `error`, `warning` or `note` |
+| `message` | text | The message's own sentence, without its code, its place and its advice |
+
+A message is kept in full. One that quotes rows of the data, as an error of the data does, holds those values (Language Reference, section 11.1).
+
+## 7. Silenced warnings
+
+Each warning that a pragma `// zeff: allow(CODE) reason` silenced, in the order raised. None of them is among `messages`.
+
+*Members of `silenced`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `code` | text | The warning's code |
+| `file` | text | The file the pragma stands in |
+| `line` | number | The line of the statement the pragma stands on |
+| `reason` | text | The reason the pragma gives |
+| `message` | text | The warning as it would have been printed |
+
+## 8. Files and hashes
+
+Every hash of a record is written with its algorithm's name: `blake3:` and the 64 hexadecimal digits of the BLAKE3 hash of the bytes (Engine and Project Specification, section 8.7, "Hashing").
+
+`read` lists every file the run read, once each, in the order first read: the files of the project, then the files of data roots. A dataset shipped with Zeff is no file of the project and is not listed: the engine's version fixes it.
+
+*Members of `read`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `path` | text | A file of the project by its path from the project folder, `data/wages.csv`; a file of a data root by the path a script writes, `lfs:wages.parquet` |
+| `hash` | text | The hash of the file's bytes as they were when the run first read it |
+| `bytes` | number | The file's size in bytes |
+| `root` | text or null | The data root's name, for a file of one; null for a file of the project |
+| `from_copy` | true or false | True where an `import` took the frame from its copy in the import cache and did not parse the file. The hash is then the one kept with the copy, which holds while the file's size and times are unchanged |
+| `written_by` | null | Kept for the run that wrote the file |
+
+`wrote` lists every file the run wrote, once each, in the order first written.
+
+*Members of `wrote`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `path` | text | The file, by its path from the project folder: `output/table.csv` |
+| `hash` | text | The hash of the bytes the run last wrote to it |
+| `bytes` | number | Their count |
+
+## 9. Calls
+
+Every distinct call of a built-in function in the script and in the functions of the project it reaches, each pair of a function and the options written kept once, in the order of the names. The calls are read from the checked script and not traced as it runs: a call in a branch that was not taken is among them. `zeff audit` reads this list against the known wrong results.
+
+*Members of `calls`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `function` | text | The function's name: `reg` |
+| `package` | text | Its package: `regress` |
+| `options` | list of text | The options written at the call, by name, in the order of the names |
+
+## 10. Statements
+
+One item for each statement of the script, in order, whether it ran or not. A statement is a `let`, a `print`, an expression on a line of its own, or a loop with everything inside it.
+
+*Members of `statements`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `index` | number | Its place among the statements, from 1 |
+| `line` | number | The line it begins on |
+| `end_line` | number | The line it ends on |
+| `ran` | true or false | Whether the run reached it. A run that stops leaves the statements after it not run |
+| `failed` | true or false | Whether the run stopped at it |
+| `name` | text or null | The name a `let` binds |
+| `type` | text or null | The type of its result, as `type_of` names it: `Frame`, `RegFit`, `Float`. Null for a statement that gives no value or did not run |
+| `rows` | number or null | The rows of a frame or a printed table |
+| `columns` | number or null | The variables of a frame, the columns of a table |
+| `length` | number or null | The length of a column or a list, the fields of a record |
+| `n` | number or null | The observations a fit or a test used |
+| `began` | text or null | When it began, `2026-12-19T14:03:22.123456` (section 13) |
+| `duration_us` | number or null | How long it took, in microseconds (section 13) |
+| `cached` | true or false | Whether its result came from the result cache and was not computed |
+| `result` | null | Kept for the hash of the statement's result |
+| `printed` | text or null | The hash of what it printed on standard output; null where it printed nothing |
+| `reads` | list of numbers | The earlier statements whose bindings it reads, by their `index` |
+| `calls` | list | The built-in functions called inside it, as in section 9 |
+| `functions` | list of text | The functions of the project it calls or names |
+| `drew` | true or false | Whether it drew from the run's stream of random numbers |
+
+*Members of `statements.calls`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `function` | text | As in section 9 |
+| `package` | text | As in section 9 |
+| `options` | list of text | As in section 9 |
+
+## 11. Fits
+
+One item for each fitted model that a `let` bound: a result whose type ends in `Fit`. `applied` lists what the script then did with it: every built-in function called inside a later statement that reads the binding. Whether a fit has had a given check is read from here.
+
+*Members of `fits`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `statement` | number | The statement that bound it |
+| `name` | text | The name it was bound to |
+| `type` | text | `RegFit`, `GlmFit` or `IvFit` |
+| `applied` | list | The calls of the later statements that read it |
+
+*Members of `fits.applied`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `statement` | number | The later statement |
+| `function` | text | As in section 9 |
+| `package` | text | As in section 9 |
+| `options` | list of text | As in section 9 |
+
+A function applied to something made from the fit in an earlier statement, as a test of residuals bound by a `let` of their own, is found through `reads`.
+
+## 12. Members kept for later commands
+
+These are written by every run and are empty. A later release fills them without a change of version.
+
+| Member | Empty as | Kept for |
+| --- | --- | --- |
+| `previous` | null | The hash of the record before this one, so that a record taken out of a history leaves a gap |
+| `plan` | null | The stamp of a plan made before the data were read |
+| `declared` | empty list | The checksums an author declares for the sources |
+| `signature` | null | The author's signature of the record, with the public key |
+| `git` | null | The Git commit the project was at, and whether it had changes not committed |
+| `stand_ins` | empty list | Stand-in data supplied for a data root that may not be shared |
+| `anonymous` | false | Whether what names the author was left out for review |
+| `certificates` | empty list | Statements signed by someone who verified the run on data that may not be shared |
+| `external` | empty list | The external steps the run made, which no rerun verifies |
+| `fetched` | empty list | The responses fetched from outside, each with its hash |
+| `peak_memory_bytes` | null | The most memory the run held |
+
+## 13. Times
+
+`on`, `at`, `duration_us` and each statement's `began` and `duration_us` are read from the machine's clock: local time with no zone, as a `DateTime` of the language has none. On a machine with no clock they are null and the run is `undated`.
+
+They are facts of one run on one machine and differ at every run. No hash holds them, and nothing compares them: two runs that differ only in their times are the same run.
+
+## 14. Records of releases 0.9.0 and 0.10.0
+
+Those releases kept a smaller, provisional record for `zeff audit`: one file `.zeff/runs/<day>-<time>.toml` with `format = 0`, the engine, the day, the script, the exit code, the calls and, from 0.11.0's own development builds, the files read and written. No run writes that form any longer. It is still read: `zeff audit` reads the records of both forms in the order of the runs, and a run that finds a file written or read by an earlier run names that run from a record of either form.
+
+## 15. What a reader may rely on
+
+- One record for every run, under a name that sorts in the order of the runs.
+- Every member of sections 2 to 11 present, with the type its row gives.
+- A hash that names its algorithm, and that is the same for the same bytes on every machine.
+- `messages`, `silenced`, `read`, `wrote`, `calls` and `statements` without their times the same for two runs of the same script on the same files, engine and options, whatever the machine, where the script sets its seed if it draws and does not read the clock.
+- Nothing of the data beyond what a message quotes: no value of a result, no row of a frame.

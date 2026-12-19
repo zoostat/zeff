@@ -1235,6 +1235,7 @@ mod tests {
                         result: None,
                         drew: false,
                         error: None,
+                        ..StatementOutput::default()
                     })
                     .into_iter()
                     .collect(),

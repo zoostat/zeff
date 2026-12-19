@@ -14,7 +14,7 @@ use zeff_engine::fs::{FileSystem, MemoryFileSystem};
 use zeff_engine::paths::PathProblem;
 use zeff_engine::project::Project;
 use zeff_engine::run::{Outcome, run_script};
-use zeff_engine::runs::{RunRecord, earlier, keep, kept_texts};
+use zeff_engine::runs::{RunRecord, earlier, keep_provisional, kept_texts};
 
 const WAGES: &str = "id,wage\n1,23.4\n2,19.0\n";
 
@@ -66,7 +66,7 @@ fn run_kept(fs: &MemoryFileSystem, project: &Project, script: &str, text: &str) 
     );
     record.read = outcome.output.files_read.clone();
     record.wrote = outcome.output.files_written.clone();
-    keep(fs, &project.root, &record).expect("the record is kept");
+    keep_provisional(fs, &project.root, &record).expect("the record is kept");
     if let Some(now) = fs.now() {
         fs.set_clock(now + 60_000_000);
     }

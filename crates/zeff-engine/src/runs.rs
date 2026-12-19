@@ -4,8 +4,11 @@
 //! script, how the run ended, and the built-in functions the script and the project's
 //! functions call, each with the options written at the call.
 //!
-//! The form is provisional and the file says so: the run record of release 0.11.0, with its
-//! versioned schema, the hashes of the inputs and of every statement's result, replaces it.
+//! That form was provisional and its file says so. From release 0.11.0 a run writes the run
+//! record of [`crate::run_record`], under a versioned schema, and the provisional form is no
+//! longer written by a run. It is still read: [`RunRecord`] is what `zeff audit` and the rules
+//! on the files of a project need of a run, read from a record of either form, and the
+//! writer of the provisional form stays so that the reading of such records stays tested.
 //! The calls are read from the checked script, not traced as it runs: a call in a branch that
 //! was not taken is among them, which errs on the side of saying so.
 
@@ -65,43 +68,7 @@ pub fn calls_of(program: &Program, script: &str, registry: &Registry) -> Vec<Cal
         let ExprKind::Call(call) = &expr.kind else {
             return;
         };
-        let registered = registry.named(&call.name);
-        let spec = registered
-            .iter()
-            .find(|known| {
-                known.spec.package == call.package && known.spec.params.len() == call.args.len()
-            })
-            .or_else(|| {
-                registered
-                    .iter()
-                    .find(|known| known.spec.package == call.package)
-            });
-        let mut options: BTreeSet<String> = BTreeSet::new();
-        if let Some(known) = spec {
-            let params = &known.spec.params;
-            // What was written, not what the check filled in with a default.
-            let written = call.order.iter().filter_map(|slot| match slot {
-                Slot::Param(at) => Some(*at),
-                _ => None,
-            });
-            // An option a spread fills is written too, for all the audit can tell.
-            let spread = call
-                .spreads
-                .iter()
-                .flat_map(|spread| spread.targets.iter().map(|(_, at)| *at));
-            for at in written.chain(spread) {
-                if let Some(param) = params.get(at)
-                    && param.option
-                {
-                    options.insert(param.name.to_string());
-                }
-            }
-        }
-        found.insert(CallMade {
-            function: call.name.clone(),
-            package: call.package.clone(),
-            options: options.into_iter().collect(),
-        });
+        found.insert(call_made(call, registry));
     };
     walk(program, script, true, &mut tell);
     let mut files: Vec<&str> = program
@@ -116,6 +83,48 @@ pub fn calls_of(program: &Program, script: &str, registry: &Registry) -> Vec<Cal
         walk(program, file, false, &mut tell);
     }
     found.into_iter().collect()
+}
+
+/// A call of a built-in function as a record keeps it: its name, its package and the options
+/// written at the call.
+pub fn call_made(call: &zeff_ir::Call, registry: &Registry) -> CallMade {
+    let registered = registry.named(&call.name);
+    let spec = registered
+        .iter()
+        .find(|known| {
+            known.spec.package == call.package && known.spec.params.len() == call.args.len()
+        })
+        .or_else(|| {
+            registered
+                .iter()
+                .find(|known| known.spec.package == call.package)
+        });
+    let mut options: BTreeSet<String> = BTreeSet::new();
+    if let Some(known) = spec {
+        let params = &known.spec.params;
+        // What was written, not what the check filled in with a default.
+        let written = call.order.iter().filter_map(|slot| match slot {
+            Slot::Param(at) => Some(*at),
+            _ => None,
+        });
+        // An option a spread fills is written too, for all the audit can tell.
+        let spread = call
+            .spreads
+            .iter()
+            .flat_map(|spread| spread.targets.iter().map(|(_, at)| *at));
+        for at in written.chain(spread) {
+            if let Some(param) = params.get(at)
+                && param.option
+            {
+                options.insert(param.name.to_string());
+            }
+        }
+    }
+    CallMade {
+        function: call.name.clone(),
+        package: call.package.clone(),
+        options: options.into_iter().collect(),
+    }
 }
 
 /// The day and the time of day of a clock's reading, microseconds since 1970 by the local
@@ -243,6 +252,27 @@ impl RunRecord {
 
     /// Read a record's file; `None` for one that is not a record of this form.
     pub fn read(text: &str) -> Option<RunRecord> {
+        // The run record of release 0.11.0 is JSON; the provisional form is TOML.
+        if text.trim_start().starts_with('{') {
+            let record = crate::run_record::Record::read(text)?;
+            return Some(RunRecord {
+                engine: record.engine.version,
+                build: record.engine.build,
+                on: record.on,
+                at: record.at,
+                script: record.script,
+                exit_code: record.exit_code,
+                calls: record.calls,
+                // The files of the project: a data root's file is no file a script writes.
+                read: record
+                    .read
+                    .into_iter()
+                    .filter(|file| file.root.is_none())
+                    .map(|file| file.path)
+                    .collect(),
+                wrote: record.wrote.into_iter().map(|file| file.path).collect(),
+            });
+        }
         let document = DeTable::parse(text).ok()?;
         let table = document.get_ref();
         let text_at = |table: &DeTable<'_>, key: &str| match table.get(key)?.get_ref() {
@@ -329,12 +359,50 @@ pub fn kept_texts(fs: &dyn FileSystem, root: &Path) -> Vec<String> {
     for part in FOLDER.split('/') {
         folder.push(part);
     }
-    let mut names = fs.list(&folder).unwrap_or_default();
-    names.retain(|name| name.ends_with(".toml"));
-    names.sort();
-    names
+    records_in(fs, &folder)
         .into_iter()
-        .filter_map(|name| fs.read_to_string(&folder.join(name)).ok())
+        .map(|(_, text)| text)
+        .collect()
+}
+
+/// Where a record's name puts it among the runs: by the day and the time in the name, then
+/// by the number given to a second run of one second; a run that had no clock comes last.
+/// A record of release 0.11.0 is named `2026-12-19T14-03-22`, a provisional one
+/// `20261219-140322`, and both are read in the order of the runs.
+fn place(stem: &str) -> (bool, String, u64) {
+    let digits: String = stem.chars().filter(char::is_ascii_digit).collect();
+    if digits.len() >= 14 {
+        let (when, number) = digits.split_at(14);
+        (false, when.to_string(), number.parse().unwrap_or(0))
+    } else {
+        (true, String::new(), digits.parse().unwrap_or(0))
+    }
+}
+
+/// The text of every record in `folder`, each with its name, in the order of the runs: a
+/// record of release 0.11.0 is `<name>/run.json`, a provisional one `<name>.toml`.
+fn records_in(fs: &dyn FileSystem, folder: &Path) -> Vec<(String, String)> {
+    let mut found: Vec<(String, String, PathBuf)> = fs
+        .list(folder)
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|name| {
+            let path = folder.join(&name);
+            match name.strip_suffix(".toml") {
+                Some(stem) => Some((stem.to_string(), name.clone(), path)),
+                None if fs.is_dir(&path) => {
+                    let file = path.join(crate::run_record::FILE);
+                    fs.is_file(&file)
+                        .then(|| (name.clone(), name.clone(), file))
+                }
+                None => None,
+            }
+        })
+        .collect();
+    found.sort_by(|a, b| (place(&a.0), &a.1).cmp(&(place(&b.0), &b.1)));
+    found
+        .into_iter()
+        .filter_map(|(_, name, path)| Some((name, fs.read_to_string(&path).ok()?)))
         .collect()
 }
 
@@ -357,9 +425,15 @@ pub fn earlier(texts: &[String], name: &str) -> Earlier {
     found
 }
 
-/// Keep `record` in the project's folder of runs, under a name made of its day and time; the
-/// path it was written to.
-pub fn keep(fs: &dyn FileSystem, root: &Path, record: &RunRecord) -> std::io::Result<PathBuf> {
+/// Keep `record` in the project's folder of runs in the provisional form of releases 0.9.0
+/// and 0.10.0, under a name made of its day and time; the path it was written to. No run
+/// writes this form any longer ([`crate::run_record::keep`] writes a run's record): it is
+/// here for the tests of reading such records.
+pub fn keep_provisional(
+    fs: &dyn FileSystem,
+    root: &Path,
+    record: &RunRecord,
+) -> std::io::Result<PathBuf> {
     let mut folder = root.to_path_buf();
     for part in FOLDER.split('/') {
         folder.push(part);
@@ -389,14 +463,8 @@ pub fn kept(fs: &dyn FileSystem, root: &Path) -> Vec<(String, RunRecord)> {
     for part in FOLDER.split('/') {
         folder.push(part);
     }
-    let mut names = fs.list(&folder).unwrap_or_default();
-    names.retain(|name| name.ends_with(".toml"));
-    names.sort();
-    names
+    records_in(fs, &folder)
         .into_iter()
-        .filter_map(|name| {
-            let text = fs.read_to_string(&folder.join(&name)).ok()?;
-            Some((name, RunRecord::read(&text)?))
-        })
+        .filter_map(|(name, text)| Some((name, RunRecord::read(&text)?)))
         .collect()
 }

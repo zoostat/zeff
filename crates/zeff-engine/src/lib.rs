@@ -42,6 +42,7 @@ pub mod readers_file;
 pub mod registry;
 pub mod result_schema;
 pub mod run;
+pub mod run_record;
 pub mod runs;
 pub mod schemas;
 pub mod scratch;

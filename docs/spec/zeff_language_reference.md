@@ -1331,7 +1331,7 @@ Warnings and notes print under the output they belong to and are kept in the run
 
 ```
 note: 211 values of wage read as NA from na_values -99 (line 5)
-note: seed 20261015 set at line 2; recorded in .zeff/runs/2026-10-15T21-04/
+note: seed 20261015 set at line 2; recorded in .zeff/runs/2026-10-15T21-04-07/
 warning[W0204]: 12 rows gave −Inf from log(sales) where sales = 0 (line 9 of another script)
   = help: use log1p(sales), or filter with where(sales > 0) first
 ```

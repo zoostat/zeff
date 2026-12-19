@@ -15,7 +15,7 @@ use zeff_core::value::{
     ColumnExpr, Failure, Formula as FormulaValue, Frame, FunctionValue, Term as TermValue,
     TypeValue, Value,
 };
-use zeff_diagnostics::{Diagnostic, Source, Span, did_you_mean};
+use zeff_diagnostics::{Diagnostic, Severity, Source, Span, did_you_mean};
 use zeff_ir::BindingKind;
 use zeff_ir::ir::{Arm, BinaryOp, Block, Term, TermKind, TermStep, UnaryOp};
 use zeff_ir::{BuiltinForm, Call, Expr, ExprKind, Program, RecordField, Slot, Statement, Ty};
@@ -38,6 +38,45 @@ pub struct StatementOutput {
     /// diagnostic: its code, message, place, advice and, for an error raised inside a
     /// function or a loop, its chain as fields (C22 of open decision #175).
     pub error: Option<String>,
+    /// When it began, by the clock of the run's file system (microseconds since 1970 by the
+    /// local wall clock), and how long it took in microseconds; none where the run has no
+    /// clock. Facts of one run on one machine, for its record: no result rests on them.
+    pub began: Option<i64>,
+    pub took: Option<i64>,
+    /// Each message it raised, as its record keeps it: the warnings and notes printed, in
+    /// the order printed, and the error that stopped the run at it.
+    pub said: Vec<Said>,
+    /// The seed in force when it ended, and whether the engine chose it.
+    pub seed: Option<(i64, bool)>,
+}
+
+/// A message of a run, for its record: the code, the kind and the message's own sentence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Said {
+    pub code: String,
+    /// `error`, `warning` or `note`.
+    pub severity: &'static str,
+    pub message: String,
+    /// The file and the line it points at, where it points at one: the check's messages do,
+    /// a statement's are at the statement.
+    pub file: Option<String>,
+    pub line: Option<u32>,
+}
+
+impl Said {
+    pub fn of(message: &Diagnostic) -> Said {
+        Said {
+            code: message.code.clone(),
+            severity: match message.severity {
+                Severity::Error => "error",
+                Severity::Warning => "warning",
+                Severity::Note => "note",
+            },
+            message: message.message.clone(),
+            file: None,
+            line: None,
+        }
+    }
 }
 
 /// What a statement's result is, for an interface that says it beside the statement (C5 of
@@ -126,6 +165,18 @@ pub struct Output {
     /// and Project Specification, section 8.7), each as the script writes its path, once for
     /// each import, in the order met.
     pub imports_from_copies: Vec<String>,
+    /// For the run's record: the hash of each file of the project that was read, as it was
+    /// when first read, and of each that was written, as last written, with its size in
+    /// bytes, by the names of the two lists above; and each file of a data root that was
+    /// read, by the path the script writes (`lfs:wages.parquet`), in the order met.
+    pub hashes_read: std::collections::BTreeMap<String, (String, u64)>,
+    pub hashes_written: std::collections::BTreeMap<String, (String, u64)>,
+    pub roots_read: Vec<(String, String, u64)>,
+    /// The messages of the check that were shown before the run began.
+    pub checked: Vec<Said>,
+    /// When the run began and how long it took, as each statement's are kept.
+    pub began: Option<i64>,
+    pub took: Option<i64>,
 }
 
 /// An `assert` evaluated under `zeff test`, where a failed one is kept and the script carries
@@ -724,6 +775,7 @@ impl<'a> Interpreter<'a> {
             // The value of a statement that is an expression, for what is said of its result.
             let mut given: Option<ResultFacts> = None;
             let drawn_before = self.random.drawing;
+            let began = self.files.now();
             let evaluation = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 if let Some(budget) = self.budget
                     && !cancelled
@@ -828,6 +880,23 @@ impl<'a> Interpreter<'a> {
                 None => result,
             };
             let failed = result.is_err();
+            // For the run's record: what was printed of the statement's messages, and the
+            // error it stopped on.
+            let mut said: Vec<Said> = messages
+                .iter()
+                .map(|message| {
+                    if refused && crate::pragmas::deniable(message) {
+                        Said::of(&crate::pragmas::denied(message))
+                    } else {
+                        Said::of(message)
+                    }
+                })
+                .collect();
+            if let Err(error) = &result
+                && !refused
+            {
+                said.push(Said::of(error));
+            }
             let mut record: Option<String> = None;
             if let Err(error) = &result {
                 // The script's source and the modules', so that an error inside a module
@@ -897,6 +966,12 @@ impl<'a> Interpreter<'a> {
                 result: facts,
                 drew: self.random.drawing != drawn_before,
                 error: record,
+                began,
+                took: began
+                    .zip(self.files.now())
+                    .map(|(began, ended)| (ended - began).max(0)),
+                said,
+                seed: self.random.seed.map(|seed| (seed, self.random.chosen)),
             });
             if let Some(plots) = self.plots {
                 let made = match statement {

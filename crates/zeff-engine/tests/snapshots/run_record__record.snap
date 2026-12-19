@@ -1,0 +1,687 @@
+---
+source: crates/zeff-engine/tests/run_record.rs
+expression: text
+---
+{
+  "zeff_run": 1,
+  "id": "2026-11-22T14-03-22",
+  "engine": {
+    "version": "0.11.0",
+    "build": "source",
+    "target": "macos-arm64",
+    "commit": "0123456789ab",
+    "toolchain": "rustc 1.99.1",
+    "launcher": null
+  },
+  "script": "scripts/main.zeff",
+  "script_hash": "blake3:b50130b7b29c0b89295abee5cf1f18afdfd3c4651bf634ce72cee96d9e181bf8",
+  "on": "2026-11-22",
+  "at": "14:03:22",
+  "duration_us": 0,
+  "exit_code": 1,
+  "options": {
+    "width": 118,
+    "deny_warnings": false,
+    "memory": null
+  },
+  "seeds": [
+    {
+      "statement": 1,
+      "seed": 7,
+      "chosen": false
+    }
+  ],
+  "clock": [
+    {
+      "statement": 10,
+      "function": "now",
+      "value": "2026-11-22T14:03:22"
+    }
+  ],
+  "messages": [
+    {
+      "statement": 2,
+      "file": null,
+      "line": 2,
+      "code": null,
+      "severity": "note",
+      "message": "data/wages.csv read as CSV: 6 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories"
+    },
+    {
+      "statement": 2,
+      "file": null,
+      "line": 2,
+      "code": null,
+      "severity": "note",
+      "message": "1 value of wage read as NA: 1 empty cell"
+    },
+    {
+      "statement": 3,
+      "file": null,
+      "line": 3,
+      "code": null,
+      "severity": "note",
+      "message": "lfs:more.csv read as CSV: 3 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories"
+    },
+    {
+      "statement": 4,
+      "file": null,
+      "line": 4,
+      "code": "W1006",
+      "severity": "warning",
+      "message": "2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 4, 6)"
+    },
+    {
+      "statement": 8,
+      "file": null,
+      "line": 8,
+      "code": null,
+      "severity": "note",
+      "message": "3 of 6 rows sampled with seed 7"
+    },
+    {
+      "statement": 10,
+      "file": null,
+      "line": 11,
+      "code": "W0703",
+      "severity": "note",
+      "message": "now() read the clock: 2026-11-22T14:03:22"
+    },
+    {
+      "statement": 11,
+      "file": null,
+      "line": 12,
+      "code": null,
+      "severity": "note",
+      "message": "merge: 3 rows matched, 3 left rows unmatched, 0 right rows unmatched"
+    },
+    {
+      "statement": 11,
+      "file": null,
+      "line": 12,
+      "code": null,
+      "severity": "note",
+      "message": "saved output/joined.csv, 6 rows × 5 variables"
+    },
+    {
+      "statement": 12,
+      "file": null,
+      "line": 13,
+      "code": "W0201",
+      "severity": "warning",
+      "message": "1 row with NA in wage was skipped, the same for each of 2 passes"
+    },
+    {
+      "statement": 13,
+      "file": null,
+      "line": 16,
+      "code": "Z0001",
+      "severity": "error",
+      "message": "seven rows"
+    }
+  ],
+  "silenced": [
+    {
+      "code": "W0703",
+      "file": "scripts/main.zeff",
+      "line": 10,
+      "reason": "the day stamps the table",
+      "message": "today() read the clock: 2026-11-22"
+    }
+  ],
+  "read": [
+    {
+      "path": "data/wages.csv",
+      "hash": "blake3:290758518b7be50ee23ea54994905196551b2e71592db91e50f59cb91e136fab",
+      "bytes": 92,
+      "root": null,
+      "from_copy": false,
+      "written_by": null
+    },
+    {
+      "path": "lfs:more.csv",
+      "hash": "blake3:8061978a033ab08fdc85c0e4a9333fa3eaec30e1339e59565077657aa6fc5956",
+      "bytes": 27,
+      "root": "lfs",
+      "from_copy": false,
+      "written_by": null
+    }
+  ],
+  "wrote": [
+    {
+      "path": "output/joined.csv",
+      "hash": "blake3:a714b112bdb5b31b4607bc7971c5cbd3a81186ffd3f966f2d179ac49239e45c5",
+      "bytes": 113
+    }
+  ],
+  "calls": [
+    {
+      "function": "assert",
+      "package": "core",
+      "options": []
+    },
+    {
+      "function": "import",
+      "package": "data",
+      "options": []
+    },
+    {
+      "function": "mean",
+      "package": "data",
+      "options": []
+    },
+    {
+      "function": "merge",
+      "package": "data",
+      "options": ["on"]
+    },
+    {
+      "function": "n_rows",
+      "package": "data",
+      "options": []
+    },
+    {
+      "function": "now",
+      "package": "time",
+      "options": []
+    },
+    {
+      "function": "print",
+      "package": "core",
+      "options": []
+    },
+    {
+      "function": "reg",
+      "package": "regress",
+      "options": []
+    },
+    {
+      "function": "residuals",
+      "package": "results",
+      "options": []
+    },
+    {
+      "function": "sample",
+      "package": "data",
+      "options": ["n"]
+    },
+    {
+      "function": "save",
+      "package": "data",
+      "options": []
+    },
+    {
+      "function": "seed",
+      "package": "core",
+      "options": []
+    },
+    {
+      "function": "today",
+      "package": "time",
+      "options": []
+    },
+    {
+      "function": "vif",
+      "package": "regress",
+      "options": []
+    }
+  ],
+  "statements": [
+    {
+      "index": 1,
+      "line": 1,
+      "end_line": 1,
+      "ran": true,
+      "failed": false,
+      "name": null,
+      "type": null,
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [],
+      "calls": [
+        {
+          "function": "seed",
+          "package": "core",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 2,
+      "line": 2,
+      "end_line": 2,
+      "ran": true,
+      "failed": false,
+      "name": "w",
+      "type": "Frame",
+      "rows": 6,
+      "columns": 4,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [],
+      "calls": [
+        {
+          "function": "import",
+          "package": "data",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 3,
+      "line": 3,
+      "end_line": 3,
+      "ran": true,
+      "failed": false,
+      "name": "more",
+      "type": "Frame",
+      "rows": 3,
+      "columns": 2,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [],
+      "calls": [
+        {
+          "function": "import",
+          "package": "data",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 4,
+      "line": 4,
+      "end_line": 4,
+      "ran": true,
+      "failed": false,
+      "name": "fit",
+      "type": "RegFit",
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": 5,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [2],
+      "calls": [
+        {
+          "function": "reg",
+          "package": "regress",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 5,
+      "line": 5,
+      "end_line": 5,
+      "ran": true,
+      "failed": false,
+      "name": null,
+      "type": null,
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": "blake3:145bc69f01558816fe789aa86a6590cdc97655e565b5a8e3c927158635b3bc1f",
+      "reads": [4],
+      "calls": [
+        {
+          "function": "print",
+          "package": "core",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 6,
+      "line": 6,
+      "end_line": 6,
+      "ran": true,
+      "failed": false,
+      "name": null,
+      "type": null,
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": "blake3:44b9da5068ab8d8ac6c1752de86d68f4f0e6c5b5a053bbf613080d99d696bc49",
+      "reads": [4],
+      "calls": [
+        {
+          "function": "print",
+          "package": "core",
+          "options": []
+        },
+        {
+          "function": "vif",
+          "package": "regress",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 7,
+      "line": 7,
+      "end_line": 7,
+      "ran": true,
+      "failed": false,
+      "name": "res",
+      "type": "Column",
+      "rows": null,
+      "columns": null,
+      "length": 6,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [4],
+      "calls": [
+        {
+          "function": "residuals",
+          "package": "results",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 8,
+      "line": 8,
+      "end_line": 8,
+      "ran": true,
+      "failed": false,
+      "name": "some",
+      "type": "Frame",
+      "rows": 3,
+      "columns": 4,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [2],
+      "calls": [
+        {
+          "function": "sample",
+          "package": "data",
+          "options": ["n"]
+        }
+      ],
+      "functions": [],
+      "drew": true
+    },
+    {
+      "index": 9,
+      "line": 10,
+      "end_line": 10,
+      "ran": true,
+      "failed": false,
+      "name": "stamp",
+      "type": "Date",
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [],
+      "calls": [
+        {
+          "function": "today",
+          "package": "time",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 10,
+      "line": 11,
+      "end_line": 11,
+      "ran": true,
+      "failed": false,
+      "name": "moment",
+      "type": "DateTime",
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [],
+      "calls": [
+        {
+          "function": "now",
+          "package": "time",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 11,
+      "line": 12,
+      "end_line": 12,
+      "ran": true,
+      "failed": false,
+      "name": null,
+      "type": null,
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [2, 3],
+      "calls": [
+        {
+          "function": "merge",
+          "package": "data",
+          "options": ["on"]
+        },
+        {
+          "function": "save",
+          "package": "data",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 12,
+      "line": 13,
+      "end_line": 15,
+      "ran": true,
+      "failed": false,
+      "name": null,
+      "type": null,
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": "blake3:9c40817a04c64df502476c9e7ede4e3741ad350a16f80141cb72e9f4454b859a",
+      "reads": [2],
+      "calls": [
+        {
+          "function": "mean",
+          "package": "data",
+          "options": []
+        },
+        {
+          "function": "print",
+          "package": "core",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 13,
+      "line": 16,
+      "end_line": 16,
+      "ran": true,
+      "failed": true,
+      "name": null,
+      "type": null,
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [2],
+      "calls": [
+        {
+          "function": "assert",
+          "package": "core",
+          "options": []
+        },
+        {
+          "function": "n_rows",
+          "package": "data",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    },
+    {
+      "index": 14,
+      "line": 17,
+      "end_line": 17,
+      "ran": false,
+      "failed": false,
+      "name": null,
+      "type": null,
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": null,
+      "duration_us": null,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "reads": [],
+      "calls": [
+        {
+          "function": "print",
+          "package": "core",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false
+    }
+  ],
+  "fits": [
+    {
+      "statement": 4,
+      "name": "fit",
+      "type": "RegFit",
+      "applied": [
+        {
+          "statement": 5,
+          "function": "print",
+          "package": "core",
+          "options": []
+        },
+        {
+          "statement": 6,
+          "function": "print",
+          "package": "core",
+          "options": []
+        },
+        {
+          "statement": 6,
+          "function": "vif",
+          "package": "regress",
+          "options": []
+        },
+        {
+          "statement": 7,
+          "function": "residuals",
+          "package": "results",
+          "options": []
+        }
+      ]
+    }
+  ],
+  "previous": null,
+  "plan": null,
+  "declared": [],
+  "signature": null,
+  "git": null,
+  "stand_ins": [],
+  "anonymous": false,
+  "certificates": [],
+  "external": [],
+  "fetched": [],
+  "peak_memory_bytes": null
+}

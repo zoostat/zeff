@@ -1,0 +1,938 @@
+//! The run record, version 1 (Engine and Project Specification, section 2, "Recorded runs",
+//! and section 8.7, "Hashing"; `docs/spec/zeff_run_record.md`; open decisions #206, #134,
+//! #229, #231 and #372; release 0.11.0, step 28). Every `zeff run` leaves one in the project,
+//! `.zeff/runs/<id>/run.json`: what ran, on which engine, when, what it read and wrote with
+//! the hash of each file, what it said, and each statement with its time.
+//!
+//! The record is one JSON document under a version number. Every member is always written:
+//! one that a later command fills is empty until then, so that the form need not change when
+//! that command comes. The times are facts of one run on one machine: no fingerprint holds
+//! them, and nothing compares them.
+
+use crate::fs::FileSystem;
+use crate::interpreter::Said;
+use crate::project::Project;
+use crate::result_schema::json::Json;
+use crate::run::{Outcome, RunOptions};
+use crate::runs::{CallMade, FOLDER, day_and_time};
+use std::collections::BTreeSet;
+use std::path::Path;
+use zeff_ir::walk::{Found, walk};
+use zeff_ir::{ExprKind, Program};
+use zeff_registry::Registry;
+
+/// The version of the record's form.
+pub const VERSION: i64 = 1;
+
+/// The record's file, inside the folder that carries the run's name.
+pub const FILE: &str = "run.json";
+
+/// The members kept empty for commands that come later, each with what it holds until then:
+/// the hash of the record before this one, a plan's stamp, the checksums an author declares
+/// for the sources, a signature and the Git commit (open decision #134); stand-in data, an
+/// anonymous package and a verifier's certificates (open decision #229, points 6, 9 and 10);
+/// the external steps and the responses fetched (Engine and Project Specification, sections
+/// 8.5 and 8.6); and the peak of the memory the run held (open decision #229, point 2).
+pub const RESERVED: [(&str, Json); 11] = [
+    ("previous", Json::Null),
+    ("plan", Json::Null),
+    ("declared", Json::Array(Vec::new())),
+    ("signature", Json::Null),
+    ("git", Json::Null),
+    ("stand_ins", Json::Array(Vec::new())),
+    ("anonymous", Json::Bool(false)),
+    ("certificates", Json::Array(Vec::new())),
+    ("external", Json::Array(Vec::new())),
+    ("fetched", Json::Array(Vec::new())),
+    ("peak_memory_bytes", Json::Null),
+];
+
+/// What a build says of itself, as `zeff version --verbose` prints it. The host hands it
+/// over: the engine knows its own version alone.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Build {
+    pub version: String,
+    /// `official` or `source`.
+    pub build: String,
+    pub target: Option<String>,
+    pub commit: Option<String>,
+    pub toolchain: Option<String>,
+    pub launcher: Option<String>,
+}
+
+impl Build {
+    /// A build that says only its version and its kind.
+    pub fn plain(build: &str) -> Build {
+        Build {
+            version: crate::VERSION.to_string(),
+            build: build.to_string(),
+            target: None,
+            commit: None,
+            toolchain: None,
+            launcher: None,
+        }
+    }
+}
+
+/// How the run was asked for, where it bears on what the run gives.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Options {
+    pub width: usize,
+    pub deny_warnings: bool,
+    pub memory: Option<u64>,
+}
+
+/// The seed in force from a statement on: given by `seed(n)`, or chosen by the engine at
+/// the first draw.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Seed {
+    pub statement: usize,
+    pub seed: i64,
+    pub chosen: bool,
+}
+
+/// A reading of the clock by `today()` or `now()` (W0703), with the value it gave.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClockRead {
+    pub statement: usize,
+    pub function: String,
+    pub value: String,
+}
+
+/// A message of the run: of the check, before any statement ran, or of a statement.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Message {
+    pub statement: Option<usize>,
+    pub file: Option<String>,
+    pub line: Option<u32>,
+    /// Empty for a note that has no code, which the record writes as null.
+    pub code: String,
+    pub severity: String,
+    pub message: String,
+}
+
+/// A warning a pragma silenced, with the reason the pragma gives.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Silenced {
+    pub code: String,
+    pub file: String,
+    pub line: u32,
+    pub reason: String,
+    pub message: String,
+}
+
+/// A file the run read: a file of the project by its path from the project folder, a file
+/// of a data root by the path a script writes (`lfs:wages.parquet`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileRead {
+    pub path: String,
+    /// `blake3:` and 64 hexadecimal digits: the bytes as they were when first read.
+    pub hash: String,
+    pub bytes: u64,
+    /// The data root's name, for a file of one.
+    pub root: Option<String>,
+    /// Whether an `import` took it from a copy of the import cache and did not parse it.
+    pub from_copy: bool,
+    /// The earlier run that wrote the file, where one is recorded and this run did not
+    /// write it first: its name and its script (open decision #231, L10).
+    pub written_by: Option<(String, String)>,
+}
+
+/// A file the run wrote, with the hash of the bytes last written.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileWritten {
+    pub path: String,
+    pub hash: String,
+    pub bytes: u64,
+}
+
+/// One statement of the script.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StatementRecord {
+    pub index: usize,
+    pub line: u32,
+    pub end_line: u32,
+    pub ran: bool,
+    pub failed: bool,
+    /// The name a `let` binds.
+    pub name: Option<String>,
+    /// The type of its result and the result's dimensions.
+    pub ty: Option<String>,
+    pub rows: Option<u64>,
+    pub columns: Option<u64>,
+    pub length: Option<u64>,
+    pub n: Option<u64>,
+    /// When it began, `2026-12-19T14:03:22.123456` by the machine's clock, and how long it
+    /// took in microseconds.
+    pub began: Option<String>,
+    pub duration_us: Option<i64>,
+    /// Whether its result came from the result cache.
+    pub cached: bool,
+    /// The hash of its result, in the schema of results, and of what it printed.
+    pub result: Option<String>,
+    pub printed: Option<String>,
+    /// The earlier statements whose bindings it reads.
+    pub reads: Vec<usize>,
+    /// The built-in functions it calls, with the options written, and the functions of the
+    /// project it calls or names.
+    pub calls: Vec<CallMade>,
+    pub functions: Vec<String>,
+    pub drew: bool,
+}
+
+/// A fitted model a `let` bound, with what later statements did with it: every built-in
+/// function called by a statement that reads the binding (open decision #372: the checks
+/// made on each fit are read from here).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FitRecord {
+    pub statement: usize,
+    pub name: String,
+    pub ty: String,
+    pub applied: Vec<(usize, CallMade)>,
+}
+
+/// One run.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Record {
+    /// The run's name, which is its folder's: `2026-12-19T14-03-22`. Given when it is kept.
+    pub id: String,
+    pub engine: Build,
+    pub script: String,
+    pub script_hash: String,
+    /// The day and the time of day the run began, by the machine's clock.
+    pub on: Option<String>,
+    pub at: Option<String>,
+    pub duration_us: Option<i64>,
+    pub exit_code: i32,
+    pub options: Options,
+    pub seeds: Vec<Seed>,
+    pub clock: Vec<ClockRead>,
+    pub messages: Vec<Message>,
+    pub silenced: Vec<Silenced>,
+    pub read: Vec<FileRead>,
+    pub wrote: Vec<FileWritten>,
+    /// Every distinct call of a built-in function in the script and in the project's
+    /// functions, for `zeff audit`.
+    pub calls: Vec<CallMade>,
+    pub statements: Vec<StatementRecord>,
+    pub fits: Vec<FitRecord>,
+    /// The members of [`RESERVED`], by name, in its order.
+    pub reserved: Vec<(String, Json)>,
+}
+
+/// The hash with its algorithm's name, as every hash of a record is written.
+pub fn named(hash: &str) -> String {
+    format!("{}:{hash}", zeff_hash::ALGORITHM)
+}
+
+/// The hash of `bytes` as a record writes the hash of a file: `blake3:` and 64 hexadecimal
+/// digits.
+pub fn hash_of(bytes: &[u8]) -> String {
+    named(&zeff_hash::hash_hex(bytes))
+}
+
+/// A clock's reading as a record writes a statement's beginning.
+fn moment(micros: i64) -> String {
+    let (day, time) = day_and_time(micros);
+    format!("{day}T{time}.{:06}", micros.rem_euclid(1_000_000))
+}
+
+/// The built-in functions each statement of the script calls: for each statement, by its
+/// place from 0, every distinct call written inside it, in order.
+fn calls_by_statement(
+    program: &Program,
+    script: &str,
+    registry: &Registry,
+    graph: &crate::dependencies::Graph,
+) -> Vec<Vec<CallMade>> {
+    let mut found: Vec<BTreeSet<CallMade>> = vec![BTreeSet::new(); graph.statements.len()];
+    let mut tell = |what: Found<'_>| {
+        let Found::Expr(expr) = what else {
+            return;
+        };
+        let ExprKind::Call(call) = &expr.kind else {
+            return;
+        };
+        if let Some(at) = graph.statement_at(expr.span.start) {
+            found[at].insert(crate::runs::call_made(call, registry));
+        }
+    };
+    // A function the script itself defines is inside no statement, and is passed over.
+    walk(program, script, true, &mut tell);
+    found
+        .into_iter()
+        .map(|calls| calls.into_iter().collect())
+        .collect()
+}
+
+impl Record {
+    /// The record of the run of `text` as `script` that gave `outcome`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn of(
+        fs: &dyn FileSystem,
+        project: &Project,
+        script: &str,
+        text: &str,
+        outcome: &Outcome,
+        options: &RunOptions,
+        build: Build,
+        registry: &Registry,
+    ) -> Record {
+        let checked = crate::run::check_in_project(fs, project, script, text, registry);
+        let program = &checked.checked.program;
+        let output = &outcome.output;
+        let facts = crate::statements::statement_facts(program, script, text, registry, output);
+        let graph = crate::dependencies::graph_in(program, script, Some(registry));
+        let calls = calls_by_statement(program, script, registry, &graph);
+        let (on, at) = match output.began {
+            Some(micros) => {
+                let (day, time) = day_and_time(micros);
+                (Some(day), Some(time))
+            }
+            None => (None, None),
+        };
+        let mut messages: Vec<Message> = output
+            .checked
+            .iter()
+            .map(|said| message(None, said))
+            .collect();
+        let mut seeds = Vec::new();
+        let mut clock = Vec::new();
+        let mut in_force: Option<(i64, bool)> = None;
+        let mut statements = Vec::with_capacity(facts.len());
+        for (at, fact) in facts.iter().enumerate() {
+            let ran = output.statements.get(at);
+            if let Some(ran) = ran {
+                for said in &ran.said {
+                    let mut kept = message(Some(fact.index), said);
+                    kept.line = Some(fact.line);
+                    if said.code == "W0703"
+                        && let Some((function, value)) =
+                            said.message.split_once("() read the clock: ")
+                    {
+                        clock.push(ClockRead {
+                            statement: fact.index,
+                            function: function.to_string(),
+                            value: value.to_string(),
+                        });
+                    }
+                    messages.push(kept);
+                }
+                // The seed where a statement sets it, and where the engine chose one.
+                if let Some((seed, chosen)) = ran.seed
+                    && (fact.seeds || ran.seed != in_force)
+                {
+                    seeds.push(Seed {
+                        statement: fact.index,
+                        seed,
+                        chosen,
+                    });
+                }
+                in_force = ran.seed;
+            }
+            let result = fact.result.as_ref();
+            statements.push(StatementRecord {
+                index: fact.index,
+                line: fact.line,
+                end_line: fact.end_line,
+                ran: fact.ran,
+                failed: fact.error.is_some(),
+                name: fact.name.clone(),
+                ty: result.map(|facts| facts.ty.clone()),
+                rows: result.and_then(|facts| facts.rows),
+                columns: result.and_then(|facts| facts.columns),
+                length: result.and_then(|facts| facts.length),
+                n: result.and_then(|facts| facts.n),
+                began: ran.and_then(|ran| ran.began).map(moment),
+                duration_us: ran.and_then(|ran| ran.took),
+                cached: false,
+                result: None,
+                printed: (!fact.stdout.is_empty())
+                    .then(|| named(&zeff_hash::hash_hex(fact.stdout.as_bytes()))),
+                reads: fact.reads.clone(),
+                calls: calls.get(at).cloned().unwrap_or_default(),
+                functions: fact.calls.clone(),
+                drew: fact.drew,
+            });
+        }
+        let fits = statements
+            .iter()
+            .filter(|statement| statement.ran && !statement.failed)
+            .filter_map(|statement| {
+                let name = statement.name.clone()?;
+                let ty = statement.ty.clone().filter(|ty| ty.ends_with("Fit"))?;
+                let applied = statements
+                    .iter()
+                    .filter(|later| later.ran && later.reads.contains(&statement.index))
+                    .flat_map(|later| later.calls.iter().map(|call| (later.index, call.clone())))
+                    .collect();
+                Some(FitRecord {
+                    statement: statement.index,
+                    name,
+                    ty,
+                    applied,
+                })
+            })
+            .collect();
+        let mut read: Vec<FileRead> = output
+            .files_read
+            .iter()
+            .map(|path| {
+                let (hash, bytes) = output.hashes_read.get(path).cloned().unwrap_or_default();
+                FileRead {
+                    path: path.clone(),
+                    hash: named(&hash),
+                    bytes,
+                    root: None,
+                    from_copy: output.imports_from_copies.contains(path),
+                    written_by: None,
+                }
+            })
+            .collect();
+        read.extend(
+            output
+                .roots_read
+                .iter()
+                .map(|(path, hash, bytes)| FileRead {
+                    path: path.clone(),
+                    hash: named(hash),
+                    bytes: *bytes,
+                    root: path.split_once(':').map(|(root, _)| root.to_string()),
+                    from_copy: output.imports_from_copies.contains(path),
+                    written_by: None,
+                }),
+        );
+        let wrote = output
+            .files_written
+            .iter()
+            .map(|path| {
+                let (hash, bytes) = output.hashes_written.get(path).cloned().unwrap_or_default();
+                FileWritten {
+                    path: path.clone(),
+                    hash: named(&hash),
+                    bytes,
+                }
+            })
+            .collect();
+        Record {
+            id: String::new(),
+            engine: build,
+            script: script.to_string(),
+            script_hash: named(&zeff_hash::hash_hex(text.as_bytes())),
+            on,
+            at,
+            duration_us: output.took,
+            exit_code: outcome.exit_code,
+            options: Options {
+                width: options.width,
+                deny_warnings: options.deny_warnings,
+                memory: options.memory,
+            },
+            seeds,
+            clock,
+            messages,
+            silenced: output
+                .allowed
+                .iter()
+                .map(|allowed| Silenced {
+                    code: allowed.code.clone(),
+                    file: allowed.file.clone(),
+                    line: allowed.line,
+                    reason: allowed.reason.clone(),
+                    message: allowed.message.clone(),
+                })
+                .collect(),
+            read,
+            wrote,
+            calls: crate::runs::calls_of(program, script, registry),
+            statements,
+            fits,
+            reserved: RESERVED
+                .iter()
+                .map(|(name, empty)| (name.to_string(), empty.clone()))
+                .collect(),
+        }
+    }
+
+    /// The run in a few words, as a message names it.
+    pub fn described(&self) -> String {
+        match (&self.on, &self.at) {
+            (Some(on), Some(at)) => format!("the run of `{}` on {on} at {at}", self.script),
+            _ => format!("an undated run of `{}`", self.script),
+        }
+    }
+
+    /// The record as its file holds it.
+    pub fn text(&self) -> String {
+        self.json().write()
+    }
+
+    pub fn json(&self) -> Json {
+        let mut members = vec![
+            ("zeff_run", Json::int(VERSION)),
+            ("id", Json::text(&self.id)),
+            (
+                "engine",
+                Json::object(vec![
+                    ("version", Json::text(&self.engine.version)),
+                    ("build", Json::text(&self.engine.build)),
+                    ("target", Json::optional_text(self.engine.target.as_deref())),
+                    ("commit", Json::optional_text(self.engine.commit.as_deref())),
+                    (
+                        "toolchain",
+                        Json::optional_text(self.engine.toolchain.as_deref()),
+                    ),
+                    (
+                        "launcher",
+                        Json::optional_text(self.engine.launcher.as_deref()),
+                    ),
+                ]),
+            ),
+            ("script", Json::text(&self.script)),
+            ("script_hash", Json::text(&self.script_hash)),
+            ("on", Json::optional_text(self.on.as_deref())),
+            ("at", Json::optional_text(self.at.as_deref())),
+            ("duration_us", optional_int(self.duration_us)),
+            ("exit_code", Json::int(i64::from(self.exit_code))),
+            (
+                "options",
+                Json::object(vec![
+                    ("width", Json::count(self.options.width)),
+                    ("deny_warnings", Json::Bool(self.options.deny_warnings)),
+                    ("memory", optional_count(self.options.memory)),
+                ]),
+            ),
+            (
+                "seeds",
+                Json::Array(
+                    self.seeds
+                        .iter()
+                        .map(|seed| {
+                            Json::object(vec![
+                                ("statement", Json::count(seed.statement)),
+                                ("seed", Json::int(seed.seed)),
+                                ("chosen", Json::Bool(seed.chosen)),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ),
+            (
+                "clock",
+                Json::Array(
+                    self.clock
+                        .iter()
+                        .map(|read| {
+                            Json::object(vec![
+                                ("statement", Json::count(read.statement)),
+                                ("function", Json::text(&read.function)),
+                                ("value", Json::text(&read.value)),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ),
+            (
+                "messages",
+                Json::Array(
+                    self.messages
+                        .iter()
+                        .map(|message| {
+                            Json::object(vec![
+                                (
+                                    "statement",
+                                    message.statement.map_or(Json::Null, Json::count),
+                                ),
+                                ("file", Json::optional_text(message.file.as_deref())),
+                                ("line", optional_int(message.line.map(i64::from))),
+                                (
+                                    "code",
+                                    Json::optional_text(
+                                        (!message.code.is_empty()).then_some(&*message.code),
+                                    ),
+                                ),
+                                ("severity", Json::text(&message.severity)),
+                                ("message", Json::text(&message.message)),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ),
+            (
+                "silenced",
+                Json::Array(
+                    self.silenced
+                        .iter()
+                        .map(|silenced| {
+                            Json::object(vec![
+                                ("code", Json::text(&silenced.code)),
+                                ("file", Json::text(&silenced.file)),
+                                ("line", Json::int(i64::from(silenced.line))),
+                                ("reason", Json::text(&silenced.reason)),
+                                ("message", Json::text(&silenced.message)),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ),
+            (
+                "read",
+                Json::Array(
+                    self.read
+                        .iter()
+                        .map(|file| {
+                            Json::object(vec![
+                                ("path", Json::text(&file.path)),
+                                ("hash", Json::text(&file.hash)),
+                                ("bytes", optional_count(Some(file.bytes))),
+                                ("root", Json::optional_text(file.root.as_deref())),
+                                ("from_copy", Json::Bool(file.from_copy)),
+                                (
+                                    "written_by",
+                                    file.written_by
+                                        .as_ref()
+                                        .map_or(Json::Null, |(run, script)| {
+                                            Json::object(vec![
+                                                ("run", Json::text(run)),
+                                                ("script", Json::text(script)),
+                                            ])
+                                        }),
+                                ),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ),
+            (
+                "wrote",
+                Json::Array(
+                    self.wrote
+                        .iter()
+                        .map(|file| {
+                            Json::object(vec![
+                                ("path", Json::text(&file.path)),
+                                ("hash", Json::text(&file.hash)),
+                                ("bytes", optional_count(Some(file.bytes))),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ),
+            (
+                "calls",
+                Json::Array(self.calls.iter().map(call_json).collect()),
+            ),
+            (
+                "statements",
+                Json::Array(
+                    self.statements
+                        .iter()
+                        .map(|statement| {
+                            Json::object(vec![
+                                ("index", Json::count(statement.index)),
+                                ("line", Json::int(i64::from(statement.line))),
+                                ("end_line", Json::int(i64::from(statement.end_line))),
+                                ("ran", Json::Bool(statement.ran)),
+                                ("failed", Json::Bool(statement.failed)),
+                                ("name", Json::optional_text(statement.name.as_deref())),
+                                ("type", Json::optional_text(statement.ty.as_deref())),
+                                ("rows", optional_count(statement.rows)),
+                                ("columns", optional_count(statement.columns)),
+                                ("length", optional_count(statement.length)),
+                                ("n", optional_count(statement.n)),
+                                ("began", Json::optional_text(statement.began.as_deref())),
+                                ("duration_us", optional_int(statement.duration_us)),
+                                ("cached", Json::Bool(statement.cached)),
+                                ("result", Json::optional_text(statement.result.as_deref())),
+                                ("printed", Json::optional_text(statement.printed.as_deref())),
+                                (
+                                    "reads",
+                                    Json::Array(
+                                        statement.reads.iter().map(|at| Json::count(*at)).collect(),
+                                    ),
+                                ),
+                                (
+                                    "calls",
+                                    Json::Array(statement.calls.iter().map(call_json).collect()),
+                                ),
+                                ("functions", Json::texts(&statement.functions)),
+                                ("drew", Json::Bool(statement.drew)),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ),
+            (
+                "fits",
+                Json::Array(
+                    self.fits
+                        .iter()
+                        .map(|fit| {
+                            Json::object(vec![
+                                ("statement", Json::count(fit.statement)),
+                                ("name", Json::text(&fit.name)),
+                                ("type", Json::text(&fit.ty)),
+                                (
+                                    "applied",
+                                    Json::Array(
+                                        fit.applied
+                                            .iter()
+                                            .map(|(statement, call)| {
+                                                Json::object(vec![
+                                                    ("statement", Json::count(*statement)),
+                                                    ("function", Json::text(&call.function)),
+                                                    ("package", Json::text(&call.package)),
+                                                    ("options", Json::texts(&call.options)),
+                                                ])
+                                            })
+                                            .collect(),
+                                    ),
+                                ),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ),
+        ];
+        for (name, value) in &self.reserved {
+            members.push((name.as_str(), value.clone()));
+        }
+        Json::object(members)
+    }
+
+    /// The record `text` holds; `None` for a text that is not a record of this version. A
+    /// member this engine does not know is passed over, so that a record a later engine
+    /// wrote with more in it is still read.
+    pub fn read(text: &str) -> Option<Record> {
+        let json = Json::parse(text)?;
+        if json.get("zeff_run")?.as_int()? != VERSION {
+            return None;
+        }
+        let engine = json.get("engine")?;
+        let options = json.get("options")?;
+        Some(Record {
+            id: text_at(&json, "id")?,
+            engine: Build {
+                version: text_at(engine, "version")?,
+                build: text_at(engine, "build")?,
+                target: optional_text_at(engine, "target")?,
+                commit: optional_text_at(engine, "commit")?,
+                toolchain: optional_text_at(engine, "toolchain")?,
+                launcher: optional_text_at(engine, "launcher")?,
+            },
+            script: text_at(&json, "script")?,
+            script_hash: text_at(&json, "script_hash")?,
+            on: optional_text_at(&json, "on")?,
+            at: optional_text_at(&json, "at")?,
+            duration_us: optional_int_at(&json, "duration_us")?,
+            exit_code: i32::try_from(json.get("exit_code")?.as_int()?).ok()?,
+            options: Options {
+                width: options.get("width")?.as_count()?,
+                deny_warnings: options.get("deny_warnings")?.as_bool()?,
+                memory: optional_count_at(options, "memory")?,
+            },
+            seeds: list_at(&json, "seeds", |seed| {
+                Some(Seed {
+                    statement: seed.get("statement")?.as_count()?,
+                    seed: seed.get("seed")?.as_int()?,
+                    chosen: seed.get("chosen")?.as_bool()?,
+                })
+            })?,
+            clock: list_at(&json, "clock", |read| {
+                Some(ClockRead {
+                    statement: read.get("statement")?.as_count()?,
+                    function: text_at(read, "function")?,
+                    value: text_at(read, "value")?,
+                })
+            })?,
+            messages: list_at(&json, "messages", |message| {
+                Some(Message {
+                    statement: match message.get("statement")? {
+                        Json::Null => None,
+                        at => Some(at.as_count()?),
+                    },
+                    file: optional_text_at(message, "file")?,
+                    line: match optional_int_at(message, "line")? {
+                        Some(line) => Some(u32::try_from(line).ok()?),
+                        None => None,
+                    },
+                    code: optional_text_at(message, "code")?.unwrap_or_default(),
+                    severity: text_at(message, "severity")?,
+                    message: text_at(message, "message")?,
+                })
+            })?,
+            silenced: list_at(&json, "silenced", |silenced| {
+                Some(Silenced {
+                    code: text_at(silenced, "code")?,
+                    file: text_at(silenced, "file")?,
+                    line: u32::try_from(silenced.get("line")?.as_int()?).ok()?,
+                    reason: text_at(silenced, "reason")?,
+                    message: text_at(silenced, "message")?,
+                })
+            })?,
+            read: list_at(&json, "read", |file| {
+                Some(FileRead {
+                    path: text_at(file, "path")?,
+                    hash: text_at(file, "hash")?,
+                    bytes: optional_count_at(file, "bytes")??,
+                    root: optional_text_at(file, "root")?,
+                    from_copy: file.get("from_copy")?.as_bool()?,
+                    written_by: match file.get("written_by")? {
+                        Json::Null => None,
+                        by => Some((text_at(by, "run")?, text_at(by, "script")?)),
+                    },
+                })
+            })?,
+            wrote: list_at(&json, "wrote", |file| {
+                Some(FileWritten {
+                    path: text_at(file, "path")?,
+                    hash: text_at(file, "hash")?,
+                    bytes: optional_count_at(file, "bytes")??,
+                })
+            })?,
+            calls: list_at(&json, "calls", call_read)?,
+            statements: list_at(&json, "statements", |statement| {
+                Some(StatementRecord {
+                    index: statement.get("index")?.as_count()?,
+                    line: u32::try_from(statement.get("line")?.as_int()?).ok()?,
+                    end_line: u32::try_from(statement.get("end_line")?.as_int()?).ok()?,
+                    ran: statement.get("ran")?.as_bool()?,
+                    failed: statement.get("failed")?.as_bool()?,
+                    name: optional_text_at(statement, "name")?,
+                    ty: optional_text_at(statement, "type")?,
+                    rows: optional_count_at(statement, "rows")?,
+                    columns: optional_count_at(statement, "columns")?,
+                    length: optional_count_at(statement, "length")?,
+                    n: optional_count_at(statement, "n")?,
+                    began: optional_text_at(statement, "began")?,
+                    duration_us: optional_int_at(statement, "duration_us")?,
+                    cached: statement.get("cached")?.as_bool()?,
+                    result: optional_text_at(statement, "result")?,
+                    printed: optional_text_at(statement, "printed")?,
+                    reads: list_at(statement, "reads", Json::as_count)?,
+                    calls: list_at(statement, "calls", call_read)?,
+                    functions: list_at(statement, "functions", |name| {
+                        name.as_str().map(str::to_string)
+                    })?,
+                    drew: statement.get("drew")?.as_bool()?,
+                })
+            })?,
+            fits: list_at(&json, "fits", |fit| {
+                Some(FitRecord {
+                    statement: fit.get("statement")?.as_count()?,
+                    name: text_at(fit, "name")?,
+                    ty: text_at(fit, "type")?,
+                    applied: list_at(fit, "applied", |applied| {
+                        Some((applied.get("statement")?.as_count()?, call_read(applied)?))
+                    })?,
+                })
+            })?,
+            reserved: RESERVED
+                .iter()
+                .map(|(name, _)| Some((name.to_string(), json.get(name)?.clone())))
+                .collect::<Option<Vec<_>>>()?,
+        })
+    }
+}
+
+fn message(statement: Option<usize>, said: &Said) -> Message {
+    Message {
+        statement,
+        file: said.file.clone(),
+        line: said.line,
+        code: said.code.clone(),
+        severity: said.severity.to_string(),
+        message: said.message.clone(),
+    }
+}
+
+fn call_json(call: &CallMade) -> Json {
+    Json::object(vec![
+        ("function", Json::text(&call.function)),
+        ("package", Json::text(&call.package)),
+        ("options", Json::texts(&call.options)),
+    ])
+}
+
+fn call_read(call: &Json) -> Option<CallMade> {
+    Some(CallMade {
+        function: text_at(call, "function")?,
+        package: text_at(call, "package")?,
+        options: list_at(call, "options", |option| {
+            option.as_str().map(str::to_string)
+        })?,
+    })
+}
+
+fn optional_int(n: Option<i64>) -> Json {
+    n.map_or(Json::Null, Json::int)
+}
+
+fn optional_count(n: Option<u64>) -> Json {
+    n.map_or(Json::Null, |n| Json::Number(n.to_string()))
+}
+
+fn text_at(json: &Json, name: &str) -> Option<String> {
+    json.get(name)?.as_str().map(str::to_string)
+}
+
+/// A member that is a text or null: `None` when it is missing or anything else.
+fn optional_text_at(json: &Json, name: &str) -> Option<Option<String>> {
+    match json.get(name)? {
+        Json::Null => Some(None),
+        text => Some(Some(text.as_str()?.to_string())),
+    }
+}
+
+fn optional_int_at(json: &Json, name: &str) -> Option<Option<i64>> {
+    match json.get(name)? {
+        Json::Null => Some(None),
+        n => Some(Some(n.as_int()?)),
+    }
+}
+
+fn optional_count_at(json: &Json, name: &str) -> Option<Option<u64>> {
+    match json.get(name)? {
+        Json::Null => Some(None),
+        Json::Number(text) => Some(Some(text.parse().ok()?)),
+        _ => None,
+    }
+}
+
+fn list_at<T>(json: &Json, name: &str, item: impl Fn(&Json) -> Option<T>) -> Option<Vec<T>> {
+    json.get(name)?.as_array()?.iter().map(item).collect()
+}
+
+/// Keep `record` in the project at `root`: `.zeff/runs/<id>/run.json`, the name being the
+/// day and the time the run began (`2026-12-19T14-03-22`, as section 10.2 of the Language
+/// Reference names a run's folder), numbered where two runs began within one second, or
+/// `undated` for a run that had no clock. The record is given its name, and the path from
+/// the project folder is returned: `.zeff/runs/2026-12-19T14-03-22`.
+pub fn keep(fs: &dyn FileSystem, root: &Path, record: &mut Record) -> std::io::Result<String> {
+    let mut folder = root.to_path_buf();
+    for part in FOLDER.split('/') {
+        folder.push(part);
+        if !fs.is_dir(&folder) {
+            fs.create_dir(&folder)?;
+        }
+    }
+    let stem = match (&record.on, &record.at) {
+        (Some(on), Some(at)) => format!("{on}T{}", at.replace(':', "-")),
+        _ => "undated".to_string(),
+    };
+    // A name is free when no record of either form has it: the records of releases 0.9.0
+    // and 0.10.0 are files, `<name>.toml`.
+    let taken =
+        |id: &str| fs.is_dir(&folder.join(id)) || fs.is_file(&folder.join(format!("{id}.toml")));
+    let mut id = stem.clone();
+    let mut number = 1;
+    while taken(&id) {
+        number += 1;
+        id = format!("{stem}-{number}");
+    }
+    let own = folder.join(&id);
+    fs.create_dir(&own)?;
+    record.id = id;
+    fs.write(&own.join(FILE), record.text().as_bytes())?;
+    Ok(format!("{FOLDER}/{}", record.id))
+}
