@@ -167,3 +167,13 @@ Step 28 gave every run its record, `run.json` of version 1 in `.zeff/runs/`, wit
 **For the owner.** Nothing to decide. To know: Zemp Lite must itself store the listed files in the browser's storage and give them back on opening; the engine lists and returns them, and the storing is the interface's.
 
 **Next.** Step 31a, `[engine]` (model 1 · high): results kept between two runs in a browser.
+
+## 20 December 2026, step 31a: results kept between two runs in a browser
+
+**Done.** The engine in a browser now keeps results between runs, as `zeff run` does. A second run of a script reads each binding whose statement and inputs are as they were and computes only what changed; what prints or draws is run again on those bindings, so the interface is given the same values and plots as from a run with no cache. Each statement is told with whether it was read from the cache. Kept by the page and given back, the results are known again after a reload by the build that kept them. The cache in a browser is held to an eighth of the memory budget unless the project sets its own (#424). A whole run now removes the outputs it replaces, so the folder of runs does not grow by what every run printed.
+
+**Green.** The full routine (3,868 tests in 468 programs, 14.4 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check and the conformance report, unchanged to the byte. The browser's engine file is 4,392.4 kB as sent and the readers' file 2,177.8 kB, with no imports; cold start 60.4 ms. Four planted faults in the new rule are each caught. CI was green on step 30d.
+
+**For the owner.** #424 is taken by its recommended option: the share of one eighth is yours to overturn. To know: a fit written as a statement of its own, not bound with `let`, is computed at every run in a browser; bound, it is read.
+
+**Next.** Step 31b, `[engine]` (model 1 · high): whether a statement's result would be reused, and what changed.

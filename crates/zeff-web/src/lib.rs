@@ -343,7 +343,21 @@ pub struct Host {
     /// places in it, for the interface to have the print again at the width of its pane
     /// (open decision #175, C6).
     prints: std::cell::RefCell<Vec<(String, Vec<zeff_core::runtime::Shown>)>>,
+    /// What the embedding says of this build, where it says anything ([`Host::name_build`]).
+    named: std::cell::RefCell<Option<String>>,
+    /// When this host made its first run, where it had a clock: what stands for the build
+    /// of an engine built from source that was given no name.
+    began: std::cell::OnceCell<Option<i64>>,
 }
+
+/// A statement that took less than this, in microseconds, is not kept in the result cache:
+/// it is computed again sooner than its entry is read. The same as `zeff run` has.
+pub const KEPT_FROM_US: i64 = 10_000;
+
+/// The cache of a project in a browser may take one part in this many of the memory budget,
+/// where the project's `zeff.toml` sets no `cache` (open decision #424): the copies of the
+/// import cache and the tables of the result cache lie in the same memory as the run.
+pub const CACHE_SHARE: u64 = 8;
 
 /// The narrowest page a print is made for, as `--width` has it.
 pub const NARROWEST: usize = 40;
@@ -404,7 +418,43 @@ impl Host {
             frames: std::cell::RefCell::default(),
             plots: std::cell::RefCell::default(),
             prints: std::cell::RefCell::default(),
+            named: std::cell::RefCell::default(),
+            began: std::cell::OnceCell::new(),
         }
+    }
+
+    /// Say what build this is beyond its version, in a few characters with no space: a hash
+    /// of the engine's file serves. The name goes into the key of every result (Engine and
+    /// Project Specification, section 8.3, point 4), so a result is taken from the cache
+    /// only by the build that kept it. An interface that keeps a project between visits
+    /// gives the name so that an engine built from source knows its own results again after
+    /// the page is opened anew; without a name such an engine takes only what it kept
+    /// itself, since its code may have changed while its version stood. A build of the
+    /// release workflow needs no name: its version says what it is.
+    pub fn name_build(&self, name: &str) {
+        let name: String = name
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | '_'))
+            .take(64)
+            .collect();
+        *self.named.borrow_mut() = (!name.is_empty()).then_some(name);
+    }
+
+    /// What this build is, for the keys of the result cache: the kind of build, `web`, and
+    /// the name the embedding gave. An engine built from source with no name stands as the
+    /// time of its own first run, so that nothing it finds from an earlier engine passes for
+    /// its own; with no clock either it is `None`, and its runs keep and take no result.
+    fn build_identity(&self) -> Option<String> {
+        use zeff_engine::fs::FileSystem;
+        let kind = build().build;
+        if let Some(name) = self.named.borrow().as_deref() {
+            return Some(format!("{kind} web {name}"));
+        }
+        if kind == "official" {
+            return Some(format!("{kind} web"));
+        }
+        let began = (*self.began.get_or_init(|| self.fs.now()))?;
+        Some(format!("{kind} web from {began}"))
     }
 
     /// A frame of the last run as the bytes of an Arrow stream, with its column types, labels
@@ -688,6 +738,21 @@ impl Host {
                 );
             }
         };
+        // The memory the run may take, and the room of the cache, which lies in the same
+        // memory: the project's own `cache`, or a part of the budget.
+        let budget = project
+            .manifest
+            .memory
+            .as_deref()
+            .and_then(zeff_engine::budget::parse_size)
+            .unwrap_or_else(|| default_budget(device_bytes));
+        let room = project
+            .manifest
+            .cache
+            .as_deref()
+            .and_then(zeff_engine::budget::parse_size)
+            .unwrap_or(budget / CACHE_SHARE);
+        let build = self.build_identity();
         let options = RunOptions {
             // The project's own `memory` comes first; without one the browser has a default,
             // where the command line has none.
@@ -699,6 +764,15 @@ impl Host {
             // told with its identity, the key of its result (open decision #175, C2).
             hash_results: true,
             result_keys: true,
+            // Results kept between two runs (C14): a binding whose statement and whose
+            // inputs are as they were is read from the cache and not computed. The cache is
+            // held to its room, the least recently used going first.
+            results: build.is_some().then_some(zeff_engine::run::ResultUse {
+                fresh: false,
+                from_us: KEPT_FROM_US,
+            }),
+            build,
+            cache: Some(room),
             ..RunOptions::default()
         };
         let control = Control::asking(cancelled);
@@ -734,7 +808,7 @@ impl Host {
                     text,
                     &outcome,
                     &options,
-                    build(),
+                    crate::build(),
                     registry,
                 );
                 if zeff_engine::run_record::keep(&self.fs, &project.root, &mut record).is_ok() {

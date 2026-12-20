@@ -392,6 +392,59 @@ fn a_whole_run_that_stopped_shows_nothing_of_an_earlier_run_after_the_stop() {
     assert_eq!(text_at(&told[3], "stdout"), Some(""));
 }
 
+#[test]
+fn a_whole_run_lets_go_of_the_outputs_it_replaces() {
+    let (fs, project) = a_project(Some(A_SUNDAY));
+    let text = "let a = 2\nprint(a)\nlet b = 5\nprint(b * 2)\n";
+    let output_of = |record: &Record| format!("/p/.zeff/runs/{}/output.json", record.id);
+    let record_of = |record: &Record| format!("/p/.zeff/runs/{}/run.json", record.id);
+    let (_, first) = run(&fs, &project, MAIN, text, None);
+    fs.set_clock(A_SUNDAY + MINUTE);
+    let (_, other) = run(&fs, &project, "scripts/other.zeff", "print(7)\n", None);
+    fs.set_clock(A_SUNDAY + 2 * MINUTE);
+    let (_, partial) = run(&fs, &project, MAIN, text, Some(vec![2]));
+    // A partial run lets go of nothing: the statements it left out are shown from the run
+    // before it.
+    for record in [&first, &other, &partial] {
+        assert!(fs.is_file(Path::new(&output_of(record))), "{}", record.id);
+    }
+    // A whole run is the whole of the last output. The outputs of the script's runs before
+    // it are never shown again, and are removed; their records stay, and so does the output
+    // of another script.
+    fs.set_clock(A_SUNDAY + 3 * MINUTE);
+    let (_, second) = run(&fs, &project, MAIN, text, None);
+    assert!(!fs.is_file(Path::new(&output_of(&first))));
+    assert!(!fs.is_file(Path::new(&output_of(&partial))));
+    assert!(fs.is_file(Path::new(&output_of(&second))));
+    assert!(fs.is_file(Path::new(&output_of(&other))));
+    for record in [&first, &other, &partial, &second] {
+        assert!(fs.is_file(Path::new(&record_of(record))), "{}", record.id);
+    }
+    let last = run_output::last(&fs, &project.root, MAIN).expect("the last output");
+    assert_eq!(text_at(&last, "run"), Some(second.id.as_str()));
+    let of_other = run_output::last(&fs, &project.root, "scripts/other.zeff").expect("its own");
+    assert_eq!(text_at(&of_other, "run"), Some(other.id.as_str()));
+    // A whole run goes back no further than the whole run before it, which did the same in
+    // its turn: an output older than that, put there by hand, is not looked for.
+    let old = output_of(&first);
+    let kept = fs.read_to_string(Path::new(&output_of(&second))).unwrap();
+    fs.set_clock(A_SUNDAY + 4 * MINUTE);
+    let (_, third) = run(&fs, &project, MAIN, text, None);
+    fs.add_file(&old, kept);
+    fs.set_clock(A_SUNDAY + 5 * MINUTE);
+    let (_, fourth) = run(&fs, &project, MAIN, text, None);
+    assert!(!fs.is_file(Path::new(&output_of(&third))));
+    assert!(fs.is_file(Path::new(&old)));
+    // A run named before the others, as after the clock was set back, removes nothing of
+    // the runs named after it.
+    fs.set_clock(A_SUNDAY - MINUTE);
+    let (_, early) = run(&fs, &project, MAIN, text, None);
+    assert!(fs.is_file(Path::new(&output_of(&fourth))));
+    assert!(fs.is_file(Path::new(&output_of(&early))));
+    let last = run_output::last(&fs, &project.root, MAIN).expect("the last output");
+    assert_eq!(text_at(&last, "run"), Some(fourth.id.as_str()));
+}
+
 // ----- a statement's identity (C2) -----
 
 #[test]

@@ -3,8 +3,14 @@
 // the same in a Web Worker of the browser and in a worker thread of Node, where it is tested.
 //
 // Messages in:
-//   { type: "open", name, cancel }      a project called `name`; `cancel` is a
-//                                       SharedArrayBuffer of four bytes, the cancel flag
+//   { type: "open", name, cancel, build? }
+//                                       a project called `name`; `cancel` is a
+//                                       SharedArrayBuffer of four bytes, the cancel flag;
+//                                       `build` names the engine's build beyond its version,
+//                                       as a hash of its file does: an engine built from
+//                                       source then knows the results it kept before the
+//                                       page was opened anew, and without it takes only
+//                                       what it kept since it started
 //   { type: "file", path, bytes }       a file of the project, as a Uint8Array; where it is a
 //                                       file the readers' file reads and the engine is still
 //                                       without it, it is answered with "readers_wanted"
@@ -13,7 +19,10 @@
 //                                       `save` to a Parquet file does before it has come,
 //                                       "readers_wanted" follows the outcome, without a path
 //                                       The run is recorded in the project, under
-//                                       `.zeff/runs/`, with what each statement printed
+//                                       `.zeff/runs/`, with what each statement printed.
+//                                       A `let` whose statement and inputs are as they were
+//                                       in an earlier run is read from the result cache and
+//                                       not computed: its statement says `cached: true`
 //   { type: "last_run", script }        the last output of a script, without a run: the last
 //                                       recorded run with each statement as the outcome of a
 //                                       run tells it, the run it is from (`run`) and when it
@@ -215,6 +224,7 @@ export function serve(engine, port, deviceBytes) {
     switch (said.type) {
       case "open":
         project = new engine.Engine(said.name);
+        if (typeof said.build === "string") project.name_build(said.build);
         flag = said.cancel ? new Int32Array(said.cancel) : null;
         port.postMessage({ type: "opened", name: said.name });
         break;

@@ -201,6 +201,91 @@ test("the last output of a script is shown again in a project put back from its 
   await closed.worker.terminate();
 });
 
+test("a second run reads its bindings from the result cache, in the same engine and after the page is opened anew", async () => {
+  const script = "scripts/main.zeff";
+  // Statements that take long enough to be worth keeping: 589,184 rows made of the sample data.
+  const heavy =
+    "let w = dataset(wages)\n" +
+    "let four = w.append(w).append(w).append(w)\n" +
+    "let big = four.append(four).append(four).append(four).append(four).append(four).append(four).append(four)\n" +
+    "let fit = big.reg(wage ~ educ + exper + age + hours, se: hc3)\n" +
+    "print(fit)\n" +
+    "let top = big.sort([wage, educ, exper]).head(5)\n" +
+    "top\n";
+  const cached = (done) => done.statements.filter((statement) => statement.cached).map((statement) => statement.name);
+  const told = (done) => ({
+    ...done,
+    statements: done.statements.map((statement) => ({ ...statement, cached: false })),
+  });
+  const run = async (project, text) => {
+    project.worker.postMessage({ type: "run", script, text });
+    const done = await project.next("done");
+    assert.equal(done.exit_code, 0, done.stderr);
+    project.said.length = 0;
+    return done;
+  };
+  // The build is named, as an interface that knows the hash of the engine's file names it.
+  const open = async (build) => {
+    const project = started(0);
+    await project.next("ready");
+    project.worker.postMessage({ type: "data_file" });
+    const data = await project.next("data_file");
+    if (data.waiting) {
+      project.worker.postMessage({ type: "supply_data", bytes: readFileSync(path.join(files, data.name)) });
+      await project.next("data_file");
+    }
+    project.worker.postMessage({ type: "open", name: "demo", cancel: new SharedArrayBuffer(4), build });
+    await project.next("opened");
+    return project;
+  };
+  const project = await open("a1b2c3d4");
+  const first = await run(project, heavy);
+  assert.deepEqual(cached(first), []);
+  assert.match(first.stdout, /N = 580,640/);
+  // The second run computes neither the fit nor the sort, and tells what the first told.
+  const second = await run(project, heavy);
+  assert.ok(cached(second).includes("fit"), cached(second).join(" "));
+  assert.ok(cached(second).includes("top"), cached(second).join(" "));
+  assert.deepEqual(told(second), told(first));
+  // What it shows is the same too: the fit printed at another width, and the frame.
+  project.worker.postMessage({ type: "print", statement: 5, width: 60 });
+  const narrow = await project.next("printed");
+  assert.match(narrow.stdout, /reg: wage ~ educ/);
+  project.worker.postMessage({ type: "frame", name: "top" });
+  const top = await project.next("frame");
+  assert.ok(top.bytes.byteLength > 0);
+  // The fit is changed: the frame under it is read, and the fit computed.
+  const changed = heavy.replace("se: hc3", "se: hc2");
+  const third = await run(project, changed);
+  assert.ok(cached(third).includes("big") || cached(third).includes("four"), cached(third).join(" "));
+  assert.ok(!cached(third).includes("fit"));
+  assert.ok(cached(third).includes("top"));
+  // The page keeps the project's working files and is opened anew, by the same build.
+  project.worker.postMessage({ type: "files", folder: ".zeff" });
+  const kept = await project.next("files");
+  assert.ok(kept.files.some((file) => file.startsWith(".zeff/cache/results/")), kept.files.join(" "));
+  const held = [];
+  for (const file of kept.files) {
+    project.worker.postMessage({ type: "written", path: file });
+    held.push([file, (await project.next("written")).bytes]);
+  }
+  await project.worker.terminate();
+  const again = await open("a1b2c3d4");
+  for (const [file, bytes] of held) again.worker.postMessage({ type: "file", path: file, bytes });
+  const fourth = await run(again, heavy);
+  assert.ok(cached(fourth).includes("fit"), cached(fourth).join(" "));
+  assert.ok(cached(fourth).includes("top"));
+  assert.deepEqual(told(fourth), told(first));
+  await again.worker.terminate();
+  // Another build takes nothing of what this one kept.
+  const other = await open("ffff0000");
+  for (const [file, bytes] of held) other.worker.postMessage({ type: "file", path: file, bytes });
+  const fifth = await run(other, heavy);
+  assert.deepEqual(cached(fifth), []);
+  assert.equal(fifth.stdout, first.stdout);
+  await other.worker.terminate();
+});
+
 test("a run is cancelled between two steps through the flag the two sides share", async () => {
   const { worker, next, flag } = await opened(0);
   worker.postMessage({

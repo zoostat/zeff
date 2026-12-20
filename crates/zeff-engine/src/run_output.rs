@@ -23,7 +23,8 @@ pub const FILE: &str = "output.json";
 pub const VERSION: i64 = 1;
 
 /// The output of the run `record` is of, as the file's text: what the run told of each
-/// statement (`crate::statements`), with what its record says of when it ran.
+/// statement (`crate::statements`), with what its record says of when it ran and the hash
+/// of its result.
 pub fn text(record: &Record, facts: &[StatementFacts]) -> String {
     let statements = facts
         .iter()
@@ -47,7 +48,6 @@ pub fn text(record: &Record, facts: &[StatementFacts]) -> String {
                         .and_then(|s| s.duration_us)
                         .map_or(Json::Null, Json::int),
                 ),
-                ("cached", Json::Bool(recorded.is_some_and(|s| s.cached))),
                 (
                     "result",
                     Json::optional_text(recorded.and_then(|s| s.result.as_deref())),
@@ -86,7 +86,42 @@ pub fn keep(
     facts: &[StatementFacts],
 ) -> std::io::Result<()> {
     let folder = root.join(FOLDER).join(&record.id);
-    fs.write(&folder.join(FILE), text(record, facts).as_bytes())
+    fs.write(&folder.join(FILE), text(record, facts).as_bytes())?;
+    if record.asked.is_none() {
+        let_go(fs, root, record);
+    }
+    Ok(())
+}
+
+/// Remove the outputs that the whole run `record` is of has replaced. A whole run is the
+/// whole of the last output of its script, so the outputs of the script's runs before it are
+/// never shown again ([`last`]); they hold what was printed, and would grow with every run.
+/// The records of those runs stay. The search goes back through the runs named before this
+/// one, as far as the whole run of the script before it, which did the same in its turn; a
+/// run named after this one, as after the clock was set back, is left as it is.
+fn let_go(fs: &dyn FileSystem, root: &Path, record: &Record) {
+    let runs = root.join(FOLDER);
+    let names = run_record::in_order(fs, root);
+    let Some(at) = names.iter().position(|name| *name == record.id) else {
+        return;
+    };
+    for name in names[..at].iter().rev() {
+        let file = runs.join(name).join(FILE);
+        if !fs.is_file(&file) {
+            continue;
+        }
+        let Some(output) = read(fs, &runs.join(name)) else {
+            continue;
+        };
+        if output.get("script").and_then(Json::as_str) != Some(record.script.as_str()) {
+            continue;
+        }
+        let whole = output.get("asked") == Some(&Json::Null);
+        let _ = fs.remove_file(&file);
+        if whole {
+            break;
+        }
+    }
 }
 
 /// The output file of the run in `folder`, where it has one of this version.

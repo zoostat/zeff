@@ -61,7 +61,7 @@ fn a_run_tells_each_event_as_a_line_of_json_and_gives_its_outcome() {
     );
     assert_eq!(
         without_keys(&done),
-        r#"{"type": "done", "exit_code": 0, "stdout": "one\n", "stderr": "", "statements": [{"index": 1, "line": 1, "end_line": 1, "ran": true, "name": null, "type": null, "rows": null, "columns": null, "length": null, "n": null, "stdout": "one\n", "stderr": "", "reads": [], "calls": [], "seeds": false, "draws": false, "reads_file": false, "writes_file": false, "drew": false, "error": null, "key": "blake3:"}, {"index": 2, "line": 2, "end_line": 2, "ran": true, "name": "a", "type": "Int", "rows": null, "columns": null, "length": null, "n": null, "stdout": "", "stderr": "", "reads": [], "calls": [], "seeds": false, "draws": false, "reads_file": false, "writes_file": false, "drew": false, "error": null, "key": "blake3:"}], "plots": [], "frames": []}"#
+        r#"{"type": "done", "exit_code": 0, "stdout": "one\n", "stderr": "", "statements": [{"index": 1, "line": 1, "end_line": 1, "ran": true, "name": null, "type": null, "rows": null, "columns": null, "length": null, "n": null, "stdout": "one\n", "stderr": "", "reads": [], "calls": [], "seeds": false, "draws": false, "reads_file": false, "writes_file": false, "drew": false, "error": null, "key": "blake3:", "cached": false}, {"index": 2, "line": 2, "end_line": 2, "ran": true, "name": "a", "type": "Int", "rows": null, "columns": null, "length": null, "n": null, "stdout": "", "stderr": "", "reads": [], "calls": [], "seeds": false, "draws": false, "reads_file": false, "writes_file": false, "drew": false, "error": null, "key": "blake3:", "cached": false}], "plots": [], "frames": []}"#
     );
     // A pass of a loop, with its total where the loop knows it and `null` where it does not.
     assert_eq!(
@@ -810,9 +810,9 @@ fn the_statement_that_stopped_a_run_carries_its_error_with_the_chain_as_fields()
     // third did not run.
     for part in [
         r#"{"index": 1, "line": 6, "end_line": 6, "ran": true, "name": "two", "type": "Float","#,
-        r#""drew": false, "error": null, "key": "blake3:"}, {"index": 2, "line": 7, "end_line": 7, "ran": true, "name": "halves", "type": null,"#,
+        r#""drew": false, "error": null, "key": "blake3:", "cached": false}, {"index": 2, "line": 7, "end_line": 7, "ran": true, "name": "halves", "type": null,"#,
         r#""error": {"code": "Z0001", "severity": "error", "message": "a positive number is needed", "file": "scripts/main.zeff", "span": {"line": 3, "column": 5, "end_line": 3, "end_column": 11}"#,
-        r#""trace": ["`half(x: -1)`, called at scripts/main.zeff:7:43"], "chain": [{"kind": "call", "function": "half", "given": [{"name": "x", "value": "-1"}], "file": "scripts/main.zeff", "line": 7, "column": 43}, {"kind": "pass", "pass": 2, "of": 3, "variable": "x", "value": "-1", "file": "scripts/main.zeff", "line": 7, "column": 19}], "mark": null, "fixes": []}, "key": "blake3:"}, {"index": 3, "line": 8, "end_line": 8, "ran": false,"#,
+        r#""trace": ["`half(x: -1)`, called at scripts/main.zeff:7:43"], "chain": [{"kind": "call", "function": "half", "given": [{"name": "x", "value": "-1"}], "file": "scripts/main.zeff", "line": 7, "column": 43}, {"kind": "pass", "pass": 2, "of": 3, "variable": "x", "value": "-1", "file": "scripts/main.zeff", "line": 7, "column": 19}], "mark": null, "fixes": []}, "key": "blake3:", "cached": false}, {"index": 3, "line": 8, "end_line": 8, "ran": false,"#,
     ] {
         assert!(without_keys(&done).contains(part), "{part}\n in {done}");
     }
@@ -1330,4 +1330,216 @@ fn a_host_with_a_clock_that_runs_records_when_each_statement_began() {
             .and_then(Json::as_str),
         Some("web")
     );
+}
+
+// ----- results kept between two runs (open decision #175, C14; release 0.11.0, step 31a) -----
+
+/// Which statements of a run's outcome came from the result cache, by their places from 1.
+fn cached_in(done: &str) -> Vec<usize> {
+    use zeff_engine::result_schema::json::Json;
+    parsed(done)
+        .get("statements")
+        .and_then(Json::as_array)
+        .expect("the statements")
+        .iter()
+        .filter(|statement| statement.get("cached") == Some(&Json::Bool(true)))
+        .map(|statement| statement.get("index").and_then(Json::as_count).unwrap())
+        .collect()
+}
+
+/// The outcome with nothing of when and whether: each statement's `cached` set to false.
+fn as_computed(done: &str) -> String {
+    done.replace("\"cached\": true", "\"cached\": false")
+}
+
+const KEPT_SCRIPT: &str = "let d = frame(x = [1.0, 2, 3, 4, 5, 6], y = [2.0, 1, 4, 3, 7, 5])\nlet fit = d.reg(y ~ x)\nprint(fit)\nfit\nd.scatter(x, y)\nlet m = d.mean(y)\nprint(m)\nlet p = d.scatter(x, y, fit: linear)\n";
+
+#[test]
+fn a_second_run_reads_its_bindings_from_the_cache_and_shows_what_the_first_did() {
+    let host = Host::new("demo");
+    host.read_clock_from(ticking);
+    let (_, first) = run(&host, KEPT_SCRIPT, None, never);
+    assert!(first.contains(r#""exit_code": 0"#), "{first}");
+    assert_eq!(cached_in(&first), Vec::<usize>::new());
+    let shown = |host: &Host| {
+        (
+            host.print_at(3, 60),
+            host.print_at(4, 100),
+            host.print_at(7, 60),
+            host.plot_svg(0, 400.0, 300.0, None, None),
+            host.plot_svg(1, 400.0, 300.0, None, None),
+            host.frame("d"),
+        )
+    };
+    let of_first = shown(&host);
+    assert!(of_first.0.contains("reg: y ~ x"), "{}", of_first.0);
+    assert!(of_first.3.contains("<svg"), "{}", of_first.3);
+    // The second run computes no binding: each `let` is read from the cache. The statements
+    // that print and draw are run, on the bindings as they were read.
+    let (told, second) = run(&host, KEPT_SCRIPT, None, never);
+    let from_cache = cached_in(&second);
+    assert!(from_cache.contains(&1) && from_cache.contains(&2) && from_cache.contains(&6));
+    assert!(
+        from_cache.iter().all(|at| [1, 2, 6, 8].contains(at)),
+        "{from_cache:?}"
+    );
+    // It tells the same as the first: every word printed and said, each result's type and
+    // dimensions, each key, the plots and the frames.
+    assert_eq!(as_computed(&second), first);
+    assert!(told.iter().any(|line| line.contains("reg: y ~ x")));
+    // And it shows the same: a print at another width, a plot at a size, a frame.
+    assert_eq!(shown(&host), of_first);
+    // A host with no cache at all, since it has no clock, tells and shows the same.
+    let plain = Host::new("demo");
+    let (_, without) = run(&plain, KEPT_SCRIPT, None, never);
+    assert!(!plain.holds(".zeff/cache/results"));
+    // (Its keys are others: a key holds the build, and this host says nothing of its own.)
+    assert_eq!(without_keys(&without), without_keys(&first));
+    assert_ne!(without, first);
+    assert_eq!(shown(&plain), of_first);
+    // One binding is changed: it is computed, and so is what reads it; the others are read.
+    let changed = KEPT_SCRIPT.replace("let m = d.mean(y)", "let m = d.median(y)");
+    let (_, third) = run(&host, &changed, None, never);
+    let from_cache = cached_in(&third);
+    assert!(from_cache.contains(&1) && from_cache.contains(&2));
+    assert!(!from_cache.contains(&6), "{from_cache:?}");
+    assert!(third.contains(r#""stdout": "3.5\n""#), "{third}");
+    // The data are changed: nothing that rests on them is read.
+    let other = KEPT_SCRIPT.replace("y = [2.0, 1, 4, 3, 7, 5]", "y = [2.0, 1, 4, 3, 7, 9]");
+    let (_, fourth) = run(&host, &other, None, never);
+    assert_eq!(cached_in(&fourth), Vec::<usize>::new());
+    let plain = Host::new("demo");
+    let (_, without) = run(&plain, &other, None, never);
+    assert_eq!(without_keys(&fourth), without_keys(&without));
+    // The cache is held to its room: what the runs used is noted.
+    assert!(host.holds(".zeff/cache/room.json"));
+    assert!(host.holds(".zeff/cache/results"));
+}
+
+#[test]
+fn a_binding_that_printed_is_computed_again_so_that_its_print_can_be_shown() {
+    let host = Host::new("demo");
+    host.read_clock_from(ticking);
+    host.add_file(
+        "functions/loud.zeff",
+        b"/// A sum that says so.\n///\n/// The sum of two numbers, printed on the way.\n///\n/// a: The first number.\n/// b: The second number.\n/// returns: The sum, a Float.\n/// > loud(1.0, 2.0)\n/// 3\nfn loud(a: Float, b: Float) -> Float {\n    print(a + b)\n    a + b\n}\n",
+    );
+    let text = "use functions::loud\nlet s = loud(1.5, 2.0)\nlet t = s * 2\nprint(t)\n";
+    let (_, first) = run(&host, text, None, never);
+    assert!(first.contains(r#""exit_code": 0"#), "{first}");
+    let (_, second) = run(&host, text, None, never);
+    // `s` printed as it was bound: it is run again, and its print is there to be made at
+    // another width. `t` printed nothing and is read.
+    let from_cache = cached_in(&second);
+    assert!(!from_cache.contains(&1), "{from_cache:?}");
+    assert!(from_cache.contains(&2), "{from_cache:?}");
+    assert_eq!(as_computed(&second), first);
+    assert!(host.print_at(1, 60).contains(r#""stdout": "3.5\n""#));
+}
+
+#[test]
+fn results_are_known_again_after_a_reload_by_the_build_that_kept_them() {
+    let script = "let d = frame(x = [1.0, 2, 3, 4, 5, 6], y = [2.0, 1, 4, 3, 7, 5])\nlet fit = d.reg(y ~ x)\nprint(fit)\n";
+    let host = Host::new("demo");
+    host.read_clock_from(ticking);
+    host.name_build("3f9c2a71");
+    let (_, first) = run(&host, script, None, never);
+    assert!(first.contains(r#""exit_code": 0"#), "{first}");
+    let listed = host.files(".zeff");
+    let kept: Vec<&str> = listed
+        .split('"')
+        .filter(|part| part.starts_with(".zeff/"))
+        .collect();
+    assert!(
+        kept.iter()
+            .any(|path| path.starts_with(".zeff/cache/results/")),
+        "{kept:?}"
+    );
+    let reopened = |name: Option<&str>| {
+        let again = Host::new("demo");
+        again.read_clock_from(ticking);
+        if let Some(name) = name {
+            again.name_build(name);
+        }
+        for path in &kept {
+            again.add_file(path, &host.file(path).expect("a listed file"));
+        }
+        let (_, done) = run(&again, script, None, never);
+        done
+    };
+    // The same build, opened again: the bindings are read, and the run tells the same.
+    let same = reopened(Some("3f9c2a71"));
+    assert_eq!(cached_in(&same), [1, 2]);
+    assert_eq!(as_computed(&same), first);
+    // Another build computes them: a key holds the build, so its keys are others.
+    let other = reopened(Some("77aa0b12"));
+    assert_eq!(cached_in(&other), Vec::<usize>::new());
+    assert_ne!(as_computed(&other), first);
+    // A build from source that was given no name takes only what it kept itself.
+    let unnamed = reopened(None);
+    assert_eq!(cached_in(&unnamed), Vec::<usize>::new());
+    // A name is letters, digits and three marks, and no longer than 64 characters; one
+    // with nothing of these is no name.
+    let odd = Host::new("demo");
+    odd.read_clock_from(ticking);
+    odd.name_build("  \"; \n");
+    let (_, first) = run(&odd, script, None, never);
+    let (_, second) = run(&odd, script, None, never);
+    assert_eq!(cached_in(&first), Vec::<usize>::new());
+    assert_eq!(cached_in(&second), [1, 2]);
+}
+
+#[test]
+fn the_cache_of_a_browser_is_held_to_the_room_the_project_sets() {
+    use zeff_engine::result_schema::json::Json;
+    let host = Host::new("demo");
+    host.read_clock_from(ticking);
+    host.add_file(
+        "zeff.toml",
+        format!(
+            "[project]\nname = \"demo\"\nzeff = \"{}\"\nedition = \"preview\"\ncache = \"40KB\"\n",
+            zeff_engine::VERSION
+        )
+        .as_bytes(),
+    );
+    // Six frames of two thousand rows each, every one bound and so kept: more than the
+    // room holds.
+    let mut text = String::from("let grid = frame(i = seq(1, 2000))\n");
+    for k in 1..=6 {
+        text.push_str(&format!(
+            "let f{k} = grid.add(x = i * {k}.5, y = i * i + {k})\n"
+        ));
+    }
+    let held = |host: &Host| -> usize {
+        parsed(&host.files(".zeff/cache/results"))
+            .get("files")
+            .and_then(Json::as_array)
+            .unwrap()
+            .iter()
+            .map(|path| {
+                host.file(path.as_str().unwrap())
+                    .map_or(0, |bytes| bytes.len())
+            })
+            .sum()
+    };
+    let (_, done) = run(&host, &text, None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    // What the run at hand used is never removed, so the cache is over its room for now.
+    let after_first = held(&host);
+    assert!(after_first > 40_000, "{after_first} bytes");
+    // A run of something else makes the room: what the first run kept goes, the least
+    // recently used first, until the cache is within it.
+    let small = "let few = frame(i = seq(1, 20))\nprint(few.n_rows())\n";
+    let (_, done_small) = run(&host, small, None, never);
+    assert!(done_small.contains(r#""exit_code": 0"#), "{done_small}");
+    let after_second = held(&host);
+    assert!(after_second > 0, "something is kept");
+    assert!(
+        after_second <= 40_000,
+        "{after_second} bytes in a room of 40,000"
+    );
+    // The first script run again computes what was let go, and tells the same.
+    let (_, again) = run(&host, &text, None, never);
+    assert_eq!(as_computed(&again), done);
+    assert!(cached_in(&again).len() < 7);
 }

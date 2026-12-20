@@ -2244,3 +2244,11 @@ The Engine and Project Specification already has each run store its outputs in `
 ## 20 December 2026 — zeff_open_decisions.md, #179 decided
 
 #179 (the last run's output shown when a project is opened) is decided under the standing instruction by its recommended option A; the owner may overturn it. Its row and its body say so, and name the steps that build the engine's part (31 to 31b of release 0.11.0) and what is left to Zemp Lite. No normative text changes beyond those of the entry above.
+
+## 20 December 2026 — zeff_engine_specification.md, section 8.3, point 7: the room of the cache in a browser (#424; release 0.11.0, step 31a)
+
+Point 7 gives the cache 10 GB unless the project sets `cache`. An error found while building the cache in a browser: there the cache lies in the page's memory, which has at most 3.5 GB by default, so 10 GB is no limit. The sentence now adds that in a browser the room is an eighth of the memory budget where the project sets none.
+
+## 20 December 2026 — zeff_open_decisions.md, #424 new and decided
+
+A new entry records the room of the cache in a browser and what a run for an interface takes from the result cache: each binding that printed nothing is read, and each statement that prints or draws is run again, so that the interface is given the values and the plots it shows. Decided under the standing instruction by its recommended option A; the owner may overturn the share of one eighth.

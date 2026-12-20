@@ -556,6 +556,16 @@ impl<'a> Interpreter<'a> {
         self
     }
 
+    /// Whether a host is given the values this run prints and the plots it makes, to print
+    /// and draw them again without a run. Such a run takes from the result cache, and keeps
+    /// in it, only a `let` that printed nothing: the value is bound from the cache, and the
+    /// frame or plot it is goes to the host from the binding. A statement that prints or
+    /// shows is run, since the cache holds its text and not the values the host is given;
+    /// what it reads is bound already, so it is the printing alone that is done again.
+    fn shows(&self) -> bool {
+        self.prints.is_some() || self.plots.is_some()
+    }
+
     /// Put the frames of the top-level bindings where they were asked for.
     fn keep_frames(&self) {
         let Some(kept) = self.kept else {
@@ -886,6 +896,9 @@ impl<'a> Interpreter<'a> {
         if entry.value.is_some() != binding.is_some() || (self.hash_results && !entry.hashed) {
             return None;
         }
+        if self.shows() && (binding.is_none() || !entry.printed.is_empty()) {
+            return None;
+        }
         if (key.placed || entry.sources.is_some())
             && entry.sources.as_deref() != Some(results.sources.as_str())
         {
@@ -999,6 +1012,9 @@ impl<'a> Interpreter<'a> {
         }
         let is_let = matches!(statement, Statement::Let { .. });
         if is_let != ran.value.is_some() {
+            return;
+        }
+        if self.shows() && (!is_let || !ran.printed.is_empty()) {
             return;
         }
         let anchors = self.anchors(span, key);

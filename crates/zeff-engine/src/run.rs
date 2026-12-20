@@ -1401,13 +1401,7 @@ fn run_controlled(
     });
     let results = options
         .results
-        .filter(|_| {
-            kept.is_none()
-                && plots.is_none()
-                && prints.is_none()
-                && !options.collect_checks
-                && options.statements.is_none()
-        })
+        .filter(|_| !options.collect_checks && options.statements.is_none())
         .map(|results| crate::result_store::Results {
             fs,
             root: &project.root,

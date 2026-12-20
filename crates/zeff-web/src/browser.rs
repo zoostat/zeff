@@ -72,6 +72,11 @@ impl Engine {
         Engine { host }
     }
 
+    /// Say what build this is beyond its version (`Host::name_build`).
+    pub fn name_build(&self, name: &str) {
+        self.host.name_build(name);
+    }
+
     /// Put a file into the project, by its path from the project's folder.
     pub fn add_file(&self, path: &str, bytes: &[u8]) {
         self.host.add_file(path, bytes);

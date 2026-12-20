@@ -1062,3 +1062,137 @@ proptest! {
         }
     }
 }
+
+// ----- a run that shows its values to a host (release 0.11.0, step 31a) -----
+
+fn never() -> bool {
+    false
+}
+
+/// A run for a host that is given the frames, the plots and the printed values.
+fn shown(lab: &Lab, script: &str, options: &RunOptions) -> (Outcome, zeff_engine::run::Showing) {
+    let project = Project::open(&lab.fs, Path::new("/p")).expect("the project opens");
+    let control = zeff_engine::control::Control::asking(never);
+    zeff_engine::run::run_script_showing(
+        &lab.fs,
+        &project,
+        "scripts/main.zeff",
+        script,
+        options,
+        &control,
+        None,
+    )
+}
+
+#[test]
+fn a_run_that_shows_its_values_takes_and_keeps_only_bindings_that_printed_nothing() {
+    let script = "let d = frame(x = [1.0, 2, 3, 4, 5, 6], y = [2.0, 1, 4, 3, 7, 5])\nlet fit = d.reg(y ~ x)\nprint(fit)\nfit\nd.scatter(x, y)\nlet m = d.mean(y)\nprint(m)\n";
+    let cached = |outcome: &Outcome| -> Vec<bool> {
+        outcome
+            .output
+            .statements
+            .iter()
+            .map(|statement| statement.cached)
+            .collect()
+    };
+    // A run with no host keeps every statement it may, the printing ones among them, and
+    // takes them all at the next run.
+    let lab = Lab::new();
+    let first = lab.run(script);
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    let kept_by_a_plain_run = lab.kept("").len();
+    assert!(kept_by_a_plain_run >= 6, "{kept_by_a_plain_run}");
+    assert!(cached(&lab.run(script)).iter().filter(|c| **c).count() >= 6);
+    // A run for a host finds all of them and takes the three bindings alone. What prints
+    // and what draws is run, and the host is given the values and the plot.
+    let (outcome, showing) = shown(&lab, script, &keeping());
+    assert_eq!(
+        cached(&outcome),
+        [true, true, false, false, false, true, false]
+    );
+    assert_eq!(outcome.output.stdout, first.output.stdout);
+    assert_eq!(outcome.output.stderr, first.output.stderr);
+    // The same run with no cache at all, on a project of its own: the same in every part.
+    let twin = Lab::new();
+    let (computed, of_twin) = shown(&twin, script, &computing());
+    assert_eq!(cached(&computed), [false; 7]);
+    assert_eq!(computed.output.stdout, outcome.output.stdout);
+    assert_eq!(showing.plots.len(), 1);
+    assert_eq!(of_twin.plots.len(), 1);
+    assert_eq!(showing.plots[0].line, of_twin.plots[0].line);
+    let pieces = |showing: &zeff_engine::run::Showing| -> Vec<usize> {
+        showing.prints.iter().map(Vec::len).collect()
+    };
+    // (A number prints the same at every width, and is no piece.)
+    assert_eq!(pieces(&showing), [0, 0, 1, 1, 1, 0, 0]);
+    assert_eq!(pieces(&showing), pieces(&of_twin));
+    let names = |showing: &zeff_engine::run::Showing| -> Vec<String> {
+        showing
+            .frames
+            .iter()
+            .map(|(name, _)| name.clone())
+            .collect()
+    };
+    assert_eq!(names(&showing), ["d"]);
+    assert_eq!(names(&showing), names(&of_twin));
+    for (kept, made) in outcome
+        .output
+        .statements
+        .iter()
+        .zip(&computed.output.statements)
+    {
+        assert_eq!(kept.stdout, made.stdout);
+        assert_eq!(kept.hash, made.hash);
+        assert_eq!(kept.result, made.result);
+    }
+    // A run for a host keeps the bindings alone: on a project with nothing kept, three
+    // entries, and the next such run takes the three.
+    let fresh = Lab::new();
+    let (_, _) = shown(&fresh, script, &keeping());
+    assert_eq!(fresh.kept("").len(), 3);
+    let (again, of_again) = shown(&fresh, script, &keeping());
+    assert_eq!(
+        cached(&again),
+        [true, true, false, false, false, true, false]
+    );
+    assert_eq!(again.output.stdout, first.output.stdout);
+    assert_eq!(pieces(&of_again), pieces(&of_twin));
+    assert_eq!(of_again.plots.len(), 1);
+}
+
+#[test]
+fn a_run_that_shows_its_values_computes_a_binding_that_printed() {
+    let lab = Lab::new();
+    lab.file(
+        "functions/loud.zeff",
+        "/// A frame's summary, printed on the way.\n///\n/// The frame given, after its summary is printed.\n///\n/// d: The frame.\n/// returns: The frame, as it was given.\n/// > loud(frame(x = [1.0, 2.0])).n_rows()\n/// 2\nfn loud(d: Frame) -> Frame {\n    print(d)\n    d\n}\n",
+    );
+    let script = "use functions::loud\nlet d = frame(x = [1.0, 2, 3, 4, 5, 6], y = [2.0, 1, 4, 3, 7, 5])\nlet same = loud(d)\nlet rows = same.n_rows()\nprint(rows)\n";
+    // A plain run keeps the binding that printed, with its text, and takes it again.
+    let first = lab.run(script);
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    assert!(lab.run(script).output.statements[1].cached);
+    // A run for a host computes it: the host is given the frame that was printed, to print
+    // it again at another width, which the kept text cannot give. The bindings around it
+    // that printed nothing are taken.
+    let (outcome, showing) = shown(&lab, script, &keeping());
+    let cached: Vec<bool> = outcome
+        .output
+        .statements
+        .iter()
+        .map(|statement| statement.cached)
+        .collect();
+    assert_eq!(cached, [true, false, true, false]);
+    assert_eq!(outcome.output.stdout, first.output.stdout);
+    assert_eq!(showing.prints[1].len(), 1);
+    // And it keeps none such: on a project with nothing kept, the two silent bindings.
+    let fresh = Lab::new();
+    fresh.file(
+        "functions/loud.zeff",
+        &lab.fs
+            .read_to_string(Path::new("/p/functions/loud.zeff"))
+            .unwrap(),
+    );
+    let (_, _) = shown(&fresh, script, &keeping());
+    assert_eq!(fresh.kept("").len(), 2);
+}
