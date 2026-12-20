@@ -2216,3 +2216,13 @@ At the owner's word ("Adopt and record"), a new entry records the plain style of
 - Zeff's printed results never reworded.
 
 The rules are drawn as the eighth drawing and kept with the plan outside the repositories. They govern every Studio drawing until the review at the close of Zeff 1.5 (#320). No normative text changes.
+
+## 20 December 2026 — zeff_open_decisions.md, #423 extended to Zemp Studio's window
+
+At the owner's word ("Adopt them too"), #423 now also records the window that the plain style is drawn on, and is renamed to say so. The window has:
+- four places with their own menus, as a menu bar after Docs and Sheets or as a ribbon;
+- views inside each place, with a Results pane in Output, Change docked beside a result and a command line at the foot;
+- split windows with six ready pairs;
+- the tool finder, right-click menus, dataset tabs and the chosen variable's summary.
+
+It is the design brought to the review at the close of Zeff 1.5 (#320), in place of the earlier windows. No normative text changes.
