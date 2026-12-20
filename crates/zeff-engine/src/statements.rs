@@ -47,6 +47,11 @@ pub struct StatementFacts {
     /// The error that stopped the run at it, as the JSON record of the diagnostic, with its
     /// chain as fields (C22 of open decision #175).
     pub error: Option<String>,
+    /// Its identity (C2 of open decision #175): the key its result is kept under, with the
+    /// name of the hash, in a run that takes the keys. What the statement is and what it was
+    /// given, and nothing of where it stands: a statement that moved has the key it had.
+    /// None for a statement that did not run, or that reads a value with no identity.
+    pub key: Option<String>,
 }
 
 /// The line, from 1, that the byte at `offset` of `text` is on.
@@ -106,6 +111,9 @@ pub fn statement_facts(
                 writes_file: node.writes_file,
                 drew: ran.is_some_and(|ran| ran.drew),
                 error: ran.and_then(|ran| ran.error.clone()),
+                key: ran
+                    .and_then(|ran| ran.key.as_ref())
+                    .map(|key| crate::run_record::named(&key.hash)),
             }
         })
         .collect()
@@ -121,7 +129,7 @@ impl StatementFacts {
         let result = &self.result;
         let number = |pick: fn(&ResultFacts) -> Option<u64>| count(result.as_ref().and_then(pick));
         format!(
-            "{{\"index\": {}, \"line\": {}, \"end_line\": {}, \"ran\": {}, \"name\": {}, \"type\": {}, \"rows\": {}, \"columns\": {}, \"length\": {}, \"n\": {}, \"stdout\": {}, \"stderr\": {}, \"reads\": [{}], \"calls\": [{}], \"seeds\": {}, \"draws\": {}, \"reads_file\": {}, \"writes_file\": {}, \"drew\": {}, \"error\": {}}}",
+            "{{\"index\": {}, \"line\": {}, \"end_line\": {}, \"ran\": {}, \"name\": {}, \"type\": {}, \"rows\": {}, \"columns\": {}, \"length\": {}, \"n\": {}, \"stdout\": {}, \"stderr\": {}, \"reads\": [{}], \"calls\": [{}], \"seeds\": {}, \"draws\": {}, \"reads_file\": {}, \"writes_file\": {}, \"drew\": {}, \"error\": {}, \"key\": {}}}",
             self.index,
             self.line,
             self.end_line,
@@ -151,7 +159,8 @@ impl StatementFacts {
             self.reads_file,
             self.writes_file,
             self.drew,
-            self.error.as_deref().unwrap_or("null")
+            self.error.as_deref().unwrap_or("null"),
+            self.key.as_deref().map_or("null".to_string(), json_string)
         )
     }
 }

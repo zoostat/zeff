@@ -12,8 +12,26 @@
 //                                       run stops for want of the readers' file (Z0723), as
 //                                       `save` to a Parquet file does before it has come,
 //                                       "readers_wanted" follows the outcome, without a path
+//                                       The run is recorded in the project, under
+//                                       `.zeff/runs/`, with what each statement printed
+//   { type: "last_run", script }        the last output of a script, without a run: the last
+//                                       recorded run with each statement as the outcome of a
+//                                       run tells it, the run it is from (`run`) and when it
+//                                       began (`began`); a statement that a partial run left
+//                                       out comes from the run before it. `run` is null and
+//                                       `statements` empty where no run is recorded
+//   { type: "files", folder }           the files of a folder of the project and of the
+//                                       folders inside it, by their paths from the project's
+//                                       folder. An interface that keeps a project between
+//                                       visits asks for ".zeff", reads each file with
+//                                       "written" and gives it back with "file" when the
+//                                       project is next opened: the records of the runs,
+//                                       their outputs and the caches. Two working files are
+//                                       not listed, and not taken when given: the hashes and
+//                                       the schemas, which are one engine's alone
 //   { type: "written", path }           a file of the project, by its path from the project's
-//                                       folder: what a script wrote with `save` or `export`
+//                                       folder: what a script wrote with `save` or `export`,
+//                                       or what the engine keeps under `.zeff/`
 //   { type: "frame", name }             a frame of the last run, by the name of its binding
 //   { type: "plot", index, width, height, theme?, mode? }
 //                                       a plot of the last run, by its number in the outcome's
@@ -58,6 +76,8 @@
 //   { type: "opened", name }
 //   { type: "started" | "finished" | "pass" | "output", ... }   while a run goes
 //   { type: "done", exit_code, stdout, stderr, statements, plots, frames }
+//   { type: "last_run", script, script_hash, run, on, at, exit_code, asked, statements }
+//   { type: "files", folder, files }
 //                                       its outcome, with each statement of the script:
 //                                       [{ index, line, end_line, ran, name, type, rows,
 //                                       columns, length, n, stdout, stderr, reads, calls,
@@ -146,6 +166,13 @@ export function serve(engine, port, deviceBytes) {
     cancelled() {
       return flag !== null && Atomics.load(flag, 0) === 1;
     },
+    // The time of the device as its local wall clock has it, in microseconds since 1970:
+    // what `today()` and `now()` read, and when a run and each of its statements is
+    // recorded as having begun.
+    now() {
+      const now = new Date();
+      return (now.getTime() - now.getTimezoneOffset() * 60000) * 1000;
+    },
     // A question for the readers' file and the file to read. The answer comes back with one
     // byte after it that says how the asking ended.
     readers(question, file) {
@@ -221,6 +248,20 @@ export function serve(engine, port, deviceBytes) {
         }
         break;
       }
+      case "last_run":
+        if (project === null) {
+          port.postMessage({ type: "error", message: "the last run was asked for before a project was opened" });
+          break;
+        }
+        port.postMessage(JSON.parse(project.last_run(String(said.script ?? ""))));
+        break;
+      case "files":
+        if (project === null) {
+          port.postMessage({ type: "error", message: "the files were asked for before a project was opened" });
+          break;
+        }
+        port.postMessage(JSON.parse(project.files(String(said.folder ?? ""))));
+        break;
       case "written": {
         const bytes = project === null ? undefined : project.file(String(said.path));
         if (bytes === undefined) {

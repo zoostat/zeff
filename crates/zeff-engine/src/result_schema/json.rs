@@ -128,6 +128,42 @@ impl Json {
         out
     }
 
+    /// The value as one line of text, with no line break: what a host hands to an interface
+    /// as a message.
+    pub fn line(&self) -> String {
+        let mut out = String::new();
+        self.line_into(&mut out);
+        out
+    }
+
+    fn line_into(&self, out: &mut String) {
+        match self {
+            Json::Array(items) => {
+                out.push('[');
+                for (i, item) in items.iter().enumerate() {
+                    if i > 0 {
+                        out.push_str(", ");
+                    }
+                    item.line_into(out);
+                }
+                out.push(']');
+            }
+            Json::Object(members) => {
+                out.push('{');
+                for (i, (name, value)) in members.iter().enumerate() {
+                    if i > 0 {
+                        out.push_str(", ");
+                    }
+                    write_string(out, name);
+                    out.push_str(": ");
+                    value.line_into(out);
+                }
+                out.push('}');
+            }
+            plain => plain.write_into(out, 0),
+        }
+    }
+
     fn write_into(&self, out: &mut String, depth: usize) {
         let indent = |out: &mut String, depth: usize| {
             for _ in 0..depth {
@@ -521,5 +557,32 @@ mod tests {
         assert_eq!(Json::parse(&deep), None);
         let nested = format!("{}1{}", "[".repeat(200), "]".repeat(200));
         assert!(Json::parse(&nested).is_some());
+    }
+
+    #[test]
+    fn a_value_on_one_line_reads_back_as_itself() {
+        let value = Json::object(vec![
+            (
+                "a",
+                Json::Array(vec![Json::int(1), Json::Null, Json::Bool(true)]),
+            ),
+            ("b", Json::text("two\nlines, a \"quote\" and é")),
+            (
+                "c",
+                Json::Array(vec![Json::object(vec![("d", Json::Object(Vec::new()))])]),
+            ),
+            ("e", Json::Array(Vec::new())),
+            ("f", Json::float(0.1)),
+        ]);
+        let line = value.line();
+        assert_eq!(
+            line,
+            "{\"a\": [1, null, true], \"b\": \"two\\nlines, a \\\"quote\\\" and é\", \"c\": [{\"d\": {}}], \"e\": [], \"f\": 0.1}"
+        );
+        assert!(!line.contains('\n'));
+        assert_eq!(Json::parse(&line), Some(value.clone()));
+        assert_eq!(Json::parse(&value.write()), Some(value));
+        assert_eq!(Json::Null.line(), "null");
+        assert_eq!(Json::text("x").line(), "\"x\"");
     }
 }

@@ -25,6 +25,20 @@ extern "C" {
     /// and 2 where the readers ended otherwise, in which two cases there is no answer.
     #[wasm_bindgen(js_namespace = zeffHost, js_name = readers)]
     fn host_readers(question: &[u8], file: &[u8]) -> Vec<u8>;
+
+    /// The worker script's `zeffHost.now`: the time by the device's clock, in microseconds
+    /// since 1970-01-01 00:00:00 of its local wall clock, with no zone. A script that has no
+    /// such function is one with no clock.
+    #[wasm_bindgen(js_namespace = zeffHost, js_name = now, catch)]
+    fn host_now() -> Result<f64, wasm_bindgen::JsValue>;
+}
+
+/// The device's clock, as the engine's file system asks it. A worker script that gives no
+/// time, or one that is no number, leaves the engine with no clock: its runs are recorded
+/// `undated`, and `today()` has nothing to read.
+fn device_clock() -> Option<i64> {
+    let micros = host_now().ok()?;
+    micros.is_finite().then_some(micros as i64)
 }
 
 /// The way to the readers' file, as the engine's kernel asks it.
@@ -52,9 +66,10 @@ pub struct Engine {
 impl Engine {
     #[wasm_bindgen(constructor)]
     pub fn new(name: &str) -> Engine {
-        Engine {
-            host: crate::Host::new(name),
-        }
+        let host = crate::Host::new(name);
+        // `today()` and `now()` read the device's clock, and so does the record of a run.
+        host.read_clock_from(device_clock);
+        Engine { host }
     }
 
     /// Put a file into the project, by its path from the project's folder.
@@ -144,6 +159,18 @@ impl Engine {
     /// A plot of the last run as its scene, a line of JSON (`Host::plot_scene`).
     pub fn scene(&self, index: u32) -> String {
         self.host.plot_scene(index as usize)
+    }
+
+    /// The last output of a script, without a run, as a line of JSON of type `last_run`
+    /// (`Host::last_run`).
+    pub fn last_run(&self, script: &str) -> String {
+        self.host.last_run(script)
+    }
+
+    /// The files of a folder of the project, as a line of JSON of type `files`
+    /// (`Host::files`).
+    pub fn files(&self, folder: &str) -> String {
+        self.host.files(folder)
     }
 
     /// A file of the project read back (`Host::file`).

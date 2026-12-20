@@ -3948,10 +3948,10 @@ fn a_run_is_given_as_a_record_of_its_statements() {
         r#"{"index": 1, "line": 1, "end_line": 1, "ran": true, "name": null, "type": null,"#,
         r#"{"index": 2, "line": 2, "end_line": 2, "ran": true, "name": "w", "type": "Frame", "rows": 18412, "columns": 11, "length": null, "n": null,"#,
         r#"{"index": 3, "line": 3, "end_line": 3, "ran": true, "name": "some", "type": "Frame", "rows": 20, "columns": 11,"#,
-        r#""reads": [2], "calls": [], "seeds": false, "draws": true, "reads_file": false, "writes_file": false, "drew": true, "error": null}"#,
+        r#""reads": [2], "calls": [], "seeds": false, "draws": true, "reads_file": false, "writes_file": false, "drew": true, "error": null, "key": "blake3:"#,
         r#"{"index": 4, "line": 4, "end_line": 5, "ran": true, "name": "fit", "type": "RegFit", "rows": null, "columns": null, "length": null, "n": 20,"#,
         r#""stdout": "20\n", "stderr": "", "reads": [3],"#,
-        r#""reads": [3], "calls": [], "seeds": false, "draws": false, "reads_file": false, "writes_file": true, "drew": false, "error": null}"#,
+        r#""reads": [3], "calls": [], "seeds": false, "draws": false, "reads_file": false, "writes_file": true, "drew": false, "error": null, "key": "blake3:"#,
     ] {
         assert!(record.contains(part), "{part}\n in {record}");
     }

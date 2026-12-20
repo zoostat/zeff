@@ -6,7 +6,7 @@ The page is published with Zeff 0.11.0. It belongs to the Engine and Project Spe
 
 ## 1. The rule of the record
 
-Every `zeff run` writes one record, whether the script ran to its end, stopped at an error or was refused by the check. `zeff check`, `zeff eval`, `zeff test` and the console write none.
+Every `zeff run` writes one record, whether the script ran to its end, stopped at an error or was refused by the check. A run that an interface asks of the engine in a browser writes one too, in the project the interface holds. `zeff check`, `zeff eval`, `zeff test` and the console write none.
 
 - The record is one JSON object in UTF-8, written with two spaces a level and a line break at the end.
 - It lies in the project, in a folder of its own that carries the run's name: `.zeff/runs/<id>/run.json`.
@@ -70,7 +70,7 @@ What `zeff version --verbose` prints of the build that ran the script.
 | --- | --- | --- |
 | `version` | text | The engine's version: `0.11.0` |
 | `build` | text | `official` for a build of the release workflow, `source` for any other |
-| `target` | text or null | The machine it was built for, as the archives name it: `macos-arm64` |
+| `target` | text or null | The machine it was built for, as the archives name it: `macos-arm64`. `web` for the engine that runs in a browser |
 | `commit` | text or null | The commit of the sources, twelve characters |
 | `toolchain` | text or null | The compiler, as it names itself |
 | `launcher` | text or null | The version of the launcher that started the engine; null for an engine run on its own |
@@ -215,6 +215,7 @@ One item for each statement of the script, in order, whether it ran or not. A st
 | `cached` | true or false | Whether its result came from the result cache and was not computed. Its `began` and `duration_us` are then those of reading the result back |
 | `result` | text or null | The hash of the statement's result, as said below. Null for a statement that has none |
 | `printed` | text or null | The hash of what it printed on standard output; null where it printed nothing |
+| `key` | text or null | The statement's identity: the hash its result is kept under in the result cache (Engine and Project Specification, section 8.3, point 4), as said below. Null for a statement that did not run, for one that reads a value with no identity, and in a run that takes no keys |
 | `reads` | list of numbers | The earlier statements whose bindings it reads, by their `index` |
 | `calls` | list | The built-in functions called inside it, as in section 9 |
 | `functions` | list of text | The functions of the project it calls or names |
@@ -226,6 +227,7 @@ The result of a statement is the value a `let` binds or an expression gives. A s
 - A statement that gives nothing and prints nothing has no result: a file saved, a seed set, an `assert`. Nor has a statement that failed or did not run, or a value nested deeper than the schema holds.
 - A frame or a fit that a `let` binds is printed under its name, and the name is part of the value. `let v = w` is then another result than `w`, with the same table.
 - `printed` is the hash of the text, at the width of the run. `result` is the hash of the value, to the last bit of every number.
+- `key` is the hash of what the statement is and what it was given: its text, the text of each function of the project it reaches, the values it reads, and the engine, the edition, the script and the page width of the run. Nothing of where the statement stands is in it, so a statement that moved down the script has the key it had. Two statements with one key in two runs were asked the same question, whatever they answered; `result` says whether they answered alike. A build from source names itself in the key, so its keys are not those of another build.
 - The hash costs the run little. A frame is hashed once however many statements give it, and a frame that `import` took from its copy in the import cache has the hash the copy was written under and is not read. Taking it changes nothing the run does or is refused: a frame is looked at and left as it was, and the memory budget counts nothing for it.
 
 *Members of `statements.calls`.*
@@ -403,3 +405,11 @@ The manifest holds no time and no name of a run, and its files are in the order 
 `zeff check` compares the project with its manifest and changes nothing: a file listed that is not there is named with its size and its readers, and with the script that writes it where one does (W0707); a file that is there and whose hash is not the one listed is named with the first digits of both hashes (W0708). A run that does not find a file the manifest lists says what the manifest knows of it (Z0715).
 
 The manifest is in preview with the record until Zeff 1.0.
+
+## 17. The run's output
+
+Beside its record a run keeps what its statements printed and said: `.zeff/runs/<id>/output.json`. An interface shows it when a project is opened, each statement with when it ran, without running the script.
+
+The record names no value of a result (section 15). The output is what the statements printed, so it holds values, and it is a file of its own for that reason: a reader of records never opens it, and a project that shares its records need not share its outputs.
+
+The file is the engine's own working file, as the caches are. Its form is not part of this page and may change at any release. It is asked of the engine: an interface asks the worker for the last output of a script, and is given each statement as the outcome of a run gives it, with the run it is from and when it began. A statement that a partial run left out is given from the run before it, as long as that run was of the same text of the script.

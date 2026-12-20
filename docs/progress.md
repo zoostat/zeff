@@ -155,3 +155,15 @@ Step 28 gave every run its record, `run.json` of version 1 in `.zeff/runs/`, wit
 **For the owner.** Nothing to decide. One thing to know: two frames read from two different files still have different hashes, by design, since a frame carries the name and hash of its source file.
 
 **Next.** Step 31, `[engine]` (model 1 · high): what an interface asks of the cache.
+
+## 20 December 2026, step 31: the last run kept for an interface, and the step split in three
+
+**Done.** Step 31 as planned was three pieces of work and is split: 31 (this entry), 31a (results kept between runs in a browser) and 31b (whether a statement would be reused, and why not). In this part every statement of a run is told with its identity, a key that stays the same when the statement moves and changes when it or anything it reads changes; the key is in the run record too. Each run keeps what its statements printed beside its record. The browser's engine now records its runs as `zeff run` does and reads the device's clock, so an interface can ask for the last output of a script and is given every statement with the run it is from and when it began, without running anything. A project's working files can be listed, kept by the page and put back at the next visit.
+
+**Two faults found and mended on the way.** `today()` and `now()` stopped a script in the browser with an internal error, since the browser's engine had no clock; they now read the device's. And two of the engine's working files date a data file by a count that begins again in every new engine: put back after a reload, they made a changed data file of the same size pass for the old one, and the old mean was printed. The engine now neither lists nor takes those two files, and a test holds it.
+
+**Green.** The full routine (3,861 tests in 468 programs, 14.0 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (14, 1 and 10), the house style, the grammar check and the conformance report, unchanged to the byte. The browser's engine file is 4,393.4 kB as sent (4,360.8 kB before) and the readers' file 2,177.8 kB, with no imports; cold start 58.2 ms (55.8 ms). Mutants of the new file: 23 of 23 caught, after three gaps the first trial showed were each given a test. CI was green on step 30d.
+
+**For the owner.** Nothing to decide. To know: Zemp Lite must itself store the listed files in the browser's storage and give them back on opening; the engine lists and returns them, and the storing is the interface's.
+
+**Next.** Step 31a, `[engine]` (model 1 · high): results kept between two runs in a browser.

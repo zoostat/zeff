@@ -2230,3 +2230,17 @@ It is the design brought to the review at the close of Zeff 1.5 (#320), in place
 ## 20 December 2026 — zeff_result_schema.md, section 4: a frame's table holds nothing under a missing value (release 0.11.0, step 30d)
 
 The page said that a frame's table is the frame as `save` writes it, and that the hash of a result is taken of its files. It did not say what the file holds under a missing value, and the engine wrote what the column held there, which depends on how the frame was made: a zero in a column a script built, a neighbouring value in a column read from a Parquet file. Two equal frames then had two hashes, against "the same script on the same data gives the same hash wherever it runs" of the run record's page. An error found while building the result cache (step 20's finding, measured at step 30a). The paragraph now says what the file holds there, type by type.
+
+## 20 December 2026 — zeff_run_record.md, sections 1, 3, 10 and a new section 17: a statement's key, the browser's records and the run's output (open decisions #175, C2, and #179; release 0.11.0, step 31)
+
+Four additions, each needed by what an interface asks of a run, and none changing what a record written before holds:
+- Section 10 gains the member `key` of a statement, its identity: the hash its result is kept under in the result cache. The page allows a member to be added to version 1. A record written before the member reads with no key.
+- Section 1 said that every `zeff run` writes a record. A run in an interface's worker now writes one too, in the project the interface holds.
+- Section 3 names `web` as the `target` of the engine that runs in a browser.
+- A new section 17 says that a run keeps what its statements printed beside its record, in a file of its own, since the record names no value of a result; that the file is the engine's working file, with no promise of its form; and that an interface asks the engine for the last output of a script.
+
+The Engine and Project Specification already has each run store its outputs in `.zeff/runs/` (section 2, "Recorded runs"). No other normative text changes.
+
+## 20 December 2026 — zeff_open_decisions.md, #179 decided
+
+#179 (the last run's output shown when a project is opened) is decided under the standing instruction by its recommended option A; the owner may overturn it. Its row and its body say so, and name the steps that build the engine's part (31 to 31b of release 0.11.0) and what is left to Zemp Lite. No normative text changes beyond those of the entry above.

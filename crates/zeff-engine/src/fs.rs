@@ -251,6 +251,8 @@ struct MemoryState {
     dirs: BTreeSet<PathBuf>,
     /// A fixed clock, set by `set_clock`.
     clock: Option<i64>,
+    /// A clock that runs, set by `read_clock_from`: what `now` asks first.
+    source: Option<fn() -> Option<i64>>,
     /// When each file was last written: the clock when one is set, else a count of writes.
     times: BTreeMap<PathBuf, i64>,
     writes: i64,
@@ -344,6 +346,17 @@ impl MemoryFileSystem {
         }
     }
 
+    /// Read the time from `source` whenever it is asked for: a clock that runs, as the
+    /// device's does in a browser, where a fixed clock would have every statement of a run
+    /// begin at one instant and take no time. Where the source has no answer, the fixed
+    /// clock is read. The times of the files are not the source's: they stay the fixed
+    /// clock's, or the count of writes.
+    pub fn read_clock_from(&self, source: fn() -> Option<i64>) {
+        if let Ok(mut state) = self.state.lock() {
+            state.source = Some(source);
+        }
+    }
+
     /// Add an empty folder, and the folders above it.
     pub fn add_dir(&self, path: impl AsRef<Path>) {
         let path = normal(path.as_ref());
@@ -367,7 +380,8 @@ impl MemoryFileSystem {
 
 impl FileSystem for MemoryFileSystem {
     fn now(&self) -> Option<i64> {
-        self.with(|s| Ok(s.clock)).unwrap_or(None)
+        self.with(|s| Ok(s.source.and_then(|read| read()).or(s.clock)))
+            .unwrap_or(None)
     }
 
     fn copies(&self) -> Copies {

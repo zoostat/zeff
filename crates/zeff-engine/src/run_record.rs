@@ -175,6 +175,8 @@ pub struct StatementRecord {
     /// The hash of its result, in the schema of results, and of what it printed.
     pub result: Option<String>,
     pub printed: Option<String>,
+    /// Its identity: the key its result is kept under (C2 of open decision #175).
+    pub key: Option<String>,
     /// The earlier statements whose bindings it reads.
     pub reads: Vec<usize>,
     /// The built-in functions it calls, with the options written, and the functions of the
@@ -350,6 +352,23 @@ impl Record {
         build: Build,
         registry: &Registry,
     ) -> Record {
+        Record::with_facts(fs, project, script, text, outcome, options, build, registry).0
+    }
+
+    /// [`Record::of`], with what the run tells of each statement, which the record is made
+    /// from: a host that also shows the statements, or keeps the run's output beside its
+    /// record (`crate::run_output`), has them without checking the script again.
+    #[allow(clippy::too_many_arguments)]
+    pub fn with_facts(
+        fs: &dyn FileSystem,
+        project: &Project,
+        script: &str,
+        text: &str,
+        outcome: &Outcome,
+        options: &RunOptions,
+        build: Build,
+        registry: &Registry,
+    ) -> (Record, Vec<crate::statements::StatementFacts>) {
         let checked = crate::run::check_in_project(fs, project, script, text, registry);
         let program = &checked.checked.program;
         let output = &outcome.output;
@@ -418,6 +437,7 @@ impl Record {
                 result: ran.and_then(|ran| ran.hash.as_deref()).map(named),
                 printed: (!fact.stdout.is_empty())
                     .then(|| named(&zeff_hash::hash_hex(fact.stdout.as_bytes()))),
+                key: fact.key.clone(),
                 reads: fact.reads.clone(),
                 calls: calls.get(at).cloned().unwrap_or_default(),
                 functions: fact.calls.clone(),
@@ -490,7 +510,7 @@ impl Record {
                 }
             })
             .collect();
-        Record {
+        let record = Record {
             id: String::new(),
             engine: build,
             script: script.to_string(),
@@ -528,7 +548,8 @@ impl Record {
                 .iter()
                 .map(|(name, empty)| (name.to_string(), empty.clone()))
                 .collect(),
-        }
+        };
+        (record, facts)
     }
 
     /// The run in a few words, as a message names it.
@@ -729,6 +750,7 @@ impl Record {
                                 ("cached", Json::Bool(statement.cached)),
                                 ("result", Json::optional_text(statement.result.as_deref())),
                                 ("printed", Json::optional_text(statement.printed.as_deref())),
+                                ("key", Json::optional_text(statement.key.as_deref())),
                                 (
                                     "reads",
                                     Json::Array(
@@ -902,6 +924,11 @@ impl Record {
                     cached: statement.get("cached")?.as_bool()?,
                     result: optional_text_at(statement, "result")?,
                     printed: optional_text_at(statement, "printed")?,
+                    // A member added to version 1: a record written before it has none.
+                    key: statement
+                        .get("key")
+                        .and_then(Json::as_str)
+                        .map(str::to_string),
                     reads: list_at(statement, "reads", Json::as_count)?,
                     calls: list_at(statement, "calls", call_read)?,
                     functions: list_at(statement, "functions", |name| {
@@ -1159,6 +1186,18 @@ fn list_at<T>(json: &Json, name: &str, item: impl Fn(&Json) -> Option<T>) -> Opt
 /// script's readings.
 pub fn last_of(fs: &dyn FileSystem, root: &Path, script: &str) -> Option<Record> {
     let folder = root.join(FOLDER);
+    in_order(fs, root).into_iter().rev().find_map(|name| {
+        let text = fs.read(&folder.join(&name).join(FILE)).ok()?;
+        let record = Record::read(std::str::from_utf8(&text).ok()?)?;
+        (record.script == script && record.asked.is_none()).then_some(record)
+    })
+}
+
+/// The names of the runs recorded in the project at `root`, the first run first: by the day
+/// and the time they began and then their number within the second, a run with no clock
+/// before every dated one.
+pub fn in_order(fs: &dyn FileSystem, root: &Path) -> Vec<String> {
+    let folder = root.join(FOLDER);
     let mut names: Vec<(bool, String, u32, String)> = fs
         .list(&folder)
         .unwrap_or_default()
@@ -1178,11 +1217,7 @@ pub fn last_of(fs: &dyn FileSystem, root: &Path, script: &str) -> Option<Record>
         })
         .collect();
     names.sort();
-    names.into_iter().rev().find_map(|(_, _, _, name)| {
-        let text = fs.read(&folder.join(&name).join(FILE)).ok()?;
-        let record = Record::read(std::str::from_utf8(&text).ok()?)?;
-        (record.script == script && record.asked.is_none()).then_some(record)
-    })
+    names.into_iter().map(|(_, _, _, name)| name).collect()
 }
 
 /// Keep `record` in the project at `root`: `.zeff/runs/<id>/run.json`, the name being the

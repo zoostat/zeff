@@ -252,6 +252,7 @@ expression: text
       "cached": false,
       "result": null,
       "printed": null,
+      "key": null,
       "reads": [],
       "calls": [
         {
@@ -281,6 +282,7 @@ expression: text
       "cached": false,
       "result": "blake3:005857819674443db6d978104647a592fe002d55346ad92561bfb452eb8a0aaa",
       "printed": null,
+      "key": null,
       "reads": [],
       "calls": [
         {
@@ -310,6 +312,7 @@ expression: text
       "cached": false,
       "result": "blake3:efee00c8c3b8acdbd75fda886a21e2cd8bc91597434129ffc8f1cfd6d3c6c72a",
       "printed": null,
+      "key": null,
       "reads": [],
       "calls": [
         {
@@ -339,6 +342,7 @@ expression: text
       "cached": false,
       "result": "blake3:3898b9b58494b86e65b717c3a20b55ec93990560e073cd2adfce606e553e9a81",
       "printed": null,
+      "key": null,
       "reads": [2],
       "calls": [
         {
@@ -368,6 +372,7 @@ expression: text
       "cached": false,
       "result": "blake3:3898b9b58494b86e65b717c3a20b55ec93990560e073cd2adfce606e553e9a81",
       "printed": "blake3:145bc69f01558816fe789aa86a6590cdc97655e565b5a8e3c927158635b3bc1f",
+      "key": null,
       "reads": [4],
       "calls": [
         {
@@ -397,6 +402,7 @@ expression: text
       "cached": false,
       "result": "blake3:dc17c6d420d65bd337a3a7401c81b0d60bf0a53ad246fc14bbb7a26a162c162e",
       "printed": "blake3:44b9da5068ab8d8ac6c1752de86d68f4f0e6c5b5a053bbf613080d99d696bc49",
+      "key": null,
       "reads": [4],
       "calls": [
         {
@@ -431,6 +437,7 @@ expression: text
       "cached": false,
       "result": "blake3:9793bb7f808e435ba19329c52e309d7d2118d8fe30be669093e95a61a004e007",
       "printed": null,
+      "key": null,
       "reads": [4],
       "calls": [
         {
@@ -460,6 +467,7 @@ expression: text
       "cached": false,
       "result": "blake3:50473ecd50c8e5dd0f8eb800b70f495e10b9e52c4ba291a364038eb4e9909b2c",
       "printed": null,
+      "key": null,
       "reads": [2],
       "calls": [
         {
@@ -489,6 +497,7 @@ expression: text
       "cached": false,
       "result": "blake3:8fff695630a96993b40b47cff698d142ce61baca795a0cfbd13bbae40796aa8c",
       "printed": null,
+      "key": null,
       "reads": [],
       "calls": [
         {
@@ -518,6 +527,7 @@ expression: text
       "cached": false,
       "result": "blake3:0eb14ab3a1073bb30b12be5c9c93a470a2b0cc287461af8d0dd81be8947c5d8f",
       "printed": null,
+      "key": null,
       "reads": [],
       "calls": [
         {
@@ -547,6 +557,7 @@ expression: text
       "cached": false,
       "result": null,
       "printed": null,
+      "key": null,
       "reads": [2, 3],
       "calls": [
         {
@@ -581,6 +592,7 @@ expression: text
       "cached": false,
       "result": "blake3:008e2182e0776c0dbee3cfe6f3d476e172bd65fa2836cdd1a2f4842cbede765e",
       "printed": "blake3:9c40817a04c64df502476c9e7ede4e3741ad350a16f80141cb72e9f4454b859a",
+      "key": null,
       "reads": [2],
       "calls": [
         {
@@ -670,6 +682,7 @@ expression: text
       "cached": false,
       "result": null,
       "printed": null,
+      "key": null,
       "reads": [2],
       "calls": [
         {
@@ -704,6 +717,7 @@ expression: text
       "cached": false,
       "result": null,
       "printed": null,
+      "key": null,
       "reads": [],
       "calls": [
         {

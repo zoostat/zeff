@@ -348,6 +348,33 @@ pub struct Host {
 /// The narrowest page a print is made for, as `--width` has it.
 pub const NARROWEST: usize = 40;
 
+/// The working files that are one engine's alone: the hashes and the schemas of the
+/// project's files. Each says of a file "as it was when I looked", by its size and its times
+/// (Engine and Project Specification, section 8.7, "Hashing"). The times of a project in
+/// memory are this engine's own count, and begin again in the next engine. A file changed
+/// while the page was closed, and put back at the same size, would then pass for the file it
+/// replaced, and its old copy in the import cache would be served for it. So the two files
+/// are neither listed for keeping nor taken back; every other working file is found by a
+/// hash of bytes, and is safe to keep.
+pub const OF_ONE_ENGINE: [&str; 2] = [
+    zeff_engine::hashes::HASHES_FILE,
+    zeff_engine::schemas::CACHE_FILE,
+];
+
+/// What a record says of the engine that made it, for a run in an interface's worker: the
+/// version, whether the release workflow built it, and `web` as the machine it was built
+/// for. The commit and the compiler are not known here.
+pub fn build() -> zeff_engine::run_record::Build {
+    let kind = match option_env!("ZEFF_OFFICIAL_BUILD") {
+        Some("1") => "official",
+        _ => "source",
+    };
+    zeff_engine::run_record::Build {
+        target: Some("web".to_string()),
+        ..zeff_engine::run_record::Build::plain(kind)
+    }
+}
+
 /// A line of JSON of type `error`, for something asked of the host that it cannot give.
 fn refused(message: &str) -> String {
     format!(
@@ -545,15 +572,101 @@ impl Host {
 
     /// Put a file into the project, by its path from the project's folder (`data/wages.csv`,
     /// `functions/clean.zeff`, `zeff.toml`); a file of that path is replaced.
+    ///
+    /// Two working files of the engine are not taken ([`OF_ONE_ENGINE`]): they vouch for the
+    /// project's files by their times, and are an earlier engine's when they are put in.
     pub fn add_file(&self, path: &str, bytes: &[u8]) {
-        self.fs
-            .add_file(format!("{ROOT}/{}", path.trim_start_matches('/')), bytes);
+        let path = path.trim_start_matches('/');
+        if OF_ONE_ENGINE.contains(&path) {
+            return;
+        }
+        self.fs.add_file(format!("{ROOT}/{path}"), bytes);
+    }
+
+    /// Fix the time: microseconds since 1970-01-01 00:00:00 of the local wall clock with no
+    /// zone. What `today()` and `now()` read, and when a run and each of its statements is
+    /// recorded as having begun. For a host with no clock of its own, as in a test. A host
+    /// that was never given the time has no clock, and its runs are `undated`.
+    pub fn set_clock(&self, micros: i64) {
+        self.fs.set_clock(micros);
+    }
+
+    /// Read the time from `source` whenever a run asks for it, in the same count: the
+    /// device's clock, which runs. The browser's build gives the worker script's.
+    pub fn read_clock_from(&self, source: fn() -> Option<i64>) {
+        self.fs.read_clock_from(source);
+    }
+
+    /// The last output of `script` (open decision #179): the last recorded run of the script
+    /// with each statement as the run told it, the run it is from and when it began, as a
+    /// line of JSON of type `last_run` (`zeff_engine::run_output::last`). No script is run.
+    /// Where no run of the script is recorded, `run` is null and there are no statements.
+    pub fn last_run(&self, script: &str) -> String {
+        use zeff_engine::result_schema::json::Json;
+        zeff_engine::run_output::last(&self.fs, Path::new(ROOT), script)
+            .unwrap_or_else(|| {
+                Json::object(vec![
+                    ("type", Json::text("last_run")),
+                    ("script", Json::text(script)),
+                    ("run", Json::Null),
+                    ("statements", Json::Array(Vec::new())),
+                ])
+            })
+            .line()
+    }
+
+    /// The files of a folder of the project and of the folders inside it, by their paths
+    /// from the project's folder, in order, as a line of JSON of type `files`. An interface
+    /// that keeps a project between visits asks it for `.zeff`, reads each file back
+    /// (`Host::file`) and puts it into the project again when the project is next opened
+    /// (`Host::add_file`): the records of the runs, their outputs and the caches. A folder
+    /// the project does not hold has no files. The working files of this engine alone
+    /// ([`OF_ONE_ENGINE`]) are left out.
+    pub fn files(&self, folder: &str) -> String {
+        use zeff_engine::fs::FileSystem;
+        let folder = folder.trim_matches('/');
+        let mut found: Vec<String> = Vec::new();
+        let mut open: Vec<String> = vec![folder.to_string()];
+        while let Some(inside) = open.pop() {
+            let at = if inside.is_empty() {
+                ROOT.to_string()
+            } else {
+                format!("{ROOT}/{inside}")
+            };
+            for name in self.fs.list(Path::new(&at)).unwrap_or_default() {
+                let path = if inside.is_empty() {
+                    name
+                } else {
+                    format!("{inside}/{name}")
+                };
+                let whole = format!("{ROOT}/{path}");
+                if self.fs.is_dir(Path::new(&whole)) {
+                    open.push(path);
+                } else if !OF_ONE_ENGINE.contains(&path.as_str()) {
+                    found.push(path);
+                }
+            }
+        }
+        found.sort();
+        format!(
+            "{{\"type\": \"files\", \"folder\": {}, \"files\": [{}]}}",
+            json_string(folder),
+            found
+                .iter()
+                .map(|path| json_string(path))
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
     }
 
     /// Run the text of `script` (its path in the project). `tell` is given each event as a
     /// line of JSON while the run goes; `cancelled` is asked before each step. The budget is
     /// the project's `memory`, or the browser's default for a device of `device_bytes`. What
     /// comes back is the outcome, as a line of JSON of type `done`.
+    ///
+    /// The run is recorded in the project as a run of `zeff run` is, with what each statement
+    /// printed and said beside the record (`zeff_engine::run_output`), so that the last
+    /// output can be shown again without a run ([`Host::last_run`]).
     pub fn run(
         &self,
         script: &str,
@@ -582,6 +695,10 @@ impl Host {
                 Some(_) => None,
                 None => Some(default_budget(device_bytes)),
             },
+            // The record holds the hash of each statement's result, and each statement is
+            // told with its identity, the key of its result (open decision #175, C2).
+            hash_results: true,
+            result_keys: true,
             ..RunOptions::default()
         };
         let control = Control::asking(cancelled);
@@ -605,18 +722,25 @@ impl Host {
             .map(|(statement, shown)| (statement.stdout.clone(), shown))
             .collect();
         // Each statement with its result's type and dimensions and what it depends on (open
-        // decision #175, C5), read from the script as it is checked in the project.
+        // decision #175, C5), read from the script as it is checked in the project. The
+        // record of the run is made from the same, and kept with the output beside it. A
+        // project that cannot be written keeps neither, and the run is told all the same.
         let statements = match zeff_engine::registry::registry() {
             Ok(registry) => {
-                let checked =
-                    zeff_engine::run::check_in_project(&self.fs, &project, script, text, registry);
-                zeff_engine::statements::json(&zeff_engine::statements::statement_facts(
-                    &checked.checked.program,
+                let (mut record, facts) = zeff_engine::run_record::Record::with_facts(
+                    &self.fs,
+                    &project,
                     script,
                     text,
+                    &outcome,
+                    &options,
+                    build(),
                     registry,
-                    &outcome.output,
-                ))
+                );
+                if zeff_engine::run_record::keep(&self.fs, &project.root, &mut record).is_ok() {
+                    let _ = zeff_engine::run_output::keep(&self.fs, &project.root, &record, &facts);
+                }
+                zeff_engine::statements::json(&facts)
             }
             Err(_) => "[]".to_string(),
         };

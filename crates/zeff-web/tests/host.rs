@@ -15,6 +15,22 @@ fn never() -> bool {
     false
 }
 
+/// A line with each statement's key cut to the name of its hash: a key is made of the
+/// engine's version among other things, and is another at every release.
+fn without_keys(line: &str) -> String {
+    let mark = "\"key\": \"blake3:";
+    let mut out = String::new();
+    let mut rest = line;
+    while let Some(at) = rest.find(mark) {
+        let (before, after) = rest.split_at(at + mark.len());
+        out.push_str(before);
+        let hash = after.find('"').expect("the key ends");
+        assert_eq!(hash, 64, "a key is a whole hash");
+        rest = &after[hash..];
+    }
+    out + rest
+}
+
 /// A run with what it told, line by line, and its outcome.
 fn run(
     host: &Host,
@@ -44,8 +60,8 @@ fn a_run_tells_each_event_as_a_line_of_json_and_gives_its_outcome() {
         ]
     );
     assert_eq!(
-        done,
-        r#"{"type": "done", "exit_code": 0, "stdout": "one\n", "stderr": "", "statements": [{"index": 1, "line": 1, "end_line": 1, "ran": true, "name": null, "type": null, "rows": null, "columns": null, "length": null, "n": null, "stdout": "one\n", "stderr": "", "reads": [], "calls": [], "seeds": false, "draws": false, "reads_file": false, "writes_file": false, "drew": false, "error": null}, {"index": 2, "line": 2, "end_line": 2, "ran": true, "name": "a", "type": "Int", "rows": null, "columns": null, "length": null, "n": null, "stdout": "", "stderr": "", "reads": [], "calls": [], "seeds": false, "draws": false, "reads_file": false, "writes_file": false, "drew": false, "error": null}], "plots": [], "frames": []}"#
+        without_keys(&done),
+        r#"{"type": "done", "exit_code": 0, "stdout": "one\n", "stderr": "", "statements": [{"index": 1, "line": 1, "end_line": 1, "ran": true, "name": null, "type": null, "rows": null, "columns": null, "length": null, "n": null, "stdout": "one\n", "stderr": "", "reads": [], "calls": [], "seeds": false, "draws": false, "reads_file": false, "writes_file": false, "drew": false, "error": null, "key": "blake3:"}, {"index": 2, "line": 2, "end_line": 2, "ran": true, "name": "a", "type": "Int", "rows": null, "columns": null, "length": null, "n": null, "stdout": "", "stderr": "", "reads": [], "calls": [], "seeds": false, "draws": false, "reads_file": false, "writes_file": false, "drew": false, "error": null, "key": "blake3:"}], "plots": [], "frames": []}"#
     );
     // A pass of a loop, with its total where the loop knows it and `null` where it does not.
     assert_eq!(
@@ -759,7 +775,7 @@ fn the_outcome_of_a_run_says_of_each_statement_what_its_result_is_and_what_it_de
         r#""seeds": true, "draws": false,"#,
         r#"{"index": 2, "line": 2, "end_line": 2, "ran": true, "name": "d", "type": "Frame", "rows": 4, "columns": 2, "length": null, "n": null,"#,
         r#"{"index": 3, "line": 3, "end_line": 3, "ran": true, "name": "some", "type": "Frame", "rows": 2, "columns": 2,"#,
-        r#""reads": [2], "calls": [], "seeds": false, "draws": true, "reads_file": false, "writes_file": false, "drew": true, "error": null}"#,
+        r#""reads": [2], "calls": [], "seeds": false, "draws": true, "reads_file": false, "writes_file": false, "drew": true, "error": null, "key": "blake3:"#,
         r#"{"index": 4, "line": 4, "end_line": 4, "ran": true, "name": "fit", "type": "RegFit", "rows": null, "columns": null, "length": null, "n": 4,"#,
         r#"{"index": 5, "line": 5, "end_line": 5, "ran": true, "name": null, "type": null, "rows": null, "columns": null, "length": null, "n": null, "stdout": "2\n","#,
         r#""reads": [3], "calls": []"#,
@@ -794,11 +810,11 @@ fn the_statement_that_stopped_a_run_carries_its_error_with_the_chain_as_fields()
     // third did not run.
     for part in [
         r#"{"index": 1, "line": 6, "end_line": 6, "ran": true, "name": "two", "type": "Float","#,
-        r#""drew": false, "error": null}, {"index": 2, "line": 7, "end_line": 7, "ran": true, "name": "halves", "type": null,"#,
+        r#""drew": false, "error": null, "key": "blake3:"}, {"index": 2, "line": 7, "end_line": 7, "ran": true, "name": "halves", "type": null,"#,
         r#""error": {"code": "Z0001", "severity": "error", "message": "a positive number is needed", "file": "scripts/main.zeff", "span": {"line": 3, "column": 5, "end_line": 3, "end_column": 11}"#,
-        r#""trace": ["`half(x: -1)`, called at scripts/main.zeff:7:43"], "chain": [{"kind": "call", "function": "half", "given": [{"name": "x", "value": "-1"}], "file": "scripts/main.zeff", "line": 7, "column": 43}, {"kind": "pass", "pass": 2, "of": 3, "variable": "x", "value": "-1", "file": "scripts/main.zeff", "line": 7, "column": 19}], "mark": null, "fixes": []}}, {"index": 3, "line": 8, "end_line": 8, "ran": false,"#,
+        r#""trace": ["`half(x: -1)`, called at scripts/main.zeff:7:43"], "chain": [{"kind": "call", "function": "half", "given": [{"name": "x", "value": "-1"}], "file": "scripts/main.zeff", "line": 7, "column": 43}, {"kind": "pass", "pass": 2, "of": 3, "variable": "x", "value": "-1", "file": "scripts/main.zeff", "line": 7, "column": 19}], "mark": null, "fixes": []}, "key": "blake3:"}, {"index": 3, "line": 8, "end_line": 8, "ran": false,"#,
     ] {
-        assert!(done.contains(part), "{part}\n in {done}");
+        assert!(without_keys(&done).contains(part), "{part}\n in {done}");
     }
 }
 
@@ -1021,5 +1037,297 @@ fn a_second_run_reads_an_imported_file_from_its_packed_copy() {
         third.0.iter().any(|line| line.contains("2.5")),
         "{:?}",
         third.0
+    );
+}
+
+// ----- the last run kept for an interface (open decisions #175, C2, and #179; release
+// 0.11.0, step 31) -----
+
+/// 22 November 2026, 14:03:22, as the device's local wall clock: microseconds since 1970.
+const A_SUNDAY: i64 = 1_795_356_202_000_000;
+
+fn parsed(line: &str) -> zeff_engine::result_schema::json::Json {
+    zeff_engine::result_schema::json::Json::parse(line)
+        .unwrap_or_else(|| panic!("a line of JSON: {line}"))
+}
+
+#[test]
+fn the_last_output_of_a_script_is_shown_again_without_a_run() {
+    use zeff_engine::result_schema::json::Json;
+    let host = Host::new("demo");
+    // Before any run there is nothing to show, and the answer says so.
+    assert_eq!(
+        host.last_run("scripts/main.zeff"),
+        r#"{"type": "last_run", "script": "scripts/main.zeff", "run": null, "statements": []}"#
+    );
+    assert_eq!(
+        host.files(".zeff"),
+        r#"{"type": "files", "folder": ".zeff", "files": []}"#
+    );
+    let text =
+        "let d = frame(x = [1.0, 2, 3, 4], y = [2.0, 1, 4, 3])\nd.reg(y ~ x)\nprint(today())\n";
+    host.set_clock(A_SUNDAY);
+    let (_, done) = run(&host, text, None, never);
+    let done = parsed(&done);
+    assert_eq!(done.get("exit_code").and_then(Json::as_int), Some(0));
+    // The run read the clock the host was given.
+    assert!(
+        done.get("stdout")
+            .and_then(Json::as_str)
+            .is_some_and(|printed| printed.ends_with("2026-11-22\n")),
+        "{done:?}"
+    );
+    // Nothing runs from here on. The clock moves on, as it does before a project is opened
+    // again; the last output is the run's, with when each statement began.
+    host.set_clock(A_SUNDAY + 86_400_000_000);
+    let line = host.last_run("scripts/main.zeff");
+    assert!(!line.contains('\n'), "one line");
+    let last = parsed(&line);
+    assert_eq!(last.get("type").and_then(Json::as_str), Some("last_run"));
+    assert_eq!(
+        last.get("run").and_then(Json::as_str),
+        Some("2026-11-22T14-03-22")
+    );
+    assert_eq!(last.get("on").and_then(Json::as_str), Some("2026-11-22"));
+    assert_eq!(last.get("at").and_then(Json::as_str), Some("14:03:22"));
+    let shown = last.get("statements").and_then(Json::as_array).unwrap();
+    let told = done.get("statements").and_then(Json::as_array).unwrap();
+    assert_eq!(shown.len(), 3);
+    for (shown, told) in shown.iter().zip(told) {
+        // Every member the outcome of the run told of the statement, the same: what it
+        // printed and said, its result's type and dimensions, its key.
+        let Json::Object(members) = told else {
+            panic!("a statement is an object")
+        };
+        for (name, value) in members {
+            assert_eq!(shown.get(name), Some(value), "{name}");
+        }
+        assert_eq!(
+            shown.get("run").and_then(Json::as_str),
+            Some("2026-11-22T14-03-22")
+        );
+        assert!(
+            shown
+                .get("began")
+                .and_then(Json::as_str)
+                .is_some_and(|began| began.starts_with("2026-11-22T14:03:22")),
+            "{shown:?}"
+        );
+        assert!(
+            shown
+                .get("key")
+                .and_then(Json::as_str)
+                .is_some_and(|key| key.starts_with("blake3:"))
+        );
+    }
+    let table = shown[1].get("stdout").and_then(Json::as_str).unwrap();
+    assert!(
+        table.contains("reg: y ~ x") && table.contains("0.6000"),
+        "{table}"
+    );
+    assert!(shown[2].get("stdout").and_then(Json::as_str) == Some("2026-11-22\n"));
+    // Another script has nothing to show.
+    assert!(
+        host.last_run("scripts/other.zeff")
+            .contains(r#""run": null"#)
+    );
+}
+
+#[test]
+fn a_project_put_back_file_by_file_shows_its_last_output() {
+    use zeff_engine::result_schema::json::Json;
+    let host = Host::new("demo");
+    host.add_file("data/w.csv", b"id,wage\n1,2.5\n2,4.5\n3,8.0\n");
+    let text = "let d = import(\"data/w.csv\")\nprint(d.mean(wage))\nd\n";
+    host.set_clock(A_SUNDAY);
+    let (_, done) = run(&host, text, None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    let before = host.last_run("scripts/main.zeff");
+    // What the engine keeps under `.zeff`, by path and in order: the record of the run with
+    // its output beside it, and the caches.
+    let listed = parsed(&host.files(".zeff"));
+    let files: Vec<&str> = listed
+        .get("files")
+        .and_then(Json::as_array)
+        .unwrap()
+        .iter()
+        .map(|path| path.as_str().unwrap())
+        .collect();
+    let mut sorted = files.clone();
+    sorted.sort();
+    assert_eq!(files, sorted);
+    for path in [
+        ".zeff/runs/2026-11-22T14-03-22/run.json",
+        ".zeff/runs/2026-11-22T14-03-22/output.json",
+    ] {
+        assert!(files.contains(&path), "{path} among {files:?}");
+    }
+    assert!(
+        files
+            .iter()
+            .any(|path| path.starts_with(".zeff/cache/imports/") && path.ends_with(".arrow")),
+        "{files:?}"
+    );
+    assert!(files.iter().all(|path| path.starts_with(".zeff/")));
+    // A folder is named with or without its slashes; one the project has not is empty, and
+    // the whole project is listed from its own folder.
+    assert_eq!(
+        parsed(&host.files("/.zeff/runs/")).get("files"),
+        parsed(&host.files(".zeff/runs")).get("files")
+    );
+    assert_eq!(
+        host.files("no/such"),
+        r#"{"type": "files", "folder": "no/such", "files": []}"#
+    );
+    let whole = host.files("");
+    assert!(
+        whole.contains(r#""data/w.csv""#) && whole.contains(r#""zeff.toml""#),
+        "{whole}"
+    );
+    // The page is closed and opened again: a new engine, given the same files back.
+    let again = Host::new("demo");
+    again.add_file("data/w.csv", b"id,wage\n1,2.5\n2,4.5\n3,8.0\n");
+    for path in &files {
+        again.add_file(path, &host.file(path).expect("a listed file is read back"));
+    }
+    assert_eq!(again.last_run("scripts/main.zeff"), before);
+    assert!(before.contains(r#""stdout": "5\n""#), "{before}");
+    // And a run there is the next run, after the one put back.
+    again.set_clock(A_SUNDAY + 60_000_000);
+    let (_, done) = run(&again, "print(1)\n", None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    let last = parsed(&again.last_run("scripts/main.zeff"));
+    assert_eq!(
+        last.get("run").and_then(Json::as_str),
+        Some("2026-11-22T14-04-22")
+    );
+}
+
+#[test]
+fn a_host_never_given_the_time_records_its_runs_undated() {
+    use zeff_engine::result_schema::json::Json;
+    let host = Host::new("demo");
+    let (_, done) = run(&host, "print(2 + 2)\n", None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    let last = parsed(&host.last_run("scripts/main.zeff"));
+    assert_eq!(last.get("run").and_then(Json::as_str), Some("undated"));
+    assert_eq!(last.get("at"), Some(&Json::Null));
+    let shown = last.get("statements").and_then(Json::as_array).unwrap();
+    assert_eq!(shown[0].get("began"), Some(&Json::Null));
+    assert_eq!(shown[0].get("stdout").and_then(Json::as_str), Some("4\n"));
+    // A run that stops is the last run all the same, with what stopped it.
+    let (_, done) = run(&host, "print(1)\nassert(1 > 2, \"no\")\n", None, never);
+    assert!(done.contains(r#""exit_code": 1"#), "{done}");
+    let last = parsed(&host.last_run("scripts/main.zeff"));
+    assert_eq!(last.get("run").and_then(Json::as_str), Some("undated-2"));
+    assert_eq!(last.get("exit_code").and_then(Json::as_int), Some(1));
+    let shown = last.get("statements").and_then(Json::as_array).unwrap();
+    assert_eq!(
+        shown[1]
+            .get("error")
+            .and_then(|error| error.get("code"))
+            .and_then(Json::as_str),
+        Some("Z0001")
+    );
+}
+
+#[test]
+fn a_file_changed_while_the_page_was_closed_is_read_again() {
+    // Two of the engine's working files say of a data file "as it was", by its size and its
+    // times: the hashes and the schemas. A new engine dates its files afresh, so a file put
+    // back changed, at the same size, would pass for the old one. The host neither lists
+    // the two nor takes them.
+    let before = b"id,wage\n1,2.5\n2,4.5\n3,8.0\n";
+    let after = b"id,wage\n1,2.5\n2,4.5\n3,9.5\n";
+    assert_eq!(before.len(), after.len());
+    let text = "let d = import(\"data/w.csv\")\nprint(d.mean(wage))\n";
+    let host = Host::new("demo");
+    host.add_file("data/w.csv", before);
+    let (_, done) = run(&host, text, None, never);
+    assert!(done.contains(r#""stdout": "5\n""#), "{done}");
+    assert!(host.holds(".zeff/cache/hashes.json"));
+    assert!(host.holds(".zeff/schemas/schemas.json"));
+    let listed = host.files(".zeff");
+    assert!(!listed.contains("hashes.json"), "{listed}");
+    assert!(!listed.contains("schemas.json"), "{listed}");
+    assert!(listed.contains(".zeff/cache/"), "{listed}");
+    // The page is opened again with the changed file, put in at the same place in the same
+    // order, and every working file of the old engine given back, these two among them.
+    let again = Host::new("demo");
+    again.add_file("data/w.csv", after);
+    let whole = host.files("");
+    let mut given = 0;
+    for path in whole.split('"').filter(|part| part.starts_with(".zeff/")) {
+        again.add_file(path, &host.file(path).expect("a listed file"));
+        given += 1;
+    }
+    assert!(given >= 3, "{whole}");
+    for path in [".zeff/cache/hashes.json", ".zeff/schemas/schemas.json"] {
+        again.add_file(path, &host.file(path).expect("the working file"));
+        assert!(!again.holds(path), "{path} is not taken");
+    }
+    let (_, done) = run(&again, text, None, never);
+    assert!(done.contains(r#""stdout": "5.5\n""#), "{done}");
+    // The same file put back unchanged is served from its copy: the copy is under the
+    // file's hash, which is of its bytes.
+    let same = Host::new("demo");
+    same.add_file("data/w.csv", before);
+    for path in whole.split('"').filter(|part| part.starts_with(".zeff/")) {
+        same.add_file(path, &host.file(path).expect("a listed file"));
+    }
+    let (_, done) = run(&same, text, None, never);
+    assert!(done.contains(r#""stdout": "5\n""#), "{done}");
+}
+
+static TICKS: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+
+/// A clock that runs: a second on at every reading, from that Sunday.
+fn ticking() -> Option<i64> {
+    Some(A_SUNDAY + 1_000_000 * TICKS.fetch_add(1, Ordering::SeqCst))
+}
+
+#[test]
+fn a_host_with_a_clock_that_runs_records_when_each_statement_began() {
+    use zeff_engine::result_schema::json::Json;
+    let host = Host::new("demo");
+    host.read_clock_from(ticking);
+    let (_, done) = run(&host, "let a = 1\nlet b = a + 1\nprint(b)\n", None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    let last = parsed(&host.last_run("scripts/main.zeff"));
+    assert!(
+        last.get("run")
+            .and_then(Json::as_str)
+            .is_some_and(|run| run.starts_with("2026-11-22T14-0")),
+        "{last:?}"
+    );
+    let began: Vec<&str> = last
+        .get("statements")
+        .and_then(Json::as_array)
+        .unwrap()
+        .iter()
+        .map(|statement| statement.get("began").and_then(Json::as_str).unwrap())
+        .collect();
+    // Each statement began after the one before it, and each took time.
+    assert!(began[0] < began[1] && began[1] < began[2], "{began:?}");
+    let record = host
+        .file(&format!(
+            ".zeff/runs/{}/run.json",
+            last.get("run").and_then(Json::as_str).unwrap()
+        ))
+        .expect("the record");
+    let record = parsed(std::str::from_utf8(&record).unwrap());
+    assert!(
+        record
+            .get("duration_us")
+            .and_then(Json::as_int)
+            .is_some_and(|took| took >= 3_000_000),
+        "{record:?}"
+    );
+    assert_eq!(
+        record
+            .get("engine")
+            .and_then(|engine| engine.get("target"))
+            .and_then(Json::as_str),
+        Some("web")
     );
 }

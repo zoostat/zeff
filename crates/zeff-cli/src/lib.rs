@@ -1445,7 +1445,7 @@ fn run_command(
     // standard error (section 2.1, "Running"). A project that cannot be written is no reason
     // for the run to fail: the record is then left out, and so is the line.
     if let Ok(registry) = zeff_engine::registry::registry() {
-        let mut record = zeff_engine::run_record::Record::of(
+        let (mut record, statements) = zeff_engine::run_record::Record::with_facts(
             command.fs,
             &project,
             &shown,
@@ -1468,19 +1468,13 @@ fn run_command(
         // data out. Like the record, it is left out where the project cannot be written.
         if recorded.is_some() {
             let _ = zeff_engine::data_manifest::keep(command.fs, &project, &record);
+            // What each statement printed and said, beside the record (open decision #179):
+            // what an interface shows of the last run when the project is opened.
+            let _ = zeff_engine::run_output::keep(command.fs, &project.root, &record, &statements);
         }
         if as_json {
             // Each statement with its result's type and dimensions, what it printed and said,
-            // and what it depends on (open decision #175, C5).
-            let checked =
-                zeff_engine::run::check_in_project(command.fs, &project, &shown, &text, registry);
-            let statements = zeff_engine::statements::statement_facts(
-                &checked.checked.program,
-                &shown,
-                &text,
-                registry,
-                &outcome.output,
-            );
+            // what it depends on (open decision #175, C5) and its identity (C2).
             let _ = writeln!(
                 out,
                 "{{\"script\": {}, \"exit_code\": {}, \"width\": {}, \"stderr\": {}, \"record\": {}, \"changed\": [{}], \"statements\": {}}}",

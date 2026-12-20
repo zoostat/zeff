@@ -109,6 +109,98 @@ test("the files of the project are given by messages", async () => {
   await worker.terminate();
 });
 
+test("the last output of a script is shown again in a project put back from its files", async () => {
+  const { worker, said, next } = await opened(0);
+  const script = "scripts/main.zeff";
+  // Before a run there is nothing to show, and no file is kept.
+  worker.postMessage({ type: "last_run", script });
+  assert.deepEqual(await next("last_run"), { type: "last_run", script, run: null, statements: [] });
+  worker.postMessage({ type: "files", folder: ".zeff" });
+  assert.deepEqual(await next("files"), { type: "files", folder: ".zeff", files: [] });
+  const pay = bytes("id,wage\n1,23.5\n2,19\n3,31.25\n");
+  worker.postMessage({ type: "file", path: "data/pay.csv", bytes: pay });
+  const text = 'let pay = import("data/pay.csv")\nprint(pay.mean(wage))\nprint(today())\n';
+  const before = new Date();
+  worker.postMessage({ type: "run", script, text });
+  const done = await next("done");
+  assert.equal(done.exit_code, 0, done.stderr);
+  // The run read the device's clock: the day is the local day, and each statement has its
+  // identity.
+  const local = (date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const days = [local(before), local(new Date())];
+  assert.ok(days.some((day) => done.stdout === `24.5833\n${day}\n`), done.stdout);
+  assert.ok(done.statements.every((statement) => /^blake3:[0-9a-f]{64}$/.test(statement.key)));
+  said.length = 0;
+  // The last output, with no run: nothing is started, and every statement is as the run
+  // told it, with the run it is from and when it began.
+  worker.postMessage({ type: "last_run", script });
+  const last = await next("last_run");
+  assert.deepEqual(said, []);
+  assert.match(last.run, /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}$/);
+  assert.ok(days.includes(last.on), last.on);
+  assert.equal(last.exit_code, 0);
+  assert.equal(last.asked, null);
+  assert.equal(last.statements.length, 3);
+  last.statements.forEach((shown, at) => {
+    const told = done.statements[at];
+    for (const name of Object.keys(told)) assert.deepEqual(shown[name], told[name], name);
+    assert.equal(shown.run, last.run);
+    assert.ok(days.some((day) => shown.began.startsWith(`${day}T`)), shown.began);
+    assert.equal(shown.cached, false);
+  });
+  assert.equal(last.statements[1].stdout, "24.5833\n");
+  // What the engine keeps of the project: the record of the run, its output, the caches.
+  worker.postMessage({ type: "files", folder: ".zeff" });
+  const kept = await next("files");
+  assert.ok(kept.files.includes(`.zeff/runs/${last.run}/run.json`), kept.files.join(" "));
+  assert.ok(kept.files.includes(`.zeff/runs/${last.run}/output.json`));
+  assert.ok(kept.files.every((file) => file.startsWith(".zeff/")));
+  const held = [];
+  for (const file of kept.files) {
+    worker.postMessage({ type: "written", path: file });
+    const written = await next("written");
+    assert.equal(written.path, file);
+    assert.ok(written.bytes instanceof Uint8Array, file);
+    held.push([file, written.bytes]);
+  }
+  // The record is a record of the run, as `zeff run` writes one.
+  const record = JSON.parse(new TextDecoder().decode(held.find(([file]) => file.endsWith("/run.json"))[1]));
+  assert.equal(record.zeff_run, 1);
+  assert.equal(record.id, last.run);
+  assert.equal(record.engine.target, "web");
+  assert.equal(record.engine.build, "source");
+  assert.deepEqual(
+    record.statements.map((statement) => statement.key),
+    done.statements.map((statement) => statement.key),
+  );
+  await worker.terminate();
+  // The page is opened again: a new worker and a new engine, given the files back.
+  const again = await opened(0);
+  again.worker.postMessage({ type: "file", path: "data/pay.csv", bytes: pay });
+  for (const [file, kept] of held) again.worker.postMessage({ type: "file", path: file, bytes: kept });
+  again.worker.postMessage({ type: "last_run", script });
+  assert.deepEqual(await again.next("last_run"), last);
+  assert.deepEqual(again.said, []);
+  // The last run of a project with none recorded for the script, and the questions before
+  // a project is opened.
+  again.worker.postMessage({ type: "last_run", script: "scripts/other.zeff" });
+  assert.equal((await again.next("last_run")).run, null);
+  await again.worker.terminate();
+  const closed = started(0);
+  await closed.next("ready");
+  closed.worker.postMessage({ type: "last_run", script });
+  closed.worker.postMessage({ type: "files", folder: ".zeff" });
+  assert.deepEqual(
+    [await closed.next("error"), await closed.next("error")],
+    [
+      { type: "error", message: "the last run was asked for before a project was opened" },
+      { type: "error", message: "the files were asked for before a project was opened" },
+    ],
+  );
+  await closed.worker.terminate();
+});
+
 test("a run is cancelled between two steps through the flag the two sides share", async () => {
   const { worker, next, flag } = await opened(0);
   worker.postMessage({

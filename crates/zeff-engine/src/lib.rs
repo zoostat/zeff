@@ -46,6 +46,7 @@ pub mod result_cache;
 pub mod result_schema;
 pub mod result_store;
 pub mod run;
+pub mod run_output;
 pub mod run_record;
 pub mod runs;
 pub mod schemas;
