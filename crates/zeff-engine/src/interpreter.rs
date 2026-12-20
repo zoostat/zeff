@@ -68,6 +68,13 @@ pub struct StatementOutput {
     /// Each reading `today()` or `now()` gave it, in the order made: the function and the
     /// value as printed.
     pub clock: Vec<(String, String)>,
+    /// Each file of the project or of a data root it read, once each: the path as the script
+    /// wrote it and the hash of the bytes read. Of a statement whose result came from the
+    /// cache, the files its result was computed from.
+    pub files: Vec<(String, String)>,
+    /// What the value a `let` bound is to a statement that reads it, in a run that takes
+    /// keys.
+    pub identity: Option<crate::result_schema::Identity>,
 }
 
 /// What a kept result gives the run beyond what it prints, says and binds.
@@ -1821,6 +1828,13 @@ impl<'a> Interpreter<'a> {
                 key,
                 cached: reused.is_some(),
                 clock: self.files.take_readings(),
+                files: self.files.take_file_reads(),
+                identity: match statement {
+                    Statement::Let { binding, .. } => {
+                        self.identities.get(binding).cloned().flatten()
+                    }
+                    _ => None,
+                },
             });
             if let Some(plots) = self.plots {
                 let made = match statement {

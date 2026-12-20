@@ -160,6 +160,13 @@ pub trait Files {
     fn take_readings(&self) -> Vec<(String, String)> {
         Vec::new()
     }
+
+    /// The files of the project and of the data roots read since this was last asked, each
+    /// the path as the script wrote it and the hash of the bytes read: what a statement
+    /// rests on beside its values, for the output of its run.
+    fn take_file_reads(&self) -> Vec<(String, String)> {
+        Vec::new()
+    }
 }
 
 /// What a replayed run holds for one reading of the clock.

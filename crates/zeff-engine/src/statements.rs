@@ -54,10 +54,24 @@ pub struct StatementFacts {
     pub key: Option<String>,
     /// Whether its result came from the result cache and was not computed (C14).
     pub cached: bool,
+    /// What follows is kept in the output of a run (`crate::run_output`) and is not told
+    /// with the rest: what the result rests on, for the question of whether it still stands
+    /// (`crate::standing`). First what the statement and the functions it reaches are, apart
+    /// from what it reads, and the hash of the project's code as the run read it; the two
+    /// are filled where the record of the run is made.
+    pub own: Option<crate::result_cache::Own>,
+    pub sources: Option<String>,
+    /// What the value it bound is to a statement that reads it.
+    pub identity: Option<crate::result_schema::Identity>,
+    /// Each file it read, with the hash of the bytes read.
+    pub files: Vec<(String, String)>,
+    /// Whether it has a part in the run's stream of random numbers: it drew, or it is written so that it may draw
+    /// or set the seed.
+    pub random: bool,
 }
 
 /// The line, from 1, that the byte at `offset` of `text` is on.
-fn line_of(text: &str, offset: usize) -> u32 {
+pub(crate) fn line_of(text: &str, offset: usize) -> u32 {
     let upto = offset.min(text.len());
     1 + text.as_bytes()[..upto]
         .iter()
@@ -117,6 +131,11 @@ pub fn statement_facts(
                     .and_then(|ran| ran.key.as_ref())
                     .map(|key| crate::run_record::named(&key.hash)),
                 cached: ran.is_some_and(|ran| ran.cached),
+                own: None,
+                sources: None,
+                identity: ran.and_then(|ran| ran.identity.clone()),
+                files: ran.map_or_else(Vec::new, |ran| ran.files.clone()),
+                random: node.seeds || node.draws || ran.is_some_and(|ran| ran.drew),
             }
         })
         .collect()

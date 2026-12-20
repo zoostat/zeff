@@ -177,3 +177,13 @@ Step 28 gave every run its record, `run.json` of version 1 in `.zeff/runs/`, wit
 **For the owner.** #424 is taken by its recommended option: the share of one eighth is yours to overturn. To know: a fit written as a statement of its own, not bound with `let`, is computed at every run in a browser; bound, it is read.
 
 **Next.** Step 31b, `[engine]` (model 1 · high): whether a statement's result would be reused, and what changed.
+
+## 20 December 2026, step 31b: whether a statement's result would be reused, and what changed
+
+**Done.** The engine now answers, for a script as it is written and without running it, whether what the last run shows of each statement is still the result of the code: each statement with its key, whether it stands, whether a run would read it from the cache, and where it does not stand, why (edited or new; a function changed; it reads a changed binding, named with its line; a file changed; the seed or the draws above; the engine or the settings; not run). The rule is the cache's own: the key is made by the function a run makes it with. The browser's engine answers it through the worker, so an interface can mark a statement stale, with its reason, before anything runs. Step 31 is complete in its three parts.
+
+**Green.** The full routine (3,889 tests in 469 programs, 14.4 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check and the conformance report, unchanged to the byte. The browser's engine file is 4,407.0 kB as sent (4,392.4 before) and the readers' file 2,177.8 kB, with no imports; cold start 60.5 ms. A mutation trial of the new module: 75 changes, all caught but one that no script can yet tell apart. CI was green on step 31.
+
+**For the owner.** Nothing to decide. To know: the marking errs on the safe side in two places, a draw below an edited draw, and a statement below an edited one whose value may come out as it was; a run settles both.
+
+**Next.** Step 32, `[engine]` (model 2 · high): `zeff runs list, show and diff`, `zeff run --clean-output`, and `zeff check` naming stale outputs.

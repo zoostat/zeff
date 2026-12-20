@@ -260,6 +260,34 @@ test("a second run reads its bindings from the result cache, in the same engine 
   assert.ok(cached(third).includes("big") || cached(third).includes("four"), cached(third).join(" "));
   assert.ok(!cached(third).includes("fit"));
   assert.ok(cached(third).includes("top"));
+  // Before anything runs, the engine says which results of the last output still stand
+  // and which a run would read from the cache. The last output is of the changed script.
+  const standing = async (project, text) => {
+    project.worker.postMessage({ type: "standing", script, text });
+    const answer = await project.next("standing");
+    assert.equal(answer.checked, true);
+    return answer.statements;
+  };
+  const asIs = await standing(project, changed);
+  assert.ok(asIs.every((statement) => statement.stands), JSON.stringify(asIs));
+  assert.deepEqual(asIs.map((statement) => statement.key), third.statements.map((statement) => statement.key));
+  // The first text again: its fit is not the fit of the last output, and the print reads
+  // it; a run would read that fit all the same, since the first run kept it.
+  const back = await standing(project, heavy);
+  assert.deepEqual(
+    back.filter((statement) => !statement.stands).map((statement) => [statement.index, statement.reasons]),
+    [
+      [4, [{ what: "statement" }]],
+      [5, [{ what: "reads", index: 4, line: 4, name: "fit" }]],
+    ],
+  );
+  assert.equal(back[3].kept, true);
+  assert.equal(back[3].key, first.statements[3].key);
+  const afterAsking = await run(project, heavy);
+  assert.deepEqual(
+    cached(afterAsking),
+    back.filter((statement) => statement.kept).map((statement) => statement.name),
+  );
   // The page keeps the project's working files and is opened anew, by the same build.
   project.worker.postMessage({ type: "files", folder: ".zeff" });
   const kept = await project.next("files");

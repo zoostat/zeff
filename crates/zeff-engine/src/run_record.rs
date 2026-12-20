@@ -510,6 +510,15 @@ impl Record {
                 }
             })
             .collect();
+        // What each statement is on its own, for the output of the run: the question of
+        // whether a result still stands is answered from it (`crate::standing`).
+        let mut facts = facts;
+        let owns = crate::standing::owns(program, script, text, &checked.module_sources);
+        let sources = crate::standing::sources(script, text, &checked.module_sources);
+        for (fact, own) in facts.iter_mut().zip(owns) {
+            fact.own = own;
+            fact.sources = Some(sources.clone());
+        }
         let record = Record {
             id: String::new(),
             engine: build,

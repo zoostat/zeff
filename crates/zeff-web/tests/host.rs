@@ -1543,3 +1543,109 @@ fn the_cache_of_a_browser_is_held_to_the_room_the_project_sets() {
     assert_eq!(as_computed(&again), done);
     assert!(cached_in(&again).len() < 7);
 }
+
+/// The statements of an answer of `Host::standing`, each as `k` where it stands and a run
+/// would read it from the cache, `s` where it stands, and `.` where it does not.
+fn standing_row(answer: &str) -> String {
+    use zeff_engine::result_schema::json::Json;
+    let flag = |statement: &Json, name: &str| statement.get(name) == Some(&Json::Bool(true));
+    parsed(answer)
+        .get("statements")
+        .and_then(Json::as_array)
+        .expect("the statements")
+        .iter()
+        .map(
+            |statement| match (flag(statement, "stands"), flag(statement, "kept")) {
+                (true, true) => 'k',
+                (true, false) => 's',
+                (false, _) => '.',
+            },
+        )
+        .collect()
+}
+
+#[test]
+fn a_statement_is_known_to_be_stale_with_its_reason_before_anything_runs() {
+    use zeff_engine::result_schema::json::Json;
+    let host = Host::new("demo");
+    host.read_clock_from(ticking);
+    host.name_build("3f9c2a71");
+    let script = "scripts/main.zeff";
+    // Nothing has run: nothing stands, and nothing is written by the asking.
+    let never_run = host.standing(script, KEPT_SCRIPT, None);
+    assert!(
+        never_run.starts_with(
+            r#"{"type": "standing", "script": "scripts/main.zeff", "checked": true, "run": null, "#
+        ),
+        "{never_run}"
+    );
+    assert_eq!(standing_row(&never_run), "........");
+    assert!(!host.holds(".zeff"));
+    let (_, first) = run(&host, KEPT_SCRIPT, None, never);
+    assert!(first.contains(r#""exit_code": 0"#), "{first}");
+    // After the run every statement stands, under the key the run told it with, and the
+    // bindings that printed nothing would be read from the cache.
+    let after = host.standing(script, KEPT_SCRIPT, None);
+    assert_eq!(standing_row(&after), "kksssksk");
+    let keys = |line: &str| -> Vec<Json> {
+        parsed(line)
+            .get("statements")
+            .and_then(Json::as_array)
+            .expect("the statements")
+            .iter()
+            .map(|statement| statement.get("key").cloned().expect("a key"))
+            .collect()
+    };
+    assert_eq!(keys(&after), keys(&first));
+    // The script is edited and not run: the edited statement and what reads it are marked,
+    // each with its reason, and the rest stands.
+    let edited = KEPT_SCRIPT.replace("d.mean(y)", "d.median(y)");
+    let stale = host.standing(script, &edited, None);
+    assert_eq!(standing_row(&stale), "kksss..k");
+    let statements = parsed(&stale);
+    let statements = statements
+        .get("statements")
+        .and_then(Json::as_array)
+        .expect("the statements");
+    assert_eq!(
+        statements[5].get("reasons").map(Json::line).as_deref(),
+        Some(r#"[{"what": "statement"}]"#)
+    );
+    assert_eq!(
+        statements[6].get("reasons").map(Json::line).as_deref(),
+        Some(r#"[{"what": "reads", "index": 6, "line": 6, "name": "m"}]"#)
+    );
+    // What it says a run would read is what the run then reads.
+    let would_read: Vec<usize> = standing_row(&stale)
+        .chars()
+        .enumerate()
+        .filter(|(_, mark)| *mark == 'k')
+        .map(|(at, _)| at + 1)
+        .collect();
+    let (_, second) = run(&host, &edited, None, never);
+    assert_eq!(cached_in(&second), would_read);
+    assert_eq!(
+        standing_row(&host.standing(script, &edited, None)),
+        "kksssksk"
+    );
+    // A script that does not check has nothing to say.
+    let broken = host.standing(script, "let d = frame(x = [1.0, 2]\n", None);
+    assert!(
+        broken.contains(r#""checked": false"#) && broken.contains(r#""statements": []"#),
+        "{broken}"
+    );
+    // Another build has other keys: to it nothing stands, and it says why.
+    let other = Host::new("demo");
+    other.read_clock_from(ticking);
+    other.name_build("0000beef");
+    for path in host
+        .files(".zeff")
+        .split('"')
+        .filter(|part| part.starts_with(".zeff/"))
+    {
+        other.add_file(path, &host.file(path).expect("a listed file"));
+    }
+    let to_other = other.standing(script, &edited, None);
+    assert_eq!(standing_row(&to_other), "........");
+    assert!(to_other.contains(r#"{"what": "setting"}"#), "{to_other}");
+}

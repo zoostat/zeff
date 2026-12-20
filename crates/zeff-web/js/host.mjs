@@ -23,6 +23,15 @@
 //                                       A `let` whose statement and inputs are as they were
 //                                       in an earlier run is read from the result cache and
 //                                       not computed: its statement says `cached: true`
+//   { type: "standing", script, text }  whether each statement of `text`, the script as it
+//                                       stands, still has its result in the last output,
+//                                       without a run: its key, `stands`, `kept` (a run
+//                                       would read it from the result cache), the statement
+//                                       of the last output it was (`was`), and where it does
+//                                       not stand, the `reasons`, each with its `what`:
+//                                       not_run, statement, setting, meaning, function
+//                                       (`name`), reads (`index`, `line`, `name`), file
+//                                       (`path`), seed, project
 //   { type: "last_run", script }        the last output of a script, without a run: the last
 //                                       recorded run with each statement as the outcome of a
 //                                       run tells it, the run it is from (`run`) and when it
@@ -86,6 +95,7 @@
 //   { type: "started" | "finished" | "pass" | "output", ... }   while a run goes
 //   { type: "done", exit_code, stdout, stderr, statements, plots, frames }
 //   { type: "last_run", script, script_hash, run, on, at, exit_code, asked, statements }
+//   { type: "standing", script, checked, run, statements }
 //   { type: "files", folder, files }
 //                                       its outcome, with each statement of the script:
 //                                       [{ index, line, end_line, ran, name, type, rows,
@@ -258,6 +268,15 @@ export function serve(engine, port, deviceBytes) {
         }
         break;
       }
+      case "standing":
+        if (project === null) {
+          port.postMessage({ type: "error", message: "whether results stand was asked before a project was opened" });
+          break;
+        }
+        port.postMessage(
+          JSON.parse(project.standing(String(said.script ?? ""), String(said.text ?? ""), deviceBytes ?? 0)),
+        );
+        break;
       case "last_run":
         if (project === null) {
           port.postMessage({ type: "error", message: "the last run was asked for before a project was opened" });

@@ -1470,7 +1470,13 @@ fn run_command(
             let _ = zeff_engine::data_manifest::keep(command.fs, &project, &record);
             // What each statement printed and said, beside the record (open decision #179):
             // what an interface shows of the last run when the project is opened.
-            let _ = zeff_engine::run_output::keep(command.fs, &project.root, &record, &statements);
+            let _ = zeff_engine::run_output::keep(
+                command.fs,
+                &project.root,
+                &record,
+                &statements,
+                &zeff_engine::run::setting_of(&project, &shown, &options),
+            );
         }
         if as_json {
             // Each statement with its result's type and dimensions, what it printed and said,

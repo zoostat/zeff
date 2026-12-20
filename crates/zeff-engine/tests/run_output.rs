@@ -58,7 +58,8 @@ fn run(
         registry,
     );
     keep(fs, &project.root, &mut record).expect("the record is kept");
-    run_output::keep(fs, &project.root, &record, &facts).expect("the output is kept");
+    let setting = zeff_engine::run::setting_of(project, SCRIPT, &options);
+    run_output::keep(fs, &project.root, &record, &facts, &setting).expect("the output is kept");
     (outcome, record)
 }
 
@@ -299,10 +300,10 @@ fn a_run_recorded_with_no_output_hides_the_outputs_before_it() {
     assert!(run_output::last(&fs, &project.root, MAIN).is_some());
     let file = format!("/p/.zeff/runs/{}/output.json", newer.id);
     let text = fs.read_to_string(Path::new(&file)).unwrap();
-    assert!(text.contains("\"zeff_run_output\": 1,"), "{text}");
+    assert!(text.contains("\"zeff_run_output\": 2,"), "{text}");
     fs.add_file(
         &file,
-        text.replace("\"zeff_run_output\": 1,", "\"zeff_run_output\": 2,"),
+        text.replace("\"zeff_run_output\": 2,", "\"zeff_run_output\": 3,"),
     );
     assert!(run_output::last(&fs, &project.root, MAIN).is_none());
     fs.add_file(&file, "not json");

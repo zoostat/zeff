@@ -57,6 +57,8 @@ pub struct ProjectFiles<'a> {
     replayed: std::cell::Cell<usize>,
     /// The readings of the clock scripts were given since they were last taken.
     readings: std::cell::RefCell<Vec<(String, String)>>,
+    /// The files read since they were last taken, each with the hash of its bytes.
+    file_reads: std::cell::RefCell<Vec<(String, String)>>,
     /// `zeff run --fresh` (section 8.7, "Hashing"): nothing earlier runs kept is taken. Each
     /// file is hashed again the first time the run meets it, each import parsed again and
     /// its copy written again, and only what this run kept serves it from there on.
@@ -157,6 +159,7 @@ impl<'a> ProjectFiles<'a> {
             replay: None,
             replayed: std::cell::Cell::new(0),
             readings: std::cell::RefCell::new(Vec::new()),
+            file_reads: std::cell::RefCell::new(Vec::new()),
             fresh: false,
             kept_now: std::cell::RefCell::default(),
             used: std::cell::RefCell::default(),
@@ -306,6 +309,12 @@ impl<'a> ProjectFiles<'a> {
     ) {
         // The record of the run keeps the hash of every file read (section 8.7, "Hashing").
         let hash = hash();
+        {
+            let mut reads = self.file_reads.borrow_mut();
+            if !reads.iter().any(|(name, _)| name == written) {
+                reads.push((written.to_string(), hash.clone()));
+            }
+        }
         self.met.borrow_mut().reads.push(FileRead {
             written: written.to_string(),
             hash: hash.clone(),
@@ -417,6 +426,10 @@ impl Files for ProjectFiles<'_> {
 
     fn take_readings(&self) -> Vec<(String, String)> {
         std::mem::take(&mut self.readings.borrow_mut())
+    }
+
+    fn take_file_reads(&self) -> Vec<(String, String)> {
+        std::mem::take(&mut self.file_reads.borrow_mut())
     }
 
     fn replayed(&self, function: &str) -> Replay {
@@ -1011,6 +1024,23 @@ impl Replaying {
     }
 }
 
+/// What every key of a run of `script` under `options` rests on beyond its statement: the
+/// engine and its build, the edition, the script and how the run was asked for.
+pub fn setting_of(
+    project: &Project,
+    script: &str,
+    options: &RunOptions,
+) -> crate::result_cache::Setting {
+    crate::result_cache::Setting {
+        engine: crate::result_cache::Setting::engine_of(options.build.as_deref()),
+        edition: project.manifest.edition.name().to_string(),
+        script: script.to_string(),
+        width: options.width,
+        fused: options.fused,
+        checks: options.collect_checks,
+    }
+}
+
 /// How a run uses the result cache.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ResultUse {
@@ -1427,16 +1457,10 @@ fn run_controlled(
         .with_checks(options.collect_checks)
         .with_result_hashes(options.hash_results)
         .with_results(results.as_ref())
-        .with_keys((options.result_keys || results.is_some()).then(|| {
-            crate::result_cache::Setting {
-                engine: crate::result_cache::Setting::engine_of(options.build.as_deref()),
-                edition: project.manifest.edition.name().to_string(),
-                script: script.to_string(),
-                width: options.width,
-                fused: options.fused,
-                checks: options.collect_checks,
-            }
-        }))
+        .with_keys(
+            (options.result_keys || results.is_some())
+                .then(|| setting_of(project, script, options)),
+        )
         .with_statements(to_run)
         .with_control(control)
         .with_listener(listener)

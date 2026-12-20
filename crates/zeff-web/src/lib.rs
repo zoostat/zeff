@@ -709,6 +709,77 @@ impl Host {
         )
     }
 
+    /// How a script of `project` is run here, on a device of `device_bytes`: what
+    /// [`Host::run`] runs under, and what [`Host::standing`] asks under, so that a key made
+    /// without a run is the key the run makes.
+    fn options(&self, project: &Project, device_bytes: Option<u64>) -> RunOptions {
+        // The memory the run may take, and the room of the cache, which lies in the same
+        // memory: the project's own `cache`, or a part of the budget.
+        let budget = project
+            .manifest
+            .memory
+            .as_deref()
+            .and_then(zeff_engine::budget::parse_size)
+            .unwrap_or_else(|| default_budget(device_bytes));
+        let room = project
+            .manifest
+            .cache
+            .as_deref()
+            .and_then(zeff_engine::budget::parse_size)
+            .unwrap_or(budget / CACHE_SHARE);
+        let build = self.build_identity();
+        RunOptions {
+            // The project's own `memory` comes first; without one the browser has a default,
+            // where the command line has none.
+            memory: match project.manifest.memory {
+                Some(_) => None,
+                None => Some(default_budget(device_bytes)),
+            },
+            // The record holds the hash of each statement's result, and each statement is
+            // told with its identity, the key of its result (open decision #175, C2).
+            hash_results: true,
+            result_keys: true,
+            // Results kept between two runs (C14): a binding whose statement and whose
+            // inputs are as they were is read from the cache and not computed. The cache is
+            // held to its room, the least recently used going first.
+            results: build.is_some().then_some(zeff_engine::run::ResultUse {
+                fresh: false,
+                from_us: KEPT_FROM_US,
+            }),
+            build,
+            cache: Some(room),
+            ..RunOptions::default()
+        }
+    }
+
+    /// Whether each statement's result still stands (open decision #175, C3): for the text
+    /// of `script` as it stands and without a run, each statement with its key, whether what
+    /// the last output shows of it is still the result of the code, whether a run would
+    /// read it from the cache, and where it does not stand, why, as a line of JSON of type
+    /// `standing` (`zeff_engine::standing::standing`).
+    pub fn standing(&self, script: &str, text: &str, device_bytes: Option<u64>) -> String {
+        use zeff_engine::result_schema::json::Json;
+        let unchecked = || {
+            Json::object(vec![
+                ("type", Json::text("standing")),
+                ("script", Json::text(script)),
+                ("checked", Json::Bool(false)),
+                ("run", Json::Null),
+                ("statements", Json::Array(Vec::new())),
+            ])
+            .line()
+        };
+        let Ok(project) = Project::open(&self.fs, Path::new(ROOT)) else {
+            return unchecked();
+        };
+        let Ok(registry) = zeff_engine::registry::registry() else {
+            return unchecked();
+        };
+        let options = self.options(&project, device_bytes);
+        zeff_engine::standing::standing(&self.fs, &project, script, text, registry, &options, true)
+            .line()
+    }
+
     /// Run the text of `script` (its path in the project). `tell` is given each event as a
     /// line of JSON while the run goes; `cancelled` is asked before each step. The budget is
     /// the project's `memory`, or the browser's default for a device of `device_bytes`. What
@@ -738,43 +809,7 @@ impl Host {
                 );
             }
         };
-        // The memory the run may take, and the room of the cache, which lies in the same
-        // memory: the project's own `cache`, or a part of the budget.
-        let budget = project
-            .manifest
-            .memory
-            .as_deref()
-            .and_then(zeff_engine::budget::parse_size)
-            .unwrap_or_else(|| default_budget(device_bytes));
-        let room = project
-            .manifest
-            .cache
-            .as_deref()
-            .and_then(zeff_engine::budget::parse_size)
-            .unwrap_or(budget / CACHE_SHARE);
-        let build = self.build_identity();
-        let options = RunOptions {
-            // The project's own `memory` comes first; without one the browser has a default,
-            // where the command line has none.
-            memory: match project.manifest.memory {
-                Some(_) => None,
-                None => Some(default_budget(device_bytes)),
-            },
-            // The record holds the hash of each statement's result, and each statement is
-            // told with its identity, the key of its result (open decision #175, C2).
-            hash_results: true,
-            result_keys: true,
-            // Results kept between two runs (C14): a binding whose statement and whose
-            // inputs are as they were is read from the cache and not computed. The cache is
-            // held to its room, the least recently used going first.
-            results: build.is_some().then_some(zeff_engine::run::ResultUse {
-                fresh: false,
-                from_us: KEPT_FROM_US,
-            }),
-            build,
-            cache: Some(room),
-            ..RunOptions::default()
-        };
+        let options = self.options(&project, device_bytes);
         let control = Control::asking(cancelled);
         let listener = |event: &Event| tell(&event_json(event));
         let (outcome, showing) = run_script_showing(
@@ -812,7 +847,13 @@ impl Host {
                     registry,
                 );
                 if zeff_engine::run_record::keep(&self.fs, &project.root, &mut record).is_ok() {
-                    let _ = zeff_engine::run_output::keep(&self.fs, &project.root, &record, &facts);
+                    let _ = zeff_engine::run_output::keep(
+                        &self.fs,
+                        &project.root,
+                        &record,
+                        &facts,
+                        &zeff_engine::run::setting_of(&project, script, &options),
+                    );
                 }
                 zeff_engine::statements::json(&facts)
             }

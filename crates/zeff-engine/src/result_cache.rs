@@ -67,6 +67,74 @@ impl Setting {
     }
 }
 
+impl Setting {
+    /// The setting as one hash: two runs with one hash here differ in their keys only by
+    /// their statements and what those read.
+    pub fn hash(&self) -> String {
+        let mut whole = String::new();
+        part(&mut whole, "zeff result setting", VERSION);
+        part(&mut whole, "engine", &self.engine);
+        part(&mut whole, "edition", &self.edition);
+        part(&mut whole, "script", &self.script);
+        part(&mut whole, "width", &self.width.to_string());
+        part(&mut whole, "fused", if self.fused { "yes" } else { "no" });
+        part(&mut whole, "checks", if self.checks { "yes" } else { "no" });
+        zeff_hash::hash_hex(whole.as_bytes())
+    }
+}
+
+/// What of a statement's key needs no run: the statement as it is written, what it means,
+/// and each function of the project it reaches. With the setting and the values it reads,
+/// these make the key. Two statements with the same three are the same statement, wherever
+/// they stand; whether they give the same result rests on what they read and meet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Own {
+    /// The hash of the statement's text, as it is written.
+    pub text: String,
+    /// The hash of its form (`zeff_ir::form`): what its names stand for. The same text has
+    /// another form where a name in it has come to stand for something else.
+    pub form: String,
+    /// Each function of the project it reaches, by name, with the hash of the file that
+    /// defines it and of its text, in the order the form first meets them.
+    pub functions: Vec<(String, String)>,
+}
+
+/// What `statement`, a statement of the top level of `program`, is on its own. `text_of`
+/// gives the text of a file of the project, by its path from the project folder. `None`
+/// where a text is not to be had.
+pub fn own<'t>(
+    script: &str,
+    program: &Program,
+    statement: &Statement,
+    text_of: &dyn Fn(&str) -> Option<&'t str>,
+) -> Option<Own> {
+    let form = form(program, statement);
+    let text = text_of(script)?;
+    let span = span_of(statement);
+    let mut functions = Vec::new();
+    for id in &form.functions {
+        let function = program.functions.get(*id)?;
+        let of_file = if function.file == script {
+            text
+        } else {
+            text_of(&function.file)?
+        };
+        let mut whole = String::new();
+        part(&mut whole, "file", &function.file);
+        part(
+            &mut whole,
+            "function",
+            of_file.get(function.span.start..function.span.end)?,
+        );
+        functions.push((function.name.clone(), zeff_hash::hash_hex(whole.as_bytes())));
+    }
+    Some(Own {
+        text: zeff_hash::hash_hex(text.get(span.start..span.end)?.as_bytes()),
+        form: zeff_hash::hash_hex(form.text.as_bytes()),
+        functions,
+    })
+}
+
 /// The key of a statement's result.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Key {

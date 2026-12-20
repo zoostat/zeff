@@ -172,6 +172,15 @@ impl Engine {
         self.host.last_run(script)
     }
 
+    /// Whether each statement of `text`, the text of a script as it stands, still has its
+    /// result in the last output, without a run, as a line of JSON of type `standing`
+    /// (`Host::standing`). `device_bytes` is as [`Engine::run`] takes it, since the answer
+    /// is given under the options of a run.
+    pub fn standing(&self, script: &str, text: &str, device_bytes: f64) -> String {
+        let device = (device_bytes > 0.0).then_some(device_bytes as u64);
+        self.host.standing(script, text, device)
+    }
+
     /// The files of a folder of the project, as a line of JSON of type `files`
     /// (`Host::files`).
     pub fn files(&self, folder: &str) -> String {

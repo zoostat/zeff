@@ -10,6 +10,7 @@
 //! each statement with the run it is from and when it ran, without a run.
 
 use crate::fs::FileSystem;
+use crate::result_cache::Setting;
 use crate::result_schema::json::Json;
 use crate::run_record::{self, Record};
 use crate::runs::FOLDER;
@@ -19,13 +20,14 @@ use std::path::Path;
 /// The file beside a run's record.
 pub const FILE: &str = "output.json";
 
-/// The version of the file, its member `zeff_run_output`.
-pub const VERSION: i64 = 1;
+/// The version of the file, its member `zeff_run_output`. Version 2 holds for each statement
+/// what it is on its own and the files it read, and the setting of the run.
+pub const VERSION: i64 = 2;
 
 /// The output of the run `record` is of, as the file's text: what the run told of each
 /// statement (`crate::statements`), with what its record says of when it ran and the hash
 /// of its result.
-pub fn text(record: &Record, facts: &[StatementFacts]) -> String {
+pub fn text(record: &Record, facts: &[StatementFacts], setting: &Setting) -> String {
     let statements = facts
         .iter()
         .map(|fact| {
@@ -56,6 +58,7 @@ pub fn text(record: &Record, facts: &[StatementFacts]) -> String {
             for (name, value) in of_the_record {
                 members.push((name.to_string(), value));
             }
+            members.push(("rests_on".to_string(), rests_on(fact)));
             Json::Object(members)
         })
         .collect();
@@ -64,6 +67,7 @@ pub fn text(record: &Record, facts: &[StatementFacts]) -> String {
         ("run", Json::text(&record.id)),
         ("script", Json::text(&record.script)),
         ("script_hash", Json::text(&record.script_hash)),
+        ("setting", Json::text(setting.hash())),
         ("on", Json::optional_text(record.on.as_deref())),
         ("at", Json::optional_text(record.at.as_deref())),
         ("exit_code", Json::int(i64::from(record.exit_code))),
@@ -78,15 +82,56 @@ pub fn text(record: &Record, facts: &[StatementFacts]) -> String {
     .write()
 }
 
+/// What a statement's result rests on, for the question of whether it still stands
+/// (`crate::standing`): what the statement is on its own, the project's code as the run read
+/// it, what its value is to a statement that reads it, the files it read and its part in
+/// the stream of random numbers. Null of a statement whose own text was not to be had.
+fn rests_on(fact: &StatementFacts) -> Json {
+    let Some(own) = &fact.own else {
+        return Json::Null;
+    };
+    let pairs = |pairs: &[(String, String)], first: &str| {
+        Json::Array(
+            pairs
+                .iter()
+                .map(|(name, hash)| {
+                    Json::object(vec![(first, Json::text(name)), ("hash", Json::text(hash))])
+                })
+                .collect(),
+        )
+    };
+    Json::object(vec![
+        ("text", Json::text(&own.text)),
+        ("form", Json::text(&own.form)),
+        ("functions", pairs(&own.functions, "name")),
+        ("sources", Json::optional_text(fact.sources.as_deref())),
+        (
+            "identity",
+            fact.identity.as_ref().map_or(Json::Null, |identity| {
+                Json::object(vec![
+                    ("hash", Json::text(&identity.hash)),
+                    ("placed", Json::Bool(identity.placed)),
+                ])
+            }),
+        ),
+        ("files", pairs(&fact.files, "path")),
+        ("drew", Json::Bool(fact.drew)),
+        ("random", Json::Bool(fact.random)),
+    ])
+}
+
 /// Keep the output of a run beside its record, which has been kept and so has its name.
+/// `setting` is what the keys of the run rest on beyond its statements
+/// (`crate::run::setting_of`).
 pub fn keep(
     fs: &dyn FileSystem,
     root: &Path,
     record: &Record,
     facts: &[StatementFacts],
+    setting: &Setting,
 ) -> std::io::Result<()> {
     let folder = root.join(FOLDER).join(&record.id);
-    fs.write(&folder.join(FILE), text(record, facts).as_bytes())?;
+    fs.write(&folder.join(FILE), text(record, facts, setting).as_bytes())?;
     if record.asked.is_none() {
         let_go(fs, root, record);
     }
@@ -214,6 +259,7 @@ pub fn last(fs: &dyn FileSystem, root: &Path, script: &str) -> Option<Json> {
         ("type", Json::text("last_run")),
         ("script", member("script")),
         ("script_hash", member("script_hash")),
+        ("setting", member("setting")),
         ("run", member("run")),
         ("on", member("on")),
         ("at", member("at")),

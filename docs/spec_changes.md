@@ -2263,3 +2263,7 @@ At the owner's word ("Record as shown", after an audit of Zemp Lite's look again
 - the landing page the only centred screen: the mark, Zemp Lite, "Reproducible Statistical Analysis", "On your Browser", one bar and Start.
 
 Zemp Lite 0.5, beside step 3 of its plan. It revises #146, #220, #225, #245, #247 and #266. No normative text changes now; the Zemp Specification and the design guide are amended at the building steps, logged.
+
+## 20 December 2026 — zeff_run_record.md, section 17: whether a statement's result still stands (#175, C3; release 0.11.0, step 31b)
+
+Section 17 said what an interface is given of the last output. It now also says the second thing the engine answers without a run: whether each statement's result in the last output still stands, by which rule, with which reasons, and that being kept in the result cache is a fact apart. The page was silent on it, and the Zemp Specification's "Stale output" rests on it.
