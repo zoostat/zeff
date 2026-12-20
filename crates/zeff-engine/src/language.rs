@@ -283,6 +283,10 @@ impl FileSystem for Seen<'_> {
         self.disk.remove_dir_all(path)
     }
 
+    fn remove_file(&self, path: &Path) -> io::Result<()> {
+        self.disk.remove_file(path)
+    }
+
     fn now(&self) -> Option<i64> {
         self.disk.now()
     }

@@ -49,10 +49,20 @@ struct Entry {
 
 /// The place of the copy of `written` read with `options`: the same for every version of the
 /// file, so that a newer copy takes the place of an older one.
-fn place(root: &Path, written: &str, options: &str) -> (PathBuf, PathBuf) {
+/// The name of the copy of the file a script writes as `written`, read with `options`.
+fn stem(written: &str, options: &str) -> String {
     let name = zeff_hash::hash_hex(format!("{written}\n{options}").as_bytes());
+    name[..32.min(name.len())].to_string()
+}
+
+/// The copy as the cache's room counts it (`crate::cache_space`).
+pub fn item(written: &str, options: &str) -> String {
+    format!("imports/{}", stem(written, options))
+}
+
+fn place(root: &Path, written: &str, options: &str) -> (PathBuf, PathBuf) {
     let folder = root.join(IMPORTS_FOLDER);
-    let stem = &name[..32.min(name.len())];
+    let stem = stem(written, options);
     (
         folder.join(format!("{stem}.arrow")),
         folder.join(format!("{stem}.json")),
@@ -178,20 +188,34 @@ pub fn has_copy(fs: &dyn FileSystem, root: &Path, written: &str, options: &str) 
             })
 }
 
-/// Keep the frame the import of `written` with `options` gave, and what it said, as the copy
-/// of the file whose hash is `source`. Whether it was kept: `None` where this file system
-/// keeps no copies or the copy could not be written, which changes nothing but the time of
-/// the next import. Where it was kept, the hash of the frame's Arrow file where the copy is
-/// that file, as [`Kept`] has it.
+/// An import whose frame is kept: the path a script wrote, the options it was read with,
+/// and the hash of the file.
+#[derive(Debug, Clone, Copy)]
+pub struct Import<'a> {
+    pub written: &'a str,
+    pub options: &'a str,
+    pub source: &'a str,
+}
+
+/// Keep the frame the import `of` gave, and what it said, as the copy of the file whose
+/// hash is `of.source`. Whether it was kept: `None` where this file system keeps no copies
+/// or the copy could not be written, which changes nothing but the time of the next import.
+/// Where it was kept, the hash of the frame's Arrow file where the copy is that file, as
+/// [`Kept`] has it. A copy that is in place and as its small file describes it is left,
+/// unless it is to be written `again` (`zeff run --fresh`).
 pub fn keep(
     fs: &dyn FileSystem,
     root: &Path,
-    written: &str,
-    options: &str,
-    source: &str,
+    of: Import<'_>,
     table: &Table,
     said: &str,
+    again: bool,
 ) -> Option<Option<String>> {
+    let Import {
+        written,
+        options,
+        source,
+    } = of;
     let copies = fs.copies();
     if copies == Copies::None {
         return None;
@@ -201,10 +225,11 @@ pub fn keep(
     // The copy may be in place already, where the run could not use it: its import found
     // the copy and could not say what it had said. A copy that is as its small file
     // describes it is left as it is.
-    if let Some(entry) = fs
-        .read_to_string(&beside)
-        .ok()
-        .and_then(|text| parse(&text))
+    if !again
+        && let Some(entry) = fs
+            .read_to_string(&beside)
+            .ok()
+            .and_then(|text| parse(&text))
         && let Ok(info) = fs.metadata(&copy)
         && entry.engine == crate::VERSION
         && (entry.path.as_str(), entry.options.as_str()) == (written, options)
@@ -387,7 +412,18 @@ mod tests {
         fs.add_dir("/p");
         let root = Path::new("/p");
         assert_eq!(
-            keep(&fs, root, "data/w.csv", "o", "ab", &table(), "said"),
+            keep(
+                &fs,
+                root,
+                Import {
+                    written: "data/w.csv",
+                    options: "o",
+                    source: "ab"
+                },
+                &table(),
+                "said",
+                false
+            ),
             None
         );
         assert!(!fs.is_dir(Path::new("/p/.zeff")));
@@ -402,7 +438,18 @@ mod tests {
         let root = Path::new("/p");
         // A packed copy is no Arrow file of the frame's, and has no hash to give for it.
         assert_eq!(
-            keep(&fs, root, "data/w.csv", "o", "ab", &table(), "said so"),
+            keep(
+                &fs,
+                root,
+                Import {
+                    written: "data/w.csv",
+                    options: "o",
+                    source: "ab"
+                },
+                &table(),
+                "said so",
+                false
+            ),
             Some(None)
         );
         let found = |table: Table, said: &str| {
@@ -445,7 +492,18 @@ mod tests {
         // A copy of the changed file takes the place of the first.
         let other = table().head(1).with_source("data/w.csv blake3:cd");
         assert_eq!(
-            keep(&fs, root, "data/w.csv", "o", "cd", &other, "again"),
+            keep(
+                &fs,
+                root,
+                Import {
+                    written: "data/w.csv",
+                    options: "o",
+                    source: "cd"
+                },
+                &other,
+                "again",
+                false
+            ),
             Some(None)
         );
         assert_eq!(kept(&fs, root, "data/w.csv", "o", "ab", &|_| true), None);
@@ -462,7 +520,21 @@ mod tests {
         fs.add_dir("/p");
         fs.keep_copies();
         let root = Path::new("/p");
-        assert!(keep(&fs, root, "data/w.csv", "o", "ab", &table(), "said").is_some());
+        assert!(
+            keep(
+                &fs,
+                root,
+                Import {
+                    written: "data/w.csv",
+                    options: "o",
+                    source: "ab"
+                },
+                &table(),
+                "said",
+                false
+            )
+            .is_some()
+        );
         let (copy, beside) = place(root, "data/w.csv", "o");
         let good = fs.read(&copy).unwrap();
         // One byte of the copy changed, the copy cut short, and the copy gone.

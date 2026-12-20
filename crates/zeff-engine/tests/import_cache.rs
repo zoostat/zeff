@@ -791,6 +791,33 @@ fn a_packed_copy_is_read_where_the_budget_has_room_for_what_it_unpacks_to() {
 }
 
 #[test]
+fn a_fresh_run_under_a_budget_is_judged_as_a_first_run_is() {
+    // A project that holds the copy of its file, and one that never kept any.
+    let (dir, fs, project) = on_disk_of(20_000);
+    let free = run(&fs, &project, SUMMED);
+    assert_eq!(free.exit_code, 0, "{}", free.output.stderr);
+    let (_other_dir, other, other_project) = on_disk_of(20_000);
+    // A budget the mapped copy fits in and a parse of the file does not.
+    let budget = bound(&free, "d") as u64 * 6 / 10;
+    let first = run_within(&other, &other_project, SUMMED, budget);
+    assert_ne!(first.exit_code, 0);
+    assert!(first.output.stderr.contains("to read `data/big.csv`"));
+    // A fresh run takes no copy, so it is told what the first run is told, and not what a
+    // run that takes the copy is told (release 0.11.0, step 30c).
+    let options = RunOptions {
+        memory: Some(budget),
+        fresh: true,
+        ..RunOptions::default()
+    };
+    let fresh = run_script_with(&fs, &project, "scripts/main.zeff", SUMMED, &options);
+    assert_eq!(printed(&fresh), printed(&first));
+    assert!(fresh.output.imports_from_copies.is_empty());
+    let taking = run_within(&fs, &project, SUMMED, budget);
+    assert_ne!(printed(&taking), printed(&first));
+    let _ = dir;
+}
+
+#[test]
 fn the_imports_of_one_statement_share_the_budget() {
     let (fs, project) = project(true);
     let mut text = String::from("id,x\n");

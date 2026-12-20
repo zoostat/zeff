@@ -72,6 +72,9 @@ pub trait FileSystem {
     /// Remove a folder and everything in it.
     fn remove_dir_all(&self, path: &Path) -> io::Result<()>;
 
+    /// Remove one file; an error if there is none.
+    fn remove_file(&self, path: &Path) -> io::Result<()>;
+
     /// How this file system keeps working copies; none unless it says otherwise.
     fn copies(&self) -> Copies {
         Copies::None
@@ -212,6 +215,10 @@ impl FileSystem for StdFileSystem {
 
     fn remove_dir_all(&self, path: &Path) -> io::Result<()> {
         std::fs::remove_dir_all(path)
+    }
+
+    fn remove_file(&self, path: &Path) -> io::Result<()> {
+        std::fs::remove_file(path)
     }
 }
 
@@ -472,6 +479,14 @@ impl FileSystem for MemoryFileSystem {
             s.files.retain(|file, _| !file.starts_with(&path));
             s.dirs.retain(|dir| !dir.starts_with(&path));
             Ok(())
+        })
+    }
+
+    fn remove_file(&self, path: &Path) -> io::Result<()> {
+        let path = normal(path);
+        self.with(|s| match s.files.remove(&path) {
+            Some(_) => Ok(()),
+            None => Err(not_found(&path)),
         })
     }
 }

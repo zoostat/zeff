@@ -84,6 +84,10 @@ impl zeff_engine::fs::FileSystem for ClockedFileSystem {
         self.0.remove_dir_all(path)
     }
 
+    fn remove_file(&self, path: &std::path::Path) -> std::io::Result<()> {
+        self.0.remove_file(path)
+    }
+
     fn now(&self) -> Option<i64> {
         // The local wall-clock time, its zone forgotten: the instant a clock on the wall shows.
         Some(

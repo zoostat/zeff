@@ -7,6 +7,7 @@
 //! zeff = "0.1.0"          # the exact engine version; never a range
 //! edition = "preview"     # "2027" from 1.0.0
 //! memory = "3.5GB"        # optional
+//! cache = "10GB"          # optional
 //! network = false         # optional
 //!
 //! [data]
@@ -58,6 +59,10 @@ pub struct Manifest {
     pub edition: Edition,
     /// The memory budget as written (`"3.5GB"`); it is applied by the engine worker (0.7.0).
     pub memory: Option<String>,
+    /// The room the cache in `.zeff/cache/` may take on disk, as written (`"10GB"`; section
+    /// 8.3, point 7; open decision #422); `zeff run` keeps the cache within it
+    /// (`crate::cache_space`).
+    pub cache: Option<String>,
     pub network: bool,
     /// The folders of the project, beside `output/`, that a script may write into (section 2,
     /// "Writes"; open decision #231, L1): each a path from the project folder, its parts as
@@ -66,7 +71,9 @@ pub struct Manifest {
     pub data_roots: Vec<DataRoot>,
 }
 
-const PROJECT_KEYS: [&str; 6] = ["name", "zeff", "edition", "memory", "network", "writable"];
+const PROJECT_KEYS: [&str; 7] = [
+    "name", "zeff", "edition", "memory", "cache", "network", "writable",
+];
 
 /// The folders at the top of a project that no script writes into, whatever `writable` says
 /// (open decision #231, L2): the scripts, the project's functions and the engine's own two.
@@ -179,6 +186,7 @@ struct Project {
     zeff_span: Span,
     edition: Edition,
     memory: Option<String>,
+    cache: Option<String>,
     network: bool,
     writable: Vec<String>,
 }
@@ -311,6 +319,17 @@ impl Parser<'_> {
                 Some("write a size such as `memory = \"3.5GB\"`".into()),
             );
         }
+        let cache = self.string(table, "cache", "[project]");
+        if let Some((text, span)) = &cache
+            && !is_size(text)
+        {
+            self.content(
+                format!("`cache = \"{text}\"` is not a size"),
+                *span,
+                "expected a number and KB, MB or GB",
+                Some("write a size such as `cache = \"10GB\"`".into()),
+            );
+        }
         let network = match table.get_key_value("network") {
             None => Some(false),
             Some((_, value)) => match value.get_ref() {
@@ -351,6 +370,7 @@ impl Parser<'_> {
             zeff_span,
             edition: edition?,
             memory: memory.map(|m| m.0),
+            cache: cache.map(|c| c.0),
             network: network?,
             writable: writable?,
         })
@@ -635,6 +655,7 @@ pub fn parse_manifest(file: &str, text: &str) -> Result<Manifest, Diagnostics> {
             zeff_span: project.zeff_span,
             edition: project.edition,
             memory: project.memory,
+            cache: project.cache,
             network: project.network,
             writable: project.writable,
             data_roots,

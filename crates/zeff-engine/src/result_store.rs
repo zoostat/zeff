@@ -653,6 +653,27 @@ pub fn keep(fs: &dyn FileSystem, root: &Path, entry: &Entry) -> bool {
             .is_ok()
 }
 
+/// A table, and an entry with the tables it names, as the cache's room counts them
+/// (`crate::cache_space`).
+pub fn table_item(hash: &str) -> String {
+    format!("results/tables/{hash}")
+}
+
+pub fn items_of(entry: &Entry) -> Vec<String> {
+    let mut items = vec![format!("results/{}", entry.key)];
+    if let Some(value) = &entry.value {
+        let of_state = value.state.iter().flat_map(|(_, tables)| tables);
+        items.extend(
+            value
+                .tables
+                .iter()
+                .chain(of_state)
+                .map(|hash| table_item(hash)),
+        );
+    }
+    items
+}
+
 fn table_place(root: &Path, hash: &str) -> (PathBuf, PathBuf) {
     let folder = root.join(TABLES_FOLDER);
     (
@@ -696,11 +717,17 @@ pub fn has_table(fs: &dyn FileSystem, root: &Path, hash: &str) -> bool {
 /// out, and a file that is not the one the hash was taken of is left without its small
 /// file, so that it is never taken as written and never passes for the table. Whether the
 /// table is kept.
-pub fn keep_table(fs: &dyn FileSystem, root: &Path, table: &Table, hash: &str) -> bool {
+pub fn keep_table(
+    fs: &dyn FileSystem,
+    root: &Path,
+    table: &Table,
+    hash: &str,
+    again: bool,
+) -> bool {
     if !is_a_hash(hash) {
         return false;
     }
-    if has_table(fs, root, hash) {
+    if !again && has_table(fs, root, hash) {
         return true;
     }
     let (file, beside) = table_place(root, hash);
@@ -760,7 +787,8 @@ pub fn kept_table(fs: &dyn FileSystem, root: &Path, hash: &str) -> Option<Table>
         }
         // The table is whole under other times, as after the project was copied to another
         // folder: they are noted, so that the next run maps it without reading it through.
-        if fs.metadata(&file).ok().as_ref() == Some(&info)
+        if !as_written(fs, &file, &beside)
+            && fs.metadata(&file).ok().as_ref() == Some(&info)
             && let Some(said) = beside_text(&info)
         {
             let _ = fs.replace(&beside, said.as_bytes());
@@ -1155,11 +1183,11 @@ mod tests {
         let hash = zeff_hash::hash_hex(&file);
         assert!(!has_table(&fs, root, &hash));
         assert!(kept_table(&fs, root, &hash).is_none());
-        assert!(keep_table(&fs, root, &table, &hash));
+        assert!(keep_table(&fs, root, &table, &hash, false));
         let read = kept_table(&fs, root, &hash).expect("the table");
         assert_eq!(zeff_columns::write_arrow_file(&read).unwrap(), file);
         // Kept again, it is the same file.
-        assert!(keep_table(&fs, root, &table, &hash));
+        assert!(keep_table(&fs, root, &table, &hash, false));
         assert_eq!(
             fs.read(&root.join(TABLES_FOLDER).join(format!("{hash}.arrow")))
                 .unwrap(),
@@ -1168,7 +1196,7 @@ mod tests {
         // A table is not kept under a hash that is not its own, and what was written under
         // that name is never read as a table.
         let wrong = zeff_hash::hash_hex(b"another");
-        assert!(!keep_table(&fs, root, &table, &wrong));
+        assert!(!keep_table(&fs, root, &table, &wrong, false));
         assert!(!has_table(&fs, root, &wrong));
         assert!(kept_table(&fs, root, &wrong).is_none());
     }
@@ -1181,7 +1209,7 @@ mod tests {
         let table = table(40);
         let file = zeff_columns::write_arrow_file(&table).unwrap();
         let hash = zeff_hash::hash_hex(&file);
-        assert!(keep_table(&fs, root, &table, &hash));
+        assert!(keep_table(&fs, root, &table, &hash, false));
         let place = root.join(TABLES_FOLDER).join(format!("{hash}.arrow"));
         let mut changed = file.clone();
         let at = changed.len() / 2;
@@ -1191,7 +1219,7 @@ mod tests {
         fs.write(&place, &file[..file.len() - 8]).unwrap();
         assert!(kept_table(&fs, root, &hash).is_none());
         // Kept again, it is whole again.
-        assert!(keep_table(&fs, root, &table, &hash));
+        assert!(keep_table(&fs, root, &table, &hash, false));
         assert!(kept_table(&fs, root, &hash).is_some());
     }
 }

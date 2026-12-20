@@ -922,6 +922,9 @@ impl<'a> Interpreter<'a> {
         };
         // The result stands. From here on the run is brought to where the statement would
         // have left it.
+        for item in crate::result_store::items_of(&entry) {
+            results.files.used(item);
+        }
         for (read, at) in entry.reads.iter().zip(read_at) {
             results
                 .files
@@ -1043,13 +1046,20 @@ impl<'a> Interpreter<'a> {
         // A table that a frame of the run holds is not written: the statement was given
         // the frame, and a run that takes this result holds the frame too. Nor is one that
         // is kept already.
+        // In a fresh run a table earlier runs kept is written again, once.
+        let again = |hash: &str| {
+            results.fresh
+                && !results
+                    .files
+                    .has_used(&crate::result_store::table_item(hash))
+        };
+        let in_place = |hash: &str| {
+            !again(hash) && crate::result_store::has_table(results.fs, results.root, hash)
+        };
         let held = &self.table_hashes[..ran.held_before.min(self.table_hashes.len())];
         let to_write: Vec<(&zeff_columns::Table, &String)> = tables
             .into_iter()
-            .filter(|(_, hash)| {
-                !held.iter().any(|(_, of)| of == *hash)
-                    && !crate::result_store::has_table(results.fs, results.root, hash)
-            })
+            .filter(|(_, hash)| !held.iter().any(|(_, of)| of == *hash) && !in_place(hash.as_str()))
             .collect();
         let bytes = to_write
             .iter()
@@ -1099,9 +1109,29 @@ impl<'a> Interpreter<'a> {
         // The tables first, and the entry only where every one of them is kept: an entry
         // never names a table that was not written.
         if to_write.iter().all(|(table, hash)| {
-            crate::result_store::keep_table(results.fs, results.root, table, hash)
-        }) {
-            crate::result_store::keep(results.fs, results.root, &entry);
+            let kept = crate::result_store::keep_table(
+                results.fs,
+                results.root,
+                table,
+                hash,
+                again(hash.as_str()),
+            );
+            if kept {
+                results
+                    .files
+                    .put(crate::result_store::table_item(hash.as_str()));
+            }
+            kept
+        }) && crate::result_store::keep(results.fs, results.root, &entry)
+        {
+            // The entry is put, and the tables it names that were in place are used.
+            let mut items = crate::result_store::items_of(&entry).into_iter();
+            if let Some(of_the_entry) = items.next() {
+                results.files.put(of_the_entry);
+            }
+            for item in items {
+                results.files.used(item);
+            }
         }
     }
 

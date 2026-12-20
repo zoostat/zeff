@@ -2188,6 +2188,25 @@ The point listed the seed among the parts every statement's result is stored und
 
 The rows of `cached` and `loops` say what a statement taken from the result cache holds: its `began` and `duration_us` are those of reading the result back, and its `loops` is empty, since it ran nothing. Before this step no statement was cached, and the rows did not need to say.
 
+## 20 December 2026 — zeff_open_decisions.md, #422 new and decided
+
+Section 8.3, point 7, removes the least recently used results "when space runs short" and says neither when that is, nor what is counted, nor what "used" is counted by. A new entry, decided under the standing instruction for option A:
+- one limit in bytes on the import cache and the result cache together;
+- 10 GB unless the project sets `cache = "<size>"` under `[project]` in `zeff.toml`;
+- last use counted in runs, not by the clock;
+- what the run at hand used is never removed;
+- a cache over its limit is brought to nine tenths of it.
+
+The owner may overturn the size, the name of the key or the rule.
+
+## 20 December 2026 — zeff_engine_specification.md, sections 2 and 8.3, point 7: the room of the cache (#422; release 0.11.0, step 30c)
+
+Point 7 said "when space runs short, the least recently used results are removed first", which could not be built as written: the engine cannot ask a disk how full it is in the same way on every system, and the sentence named the results alone, though step 25 counts the import cache's copies with them. It now gives the limit, where a project sets it, that results and copies go together, how far a cache over its limit is brought down, and that nothing the run at hand used is removed. The example of `zeff.toml` in section 2 gains the key `cache`.
+
+## 20 December 2026 — zeff_engine_specification.md, sections 5 and 8.7: what `zeff run --fresh` passes over (release 0.11.0, step 30c)
+
+The row of `zeff run` in section 5 said that `--fresh` "ignores the result cache", while section 8.7 has it hash everything again, and neither named the copies of the import cache or the schema cache. An error found while building the fresh run: a run that distrusts what was kept must distrust all of it, or a file that was changed with its times put back is hashed again and then read through the columns and the copy that were kept of the file it was. Both places now say that a fresh run takes no result, no copy, no hash and no schema that an earlier run kept.
+
 ## 20 December 2026 — zeff_open_decisions.md, #423 new and decided
 
 At the owner's word ("Adopt and record"), a new entry records the plain style of Zemp Studio's drawings. Its fifteen rules for the look and the words:

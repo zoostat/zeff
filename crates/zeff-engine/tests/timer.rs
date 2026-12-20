@@ -57,6 +57,10 @@ impl FileSystem for Ticking {
         self.files.remove_dir_all(path)
     }
 
+    fn remove_file(&self, path: &Path) -> io::Result<()> {
+        self.files.remove_file(path)
+    }
+
     fn now(&self) -> Option<i64> {
         let reading = self.readings.get();
         self.readings.set(reading + 1);

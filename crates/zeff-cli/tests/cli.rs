@@ -1526,6 +1526,80 @@ print(big.head(n))\n",
     );
 }
 
+/// The room of the cache through the program (Engine and Project Specification, section
+/// 8.3, point 7; open decision #422; release 0.11.0, step 30c): `cache = "<size>"` in
+/// `zeff.toml` is the most the cache may take, and a run of a cache that is over it removes
+/// what was used longest ago and never what it used itself.
+#[test]
+fn zeff_run_keeps_the_cache_within_the_room_the_project_gives_it() {
+    let (_dir, project) = demo();
+    // Two scripts that each keep a sorted frame of a million numbers, some 8 MB.
+    for (name, seed) in [("main", 1), ("other", 2)] {
+        std::fs::write(
+            project.join(format!("scripts/{name}.zeff")),
+            format!(
+                "let big = frame(x = dist.normal().draw(n: 1000000, seed: {seed})).sort(x)\n\
+print(big.head(2))\n"
+            ),
+        )
+        .unwrap();
+    }
+    let tables = || -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(project.join(".zeff/cache/results/tables"))
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|name| name.ends_with(".arrow"))
+            .collect();
+        names.sort();
+        names
+    };
+    let took_the_frame = |o: &Output| record_of(&project, o).statements[0].cached;
+    let first = zeff(&project, &["run"]);
+    assert_eq!(code(&first), 0, "{}", err(&first));
+    let of_main = tables();
+    assert_eq!(of_main.len(), 1);
+    let other = zeff(&project, &["run", "scripts/other.zeff"]);
+    assert_eq!(code(&other), 0, "{}", err(&other));
+    // With the room a project has unless it says otherwise, both frames are kept.
+    assert_eq!(tables().len(), 2);
+    assert!(project.join(".zeff/cache/room.json").is_file());
+    assert!(project.join(".zeff/cache/uses/2.json").is_file());
+    // The project gives its cache a megabyte. A run keeps what it used itself, which is
+    // more than that, and removes the rest.
+    let toml = std::fs::read_to_string(project.join("zeff.toml")).unwrap();
+    let with_room = |room: &str| {
+        toml.replacen(
+            "[project]\n",
+            &format!("[project]\ncache = \"{room}\"\n"),
+            1,
+        )
+    };
+    assert_ne!(with_room("1MB"), toml);
+    std::fs::write(project.join("zeff.toml"), with_room("1MB")).unwrap();
+    let again = zeff(&project, &["run"]);
+    assert_eq!(code(&again), 0, "{}", err(&again));
+    assert!(took_the_frame(&again));
+    assert_eq!(again.stdout, first.stdout);
+    assert_eq!(tables(), of_main);
+    // The other script computes its frame again, prints what it printed, and its frame is
+    // now the one that is kept.
+    let recomputed = zeff(&project, &["run", "scripts/other.zeff"]);
+    assert_eq!(code(&recomputed), 0, "{}", err(&recomputed));
+    assert!(!took_the_frame(&recomputed));
+    assert_eq!(recomputed.stdout, other.stdout);
+    assert_eq!(tables().len(), 1);
+    assert_ne!(tables(), of_main);
+    // A room that is no size is refused where the project is opened.
+    std::fs::write(project.join("zeff.toml"), with_room("plenty")).unwrap();
+    let refused = zeff(&project, &["run"]);
+    assert_eq!(code(&refused), 1);
+    assert!(
+        err(&refused).contains("`cache = \"plenty\"` is not a size"),
+        "{}",
+        err(&refused)
+    );
+}
+
 /// `zeff run --replay` (Engine and Project Specification, section 2.1; Language Reference,
 /// section 3.8; open decision #419): a script that reads the clock gives what its last
 /// recorded run gave, and a call the record has no reading for reads the clock and says so.

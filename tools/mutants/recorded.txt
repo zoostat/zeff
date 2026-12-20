@@ -745,3 +745,4 @@ packages/tier1/publish/src/report.rs	replace match guard estimate.value.is_finit
 packages/tier1/publish/src/report.rs	replace < with <= in report	1	edge
 packages/tier1/publish/src/report.rs	replace + with - in tests_report	1	unused
 packages/tier1/publish/src/report.rs	replace + with * in tests_report	1	unused
+crates/zeff-ir/src/form.rs	replace += with *= in form	1	hang

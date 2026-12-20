@@ -96,8 +96,8 @@ Options:
   --yes                   the same as --install
   --deny-warnings         for `run`, `check` and `test`: a warning that no
                           `// zeff: allow(CODE) reason` pragma allows is an error (exit code 3)
-  --fresh                 for `run`: compute every statement, taking no result from the
-                          result cache of earlier runs
+  --fresh                 for `run`: take nothing that earlier runs kept: compute every
+                          statement, and hash and parse every file again
   --replay                for `run`: `today()` and `now()` give the values the last
                           recorded run of the script read, call by call
   --check                 for `fmt`: write nothing; exit code 1 if a script would change
@@ -193,7 +193,8 @@ struct Settings {
     verbose: bool,
     /// `--deny-warnings`: a warning that no pragma allows is an error (exit code 3).
     deny_warnings: bool,
-    /// `--fresh`, of `zeff run`: no result is taken from the result cache.
+    /// `--fresh`, of `zeff run`: nothing earlier runs kept is taken, neither a result nor
+    /// the hash, the columns or the copy of a file.
     fresh: bool,
     /// `--replay`, of `zeff run`: the clock's readings of the last recorded run are given
     /// again.
@@ -1403,6 +1404,9 @@ fn run_command(
             from_us: KEPT_FROM_US,
         }),
         build,
+        // The cache is kept within the project's limit, the least recently used going first.
+        fresh: command.settings.fresh,
+        cache: Some(zeff_engine::cache_space::room_of(&project.manifest)),
         // `--replay`: the clock as the last recorded run of this script read it.
         replay: command.settings.replay.then(|| {
             zeff_engine::run::Replaying::of_the_last_run(command.fs, &project.root, &shown)

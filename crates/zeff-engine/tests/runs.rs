@@ -43,6 +43,10 @@ impl FileSystem for Clocked {
     fn remove_dir_all(&self, path: &Path) -> io::Result<()> {
         self.files.remove_dir_all(path)
     }
+
+    fn remove_file(&self, path: &Path) -> io::Result<()> {
+        self.files.remove_file(path)
+    }
     fn now(&self) -> Option<i64> {
         self.now
     }

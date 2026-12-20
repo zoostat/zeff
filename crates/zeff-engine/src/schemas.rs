@@ -79,6 +79,9 @@ pub struct SchemaCache<'a> {
     roots: RefCell<Vec<RootRead>>,
     dirty: Cell<bool>,
     datasets: RefCell<HashMap<String, Option<FrameSchema>>>,
+    /// In a run that reads everything again (`zeff run --fresh`): the files whose columns it
+    /// has read so far, by path and options, which alone are known by their size and time.
+    again: Option<RefCell<std::collections::HashSet<(String, String)>>>,
 }
 
 impl<'a> SchemaCache<'a> {
@@ -99,7 +102,16 @@ impl<'a> SchemaCache<'a> {
             roots: RefCell::new(loaded.roots),
             dirty: Cell::new(false),
             datasets: RefCell::new(HashMap::new()),
+            again: None,
         }
+    }
+
+    /// The cache for a run that reads everything again (`zeff run --fresh`): the columns of
+    /// a file are read from the file the first time they are asked for, whatever the cache
+    /// holds of it.
+    pub fn afresh(mut self) -> SchemaCache<'a> {
+        self.again = Some(RefCell::default());
+        self
     }
 
     /// The entries, as loaded and refreshed.
@@ -315,6 +327,11 @@ impl<'a> SchemaCache<'a> {
                         hash: zeff_hash::hash_hex(packed_bytes),
                         columns: columns.clone(),
                     };
+                    if let Some(again) = &self.again {
+                        again
+                            .borrow_mut()
+                            .insert((entry.path.clone(), entry.options.clone()));
+                    }
                     let mut entries = self.entries.borrow_mut();
                     entries.retain(|e| !(e.path == entry.path && e.options == entry.options));
                     entries.push(entry);
@@ -423,12 +440,18 @@ impl Schemas for SchemaCache<'_> {
             return SchemaLookup::RunTime("the file does not exist yet".to_string());
         };
         let options_key = request.options_key();
+        let read_now = self.again.as_ref().is_none_or(|again| {
+            again
+                .borrow()
+                .contains(&(request.path.clone(), options_key.clone()))
+        });
         let cached = self
             .entries
             .borrow()
             .iter()
             .find(|e| {
-                e.path == request.path
+                read_now
+                    && e.path == request.path
                     && e.options == options_key
                     && e.size == info.size
                     && e.modified == info.modified

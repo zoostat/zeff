@@ -425,6 +425,13 @@ jobs:
     # times that on a runner. So the shards of `publish` are small, and those of `measure`
     # with them; the layout's are sized by the plot package's own tests, which take some two
     # minutes on a runner.
+    # From 0.11.0 (step 30c) the code of the key of the result cache is in the job: a mutant
+    # there is a result taken where it should have been computed, which no reference value
+    # shows. It is two files, each a shard of its own: `form.rs` of `zeff-ir` (36 mutants,
+    # the form of a statement apart from where it stands), whose second pass is the tests of
+    # the engine, and `result_cache.rs` of `zeff-engine` (8, the key itself), whose first
+    # pass is. Tried here before they were added (20 December 2026): the two passes leave
+    # one of the 44, a loop that never ends, which is recorded.
     name: weekly (mutation testing, ${{ matrix.package }} ${{ matrix.shard }} of ${{ matrix.of }})
     if: >-
       github.event_name == 'workflow_dispatch' && (inputs.job == 'both' || inputs.job == 'weekly')
@@ -671,6 +678,8 @@ jobs:
           - { package: zeff-plot, shard: 21, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
           - { package: zeff-plot, shard: 22, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
           - { package: zeff-plot, shard: 23, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
+          - { package: zeff-ir, shard: 0, of: 1, uses: "zeff-engine", files: "--file crates/zeff-ir/src/form.rs" }
+          - { package: zeff-engine, shard: 0, of: 1, uses: "zeff-conformance", files: "--file crates/zeff-engine/src/result_cache.rs" }
     steps:
       - name: Check out the repository
         if: env.SELECTED == 'true'
@@ -864,7 +873,7 @@ jobs:
             echo "A survivor is new when the package's shards together hold it more often than the recorded list does."
             echo
           } >> "$GITHUB_STEP_SUMMARY"
-          for package in zeff-numeric zeff-kernels zeff-results zeff-regress zeff-stats zeff-glm zeff-identify zeff-measure zeff-publish zeff-plot; do
+          for package in zeff-numeric zeff-kernels zeff-results zeff-regress zeff-stats zeff-glm zeff-identify zeff-measure zeff-publish zeff-plot zeff-ir zeff-engine; do
             # `|| true`: `ls` fails where a package left no report, and under `pipefail` that
             # failure would end the step at the first package a run by hand did not ask for,
             # as it did on 26 November 2026 (45815580124), the job's first run.

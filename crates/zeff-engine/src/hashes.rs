@@ -16,7 +16,7 @@
 use crate::fs::{FileInfo, FileSystem};
 use crate::schemas::{Fields, Json};
 use std::cell::{Cell, RefCell};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::Path;
 use zeff_diagnostics::json_string;
@@ -39,6 +39,9 @@ struct Kept {
 pub struct Hashes {
     files: RefCell<BTreeMap<String, Kept>>,
     dirty: Cell<bool>,
+    /// In a run that hashes everything again (`zeff run --fresh`): the files it has hashed
+    /// so far, which alone keep their hash.
+    again: Option<RefCell<BTreeSet<String>>>,
 }
 
 /// Create a folder of the project's working files, and those above it under the project.
@@ -65,11 +68,28 @@ impl Hashes {
         Hashes {
             files: RefCell::new(files),
             dirty: Cell::new(false),
+            again: None,
+        }
+    }
+
+    /// The hashes of the project at `root` for a run that hashes everything again (section
+    /// 8.7, "Hashing": "`zeff run --fresh` and `zeff verify` hash everything again"): a hash
+    /// earlier runs kept is not given, and stands until the file is hashed, so that the
+    /// hashes of the files this run does not read are there for the next.
+    pub fn afresh(fs: &dyn FileSystem, root: &Path) -> Hashes {
+        Hashes {
+            again: Some(RefCell::default()),
+            ..Hashes::load(fs, root)
         }
     }
 
     /// The hash of the file `name`, where it is as it was when it was hashed.
     pub fn kept(&self, name: &str, info: &FileInfo) -> Option<String> {
+        if let Some(again) = &self.again
+            && !again.borrow().contains(name)
+        {
+            return None;
+        }
         let files = self.files.borrow();
         let kept = files.get(name)?;
         (info.size == kept.size
@@ -89,6 +109,9 @@ impl Hashes {
             changed: info.changed,
             hash: hash.to_string(),
         };
+        if let Some(again) = &self.again {
+            again.borrow_mut().insert(name.to_string());
+        }
         let mut files = self.files.borrow_mut();
         if files.get(name) != Some(&kept) {
             files.insert(name.to_string(), kept);
@@ -194,6 +217,34 @@ mod tests {
             assert_eq!(hashes.kept("data/a.csv", &now), None, "{now:?}");
         }
         assert_eq!(hashes.kept("data/b.csv", &was), None);
+    }
+
+    #[test]
+    fn a_run_that_hashes_everything_again_takes_only_the_hashes_it_kept_itself() {
+        let fs = crate::fs::MemoryFileSystem::new();
+        fs.add_dir("/p");
+        let root = Path::new("/p");
+        let was = info(10, Some(100), Some(7));
+        let earlier = Hashes::load(&fs, root);
+        earlier.keep("data/a.csv", &was, "aa");
+        earlier.keep("data/b.csv", &was, "bb");
+        earlier.save(&fs, root).unwrap();
+        // What the earlier run kept is not given, though the file is as it was.
+        let again = Hashes::afresh(&fs, root);
+        assert_eq!(again.kept("data/a.csv", &was), None);
+        // Once the run has hashed the file, its hash is kept as in any run.
+        again.keep("data/a.csv", &was, "cc");
+        assert_eq!(again.kept("data/a.csv", &was), Some("cc".to_string()));
+        assert_eq!(again.kept("data/b.csv", &was), None);
+        // The hash of the file it did not read stands for the runs after it.
+        again.save(&fs, root).unwrap();
+        let later = Hashes::load(&fs, root);
+        assert_eq!(later.kept("data/a.csv", &was), Some("cc".to_string()));
+        assert_eq!(later.kept("data/b.csv", &was), Some("bb".to_string()));
+        // A hash the run found as it was kept is taken from there on too.
+        let once_more = Hashes::afresh(&fs, root);
+        once_more.keep("data/b.csv", &was, "bb");
+        assert_eq!(once_more.kept("data/b.csv", &was), Some("bb".to_string()));
     }
 
     #[test]

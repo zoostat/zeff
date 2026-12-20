@@ -225,6 +225,16 @@ impl FileSystem for Overlay<'_> {
         Ok(())
     }
 
+    fn remove_file(&self, path: &Path) -> io::Result<()> {
+        if !self.is_file(path) {
+            return Err(not_found(path));
+        }
+        let key = self.key(path);
+        self.files.borrow_mut().remove(&key);
+        self.gone.borrow_mut().push(key);
+        Ok(())
+    }
+
     fn now(&self) -> Option<i64> {
         self.inner.now()
     }

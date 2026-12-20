@@ -133,6 +133,19 @@ fn a_key_is_the_same_wherever_the_statement_stands() {
 }
 
 #[test]
+fn a_statement_with_a_spread_has_one_key_wherever_it_stands() {
+    // What a call spreads is written in the statement, and its places move with it (found
+    // by mutation at step 30c: no test had a spread in a statement that moved).
+    let script = "let w = import(\"data/wages.csv\")\n\
+let fit = w.reg(wage ~ educ, ..{level: 0.9})\n\
+print({a: 1, ..{b: 2}})\n";
+    let first = keys(script);
+    let second = keys(&format!("// Words.\n\nlet before = 1\n{script}"));
+    assert_eq!(second.len(), first.len() + 1);
+    assert_eq!(&second[1..], &first[..]);
+}
+
+#[test]
 fn a_changed_statement_has_a_new_key_and_so_has_what_reads_its_new_value() {
     let script = "let a = 2\nlet b = a * 3\nlet c = 10\nprint(b + c)\nprint(c)\n";
     let first = keys(script);

@@ -57,6 +57,15 @@ pub struct ProjectFiles<'a> {
     replayed: std::cell::Cell<usize>,
     /// The readings of the clock scripts were given since they were last taken.
     readings: std::cell::RefCell<Vec<(String, String)>>,
+    /// `zeff run --fresh` (section 8.7, "Hashing"): nothing earlier runs kept is taken. Each
+    /// file is hashed again the first time the run meets it, each import parsed again and
+    /// its copy written again, and only what this run kept serves it from there on.
+    pub fresh: bool,
+    /// The copies of the import cache this run wrote, by path and options.
+    kept_now: std::cell::RefCell<std::collections::HashSet<(String, String)>>,
+    /// What this run took from the cache or put into it, as the cache's room counts it
+    /// (`crate::cache_space`).
+    used: std::cell::RefCell<crate::cache_space::Used>,
 }
 
 /// What a statement met as it ran, of what lies outside the values it was given (Engine and
@@ -148,7 +157,43 @@ impl<'a> ProjectFiles<'a> {
             replay: None,
             replayed: std::cell::Cell::new(0),
             readings: std::cell::RefCell::new(Vec::new()),
+            fresh: false,
+            kept_now: std::cell::RefCell::default(),
+            used: std::cell::RefCell::default(),
         }
+    }
+
+    /// The run took the item `item` from the cache.
+    pub fn used(&self, item: String) {
+        self.used.borrow_mut().used.insert(item);
+    }
+
+    /// The run put the item `item` into the cache.
+    pub fn put(&self, item: String) {
+        let mut used = self.used.borrow_mut();
+        used.used.insert(item.clone());
+        used.put.insert(item);
+    }
+
+    /// Whether the run has taken the item from the cache or put it there.
+    pub fn has_used(&self, item: &str) -> bool {
+        self.used.borrow().used.contains(item)
+    }
+
+    /// Whether a copy that is in the cache may be taken: any in a run that takes what
+    /// earlier runs kept, and in a fresh run one that it wrote itself.
+    fn has_copy_to_take(&self, written: &str, options: &str) -> bool {
+        !self.fresh
+            || self
+                .kept_now
+                .borrow()
+                .contains(&(written.to_string(), options.to_string()))
+    }
+
+    /// Whether a copy of this import that the run may take is in the cache.
+    fn has_copy(&self, written: &str, options: &str) -> bool {
+        self.has_copy_to_take(written, options)
+            && crate::imports::has_copy(self.fs, &self.project.root, written, options)
     }
 
     /// What the statements have met since this was last asked.
@@ -207,13 +252,22 @@ impl<'a> ProjectFiles<'a> {
 
     fn paths_kept(&self) -> &std::cell::RefCell<std::collections::HashSet<String>> {
         self.paths_kept.get_or_init(|| {
-            std::cell::RefCell::new(crate::imports::paths_kept(self.fs, &self.project.root))
+            std::cell::RefCell::new(if self.fresh {
+                std::collections::HashSet::new()
+            } else {
+                crate::imports::paths_kept(self.fs, &self.project.root)
+            })
         })
     }
 
     fn hashes(&self) -> &crate::hashes::Hashes {
-        self.hashes
-            .get_or_init(|| crate::hashes::Hashes::load(self.fs, &self.project.root))
+        self.hashes.get_or_init(|| {
+            if self.fresh {
+                crate::hashes::Hashes::afresh(self.fs, &self.project.root)
+            } else {
+                crate::hashes::Hashes::load(self.fs, &self.project.root)
+            }
+        })
     }
 
     /// The name a file's hash is kept under: its path in the project, or its whole path for
@@ -225,10 +279,15 @@ impl<'a> ProjectFiles<'a> {
     }
 
     /// Write what the run learnt of its files, for the next run: the hashes. A failure is
-    /// passed over, since nothing rests on them but time.
-    pub fn finish(&self) {
+    /// passed over, since nothing rests on them but time. Then, where the cache has a limit
+    /// of `room` bytes, note what the run used of it and bring it within the limit
+    /// (`crate::cache_space`).
+    pub fn finish(&self, room: Option<u64>) {
         if let Some(hashes) = self.hashes.get() {
             let _ = hashes.save(self.fs, &self.project.root);
+        }
+        if let Some(limit) = room {
+            crate::cache_space::tidy(self.fs, &self.project.root, &self.used.borrow(), limit);
         }
     }
 
@@ -439,6 +498,9 @@ impl Files for ProjectFiles<'_> {
         // whose hash is `source`. A question that has just been answered with no is not
         // asked again.
         let copy_of = |source: &str| {
+            if !self.has_copy_to_take(written, options) {
+                return None;
+            }
             let asked = (written.to_string(), options.to_string(), source.to_string());
             if self.looked.borrow().as_ref() == Some(&asked) {
                 return None;
@@ -461,6 +523,7 @@ impl Files for ProjectFiles<'_> {
                         .push((kept.table.clone(), hash));
                 }
                 self.met.borrow_mut().imported.push(kept.table.clone());
+                self.used(crate::imports::item(written, options));
                 (kept.table, kept.said)
             })
         };
@@ -505,7 +568,7 @@ impl Files for ProjectFiles<'_> {
         // A copy kept for this import, of whatever bytes the file then had, may serve once
         // the file is read and its hash known. The import is then judged after the read, if
         // the copy did not serve, and otherwise before it.
-        let may_serve = crate::imports::has_copy(self.fs, &self.project.root, written, options);
+        let may_serve = self.has_copy(written, options);
         if may_serve != read {
             return Ok(());
         }
@@ -523,15 +586,24 @@ impl Files for ProjectFiles<'_> {
         let kept = crate::imports::keep(
             self.fs,
             &self.project.root,
-            written,
-            options,
-            &source,
+            crate::imports::Import {
+                written,
+                options,
+                source: &source,
+            },
             table,
             said,
+            !self.has_copy_to_take(written, options),
         );
         let Some(file_hash) = kept else {
             return;
         };
+        self.kept_now
+            .borrow_mut()
+            .insert((written.to_string(), options.to_string()));
+        // The copy that was looked for and not found is there now.
+        *self.looked.borrow_mut() = None;
+        self.put(crate::imports::item(written, options));
         if let Some(hash) = file_hash {
             self.tables_hashed.borrow_mut().push((table.clone(), hash));
         }
@@ -752,11 +824,25 @@ pub fn check_in_project(
     text: &str,
     registry: &Registry,
 ) -> CheckedInProject {
+    check_in_project_as(fs, project, script, text, registry, false)
+}
+
+/// [`check_in_project`], and for a run that reads everything again (`fresh`), with the
+/// columns of every file read from the file and not taken from the schema cache.
+fn check_in_project_as(
+    fs: &dyn FileSystem,
+    project: &Project,
+    script: &str,
+    text: &str,
+    registry: &Registry,
+    fresh: bool,
+) -> CheckedInProject {
     let loaded = crate::modules::load(fs, project);
     let parsed = zeff_syntax::parse(script, text);
     // The schema pass (section 11, "Checking before running"): the schemas of the files the
     // script imports, from the cache or read now, so that variables are checked before the run.
     let schemas = crate::schemas::SchemaCache::new(fs, project);
+    let schemas = if fresh { schemas.afresh() } else { schemas };
     let mut checked = zeff_ir::check_project_with(
         script,
         &parsed.script,
@@ -887,6 +973,15 @@ pub struct RunOptions {
     /// `zeff run --replay` (Language Reference, section 3.8): `today()` and `now()` give the
     /// values a recorded run of the script read, call by call. `None` reads the clock.
     pub replay: Option<Replaying>,
+    /// `zeff run --fresh` (section 8.7, "Hashing"): every file is hashed again, every import
+    /// parsed again and its columns read again, whatever earlier runs kept of them. A run
+    /// whose [`ResultUse`] is fresh is fresh in this too.
+    pub fresh: bool,
+    /// The room the project's cache may take on disk, in bytes (section 8.3, point 7; open
+    /// decision #422): at its end the run notes what it used of the cache and removes the
+    /// least recently used of the rest until the cache fits (`crate::cache_space`). `None`
+    /// leaves the cache as it is: `zeff run` gives the project's limit.
+    pub cache: Option<u64>,
 }
 
 /// The recorded run a run replays the clock of.
@@ -944,6 +1039,8 @@ impl Default for RunOptions {
             build: None,
             results: None,
             replay: None,
+            fresh: false,
+            cache: None,
         }
     }
 }
@@ -1164,7 +1261,9 @@ fn run_controlled(
             .zip(fs.now())
             .map(|(began, ended)| (ended - began).max(0))
     };
-    let checked = check_in_project(fs, project, script, text, registry);
+    // `zeff run --fresh`: nothing that earlier runs kept of the files is taken.
+    let fresh = options.fresh || options.results.is_some_and(|results| results.fresh);
+    let checked = check_in_project_as(fs, project, script, text, registry, fresh);
     let source = Source::new(script, text);
     // `zeff run` stops at the first error (section 11); warnings from the check are shown.
     let mut sources = Sources::new();
@@ -1265,6 +1364,7 @@ fn run_controlled(
     // The schema cache of the run: the data-root files it reads, and the columns of the
     // statements checked at run time, recorded for the next check (section 11).
     let schemas = crate::schemas::SchemaCache::new(fs, project);
+    let schemas = if fresh { schemas.afresh() } else { schemas };
     let budget = options.memory.or_else(|| {
         project
             .manifest
@@ -1279,6 +1379,7 @@ fn run_controlled(
     files.schemas = Some(&schemas);
     files.budget = budget;
     files.replay = options.replay.as_ref();
+    files.fresh = fresh;
     let room = (budget.is_some() && files.keeps_copies()).then_some(&room);
     files.room = room;
     // A partial run: the statements asked for, those of the script, and all they need.
@@ -1374,7 +1475,7 @@ fn run_controlled(
         schemas.record_frame(bound);
     }
     let _ = schemas.save();
-    files.finish();
+    files.finish(options.cache);
     output.took = took(&output);
     match result {
         Ok(()) => Outcome {

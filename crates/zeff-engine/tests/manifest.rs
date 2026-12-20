@@ -32,15 +32,22 @@ fn a_minimal_project_file() {
     assert_eq!(manifest.zeff, "0.1.0");
     assert_eq!(manifest.edition, Edition::Preview);
     assert_eq!(manifest.memory, None);
+    assert_eq!(manifest.cache, None);
+    assert_eq!(
+        zeff_engine::cache_space::room_of(&manifest),
+        zeff_engine::cache_space::ROOM
+    );
     assert!(!manifest.network);
     assert!(manifest.data_roots.is_empty());
 }
 
 #[test]
 fn every_setting_of_section_2() {
-    let text = "[project]\nname = \"schooling\"\nzeff = \"0.1.0\"\nedition = \"preview\"   # \"2027\" from 1.0.0\nmemory = \"3.5GB\"\nnetwork = true\n\n[data]\nlfs = {}\ncensus = { path = \"../shared/census\" }\n\n[packages]\n";
+    let text = "[project]\nname = \"schooling\"\nzeff = \"0.1.0\"\nedition = \"preview\"   # \"2027\" from 1.0.0\nmemory = \"3.5GB\"\ncache = \"10GB\"\nnetwork = true\n\n[data]\nlfs = {}\ncensus = { path = \"../shared/census\" }\n\n[packages]\n";
     let manifest = parse_manifest("zeff.toml", text).unwrap();
     assert_eq!(manifest.memory.as_deref(), Some("3.5GB"));
+    assert_eq!(manifest.cache.as_deref(), Some("10GB"));
+    assert_eq!(zeff_engine::cache_space::room_of(&manifest), 10_000_000_000);
     assert!(manifest.network);
     let roots: Vec<(&str, Option<&str>)> = manifest
         .data_roots
@@ -80,6 +87,10 @@ fn the_error_codes() {
         ),
         (
             "[project]\nname = \"a\"\nzeff = \"0.1.0\"\nedition = \"preview\"\nmemory = \"lots\"\n",
+            &["Z0713"],
+        ),
+        (
+            "[project]\nname = \"a\"\nzeff = \"0.1.0\"\nedition = \"preview\"\ncache = \"10\"\n",
             &["Z0713"],
         ),
         (
@@ -170,6 +181,10 @@ fn messages() {
         (
             "bad_memory",
             "[project]\nname = \"a\"\nzeff = \"0.1.0\"\nedition = \"preview\"\nmemory = \"lots\"\n",
+        ),
+        (
+            "bad_cache",
+            "[project]\nname = \"a\"\nzeff = \"0.1.0\"\nedition = \"preview\"\ncache = \"plenty\"\n",
         ),
         (
             "network_not_a_bool",

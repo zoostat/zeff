@@ -501,6 +501,9 @@ fn a_failure_half_way_leaves_nothing_behind() {
         fn remove_dir_all(&self, p: &Path) -> std::io::Result<()> {
             self.0.remove_dir_all(p)
         }
+        fn remove_file(&self, p: &Path) -> std::io::Result<()> {
+            self.0.remove_file(p)
+        }
     }
     let inner = MemoryFileSystem::new();
     inner.add_dir("/w");
