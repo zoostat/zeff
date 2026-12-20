@@ -43,7 +43,7 @@ Register-ArgumentCompleter -Native -CommandName zeff -ScriptBlock {
         elseif (@('help') -contains $command) { $offered = $topics }
         elseif (@('explain') -contains $command) { $offered = $codes }
         elseif (@('completions') -contains $command) { $offered = $shells }
-        elseif ($command -eq 'runs' -and $previous -eq 'runs') { $offered = @('list', 'show') }
+        elseif ($command -eq 'runs' -and $previous -eq 'runs') { $offered = @('list', 'show', 'diff') }
         else { $offered = @() }
     }
     $offered | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object {

@@ -45,7 +45,7 @@ _zeff() {
         explain) COMPREPLY=($(compgen -W "$codes" -- "$cur")) ;;
         completions) COMPREPLY=($(compgen -W "$shells" -- "$cur")) ;;
         run|check|repl|report-bug) COMPREPLY=($(compgen -f -X '!*.zeff' -- "$cur") $(compgen -d -- "$cur")) ;;
-        runs) if [ "$prev" = "runs" ]; then COMPREPLY=($(compgen -W "list show" -- "$cur")); else COMPREPLY=(); fi ;;
+        runs) if [ "$prev" = "runs" ]; then COMPREPLY=($(compgen -W "list show diff" -- "$cur")); else COMPREPLY=(); fi ;;
         *) COMPREPLY=() ;;
     esac
 }

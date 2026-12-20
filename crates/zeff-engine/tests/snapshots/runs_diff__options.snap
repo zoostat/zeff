@@ -1,0 +1,29 @@
+---
+source: crates/zeff-engine/tests/runs_diff.rs
+expression: lab.diff()
+---
+run 2026-11-22T14-03-22 against run 2026-11-22T14-04-22, both of scripts/main.zeff
+
+12 differences
+
+ended
+  How the run ended: at its end (exit code 0), then at a warning refused at line 2 (W0201) (exit code 3).
+
+options
+  The run was of the whole script, then statements 2, 3.
+  The width was 118, then 60.
+  Warnings were allowed, then refused (--deny-warnings).
+  The memory budget was none, then 2.0 GB.
+
+wrote
+  output/wages.csv was written by the first run alone.
+
+statements
+  `m` (line 2) failed in the second run alone.
+  The statement at line 3 ran in the first run alone.
+  The statement at line 4 ran in the first run alone.
+
+messages
+  The first run alone said warning[W0201] at line 2: 1 row with NA in wage was skipped
+  The first run alone said note at line 4: saved output/wages.csv, 6 rows × 3 variables
+  The second run alone said error[W0201] at line 2: 1 row with NA in wage was skipped

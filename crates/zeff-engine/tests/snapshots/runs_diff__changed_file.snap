@@ -1,0 +1,18 @@
+---
+source: crates/zeff-engine/tests/runs_diff.rs
+expression: lab.diff()
+---
+run 2026-11-22T14-03-22 against run 2026-11-22T14-04-22, both of scripts/main.zeff
+
+5 differences
+
+read
+  data/wages.csv changed between the runs: 68 B (blake3:52adb962dff8), then 69 B (blake3:02d0c265fda3).
+
+wrote
+  output/wages.csv was written with other bytes: 68 B (blake3:52adb962dff8), then 69 B (blake3:02d0c265fda3).
+
+statements
+  The result of `w` (line 1) differs: Frame 6 × 3 (blake3:704aa436dc9e), then Frame 6 × 3 (blake3:59b083b44b89).
+  The result of `m` (line 2) differs: Float (blake3:59a1e4375bdf), then Float (blake3:57142ba4d643).
+  What the statement at line 3 printed differs: blake3:403c18d6dcd8, then blake3:cac8a752a744.

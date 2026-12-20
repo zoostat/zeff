@@ -93,7 +93,7 @@ pub const COMMANDS: &[(&str, After, &str)] = &[
     (
         "runs",
         After::Words(RUNS),
-        "list the recorded runs, or show one",
+        "list the recorded runs, show one, or compare two",
     ),
     (
         "selftest",
@@ -108,7 +108,7 @@ pub const COMMANDS: &[(&str, After, &str)] = &[
 ];
 
 /// What follows `zeff runs`.
-pub const RUNS: &[&str] = &["list", "show"];
+pub const RUNS: &[&str] = &["list", "show", "diff"];
 
 /// The commands followed by one of a few words, with the words.
 fn commands_with_words() -> Vec<(&'static str, &'static [&'static str])> {

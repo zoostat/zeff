@@ -1,0 +1,24 @@
+---
+source: crates/zeff-engine/tests/runs_diff.rs
+expression: lab.diff()
+---
+run 2026-11-22T14-03-22 against run 2026-11-22T14-04-22, both of scripts/main.zeff
+
+7 differences
+
+ended
+  How the run ended: at its end (exit code 0), then stopped at line 3 (Z0001) (exit code 1).
+
+script
+  The script's text changed: blake3:2f1b6c095be9, then blake3:420bb3b73f81.
+
+wrote
+  output/wages.csv was written by the first run alone.
+
+statements
+  The statement at line 3 failed in the second run alone.
+  The statement at line 4 ran in the first run alone.
+
+messages
+  The first run alone said note at line 4: saved output/wages.csv, 6 rows × 3 variables
+  The second run alone said error[Z0001] at line 3: no further

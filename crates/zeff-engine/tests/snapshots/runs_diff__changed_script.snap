@@ -1,0 +1,14 @@
+---
+source: crates/zeff-engine/tests/runs_diff.rs
+expression: lab.diff()
+---
+run 2026-11-22T14-03-22 against run 2026-11-22T14-04-22, both of scripts/main.zeff
+
+3 differences
+
+script
+  The script's text changed: blake3:2f1b6c095be9, then blake3:89c3ab092e25.
+
+statements
+  `k` (line 1) is in the second run's script alone.
+  What the statement at line 3, then 5 printed differs: blake3:403c18d6dcd8, then blake3:b9a1a3183dd3.

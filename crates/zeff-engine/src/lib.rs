@@ -49,6 +49,7 @@ pub mod run;
 pub mod run_output;
 pub mod run_record;
 pub mod runs;
+pub mod runs_diff;
 pub mod runs_read;
 pub mod schemas;
 pub mod scratch;

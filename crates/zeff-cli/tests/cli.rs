@@ -3554,7 +3554,7 @@ fn each_shell_loads_its_file_and_completes_by_it() {
         ),
         ("zeff --deny", &["--deny-warnings"], &["--format", "help"]),
         // The words after `zeff runs`, and nothing once one is given.
-        ("zeff runs ", &["list", "show"], &["help", "run"]),
+        ("zeff runs ", &["list", "show", "diff"], &["help", "run"]),
         ("zeff runs s", &["show"], &["list"]),
         ("zeff runs list ", &[], &["list", "show"]),
     ];
@@ -4002,7 +4002,7 @@ fn runs_list_and_show_read_the_recorded_runs() {
         ),
         (
             &["runs"][..],
-            "error: `zeff runs` takes `list` or `show`, as in `zeff runs list`\n\nrun `zeff help` to see the commands\n",
+            "error: `zeff runs` takes `list`, `show` or `diff`, as in `zeff runs list`\n\nrun `zeff help` to see the commands\n",
         ),
         (
             &["runs", "list", "a", "b"][..],
@@ -4013,8 +4013,8 @@ fn runs_list_and_show_read_the_recorded_runs() {
             "error: `zeff runs show` takes at most one run, as in `zeff runs show last`\n\nrun `zeff help` to see the commands\n",
         ),
         (
-            &["runs", "diff"][..],
-            "error: `zeff runs diff` is not available in this release yet\n\nrun `zeff help` to see the commands\n",
+            &["runs", "diff", "a", "b", "c"][..],
+            "error: `zeff runs diff` compares two runs, as in `zeff runs diff <run> <run>`\n\nrun `zeff help` to see the commands\n",
         ),
     ] {
         let o = zeff(&project, args);
@@ -4026,6 +4026,32 @@ fn runs_list_and_show_read_the_recorded_runs() {
         code(&o) == 1 && err(&o).starts_with("error[Z0709]"),
         "{}",
         err(&o)
+    );
+    // The two runs compared: by default the latest and the one of its script before it.
+    let o = zeff(&project, &["runs", "diff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!("runs_diff", runs_masked(&out(&o), &names));
+    let o = zeff(&project, &["runs", "diff", &names[0], &names[1]]);
+    assert!(
+        out(&o).starts_with(&format!(
+            "run {} against run {}, both of scripts/main.zeff\n",
+            names[0], names[1]
+        )),
+        "{}",
+        out(&o)
+    );
+    let o = zeff(&project, &["runs", "diff", "--format", "json"]);
+    let compared: serde_json::Value = serde_json::from_str(&out(&o)).expect("JSON");
+    assert_eq!(compared["type"], "runs_diff");
+    assert_eq!(compared["first"]["run"], names[1].as_str());
+    assert_eq!(compared["agree"], false);
+    assert_eq!(compared["differences"][0]["part"], "ended");
+    assert_eq!(compared["differences"][0]["second"]["exit_code"], 1);
+    let o = zeff(&project, &["runs", "diff", "1999"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(
+        err(&o),
+        "error: no recorded run is named `1999`: `zeff runs list` lists them\n"
     );
 }
 

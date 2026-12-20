@@ -77,6 +77,10 @@ Commands:
   runs show [run]   one recorded run in plain words, the latest unless one is named (`last`,
                     its name or the beginning of its name): the engine, the options, the
                     files read and written, the messages and each statement
+  runs diff [run] [run]
+                    say in sentences what differs between two runs: by default the latest
+                    and the run of its script before it; one run named is compared with
+                    the latest of its script
   selftest          run the conformance cases shipped with the engine against their published
                     results and say whether this installation is conformant
   completions <shell>
@@ -630,13 +634,16 @@ pub fn run(
             &mut err,
             "`zeff runs show` takes at most one run, as in `zeff runs show last`",
         ),
+        ["runs", "diff", asked @ ..] if asked.len() <= 2 => {
+            runs_diff_command(&command, asked, &mut out, &mut err)
+        }
         ["runs", "diff", ..] => usage_error(
             &mut err,
-            "`zeff runs diff` is not available in this release yet",
+            "`zeff runs diff` compares two runs, as in `zeff runs diff <run> <run>`",
         ),
         ["runs", ..] => usage_error(
             &mut err,
-            "`zeff runs` takes `list` or `show`, as in `zeff runs list`",
+            "`zeff runs` takes `list`, `show` or `diff`, as in `zeff runs list`",
         ),
         ["audit"] => audit_command(&command, &mut out, &mut err),
         ["audit", ..] => usage_error(&mut err, "`zeff audit` takes no arguments"),
@@ -904,6 +911,33 @@ fn runs_list_command(
             "{}",
             zeff_engine::runs_read::list_text(&runs, script.as_deref())
         ),
+    };
+    0
+}
+
+/// `zeff runs diff [run] [run]` (Engine and Project Specification, section 2.1; open decision
+/// #229, point 3; release 0.11.0, step 32a): what differs between two runs, in sentences.
+fn runs_diff_command(
+    command: &Command<'_, '_>,
+    asked: &[&str],
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let project = match open_project(command.fs, &command.cwd, command.messages, err) {
+        Ok(project) => project,
+        Err(code) => return code,
+    };
+    let runs = zeff_engine::runs_read::all(command.fs, &project.root);
+    let (first, second) = match zeff_engine::runs_diff::pair(&runs, asked) {
+        Ok(pair) => pair,
+        Err(message) => {
+            let _ = writeln!(err, "error: {message}");
+            return 1;
+        }
+    };
+    let _ = match command.settings.format {
+        Format::Json => writeln!(out, "{}", zeff_engine::runs_diff::diff_json(first, second)),
+        Format::Text => write!(out, "{}", zeff_engine::runs_diff::diff_text(first, second)),
     };
     0
 }

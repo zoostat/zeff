@@ -27,7 +27,7 @@ _zeff() {
         'unlock:clear the lock of a project no longer open'
         'version:print the version of Zeff'
         'audit:read the recorded runs against the known wrong results'
-        'runs:list the recorded runs, or show one'
+        'runs:list the recorded runs, show one, or compare two'
         'selftest:check this installation against the published results'
         'completions:write the completions of a shell'
     )
@@ -91,7 +91,7 @@ _zeff() {
         explain) compadd -a codes ;;
         completions) compadd -a shells ;;
         run|check|repl|report-bug) _files -g '*.zeff' ;;
-        runs) [[ "${words[CURRENT-1]}" == runs ]] && compadd list show ;;
+        runs) [[ "${words[CURRENT-1]}" == runs ]] && compadd list show diff ;;
     esac
 }
 # Run where zsh loads this file as the function itself; registered where it is sourced.

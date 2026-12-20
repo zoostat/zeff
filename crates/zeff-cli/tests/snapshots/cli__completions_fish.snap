@@ -58,7 +58,7 @@ complete -c zeff -n __zeff_no_command -a doctor -d 'report on this installation 
 complete -c zeff -n __zeff_no_command -a unlock -d 'clear the lock of a project no longer open'
 complete -c zeff -n __zeff_no_command -a version -d 'print the version of Zeff'
 complete -c zeff -n __zeff_no_command -a audit -d 'read the recorded runs against the known wrong results'
-complete -c zeff -n __zeff_no_command -a runs -d 'list the recorded runs, or show one'
+complete -c zeff -n __zeff_no_command -a runs -d 'list the recorded runs, show one, or compare two'
 complete -c zeff -n __zeff_no_command -a selftest -d 'check this installation against the published results'
 complete -c zeff -n __zeff_no_command -a completions -d 'write the completions of a shell'
 
@@ -88,4 +88,4 @@ complete -c zeff -n '__zeff_after help' -a 'E PI abs acos add add_time adjustmen
 complete -c zeff -n '__zeff_after explain' -a 'W0101 W0102 W0201 W0202 W0203 W0204 W0205 W0206 W0207 W0208 W0209 W0210 W0211 W0212 W0213 W0301 W0302 W0303 W0401 W0503 W0510 W0511 W0512 W0601 W0602 W0603 W0604 W0701 W0702 W0703 W0704 W0705 W0706 W0707 W0708 W0801 W0805 W1001 W1002 W1003 W1004 W1006 W1007 W1008 W1009 Z0001 Z0101 Z0102 Z0103 Z0105 Z0106 Z0107 Z0108 Z0109 Z0110 Z0111 Z0203 Z0204 Z0205 Z0206 Z0207 Z0208 Z0209 Z0210 Z0211 Z0212 Z0213 Z0214 Z0215 Z0216 Z0217 Z0218 Z0219 Z0220 Z0221 Z0222 Z0223 Z0224 Z0225 Z0226 Z0301 Z0302 Z0303 Z0304 Z0305 Z0306 Z0307 Z0308 Z0309 Z0310 Z0311 Z0312 Z0313 Z0314 Z0315 Z0316 Z0317 Z0318 Z0319 Z0320 Z0321 Z0322 Z0323 Z0401 Z0402 Z0403 Z0404 Z0405 Z0406 Z0407 Z0408 Z0409 Z0410 Z0411 Z0412 Z0413 Z0414 Z0415 Z0416 Z0417 Z0418 Z0419 Z0420 Z0421 Z0422 Z0504 Z0505 Z0507 Z0508 Z0601 Z0602 Z0603 Z0604 Z0605 Z0606 Z0607 Z0608 Z0609 Z0610 Z0611 Z0612 Z0613 Z0701 Z0702 Z0704 Z0705 Z0706 Z0707 Z0708 Z0709 Z0710 Z0711 Z0712 Z0713 Z0714 Z0715 Z0716 Z0717 Z0718 Z0719 Z0720 Z0721 Z0722 Z0723 Z0801 Z0802 Z0803 Z0804 Z9001'
 complete -c zeff -n '__zeff_after completions' -a 'bash zsh fish powershell'
 complete -c zeff -n '__zeff_after run check repl report-bug' -k -a '(__fish_complete_suffix .zeff)'
-complete -c zeff -n '__zeff_after runs; and not __fish_seen_subcommand_from list show' -a 'list show'
+complete -c zeff -n '__zeff_after runs; and not __fish_seen_subcommand_from list show diff' -a 'list show diff'

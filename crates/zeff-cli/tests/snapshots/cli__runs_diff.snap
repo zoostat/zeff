@@ -1,0 +1,21 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: "runs_masked(&out(&o), &names)"
+---
+run <run 2> against run <run 1>, both of scripts/main.zeff
+
+6 differences
+
+ended
+  How the run ended: at its end (exit code 0), then stopped at line 2 (Z0001) (exit code 1).
+
+script
+  The script's text changed: blake3:8e7bd6d0baf9, then blake3:0431bedf5f74.
+
+statements
+  The statement at line 3, then 2 failed in the second run alone.
+  `m` (line 2) is in the first run's script alone.
+
+messages
+  The first run alone said warning[W0201] at line 2: 211 rows with NA in wage were skipped
+  The second run alone said error[Z0001] at line 2: no further

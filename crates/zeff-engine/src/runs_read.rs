@@ -36,7 +36,7 @@ pub struct Run {
 }
 
 impl Run {
-    fn script(&self) -> &str {
+    pub(crate) fn script(&self) -> &str {
         match &self.kept {
             Kept::Record(record) => &record.script,
             Kept::Early(record) => &record.script,
@@ -119,7 +119,7 @@ fn took_text(us: i64) -> String {
 }
 
 /// A hash as the text shows it: its algorithm and the first twelve digits.
-fn short_hash(hash: &str) -> String {
+pub(crate) fn short_hash(hash: &str) -> String {
     match hash.split_once(':') {
         Some((algorithm, digits)) => {
             format!("{algorithm}:{}", digits.get(..12).unwrap_or(digits))
@@ -138,7 +138,7 @@ fn first_error(record: &Record) -> Option<(&str, Option<u32>)> {
 }
 
 /// How a run ended, in words that follow "ended": `at its end`, `stopped at line 4 (Z0402)`.
-fn ended(kept: &Kept) -> String {
+pub(crate) fn ended(kept: &Kept) -> String {
     let record = match kept {
         Kept::Record(record) => record,
         Kept::Early(early) => {
@@ -403,23 +403,9 @@ pub fn show_text(run: &Run, this_year: Option<&str>) -> String {
     }
 }
 
-fn record_text(name: &str, record: &Record, this_year: Option<&str>) -> String {
-    let mut out = format!("run {name} of {}\n", record.script);
-    let mut about: Vec<Vec<String>> = Vec::new();
-    let mut began = began_text(record.on.as_deref(), record.at.as_deref(), this_year);
-    if let Some(us) = record.duration_us {
-        began.push_str(&format!(", and took {}", took_text(us)));
-    }
-    about.push(vec!["began".to_string(), began]);
-    about.push(vec![
-        "ended".to_string(),
-        format!(
-            "{} (exit code {})",
-            ended(&Kept::Record(Box::new(record.clone()))),
-            record.exit_code
-        ),
-    ]);
-    let engine = &record.engine;
+/// The engine as a shown run names it: `Zeff 0.11.0, built from source for aarch64-apple-darwin
+/// (commit 1a2b3c, rustc 1.92.0)`.
+pub(crate) fn engine_text(engine: &crate::run_record::Build) -> String {
     let mut built = match engine.build.as_str() {
         "official" => format!("Zeff {}, an official build", engine.version),
         "source" => format!("Zeff {}, built from source", engine.version),
@@ -445,7 +431,69 @@ fn record_text(name: &str, record: &Record, this_year: Option<&str>) -> String {
     if !detail.is_empty() {
         built.push_str(&format!(" ({})", detail.join(", ")));
     }
-    about.push(vec!["engine".to_string(), built]);
+    built
+}
+
+/// A message in one line, by its first: `note[W0703] at line 3: today() read the clock`. Its
+/// file is named where it is not the run's script.
+pub(crate) fn message_text(message: &crate::run_record::Message, script: &str) -> String {
+    let code = if message.code.is_empty() {
+        String::new()
+    } else {
+        format!("[{}]", message.code)
+    };
+    let place = match (&message.file, message.line) {
+        (Some(file), Some(line)) if file != script => format!(" at {file} line {line}"),
+        (_, Some(line)) => format!(" at line {line}"),
+        _ => String::new(),
+    };
+    let first = message.message.lines().next().unwrap_or_default();
+    format!("{}{code}{place}: {first}", message.severity)
+}
+
+/// What a statement gave, as the table of a shown run says it: `not run`, `failed`, its type
+/// with its dimensions (`Frame 6 × 3`, `Column of 3`), `printed`, or `nothing`.
+pub(crate) fn result_text(statement: &crate::run_record::StatementRecord) -> String {
+    if !statement.ran {
+        return "not run".to_string();
+    }
+    if statement.failed {
+        return "failed".to_string();
+    }
+    match &statement.ty {
+        Some(ty) => {
+            let mut said = ty.clone();
+            if let (Some(rows), Some(columns)) = (statement.rows, statement.columns) {
+                said.push_str(&format!(" {} × {}", count_text(rows), count_text(columns)));
+            } else if let Some(length) = statement.length {
+                said.push_str(&format!(" of {}", count_text(length)));
+            } else if let Some(n) = statement.n {
+                said.push_str(&format!(", n = {}", count_text(n)));
+            }
+            said
+        }
+        None if statement.printed.is_some() => "printed".to_string(),
+        None => "nothing".to_string(),
+    }
+}
+
+fn record_text(name: &str, record: &Record, this_year: Option<&str>) -> String {
+    let mut out = format!("run {name} of {}\n", record.script);
+    let mut about: Vec<Vec<String>> = Vec::new();
+    let mut began = began_text(record.on.as_deref(), record.at.as_deref(), this_year);
+    if let Some(us) = record.duration_us {
+        began.push_str(&format!(", and took {}", took_text(us)));
+    }
+    about.push(vec!["began".to_string(), began]);
+    about.push(vec![
+        "ended".to_string(),
+        format!(
+            "{} (exit code {})",
+            ended(&Kept::Record(Box::new(record.clone()))),
+            record.exit_code
+        ),
+    ]);
+    about.push(vec!["engine".to_string(), engine_text(&record.engine)]);
     about.push(vec![
         "asked".to_string(),
         match &record.asked {
@@ -563,20 +611,7 @@ fn record_text(name: &str, record: &Record, this_year: Option<&str>) -> String {
             "messages",
         ));
         for message in &record.messages {
-            let code = if message.code.is_empty() {
-                String::new()
-            } else {
-                format!("[{}]", message.code)
-            };
-            let place = match (&message.file, message.line) {
-                (Some(file), Some(line)) if *file != record.script => {
-                    format!(" at {file} line {line}")
-                }
-                (_, Some(line)) => format!(" at line {line}"),
-                _ => String::new(),
-            };
-            let first = message.message.lines().next().unwrap_or_default();
-            out.push_str(&format!("  {}{code}{place}: {first}\n", message.severity));
+            out.push_str(&format!("  {}\n", message_text(message, &record.script)));
         }
     }
     if !record.silenced.is_empty() {
@@ -623,31 +658,7 @@ fn record_text(name: &str, record: &Record, this_year: Option<&str>) -> String {
             String::new(),
         ]];
         for statement in &record.statements {
-            let result = if !statement.ran {
-                "not run".to_string()
-            } else if statement.failed {
-                "failed".to_string()
-            } else {
-                match &statement.ty {
-                    Some(ty) => {
-                        let mut said = ty.clone();
-                        if let (Some(rows), Some(columns)) = (statement.rows, statement.columns) {
-                            said.push_str(&format!(
-                                " {} × {}",
-                                count_text(rows),
-                                count_text(columns)
-                            ));
-                        } else if let Some(length) = statement.length {
-                            said.push_str(&format!(" of {}", count_text(length)));
-                        } else if let Some(n) = statement.n {
-                            said.push_str(&format!(", n = {}", count_text(n)));
-                        }
-                        said
-                    }
-                    None if statement.printed.is_some() => "printed".to_string(),
-                    None => "nothing".to_string(),
-                }
-            };
+            let result = result_text(statement);
             let mut notes = Vec::new();
             if statement.cached {
                 notes.push("read from the cache".to_string());

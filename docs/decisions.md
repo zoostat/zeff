@@ -11231,3 +11231,21 @@ Every way of writing a frame goes through that one place: `save` to an Arrow fil
 **Completions.** A command can now be followed by one of a few words (`After::Words`), offered only right after the command: `zeff runs ` completes to `list` and `show`, and nothing is offered once one is given. Bash, zsh and fish were tried here through the existing test of real shells; PowerShell is tried by CI.
 
 **Tests.** Six of the engine with nine snapshots (`tests/runs_read.rs`): seven runs of every ending, an early record, a run that drew, read the clock and looped under a memory budget, the names, the JSON, and files of the folder that are no record. One of the command line with two snapshots, made still where the clock and the machine show through, and the usage errors. Three more lines in the test of real shells.
+
+## 20 December 2026: release 0.11.0, step 32a, `zeff runs diff`
+
+Section 2.1 gives the command one line ("`diff` compares two runs in sentences") and #229, point 3, asks for the same differences under `--format json` with both values. The rest is decided here under the standing instruction; the owner may change any of it.
+
+**Which runs.** With none named, the latest run and the run of its script before it, which is what one asks after running a script again. With one named, that run and the latest of its script, the earlier first; where the one named is itself the latest, the run before it. With two, those two in the order given. A run is named as `zeff runs show` names it. A record of 0.9.0 or 0.10.0 keeps no hash of a result, so it is refused with a sentence that says so, rather than compared on the little it holds.
+
+**What is compared, and how it is said.** One sentence to a difference, in the form "X was A, then B", grouped under the part of the record it is in, in the order of a shown run: ended, engine, script, options, seeds, clock, read, wrote, statements, messages. A hash is shown by its first twelve digits; the JSON has it whole.
+
+**Results.** The record keeps each result's hash, and the output of a run is let go when a later whole run replaces it (#179, step 31), so a result can be said to differ but not by how much. The sentence gives the type and size of each (`Frame 6 × 3`), which says when a frame has lost rows. A statement that has no value, such as `print(m)`, is said by what it printed, not twice.
+
+**Pairing statements.** By the name a statement binds; one that binds none by its key, where both runs took one, and then by its place among those left. So a statement moved down the script by a new line above it is still itself, and only what differs is said.
+
+**Messages** are matched by severity, code and words, not by line, for the same reason. A warning that `--deny-warnings` turned into an error is said as two messages, one in each run.
+
+**Left out.** The times a run and its statements take, which always differ; the functions called, which follow from the statements; the warnings silenced; and the passes of loops. The exit code of `zeff runs diff` is 0 whether or not the runs differ, and 1 only where it cannot compare, as the other reading commands do.
+
+**Tests.** Nine of the engine (`tests/runs_diff.rs`) with five snapshots: runs that agree, a changed data file, a changed script, the options and a partial run stopped by a warning refused, the seeds and the clock, the engine and two scripts, a stopped run, the choice of the two runs with every refusal, and the JSON. The command-line test compares two real runs in text and JSON, and the test of real shells completes `diff`. A mutation trial of `runs_diff.rs` caught 93 of 115 faults at first, with 13 that do not build; of the nine missed, three were in conditions that changed nothing (the exit code beside the words of how a run ended, which follow from it; a guard before the last arm of the statements; a key looked for on a named statement), which were removed, and five tests were added for the others. A second trial of the 32 faults of those kinds caught all 32.

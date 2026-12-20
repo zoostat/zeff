@@ -1,0 +1,25 @@
+---
+source: crates/zeff-engine/tests/runs_diff.rs
+expression: lab.diff()
+---
+run 2026-11-22T14-03-22 against run 2026-11-23T14-04-22, both of scripts/main.zeff
+
+8 differences
+
+script
+  The script's text changed: blake3:d567fc729b9f, then blake3:2d7ca350d7f0.
+
+seeds
+  The seeds were 7 (set at statement 1), then 8 (set at statement 1).
+
+clock
+  today() at statement 3 gave 2026-11-22, then 2026-11-23.
+
+statements
+  The result of `a` (line 2) differs: Column of 3 (blake3:bc8979633714), then Column of 3 (blake3:b7ea232bc2c9).
+  The result of `d` (line 3) differs: Date (blake3:8fff695630a9), then Date (blake3:aff844823178).
+  What the statement at line 4 printed differs: blake3:fd6e27a64cfe, then blake3:296024e2ab25.
+
+messages
+  The first run alone said note[W0703] at line 3: today() read the clock: 2026-11-22
+  The second run alone said note[W0703] at line 3: today() read the clock: 2026-11-23

@@ -141,3 +141,13 @@ Step 29 kept each pass of a statement's loops in the run record, at most 300 pas
 **For the owner.** Nothing to decide. The layouts of the list and of a shown run are my choice under the standing instruction; the examples are in the announcement, and they are yours to change.
 
 **Next.** Step 32a, `[engine]` (model 2 · high): `zeff runs diff`.
+
+## 20 December 2026, step 32a: `zeff runs diff`
+
+**Done.** `zeff runs diff` says in sentences what differs between two runs: how each ended, the engine, the script and its text, the options (the statements asked, the width, `--deny-warnings`, the memory budget), the seeds, each reading of the clock, each file read and written, each statement's result and what it printed, and the messages one run gave and the other did not. With no run named it compares the latest run with the run of its script before it; one run named is compared with the latest of its script; two are compared in the order given. Two runs that differ in nothing say so. Under `--format json` each difference has its part, what it is of, both values and its sentence. A record keeps the hash of a result, not the result, so a result is said to differ, with its type and size in each run, not by how much. The shells complete `zeff runs` with `diff` too.
+
+**Green.** The full routine (3,907 tests in 471 programs, 14.4 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check and the conformance report, unchanged to the byte. The browser's engine file is 4,407.1 kB as sent and the readers' file 2,177.8 kB, with no imports; cold start 59.4 ms. A mutation trial of the new code: 115 faults, 93 caught at first, 13 that do not build and 9 missed; three of the nine came from conditions that said nothing and were removed, and five tests were added for the rest, after which all 32 faults of those kinds are caught. CI was green on step 32.
+
+**For the owner.** Nothing to decide. The wording and the choice of the two runs compared by default are mine under the standing instruction and his to change; the examples are in the announcement.
+
+**Next.** Step 32b, `[engine]` (model 2 · high): `zeff run --clean-output`, and `zeff check` naming stale outputs and scripts joined through files.
