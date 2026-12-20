@@ -2252,3 +2252,14 @@ Point 7 gives the cache 10 GB unless the project sets `cache`. An error found wh
 ## 20 December 2026 — zeff_open_decisions.md, #424 new and decided
 
 A new entry records the room of the cache in a browser and what a run for an interface takes from the result cache: each binding that printed nothing is read, and each statement that prints or draws is run again, so that the interface is given the values and the plots it shows. Decided under the standing instruction by its recommended option A; the owner may overturn the share of one eighth.
+
+## 20 December 2026 — zeff_open_decisions.md, #425 new and decided
+
+At the owner's word ("Record as shown", after an audit of Zemp Lite's look against similar editors, with the landing page centred in the owner's words and no button with a double border), a new entry, decided: Zemp Lite's look revamped:
+- every control one of five kinds, at one height, one corner and one size of words;
+- no button or field with two lines round it, at rest or with the focus, in either theme;
+- each place's colour only as a line, and Data's views called Grid and Variables;
+- every grid and table as wide as its contents;
+- the landing page the only centred screen: the mark, Zemp Lite, "Reproducible Statistical Analysis", "On your Browser", one bar and Start.
+
+Zemp Lite 0.5, beside step 3 of its plan. It revises #146, #220, #225, #245, #247 and #266. No normative text changes now; the Zemp Specification and the design guide are amended at the building steps, logged.
