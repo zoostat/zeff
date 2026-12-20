@@ -1,0 +1,34 @@
+---
+source: crates/zeff-engine/tests/runs_read.rs
+expression: "shown(\"2026-11-22T14-07-22\")"
+---
+run 2026-11-22T14-07-22 of scripts/main.zeff
+  began    22 November at 14:07:22, and took 0 ms
+  ended    at its end (exit code 0)
+  engine   Zeff <version>, built from source
+  asked    the whole script
+  options  width 118; warnings allowed; a memory budget of 2.0 GB
+  script   its text was blake3:40b1d0ed2cfe
+
+seeds (1 seed)
+  7 from statement 1, set by the script
+
+clock (1 reading)
+  statement 3: today() gave 2026-11-22
+
+messages (1 message)
+  note[W0703] at line 3: today() read the clock: 2026-11-22
+
+calls (5 functions)
+  dist.normal
+  dist.draw
+  core.print
+  core.seed
+  time.today
+
+statements (4 statements)
+  line  name  result       took
+  1           nothing      0 ms
+  2     a     Column of 3  0 ms  drew random numbers
+  3     d     Date         0 ms
+  4           printed      0 ms  3 passes of `for`

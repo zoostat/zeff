@@ -1,0 +1,14 @@
+---
+source: crates/zeff-engine/tests/runs_read.rs
+expression: "versionless(&list_text(&runs, None))"
+---
+7 runs of this project, the latest first
+
+run                  script              ended                                   statements  took  engine
+2026-11-22T14-08-22  scripts/main.zeff   at the end of the statements asked      1 of 4      0 ms  <version>
+2026-11-22T14-07-22  scripts/main.zeff   at its end                              4           0 ms  <version>
+2026-11-22T14-06-22  scripts/main.zeff   at a warning refused at line 2 (W0201)  2 of 4      0 ms  <version>
+2026-11-22T14-05-22  scripts/other.zeff  refused by the check at line 2 (Z0101)  0 of 2      0 ms  <version>
+2026-11-22T14-04-22  scripts/main.zeff   stopped at line 3 (Z0001)               3 of 4      0 ms  <version>
+2026-11-22T14-03-22  scripts/main.zeff   at its end                              4           0 ms  <version>
+20261012-093000      scripts/main.zeff   at its end                                                0.9.0, an early record

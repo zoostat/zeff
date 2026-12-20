@@ -71,6 +71,12 @@ Commands:
   version           print the version of Zeff
   audit             read the recorded runs of the project against the list of known wrong
                     results, and say which runs an issue affects and which version corrects it
+  runs list [script]
+                    list the recorded runs of the project, or of one script, the latest
+                    first: how each ended, how many statements ran and how long it took
+  runs show [run]   one recorded run in plain words, the latest unless one is named (`last`,
+                    its name or the beginning of its name): the engine, the options, the
+                    files read and written, the messages and each statement
   selftest          run the conformance cases shipped with the engine against their published
                     results and say whether this installation is conformant
   completions <shell>
@@ -80,7 +86,7 @@ Commands:
 
 Options:
   -p, --project <dir>     the project to act on (default: the nearest folder with zeff.toml)
-  --format text|json      for `run`, `check`, `test`, `version`, `selftest`, `audit` and `explain`: text (the
+  --format text|json      for `run`, `check`, `test`, `version`, `selftest`, `audit`, `runs` and `explain`: text (the
                           default), or JSON records for an editor
   --color auto|always|never
                           colour in messages; `auto` means a terminal, and NO_COLOR is honoured
@@ -130,9 +136,7 @@ line ending with an operator, continues on the next line.
 ";
 
 /// Commands the specification names that this release does not have yet.
-const LATER: [&str; 7] = [
-    "selftest", "runs", "export", "verify", "app", "self", "dataset",
-];
+const LATER: [&str; 6] = ["selftest", "export", "verify", "app", "self", "dataset"];
 
 /// Options the specification names that this release does not have yet.
 const LATER_OPTIONS: [&str; 6] = [
@@ -530,13 +534,14 @@ pub fn run(
                     | "selftest"
                     | "explain"
                     | "audit"
+                    | "runs"
                     | "run")
             )
         )
     {
         return usage_error(
             &mut err,
-            "`--format json` applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit` and `zeff explain` in this release",
+            "`--format json` applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit`, `zeff runs` and `zeff explain` in this release",
         );
     }
     if settings.deny_warnings && !matches!(words.first(), Some(&("run" | "check" | "test"))) {
@@ -613,6 +618,26 @@ pub fn run(
         ["version" | "--version" | "-V", ..] => {
             usage_error(&mut err, "`zeff version` takes no arguments")
         }
+        ["runs", "list"] => runs_list_command(&command, None, &mut out, &mut err),
+        ["runs", "list", script] => runs_list_command(&command, Some(script), &mut out, &mut err),
+        ["runs", "list", ..] => usage_error(
+            &mut err,
+            "`zeff runs list` takes at most one script, as in `zeff runs list scripts/clean.zeff`",
+        ),
+        ["runs", "show"] => runs_show_command(&command, "last", &mut out, &mut err),
+        ["runs", "show", run] => runs_show_command(&command, run, &mut out, &mut err),
+        ["runs", "show", ..] => usage_error(
+            &mut err,
+            "`zeff runs show` takes at most one run, as in `zeff runs show last`",
+        ),
+        ["runs", "diff", ..] => usage_error(
+            &mut err,
+            "`zeff runs diff` is not available in this release yet",
+        ),
+        ["runs", ..] => usage_error(
+            &mut err,
+            "`zeff runs` takes `list` or `show`, as in `zeff runs list`",
+        ),
         ["audit"] => audit_command(&command, &mut out, &mut err),
         ["audit", ..] => usage_error(&mut err, "`zeff audit` takes no arguments"),
         ["selftest"] => selftest_command(&command, &mut out),
@@ -851,6 +876,73 @@ fn audit_command(command: &Command<'_, '_>, out: &mut dyn Write, err: &mut dyn W
         }
     }
     i32::from(!report.affected.is_empty())
+}
+
+/// `zeff runs list [script]` (Engine and Project Specification, section 2.1; release 0.11.0,
+/// step 32): the runs recorded in the project, or of one script, the latest first.
+fn runs_list_command(
+    command: &Command<'_, '_>,
+    script: Option<&str>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let project = match open_project(command.fs, &command.cwd, command.messages, err) {
+        Ok(project) => project,
+        Err(code) => return code,
+    };
+    // A script is named as `zeff run` names it, from the project's folder.
+    let script = script.map(|script| script.trim_start_matches("./").to_string());
+    let runs = zeff_engine::runs_read::all(command.fs, &project.root);
+    let _ = match command.settings.format {
+        Format::Json => writeln!(
+            out,
+            "{}",
+            zeff_engine::runs_read::list_json(&runs, script.as_deref())
+        ),
+        Format::Text => write!(
+            out,
+            "{}",
+            zeff_engine::runs_read::list_text(&runs, script.as_deref())
+        ),
+    };
+    0
+}
+
+/// `zeff runs show [run]`: one recorded run, the latest unless another is named.
+fn runs_show_command(
+    command: &Command<'_, '_>,
+    asked: &str,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let project = match open_project(command.fs, &command.cwd, command.messages, err) {
+        Ok(project) => project,
+        Err(code) => return code,
+    };
+    let runs = zeff_engine::runs_read::all(command.fs, &project.root);
+    let run = match zeff_engine::runs_read::find(&runs, asked) {
+        Ok(run) => run,
+        Err(message) => {
+            let _ = writeln!(err, "error: {message}");
+            return 1;
+        }
+    };
+    let _ = match command.settings.format {
+        Format::Json => writeln!(out, "{}", zeff_engine::runs_read::show_json(run)),
+        Format::Text => {
+            // The year is left out of a day of this year, as it is when a day is spoken.
+            let this_year = command
+                .fs
+                .now()
+                .map(|micros| zeff_engine::runs::day_and_time(micros).0[..4].to_string());
+            write!(
+                out,
+                "{}",
+                zeff_engine::runs_read::show_text(run, this_year.as_deref())
+            )
+        }
+    };
+    0
 }
 
 /// `zeff selftest`: the conformance cases of this build against the published report (Engine and

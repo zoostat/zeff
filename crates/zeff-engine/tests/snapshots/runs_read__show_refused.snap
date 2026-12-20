@@ -1,0 +1,22 @@
+---
+source: crates/zeff-engine/tests/runs_read.rs
+expression: "shown(\"2026-11-22T14-05-22\")"
+---
+run 2026-11-22T14-05-22 of scripts/other.zeff
+  began    22 November at 14:05:22, and took 0 ms
+  ended    refused by the check at line 2 (Z0101) (exit code 1)
+  engine   Zeff <version>, built from source
+  asked    the whole script
+  options  width 118; warnings allowed; no memory budget
+  script   its text was blake3:9fb614153089
+
+messages (1 message)
+  error[Z0101] at line 2: nothing is called `y` here
+
+calls (1 function)
+  core.print
+
+statements (2 statements)
+  line  name  result   took
+  1     x     not run
+  2           not run

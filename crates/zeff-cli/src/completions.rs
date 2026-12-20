@@ -22,6 +22,8 @@ pub enum After {
     Code,
     /// One of the four shells.
     Shell,
+    /// One of a few words, given right after the command: `zeff runs list`.
+    Words(&'static [&'static str]),
 }
 
 /// The commands of this release, in the order of `zeff help`, each with what follows it and
@@ -89,6 +91,11 @@ pub const COMMANDS: &[(&str, After, &str)] = &[
         "read the recorded runs against the known wrong results",
     ),
     (
+        "runs",
+        After::Words(RUNS),
+        "list the recorded runs, or show one",
+    ),
+    (
         "selftest",
         After::Nothing,
         "check this installation against the published results",
@@ -99,6 +106,20 @@ pub const COMMANDS: &[(&str, After, &str)] = &[
         "write the completions of a shell",
     ),
 ];
+
+/// What follows `zeff runs`.
+pub const RUNS: &[&str] = &["list", "show"];
+
+/// The commands followed by one of a few words, with the words.
+fn commands_with_words() -> Vec<(&'static str, &'static [&'static str])> {
+    COMMANDS
+        .iter()
+        .filter_map(|(name, after, _)| match after {
+            After::Words(words) => Some((*name, *words)),
+            _ => None,
+        })
+        .collect()
+}
 
 /// What an option takes after it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -338,11 +359,18 @@ fn bash(topics: &[String]) -> String {
         codes().join(" ")
     ));
     out.push_str(&format!(
-        "    # The command: the first word that is neither an option nor what an option takes.\n    command=\"\"\n    i=1\n    while [ \"$i\" -lt \"$COMP_CWORD\" ]; do\n        case \"${{COMP_WORDS[i]}}\" in\n            {stepped}) i=$((i + 1)) ;;\n            -*) ;;\n            *) command=\"${{COMP_WORDS[i]}}\"; break ;;\n        esac\n        i=$((i + 1))\n    done\n    case \"$prev\" in\n{after_an_option}    esac\n    case \"$cur\" in\n        -*) COMPREPLY=($(compgen -W \"$options\" -- \"$cur\")); return ;;\n    esac\n    case \"$command\" in\n        \"\") COMPREPLY=($(compgen -W \"$commands\" -- \"$cur\")) ;;\n        {}) COMPREPLY=($(compgen -W \"$topics\" -- \"$cur\")) ;;\n        {}) COMPREPLY=($(compgen -W \"$codes\" -- \"$cur\")) ;;\n        {}) COMPREPLY=($(compgen -W \"$shells\" -- \"$cur\")) ;;\n        {}) COMPREPLY=($(compgen -f -X '!*.zeff' -- \"$cur\") $(compgen -d -- \"$cur\")) ;;\n        *) COMPREPLY=() ;;\n    esac\n}}\ncomplete -F _zeff zeff\n",
+        "    # The command: the first word that is neither an option nor what an option takes.\n    command=\"\"\n    i=1\n    while [ \"$i\" -lt \"$COMP_CWORD\" ]; do\n        case \"${{COMP_WORDS[i]}}\" in\n            {stepped}) i=$((i + 1)) ;;\n            -*) ;;\n            *) command=\"${{COMP_WORDS[i]}}\"; break ;;\n        esac\n        i=$((i + 1))\n    done\n    case \"$prev\" in\n{after_an_option}    esac\n    case \"$cur\" in\n        -*) COMPREPLY=($(compgen -W \"$options\" -- \"$cur\")); return ;;\n    esac\n    case \"$command\" in\n        \"\") COMPREPLY=($(compgen -W \"$commands\" -- \"$cur\")) ;;\n        {}) COMPREPLY=($(compgen -W \"$topics\" -- \"$cur\")) ;;\n        {}) COMPREPLY=($(compgen -W \"$codes\" -- \"$cur\")) ;;\n        {}) COMPREPLY=($(compgen -W \"$shells\" -- \"$cur\")) ;;\n        {}) COMPREPLY=($(compgen -f -X '!*.zeff' -- \"$cur\") $(compgen -d -- \"$cur\")) ;;\n{}        *) COMPREPLY=() ;;\n    esac\n}}\ncomplete -F _zeff zeff\n",
         commands_after(After::Topic).join("|"),
         commands_after(After::Code).join("|"),
         commands_after(After::Shell).join("|"),
         commands_after(After::Script).join("|"),
+        commands_with_words()
+            .iter()
+            .map(|(name, words)| format!(
+                "        {name}) if [ \"$prev\" = \"{name}\" ]; then COMPREPLY=($(compgen -W \"{}\" -- \"$cur\")); else COMPREPLY=(); fi ;;\n",
+                words.join(" ")
+            ))
+            .collect::<String>(),
     ));
     out
 }
@@ -410,11 +438,18 @@ fn zsh(topics: &[String]) -> String {
         codes().join(" ")
     ));
     out.push_str(&format!(
-        "    # The command: the first word that is neither an option nor what an option takes.\n    local command=\"\"\n    local -i i=2\n    while (( i < CURRENT )); do\n        case \"${{words[i]}}\" in\n            {stepped}) (( i++ )) ;;\n            -*) ;;\n            *) command=\"${{words[i]}}\"; break ;;\n        esac\n        (( i++ ))\n    done\n    case \"${{words[CURRENT-1]}}\" in\n{after_an_option}    esac\n    if [[ \"${{words[CURRENT]}}\" == -* ]]; then\n        _describe 'option' options\n        return\n    fi\n    case \"$command\" in\n        \"\") _describe 'command' commands ;;\n        {}) compadd -a topics ;;\n        {}) compadd -a codes ;;\n        {}) compadd -a shells ;;\n        {}) _files -g '*.zeff' ;;\n    esac\n}}\n# Run where zsh loads this file as the function itself; registered where it is sourced.\nif [[ \"${{funcstack[1]}}\" == \"_zeff\" ]]; then\n    _zeff \"$@\"\nelse\n    compdef _zeff zeff\nfi\n",
+        "    # The command: the first word that is neither an option nor what an option takes.\n    local command=\"\"\n    local -i i=2\n    while (( i < CURRENT )); do\n        case \"${{words[i]}}\" in\n            {stepped}) (( i++ )) ;;\n            -*) ;;\n            *) command=\"${{words[i]}}\"; break ;;\n        esac\n        (( i++ ))\n    done\n    case \"${{words[CURRENT-1]}}\" in\n{after_an_option}    esac\n    if [[ \"${{words[CURRENT]}}\" == -* ]]; then\n        _describe 'option' options\n        return\n    fi\n    case \"$command\" in\n        \"\") _describe 'command' commands ;;\n        {}) compadd -a topics ;;\n        {}) compadd -a codes ;;\n        {}) compadd -a shells ;;\n        {}) _files -g '*.zeff' ;;\n{}    esac\n}}\n# Run where zsh loads this file as the function itself; registered where it is sourced.\nif [[ \"${{funcstack[1]}}\" == \"_zeff\" ]]; then\n    _zeff \"$@\"\nelse\n    compdef _zeff zeff\nfi\n",
         commands_after(After::Topic).join("|"),
         commands_after(After::Code).join("|"),
         commands_after(After::Shell).join("|"),
         commands_after(After::Script).join("|"),
+        commands_with_words()
+            .iter()
+            .map(|(name, words)| format!(
+                "        {name}) [[ \"${{words[CURRENT-1]}}\" == {name} ]] && compadd {} ;;\n",
+                words.join(" ")
+            ))
+            .collect::<String>(),
     ));
     out
 }
@@ -460,6 +495,13 @@ fn fish(topics: &[String]) -> String {
         quoted(&SHELLS.join(" ")),
         commands_after(After::Script).join(" "),
     ));
+    for (name, words) in commands_with_words() {
+        out.push_str(&format!(
+            "complete -c zeff -n '__zeff_after {name}; and not __fish_seen_subcommand_from {}' -a {}\n",
+            words.join(" "),
+            quoted(&words.join(" "))
+        ));
+    }
     out
 }
 
@@ -509,10 +551,19 @@ fn powershell(topics: &[String]) -> String {
         list(&owned(&with_a_value())),
     ));
     out.push_str(&format!(
-        "    # The words before the one being completed, without the name of the program.\n    $before = @($commandAst.CommandElements | Where-Object {{ $_.Extent.EndOffset -lt $cursorPosition -or ($_.Extent.EndOffset -eq $cursorPosition -and $wordToComplete -eq '') }} | ForEach-Object {{ $_.ToString() }})\n    if ($before.Count -gt 0) {{ $before = @($before | Select-Object -Skip 1) }}\n    # The command: the first word that is neither an option nor what an option takes.\n    $command = ''\n    for ($i = 0; $i -lt $before.Count; $i++) {{\n        $word = $before[$i]\n        if ($takesAValue -contains $word) {{ $i++; continue }}\n        if ($word.StartsWith('-')) {{ continue }}\n        $command = $word\n        break\n    }}\n    $previous = if ($before.Count -gt 0) {{ $before[$before.Count - 1] }} else {{ '' }}\n    $offered = $null\n    switch ($previous) {{\n{after_an_option}    }}\n    if ($null -eq $offered) {{\n        if ($wordToComplete.StartsWith('-')) {{ $offered = $options }}\n        elseif ($command -eq '') {{ $offered = $commands }}\n        elseif (@({}) -contains $command) {{ $offered = $topics }}\n        elseif (@({}) -contains $command) {{ $offered = $codes }}\n        elseif (@({}) -contains $command) {{ $offered = $shells }}\n        else {{ $offered = @() }}\n    }}\n    $offered | Where-Object {{ $_ -like \"$wordToComplete*\" }} | ForEach-Object {{\n        [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)\n    }}\n}}\n",
+        "    # The words before the one being completed, without the name of the program.\n    $before = @($commandAst.CommandElements | Where-Object {{ $_.Extent.EndOffset -lt $cursorPosition -or ($_.Extent.EndOffset -eq $cursorPosition -and $wordToComplete -eq '') }} | ForEach-Object {{ $_.ToString() }})\n    if ($before.Count -gt 0) {{ $before = @($before | Select-Object -Skip 1) }}\n    # The command: the first word that is neither an option nor what an option takes.\n    $command = ''\n    for ($i = 0; $i -lt $before.Count; $i++) {{\n        $word = $before[$i]\n        if ($takesAValue -contains $word) {{ $i++; continue }}\n        if ($word.StartsWith('-')) {{ continue }}\n        $command = $word\n        break\n    }}\n    $previous = if ($before.Count -gt 0) {{ $before[$before.Count - 1] }} else {{ '' }}\n    $offered = $null\n    switch ($previous) {{\n{after_an_option}    }}\n    if ($null -eq $offered) {{\n        if ($wordToComplete.StartsWith('-')) {{ $offered = $options }}\n        elseif ($command -eq '') {{ $offered = $commands }}\n        elseif (@({}) -contains $command) {{ $offered = $topics }}\n        elseif (@({}) -contains $command) {{ $offered = $codes }}\n        elseif (@({}) -contains $command) {{ $offered = $shells }}\n{}        else {{ $offered = @() }}\n    }}\n    $offered | Where-Object {{ $_ -like \"$wordToComplete*\" }} | ForEach-Object {{\n        [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)\n    }}\n}}\n",
         list(&owned(&commands_after(After::Topic))),
         list(&owned(&commands_after(After::Code))),
         list(&owned(&commands_after(After::Shell))),
+        commands_with_words()
+            .iter()
+            .map(|(name, words)| format!(
+                "        elseif ($command -eq {} -and $previous -eq {}) {{ $offered = @({}) }}\n",
+                quoted(name),
+                quoted(name),
+                list(&owned(words))
+            ))
+            .collect::<String>(),
     ));
     out
 }

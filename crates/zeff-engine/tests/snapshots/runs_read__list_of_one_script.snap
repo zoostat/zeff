@@ -1,0 +1,8 @@
+---
+source: crates/zeff-engine/tests/runs_read.rs
+expression: "versionless(&list_text(&runs, Some(\"scripts/other.zeff\")))"
+---
+1 run of `scripts/other.zeff`, the latest first
+
+run                  script              ended                                   statements  took  engine
+2026-11-22T14-05-22  scripts/other.zeff  refused by the check at line 2 (Z0101)  0 of 2      0 ms  <version>

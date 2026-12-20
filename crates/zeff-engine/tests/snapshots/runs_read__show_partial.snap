@@ -1,0 +1,32 @@
+---
+source: crates/zeff-engine/tests/runs_read.rs
+expression: "shown(\"2026-11-22T14-06-22\")"
+---
+run 2026-11-22T14-06-22 of scripts/main.zeff
+  began    22 November at 14:06:22, and took 0 ms
+  ended    at a warning refused at line 2 (W0201) (exit code 3)
+  engine   Zeff <version>, built from source
+  asked    statements 2, 3, a partial run
+  options  width 60; warnings refused (--deny-warnings); no memory budget
+  script   its text was blake3:2f1b6c095be9
+
+read (1 file)
+  data/wages.csv  68 B  blake3:52adb962dff8
+
+messages (3 messages)
+  note at line 1: data/wages.csv read as CSV: 6 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories
+  note at line 1: 1 value of wage read as NA: 1 empty cell
+  error[W0201] at line 2: 1 row with NA in wage was skipped
+
+calls (4 functions)
+  data.import
+  data.mean
+  core.print
+  data.save
+
+statements (4 statements)
+  line  name  result       took
+  1     w     Frame 6 × 3  0 ms
+  2     m     failed       0 ms
+  3           not run
+  4           not run

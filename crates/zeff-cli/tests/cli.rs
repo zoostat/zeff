@@ -159,7 +159,7 @@ fn format_json_gives_records_for_version_and_check() {
         (&["check", "--format", "xml"][..], "not a format"),
         (
             &["fmt", "--format", "json"][..],
-            "applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit` and `zeff explain`",
+            "applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit`, `zeff runs` and `zeff explain`",
         ),
     ] {
         let o = zeff(&project, args);
@@ -570,7 +570,7 @@ fn unknown_and_later_commands() {
         "{}",
         err(&o)
     );
-    for later in ["export", "runs", "verify"] {
+    for later in ["export", "verify"] {
         let o = zeff(dir.path(), &[later]);
         assert_eq!(code(&o), 1);
         assert!(
@@ -3537,7 +3537,7 @@ fn each_shell_loads_its_file_and_completes_by_it() {
         .map(|shell| shell.trim().to_string())
         .collect();
     // The lines to complete, and what each must offer and must not.
-    let asked: [(&str, &[&str], &[&str]); 7] = [
+    let asked: [(&str, &[&str], &[&str]); 10] = [
         ("zeff he", &["help"], &["new", "mean"]),
         (
             "zeff explain W100",
@@ -3553,6 +3553,10 @@ fn each_shell_loads_its_file_and_completes_by_it() {
             &["help"],
         ),
         ("zeff --deny", &["--deny-warnings"], &["--format", "help"]),
+        // The words after `zeff runs`, and nothing once one is given.
+        ("zeff runs ", &["list", "show"], &["help", "run"]),
+        ("zeff runs s", &["show"], &["list"]),
+        ("zeff runs list ", &[], &["list", "show"]),
     ];
     let mut tried = Vec::new();
     for (shell, binary) in [
@@ -3838,6 +3842,191 @@ fn a_run_leaves_its_record_in_the_project_and_names_it_in_its_closing_line() {
         );
         assert_eq!(records(&runs).len(), 3);
     }
+}
+
+/// A text of `zeff runs` with what changes from one run of the tests to the next made
+/// still: each run's name, given in the order of `names`, each time a run or a statement
+/// took, the line that says when a run began and the engine's line, which names the machine
+/// and the commit. Spaces that pad a column are made two, since the width of a column
+/// follows what it holds.
+fn runs_masked(text: &str, names: &[String]) -> String {
+    let mut text = text.replace(VERSION, "<version>");
+    for (at, name) in names.iter().enumerate() {
+        text = text.replace(name.as_str(), &format!("<run {}>", at + 1));
+    }
+    let words: Vec<String> = text
+        .split('\n')
+        .map(|line| {
+            let trimmed = line.trim_start();
+            if trimmed.starts_with("began ") {
+                return "  began <when>".to_string();
+            }
+            if trimmed.starts_with("engine ") {
+                return "  engine <engine>".to_string();
+            }
+            let mut out: Vec<String> = Vec::new();
+            for word in line.split(' ') {
+                let took = matches!(word, "ms" | "s")
+                    && out.last().is_some_and(|before| {
+                        !before.is_empty() && before.chars().all(|c| c.is_ascii_digit() || c == '.')
+                    });
+                if took {
+                    out.pop();
+                    out.push("<took>".to_string());
+                } else {
+                    out.push(word.to_string());
+                }
+            }
+            let joined = out.join(" ");
+            let mut squeezed = String::new();
+            let mut spaces = 0;
+            for c in joined.chars() {
+                if c == ' ' {
+                    spaces += 1;
+                } else {
+                    if spaces > 0 {
+                        let keep = if squeezed.is_empty() {
+                            spaces
+                        } else {
+                            spaces.min(2)
+                        };
+                        squeezed.push_str(&" ".repeat(keep));
+                    }
+                    spaces = 0;
+                    squeezed.push(c);
+                }
+            }
+            squeezed
+        })
+        .collect();
+    words.join("\n")
+}
+
+/// `zeff runs list` and `zeff runs show` (Engine and Project Specification, section 2.1;
+/// release 0.11.0, step 32): the recorded runs, the latest first, and one run in words.
+#[test]
+fn runs_list_and_show_read_the_recorded_runs() {
+    let (dir, project) = demo();
+    let o = zeff(&project, &["runs", "list"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(
+        out(&o),
+        "this project has no recorded run: `zeff run` records each run\n"
+    );
+    let o = zeff(&project, &["runs", "show"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(
+        err(&o),
+        "error: this project has no recorded run: `zeff run` records each run\n"
+    );
+    // A run that ends well, and one that stops.
+    std::fs::write(
+        project.join("scripts/main.zeff"),
+        "let w = dataset(wages)\nlet m = w.mean(wage)\nprint(m)\n",
+    )
+    .unwrap();
+    let first = zeff(&project, &["run"]);
+    assert_eq!(code(&first), 0, "{}", err(&first));
+    // Two runs within one second are told apart by a number, and so they still are here.
+    std::fs::write(
+        project.join("scripts/main.zeff"),
+        "let w = dataset(wages)\nerror(\"no further\")\n",
+    )
+    .unwrap();
+    let second = zeff(&project, &["run"]);
+    assert_eq!(code(&second), 1);
+    let names: Vec<String> = [&second, &first]
+        .iter()
+        .map(|o| {
+            recorded(o)
+                .expect("the run names its record")
+                .trim_start_matches(".zeff/runs/")
+                .to_string()
+        })
+        .collect();
+    let o = zeff(&project, &["runs", "list"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!("runs_list", runs_masked(&out(&o), &names));
+    let o = zeff(&project, &["runs", "list", "./scripts/main.zeff"]);
+    assert!(
+        out(&o).starts_with("2 runs of `scripts/main.zeff`, the latest first\n"),
+        "{}",
+        out(&o)
+    );
+    let o = zeff(&project, &["runs", "list", "scripts/other.zeff"]);
+    assert_eq!(
+        out(&o),
+        "no run of `scripts/other.zeff` is recorded in this project\n"
+    );
+    // The latest run, shown; and the first, by its name.
+    let o = zeff(&project, &["runs", "show"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!("runs_show", runs_masked(&out(&o), &names));
+    let o = zeff(&project, &["runs", "show", &names[1]]);
+    assert!(
+        out(&o).starts_with(&format!("run {} of scripts/main.zeff\n", names[1])),
+        "{}",
+        out(&o)
+    );
+    assert!(
+        out(&o).contains("  ended    at its end (exit code 0)\n"),
+        "{}",
+        out(&o)
+    );
+    let o = zeff(&project, &["runs", "show", "last"]);
+    assert!(
+        out(&o).starts_with(&format!("run {} of scripts/main.zeff\n", names[0])),
+        "{}",
+        out(&o)
+    );
+    // In JSON: the list in one line, and a run as its record holds it.
+    let o = zeff(&project, &["runs", "list", "--format", "json"]);
+    let listed: serde_json::Value = serde_json::from_str(&out(&o)).expect("JSON");
+    assert_eq!(listed["type"], "runs");
+    assert_eq!(listed["runs"][0]["run"], names[0].as_str());
+    assert_eq!(listed["runs"][0]["error"]["code"], "Z0001");
+    assert_eq!(listed["runs"][1]["ended"], "at its end");
+    let o = zeff(&project, &["--format", "json", "runs", "show", &names[1]]);
+    let shown: serde_json::Value = serde_json::from_str(&out(&o)).expect("JSON");
+    let file: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(project.join(format!(".zeff/runs/{}/run.json", names[1])))
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(shown, file);
+    // A run that is not there, and what the command does not take.
+    for (args, message) in [
+        (
+            &["runs", "show", "1999"][..],
+            "error: no recorded run is named `1999`: `zeff runs list` lists them\n",
+        ),
+        (
+            &["runs"][..],
+            "error: `zeff runs` takes `list` or `show`, as in `zeff runs list`\n\nrun `zeff help` to see the commands\n",
+        ),
+        (
+            &["runs", "list", "a", "b"][..],
+            "error: `zeff runs list` takes at most one script, as in `zeff runs list scripts/clean.zeff`\n\nrun `zeff help` to see the commands\n",
+        ),
+        (
+            &["runs", "show", "a", "b"][..],
+            "error: `zeff runs show` takes at most one run, as in `zeff runs show last`\n\nrun `zeff help` to see the commands\n",
+        ),
+        (
+            &["runs", "diff"][..],
+            "error: `zeff runs diff` is not available in this release yet\n\nrun `zeff help` to see the commands\n",
+        ),
+    ] {
+        let o = zeff(&project, args);
+        assert_eq!(code(&o), 1, "{args:?}");
+        assert_eq!(err(&o), message, "{args:?}");
+    }
+    let o = zeff(dir.path(), &["runs", "list"]);
+    assert!(
+        code(&o) == 1 && err(&o).starts_with("error[Z0709]"),
+        "{}",
+        err(&o)
+    );
 }
 
 /// `zeff audit` (Language Reference, section 11.1; release 0.9.0, step 22c): the recorded runs

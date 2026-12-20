@@ -1,0 +1,9 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: "runs_masked(&out(&o), &names)"
+---
+2 runs of this project, the latest first
+
+run  script  ended  statements  took  engine
+<run 1>  scripts/main.zeff  stopped at line 2 (Z0001)  2  <took>  <version>
+<run 2>  scripts/main.zeff  at its end  3  <took>  <version>

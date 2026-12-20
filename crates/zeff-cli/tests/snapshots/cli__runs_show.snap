@@ -1,0 +1,23 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: "runs_masked(&out(&o), &names)"
+---
+run <run 1> of scripts/main.zeff
+  began <when>
+  ended  stopped at line 2 (Z0001) (exit code 1)
+  engine <engine>
+  asked  the whole script
+  options  width 118; warnings allowed; no memory budget
+  script  its text was blake3:0431bedf5f74
+
+messages (1 message)
+  error[Z0001] at line 2: no further
+
+calls (2 functions)
+  datasets.dataset
+  core.error
+
+statements (2 statements)
+  line  name  result  took
+  1  w  Frame 18,412 × 11  <took>
+  2  failed  <took>

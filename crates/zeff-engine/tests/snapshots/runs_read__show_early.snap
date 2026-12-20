@@ -1,0 +1,14 @@
+---
+source: crates/zeff-engine/tests/runs_read.rs
+expression: "shown(\"20261012-093000\")"
+---
+run 20261012-093000 of scripts/main.zeff, an early record: Zeff 0.9.0 and 0.10.0 kept less of a run
+  began   12 October at 09:30:00
+  ended   at its end (exit code 0)
+  engine  Zeff 0.9.0, an official build
+
+read (1 file)
+  data/wages.csv
+
+calls (1 function)
+  stats.mad
