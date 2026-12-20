@@ -22,8 +22,11 @@ use zeff_diagnostics::json_string;
 /// The folder of the copies, under the project.
 pub const IMPORTS_FOLDER: &str = ".zeff/cache/imports";
 
-/// The version of the small file beside a copy.
-const VERSION: i64 = 1;
+/// The version of the small file beside a copy. Version 2 says that the copy holds nothing
+/// under its missing values (release 0.11.0, step 30d): a copy of version 1 may hold what a
+/// Parquet file's reader left there, and with it another hash than the frame has now, so it
+/// is passed over and written again.
+const VERSION: i64 = 2;
 
 /// What the small file beside a copy says.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -400,9 +403,16 @@ mod tests {
             packed: false,
             ..entry
         };
-        assert_eq!(parse(&write(&dated)), Some(dated));
+        assert_eq!(parse(&write(&dated)), Some(dated.clone()));
         for bad in ["", "{}", "{\"version\": 2}", "[1]"] {
             assert_eq!(parse(bad), None, "{bad}");
+        }
+        // A small file of another version is not read, whatever else it says.
+        let text = write(&dated);
+        assert!(text.contains("\"version\": 2,"));
+        for other in [1, 3] {
+            let other = text.replace("\"version\": 2,", &format!("\"version\": {other},"));
+            assert_eq!(parse(&other), None);
         }
     }
 

@@ -11110,3 +11110,36 @@ On a small script the share is larger. A script that reads a million rows from a
 **The mutants of this step's own code.** `cache_space.rs`: 76 mutants, 68 caught, 4 that cannot be built, 4 left. Two were of `room_of`, which the project-file tests hold and that trial did not run (the default is now held too); two were of the limit on items, at its edge and in its nine tenths, and have a test. Seventeen faults put by hand into the fresh pass and the notes of use: fourteen caught at once. Two needed a test: the kept hash given in a fresh run, which nothing reaches today because a fresh run reads a file before it asks for its hash, and which a unit test now holds; and a table already in place not noted as used by the run that keeps a result on it. One is left: the list of files a copy is kept of, read from the cache in a fresh run. It is a second fence. The memory budget then judges the import when it is made and not before the statement, on the same estimate and with the same message, and `a_fresh_run_under_a_budget_is_judged_as_a_first_run_is` holds that outcome.
 
 **No new dependency.**
+
+## 20 December 2026: release 0.11.0, step 30d, the bytes under a missing value
+
+**The fault.** A missing value is a mark beside a column, and the column still has room for a value under the mark. What lies in that room is no part of the frame, and it depended on how the frame was made: a column a script builds has a zero there, and a column read from a Parquet file keeps a neighbouring value that the reader left. An Arrow file was written from the column as it lay, so two equal frames were two files with two hashes (step 20's finding, 17 December 2026; the figures of step 30a, 19 December).
+
+**The rule.** Where a frame's Arrow file is written (`as_written` in `kernel/zeff-columns/src/ipc.rs`), nothing is written of what lies under a missing value:
+- zeros under a missing number, date, time, span or period, and under a missing true-or-false value;
+- no bytes under a missing text or missing binary data;
+- the first code under a missing category;
+- no items under a missing list;
+- every field of a missing record missing, and every item of a missing list of one length, each settled in its turn.
+
+Every way of writing a frame goes through that one place: `save` to an Arrow file, the copy of the import cache, the tables of the result cache, the stream, and the look that takes a frame's hash. The frame in memory is left as it is.
+
+**A record's fields.** Under a missing record another tool may leave fields that hold values. They are written as missing, even a field declared never missing: Arrow allows a field to be missing where its record is, and the file reads back. It is the form a Parquet file's reader gives.
+
+**Nothing is copied where nothing is amiss.** A column with nothing under its missing values, which is nearly every column, is passed to the writer as it is, the same buffers. That matters for a column of a mapped copy, which a copy would bring whole into memory. A unit test holds it for every layout (`an_array_with_nothing_under_its_missing_values_is_passed_on_as_it_is`). A column that does hold something is copied once as it is written, which for a frame read from Parquet is once, when its copy is kept.
+
+**What changes for a user.** The hash of a frame read from a Parquet file, and of the frames made from it. On a file of 3,000 rows and seven variables the frames from CSV and from Arrow have the hashes they had, and the frame from Parquet and its `head`, `select`, `rename`, `add`, `sort`, `where` and `distinct` have new ones: `sort` and `where` carried what lay under a missing value along with the rows. No figure changes: eighteen statistics, a regression and a sorted listing print the same bytes from all three files, and agree with R. The conformance report is unchanged to the byte, and the shipped datasets are rebuilt to the bytes they had.
+
+**Two frames from two files still differ,** by design: a frame carries its source, the path and the hash of its file, in its file's own keys (Language Reference, section 4.3, rule 3), and so in its hash. The checklist asked for "a frame read from Parquet and the equal frame built by a script" to have one hash. In a script no route gives the two one source, so the test is at the kernel, where a frame has no source: a table of every type saved to Parquet and read back is written as the Arrow file of the table that was saved, column by column (`a_frame_read_from_parquet_is_written_as_the_frame_that_was_saved`; with the rule switched off it fails at the true-or-false column). What the rule buys is that a frame's hash no longer rests on the Parquet reader's habits, which an upgrade of the reader could change.
+
+**The copies of the import cache are of version 2.** A copy written before this step may hold what the reader left, and so another hash than the frame now has. Its small file said version 1 and is passed over: the file is parsed and the copy written again, once. No released engine wrote a copy.
+
+**Tests.** `kernel/zeff-columns/tests/under_missing.rs`: a table of every type made with values in every row and its missing rows then marked over them, against the table built with those rows missing, for five patterns of missing rows, seven lengths and six cuts, by every way of writing (file, stream, copy packed and not, the look), read back and written again; the same as a property over any missing rows and any cut; the Parquet round trip; a list of one length, a record, a list of records. Unit tests in `ipc.rs` for the layouts of other tools' files (text, binary data and lists with 32-bit offsets, binary data of one length, a category with a missing level) and for a cut of a list.
+
+**Mutants of the new code.** 79, of which 13 cannot be built: 63 caught, 3 left. The first trial left ten; seven were real gaps (the layouts above, and that nothing is copied), each now with a test. The three left change nothing that can be seen: two skip a shortcut for a column with no missing value and reach the same answer the longer way, and one is the first guess of a buffer's size.
+
+**Cost.** None that can be measured: on the large script a run that takes everything from the cache takes 1.63 s (1.59 s), a fresh run 18.6 to 19.0 s (18.0 to 18.7 s). The browser's engine file is in the progress entry.
+
+**Not done here.** The Parquet reader could clear what it leaves as it reads, so that a frame from Parquet is copied nowhere later. The rule at the writer is what the hash needs, and it also covers an Arrow file another tool wrote, so the reader is left as it is.
+
+**No new dependency.**

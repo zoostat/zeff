@@ -2226,3 +2226,7 @@ At the owner's word ("Adopt them too"), #423 now also records the window that th
 - the tool finder, right-click menus, dataset tabs and the chosen variable's summary.
 
 It is the design brought to the review at the close of Zeff 1.5 (#320), in place of the earlier windows. No normative text changes.
+
+## 20 December 2026 — zeff_result_schema.md, section 4: a frame's table holds nothing under a missing value (release 0.11.0, step 30d)
+
+The page said that a frame's table is the frame as `save` writes it, and that the hash of a result is taken of its files. It did not say what the file holds under a missing value, and the engine wrote what the column held there, which depends on how the frame was made: a zero in a column a script built, a neighbouring value in a column read from a Parquet file. Two equal frames then had two hashes, against "the same script on the same data gives the same hash wherever it runs" of the run record's page. An error found while building the result cache (step 20's finding, measured at step 30a). The paragraph now says what the file holds there, type by type.

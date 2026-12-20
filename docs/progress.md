@@ -145,3 +145,13 @@ Step 28 gave every run its record, `run.json` of version 1 in `.zeff/runs/`, wit
 **For the owner.** Nothing to decide. Three things to know, each taken by the recommended option and his to overturn (#422): the size of 10 GB, the name of the key (`cache`), and the rule that a cache over its limit is brought to nine tenths of it. One more: a fresh run now takes as long as a first run (18 s against 15.9 s on the large script), which is what distrusting everything costs.
 
 **Next.** Step 30d, `[engine]` (model 1 · high): the bytes under a missing value.
+
+## 20 December 2026, step 30d: the bytes under a missing value
+
+**Done.** A frame's Arrow file no longer says anything of what lies under a missing value: zeros under a missing number, date or true-or-false value, no bytes under a missing text, the first code under a missing category. Equal frames are then one file with one hash however they were made; before, a frame read from a Parquet file kept a neighbouring value there and had another hash than the equal frame built otherwise. No figure changes anywhere. A column with nothing amiss, which is nearly every column, is written from where it lies and copied nowhere.
+
+**Green.** The full routine (3,846 tests in 467 programs, 14.6 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (13, 1 and 10), the house style, the grammar check and the conformance report, unchanged to the byte. The shipped datasets rebuild to the bytes they had. The browser's engine file is 4,360.8 kB as sent (4,342.4 kB before) and the readers' file 2,177.8 kB (2,156.8 kB), with no imports; cold start 55.8 ms. Mutants of the new code: 63 of 66 caught, the three left changing nothing that can be seen. CI was green on step 30c.
+
+**For the owner.** Nothing to decide. One thing to know: two frames read from two different files still have different hashes, by design, since a frame carries the name and hash of its source file.
+
+**Next.** Step 31, `[engine]` (model 1 · high): what an interface asks of the cache.

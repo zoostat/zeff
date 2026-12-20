@@ -21,7 +21,7 @@ use crate::table::Table;
 use arrow_array::cast::AsArray;
 use arrow_array::types::Int32Type;
 use arrow_array::{Array, ArrayRef, DictionaryArray, Int32Array, RecordBatch};
-use arrow_buffer::{BooleanBuffer, NullBuffer};
+use arrow_buffer::{ArrowNativeType, BooleanBuffer, NullBuffer};
 use arrow_data::ArrayData;
 use arrow_ipc::reader::{FileReader, StreamReader};
 use arrow_ipc::writer::{FileWriter, StreamWriter};
@@ -333,12 +333,263 @@ fn settle(data: ArrayData) -> ArrayData {
         .expect("the array with its own marks is the array")
 }
 
+/// The rows of the array that hold no value: its own missing rows, and the rows `hidden`
+/// under a missing row of the list or the record that holds it. `None` where every row holds
+/// a value.
+fn rows_without_a_value(
+    array: &dyn Array,
+    hidden: Option<&BooleanBuffer>,
+) -> Option<BooleanBuffer> {
+    let own = array
+        .nulls()
+        .filter(|nulls| nulls.null_count() > 0)
+        .map(|nulls| !nulls.inner());
+    let missing = match (own, hidden) {
+        (Some(own), Some(hidden)) => &own | hidden,
+        (Some(own), None) => own,
+        (None, Some(hidden)) => hidden.clone(),
+        (None, None) => return None,
+    };
+    (missing.count_set_bits() > 0).then_some(missing)
+}
+
+/// A number, a date or a time with nothing but zeros under the rows `missing`, and those
+/// rows marked. `None` where the array is so already.
+fn zeros_under_missing<T: arrow_array::ArrowPrimitiveType>(
+    array: &arrow_array::PrimitiveArray<T>,
+    missing: Option<&BooleanBuffer>,
+    marked: bool,
+) -> Option<arrow_array::PrimitiveArray<T>> {
+    let missing = missing?;
+    let width = std::mem::size_of::<T::Native>();
+    // Compared as bytes: a negative zero is equal to zero and is other bytes.
+    let bytes = array.values().inner().as_slice();
+    let zeros = |row: usize| {
+        bytes[row * width..(row + 1) * width]
+            .iter()
+            .all(|b| *b == 0)
+    };
+    if marked && missing.set_indices().all(zeros) {
+        return None;
+    }
+    let mut values: Vec<T::Native> = array.values().to_vec();
+    for row in missing.set_indices() {
+        values[row] = T::Native::default();
+    }
+    Some(
+        arrow_array::PrimitiveArray::<T>::new(values.into(), Some(NullBuffer::new(!missing)))
+            .with_data_type(array.data_type().clone()),
+    )
+}
+
+/// A text or binary array with no bytes under the rows `missing`, and those rows marked.
+fn nothing_under_missing<T: arrow_array::types::ByteArrayType>(
+    array: &arrow_array::GenericByteArray<T>,
+    missing: Option<&BooleanBuffer>,
+    marked: bool,
+) -> Option<ArrayRef> {
+    let missing = missing?;
+    let offsets = array.value_offsets();
+    if marked
+        && missing
+            .set_indices()
+            .all(|row| offsets[row] == offsets[row + 1])
+    {
+        return None;
+    }
+    let held = offsets[array.len()].as_usize() - offsets[0].as_usize();
+    let mut builder =
+        arrow_array::builder::GenericByteBuilder::<T>::with_capacity(array.len(), held);
+    for row in 0..array.len() {
+        if missing.value(row) {
+            builder.append_null();
+        } else {
+            builder.append_value(array.value(row));
+        }
+    }
+    Some(Arc::new(builder.finish()))
+}
+
+/// A list with no items under the rows `missing`, those rows marked, and its items settled
+/// in their turn.
+fn no_items_under_missing<O: arrow_array::OffsetSizeTrait>(
+    list: &arrow_array::GenericListArray<O>,
+    missing: Option<&BooleanBuffer>,
+    marked: bool,
+) -> Option<ArrayRef> {
+    let (DataType::List(field) | DataType::LargeList(field)) = list.data_type() else {
+        return None;
+    };
+    let offsets = list.value_offsets();
+    let lengths = |row: usize| offsets[row + 1].as_usize() - offsets[row].as_usize();
+    let nulls = missing.map(|missing| NullBuffer::new(!missing));
+    let empty = missing.is_none_or(|missing| missing.set_indices().all(|row| lengths(row) == 0));
+    let (items, lengths): (ArrayRef, Vec<usize>) = if marked && empty {
+        // The rows are as they should be: only what lies in the items can be amiss.
+        let first = offsets[0].as_usize();
+        let held = list
+            .values()
+            .slice(first, offsets[list.len()].as_usize() - first);
+        let items = without_bytes_under_missing(&held, None)?;
+        (items, (0..list.len()).map(lengths).collect())
+    } else {
+        let gone = |row: usize| missing.is_some_and(|missing| missing.value(row));
+        let kept = (0..list.len())
+            .filter(|row| !gone(*row))
+            .flat_map(|row| offsets[row].as_usize() as u64..offsets[row + 1].as_usize() as u64);
+        let kept = arrow_array::UInt64Array::from_iter_values(kept);
+        let items = arrow_select::take::take(list.values().as_ref(), &kept, None)
+            .expect("items of the list");
+        let items = without_bytes_under_missing(&items, None).unwrap_or(items);
+        let lengths = (0..list.len())
+            .map(|row| if gone(row) { 0 } else { lengths(row) })
+            .collect();
+        (items, lengths)
+    };
+    Some(Arc::new(arrow_array::GenericListArray::<O>::new(
+        field.clone(),
+        arrow_buffer::OffsetBuffer::from_lengths(lengths),
+        items,
+        nulls,
+    )))
+}
+
+/// The array with nothing under its missing values (section 8.7; release 0.11.0, step 30d):
+/// zeros under a missing number, date, time or true-or-false value, no bytes under a missing
+/// text, the first code under a missing category, no items under a missing list, and every
+/// field of a missing record missing. What lies there is no part of the frame, and it
+/// depends on how the frame was made: a column read from a Parquet file keeps a neighbouring
+/// value where a column built by a script has a zero. Written as it lay, two equal frames
+/// were two files with two hashes. `hidden` are the rows under a missing row of the list or
+/// the record that holds the array. `None` where the array is so already, which nearly every
+/// array is: it is then passed on, and nothing is copied.
+fn without_bytes_under_missing(
+    array: &ArrayRef,
+    hidden: Option<&BooleanBuffer>,
+) -> Option<ArrayRef> {
+    let missing = rows_without_a_value(array.as_ref(), hidden);
+    let missing = missing.as_ref();
+    // Whether the array's own marks already say every row that holds no value.
+    let marked = missing.map_or(0, BooleanBuffer::count_set_bits)
+        == array.nulls().map_or(0, NullBuffer::null_count);
+    let nulls = || missing.map(|missing| NullBuffer::new(!missing));
+    let array: &dyn Array = array.as_ref();
+    match array.data_type() {
+        DataType::Boolean => {
+            let missing = missing?;
+            let values = array.as_boolean().values();
+            if marked && (values & missing).count_set_bits() == 0 {
+                return None;
+            }
+            Some(Arc::new(arrow_array::BooleanArray::new(
+                values & &!missing,
+                nulls(),
+            )))
+        }
+        DataType::Utf8 => nothing_under_missing(array.as_string::<i32>(), missing, marked),
+        DataType::LargeUtf8 => nothing_under_missing(array.as_string::<i64>(), missing, marked),
+        DataType::Binary => nothing_under_missing(array.as_binary::<i32>(), missing, marked),
+        DataType::LargeBinary => nothing_under_missing(array.as_binary::<i64>(), missing, marked),
+        DataType::FixedSizeBinary(width) => {
+            let missing = missing?;
+            let fixed = array.as_fixed_size_binary();
+            let zeros = |row: usize| fixed.value(row).iter().all(|b| *b == 0);
+            if marked && missing.set_indices().all(zeros) {
+                return None;
+            }
+            let mut bytes = Vec::with_capacity(fixed.len() * *width as usize);
+            for row in 0..fixed.len() {
+                if missing.value(row) {
+                    bytes.extend(std::iter::repeat_n(0u8, *width as usize));
+                } else {
+                    bytes.extend_from_slice(fixed.value(row));
+                }
+            }
+            Some(Arc::new(arrow_array::FixedSizeBinaryArray::new(
+                *width,
+                bytes.into(),
+                nulls(),
+            )))
+        }
+        DataType::List(_) => no_items_under_missing(array.as_list::<i32>(), missing, marked),
+        DataType::LargeList(_) => no_items_under_missing(array.as_list::<i64>(), missing, marked),
+        DataType::FixedSizeList(field, size) => {
+            let list = array.as_fixed_size_list();
+            let each = *size as usize;
+            let below = missing.map(|missing| {
+                BooleanBuffer::collect_bool(missing.len() * each, |item| missing.value(item / each))
+            });
+            let items = without_bytes_under_missing(list.values(), below.as_ref());
+            if marked && items.is_none() {
+                return None;
+            }
+            Some(Arc::new(arrow_array::FixedSizeListArray::new(
+                field.clone(),
+                *size,
+                items.unwrap_or_else(|| list.values().clone()),
+                nulls(),
+            )))
+        }
+        DataType::Struct(fields) => {
+            let record = array.as_struct();
+            let settled: Vec<Option<ArrayRef>> = record
+                .columns()
+                .iter()
+                .map(|column| without_bytes_under_missing(column, missing))
+                .collect();
+            if marked && settled.iter().all(Option::is_none) {
+                return None;
+            }
+            if fields.is_empty() {
+                return Some(Arc::new(arrow_array::StructArray::new_empty_fields(
+                    record.len(),
+                    nulls(),
+                )));
+            }
+            let columns = settled
+                .into_iter()
+                .zip(record.columns())
+                .map(|(settled, column)| settled.unwrap_or_else(|| column.clone()))
+                .collect();
+            Some(Arc::new(arrow_array::StructArray::new(
+                fields.clone(),
+                columns,
+                nulls(),
+            )))
+        }
+        DataType::Dictionary(..) => arrow_array::downcast_dictionary_array!(
+            array => {
+                // The first code, which is the zeros of every other type. The levels are
+                // text and may hold a missing one where another tool wrote the file.
+                let keys = zeros_under_missing(array.keys(), missing, marked);
+                let levels = without_bytes_under_missing(array.values(), None);
+                if keys.is_none() && levels.is_none() {
+                    return None;
+                }
+                Some(Arc::new(DictionaryArray::new(
+                    keys.unwrap_or_else(|| array.keys().clone()),
+                    levels.unwrap_or_else(|| array.values().clone()),
+                )))
+            }
+            _ => None
+        ),
+        // A layout that no column of the engine has (a view, a map, a union, a run of
+        // equal values) is written as it lies.
+        _ => arrow_array::downcast_primitive_array!(
+            array => zeros_under_missing(array, missing, marked)
+                .map(|settled| Arc::new(settled) as ArrayRef),
+            _ => None
+        ),
+    }
+}
+
 /// The array as it is written: what its rows hold and nothing of any other row. A column cut
 /// from a longer one shares that column's buffers, and the Arrow writer copies the last byte
 /// of its marks whole, so the file of the first rows of a frame would say which of the next
 /// rows are missing, and a frame read back from its file would be written as other bytes
-/// than the frame it was. A column that holds only its own rows, which is nearly every
-/// column written, is passed on as it is.
+/// than the frame it was. Nor is anything written of what lies under a missing value
+/// ([`without_bytes_under_missing`]). A column that holds only its own rows, with nothing
+/// under its missing values, which is nearly every column written, is passed on as it is.
 fn as_written(array: ArrayRef) -> ArrayRef {
     let array = if holds_part_of_a_list(array.as_ref()) {
         let rows = arrow_array::UInt64Array::from_iter_values(0..array.len() as u64);
@@ -346,6 +597,7 @@ fn as_written(array: ArrayRef) -> ArrayRef {
     } else {
         array
     };
+    let array = without_bytes_under_missing(&array, None).unwrap_or(array);
     let data = array.to_data();
     if is_unsettled(&data) {
         arrow_array::make_array(settle(data))
@@ -1235,4 +1487,198 @@ fn table_of(
     }
     let table = Table::new(columns).map_err(|e| IpcError::Malformed(e.to_string()))?;
     Ok(table.with_metadata(frame_metadata(schema)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use arrow_array::types::{Float64Type, Int64Type};
+    use arrow_array::{
+        BinaryArray, BooleanArray, Date32Array, FixedSizeBinaryArray, FixedSizeListArray,
+        Float64Array, Int64Array, LargeBinaryArray, LargeListArray, LargeStringArray, ListArray,
+        StringArray, StructArray, make_array,
+    };
+
+    /// The array with the rows `gone` marked as missing over what they hold.
+    fn marked(array: ArrayRef, gone: &[bool]) -> ArrayRef {
+        let marks = NullBuffer::from(gone.iter().map(|gone| !gone).collect::<Vec<bool>>());
+        let data = array.to_data().into_builder().nulls(Some(marks));
+        make_array(data.build().unwrap())
+    }
+
+    /// The bytes of a stream that holds the one array, as it lies.
+    fn stream(array: ArrayRef) -> Vec<u8> {
+        let schema = Arc::new(Schema::new(vec![Field::new(
+            "x",
+            array.data_type().clone(),
+            true,
+        )]));
+        let batch = RecordBatch::try_new(schema.clone(), vec![array]).unwrap();
+        let mut writer = StreamWriter::try_new(Vec::new(), &schema).unwrap();
+        writer.write(&batch).unwrap();
+        writer.into_inner().unwrap()
+    }
+
+    fn pairs(rows: Vec<Option<Vec<Option<i64>>>>) -> ListArray {
+        ListArray::from_iter_primitive::<Int64Type, _, _>(rows)
+    }
+
+    /// Nearly every column written has nothing under its missing values. It is then written
+    /// from the buffers it has: nothing is copied, which for a column of a mapped copy would
+    /// bring the whole column into memory.
+    #[test]
+    fn an_array_with_nothing_under_its_missing_values_is_passed_on_as_it_is() {
+        let record: arrow_schema::Fields = vec![
+            Field::new("n", DataType::Int64, true),
+            Field::new("name", DataType::LargeUtf8, true),
+        ]
+        .into();
+        let arrays: Vec<ArrayRef> = vec![
+            Arc::new(BooleanArray::from(vec![Some(true), None, Some(false)])),
+            Arc::new(Int64Array::from(vec![Some(4), None, Some(-1)])),
+            Arc::new(Float64Array::from(vec![Some(-0.0), None, Some(1.5)])),
+            Arc::new(Date32Array::from(vec![None, Some(9), None])),
+            Arc::new(LargeStringArray::from(vec![Some("a"), None, Some("")])),
+            Arc::new(StringArray::from(vec![None, Some("b"), None])),
+            Arc::new(LargeBinaryArray::from(vec![Some(&b"a"[..]), None])),
+            Arc::new(
+                FixedSizeBinaryArray::try_from_sparse_iter_with_size(
+                    vec![Some(vec![1u8, 2]), None, Some(vec![0, 0])].into_iter(),
+                    2,
+                )
+                .unwrap(),
+            ),
+            Arc::new(
+                vec![Some("low"), None, Some("high"), Some("low")]
+                    .into_iter()
+                    .collect::<DictionaryArray<Int32Type>>(),
+            ),
+            Arc::new(LargeListArray::from_iter_primitive::<Float64Type, _, _>(
+                vec![Some(vec![Some(1.0), None]), None, Some(vec![])],
+            )),
+            Arc::new(pairs(vec![None, Some(vec![Some(1), None])])),
+            Arc::new(FixedSizeListArray::from_iter_primitive::<Int64Type, _, _>(
+                vec![
+                    Some(vec![Some(1), None]),
+                    None,
+                    Some(vec![Some(0), Some(3)]),
+                ],
+                2,
+            )),
+            Arc::new(StructArray::new(
+                record,
+                vec![
+                    Arc::new(Int64Array::from(vec![Some(1), None, None])),
+                    Arc::new(LargeStringArray::from(vec![None, None, Some("c")])),
+                ],
+                Some(NullBuffer::from(vec![true, false, true])),
+            )),
+        ];
+        for array in arrays {
+            let written = as_written(array.clone());
+            assert!(
+                Arc::ptr_eq(&written, &array),
+                "{} was copied",
+                array.data_type()
+            );
+        }
+    }
+
+    /// The layouts of other tools' files, which a column the engine carries may have: text,
+    /// binary data and lists with 32-bit offsets, binary data of one length, and a category
+    /// one of whose levels is missing.
+    #[test]
+    fn the_layouts_of_other_tools_are_written_with_nothing_under_a_missing_value() {
+        let gone = [false, true, false];
+        let cases: Vec<(&str, ArrayRef, ArrayRef)> = vec![
+            (
+                "text",
+                marked(Arc::new(StringArray::from(vec!["a", "left", "c"])), &gone),
+                Arc::new(StringArray::from(vec![Some("a"), None, Some("c")])),
+            ),
+            (
+                "binary data",
+                marked(
+                    Arc::new(BinaryArray::from(vec![&b"a"[..], &b"left"[..], &b"c"[..]])),
+                    &gone,
+                ),
+                Arc::new(BinaryArray::from(vec![
+                    Some(&b"a"[..]),
+                    None,
+                    Some(&b"c"[..]),
+                ])),
+            ),
+            (
+                "lists",
+                marked(
+                    Arc::new(pairs(vec![
+                        Some(vec![Some(1)]),
+                        Some(vec![Some(7), Some(8)]),
+                        Some(vec![Some(3)]),
+                    ])),
+                    &gone,
+                ),
+                Arc::new(pairs(vec![Some(vec![Some(1)]), None, Some(vec![Some(3)])])),
+            ),
+            (
+                // Every byte under the missing value is other than zero.
+                "binary data of one length",
+                marked(
+                    Arc::new(
+                        FixedSizeBinaryArray::try_from_iter(
+                            vec![vec![1u8, 2], vec![9, 9], vec![5, 6]].into_iter(),
+                        )
+                        .unwrap(),
+                    ),
+                    &gone,
+                ),
+                Arc::new(
+                    FixedSizeBinaryArray::try_from_sparse_iter_with_size(
+                        vec![Some(vec![1u8, 2]), None, Some(vec![5, 6])].into_iter(),
+                        2,
+                    )
+                    .unwrap(),
+                ),
+            ),
+            (
+                "a category with a missing level",
+                Arc::new(DictionaryArray::<Int32Type>::new(
+                    Int32Array::from(vec![0, 2, 0, 1]),
+                    marked(Arc::new(StringArray::from(vec!["a", "left", "c"])), &gone),
+                )),
+                Arc::new(DictionaryArray::<Int32Type>::new(
+                    Int32Array::from(vec![0, 2, 0, 1]),
+                    Arc::new(StringArray::from(vec![Some("a"), None, Some("c")])),
+                )),
+            ),
+        ];
+        for (what, made, built) in cases {
+            assert!(stream(made.clone()) != stream(built.clone()), "{what}");
+            assert!(stream(as_written(made)) == stream(built.clone()), "{what}");
+            assert!(Arc::ptr_eq(&as_written(built.clone()), &built), "{what}");
+        }
+    }
+
+    /// A list that begins part of the way into its items, with something under a missing
+    /// item: the items its rows hold are settled, and no others are written.
+    #[test]
+    fn a_cut_of_a_list_is_settled_by_the_items_its_rows_hold() {
+        let items = marked(
+            Arc::new(Int64Array::from(vec![1, 2, 99, 4, 5])),
+            &[false, false, true, false, false],
+        );
+        let lists = LargeListArray::new(
+            Arc::new(Field::new("item", DataType::Int64, true)),
+            arrow_buffer::OffsetBuffer::from_lengths([1, 2, 2]),
+            items,
+            None,
+        );
+        let cut: ArrayRef = Arc::new(lists.slice(1, 2));
+        let settled = without_bytes_under_missing(&cut, None).expect("an item to settle");
+        let built: ArrayRef = Arc::new(LargeListArray::from_iter_primitive::<Int64Type, _, _>(
+            vec![Some(vec![Some(2), None]), Some(vec![Some(4), Some(5)])],
+        ));
+        assert!(stream(settled) == stream(built.clone()));
+        assert!(stream(as_written(cut)) == stream(built));
+    }
 }

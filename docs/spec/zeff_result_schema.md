@@ -91,7 +91,7 @@ A value may nest 100 deep: a value in a list is 2 deep. The engine writes none d
 
 ## 4. The tables
 
-A frame's table is the frame, as `save` writes one to an Arrow file. Its columns carry their types, the levels of a category in their order, the labels, the units and the declarations. A panel declaration and the frame's source are in the file's own keys. `rows` and `variables` in the description repeat what the table has, so a reader can say how large a frame is without opening the table.
+A frame's table is the frame, as `save` writes one to an Arrow file. The file says nothing of what lies under a missing value: it has zeros under a missing number, date, time or true-or-false value, no bytes under a missing text, the first code under a missing category, no items under a missing list, and missing fields under a missing record. Equal frames are then one file, with one hash, however they were made. Its columns carry their types, the levels of a category in their order, the labels, the units and the declarations. A panel declaration and the frame's source are in the file's own keys. `rows` and `variables` in the description repeat what the table has, so a reader can say how large a frame is without opening the table.
 
 A table holds the rows of its frame and nothing of any other: a frame that is a part of a longer one is written as its own rows alone.
 
