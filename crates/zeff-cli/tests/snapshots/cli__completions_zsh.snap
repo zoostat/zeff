@@ -28,6 +28,7 @@ _zeff() {
         'version:print the version of Zeff'
         'audit:read the recorded runs against the known wrong results'
         'runs:list the recorded runs, show one, or compare two'
+        'export:write the replication package of the project'
         'selftest:check this installation against the published results'
         'completions:write the completions of a shell'
     )
@@ -48,6 +49,8 @@ _zeff() {
         '--fresh:for run: compute every statement, taking no kept result'
         '--replay:for run: today() and now() give what the last recorded run read'
         '--clean-output:for run: first remove the files of output/ no latest run wrote'
+        '--out:for export replication: the file to write'
+        '--data:for export replication: whether the files of data roots are in the package'
         '--check:for fmt: write nothing, say which scripts would change'
         '--stdio:for lsp: talk on standard input and output'
         '--include-data:for report-bug: write the data files beside the report'
@@ -67,7 +70,7 @@ _zeff() {
     local -i i=2
     while (( i < CURRENT )); do
         case "${words[i]}" in
-            -p|--project|--format|--color|--width|--memory|--line|--reference) (( i++ )) ;;
+            -p|--project|--format|--color|--width|--memory|--out|--data|--line|--reference) (( i++ )) ;;
             -*) ;;
             *) command="${words[i]}"; break ;;
         esac
@@ -79,6 +82,8 @@ _zeff() {
         --color) compadd auto always never; return ;;
         --width) return ;;
         --memory) return ;;
+        --out) return ;;
+        --data) compadd copy checksums; return ;;
         --line) return ;;
         --reference) return ;;
     esac
@@ -93,6 +98,7 @@ _zeff() {
         completions) compadd -a shells ;;
         run|check|repl|report-bug) _files -g '*.zeff' ;;
         runs) [[ "${words[CURRENT-1]}" == runs ]] && compadd list show diff ;;
+        export) [[ "${words[CURRENT-1]}" == export ]] && compadd replication ;;
     esac
 }
 # Run where zsh loads this file as the function itself; registered where it is sourced.

@@ -30,5 +30,7 @@ ctrlc = "=3.5.4"
 
 [dev-dependencies]
 tempfile = "=3.27.0"
+# The workspace's own reader of zip archives, to open a replication package in the tests.
+zip = { version = "=9.9.0", default-features = false }
 insta = "=1.49.0"
 serde_json = "=1.0.157"

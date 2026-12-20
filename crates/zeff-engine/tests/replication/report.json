@@ -1,0 +1,156 @@
+{
+  "zeff_run": 1,
+  "id": "2026-11-22T14-04-22",
+  "engine": {
+    "version": "0.11.0",
+    "build": "official",
+    "target": "aarch64-apple-darwin",
+    "commit": null,
+    "toolchain": null,
+    "launcher": null
+  },
+  "script": "scripts/report.zeff",
+  "script_hash": "blake3:d2dd158dedf6b4c8adae4a55b10b83d9024934ec0f7d00f5c5f823463c23a040",
+  "on": "2026-11-22",
+  "at": "14:04:22",
+  "duration_us": 1840000,
+  "exit_code": 0,
+  "asked": null,
+  "options": {
+    "width": 118,
+    "deny_warnings": false,
+    "memory": null
+  },
+  "seeds": [],
+  "clock": [],
+  "messages": [
+    {
+      "statement": 1,
+      "file": null,
+      "line": 1,
+      "code": null,
+      "severity": "note",
+      "message": "output/clean.csv read as CSV: 5 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories"
+    },
+    {
+      "statement": 1,
+      "file": null,
+      "line": 1,
+      "code": "W0704",
+      "severity": "warning",
+      "message": "`output/clean.csv` was written by an earlier run, the run of `scripts/clean.zeff` on 2026-11-22 at 14:03:22"
+    }
+  ],
+  "silenced": [],
+  "read": [
+    {
+      "path": "output/clean.csv",
+      "hash": "blake3:18b3c47f310d60389c06ed2a2a32da88ba3fe4ae87ef35a349d85ebcdcbd754f",
+      "bytes": 62,
+      "root": null,
+      "from_copy": false,
+      "written_by": {
+        "run": "2026-11-22T14-03-22",
+        "script": "scripts/clean.zeff"
+      },
+      "changed": false
+    }
+  ],
+  "wrote": [],
+  "calls": [
+    {
+      "function": "import",
+      "package": "data",
+      "options": []
+    },
+    {
+      "function": "mean",
+      "package": "data",
+      "options": []
+    },
+    {
+      "function": "print",
+      "package": "core",
+      "options": []
+    }
+  ],
+  "statements": [
+    {
+      "index": 1,
+      "line": 1,
+      "end_line": 1,
+      "ran": true,
+      "failed": false,
+      "name": "c",
+      "type": "Frame",
+      "rows": 5,
+      "columns": 3,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:04:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": "blake3:318692fd92a02521d5299b780925ad28e1557727003a2c2ad7edb49472a4e301",
+      "printed": null,
+      "key": null,
+      "reads": [],
+      "calls": [
+        {
+          "function": "import",
+          "package": "data",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false,
+      "loops": []
+    },
+    {
+      "index": 2,
+      "line": 2,
+      "end_line": 2,
+      "ran": true,
+      "failed": false,
+      "name": null,
+      "type": null,
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:04:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": "blake3:59a1e4375bdf73c2abe0da4231c2ea627d10e4732e423044dfd1eb175c9cc223",
+      "printed": "blake3:403c18d6dcd81086b1dc3f8a2b1b36fbadf8dfc6a366a5c2b16cc71b7d7fd313",
+      "key": null,
+      "reads": [1],
+      "calls": [
+        {
+          "function": "mean",
+          "package": "data",
+          "options": []
+        },
+        {
+          "function": "print",
+          "package": "core",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false,
+      "loops": []
+    }
+  ],
+  "fits": [],
+  "previous": null,
+  "plan": null,
+  "declared": [],
+  "signature": null,
+  "git": null,
+  "stand_ins": [],
+  "anonymous": false,
+  "certificates": [],
+  "external": [],
+  "fetched": [],
+  "peak_memory_bytes": null
+}

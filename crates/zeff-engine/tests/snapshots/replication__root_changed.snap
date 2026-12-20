@@ -1,0 +1,5 @@
+---
+source: crates/zeff-engine/tests/replication.rs
+expression: "lab.package(Data::Checksums).unwrap_err().join(\"\\n\")"
+---
+`lfs:wave1/more.csv` is not the file the run `2026-11-22T14-03-22` of `scripts/main.zeff` read: its bytes have changed since. Run the script again, then export

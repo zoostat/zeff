@@ -1,0 +1,10 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: "format!(\"{}---\\n{}\", export_said(&out(&o), &runs), err(&o))"
+---
+wrote replication.zip: 9 files, <size>
+  scripts  scripts/clean.zeff, then scripts/report.zeff
+  data     1 file in the package
+Its first page is REPLICATION.md. Check the package with `zeff verify replication.zip`.
+---
+note: `scripts/main.zeff` has no recorded whole run: it is in the package, and `zeff verify` does not run it

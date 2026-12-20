@@ -81,6 +81,11 @@ Commands:
                     say in sentences what differs between two runs: by default the latest
                     and the run of its script before it; one run named is compared with
                     the latest of its script
+  export replication
+                    write the replication package of the project as one zip archive
+                    (`replication.zip` unless --out names another): the project file, the
+                    scripts and functions, the data the scripts read, the record of each
+                    script's latest whole run, and a first page that says how to run it
   selftest          run the conformance cases shipped with the engine against their published
                     results and say whether this installation is conformant
   completions <shell>
@@ -113,6 +118,10 @@ Options:
   --clean-output          for `run`: first remove each file of `output/` that no script's
                           latest run wrote, and after a run that reaches its end, each file
                           it then left so
+  --out <file>            for `export replication`: the file to write
+  --data copy|checksums   for `export replication`: `checksums` (the default) leaves the
+                          files of data roots out and keeps their sizes and hashes; `copy`
+                          puts them in the package too
   --check                 for `fmt`: write nothing; exit code 1 if a script would change
   --include-data          for `report-bug`: write the data files the kept statements read
                           beside the report, shrunk to the lines the failure needs
@@ -143,7 +152,7 @@ line ending with an operator, continues on the next line.
 ";
 
 /// Commands the specification names that this release does not have yet.
-const LATER: [&str; 6] = ["selftest", "export", "verify", "app", "self", "dataset"];
+const LATER: [&str; 5] = ["selftest", "verify", "app", "self", "dataset"];
 
 /// Options the specification names that this release does not have yet.
 const LATER_OPTIONS: [&str; 6] = [
@@ -228,6 +237,11 @@ struct Settings {
     line: Option<u32>,
     /// `--reference <file>`, of `zeff report-bug`: the result that statement should give.
     reference: Option<String>,
+    /// `--out <file>`, of `zeff export replication`: the package to write.
+    out: Option<String>,
+    /// `--data <word>`, of `zeff export replication`, each time it is given: whether the
+    /// files of the data roots are in the package.
+    data: Vec<String>,
 }
 
 impl Default for Settings {
@@ -251,6 +265,8 @@ impl Default for Settings {
             synthetic: false,
             line: None,
             reference: None,
+            out: None,
+            data: Vec::new(),
         }
     }
 }
@@ -364,6 +380,10 @@ fn take_options<'a>(words: &[&'a str]) -> Result<(Vec<&'a str>, Settings), Strin
                 };
             }
             "--reference" => settings.reference = Some(value("a file")?.to_string()),
+            "--out" => settings.out = Some(value("a file")?.to_string()),
+            "--data" => settings
+                .data
+                .push(value("`copy` or `checksums`")?.to_string()),
             "--help" | "-h" | "--version" | "-V" => rest.push(word),
             later if LATER_OPTIONS.contains(&later) => {
                 return Err(format!("`{later}` is not available in this release yet"));
@@ -588,6 +608,12 @@ pub fn run(
             "`--include-data`, `--synthetic`, `--line` and `--reference` apply to `zeff report-bug`",
         );
     }
+    if (settings.out.is_some() || !settings.data.is_empty()) && words.first() != Some(&"export") {
+        return usage_error(
+            &mut err,
+            "`--out` and `--data` apply to `zeff export replication`",
+        );
+    }
     let cwd = match &settings.project {
         Some(dir) => {
             let dir = cwd.join(dir);
@@ -655,6 +681,11 @@ pub fn run(
         ["runs", ..] => usage_error(
             &mut err,
             "`zeff runs` takes `list`, `show` or `diff`, as in `zeff runs list`",
+        ),
+        ["export", "replication"] => export_command(&command, &mut out, &mut err),
+        ["export", ..] => usage_error(
+            &mut err,
+            "`zeff export` takes `replication` and nothing after it, as in `zeff export replication`",
         ),
         ["audit"] => audit_command(&command, &mut out, &mut err),
         ["audit", ..] => usage_error(&mut err, "`zeff audit` takes no arguments"),
@@ -894,6 +925,137 @@ fn audit_command(command: &Command<'_, '_>, out: &mut dyn Write, err: &mut dyn W
         }
     }
     i32::from(!report.affected.is_empty())
+}
+
+/// `zeff export replication [--out <file.zip>] [--data copy | checksums]` (Engine and Project
+/// Specification, section 2.1; open decisions #229, point 2, and #231, L4 and L8; release
+/// 0.11.0, step 33): the replication package of the project, as one zip archive. It is made
+/// from the record of the latest whole run of each script, and is refused, with what to do,
+/// where the project no longer agrees with those records. Exit code 0 when the package is
+/// written and 1 when it is not.
+fn export_command(command: &Command<'_, '_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    use zeff_engine::replication::{self, Data};
+    let fs = command.fs;
+    let project = match open_project(fs, &command.cwd, command.messages, err) {
+        Ok(project) => project,
+        Err(code) => return code,
+    };
+    let data = match command.settings.data.as_slice() {
+        [] => Data::Checksums,
+        [word] => match Data::read(word) {
+            Some(data) => data,
+            None => {
+                return usage_error(
+                    err,
+                    &format!(
+                        "`--data {word}` is not a choice: write `--data checksums`, which leaves the files of data roots out, or `--data copy`"
+                    ),
+                );
+            }
+        },
+        _ => return usage_error(err, "`zeff export replication` takes `--data` once"),
+    };
+    // The package is written where the command was given, or in the project folder.
+    let (path, shown) = match &command.settings.out {
+        Some(written) => (command.cwd.join(written), written.clone()),
+        None => {
+            let path = project.root.join(replication::DEFAULT_OUT);
+            let shown = if command.cwd == project.root {
+                replication::DEFAULT_OUT.to_string()
+            } else {
+                path.display().to_string()
+            };
+            (path, shown)
+        }
+    };
+    if fs.is_dir(&path) {
+        let _ = writeln!(
+            err,
+            "error: `{shown}` is a folder: name the file to write, as in `--out {shown}/replication.zip`"
+        );
+        return 1;
+    }
+    if !path.parent().is_some_and(|folder| fs.is_dir(folder)) {
+        let _ = writeln!(
+            err,
+            "error: the folder of `{shown}` is not there: make it first, or name a file in a folder that is"
+        );
+        return 1;
+    }
+    let package = match replication::package(fs, &project, data) {
+        Ok(package) => package,
+        Err(reasons) => {
+            for reason in reasons {
+                let _ = writeln!(err, "error: {reason}");
+            }
+            return 1;
+        }
+    };
+    let written = match replication::write(fs, &package, &path) {
+        Ok(written) => written,
+        Err(reason) => {
+            let _ = writeln!(err, "error: {reason}");
+            return 1;
+        }
+    };
+    if !command.settings.quiet {
+        for note in &package.notes {
+            let _ = writeln!(err, "note: {note}");
+        }
+        if path.starts_with(project.root.join(zeff_engine::outputs::FOLDER)) {
+            let _ = writeln!(
+                err,
+                "note: `output/` is where the scripts write, and no script wrote the package: `zeff check` will name it there (W0709), and `zeff run --clean-output` removes it"
+            );
+        }
+    }
+    let _ = writeln!(
+        out,
+        "wrote {shown}: {} files, {}",
+        written.files,
+        size_text(usize::try_from(written.bytes).unwrap_or(usize::MAX))
+    );
+    let scripts: Vec<&str> = package
+        .scripts
+        .iter()
+        .map(|kept| kept.script.as_str())
+        .collect();
+    let _ = writeln!(out, "  scripts  {}", scripts.join(", then "));
+    let inside = package
+        .inputs
+        .iter()
+        .filter(|input| input.entry.is_some())
+        .count();
+    let outside = package.inputs.len() - inside;
+    let files = |n: usize| {
+        if n == 1 {
+            "1 file".to_string()
+        } else {
+            format!("{n} files")
+        }
+    };
+    let data_line = match (inside, outside) {
+        (0, 0) => "the scripts read no file".to_string(),
+        (inside, 0) => format!("{} in the package", files(inside)),
+        (inside, outside) => format!(
+            "{} in the package, {} of a data root left out with {} (`--data copy` puts {} in)",
+            files(inside),
+            files(outside),
+            if outside == 1 {
+                "its hash"
+            } else {
+                "their hashes"
+            },
+            if outside == 1 { "it" } else { "them" },
+        ),
+    };
+    let _ = writeln!(out, "  data     {data_line}");
+    let _ = writeln!(
+        out,
+        "Its first page is {}. Check the package with `zeff verify {shown}`.",
+        replication::FIRST_PAGE
+    );
+    0
 }
 
 /// `zeff runs list [script]` (Engine and Project Specification, section 2.1; release 0.11.0,

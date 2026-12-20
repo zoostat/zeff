@@ -1,0 +1,56 @@
+---
+source: crates/zeff-engine/tests/replication.rs
+expression: "String::from_utf8(entries_of[0].1.clone()).unwrap().replace(VERSION,\n\"<version>\")"
+---
+# Replication package of `p`
+
+This package holds what is needed to run the analysis of the project `p` again and to check that it gives what its author's runs gave: the project file, the scripts and functions, the data, and the record of the author's latest run of each script. The command `zeff export replication` made it from the project. No part of it was written by hand.
+
+## Engine
+
+Zeff <version>, edition `preview`. The project file `zeff.toml` pins this version, and the `zeff` command installs it beside any other version where it is missing.
+
+## How to run
+
+    zeff verify <this file>
+
+`zeff verify` unpacks the package into a temporary folder and runs each script from nothing: no result is taken from an earlier run and no request is made over the network. It then compares every result, every output file and every warning with the author's records, and prints one of four verdicts: *identical*, *identical, external steps not verified*, *partly verified, data not available*, or *differs* with each difference.
+
+To run the scripts by hand, unpack the package and give these commands in its folder, in this order:
+
+    zeff run scripts/main.zeff
+
+## Scripts
+
+1. `scripts/main.zeff`, run by its author on 22 November 2026 at 14:03:22 (run `2026-11-22T14-03-22`). The run reached its end in 0 ms. The script has 3 statements, and the run read 2 files, wrote no file and gave no warning.
+
+## Data
+
+The scripts read 2 files that no script writes. When the package was made, each was read again in full and its hash compared with the hash in the records.
+
+- `data/wages.csv`, 68 B, in the package. `blake3:52adb962dff834ecd50e30512d0a1022c507790d522d3f194325ae41d12ce8bd`
+- `lfs:wave1/more.csv`, 21 B, of the data root `lfs`, not in the package. `blake3:9f9252d4b7cb9071002540bf29c5e44b32a13c336b89882d72b83986d3fbc0af`
+
+The files of the data root `lfs` lie outside the project and were left out (`--data checksums`): their sizes and hashes stand in for them. With the files at hand, name their folder, as in `zeff verify <this file> --data lfs=<folder>`. Without them, `zeff verify` runs the scripts that do not need them and says *partly verified, data not available*.
+
+A dataset that comes with the engine, read by `dataset` or under a path that begins `zeff:`, is part of the engine and is no file of the package.
+
+## External steps
+
+None. The engine computes every result itself.
+
+## Silenced warnings
+
+None.
+
+## Time
+
+The author's run took 0 ms.
+
+## Git
+
+The project folder is not kept in Git, or its commit could not be read.
+
+## What is left out
+
+The files of `output/`, which `zeff verify` makes again and compares with the records. The caches and the earlier runs that the project keeps under `.zeff/`. Every other file of the project folder.

@@ -1,0 +1,6 @@
+---
+source: crates/zeff-engine/tests/replication.rs
+expression: "lab.package(Data::Checksums).unwrap_err().join(\"\\n\")"
+---
+`scripts/report.zeff` has changed since its latest whole run, `2026-11-22T14-04-22`. Run it again, then export
+`data/wages.csv` is not the file the run `2026-11-22T14-03-22` of `scripts/clean.zeff` read: its bytes have changed since. Run the script again, then export

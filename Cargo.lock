@@ -2511,6 +2511,7 @@ dependencies = [
  "zeff-registry",
  "zeff-regress",
  "zeff-syntax",
+ "zip",
 ]
 
 [[package]]
@@ -2667,6 +2668,7 @@ dependencies = [
  "zeff-text",
  "zeff-time",
  "zeff-validation",
+ "zip",
 ]
 
 [[package]]

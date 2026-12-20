@@ -1,0 +1,5 @@
+---
+source: crates/zeff-engine/tests/replication.rs
+expression: "lab.package(Data::Checksums).unwrap_err().join(\"\\n\")"
+---
+`scripts/report.zeff` read `output/clean.csv`, which a run of `scripts/clean.zeff` wrote, and `scripts/clean.zeff` is not a script of the project with a recorded whole run. Run `scripts/clean.zeff` and then `scripts/report.zeff`, then export

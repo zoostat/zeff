@@ -1,0 +1,202 @@
+{
+  "zeff_run": 1,
+  "id": "2026-11-22T14-03-22",
+  "engine": {
+    "version": "0.11.0",
+    "build": "official",
+    "target": "aarch64-apple-darwin",
+    "commit": null,
+    "toolchain": null,
+    "launcher": null
+  },
+  "script": "scripts/clean.zeff",
+  "script_hash": "blake3:d15e655876c64cb4638d3d803518194b81787b146fb32bd865288ea4e1e2de1d",
+  "on": "2026-11-22",
+  "at": "14:03:22",
+  "duration_us": 412000,
+  "exit_code": 0,
+  "asked": null,
+  "options": {
+    "width": 118,
+    "deny_warnings": false,
+    "memory": null
+  },
+  "seeds": [],
+  "clock": [],
+  "messages": [
+    {
+      "statement": 1,
+      "file": null,
+      "line": 1,
+      "code": null,
+      "severity": "note",
+      "message": "data/wages.csv read as CSV: 6 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories"
+    },
+    {
+      "statement": 1,
+      "file": null,
+      "line": 1,
+      "code": null,
+      "severity": "note",
+      "message": "1 value of wage read as NA: 1 empty cell"
+    },
+    {
+      "statement": 3,
+      "file": null,
+      "line": 3,
+      "code": null,
+      "severity": "note",
+      "message": "saved output/clean.csv, 5 rows × 3 variables"
+    }
+  ],
+  "silenced": [],
+  "read": [
+    {
+      "path": "data/wages.csv",
+      "hash": "blake3:52adb962dff834ecd50e30512d0a1022c507790d522d3f194325ae41d12ce8bd",
+      "bytes": 68,
+      "root": null,
+      "from_copy": false,
+      "written_by": null,
+      "changed": false
+    }
+  ],
+  "wrote": [
+    {
+      "path": "output/clean.csv",
+      "hash": "blake3:18b3c47f310d60389c06ed2a2a32da88ba3fe4ae87ef35a349d85ebcdcbd754f",
+      "bytes": 62
+    }
+  ],
+  "calls": [
+    {
+      "function": "import",
+      "package": "data",
+      "options": []
+    },
+    {
+      "function": "is_missing",
+      "package": "core",
+      "options": []
+    },
+    {
+      "function": "save",
+      "package": "data",
+      "options": []
+    },
+    {
+      "function": "where",
+      "package": "data",
+      "options": []
+    }
+  ],
+  "statements": [
+    {
+      "index": 1,
+      "line": 1,
+      "end_line": 1,
+      "ran": true,
+      "failed": false,
+      "name": "w",
+      "type": "Frame",
+      "rows": 6,
+      "columns": 3,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": "blake3:704aa436dc9e49443d2bfa92b8711fede73223db9d7c38a8ebb3a3f8dbba1585",
+      "printed": null,
+      "key": null,
+      "reads": [],
+      "calls": [
+        {
+          "function": "import",
+          "package": "data",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false,
+      "loops": []
+    },
+    {
+      "index": 2,
+      "line": 2,
+      "end_line": 2,
+      "ran": true,
+      "failed": false,
+      "name": "kept",
+      "type": "Frame",
+      "rows": 5,
+      "columns": 3,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": "blake3:e014cd739ccc393ae3348ed03ca19b27cb14f0fb24e354bf2a01d3e8eeeeae8c",
+      "printed": null,
+      "key": null,
+      "reads": [1],
+      "calls": [
+        {
+          "function": "is_missing",
+          "package": "core",
+          "options": []
+        },
+        {
+          "function": "where",
+          "package": "data",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false,
+      "loops": []
+    },
+    {
+      "index": 3,
+      "line": 3,
+      "end_line": 3,
+      "ran": true,
+      "failed": false,
+      "name": null,
+      "type": null,
+      "rows": null,
+      "columns": null,
+      "length": null,
+      "n": null,
+      "began": "2026-11-22T14:03:22.000000",
+      "duration_us": 0,
+      "cached": false,
+      "result": null,
+      "printed": null,
+      "key": null,
+      "reads": [2],
+      "calls": [
+        {
+          "function": "save",
+          "package": "data",
+          "options": []
+        }
+      ],
+      "functions": [],
+      "drew": false,
+      "loops": []
+    }
+  ],
+  "fits": [],
+  "previous": null,
+  "plan": null,
+  "declared": [],
+  "signature": null,
+  "git": null,
+  "stand_ins": [],
+  "anonymous": false,
+  "certificates": [],
+  "external": [],
+  "fetched": [],
+  "peak_memory_bytes": null
+}

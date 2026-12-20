@@ -119,6 +119,166 @@ pub mod pack {
         out.extend_from_slice(&0u16.to_le_bytes()); // comment length
         Ok(out)
     }
+
+    /// One entry as [`Writer`] writes it: its local header with its name, its data packed,
+    /// and its entry of the central directory. The layout is that of [`archive`], which is
+    /// left as it was written so that what the browser is sent keeps its bytes (release
+    /// 0.11.0, step 33), and the tests hold the two to the same bytes.
+    struct Entry {
+        local: Vec<u8>,
+        packed: Vec<u8>,
+        central: Vec<u8>,
+    }
+
+    /// The entry `name` with `data`, packed with deflate, with the fixed date, no extra
+    /// fields and no flags, for an archive in which its local header begins at `offset`.
+    fn entry(name: &str, data: &[u8], offset: u32) -> Result<Entry, TooLarge> {
+        let crc = crc32fast::hash(data);
+        let packed = deflated(data);
+        let size = u32_of(data.len())?;
+        let packed_size = u32_of(packed.len())?;
+        let name_len = u16::try_from(name.len()).map_err(|_| TooLarge)?;
+        // The local header.
+        let mut local: Vec<u8> = Vec::with_capacity(30 + name.len());
+        local.extend_from_slice(&0x0403_4b50u32.to_le_bytes());
+        local.extend_from_slice(&VERSION.to_le_bytes());
+        local.extend_from_slice(&0u16.to_le_bytes()); // flags
+        local.extend_from_slice(&DEFLATE.to_le_bytes());
+        local.extend_from_slice(&0u16.to_le_bytes()); // time
+        local.extend_from_slice(&FIXED_DATE.to_le_bytes());
+        local.extend_from_slice(&crc.to_le_bytes());
+        local.extend_from_slice(&packed_size.to_le_bytes());
+        local.extend_from_slice(&size.to_le_bytes());
+        local.extend_from_slice(&name_len.to_le_bytes());
+        local.extend_from_slice(&0u16.to_le_bytes()); // extra field length
+        local.extend_from_slice(name.as_bytes());
+        // The entry of the central directory.
+        let mut central: Vec<u8> = Vec::with_capacity(46 + name.len());
+        central.extend_from_slice(&0x0201_4b50u32.to_le_bytes());
+        central.extend_from_slice(&VERSION.to_le_bytes()); // made by: 2.0, MS-DOS
+        central.extend_from_slice(&VERSION.to_le_bytes()); // needed
+        central.extend_from_slice(&0u16.to_le_bytes()); // flags
+        central.extend_from_slice(&DEFLATE.to_le_bytes());
+        central.extend_from_slice(&0u16.to_le_bytes()); // time
+        central.extend_from_slice(&FIXED_DATE.to_le_bytes());
+        central.extend_from_slice(&crc.to_le_bytes());
+        central.extend_from_slice(&packed_size.to_le_bytes());
+        central.extend_from_slice(&size.to_le_bytes());
+        central.extend_from_slice(&name_len.to_le_bytes());
+        central.extend_from_slice(&0u16.to_le_bytes()); // extra field length
+        central.extend_from_slice(&0u16.to_le_bytes()); // comment length
+        central.extend_from_slice(&0u16.to_le_bytes()); // disk number
+        central.extend_from_slice(&0u16.to_le_bytes()); // internal attributes
+        central.extend_from_slice(&0u32.to_le_bytes()); // external attributes
+        central.extend_from_slice(&offset.to_le_bytes());
+        central.extend_from_slice(name.as_bytes());
+        Ok(Entry {
+            local,
+            packed,
+            central,
+        })
+    }
+
+    /// The end record of an archive of `count` entries whose central directory, of `size`
+    /// bytes, begins at `offset`.
+    fn end_record(count: u16, size: u32, offset: u32) -> Vec<u8> {
+        let mut end: Vec<u8> = Vec::with_capacity(22);
+        end.extend_from_slice(&0x0605_4b50u32.to_le_bytes());
+        end.extend_from_slice(&0u16.to_le_bytes()); // this disk
+        end.extend_from_slice(&0u16.to_le_bytes()); // the disk of the directory
+        end.extend_from_slice(&count.to_le_bytes());
+        end.extend_from_slice(&count.to_le_bytes());
+        end.extend_from_slice(&size.to_le_bytes());
+        end.extend_from_slice(&offset.to_le_bytes());
+        end.extend_from_slice(&0u16.to_le_bytes()); // comment length
+        end
+    }
+
+    /// Why an archive cannot be written as it goes: it would be too large ([`TooLarge`]), or
+    /// what it is written to failed.
+    #[derive(Debug)]
+    pub enum Failure {
+        TooLarge,
+        Io(std::io::Error),
+    }
+
+    impl std::fmt::Display for Failure {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                Failure::TooLarge => TooLarge.fmt(f),
+                Failure::Io(error) => error.fmt(f),
+            }
+        }
+    }
+
+    impl std::error::Error for Failure {}
+
+    impl From<TooLarge> for Failure {
+        fn from(_: TooLarge) -> Failure {
+            Failure::TooLarge
+        }
+    }
+
+    impl From<std::io::Error> for Failure {
+        fn from(error: std::io::Error) -> Failure {
+            Failure::Io(error)
+        }
+    }
+
+    /// An archive written entry by entry, so that it need not be held whole beside what it
+    /// is made of: each entry is packed and written when it is added, and [`Writer::finish`]
+    /// writes the central directory and the end record. The bytes are those of [`archive`]
+    /// for the same entries in the same order (release 0.11.0, step 33).
+    pub struct Writer<W: Write> {
+        out: W,
+        /// The bytes written so far, which is where the next local header begins.
+        at: usize,
+        central: Vec<u8>,
+        count: u16,
+    }
+
+    impl<W: Write> Writer<W> {
+        pub fn new(out: W) -> Writer<W> {
+            Writer {
+                out,
+                at: 0,
+                central: Vec::new(),
+                count: 0,
+            }
+        }
+
+        /// Add an entry: packed with deflate, with the fixed date, no extra fields and no
+        /// flags.
+        pub fn add(&mut self, name: &str, data: &[u8]) -> Result<(), Failure> {
+            let count = self.count.checked_add(1).ok_or(TooLarge)?;
+            let entry = entry(name, data, u32_of(self.at)?)?;
+            // Where the entry ends is counted in 32 bits too.
+            let end = self
+                .at
+                .checked_add(entry.local.len())
+                .and_then(|end| end.checked_add(entry.packed.len()))
+                .ok_or(TooLarge)?;
+            u32_of(end)?;
+            self.out.write_all(&entry.local)?;
+            self.out.write_all(&entry.packed)?;
+            self.at = end;
+            self.count = count;
+            self.central.extend_from_slice(&entry.central);
+            Ok(())
+        }
+
+        /// Write the central directory and the end record, and give back what the archive
+        /// was written to.
+        pub fn finish(mut self) -> Result<W, Failure> {
+            let offset = u32_of(self.at)?;
+            let size = u32_of(self.central.len())?;
+            // The end record's offset is counted in 32 bits too.
+            u32_of(self.at.checked_add(self.central.len()).ok_or(TooLarge)?)?;
+            self.out.write_all(&self.central)?;
+            self.out.write_all(&end_record(self.count, size, offset))?;
+            Ok(self.out)
+        }
+    }
 }
 
 /// Why an archive or an entry cannot be read, as the spreadsheet crate matches it.

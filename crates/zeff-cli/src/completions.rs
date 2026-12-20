@@ -96,6 +96,11 @@ pub const COMMANDS: &[(&str, After, &str)] = &[
         "list the recorded runs, show one, or compare two",
     ),
     (
+        "export",
+        After::Words(EXPORT),
+        "write the replication package of the project",
+    ),
+    (
         "selftest",
         After::Nothing,
         "check this installation against the published results",
@@ -109,6 +114,9 @@ pub const COMMANDS: &[(&str, After, &str)] = &[
 
 /// What follows `zeff runs`.
 pub const RUNS: &[&str] = &["list", "show", "diff"];
+
+/// What follows `zeff export`.
+pub const EXPORT: &[&str] = &["replication"];
 
 /// The commands followed by one of a few words, with the words.
 fn commands_with_words() -> Vec<(&'static str, &'static [&'static str])> {
@@ -214,6 +222,18 @@ pub const OPTIONS: &[(&str, Option<&str>, Takes, &str)] = &[
         None,
         Takes::Nothing,
         "for run: first remove the files of output/ no latest run wrote",
+    ),
+    (
+        "--out",
+        None,
+        Takes::Value,
+        "for export replication: the file to write",
+    ),
+    (
+        "--data",
+        None,
+        Takes::OneOf(&["copy", "checksums"]),
+        "for export replication: whether the files of data roots are in the package",
     ),
     (
         "--check",

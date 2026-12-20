@@ -2279,3 +2279,15 @@ Two rows: a file of `output/` that no script's latest run wrote, and a script th
 ## 20 December 2026 — zeff_run_record.md, section 16: `zeff check` names scripts joined through a file (#231, L10; release 0.11.0, step 32b)
 
 The paragraph on what `zeff check` reads from the manifest also says that it names each script that reads a file which another script writes (W0710), from the members `written_by` and `read_by`.
+
+## 20 December 2026 — zeff_engine_specification.md, section 2.1: what `zeff export replication` puts in a package (#229, point 2; #231, L4, L8 and L10; #426; release 0.11.0, step 33)
+
+The sentence on `zeff export replication` said the package holds `scripts/`, `functions/`, `data/` (or checksums for data roots) and the latest run record. #231 had already decided otherwise in three places, and the sentence is brought into line: the package carries every file the scripts read that no script writes, wherever it lies in the project (L4); the record of the latest whole run of each script, since scripts joined through files each have one (L10); and every file is read again in full and compared with its record, a project that no longer agrees being refused (L8). The sentence now also gives what the step settled: the package's name where `--out` gives none (`replication.zip` in the project folder), the first page's name (`REPLICATION.md`) and what it holds (#229, point 2, and the commit of #426), what each word of `--data` does and which is the default (`checksums`: the files of a data root are left out), where copied files of a data root lie (`.zeff/roots/<root>/`), and that the same project gives the same bytes on every target.
+
+## 20 December 2026 — zeff_engine_specification.md, section 2.1: the example for continuous integration writes the package before it verifies it (release 0.11.0, step 33)
+
+The example verified `output/replication.zip`, a file nothing in the example makes, in the folder where `zeff check` names every file no script wrote (W0709, step 32b) and `zeff run --clean-output` removes it. The example now runs `zeff export replication` and then `zeff verify replication.zip`.
+
+## 20 December 2026 — zeff_open_decisions.md, #426 new and decided
+
+A new entry records how the first page of a replication package comes by a Git commit while the run record's `git` member is still empty (#134, option A): the commit the project folder is at when the package is made is read from the files of `.git` alone, and the page says the files were not compared with it. Decided under the standing instruction by its recommended option A; the owner may overturn it.

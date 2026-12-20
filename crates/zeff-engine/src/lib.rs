@@ -43,6 +43,7 @@ pub mod pragmas;
 pub mod project;
 pub mod readers_file;
 pub mod registry;
+pub mod replication;
 pub mod result_cache;
 pub mod result_schema;
 pub mod result_store;

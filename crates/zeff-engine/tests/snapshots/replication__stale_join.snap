@@ -1,0 +1,5 @@
+---
+source: crates/zeff-engine/tests/replication.rs
+expression: "lab.package(Data::Checksums).unwrap_err().join(\"\\n\")"
+---
+`scripts/report.zeff` read `output/clean.csv` as an earlier run of `scripts/clean.zeff` wrote it, and not as its latest whole run, `2026-11-22T14-05-22`, did. Run `scripts/report.zeff` again, then export

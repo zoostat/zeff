@@ -570,14 +570,13 @@ fn unknown_and_later_commands() {
         "{}",
         err(&o)
     );
-    for later in ["export", "verify"] {
-        let o = zeff(dir.path(), &[later]);
-        assert_eq!(code(&o), 1);
-        assert!(
-            err(&o).contains("not available in this release yet"),
-            "{later}"
-        );
-    }
+    let o = zeff(dir.path(), &["verify"]);
+    assert_eq!(code(&o), 1);
+    assert!(
+        err(&o).contains("not available in this release yet"),
+        "{}",
+        err(&o)
+    );
     let o = zeff(dir.path(), &["version", "extra"]);
     assert_eq!(code(&o), 1);
 }
@@ -4922,4 +4921,306 @@ fn zeff_check_names_a_project_inside_and_the_copies_a_sync_left() {
     std::fs::remove_dir_all(&old).unwrap();
     let o = zeff(&project, &["check"]);
     assert_eq!(err(&o), "checked scripts/main.zeff: no problems\n");
+}
+
+// ----- zeff export replication -----
+
+/// The entries of a zip archive, each with its bytes, in the archive's order.
+fn zip_entries(path: &Path) -> Vec<(String, Vec<u8>)> {
+    use std::io::Read;
+    let bytes = std::fs::read(path).expect("the archive is there");
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes)).expect("an archive");
+    let names: Vec<String> = archive
+        .file_names_raw()
+        .map(|name| String::from_utf8(name.to_vec()).expect("a name in UTF-8"))
+        .collect();
+    names
+        .into_iter()
+        .map(|name| {
+            let mut file = archive
+                .by_name_with_options(&name, Default::default())
+                .expect("the entry opens");
+            let mut data = Vec::new();
+            file.read_to_end(&mut data).expect("the entry reads");
+            (name, data)
+        })
+        .collect()
+}
+
+/// What `zeff export replication` prints, with the size of the package, which the times in
+/// its records move, and the names of the runs left out.
+fn export_said(text: &str, runs: &[String]) -> String {
+    let mut said = String::new();
+    for line in text.split_inclusive('\n') {
+        match line.split_once(" files, ") {
+            Some((before, _)) if line.starts_with("wrote ") => {
+                said.push_str(&format!("{before} files, <size>\n"));
+            }
+            _ => said.push_str(line),
+        }
+    }
+    // Two runs that began within one second are `<name>` and `<name>-2`: the longer name
+    // is taken first.
+    let mut numbered: Vec<(usize, &String)> = runs.iter().enumerate().collect();
+    numbered.sort_by_key(|(_, run)| std::cmp::Reverse(run.len()));
+    for (at, run) in numbered {
+        said = said.replace(run.as_str(), &format!("<run {}>", at + 1));
+    }
+    said
+}
+
+#[test]
+fn zeff_export_replication_writes_the_package_of_the_project() {
+    let (_dir, project) = demo();
+    let write = |name: &str, text: &str| std::fs::write(project.join(name), text).unwrap();
+    // A package is made from the records, and before a run there is none.
+    let o = zeff(&project, &["export", "replication"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(
+        err(&o),
+        "error: no script of the project has a recorded whole run, and a package is made from the records. Run each script with `zeff run`, then export\n"
+    );
+    assert!(!project.join("replication.zip").exists());
+    std::fs::create_dir_all(project.join("data")).unwrap();
+    write("data/wages.csv", WAGES);
+    write(
+        "scripts/clean.zeff",
+        "let w = import(\"data/wages.csv\")\nw.where(!is_missing(hours)).save(\"output/clean.csv\")\n",
+    );
+    write(
+        "scripts/report.zeff",
+        "let c = import(\"output/clean.csv\")\nprint(c.mean(wage))\n",
+    );
+    let mut runs: Vec<String> = Vec::new();
+    for script in ["scripts/clean.zeff", "scripts/report.zeff"] {
+        let o = zeff(&project, &["run", script]);
+        assert_eq!(code(&o), 0, "{}", err(&o));
+        runs.push(
+            recorded(&o)
+                .expect("the run names its record")
+                .trim_start_matches(".zeff/runs/")
+                .to_string(),
+        );
+    }
+    let o = zeff(&project, &["export", "replication"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!(
+        "export_replication",
+        format!("{}---\n{}", export_said(&out(&o), &runs), err(&o))
+    );
+    let entries = zip_entries(&project.join("replication.zip"));
+    assert_eq!(entries[0].0, "REPLICATION.md");
+    let mut names: Vec<String> = entries
+        .iter()
+        .map(|(name, _)| export_said(name, &runs))
+        .collect();
+    names.sort();
+    assert_eq!(
+        names,
+        [
+            ".zeff/data.json",
+            ".zeff/runs/<run 1>/run.json",
+            ".zeff/runs/<run 2>/run.json",
+            "REPLICATION.md",
+            "data/wages.csv",
+            "scripts/clean.zeff",
+            "scripts/main.zeff",
+            "scripts/report.zeff",
+            "zeff.toml",
+        ]
+    );
+    let page = String::from_utf8(entries[0].1.clone()).unwrap();
+    assert!(
+        page.contains(&format!("## Engine\n\nZeff {VERSION}, edition `preview`.")),
+        "{page}"
+    );
+    assert!(
+        page.contains("    zeff run scripts/clean.zeff\n    zeff run scripts/report.zeff\n"),
+        "{page}"
+    );
+    // The same project gives the same bytes, and `--quiet` hides the notes.
+    let first = std::fs::read(project.join("replication.zip")).unwrap();
+    let o = zeff(&project, &["export", "replication", "--quiet"]);
+    assert_eq!((code(&o), err(&o).as_str()), (0, ""));
+    assert_eq!(
+        std::fs::read(project.join("replication.zip")).unwrap(),
+        first
+    );
+    // `--out` names another file, from the folder the command is given in.
+    let o = zeff(
+        &project.join("scripts"),
+        &["export", "replication", "-q", "--out", "../mine.zip"],
+    );
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert!(
+        out(&o).starts_with("wrote ../mine.zip: 9 files, "),
+        "{}",
+        out(&o)
+    );
+    assert_eq!(std::fs::read(project.join("mine.zip")).unwrap(), first);
+    let o = zeff(
+        &project,
+        &["export", "replication", "--out", "nowhere/p.zip"],
+    );
+    assert_eq!(code(&o), 1);
+    assert_eq!(
+        err(&o),
+        "error: the folder of `nowhere/p.zip` is not there: make it first, or name a file in a folder that is\n"
+    );
+    let o = zeff(&project, &["export", "replication", "--out", "data"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(
+        err(&o),
+        "error: `data` is a folder: name the file to write, as in `--out data/replication.zip`\n"
+    );
+    // A package among the outputs is one no script wrote, and that is said.
+    let o = zeff(
+        &project,
+        &[
+            "export",
+            "replication",
+            "--data",
+            "copy",
+            "--out",
+            "output/p.zip",
+        ],
+    );
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert!(
+        err(&o).ends_with(
+            "note: `output/` is where the scripts write, and no script wrote the package: `zeff check` will name it there (W0709), and `zeff run --clean-output` removes it\n"
+        ),
+        "{}",
+        err(&o)
+    );
+    assert_eq!(std::fs::read(project.join("output/p.zip")).unwrap(), first);
+    // A script that has changed since its run is named, and nothing is written.
+    std::fs::remove_file(project.join("replication.zip")).unwrap();
+    write(
+        "scripts/report.zeff",
+        "let c = import(\"output/clean.csv\")\nprint(c.mean(hours))\n",
+    );
+    let o = zeff(&project, &["export", "replication"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(
+        export_said(&err(&o), &runs),
+        "error: `scripts/report.zeff` has changed since its latest whole run, `<run 2>`. Run it again, then export\n"
+    );
+    assert!(!project.join("replication.zip").exists());
+    // The words of the command line.
+    for (words, said) in [
+        (
+            &["export"][..],
+            "`zeff export` takes `replication` and nothing after it, as in `zeff export replication`",
+        ),
+        (
+            &["export", "replication", "now"],
+            "`zeff export` takes `replication` and nothing after it, as in `zeff export replication`",
+        ),
+        (
+            &["export", "replication", "--data", "both"],
+            "`--data both` is not a choice: write `--data checksums`, which leaves the files of data roots out, or `--data copy`",
+        ),
+        (
+            &["export", "replication", "--data", "copy", "--data", "copy"],
+            "`zeff export replication` takes `--data` once",
+        ),
+        (
+            &["run", "--out", "p.zip"],
+            "`--out` and `--data` apply to `zeff export replication`",
+        ),
+        (
+            &["check", "--data", "copy"],
+            "`--out` and `--data` apply to `zeff export replication`",
+        ),
+    ] {
+        let o = zeff(&project, words);
+        assert_eq!(code(&o), 1, "{words:?}");
+        assert_eq!(
+            err(&o),
+            format!("error: {said}\n\nrun `zeff help` to see the commands\n"),
+            "{words:?}"
+        );
+    }
+}
+
+/// The sample projects: every folder of `samples/`, by name.
+fn sample_names() -> Vec<String> {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples");
+    let mut names: Vec<String> = std::fs::read_dir(folder)
+        .unwrap()
+        .map(|entry| entry.unwrap())
+        .filter(|entry| entry.file_type().unwrap().is_dir())
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn a_replication_package_of_every_sample_is_built() {
+    let names = sample_names();
+    assert!(names.len() >= 11, "{names:?}");
+    for name in names {
+        let stored = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../samples/{name}"));
+        let dir = tempfile::tempdir().unwrap();
+        let sample = dir.path().join(&name);
+        copy_project(&stored, &sample);
+        let o = zeff(&sample, &["run"]);
+        assert_eq!(code(&o), 0, "{name}: {}", err(&o));
+        let record = record_of(&sample, &o);
+        let run = recorded(&o).unwrap();
+        let o = zeff(&sample, &["export", "replication"]);
+        assert_eq!(code(&o), 0, "{name}: {}", err(&o));
+        assert_eq!(err(&o), "", "{name}");
+        let entries = zip_entries(&sample.join("replication.zip"));
+        let names: Vec<&str> = entries.iter().map(|(name, _)| name.as_str()).collect();
+        assert_eq!(names[0], "REPLICATION.md", "{name}");
+        // The project file, the script, its record, every function and every file the run
+        // read are in the package, each as it is in the project.
+        let mut expected = vec![
+            "zeff.toml".to_string(),
+            "scripts/main.zeff".to_string(),
+            format!("{run}/run.json"),
+        ];
+        expected.extend(record.read.iter().map(|file| file.path.clone()));
+        if let Ok(functions) = std::fs::read_dir(sample.join("functions")) {
+            expected.extend(functions.map(|entry| {
+                format!("functions/{}", entry.unwrap().file_name().to_string_lossy())
+            }));
+        }
+        for path in &expected {
+            let carried = entries
+                .iter()
+                .find(|(name, _)| name == path)
+                .unwrap_or_else(|| panic!("{name}: `{path}` is not in the package: {names:?}"));
+            assert_eq!(
+                carried.1,
+                std::fs::read(sample.join(path)).unwrap(),
+                "{name}: {path}"
+            );
+        }
+        // Nothing else is: no output, no cache, and not the stored results of the sample.
+        let extra = usize::from(!record.read.is_empty());
+        assert_eq!(names.len(), expected.len() + 1 + extra, "{name}: {names:?}");
+        let page = String::from_utf8(entries[0].1.clone()).unwrap();
+        assert!(
+            page.contains(&format!("## Engine\n\nZeff {VERSION}, edition `preview`."))
+                && page.contains("\n    zeff run scripts/main.zeff\n")
+                && page.contains(&format!(
+                    "(run `{}`)",
+                    run.trim_start_matches(".zeff/runs/")
+                )),
+            "{name}:\n{page}"
+        );
+        // The same project gives the same bytes.
+        let first = std::fs::read(sample.join("replication.zip")).unwrap();
+        let o = zeff(&sample, &["export", "replication"]);
+        assert_eq!(code(&o), 0, "{name}: {}", err(&o));
+        assert_eq!(
+            std::fs::read(sample.join("replication.zip")).unwrap(),
+            first,
+            "{name}"
+        );
+    }
 }

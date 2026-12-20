@@ -38,6 +38,9 @@ unicode-normalization = { version = "=0.1.26", default-features = false }
 # The bytes of a working copy of the import cache, shared with the columns read from them
 # (release 0.11.0, step 25): the same crate and version as the column store's.
 bytes = { version = "=1.12.1", default-features = false, features = ["std"] }
+# The archive of a replication package (release 0.11.0, step 33): the workspace's own crate of
+# this name, which the column store already uses, so the one implementation of deflate.
+zip = { version = "=9.9.0", default-features = false }
 
 # A working copy of the import cache mapped into memory (release 0.11.0, step 25; `src/mapped.rs`),
 # MIT or Apache-2.0. Not in the browser's build, which cannot map a file.

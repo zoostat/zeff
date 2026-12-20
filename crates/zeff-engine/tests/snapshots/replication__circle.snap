@@ -1,0 +1,5 @@
+---
+source: crates/zeff-engine/tests/replication.rs
+expression: "lab.package(Data::Checksums).unwrap_err().join(\"\\n\")"
+---
+`scripts/a.zeff` and `scripts/b.zeff` each read a file another of them writes, in a circle, so no order runs them from nothing. Make one of them the first, run them in order, then export

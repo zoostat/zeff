@@ -1,0 +1,5 @@
+---
+source: crates/zeff-engine/tests/replication.rs
+expression: "lab.package(Data::Checksums).unwrap_err().join(\"\\n\")"
+---
+no script of the project has a recorded whole run, and a package is made from the records. Run each script with `zeff run`, then export

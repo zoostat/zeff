@@ -101,3 +101,63 @@ fn the_bytes_are_these_on_every_target() {
     assert_eq!(bytes.len(), 95_643);
     assert_eq!(crc32fast::hash(&bytes), 0x0AD8_E391);
 }
+
+/// Takes so many bytes and then fails, as a full disk does.
+struct Full {
+    room: usize,
+    taken: Vec<u8>,
+}
+
+impl std::io::Write for Full {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        if self.taken.len() + bytes.len() > self.room {
+            return Err(std::io::Error::other("no room"));
+        }
+        self.taken.extend_from_slice(bytes);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn an_archive_written_entry_by_entry_has_the_bytes_of_one_written_whole() {
+    use zip::pack::{Failure, Writer};
+    let long: Vec<u8> = (0..50_000u32)
+        .flat_map(|i| (i % 251).to_le_bytes())
+        .collect();
+    let given: Vec<(&str, &[u8])> = vec![("first.md", b"# A page\n"), ("data/long.bin", &long)];
+    let whole = archive(&given).unwrap();
+    let mut writer = Writer::new(Vec::new());
+    for (name, data) in &given {
+        writer.add(name, data).unwrap();
+    }
+    assert_eq!(writer.finish().unwrap(), whole);
+    // Nothing added: the end record alone.
+    assert_eq!(Writer::new(Vec::new()).finish().unwrap().len(), 22);
+    // What it is written to fails at an entry, or at the directory: the failure is the
+    // writer's own, and what was written before it stays written.
+    let mut writer = Writer::new(Full {
+        room: 100,
+        taken: Vec::new(),
+    });
+    writer.add("first.md", b"# A page\n").unwrap();
+    assert!(matches!(
+        writer.add("data/long.bin", &long),
+        Err(Failure::Io(_))
+    ));
+    let mut writer = Writer::new(Full {
+        room: 60,
+        taken: Vec::new(),
+    });
+    writer.add("first.md", b"# A page\n").unwrap();
+    let failed = writer.finish().map(|_| ()).unwrap_err();
+    assert!(matches!(failed, Failure::Io(_)));
+    assert_eq!(failed.to_string(), "no room");
+    assert_eq!(
+        Failure::TooLarge.to_string(),
+        zip::pack::TooLarge.to_string()
+    );
+}
