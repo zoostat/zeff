@@ -151,3 +151,13 @@ Step 29 kept each pass of a statement's loops in the run record, at most 300 pas
 **For the owner.** Nothing to decide. The wording and the choice of the two runs compared by default are mine under the standing instruction and his to change; the examples are in the announcement.
 
 **Next.** Step 32b, `[engine]` (model 2 · high): `zeff run --clean-output`, and `zeff check` naming stale outputs and scripts joined through files.
+
+## 20 December 2026, step 32b: stale outputs, scripts joined through files, and `zeff run --clean-output`
+
+**Done.** `zeff check` now names each file of `output/` that the latest run of no script wrote (W0709): a table an older version of a script made, a file of a script since removed, or one put there by hand, with the run that last wrote it. It also names each script that reads a file another script writes (W0710), with the order they must run in. `zeff run --clean-output` removes the stale files before the run, so it cannot read one, and after a run that reaches its end removes what its script no longer writes; it says each file it removes. The two codes have their pages in `zeff explain`, the shells complete the option, and the specification carries the remedies of L9 and L10 that #231 took (logged).
+
+**Green.** The full routine (3,915 tests in 472 programs, 14.3 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check, the format test of the specification (29) and the conformance report, unchanged to the byte. The browser's engine file is 4,407.2 kB as sent and the readers' file 2,177.8 kB, with no imports; cold start 59.7 ms. CI was green on steps 32 and 32a.
+
+**For the owner.** Nothing to decide. Three choices under the standing instruction, each his to change: a run that stopped still counts as its script's latest run, so the files it did not reach are named; both codes are warnings, so `zeff check --deny-warnings` refuses a project of joined scripts, as a run already warns (W0704) when the second script reads the first one's file; and only `output/` is looked at, not the folders `zeff.toml` declares writable.
+
+**Next.** Step 33, `[engine]` (model 1 · high): `zeff export replication`.

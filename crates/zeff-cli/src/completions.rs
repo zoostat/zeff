@@ -210,6 +210,12 @@ pub const OPTIONS: &[(&str, Option<&str>, Takes, &str)] = &[
         "for run: today() and now() give what the last recorded run read",
     ),
     (
+        "--clean-output",
+        None,
+        Takes::Nothing,
+        "for run: first remove the files of output/ no latest run wrote",
+    ),
+    (
         "--check",
         None,
         Takes::Nothing,

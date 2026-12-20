@@ -37,6 +37,7 @@ mod mapped;
 pub mod method_pages;
 pub mod methods;
 pub mod modules;
+pub mod outputs;
 pub mod paths;
 pub mod pragmas;
 pub mod project;

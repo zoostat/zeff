@@ -2411,9 +2411,13 @@ fn a_copy_without_its_data_names_every_file_it_needs() {
     let ignored = std::fs::read_to_string(project.join(".gitignore")).unwrap();
     assert!(ignored.contains("data/\n") && ignored.contains(".zeff/runs/\n"));
     assert!(!ignored.contains("data.json") && !ignored.contains(".zeff/\n"));
-    // With its data, the project has nothing to say.
+    // With its data, the project says only that its two scripts are joined through a file
+    // (L10; step 32b).
     let o = zeff(&project, &["check"]);
-    assert_eq!(err(&o), "checked scripts/main.zeff: no problems\n");
+    assert_eq!(
+        err(&o),
+        "warning[W0710]: `scripts/main.zeff` reads `output/clean.csv`, which `scripts/clean.zeff` writes\n  = help: the two scripts are joined through the file: run `scripts/clean.zeff` before `scripts/main.zeff`, so that `scripts/main.zeff` reads what `scripts/clean.zeff` makes now\n\nscripts/main.zeff: 0 errors, 1 warning\n"
+    );
     // The copy.
     let copy = dir.path().join("copy");
     for folder in ["scripts", "data", ".zeff"] {
@@ -2447,7 +2451,7 @@ fn a_copy_without_its_data_names_every_file_it_needs() {
         "{said}"
     );
     assert!(
-        said.ends_with("scripts/main.zeff: 0 errors, 2 warnings\n"),
+        said.ends_with("scripts/main.zeff: 0 errors, 3 warnings\n"),
         "{said}"
     );
     // The whole of what is said, as the program prints it.
@@ -2481,13 +2485,18 @@ fn a_copy_without_its_data_names_every_file_it_needs() {
         "{}",
         err(&o)
     );
-    // The file itself, and the script that makes the other: nothing left to say, the same
-    // result, and the manifest of the copy is the manifest it came with.
+    // The file itself, and the script that makes the other: nothing left to say but that
+    // the scripts are joined, the same result, and the manifest of the copy is the manifest
+    // it came with.
     std::fs::write(copy.join("data/wages.csv"), wages).unwrap();
     let o = zeff(&copy, &["run", "scripts/clean.zeff"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
     let o = zeff(&copy, &["check"]);
-    assert_eq!(err(&o), "checked scripts/main.zeff: no problems\n");
+    assert!(
+        err(&o).starts_with("warning[W0710]: ") && err(&o).ends_with("0 errors, 1 warning\n"),
+        "{}",
+        err(&o)
+    );
     let o = zeff(&copy, &["run"]);
     assert_eq!(out(&o), "15.15\n");
     assert_eq!(
@@ -3900,6 +3909,89 @@ fn runs_masked(text: &str, names: &[String]) -> String {
         })
         .collect();
     words.join("\n")
+}
+
+/// `zeff check` on the outputs and `zeff run --clean-output` (open decision #231, L9 and
+/// L10; release 0.11.0, step 32b): a file of `output/` that no script's latest run wrote,
+/// a script that reads what another writes, and the files the option removes.
+#[test]
+fn check_names_stale_outputs_and_joined_scripts_and_clean_output_removes_them() {
+    let (_dir, project) = demo();
+    let write = |name: &str, text: &str| std::fs::write(project.join(name), text).unwrap();
+    write(
+        "scripts/clean.zeff",
+        "let w = dataset(wages)\nw.head(5).save(\"output/top.csv\")\nw.save(\"output/clean.csv\")\n",
+    );
+    write(
+        "scripts/report.zeff",
+        "let c = import(\"output/clean.csv\")\nprint(c.n_rows())\n",
+    );
+    let first = zeff(&project, &["run", "scripts/clean.zeff"]);
+    assert_eq!(code(&first), 0, "{}", err(&first));
+    let o = zeff(&project, &["run", "scripts/report.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    // The script changed: it now writes `top3.csv`, and `top.csv` stays behind.
+    write(
+        "scripts/clean.zeff",
+        "let w = dataset(wages)\nw.head(3).save(\"output/top3.csv\")\nw.save(\"output/clean.csv\")\n",
+    );
+    let o = zeff(&project, &["run", "scripts/clean.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    write("output/hand.txt", "by hand\n");
+    let name = recorded(&first)
+        .expect("the run names its record")
+        .trim_start_matches(".zeff/runs/")
+        .to_string();
+    let o = zeff(&project, &["check"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!("check_outputs", err(&o).replace(&name, "<run>"));
+    let o = zeff(&project, &["check", "--deny-warnings"]);
+    assert_eq!(code(&o), 3, "{}", err(&o));
+    // `--clean-output` removes the two, and says so before the run.
+    let o = zeff(&project, &["run", "--clean-output", "scripts/clean.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert!(
+        err(&o).starts_with(
+            "--clean-output removed `output/hand.txt`, which no script's latest run wrote\n--clean-output removed `output/top.csv`, which no script's latest run wrote\n"
+        ),
+        "{}",
+        err(&o)
+    );
+    assert!(!project.join("output/hand.txt").exists());
+    assert!(!project.join("output/top.csv").exists());
+    assert!(project.join("output/top3.csv").exists());
+    // After a run that reaches its end, what its script no longer writes goes too.
+    write(
+        "scripts/clean.zeff",
+        "let w = dataset(wages)\nw.save(\"output/clean.csv\")\n",
+    );
+    let o = zeff(&project, &["run", "--clean-output", "scripts/clean.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert!(
+        err(&o).contains(
+            "--clean-output removed `output/top3.csv`, which no script's latest run wrote\n"
+        ),
+        "{}",
+        err(&o)
+    );
+    assert!(!project.join("output/top3.csv").exists());
+    let o = zeff(&project, &["check"]);
+    assert!(!err(&o).contains("W0709"), "{}", err(&o));
+    assert!(err(&o).contains("warning[W0710]"), "{}", err(&o));
+    // The option belongs to `zeff run`.
+    let o = zeff(&project, &["check", "--clean-output"]);
+    assert_eq!(code(&o), 1);
+    assert!(
+        err(&o).starts_with("error: `--clean-output` applies to `zeff run`\n"),
+        "{}",
+        err(&o)
+    );
+    // And the two pages of `zeff explain`.
+    for code_name in ["W0709", "W0710"] {
+        let o = zeff(&project, &["explain", code_name]);
+        assert_eq!(code(&o), 0, "{code_name}");
+        assert!(out(&o).contains(&format!("{code_name}: ")), "{}", out(&o));
+    }
 }
 
 /// `zeff runs list` and `zeff runs show` (Engine and Project Specification, section 2.1;

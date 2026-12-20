@@ -402,7 +402,7 @@ The manifest holds no time and no name of a run, and its files are in the order 
 | `written_by` | text or null | The script of the latest recorded run that wrote the file: the file is made by running that script. Null for a file that is given |
 | `read_by` | list of text | The scripts whose latest runs read the file, in order |
 
-`zeff check` compares the project with its manifest and changes nothing: a file listed that is not there is named with its size and its readers, and with the script that writes it where one does (W0707); a file that is there and whose hash is not the one listed is named with the first digits of both hashes (W0708). A run that does not find a file the manifest lists says what the manifest knows of it (Z0715).
+`zeff check` compares the project with its manifest and changes nothing: a file listed that is not there is named with its size and its readers, and with the script that writes it where one does (W0707); a file that is there and whose hash is not the one listed is named with the first digits of both hashes (W0708); and a script that reads a file which another script writes is named with that script, by `written_by` and `read_by` (W0710). A run that does not find a file the manifest lists says what the manifest knows of it (Z0715).
 
 The manifest is in preview with the record until Zeff 1.0.
 

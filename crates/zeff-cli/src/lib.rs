@@ -110,6 +110,9 @@ Options:
                           statement, and hash and parse every file again
   --replay                for `run`: `today()` and `now()` give the values the last
                           recorded run of the script read, call by call
+  --clean-output          for `run`: first remove each file of `output/` that no script's
+                          latest run wrote, and after a run that reaches its end, each file
+                          it then left so
   --check                 for `fmt`: write nothing; exit code 1 if a script would change
   --include-data          for `report-bug`: write the data files the kept statements read
                           beside the report, shrunk to the lines the failure needs
@@ -207,6 +210,9 @@ struct Settings {
     /// `--replay`, of `zeff run`: the clock's readings of the last recorded run are given
     /// again.
     replay: bool,
+    /// `--clean-output`, of `zeff run`: the files of `output/` that no script's latest run
+    /// wrote are removed (open decision #231, L9).
+    clean_output: bool,
     /// `--check`, of `zeff fmt`: nothing is written.
     check: bool,
     /// `--stdio`, of `zeff lsp`: said by the editors that start a server so; it is the only
@@ -236,6 +242,7 @@ impl Default for Settings {
             verbose: false,
             deny_warnings: false,
             fresh: false,
+            clean_output: false,
             replay: false,
             check: false,
             stdio: false,
@@ -329,6 +336,7 @@ fn take_options<'a>(words: &[&'a str]) -> Result<(Vec<&'a str>, Settings), Strin
             "--deny-warnings" => settings.deny_warnings = true,
             "--fresh" => settings.fresh = true,
             "--replay" => settings.replay = true,
+            "--clean-output" => settings.clean_output = true,
             "--check" => settings.check = true,
             "--stdio" => settings.stdio = true,
             "--memory" => {
@@ -559,6 +567,9 @@ pub fn run(
     }
     if settings.fresh && words.first() != Some(&"run") {
         return usage_error(&mut err, "`--fresh` applies to `zeff run`");
+    }
+    if settings.clean_output && words.first() != Some(&"run") {
+        return usage_error(&mut err, "`--clean-output` applies to `zeff run`");
     }
     if settings.replay && words.first() != Some(&"run") {
         return usage_error(&mut err, "`--replay` applies to `zeff run`");
@@ -1489,6 +1500,16 @@ fn size_text(bytes: usize) -> String {
     }
 }
 
+/// The files `--clean-output` removed, one to a line on standard error.
+fn say_removed(err: &mut dyn Write, removed: &[String]) {
+    for path in removed {
+        let _ = writeln!(
+            err,
+            "--clean-output removed `{path}`, which no script's latest run wrote"
+        );
+    }
+}
+
 fn emit(command: &Command<'_, '_>, outcome: &Outcome, out: &mut dyn Write, err: &mut dyn Write) {
     let _ = out.write_all(outcome.output.stdout.as_bytes());
     let _ = err.write_all(command.messages.text(&outcome.output.stderr).as_bytes());
@@ -1511,6 +1532,11 @@ fn run_command(
     // would be lost.
     if let Err(errors) = zeff_engine::registry::registry() {
         return internal_error(err, errors);
+    }
+    // `--clean-output` (open decision #231, L9): the files of `output/` that no script's
+    // latest run wrote go before the run, so that it cannot read one.
+    if command.settings.clean_output {
+        say_removed(err, &zeff_engine::outputs::clean(command.fs, &project.root));
     }
     let started = Instant::now();
     zeff_regress::reg::reset_fixed_effect_work();
@@ -1594,6 +1620,11 @@ fn run_command(
         // data out. Like the record, it is left out where the project cannot be written.
         if recorded.is_some() {
             let _ = zeff_engine::data_manifest::keep(command.fs, &project, &record);
+            // And after a run that reached its end, the files its script wrote before and this
+            // run did not.
+            if command.settings.clean_output && outcome.exit_code == 0 {
+                say_removed(err, &zeff_engine::outputs::clean(command.fs, &project.root));
+            }
             // What each statement printed and said, beside the record (open decision #179):
             // what an interface shows of the last run when the project is opened.
             let _ = zeff_engine::run_output::keep(
@@ -1804,12 +1835,16 @@ fn check_command(
     // Then the project's data against its manifest (L11): a file that is missing, and a
     // file that is not the one listed.
     let data = zeff_engine::data_manifest::warnings(command.fs, &project);
+    // Then its outputs (L9, L10): a file of `output/` that no script's latest run wrote, and
+    // a script that reads a file another script writes.
+    let outputs = zeff_engine::outputs::warnings(command.fs, &project);
     let diagnostics: Vec<Diagnostic> = in_project
         .checked
         .diagnostics
         .iter()
         .chain(folder.iter())
         .chain(data.iter())
+        .chain(outputs.iter())
         .map(|diagnostic| {
             if deny && zeff_engine::pragmas::deniable(diagnostic) {
                 refused += 1;

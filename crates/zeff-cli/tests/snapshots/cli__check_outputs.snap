@@ -1,0 +1,14 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: "err(&o).replace(&name, \"<run>\")"
+---
+warning[W0709]: `output/hand.txt` was not written by the latest run of any script: no recorded run wrote it
+  = help: the file may be out of date. `zeff run --clean-output` removes such files before it runs. Delete it if it is no longer needed, or run the script that makes it
+
+warning[W0709]: `output/top.csv` was not written by the latest run of any script: `scripts/clean.zeff` wrote it in the run <run>, and its latest run did not
+  = help: the file may be out of date. `zeff run --clean-output` removes such files before it runs. Delete it if it is no longer needed, or run the script that makes it
+
+warning[W0710]: `scripts/report.zeff` reads `output/clean.csv`, which `scripts/clean.zeff` writes
+  = help: the two scripts are joined through the file: run `scripts/clean.zeff` before `scripts/report.zeff`, so that `scripts/report.zeff` reads what `scripts/clean.zeff` makes now
+
+scripts/main.zeff: 0 errors, 3 warnings

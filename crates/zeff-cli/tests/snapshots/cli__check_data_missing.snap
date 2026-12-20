@@ -14,4 +14,7 @@ warning[W0707]: `data/wages.csv` is missing: the data manifest lists it, 72 B, r
 warning[W0707]: `output/clean.csv` is missing: the data manifest lists it, 63 B, read by `scripts/main.zeff`
   = help: `scripts/clean.zeff` writes this file. Run it first, with `zeff run scripts/clean.zeff`
 
-scripts/main.zeff: 0 errors, 2 warnings
+warning[W0710]: `scripts/main.zeff` reads `output/clean.csv`, which `scripts/clean.zeff` writes
+  = help: the two scripts are joined through the file: run `scripts/clean.zeff` before `scripts/main.zeff`, so that `scripts/main.zeff` reads what `scripts/clean.zeff` makes now
+
+scripts/main.zeff: 0 errors, 3 warnings

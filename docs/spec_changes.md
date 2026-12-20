@@ -2267,3 +2267,15 @@ Zemp Lite 0.5, beside step 3 of its plan. It revises #146, #220, #225, #245, #24
 ## 20 December 2026 — zeff_run_record.md, section 17: whether a statement's result still stands (#175, C3; release 0.11.0, step 31b)
 
 Section 17 said what an interface is given of the last output. It now also says the second thing the engine answers without a run: whether each statement's result in the last output still stands, by which rule, with which reasons, and that being kept in the result cache is a fact apart. The page was silent on it, and the Zemp Specification's "Stale output" rests on it.
+
+## 20 December 2026 — zeff_engine_specification.md, sections 2 and 2.1: stale outputs, scripts joined through files and `zeff run --clean-output` (#231, L9 and L10; release 0.11.0, step 32b)
+
+#231 took the remedies of L9 and L10 at this release (option A) and section 2 did not yet carry them. The row "Recorded runs" of section 2 now says that a file of `output/` that the latest run of no script still in the project wrote is stale, and that a script reading a file another writes is joined to it. In section 2.1 the row of `zeff run` gains `--clean-output`, which removes the stale files before the run and, after a run that reaches its end, those it then left; and the row of `zeff check` names both (W0709, W0710).
+
+## 20 December 2026 — zeff_language_reference.md, section 11, the table of codes: W0709 and W0710 (#231, L9 and L10; release 0.11.0, step 32b)
+
+Two rows: a file of `output/` that no script's latest run wrote, and a script that reads a file another script writes.
+
+## 20 December 2026 — zeff_run_record.md, section 16: `zeff check` names scripts joined through a file (#231, L10; release 0.11.0, step 32b)
+
+The paragraph on what `zeff check` reads from the manifest also says that it names each script that reads a file which another script writes (W0710), from the members `written_by` and `read_by`.
