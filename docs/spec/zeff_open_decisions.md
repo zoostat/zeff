@@ -458,6 +458,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 419 | `zeff run --replay`: named by the specification, promised for 0.11.0 by the page of W0703, and with no step in the checklist | Decided under the standing instruction: A, built at 0.11.0 as step 30b, before `zeff verify`, which needs it | decided 19 December 2026 (the standing instruction; the owner may overturn before step 30); 0.11.0 |
 | 420 | The faults the two audits met that #418 does not place: where each is mended | Decided under the standing instruction: A, in the plan of 0.12.0, each as a fault; none added to 0.11.0, which stands at 59 steps | decided 19 December 2026 (the standing instruction; the owner may overturn when 0.12.0 is planned); 0.12.0 |
 | 421 | Several files read by one `import`: a pattern or a list, any mix of formats, stacked with a `file` variable, at most 1,000 files unless raised | Decided: `import` takes a pattern or a list of paths; each file read by its own reader, any mix of formats; a first variable `file`; variables matched by name, a missing one `NA` with a note, a type that differs refused naming the files; conflicting value labels refused; at most 1,000 files, `max_files:` to raise; `file:` of a zip takes a pattern; moves #351 W13's first half from after 1.0 | decided 19 December 2026 (the owner: "bring to 0.12.0 with an upper limit", then the recommended answer to four questions; the labels under the standing instruction); 0.12.0 |
+| 423 | Zemp Studio's look: the plain style | Decided: every drawing of Studio, and Studio when built, follows fifteen rules: corners of 3 px at most and no pill shapes; no badges, tags or decorative dots; neutral bars, each place's colour only as a line; no glow, blur or gradient; results set as a report, not as cards; figures in black; Atkinson Hyperlegible Next for the interface and the tables, JetBrains Mono only for code; no slogans, no help sentences in the panes (tooltips and Help instead), no subtitles on buttons, no chains of "·" and "▸" in running text; ranges and units only in the Variables pane; Zeff's printed results never reworded | decided 20 December 2026 (the owner: "Adopt and record"); the rule for Studio's drawings until the review at the close of Zeff 1.5 (#320), and brought to it as the proposal for Studio's look |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -9407,3 +9408,40 @@ W13's other half, `import(path, format: "lines")`, stays after 1.0 as #351 place
 - the rows of Z0715, Z0609 and Z0704 in section 11 are amended;
 
 all of this logged.
+
+### 423. Zemp Studio's look: the plain style
+
+Raised on 20 December 2026 by the owner, who asked for the design and the wording of the Studio drawings to be made plain. The seventh drawing, kept with the plan outside the repositories (#320), had the stock look of an interface made in haste:
+- every control rounded, many of them shaped as pills;
+- a badge or a dot on every second item;
+- each place's bars in a pastel of its own, and a glow behind Output;
+- each result in a rounded card with a shadow;
+- the figures of the data grid in brown;
+- slogans such as "Same digits on every run and every computer" and "Engine ready";
+- a sentence of help in nearly every pane, and subtitles on the suggested next steps ("does the link matter?");
+- a chain of "·" and "▸" on every line of the session.
+
+*The rules.* The eighth drawing, `~/dev/handbook/zemp-studio-designs/zemp-studio-desktop-8.html`, is the seventh redrawn under fifteen rules, written out in `plain-style-plan.md` beside it. For the look:
+
+1. corners of 3 px at most on buttons, fields and menus, none on panes and results, and no pill shapes;
+2. no badges or tags: a count is grey text in brackets, Code (4);
+3. no decorative dots; a state is said in words, and only when it needs attention (out of date, a warning);
+4. one accent colour, the cobalt of #244, for the chosen thing and for links; bars and panes neutral; each place's own faint colour, asked for on 19 December 2026, kept only as a line: under its tab, along the top of the menu bar, on the half of a split window in front, and on the dataset tab;
+5. no glow, blur or gradient; only menus and dialog boxes cast a small shadow;
+6. results set one under another as a report, with a rule between them, not as cards; the chosen one marked by a bar at its left;
+7. figures in black, of equal width; only code keeps its colours;
+8. small charts in grey;
+9. the fonts of #146: Atkinson Hyperlegible Next for the interface, the grid and the tables, and JetBrains Mono only for code and the command line.
+
+For the words:
+
+10. a thing is named, not praised: the status bar says Ready, 4 results, Synced, Zeff 1.5, and each result shows its digest;
+11. no help sentences in the panes: they go into tooltips and Help, and a placeholder is one or two words;
+12. no subtitles or questions on buttons;
+13. no chains of "·" or "▸" in running text: where a step came from is in its tooltip and in the tool finder;
+14. ranges and units only in the Variables pane: "0 = no, 1 = yes", "0.5 to 32.0 km";
+15. Zeff's printed results, with their notes and warnings, are never reworded.
+
+Every function of the seventh drawing is kept; only the look and the words changed. A script that clicks through the drawing checked the rules on eighteen views, light and dark, and the 188 checks of the fifth to seventh drawings still pass; two of them now read each place's colour from the line on its tab.
+
+*Decided (20 December 2026).* The owner: "Adopt and record". The plain style is the rule for every drawing of Studio until the review at the close of Zeff 1.5 (#320), and is brought to that review as the proposal for Studio's look. The views, split windows and menus that the drawing carries stay evidence for the review, as #320's mockups are; this entry decides their look, not them. Zemp Lite's look stays as #146 and #244 give it. No normative text is changed.

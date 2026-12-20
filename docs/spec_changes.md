@@ -2187,3 +2187,13 @@ The point listed the seed among the parts every statement's result is stored und
 ## 19 December 2026 — zeff_run_record.md, section 10: a cached statement's times and loops (release 0.11.0, step 30a)
 
 The rows of `cached` and `loops` say what a statement taken from the result cache holds: its `began` and `duration_us` are those of reading the result back, and its `loops` is empty, since it ran nothing. Before this step no statement was cached, and the rows did not need to say.
+
+## 20 December 2026 — zeff_open_decisions.md, #423 new and decided
+
+At the owner's word ("Adopt and record"), a new entry records the plain style of Zemp Studio's drawings. Its fifteen rules for the look and the words:
+- no pills, badges, decorative dots, tints, glows or cards;
+- figures in black;
+- slogans and help sentences taken out of the panes;
+- Zeff's printed results never reworded.
+
+The rules are drawn as the eighth drawing and kept with the plan outside the repositories. They govern every Studio drawing until the review at the close of Zeff 1.5 (#320). No normative text changes.
