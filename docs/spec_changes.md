@@ -2343,3 +2343,13 @@ At the owner's word ("yes", to plan A with the recommended answers), a new entry
 ## 21 December 2026 — zeff_open_decisions.md, #430 new and decided
 
 At the owner's word ("Add it"), a new entry, decided: generalized quantile regression, the estimator of Powell (2020), joins the plan as `method: generalized` of `quantile_reg` at 1.14, beside quantile regression with instruments. It is an exception to #113's place for methods found only in Stata, since a Stata reference can be had; that reference is due at the opening of 1.14. The names of the options, the form of the probability and the search are left to that release's checklist. No normative text changes now.
+
+## 21 December 2026 — zeff_open_decisions.md, #431 new and decided; #420 and #430 added to
+
+At the owner's word ("yes, record them"), what a replication of a study in Zeff, kept outside the repositories, showed:
+
+- #431, new and decided: the tests across quantiles (a constant effect, no effect, dominance, exogeneity) join the plan, with `quantile_reg` at 1.2 and with its instruments at 1.14.
+- #430: six findings for the checklist of 1.14 at the end of the entry, among them the formula of Stata's robust standard error, and a warning when the search finds no value of the effect that fits.
+- #420: point 6 now covers notes as well as warnings, and a tenth fault is added, a named value taken from a variable and refused by `hline`, `vline` and `points(size:)`. Both go to 0.12.0.
+
+No normative text changes now.
