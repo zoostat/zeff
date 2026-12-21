@@ -1466,15 +1466,55 @@ mod tests {
             vec![2, 0],
             vec![1],
         );
+        let dag = Rc::new(dag);
         same(&Diagram {
-            dag: Rc::new(dag),
+            dag: Rc::clone(&dag),
             exposure: Some(1),
             outcome: None,
             right: true,
             same_rank: vec![vec![0, 1], Vec::new()],
             spacing: Some((1.5, 2.0)),
             at: Some(vec![(0.0, 1.0), (-1.0, 0.5), (2.0, 2.0)]),
+            notes: None,
         });
+        // With what the graph says for the figure: every part and every kind of path.
+        {
+            use zeff_core::value::{DiagramNotes, DiagramPart, DiagramPath, DiagramPathKind};
+            let kinds = [
+                DiagramPathKind::Causal,
+                DiagramPathKind::BackDoor,
+                DiagramPathKind::Other,
+            ];
+            same(&Diagram {
+                dag,
+                exposure: Some(1),
+                outcome: Some(2),
+                right: false,
+                same_rank: Vec::new(),
+                spacing: None,
+                at: None,
+                notes: Some(DiagramNotes {
+                    parts: DiagramPart::ALL
+                        .into_iter()
+                        .map(Some)
+                        .chain([None])
+                        .collect(),
+                    given: vec![Vec::new(), vec![2, 0], vec![1]],
+                    unsettled: 3,
+                    paths: kinds
+                        .into_iter()
+                        .enumerate()
+                        .map(|(at, kind)| DiagramPath {
+                            nodes: vec![1, at, 2],
+                            edges: vec![at, 0],
+                            kind,
+                            open: at != 1,
+                        })
+                        .collect(),
+                    complete: false,
+                }),
+            });
+        }
         // A stream is kept wherever it stands, and what is no stream is refused.
         let mut r = Reader {
             tables: &[],

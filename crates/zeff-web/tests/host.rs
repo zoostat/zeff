@@ -1320,6 +1320,121 @@ fn every_figure_of_the_plots_sample_is_laid_out_within_limits_without_a_run() {
     assert_eq!(told.len(), events);
 }
 
+// ----- the parts and the paths of a causal graph (open decision #350, point 8; release
+// 0.11.0, step 39b) -----
+
+/// The graph of the sample project `causal_graph`, drawn for no question and for the effect
+/// of the course on output.
+const GRAPH: &str = "let g = dag {\n    ability -> training -> productivity\n    ability -> productivity\n    training -> tenure -> productivity\n    [offer, distance, age] -> training\n    site -> region -> training\n    site -> productivity\n    latent ability\n}\nlet plain = g.plot()\nlet asked = g.plot(exposure: training, outcome: productivity)\n";
+
+#[test]
+fn the_graph_of_the_causal_sample_gives_its_parts_and_paths_without_a_run() {
+    // The statement of the sample project is the one drawn here.
+    let sample = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../samples/causal_graph/scripts/main.zeff"),
+    )
+    .unwrap();
+    assert!(sample.contains(&GRAPH[..GRAPH.find("let plain").unwrap()]));
+    assert!(sample.contains("g.plot(exposure: training, outcome: productivity)"));
+    let host = Host::new("demo");
+    let (told, done) = run(&host, GRAPH, None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    let events = told.len();
+    let causal = |index: usize| {
+        let scene = parsed(&host.plot_scene(index));
+        scene
+            .get("scene")
+            .and_then(|scene| scene.get("graph"))
+            .and_then(|graph| graph.get("causal"))
+            .cloned()
+            .unwrap_or_else(|| panic!("no causal section in figure {index}"))
+    };
+    // Drawn for no question: what each variable causes and is caused by, and no more.
+    let plain = causal(0);
+    assert_eq!(plain.get("question").and_then(|q| q.as_bool()), Some(false));
+    assert!(plain.get("paths").is_none() && plain.get("along").is_none());
+    let variables = plain.get("variables").and_then(|v| v.as_array()).unwrap();
+    assert_eq!(variables.len(), 9);
+    // `training`, the second node: caused by ability, the offer, the distance, age and the
+    // region; it causes productivity and tenure.
+    assert_eq!(
+        variables[1].line(),
+        r#"{"causes": [2, 3], "caused_by": [0, 4, 5, 6, 8]}"#
+    );
+    // Drawn for the effect of the course on output: the whole section, as it is written.
+    let asked = causal(1);
+    let lines: Vec<String> = [
+        r#"{"question": true"#,
+        r#" "variables": [{"part": "latent_common_cause", "given": [], "causes": [1, 2], "caused_by": []}"#,
+        r#" {"part": "exposure", "given": [], "causes": [2, 3], "caused_by": [0, 4, 5, 6, 8]}"#,
+        r#" {"part": "outcome", "given": [], "causes": [], "caused_by": [1, 0, 3, 7]}"#,
+        r#" {"part": "mediator", "given": [], "causes": [2], "caused_by": [1]}"#,
+        r#" {"part": "instrument", "given": [], "causes": [1], "caused_by": []}"#,
+        r#" {"part": "instrument", "given": [], "causes": [1], "caused_by": []}"#,
+        r#" {"part": "instrument", "given": [], "causes": [1], "caused_by": []}"#,
+        r#" {"part": "common_cause", "given": [], "causes": [8, 2], "caused_by": []}"#,
+        r#" {"part": "instrument", "given": [7], "causes": [1], "caused_by": [7]}]"#,
+        r#" "unsettled": 0"#,
+        r#" "paths": [{"nodes": [1, 2], "edges": [1], "text": "training → productivity", "kind": "causal", "open": true}"#,
+        r#" {"nodes": [1, 3, 2], "edges": [3, 4], "text": "training → tenure → productivity", "kind": "causal", "open": true}"#,
+        r#" {"nodes": [1, 0, 2], "edges": [0, 2], "text": "training ← ability → productivity", "kind": "back_door", "open": true}"#,
+        r#" {"nodes": [1, 8, 7, 2], "edges": [9, 8, 10], "text": "training ← region ← site → productivity", "kind": "back_door", "open": true}]"#,
+        r#" "complete": true"#,
+        r#" "along": [[2], [0], [2], [1], [1], [], [], [], [3], [3], [3]]}"#,
+    ]
+    .iter()
+    .map(|line| line.to_string())
+    .collect();
+    // One member or one item of a list to a line, so that a difference is read at once.
+    let written = asked.line();
+    let mut found: Vec<String> = Vec::new();
+    let mut depth = 0;
+    let mut current = String::new();
+    for c in written.chars() {
+        match c {
+            '{' | '[' => depth += 1,
+            '}' | ']' => depth -= 1,
+            _ => {}
+        }
+        if c == ',' && (depth == 1 || (depth == 2 && current.trim_end().ends_with('}'))) {
+            found.push(std::mem::take(&mut current));
+        } else {
+            current.push(c);
+        }
+    }
+    found.push(current);
+    assert_eq!(found, lines, "{written}");
+    // The arrow from the site to productivity, the last of the graph: one path runs along
+    // it, the back-door path through the region.
+    let edges = parsed(&host.plot_scene(1));
+    let edges = edges
+        .get("scene")
+        .and_then(|scene| scene.get("graph"))
+        .and_then(|graph| graph.get("edges"))
+        .and_then(|edges| edges.as_array())
+        .map(|edges| edges.len());
+    assert_eq!(edges, Some(11));
+    // A view that asks nothing gives the diagram as it is, with a frame of no panel and no
+    // key, and one that asks for limits is refused in plain words.
+    let framed = host.plot_view(1, 480.0, 320.0, None, None, "{}");
+    assert_eq!(
+        svg_of(&framed),
+        svg_of(&host.plot_svg(1, 480.0, 320.0, None, None))
+    );
+    assert_eq!(
+        frame_in(&framed).line(),
+        r#"{"coord": "cartesian", "panels": [], "keys": [], "limits": {"x": null, "y": null}}"#
+    );
+    let refused = host.plot_view(1, 480.0, 320.0, None, None, r#"{"x": [0, 1]}"#);
+    assert!(
+        refused.contains("a diagram has no axis to set limits on and no group to hide"),
+        "{refused}"
+    );
+    // No run was made for any of it: nothing more was told.
+    assert_eq!(told.len(), events);
+}
+
 #[test]
 fn the_outcome_of_a_run_says_of_each_statement_what_its_result_is_and_what_it_depends_on() {
     let host = Host::new("demo");

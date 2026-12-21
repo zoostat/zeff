@@ -171,3 +171,13 @@ Two decisions outside the release's steps, no code changed. #423: Zemp Studio's 
 **For the owner.** Nothing to decide. Choices taken, yours to overturn: a fitted axis reads the marks themselves and not the line between two of them that both lie out of sight; panels that each scale an axis for themselves are not fitted; a stacked bar keeps the gap of a hidden group, since nothing is computed again.
 
 **Next.** Step 39b, `[engine]` (model 1 · high): the causal graph's parts and paths.
+
+## 21 December 2026, release 0.11.0, step 39b: the causal graph's parts and paths
+
+**Done.** The last part of decision #350's engine work (point 8). The scene of a causal graph says, in a new part `causal` of its `graph` section, what each variable causes and is caused by and, where the figure is drawn for the effect of an exposure on an outcome, the part each variable plays, the paths between the two, and for each arrow the paths that run along it. Each path says whether it is causal, back-door or other, and whether it is open with nothing held fixed. They are worked out when `g.plot()` is called, by the functions that answer `g.instruments()` and `g.adjustment_sets()`, kept with the plot, and read without a run. Nothing printed or drawn changed.
+
+**Green.** The full routine: 4010 tests in 481 programs, 10 parts of 10. Both lints clean. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,463,991 bytes, 12 kB more. Conformance: the two digests of the kept causal-graph plot (its scene and its state) changed as meant and are stored; every printed page and drawn file is as it was. The build machine is green on step 39a and on the mended test of step 39.
+
+**For the owner.** One naming choice, taken on the recommendation and yours to overturn: the eleven parts and their order. A variable has the first that holds: exposure, outcome, mediator, common cause (latent common cause when not measured), instrument (with the variables it needs held fixed), common effect, cause of the exposure, cause of the outcome, effect of the outcome, effect of the exposure. Decision #350 named the first six; a graph has other variables, and the last five are for them. Dragging a variable (the same point) needs nothing more of the engine at this release: the viewer moves it in its own drawing and writes `at:` for the script, with #193 in Zemp Lite 0.5.
+
+**Next.** Step 40, `[function]` (model 2 · medium): `scatter(alpha:)`.

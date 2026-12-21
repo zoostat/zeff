@@ -153,6 +153,122 @@ pub struct Diagram {
     /// The column and the row of each node on a grid, counted from 0, where the script
     /// places the nodes itself.
     pub at: Option<Vec<(f64, f64)>>,
+    /// What the graph says of its variables and of the paths between the exposure and the
+    /// outcome, where the figure is drawn for the effect of one on the other and the graph
+    /// answers such questions (it has no link for drawing only).
+    pub notes: Option<DiagramNotes>,
+}
+
+/// The part a variable of a causal graph plays in the question of the effect of an exposure
+/// on an outcome (open decision #350, point 8). A variable has the first part of this order
+/// that holds of it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DiagramPart {
+    Exposure,
+    Outcome,
+    /// On a causal path from the exposure to the outcome.
+    Mediator,
+    /// A cause of the exposure by a way that does not pass through the outcome, and of the
+    /// outcome by a way that does not pass through the exposure.
+    CommonCause,
+    /// A common cause that is not measured.
+    LatentCommonCause,
+    /// An instrument for the effect, alone or with other variables held fixed.
+    Instrument,
+    /// An effect of the exposure by a way that does not pass through the outcome, and of
+    /// the outcome by a way that does not pass through the exposure.
+    CommonEffect,
+    CauseOfExposure,
+    CauseOfOutcome,
+    EffectOfOutcome,
+    EffectOfExposure,
+}
+
+impl DiagramPart {
+    pub const ALL: [DiagramPart; 11] = [
+        DiagramPart::Exposure,
+        DiagramPart::Outcome,
+        DiagramPart::Mediator,
+        DiagramPart::CommonCause,
+        DiagramPart::LatentCommonCause,
+        DiagramPart::Instrument,
+        DiagramPart::CommonEffect,
+        DiagramPart::CauseOfExposure,
+        DiagramPart::CauseOfOutcome,
+        DiagramPart::EffectOfOutcome,
+        DiagramPart::EffectOfExposure,
+    ];
+
+    /// The part as a scene writes it.
+    pub fn name(self) -> &'static str {
+        match self {
+            DiagramPart::Exposure => "exposure",
+            DiagramPart::Outcome => "outcome",
+            DiagramPart::Mediator => "mediator",
+            DiagramPart::CommonCause => "common_cause",
+            DiagramPart::LatentCommonCause => "latent_common_cause",
+            DiagramPart::Instrument => "instrument",
+            DiagramPart::CommonEffect => "common_effect",
+            DiagramPart::CauseOfExposure => "cause_of_exposure",
+            DiagramPart::CauseOfOutcome => "cause_of_outcome",
+            DiagramPart::EffectOfOutcome => "effect_of_outcome",
+            DiagramPart::EffectOfExposure => "effect_of_exposure",
+        }
+    }
+}
+
+/// What a path between the exposure and the outcome is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DiagramPathKind {
+    /// Every arrow points from the exposure towards the outcome: the path carries the effect.
+    Causal,
+    /// The path leaves the exposure against an arrow: by a cause of the exposure.
+    BackDoor,
+    /// The path leaves the exposure along an arrow and turns before the outcome.
+    Other,
+}
+
+impl DiagramPathKind {
+    /// The kind as a scene writes it.
+    pub fn name(self) -> &'static str {
+        match self {
+            DiagramPathKind::Causal => "causal",
+            DiagramPathKind::BackDoor => "back_door",
+            DiagramPathKind::Other => "other",
+        }
+    }
+}
+
+/// A path between the exposure and the outcome that meets no variable twice.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DiagramPath {
+    /// The nodes along it, by their places in the graph, the exposure first and the outcome
+    /// last.
+    pub nodes: Vec<usize>,
+    /// The edges along it, by their places in the graph: one fewer than the nodes.
+    pub edges: Vec<usize>,
+    pub kind: DiagramPathKind,
+    /// Whether the path is open with nothing held fixed but what the data are selected on.
+    pub open: bool,
+}
+
+/// What a causal graph says for the question a figure of it is drawn for.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct DiagramNotes {
+    /// The part of each node, in the order of the graph; `None` for a variable that neither
+    /// causes nor is caused by the exposure or the outcome.
+    pub parts: Vec<Option<DiagramPart>>,
+    /// For each node, the variables an instrument needs held fixed; empty for an instrument
+    /// that needs none and for every other part.
+    pub given: Vec<Vec<usize>>,
+    /// How many variables the search for instruments could not settle within its limit:
+    /// each has the part it would have were it no instrument.
+    pub unsettled: usize,
+    /// The paths between the exposure and the outcome: the causal first, then the shorter
+    /// and, of one length, in the order of the names along them.
+    pub paths: Vec<DiagramPath>,
+    /// Whether these are all the paths; `false` where the graph has more than are listed.
+    pub complete: bool,
 }
 
 /// The words of the script for a plot: its title, subtitle and caption, and the titles of

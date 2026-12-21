@@ -11,10 +11,10 @@
 use super::*;
 use zeff_core::dag::{Dag, Edge, Link};
 use zeff_core::value::{
-    Aesthetic, Arrangement, AxisKind, BinRule, BinScale, Coord, Diagram, FacetScales, FigureWriter,
-    Kernel, LegendPlace, Mark, Palette, Plot, PlotAxis, PlotComputed, PlotConstant, PlotFacet,
-    PlotLabels, PlotLayer, PlotMapping, PlotScale, PlotSetting, PlotTheme, Sides, Stacking, Stairs,
-    Stat, ThemeMode, ThemeName,
+    Aesthetic, Arrangement, AxisKind, BinRule, BinScale, Coord, Diagram, DiagramNotes, DiagramPart,
+    DiagramPath, DiagramPathKind, FacetScales, FigureWriter, Kernel, LegendPlace, Mark, Palette,
+    Plot, PlotAxis, PlotComputed, PlotConstant, PlotFacet, PlotLabels, PlotLayer, PlotMapping,
+    PlotScale, PlotSetting, PlotTheme, Sides, Stacking, Stairs, Stat, ThemeMode, ThemeName,
 };
 use zeff_numeric::random::Stream;
 
@@ -231,6 +231,38 @@ kept!(Diagram {
     same_rank,
     spacing,
     at,
+    notes,
+});
+kept!(DiagramNotes {
+    parts,
+    given,
+    unsettled,
+    paths,
+    complete,
+});
+kept!(DiagramPath {
+    nodes,
+    edges,
+    kind,
+    open,
+});
+kept_words!(DiagramPart {
+    DiagramPart::Exposure => "exposure",
+    DiagramPart::Outcome => "outcome",
+    DiagramPart::Mediator => "mediator",
+    DiagramPart::CommonCause => "common_cause",
+    DiagramPart::LatentCommonCause => "latent_common_cause",
+    DiagramPart::Instrument => "instrument",
+    DiagramPart::CommonEffect => "common_effect",
+    DiagramPart::CauseOfExposure => "cause_of_exposure",
+    DiagramPart::CauseOfOutcome => "cause_of_outcome",
+    DiagramPart::EffectOfOutcome => "effect_of_outcome",
+    DiagramPart::EffectOfExposure => "effect_of_exposure",
+});
+kept_words!(DiagramPathKind {
+    DiagramPathKind::Causal => "causal",
+    DiagramPathKind::BackDoor => "back_door",
+    DiagramPathKind::Other => "other",
 });
 
 impl Kept for Mark {

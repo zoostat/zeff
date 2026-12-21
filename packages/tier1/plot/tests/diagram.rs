@@ -66,6 +66,7 @@ fn form(
             .collect(),
         groups: Vec::new(),
         placing: Placing::default(),
+        causal: None,
     }
 }
 

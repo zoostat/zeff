@@ -71,6 +71,19 @@ fn each_set(from: &[usize], size: usize, take: &mut dyn FnMut(&[usize]) -> bool)
 /// The instruments the graph allows for the effect of `x` on `y`, trying at most `limit`
 /// sets for each variable.
 pub fn instruments_within(graph: &Graph, x: usize, y: usize, limit: usize) -> Found {
+    instruments_among(graph, x, y, limit, &|_| true)
+}
+
+/// The instruments among the variables `asked` says to ask of: the search of
+/// [`instruments_within`], which leaves the others out without trying a set for them. What
+/// may be held fixed beside an instrument is not narrowed.
+pub fn instruments_among(
+    graph: &Graph,
+    x: usize,
+    y: usize,
+    limit: usize,
+    asked: &dyn Fn(usize) -> bool,
+) -> Found {
     let none = Found {
         list: Vec::new(),
         unsettled: 0,
@@ -90,7 +103,7 @@ pub fn instruments_within(graph: &Graph, x: usize, y: usize, limit: usize) -> Fo
     by_name.sort_by(|&a, &b| graph.name(a).cmp(graph.name(b)));
     let mut list = Vec::new();
     let mut unsettled = 0usize;
-    for &z in by_name.iter().filter(|&&z| !below_x[z]) {
+    for &z in by_name.iter().filter(|&&z| !below_x[z] && asked(z)) {
         // What may be held fixed beside it.
         let pool: Vec<usize> = by_name
             .iter()

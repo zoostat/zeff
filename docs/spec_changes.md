@@ -2400,3 +2400,7 @@ As #350 decided. A paragraph "A scene under a view" follows "What a scene keeps 
 The owner recorded six example projects: Snow's cholera, the Challenger O-rings, the training course, engagement, working from home, and Project STAR. All six are listed with Zeff and Zemp Lite; each is opened once it is downloaded, and none is carried in the engine or the app. Each is a complete study, with its data, scripts, plots, tables and a paper that tells the history of the research with its results and findings. They ship at 0.15.0. Project STAR is also the case study of the article, which settles #155.
 
 No normative text changes now. Section 8.5 and row 0.15.0 of section 14 of the Engine and Project Specification, and sections 5 and 15 of the Zemp Specification, are amended at the opening of 0.15.0, logged.
+
+## 21 December 2026 — zeff_language_reference.md, section 7.6, "Diagrams": what a causal graph says of its variables (#350, point 8; release 0.11.0, step 39b)
+
+As #350 decided. The paragraph gains the part `causal` of the section `graph`: what each variable causes and is caused by; under a question, the part of each variable, the first that holds of eleven, the paths between the exposure and the outcome with their kind and whether each is open, and for each edge the paths that run along it; worked out by the functions of the graph; a member of version 1 of the graph form.

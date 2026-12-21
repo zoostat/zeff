@@ -146,6 +146,7 @@ fn read(json: &Read) -> GraphForm {
                 at: p["at"].as_array().map(|all| all.iter().map(pair).collect()),
             }
         },
+        causal: None,
     }
 }
 
@@ -364,6 +365,7 @@ fn the_section_reads_back_with_ports_groups_and_labels() {
             spacing: Some((12.0, 4.5)),
             at: Some(vec![(0.0, 0.0), (1.0, 0.5), (2.0, 0.0)]),
         },
+        causal: None,
     };
     assert_eq!(form.check(), Ok(()));
     assert_eq!(form.edge_name(0), "edge:engage->perform");
@@ -531,4 +533,138 @@ proptest! {
         names.dedup();
         prop_assert_eq!(names.len(), total);
     }
+}
+
+/// What the form of a causal graph says of its variables (open decision #350, point 8;
+/// release 0.11.0, step 39b): the section `causal`, with a question and without one.
+#[test]
+fn the_causal_section_says_the_parts_and_the_paths() {
+    use zeff_core::dag::Link;
+    use zeff_core::value::{DiagramNotes, DiagramPart, DiagramPath, DiagramPathKind};
+    use zeff_plot::graph::Causal;
+    // x -> m -> y, u -> x, and a common cause of u and y that is not in the graph.
+    let names = ["x", "m", "y", "u"];
+    let dag = Dag::new(
+        names.iter().map(|n| (*n).to_string()).collect(),
+        vec![
+            DagEdge {
+                from: 0,
+                to: 1,
+                link: Link::Directed,
+            },
+            DagEdge {
+                from: 1,
+                to: 2,
+                link: Link::Directed,
+            },
+            DagEdge {
+                from: 3,
+                to: 0,
+                link: Link::Directed,
+            },
+            DagEdge {
+                from: 3,
+                to: 2,
+                link: Link::Bidirected,
+            },
+        ],
+        Vec::new(),
+        Vec::new(),
+    );
+    let mut form = GraphForm::of_dag(&dag);
+    // No diagram of another kind has the section.
+    assert!(parsed(&form).get("causal").is_none());
+    // A causal graph drawn for no question: what each variable causes and is caused by,
+    // from the arrows alone, and nothing of parts or paths.
+    form.causal = Some(Causal { notes: None });
+    let json = parsed(&form);
+    let causal = &json["causal"];
+    assert_eq!(causal["question"], false);
+    assert_eq!(
+        causal["variables"],
+        serde_json::json!([
+            {"causes": [1], "caused_by": [3]},
+            {"causes": [2], "caused_by": [0]},
+            {"causes": [], "caused_by": [1]},
+            {"causes": [0], "caused_by": []},
+        ])
+    );
+    for member in ["unsettled", "paths", "complete", "along"] {
+        assert!(causal.get(member).is_none(), "{member}");
+    }
+    // Drawn for the effect of x on y.
+    form.causal = Some(Causal {
+        notes: Some(DiagramNotes {
+            parts: vec![
+                Some(DiagramPart::Exposure),
+                Some(DiagramPart::Mediator),
+                Some(DiagramPart::Outcome),
+                Some(DiagramPart::Instrument),
+            ],
+            given: vec![Vec::new(), Vec::new(), Vec::new(), vec![1]],
+            unsettled: 0,
+            paths: vec![
+                DiagramPath {
+                    nodes: vec![0, 1, 2],
+                    edges: vec![0, 1],
+                    kind: DiagramPathKind::Causal,
+                    open: true,
+                },
+                DiagramPath {
+                    nodes: vec![0, 3, 2],
+                    edges: vec![2, 3],
+                    kind: DiagramPathKind::BackDoor,
+                    open: true,
+                },
+            ],
+            complete: true,
+        }),
+    });
+    let json = parsed(&form);
+    assert_eq!(
+        json["causal"],
+        serde_json::json!({
+            "question": true,
+            "variables": [
+                {"part": "exposure", "given": [], "causes": [1], "caused_by": [3]},
+                {"part": "mediator", "given": [], "causes": [2], "caused_by": [0]},
+                {"part": "outcome", "given": [], "causes": [], "caused_by": [1]},
+                {"part": "instrument", "given": [1], "causes": [0], "caused_by": []},
+            ],
+            "unsettled": 0,
+            "paths": [
+                {"nodes": [0, 1, 2], "edges": [0, 1], "text": "x → m → y", "kind": "causal", "open": true},
+                {"nodes": [0, 3, 2], "edges": [2, 3], "text": "x ← u ↔ y", "kind": "back_door", "open": true},
+            ],
+            "complete": true,
+            "along": [[0], [0], [1], [1]],
+        })
+    );
+    // The section comes last, after what every reader of the form knows, in a fixed order.
+    let line = form.json().write_line();
+    assert!(line.contains("\"placing\": {") && line.ends_with("\"along\": [[0], [0], [1], [1]]}}"));
+    // A variable without a part says so, and the words of every part are those of the kept
+    // state.
+    assert_eq!(
+        DiagramPart::ALL.map(DiagramPart::name),
+        [
+            "exposure",
+            "outcome",
+            "mediator",
+            "common_cause",
+            "latent_common_cause",
+            "instrument",
+            "common_effect",
+            "cause_of_exposure",
+            "cause_of_outcome",
+            "effect_of_outcome",
+            "effect_of_exposure",
+        ]
+    );
+    // The rest of the form is as it was: a reader that does not know the section reads it.
+    let mut plain = form.clone();
+    plain.causal = None;
+    let mut without = parsed(&form);
+    without.as_object_mut().unwrap().remove("causal");
+    assert_eq!(without, parsed(&plain));
 }

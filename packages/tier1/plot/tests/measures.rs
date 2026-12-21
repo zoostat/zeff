@@ -249,6 +249,7 @@ impl Known {
                 .collect(),
             groups: Vec::new(),
             placing: Placing::default(),
+            causal: None,
         }
     }
 }

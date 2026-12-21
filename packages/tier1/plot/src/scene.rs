@@ -6467,8 +6467,11 @@ pub fn start_diagram(diagram: zeff_core::value::Diagram) -> Plot {
 /// The graph form of the diagram a plot holds: the graph lowered, the exposure and the
 /// outcome marked, and the placing the script asks for.
 pub fn form_of(diagram: &zeff_core::value::Diagram) -> crate::graph::GraphForm {
-    use crate::graph::{Direction, GraphForm, Placing, Role};
+    use crate::graph::{Causal, Direction, GraphForm, Placing, Role};
     let mut form = GraphForm::of_dag(&diagram.dag);
+    form.causal = Some(Causal {
+        notes: diagram.notes.clone(),
+    });
     if let Some(node) = diagram.exposure.and_then(|at| form.nodes.get_mut(at)) {
         node.role = Some(Role::Exposure);
     }

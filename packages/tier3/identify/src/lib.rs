@@ -17,6 +17,7 @@ pub mod exclusion;
 pub mod graph;
 pub mod independencies;
 pub mod instruments;
+pub mod notes;
 pub mod tested;
 
 use zeff_core::runtime::{Args, CallContext, Fail, Function, fail};

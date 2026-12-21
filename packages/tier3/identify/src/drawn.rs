@@ -361,6 +361,10 @@ pub fn plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         same_rank,
         spacing,
         at,
+        // What a viewer shows of a variable and of an arrow under the pointer.
+        notes: exposure
+            .zip(outcome)
+            .and_then(|(x, y)| crate::notes::notes(dag, x, y)),
     };
     // What cannot be laid out is refused here, where the script can be told why, and not
     // when the figure is written.

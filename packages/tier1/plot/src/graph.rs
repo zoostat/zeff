@@ -19,6 +19,7 @@
 //! follow, the nodes to keep on one layer, the gaps, or a place for every node.
 
 use zeff_core::dag::{Dag, Edge as DagEdge, Link};
+use zeff_core::value::DiagramNotes;
 
 use crate::json::Json;
 
@@ -281,6 +282,18 @@ pub struct GraphForm {
     pub edges: Vec<Edge>,
     pub groups: Vec<Group>,
     pub placing: Placing,
+    /// What the form says as a causal graph, beyond what it is: `None` for a diagram of
+    /// another kind.
+    pub causal: Option<Causal>,
+}
+
+/// What the form of a causal graph says of its variables (open decision #350, point 8): a
+/// viewer shows it of the variable or the arrow under the pointer.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Causal {
+    /// The part of each variable and the paths between the exposure and the outcome, where
+    /// the figure is drawn for the effect of one on the other.
+    pub notes: Option<DiagramNotes>,
 }
 
 /// What is wrong with a graph form that cannot be what it says.
@@ -356,6 +369,7 @@ impl GraphForm {
             edges,
             groups: Vec::new(),
             placing: Placing::default(),
+            causal: None,
         }
     }
 
@@ -485,119 +499,246 @@ impl GraphForm {
                 ("port", end.port.as_ref().map_or(Json::Null, Json::text)),
             ])
         };
-        Json::Object(vec![
-            ("version", Json::Number(f64::from(GRAPH_VERSION))),
-            (
-                "nodes",
-                Json::List(
-                    self.nodes
-                        .iter()
-                        .map(|node| {
-                            Json::Object(vec![
-                                ("name", Json::text(node.name())),
-                                ("id", Json::text(node.id.as_str())),
-                                ("kind", Json::text(node.kind.name())),
-                                ("shape", Json::text(node.shape.name())),
-                                ("label", lines(&node.label)),
-                                ("selected", Json::Bool(node.selected)),
-                                (
-                                    "role",
-                                    node.role.map_or(Json::Null, |role| Json::text(role.name())),
-                                ),
-                                (
-                                    "ports",
-                                    Json::List(
-                                        node.ports
-                                            .iter()
-                                            .map(|port| {
-                                                Json::Object(vec![
-                                                    ("id", Json::text(port.id.as_str())),
-                                                    ("side", Json::text(port.side.name())),
-                                                ])
-                                            })
-                                            .collect(),
+        Json::Object(
+            vec![
+                ("version", Json::Number(f64::from(GRAPH_VERSION))),
+                (
+                    "nodes",
+                    Json::List(
+                        self.nodes
+                            .iter()
+                            .map(|node| {
+                                Json::Object(vec![
+                                    ("name", Json::text(node.name())),
+                                    ("id", Json::text(node.id.as_str())),
+                                    ("kind", Json::text(node.kind.name())),
+                                    ("shape", Json::text(node.shape.name())),
+                                    ("label", lines(&node.label)),
+                                    ("selected", Json::Bool(node.selected)),
+                                    (
+                                        "role",
+                                        node.role
+                                            .map_or(Json::Null, |role| Json::text(role.name())),
                                     ),
-                                ),
-                            ])
-                        })
-                        .collect(),
+                                    (
+                                        "ports",
+                                        Json::List(
+                                            node.ports
+                                                .iter()
+                                                .map(|port| {
+                                                    Json::Object(vec![
+                                                        ("id", Json::text(port.id.as_str())),
+                                                        ("side", Json::text(port.side.name())),
+                                                    ])
+                                                })
+                                                .collect(),
+                                        ),
+                                    ),
+                                ])
+                            })
+                            .collect(),
+                    ),
                 ),
-            ),
-            (
-                "edges",
-                Json::List(
+                (
+                    "edges",
+                    Json::List(
+                        self.edges
+                            .iter()
+                            .enumerate()
+                            .map(|(at, edge)| {
+                                let (first, second) = edge.kind.heads();
+                                Json::Object(vec![
+                                    ("name", Json::text(self.edge_name(at))),
+                                    ("from", end(&edge.from)),
+                                    ("to", end(&edge.to)),
+                                    ("kind", Json::text(edge.kind.name())),
+                                    (
+                                        "heads",
+                                        Json::List(vec![Json::Bool(first), Json::Bool(second)]),
+                                    ),
+                                    ("label", lines(&edge.label)),
+                                ])
+                            })
+                            .collect(),
+                    ),
+                ),
+                (
+                    "groups",
+                    Json::List(
+                        self.groups
+                            .iter()
+                            .map(|group| {
+                                Json::Object(vec![
+                                    ("name", Json::text(group.name())),
+                                    ("id", Json::text(group.id.as_str())),
+                                    ("label", lines(&group.label)),
+                                    (
+                                        "members",
+                                        Json::List(
+                                            group.members.iter().map(|&m| Json::whole(m)).collect(),
+                                        ),
+                                    ),
+                                ])
+                            })
+                            .collect(),
+                    ),
+                ),
+                (
+                    "placing",
+                    Json::Object(vec![
+                        ("direction", Json::text(self.placing.direction.name())),
+                        (
+                            "same_rank",
+                            Json::List(
+                                self.placing
+                                    .same_rank
+                                    .iter()
+                                    .map(|set| {
+                                        Json::List(set.iter().map(|&m| Json::whole(m)).collect())
+                                    })
+                                    .collect(),
+                            ),
+                        ),
+                        (
+                            "spacing",
+                            self.placing.spacing.map_or(Json::Null, |(layers, nodes)| {
+                                Json::numbers(&[layers, nodes])
+                            }),
+                        ),
+                        (
+                            "at",
+                            self.placing.at.as_ref().map_or(Json::Null, |at| {
+                                Json::List(
+                                    at.iter().map(|&(x, y)| Json::numbers(&[x, y])).collect(),
+                                )
+                            }),
+                        ),
+                    ]),
+                ),
+            ]
+            .into_iter()
+            .chain(
+                self.causal
+                    .as_ref()
+                    .map(|causal| ("causal", self.causal_json(causal))),
+            )
+            .collect(),
+        )
+    }
+
+    /// A path in words, as the functions of a causal graph write one: `x ← a → m ← b → y`,
+    /// and `a ↔ b` along an edge that stands for a common cause not in the graph.
+    pub fn path_text(&self, nodes: &[usize], edges: &[usize]) -> String {
+        let name = |at: usize| self.nodes.get(at).map_or("", |node| node.id.as_str());
+        let mut text = nodes
+            .first()
+            .map_or(String::new(), |&at| name(at).to_string());
+        for (step, &to) in nodes.iter().enumerate().skip(1) {
+            let edge = edges.get(step - 1).and_then(|&at| self.edges.get(at));
+            text.push_str(match edge {
+                Some(edge) if edge.kind == EdgeKind::Path && edge.to.node == to => " → ",
+                Some(edge) if edge.kind == EdgeKind::Path => " ← ",
+                Some(edge) if edge.kind == EdgeKind::CommonCause => " ↔ ",
+                _ => " — ",
+            });
+            text.push_str(name(to));
+        }
+        text
+    }
+
+    /// The section `causal` of the form's JSON: `question`, whether the figure is drawn for
+    /// the effect of an exposure on an outcome; `variables`, one for each node in their
+    /// order, with what it `causes` and is `caused_by` (the nodes an arrow joins it to, by
+    /// their places) and, under a question, its `part` and the variables an instrument needs
+    /// `given`; and under a question `unsettled`, `paths` (each with its `nodes`, its
+    /// `edges`, its `text`, its `kind` and whether it is `open`), `complete`, and `along`,
+    /// for each edge the paths that run along it, by their places.
+    fn causal_json(&self, causal: &Causal) -> Json {
+        let places = |of: &[usize]| Json::List(of.iter().map(|&at| Json::whole(at)).collect());
+        let notes = causal.notes.as_ref();
+        let variables = (0..self.nodes.len())
+            .map(|node| {
+                let joined = |out: bool| -> Vec<usize> {
                     self.edges
                         .iter()
-                        .enumerate()
-                        .map(|(at, edge)| {
-                            let (first, second) = edge.kind.heads();
-                            Json::Object(vec![
-                                ("name", Json::text(self.edge_name(at))),
-                                ("from", end(&edge.from)),
-                                ("to", end(&edge.to)),
-                                ("kind", Json::text(edge.kind.name())),
-                                (
-                                    "heads",
-                                    Json::List(vec![Json::Bool(first), Json::Bool(second)]),
-                                ),
-                                ("label", lines(&edge.label)),
-                            ])
+                        .filter(|edge| edge.kind == EdgeKind::Path)
+                        .filter_map(|edge| match out {
+                            true if edge.from.node == node => Some(edge.to.node),
+                            false if edge.to.node == node => Some(edge.from.node),
+                            _ => None,
                         })
-                        .collect(),
-                ),
-            ),
-            (
-                "groups",
-                Json::List(
-                    self.groups
-                        .iter()
-                        .map(|group| {
-                            Json::Object(vec![
-                                ("name", Json::text(group.name())),
-                                ("id", Json::text(group.id.as_str())),
-                                ("label", lines(&group.label)),
-                                (
-                                    "members",
-                                    Json::List(
-                                        group.members.iter().map(|&m| Json::whole(m)).collect(),
-                                    ),
-                                ),
-                            ])
-                        })
-                        .collect(),
-                ),
-            ),
-            (
-                "placing",
-                Json::Object(vec![
-                    ("direction", Json::text(self.placing.direction.name())),
-                    (
-                        "same_rank",
-                        Json::List(
-                            self.placing
-                                .same_rank
-                                .iter()
-                                .map(|set| {
-                                    Json::List(set.iter().map(|&m| Json::whole(m)).collect())
-                                })
-                                .collect(),
+                        .collect()
+                };
+                let mut members = Vec::new();
+                if let Some(notes) = notes {
+                    members.push((
+                        "part",
+                        notes
+                            .parts
+                            .get(node)
+                            .copied()
+                            .flatten()
+                            .map_or(Json::Null, |part| Json::text(part.name())),
+                    ));
+                    members.push((
+                        "given",
+                        places(
+                            notes
+                                .given
+                                .get(node)
+                                .map_or(&[][..], |given| given.as_slice()),
                         ),
-                    ),
-                    (
-                        "spacing",
-                        self.placing.spacing.map_or(Json::Null, |(layers, nodes)| {
-                            Json::numbers(&[layers, nodes])
-                        }),
-                    ),
-                    (
-                        "at",
-                        self.placing.at.as_ref().map_or(Json::Null, |at| {
-                            Json::List(at.iter().map(|&(x, y)| Json::numbers(&[x, y])).collect())
-                        }),
-                    ),
-                ]),
-            ),
-        ])
+                    ));
+                }
+                members.push(("causes", places(&joined(true))));
+                members.push(("caused_by", places(&joined(false))));
+                Json::Object(members)
+            })
+            .collect();
+        let mut members = vec![
+            ("question", Json::Bool(notes.is_some())),
+            ("variables", Json::List(variables)),
+        ];
+        if let Some(notes) = notes {
+            members.push(("unsettled", Json::whole(notes.unsettled)));
+            members.push((
+                "paths",
+                Json::List(
+                    notes
+                        .paths
+                        .iter()
+                        .map(|path| {
+                            Json::Object(vec![
+                                ("nodes", places(&path.nodes)),
+                                ("edges", places(&path.edges)),
+                                ("text", Json::text(self.path_text(&path.nodes, &path.edges))),
+                                ("kind", Json::text(path.kind.name())),
+                                ("open", Json::Bool(path.open)),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ));
+            members.push(("complete", Json::Bool(notes.complete)));
+            members.push((
+                "along",
+                Json::List(
+                    (0..self.edges.len())
+                        .map(|edge| {
+                            let running: Vec<usize> = notes
+                                .paths
+                                .iter()
+                                .enumerate()
+                                .filter(|(_, path)| path.edges.contains(&edge))
+                                .map(|(at, _)| at)
+                                .collect();
+                            places(&running)
+                        })
+                        .collect(),
+                ),
+            ));
+        }
+        Json::Object(members)
     }
 
     /// The line a margin and a list of figures show for the diagram: `6 nodes, 7 edges`.

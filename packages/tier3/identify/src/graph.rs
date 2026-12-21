@@ -334,6 +334,49 @@ impl Graph {
         most: usize,
         limit: usize,
     ) -> Paths {
+        self.paths(x, y, given, most, limit, false)
+    }
+
+    /// Every path between `x` and `y` that meets no node twice, open or not, in the order
+    /// of [`Graph::open_paths`]; at most `most` paths, found in at most `limit` steps of the
+    /// search. `complete` says that there are no others.
+    pub fn every_path(&self, x: usize, y: usize, most: usize, limit: usize) -> Paths {
+        self.paths(x, y, &[], most, limit, true)
+    }
+
+    /// Whether a path lets through, `given` and the selected nodes held fixed: neither of
+    /// its ends is held, a collider on it is held or has a descendant that is, and no other
+    /// inner node is held.
+    pub fn is_open(&self, path: &Path, given: &[usize]) -> bool {
+        let held = self.held(given);
+        let holding: Vec<usize> = (0..self.len()).filter(|&v| held[v]).collect();
+        let above_held = self.ancestors(&holding);
+        let (Some(&first), Some(&last)) = (path.nodes.first(), path.nodes.last()) else {
+            return false;
+        };
+        if held[first] || held[last] {
+            return false;
+        }
+        (1..path.nodes.len().saturating_sub(1)).all(|i| {
+            let node = path.nodes[i];
+            if path.onward[i - 1] && !path.onward[i] {
+                above_held[node]
+            } else {
+                !held[node]
+            }
+        })
+    }
+
+    /// The search behind [`Graph::open_paths`] and [`Graph::every_path`].
+    fn paths(
+        &self,
+        x: usize,
+        y: usize,
+        given: &[usize],
+        most: usize,
+        limit: usize,
+        every: bool,
+    ) -> Paths {
         let held = self.held(given);
         // A collider lets a path through when it is an ancestor of a node held, itself among
         // them.
@@ -361,11 +404,12 @@ impl Graph {
             y,
             most,
             limit,
+            every,
             steps: 0,
             found: Vec::new(),
             cut: false,
         };
-        if x != y && !held[x] && !held[y] {
+        if x != y && (every || (!held[x] && !held[y])) {
             for length in 1..self.len() {
                 let mut path = Path {
                     nodes: vec![x],
@@ -450,6 +494,8 @@ struct Search<'a> {
     y: usize,
     most: usize,
     limit: usize,
+    /// Whether a path is taken open or not.
+    every: bool,
     steps: usize,
     found: Vec<Path>,
     cut: bool,
@@ -481,7 +527,9 @@ impl Search<'_> {
                 continue;
             }
             // The node `here` lies inside the path when an arrow led to it.
-            if let Some(&came_onward) = path.onward.last() {
+            if let Some(&came_onward) = path.onward.last()
+                && !self.every
+            {
                 let collider = came_onward && !onward;
                 let lets_through = if collider {
                     self.above_held[here]
