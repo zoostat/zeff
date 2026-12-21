@@ -60,6 +60,7 @@ fn fit_with(table: &Table, text: &str, options: &Options<'_>) -> Rc<Fit> {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let args = Args {
         values: vec![
@@ -109,6 +110,7 @@ fn call(body: Body, fit: &Rc<Fit>, args: Vec<Option<Value>>) -> Value {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     match body(
         &mut ctx,

@@ -1193,14 +1193,16 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     insta::assert_snapshot!("help_data", out(&o));
     let core = zeff(dir.path(), &["help", "core"]);
     assert!(
-        out(&core).starts_with("core: tier 0, 72 of 74 functions in this release"),
+        out(&core).starts_with("core: tier 0, 74 of 74 functions in this release"),
         "{}",
         out(&core)
     );
-    let later = zeff(dir.path(), &["help", "version"]);
+    // Every function of 1.0 is here since release 0.11.0, so what is to come comes after it.
+    let later = zeff(dir.path(), &["help", "DidFit.combine"]);
     assert_eq!(code(&later), 0);
     assert!(
-        out(&later).starts_with("`version` arrives with release 0.11.0, in the `core` package: "),
+        out(&later)
+            .starts_with("`combine` arrives with a release after 1.0, in the `quasi` package: "),
         "{}",
         out(&later)
     );

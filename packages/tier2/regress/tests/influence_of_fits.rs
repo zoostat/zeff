@@ -49,6 +49,7 @@ fn call(body: Body, values: Vec<Option<Value>>) -> Result<Value, String> {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     body(
         &mut ctx,

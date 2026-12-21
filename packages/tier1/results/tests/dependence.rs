@@ -47,6 +47,7 @@ fn build(table: &Table, text: &str) -> Result<Design, String> {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     Design::build(&mut ctx, &Frame::new(table.clone()), &f, &[]).map_err(|e| e.render(&sources))
 }

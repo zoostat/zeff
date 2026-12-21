@@ -77,6 +77,7 @@ fn fit_with(
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let args = Args {
         values: vec![
@@ -804,6 +805,7 @@ proptest! {
                 output: &mut output, messages: &mut messages, random: &mut random, statement: 1,
                 width: zeff_core::display::PAGE_WIDTH,
                 shown: None,
+                own_help: None,
             };
             let args = Args {
                 values: vec![Some(Value::Frame(frame.clone())), Some(Value::Formula(f)), Some(Value::Word(se.to_string())), None, None, None, None],
@@ -847,6 +849,7 @@ proptest! {
                 output: &mut output, messages: &mut messages, random: &mut random, statement: 1,
                 width: zeff_core::display::PAGE_WIDTH,
                 shown: None,
+                own_help: None,
             };
             let design = Design::build(&mut ctx, &frame, &f, &[]).unwrap().with_block_rows(rows);
             fits.push(Ols.fit(&mut ctx, &design).unwrap());

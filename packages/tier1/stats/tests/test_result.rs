@@ -268,6 +268,7 @@ fn with_context<T>(f: impl FnOnce(&mut CallContext<'_>) -> T) -> T {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     f(&mut ctx)
 }
@@ -562,6 +563,7 @@ fn complete_rows_drop_and_count_with_a_note() {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let (kept, dropped) = testing::complete_rows(&mut ctx, &frame, &[("x", &x), ("y", &y)], None);
     assert_eq!(kept, vec![0, 3]);

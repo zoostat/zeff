@@ -26,6 +26,27 @@ pub use help::{
     Block, Example, HelpDoc, HelpError, check_contract, check_help, parse_help, parse_kept,
 };
 
+/// What gives the text of a page by the words asked for, or says why there is none.
+pub type PageText = fn(&str) -> Result<String, String>;
+
+static PAGE_TEXT: std::sync::OnceLock<PageText> = std::sync::OnceLock::new();
+
+/// Give the function `zeff help` reads its pages by, once, when the engine has built its
+/// registry: `help`, of a package that cannot see the pages of the packages above it, reads
+/// them by it ([`page_text`]). A second giving changes nothing.
+pub fn set_page_text(text: PageText) {
+    let _ = PAGE_TEXT.set(text);
+}
+
+/// The text `zeff help <name>` prints, or why nothing has the name; an error as well before
+/// the engine has built its registry.
+pub fn page_text(name: &str) -> Result<String, String> {
+    match PAGE_TEXT.get() {
+        Some(text) => text(name),
+        None => Err("the engine has not read its help pages".to_string()),
+    }
+}
+
 /// The names a release before 1.0 took out of the language, or that the catalogue named and a
 /// decision renamed before they shipped (`logistic`, `probit` and `roc`, open decision #112),
 /// each with the call that takes its place: a script that still uses one is refused with this line (Z0103), and `zeff help` gives

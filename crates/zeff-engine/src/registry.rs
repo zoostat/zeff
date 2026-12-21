@@ -534,6 +534,8 @@ fn built() -> Result<&'static Built, Vec<RegistryError>> {
             )?;
             // What each page refers to, for the functions that read it at run time (`cite`).
             zeff_registry::references::set_pages(built.registry.reference_pages());
+            // And the page itself (`help`).
+            zeff_registry::set_page_text(crate::help::text);
             Ok(built)
         })
         .as_ref()

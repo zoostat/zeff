@@ -53,6 +53,7 @@ fn chain(first: Value, steps: Vec<(Body, Vec<Option<Value>>)>) -> Gave {
             statement: 1,
             width: zeff_core::display::PAGE_WIDTH,
             shown: None,
+            own_help: None,
         };
         match body(
             &mut ctx,

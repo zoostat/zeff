@@ -72,6 +72,7 @@ fn invoke(
             statement: 1,
             width: zeff_core::display::PAGE_WIDTH,
             shown: None,
+            own_help: None,
         };
         body(&mut ctx, args)?
     };
@@ -146,6 +147,7 @@ fn by_name(result: &TestResult, name: &str) -> (f64, f64, f64) {
             statement: 1,
             width: zeff_core::display::PAGE_WIDTH,
             shown: None,
+            own_help: None,
         };
         match body(&mut ctx, args) {
             Ok(value) => value,

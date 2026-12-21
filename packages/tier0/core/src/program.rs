@@ -173,6 +173,64 @@ fn attempt(ctx: &mut CallContext<'_>, _args: Args) -> Result<Value, Fail> {
     ))
 }
 
+/// `version()`: the version of the engine that runs the script.
+fn version(_ctx: &mut CallContext<'_>, _args: Args) -> Result<Value, Fail> {
+    Ok(Value::Str(env!("CARGO_PKG_VERSION").to_string()))
+}
+
+/// `help(name)`: the page of a function, a package, a dataset, a code or a word of the
+/// language, as `zeff help` prints it (Engine and Project Specification, section 9.1). A
+/// function of the project comes first, from its `///` lines, as it does there; the others
+/// are read from the engine's registry through [`zeff_registry::page_text`], since `core`
+/// sees no package above it (section 8.1, rule 1).
+fn help(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
+    let name = match args.get(0) {
+        Some(Value::Var(name) | Value::Str(name)) => name.trim().to_string(),
+        _ => String::new(),
+    };
+    if name.is_empty() {
+        return Err(fail(
+            Diagnostic::error("Z0101", "`help` was given no name")
+                .in_file(ctx.script)
+                .primary(ctx.span_of(0), "an empty text")
+                .help("name a function, as in `help(reg)`, or a package, as in `help(data)`"),
+        ));
+    }
+    let own = ctx.own_help.and_then(|own| own(&name));
+    let page = match own {
+        Some(page) => Ok(page),
+        None => zeff_registry::page_text(&name),
+    };
+    match page {
+        Ok(page) => {
+            ctx.print(&page);
+            Ok(Value::Nothing)
+        }
+        Err(said) => {
+            // What is wrong, then what to do about it.
+            let (message, advice) = match said.split_once(". ") {
+                Some((message, advice)) => (message.to_string(), Some(advice)),
+                None => (said.clone(), None),
+            };
+            let advice = advice.map_or(
+                "name a function, as in `help(reg)`, or a package, as in `help(data)`".to_string(),
+                |advice| {
+                    let mut letters = advice.chars();
+                    letters.next().map_or(String::new(), |first| {
+                        first.to_lowercase().collect::<String>() + letters.as_str()
+                    })
+                },
+            );
+            Err(fail(
+                Diagnostic::error("Z0101", message)
+                    .in_file(ctx.script)
+                    .primary(ctx.span_of(0), "no page of this name")
+                    .help(advice),
+            ))
+        }
+    }
+}
+
 /// `seed(n)`: the run's seed, set once per script before any draw (Engine and Project
 /// Specification, section 8.3, point 3; the catalogue's row 63). A second `seed`, or one after a
 /// statement has drawn, is Z0111: the draws before it would not be reproduced by the seed printed.
@@ -359,6 +417,41 @@ pub fn functions() -> Vec<Function> {
                 accuracy: None,
             },
             body: list_function,
+        },
+        Function {
+            spec: FunctionSpec {
+                name: "version",
+                package: "core",
+                method: false,
+                params: vec![],
+                rest: None,
+                returns: "Str",
+                diagnostics: vec![],
+                help: zeff_registry::help_page!("../help/version.md"),
+                accuracy: None,
+            },
+            body: version,
+        },
+        Function {
+            spec: FunctionSpec {
+                name: "help",
+                package: "core",
+                method: false,
+                params: vec![ParamSpec::required("name", "Var | Str")],
+                rest: None,
+                returns: "Nothing",
+                diagnostics: vec![
+                    DiagnosticDecl::new("Z0101", "a name that has no page"),
+                    DiagnosticDecl::new("Z0401", "a name with a point and without quotes"),
+                    DiagnosticDecl::new(
+                        "Z0206",
+                        "the result of help is bound or passed. It has none",
+                    ),
+                ],
+                help: zeff_registry::help_page!("../help/help.md"),
+                accuracy: None,
+            },
+            body: help,
         },
         Function {
             spec: FunctionSpec {

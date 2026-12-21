@@ -2344,6 +2344,14 @@ At the owner's word ("yes", to plan A with the recommended answers), a new entry
 
 At the owner's word ("Add it"), a new entry, decided: generalized quantile regression, the estimator of Powell (2020), joins the plan as `method: generalized` of `quantile_reg` at 1.14, beside quantile regression with instruments. It is an exception to #113's place for methods found only in Stata, since a Stata reference can be had; that reference is due at the opening of 1.14. The names of the options, the form of the probability and the search are left to that release's checklist. No normative text changes now.
 
+## 21 December 2026 — zeff_functions.csv, rows 65 and 66: `version` and `help` implemented, and the usage of `help` (release 0.11.0, step 36)
+
+The usage of `help` was three examples, `help(reg) or help("DidFit.combine") or help(regress)`, and named no argument. The usage line of a page is written from the function and held to the catalogue, so it now reads `help(name)`; the three forms are on the page. The status of both rows is `implemented`.
+
+## 21 December 2026 — zeff_engine_specification.md, section 9.1, and zeff_language_reference.md, section 5.3: a private helper needs its summary line alone (#269; release 0.11.0, step 36)
+
+Both said that every function in `functions/` carries the complete page. #269, taken as recommended on 13 December 2026, asks of a function whose name begins with `_` the summary line and no more, and says that the rule is written here when it is built.
+
 ## 21 December 2026 — zeff_open_decisions.md, #431 new and decided; #420 and #430 added to
 
 At the owner's word ("yes, record them"), what a replication of a study in Zeff, kept outside the repositories, showed:

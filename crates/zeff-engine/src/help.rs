@@ -48,6 +48,76 @@ fn package_line(registry: &Registry, name: &str) -> Option<String> {
         })
 }
 
+/// The text `zeff help <name>`, the console's `:help <name>` and `help("<name>")` in a script
+/// print, a project's own functions apart: the explained page of a code, or [`help_text`].
+pub fn text(name: &str) -> Result<String, String> {
+    if crate::explain::is_code(name) {
+        return crate::explain::explain(name)
+            .map(|page| crate::explain::render(&page))
+            .map_err(|problem| problem.to_string());
+    }
+    let registry = crate::registry::registry().map_err(|errors| {
+        format!(
+            "internal error: this is a bug in Zeff, not in your script: {}",
+            errors
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join("; ")
+        )
+    })?;
+    help_text(registry, name)
+}
+
+/// The page of `<type>.<name>`, as `RegFit.residuals` or `Frame.append` (section 9.1): the
+/// function of that name called on a value of the type. `None` where the words are not a type
+/// and a function of this release.
+fn method_text(registry: &Registry, asked: &str) -> Option<Result<String, String>> {
+    let (ty, name) = asked.rsplit_once('.')?;
+    if !ty.starts_with(|c: char| c.is_ascii_uppercase()) {
+        return None;
+    }
+    let registered = registry.named(name);
+    if registered.is_empty() {
+        // Of a later release: when it arrives, by its name alone.
+        return (!registry.catalogue().rows_named(name).is_empty())
+            .then(|| help_text(registry, name));
+    }
+    // A type with what it holds, `Column<Float>`, is asked for by its name alone.
+    let bare = |ty: &str| ty.split('<').next().unwrap_or(ty).trim().to_string();
+    let takes = |f: &zeff_registry::Registered, test: &dyn Fn(&str) -> bool| {
+        f.spec
+            .params
+            .first()
+            .is_some_and(|p| zeff_registry::spec::receiver_types(p.ty).any(|t| test(&bare(t))))
+    };
+    let ty = bare(ty);
+    let is_result = zeff_registry::is_result_type(&ty);
+    let found = registered
+        .iter()
+        .find(|f| takes(f, &|t| t == ty || (is_result && t == "Result")));
+    Some(match found {
+        Some(f) if registered.len() > 1 => {
+            Ok(registry.page_titled(f, &format!("{} {}", f.spec.name, called_on(&f.spec))))
+        }
+        Some(f) => Ok(registry.page(f)),
+        None => {
+            let of: Vec<String> = registered
+                .iter()
+                .map(|f| match f.spec.params.first() {
+                    Some(p) => format!("{name}({}: {})", p.name, p.ty),
+                    None => format!("{name}()"),
+                })
+                .map(|call| format!("`{call}`"))
+                .collect();
+            Err(format!(
+                "`{name}` is not called on a value of type `{ty}`. It is {}, and `zeff help {name}` prints its page",
+                of.join(" or ")
+            ))
+        }
+    })
+}
+
 /// The text `zeff help <name>` prints, or the error (exit code 1) when nothing is called `name`.
 /// The words after `help` may also be `package <name>`, which lists a package whatever else has
 /// its name, `<name> of a frame`, which asks for one of two functions of a name, `methods` and
@@ -211,6 +281,11 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
         return Ok(text);
     }
 
+    // A function by the type it is called on, `RegFit.residuals`.
+    if let Some(page) = method_text(registry, name) {
+        return page;
+    }
+
     // A shipped dataset: its page (section 8.5).
     if let Some(dataset) = registry.dataset(name) {
         return Ok(zeff_registry::render_dataset_page(
@@ -365,9 +440,10 @@ fn arrives_line(row: &zeff_registry::CatalogueRow, another: bool) -> String {
     }
 }
 
-/// The page of a function of the project's `functions/` folder, from its `///` lines (section
-/// 9.1 of the Engine and Project Specification; Language Reference, section 5.3): the parts a
-/// built-in page has, with Usage generated from the signature.
+/// The page of a function of the project, from its `///` lines (section 9.1 of the Engine and
+/// Project Specification; Language Reference, section 5.3): the parts a built-in page has,
+/// with Usage generated from the signature. A function of a script and a private helper may
+/// have a summary line alone (open decision #269), and a part with nothing in it is left out.
 pub fn project_page(function: &zeff_ir::Function) -> String {
     let doc = &function.doc;
     /// A `key: text` line of the page, with the key in lower case.
@@ -441,18 +517,19 @@ pub fn project_page(function: &zeff_ir::Function) -> String {
     };
     section(&mut out, "USAGE");
     out.push_str(&format!("    {usage}\n\n"));
-    section(&mut out, "DESCRIPTION");
     let text = description.join("\n").trim().to_string();
+    if !text.is_empty() {
+        section(&mut out, "DESCRIPTION");
+    }
     for paragraph in text.split("\n\n").filter(|p| !p.trim().is_empty()) {
         for line in paragraph.lines() {
             out.push_str(&format!("    {}\n", line.trim()));
         }
         out.push('\n');
     }
-    if text.is_empty() {
-        out.push('\n');
+    if !arguments.is_empty() {
+        section(&mut out, "ARGUMENTS");
     }
-    section(&mut out, "ARGUMENTS");
     let width = arguments
         .iter()
         .map(|(n, _)| n.chars().count())
@@ -461,9 +538,15 @@ pub fn project_page(function: &zeff_ir::Function) -> String {
     for (name, text) in &arguments {
         out.push_str(&format!("    {name:<width$}    {text}\n"));
     }
-    out.push('\n');
+    if !arguments.is_empty() {
+        out.push('\n');
+    }
     section(&mut out, "VALUE");
-    out.push_str(&format!("    {}: {returns}\n\n", function.returns));
+    if returns.is_empty() {
+        out.push_str(&format!("    {}\n\n", function.returns));
+    } else {
+        out.push_str(&format!("    {}: {returns}\n\n", function.returns));
+    }
     if !details.is_empty() {
         section(&mut out, "DETAILS");
         for line in &details {
@@ -488,11 +571,13 @@ pub fn project_page(function: &zeff_ir::Function) -> String {
             out.push_str(&format!("    {line}\n"));
         }
     }
-    out
+    // One line break ends the page, whatever its last part is.
+    format!("{}\n", out.trim_end())
 }
 
 /// `zeff help <name>` inside a project: the page of a module function called `name`, or
-/// `module::name`; `None` when the project defines none.
+/// `module::name`; `None` when the project defines none. A script's own functions are not
+/// among them: the command names no script.
 pub fn project_help(
     fs: &dyn crate::fs::FileSystem,
     project: &crate::project::Project,
@@ -511,15 +596,20 @@ pub fn project_help(
         Some(""),
         &loaded.modules,
     );
+    own_page(&checked.program.functions, name)
+}
+
+/// The page of the project's function `name`, or `module::name`, among `functions`: those of
+/// its modules, private helpers under their own names too, and those of the script; `None`
+/// where there is none.
+pub fn own_page(functions: &[zeff_ir::Function], name: &str) -> Option<String> {
     let (module, function) = match name.split_once("::") {
         Some((m, f)) => (Some(m), f),
         None => (None, name),
     };
-    let pages: Vec<String> = checked
-        .program
-        .functions
+    let pages: Vec<String> = functions
         .iter()
-        .filter(|f| f.name == function && f.public && f.module.is_some())
+        .filter(|f| f.name == function)
         .filter(|f| module.is_none_or(|m| f.module.as_deref() == Some(m)))
         .map(project_page)
         .collect();

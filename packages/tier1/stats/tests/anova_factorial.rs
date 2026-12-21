@@ -67,6 +67,7 @@ fn with_context<T>(
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     body(&mut ctx)
 }

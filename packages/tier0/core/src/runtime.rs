@@ -276,6 +276,9 @@ fn system_seed() -> i64 {
     (raw % 2_147_483_646) as i64 + 1
 }
 
+/// What finds the page of a function of the project by its name.
+pub type OwnHelp<'a> = &'a dyn Fn(&str) -> Option<String>;
+
 /// Where a call stands and where its output and messages go.
 pub struct CallContext<'a> {
     pub files: &'a dyn Files,
@@ -313,6 +316,9 @@ pub struct CallContext<'a> {
     /// interface that asks for the print again at another width (open decision #175, C6);
     /// `None` where nobody asked.
     pub shown: Option<&'a mut Vec<Shown>>,
+    /// The page of a function of the project by its name, from its `///` lines, for `help`;
+    /// `None` where the caller has no project.
+    pub own_help: Option<OwnHelp<'a>>,
 }
 
 /// A value a statement printed: where its text stands in the statement's output, and the

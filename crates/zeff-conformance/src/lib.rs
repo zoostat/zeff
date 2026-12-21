@@ -1980,6 +1980,11 @@ fn panel_cases() -> Vec<Line> {
     // is kept out of this case, so that no digest moves when a release sets the version.
     let cited = "cite(t_test)\ncite(t_test, format: bibtex)\ncite(sleep, format: ris)\ncite(wages)\nlet m = dataset(wages).reg(log(wage) ~ educ, fe: industry, se: robust)\nm.cite().to(Frame).select([key])\ncite(first_stage).export(\"output/iv.bib\")\ncite(first_stage).export(\"output/iv.ris\")\n";
     let cited_outcome = run_script(&fs, &project, "scripts/main.zeff", cited);
+    // The version and a page (release 0.11.0, step 36): the parts of the version, which no
+    // release changes in number, and the page of a function of the script. A page of the
+    // engine's own is not among them, since a page is revised without a result changing.
+    let helped = "/// The share of a part in its total, in per cent.\nfn percent(part: Float, total: Float) -> Float { 100 * part / total }\nhelp(percent)\nversion().split(r\"\\.\").len()\nversion().is(Str)\n";
+    let helped_outcome = run_script(&fs, &project, "scripts/main.zeff", helped);
     let mut cited_files: Vec<u8> = Vec::new();
     for name in ["iv.bib", "iv.ris"] {
         cited_files.extend(
@@ -2223,6 +2228,8 @@ fn panel_cases() -> Vec<Line> {
         bytes("publish/cite/files", &cited_files),
         text("tests/fields/stdout", &fields_outcome.output.stdout),
         text("tests/fields/stderr", &fields_outcome.output.stderr),
+        text("core/help/stdout", &helped_outcome.output.stdout),
+        text("core/help/stderr", &helped_outcome.output.stderr),
         text("tests/shapiro/stdout", &normality_outcome.output.stdout),
         text("tests/shapiro/stderr", &normality_outcome.output.stderr),
         text("tests/ks/stdout", &kolmogorov_outcome.output.stdout),

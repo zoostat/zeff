@@ -72,6 +72,7 @@ fn fit_under(
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let args = Args {
         values: vec![
@@ -1159,6 +1160,7 @@ fn method_with(
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let args = Args {
         values,

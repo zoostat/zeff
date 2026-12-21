@@ -332,6 +332,21 @@ fn what_use_and_a_module_refuse() {
     );
     assert_eq!(error_code_with(&[("data", CLEAN)], "1\n"), "Z0323");
     assert_eq!(error_code_with(&[("bad name", CLEAN)], "1\n"), "Z0323");
+    // A private helper needs its summary line and no more (open decision #269).
+    let helper = "fn _half(x: Float) -> Float { x / 2 }\n";
+    let public = "/// Halves.\n/// x: The number.\n/// returns: Half.\n/// > half(2)\n/// 1\nfn half(x: Float) -> Float { _half(x) }\n";
+    let with_summary = format!("/// Half.\n{helper}\n{public}");
+    let outcome = run_with(&[("bare", &with_summary)], "use functions::bare\nhalf(2)\n");
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout, "1\n");
+    for before in ["", "/// x: The number.\n", "/// > _half(2)\n/// 1\n"] {
+        let without = format!("{before}{helper}\n{public}");
+        assert_eq!(
+            error_code_with(&[("bare", &without)], "1\n"),
+            "Z0319",
+            "{before}"
+        );
+    }
     // A module function needs its complete page (Z0319).
     assert_eq!(
         error_code_with(
@@ -489,6 +504,11 @@ fn every_message_of_modules() {
             "1\n",
         ),
         (
+            "private_without_summary",
+            vec![("bare", "fn _half(x: Float) -> Float { x / 2 }\n")],
+            "1\n",
+        ),
+        (
             "example_does_not_parse",
             vec![(
                 "bare",
@@ -521,6 +541,8 @@ fn the_page_of_a_module_function() {
     let page = zeff_engine::help::project_help(&fs, &project, registry, "share_missing").unwrap();
     insta::assert_snapshot!("share_missing_page", page);
     assert!(zeff_engine::help::project_help(&fs, &project, registry, "nope").is_none());
-    assert!(zeff_engine::help::project_help(&fs, &project, registry, "_twice").is_none());
+    // A private helper has its page too, under its own name (release 0.11.0, step 36).
+    let private = zeff_engine::help::project_help(&fs, &project, registry, "_twice").unwrap();
+    assert!(private.starts_with("_twice: Twice a number"), "{private}");
     assert!(zeff_engine::help::project_help(&fs, &project, registry, "clean::quadruple").is_some());
 }

@@ -386,6 +386,7 @@ pub fn call_rowwise(
                 statement: ctx.statement,
                 width: ctx.width,
                 shown: ctx.shown.as_deref_mut(),
+                own_help: ctx.own_help,
             };
             body(&mut row_ctx, row_args)
         };

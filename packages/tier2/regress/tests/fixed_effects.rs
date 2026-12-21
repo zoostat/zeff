@@ -61,6 +61,7 @@ fn with_context<T>(
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let result = f(&mut ctx, &sources);
     let rendered: Vec<String> = messages.iter().map(|m| m.render(&sources)).collect();

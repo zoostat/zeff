@@ -58,6 +58,7 @@ fn fit_with(
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let args = Args {
         values: vec![

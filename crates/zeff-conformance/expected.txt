@@ -295,6 +295,8 @@ publish/cite/stderr cbf29ce484222325
 publish/cite/files cfc6208068db425c
 tests/fields/stdout cbf29ce484222325
 tests/fields/stderr 91e641fba347f4cc
+core/help/stdout dd317a3a36361a5c
+core/help/stderr cbf29ce484222325
 tests/shapiro/stdout 9690ef38f8515541
 tests/shapiro/stderr 5cc4318a3f553af1
 tests/ks/stdout b7ae74a35226b99d
@@ -1051,4 +1053,4 @@ nist/anova/SmLs08/stdout 4ef9956b07938556
 nist/anova/SmLs08/lre 6b01a8a79d919439
 nist/anova/SmLs09/stdout 957d00d2b0ddb02d
 nist/anova/SmLs09/lre 4bfbcaef68356c98
-results/suite 9aeb1d6d67434c2e
+results/suite c37022664fceacca

@@ -1,0 +1,66 @@
+---
+source: crates/zeff-engine/tests/help_function.rs
+expression: shown
+---
+percent: The share of a part in its total, in per cent.                  scripts/main.zeff, a function of this project
+
+USAGE
+    percent(part: Float, total: Float)
+
+VALUE
+    Float
+fourth: A quarter of a number.                                        functions/small.zeff, a function of this project
+
+USAGE
+    fourth(x: Float)
+
+DESCRIPTION
+    Halves it twice.
+
+ARGUMENTS
+    x    The number.
+
+VALUE
+    Float: Its quarter.
+
+EXAMPLES
+    > fourth(8)
+    2
+fourth: A quarter of a number.                                        functions/small.zeff, a function of this project
+
+USAGE
+    fourth(x: Float)
+
+DESCRIPTION
+    Halves it twice.
+
+ARGUMENTS
+    x    The number.
+
+VALUE
+    Float: Its quarter.
+
+EXAMPLES
+    > fourth(8)
+    2
+_half: Half of a number.                                              functions/small.zeff, a function of this project
+
+USAGE
+    _half(x: Float)
+
+VALUE
+    Float
+mean: The project's own `mean`, to stand before the engine's.         functions/small.zeff, a function of this project
+
+USAGE
+    mean(x: Float)
+
+ARGUMENTS
+    x    The number.
+
+VALUE
+    Float: The number.
+
+EXAMPLES
+    > small::mean(1)
+    1

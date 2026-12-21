@@ -109,6 +109,18 @@ test("the files of the project are given by messages", async () => {
   await worker.terminate();
 });
 
+test("help in a script prints the page the browser's own help gives, whole or not yet", async () => {
+  const { worker, next } = await opened(0);
+  worker.postMessage({ type: "help", name: "mean" });
+  const page = await next("help");
+  worker.postMessage({ type: "run", script: "scripts/main.zeff", text: "help(mean)\nversion().is(Str)\n" });
+  const done = await next("done");
+  assert.equal(done.exit_code, 0, done.stderr);
+  assert.equal(done.stdout, `${page.text}true\n`);
+  assert.equal(done.stderr, "");
+  await worker.terminate();
+});
+
 test("the last output of a script is shown again in a project put back from its files", async () => {
   const { worker, said, next } = await opened(0);
   const script = "scripts/main.zeff";

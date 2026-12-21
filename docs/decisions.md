@@ -11377,3 +11377,23 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **The options.** `--format text | bibtex | ris`, text by default, the words of `cite` in a script. `--out <file>` writes a file, and `.bib` or `.ris` at the end of its name says the form without `--format`; the two disagreeing is an error. There is no JSON form: the two file formats are what programs read.
 
 **No new dependency.**
+
+## 21 December 2026: release 0.11.0, step 36, `version()` and `help()`
+
+**One lookup.** `help(name)` prints what `zeff help <name>` prints, to the letter. `core` may see no package above it, so the engine gives the kernel's registry the function that finds a page, once, when it has built its registry, as it already gives the pages `cite` reads. The command line, the console and `help` go through that one function, and a test compares the two for every function, package, dataset and code.
+
+**The project's functions first.** `help` looks among the functions of the project and of the script before the engine's, as the command does. The interpreter gives the call a way to ask for them, built from the program it is running, so that the page is of the function as this run has it.
+
+**A name in quotes or without.** The argument is a name or a text. Text may be any words `zeff help` takes. `help(dist.normal)` is refused with the quotes to write: the point makes it the field of something called `dist`, and giving that a second meaning in one function would be a change of the language during the freeze.
+
+**`Type.function`.** `RegFit.residuals` names a function by the type it is called on, in `zeff help` as well. A function of any result is found under each kind of fit. Where the name exists and the type is wrong, the message says what the function is called on.
+
+**A private helper (#269).** The summary line alone, and Z0319 without it. It now has a page under its own name, which until this step `zeff help` said did not exist; a thin page answers the question better than none. The page of a project function leaves out the parts that have nothing in them.
+
+**In the browser.** `help` prints what the engine has of a page. Before the help file has arrived that is the header, the usage and the arguments, with the line that says where the rest is. It is not an error, since the script loses nothing by it.
+
+**The examples of the pages.** No example prints the version, which would change at each release: the page of `version` cuts it at its points. The page of `help` prints the page of a function written in the example, for the same reason.
+
+**Not done.** `help()` with nothing named. `zeff help` lists the commands of the terminal, which are no use inside a script.
+
+**No new dependency.**

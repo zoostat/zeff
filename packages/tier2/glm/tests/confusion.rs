@@ -48,6 +48,7 @@ fn call(body: zeff_core::runtime::Body, script: &str, values: Vec<Option<Value>>
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     match body(
         &mut ctx,

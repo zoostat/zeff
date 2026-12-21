@@ -173,3 +173,13 @@ Step 31 gave every statement an identity that is in the run record, kept what ea
 **For the owner.** Nothing to decide. The works without authors' initials ("Welch (1947)") are step 64e.
 
 **Next.** Step 36, `[function]` (model 2 · high): `version()` and `help()`.
+
+## 21 December 2026, release 0.11.0, step 36: `version()` and `help()`
+
+**Done.** `version()` gives the engine's version as text. `help(reg)` prints a function's page from inside a script, as `zeff help reg` does in the terminal: a package, a dataset, a message's code, a word of the language and `help("RegFit.residuals")` too, and the project's own functions from their `///` lines. A private helper in `functions/`, whose name begins with `_`, now needs its summary line alone (#269). Every function planned for 1.0 is now built: 284 of 284.
+
+**Green.** The full routine: 3960 tests in 476 programs, 10 parts of 10. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,423,445 bytes, 7 kB more. Conformance as stored, with two cases added.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 37, `[engine]` (model 1 · medium): the words reserved before the freeze.

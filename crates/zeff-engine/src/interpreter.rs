@@ -3585,6 +3585,8 @@ impl<'a> Interpreter<'a> {
                     .chain(rest.iter().cloned()),
             );
         }
+        let program = self.program;
+        let own_help = |name: &str| crate::help::own_page(&program.functions, name);
         let mut ctx = CallContext {
             files: self.files,
             script: self.script,
@@ -3606,6 +3608,7 @@ impl<'a> Interpreter<'a> {
             } else {
                 None
             },
+            own_help: Some(&own_help),
         };
         let result = body(
             &mut ctx,
@@ -5544,6 +5547,8 @@ impl<'a> Interpreter<'a> {
                     .chain(rest.iter().cloned()),
             );
         }
+        let program = self.program;
+        let own_help = |name: &str| crate::help::own_page(&program.functions, name);
         let mut ctx = CallContext {
             files: self.files,
             script: self.script,
@@ -5565,6 +5570,7 @@ impl<'a> Interpreter<'a> {
             } else {
                 None
             },
+            own_help: Some(&own_help),
         };
         let args = Args {
             values,

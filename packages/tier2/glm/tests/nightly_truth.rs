@@ -176,6 +176,7 @@ fn fit(table: &Table, link: &str, kind: &str) -> Fit {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let (se, cluster) = if kind == "cluster" {
         (None, Some(Value::Var("g".to_string())))
@@ -306,6 +307,7 @@ fn average_effects(fit: &Rc<Fit>) -> Rc<TestResult> {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let args = Args {
         values: vec![

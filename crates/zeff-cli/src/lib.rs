@@ -2703,7 +2703,7 @@ fn help_command(
         let _ = out.write_all(page.as_bytes());
         return 0;
     }
-    match help_text(name) {
+    match zeff_engine::help::text(name) {
         Ok(text) => {
             let _ = out.write_all(text.as_bytes());
             0
@@ -2918,26 +2918,6 @@ fn explain_command(
             1
         }
     }
-}
-
-/// The text `zeff help <name>` and the console's `:help <name>` print.
-fn help_text(name: &str) -> Result<String, String> {
-    if zeff_engine::explain::is_code(name) {
-        return zeff_engine::explain::explain(name)
-            .map(|page| zeff_engine::explain::render(&page))
-            .map_err(|problem| problem.to_string());
-    }
-    let registry = zeff_engine::registry::registry().map_err(|errors| {
-        format!(
-            "internal error: this is a bug in Zeff, not in your script: {}",
-            errors
-                .iter()
-                .map(|e| e.to_string())
-                .collect::<Vec<_>>()
-                .join("; ")
-        )
-    })?;
-    zeff_engine::help::help_text(registry, name)
 }
 
 /// The scratch project, or the reason there is none.
@@ -3218,7 +3198,7 @@ impl Console<'_, '_, '_> {
             ("help", "") => {
                 let _ = out.write_all(CONSOLE_HELP.as_bytes());
             }
-            ("help", name) => match help_text(name) {
+            ("help", name) => match zeff_engine::help::text(name) {
                 Ok(text) => {
                     let _ = out.write_all(text.as_bytes());
                 }

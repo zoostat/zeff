@@ -328,6 +328,7 @@ fn context<'a>(
         statement: resources.statement,
         width: resources.width,
         shown: None,
+        own_help: None,
     }
 }
 

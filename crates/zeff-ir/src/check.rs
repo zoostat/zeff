@@ -2006,7 +2006,8 @@ impl Checker<'_> {
 
     /// A module function needs the complete page of section 9.1 of the Engine and Project
     /// Specification (Z0319): the summary line, every parameter, `returns:` and one example that
-    /// parses.
+    /// parses. A private helper, whose name begins with `_`, needs the summary line alone, as a
+    /// function of a script does (open decision #269): only its own module calls it.
     fn check_module_page(&mut self, f: &ast::FnDef, sig: &Signature) {
         let mut missing: Vec<String> = Vec::new();
         let is_key_line = |text: &str| {
@@ -2026,6 +2027,22 @@ impl Checker<'_> {
             .filter(|d| !d.text.trim().is_empty() && !is_key_line(&d.text));
         if summary.is_none() {
             missing.push("a summary line, first".to_string());
+        }
+        if !sig.public {
+            if summary.is_none() {
+                self.report(
+                    Diagnostic::error(
+                        "Z0319",
+                        format!(
+                            "the private function `{}` in {} has no summary line",
+                            sig.name, sig.file
+                        ),
+                    )
+                    .primary(f.name.span, "a module function without its summary line")
+                    .help("write one line above it, such as `/// What the function gives.`. A function whose name begins with `_` needs no more, since only its own module calls it"),
+                );
+            }
+            return;
         }
         for (pname, _, _, _) in &sig.params {
             let documented = f.doc.iter().any(|d| {
@@ -3060,6 +3077,30 @@ impl Checker<'_> {
                 "name one variable, `{pname}: {first}` or `{pname}: vars({first})`"
             )),
         );
+    }
+
+    /// `help(dist.normal)`: a name with a point is no bare name, so it is given in quotes
+    /// (section 9.2 of the Engine and Project Specification, the row of `help`). Says so and
+    /// gives true where the argument is one, `RegFit.residuals` among them.
+    fn dotted_name_to_help(&mut self, value: &ast::Expr) -> bool {
+        let ast::ExprKind::Field { receiver, name } = &value.kind else {
+            return false;
+        };
+        let ast::ExprKind::Name(path) = &receiver.kind else {
+            return false;
+        };
+        let [first] = path.segments.as_slice() else {
+            return false;
+        };
+        if self.lookup(&first.text).is_some() {
+            return false;
+        }
+        self.report(
+            Diagnostic::error("Z0401", "`help` takes a name with a point in quotes")
+                .primary(value.span, "a name with a point")
+                .help(format!("write `help(\"{}.{}\")`", first.text, name.text)),
+        );
+        true
     }
 
     fn argument(
@@ -6917,6 +6958,9 @@ impl Checker<'_> {
                                 plot_method,
                             ));
                             Expr::error(e.span)
+                        } else if fname == "help" && self.dotted_name_to_help(e) {
+                            argument_error = true;
+                            Expr::error(e.span)
                         } else {
                             self.argument(e, ty, frame_method, plot_method)
                         };
@@ -7029,6 +7073,9 @@ impl Checker<'_> {
                             ),
                             plot_method,
                         ));
+                        Expr::error(value.span)
+                    } else if fname == "help" && self.dotted_name_to_help(value) {
+                        argument_error = true;
                         Expr::error(value.span)
                     } else {
                         self.argument(value, ty, frame_method, plot_method)
@@ -7423,6 +7470,10 @@ impl Checker<'_> {
                         // of a shipped dataset (release 0.9.0, step 38e).
                         Ty::Var if fname == "dataset" => {
                             "name the dataset without quotes, as in `dataset(wages)`. `datasets()` lists them".to_string()
+                        }
+                        // `help` takes a name that is no variable either.
+                        _ if fname == "help" => {
+                            "write the name of a function or a package, as in `help(reg)`, or its name in quotes, as in `help(\"dist.normal\")`".to_string()
                         }
                         // A function that takes a causal graph names a node of the graph
                         // (release 0.10.0, steps 14 and 15).

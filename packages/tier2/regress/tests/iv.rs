@@ -112,6 +112,7 @@ fn in_context<T>(
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let frame = Frame::new(table.clone());
     let mut extra: Vec<&str> = Vec::new();
@@ -1961,6 +1962,7 @@ fn nothing_instrumented_is_least_squares_to_the_bit() {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let design = Design::build(&mut ctx, &Frame::new(card.clone()), &formula(text), &[]).unwrap();
     let ols = Ols.fit(&mut ctx, &design).unwrap();

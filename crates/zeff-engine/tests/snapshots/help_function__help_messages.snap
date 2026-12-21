@@ -1,0 +1,111 @@
+---
+source: crates/zeff-engine/tests/help_function.rs
+expression: all
+---
+## help(ttest)
+error[Z0101]: no function or package is called `ttest`
+ --> scripts/main.zeff:1:6
+  |
+1 | help(ttest)
+  |      ^^^^^ no page of this name
+  |
+  = help: did you mean `t_test`?
+
+## help("nothing like it")
+error[Z0101]: no function or package is called `nothing like it`
+ --> scripts/main.zeff:1:6
+  |
+1 | help("nothing like it")
+  |      ^^^^^^^^^^^^^^^^^ no page of this name
+  |
+  = help: `zeff help` lists the commands, and `zeff help data` the functions of a package
+
+## help("TestResult.vif")
+error[Z0101]: `vif` is not called on a value of type `TestResult`
+ --> scripts/main.zeff:1:6
+  |
+1 | help("TestResult.vif")
+  |      ^^^^^^^^^^^^^^^^ no page of this name
+  |
+  = help: it is `vif(fit: RegFit)`, and `zeff help vif` prints its page
+
+## help("Fram.append")
+error[Z0101]: `append` is not called on a value of type `Fram`
+ --> scripts/main.zeff:1:6
+  |
+1 | help("Fram.append")
+  |      ^^^^^^^^^^^^^ no page of this name
+  |
+  = help: it is `append(list: List)` or `append(data: Frame)`, and `zeff help append` prints its page
+
+## help("")
+error[Z0101]: `help` was given no name
+ --> scripts/main.zeff:1:6
+  |
+1 | help("")
+  |      ^^ an empty text
+  |
+  = help: name a function, as in `help(reg)`, or a package, as in `help(data)`
+
+## help(dist.normal)
+error[Z0401]: `help` takes a name with a point in quotes
+ --> scripts/main.zeff:1:6
+  |
+1 | help(dist.normal)
+  |      ^^^^^^^^^^^ a name with a point
+  |
+  = help: write `help("dist.normal")`
+
+## help(name: RegFit.vif)
+error[Z0401]: `help` takes a name with a point in quotes
+ --> scripts/main.zeff:1:12
+  |
+1 | help(name: RegFit.vif)
+  |            ^^^^^^^^^^ a name with a point
+  |
+  = help: write `help("RegFit.vif")`
+
+## help(1)
+error[Z0401]: `name` of `help` must be a Var or Str, but this is an Int
+ --> scripts/main.zeff:1:6
+  |
+1 | help(1)
+  |      ^ an Int
+  |
+  = help: write the name of a function or a package, as in `help(reg)`, or its name in quotes, as in `help("dist.normal")`
+
+## help()
+error[Z0406]: `help` needs `name`
+ --> scripts/main.zeff:1:1
+  |
+1 | help()
+  | ^^^^ `name` is missing
+  |
+  = help: usage: `help(name)`
+
+## let page = help(reg)
+error[Z0206]: this gives no value, so it cannot be bound
+ --> scripts/main.zeff:1:12
+  |
+1 | let page = help(reg)
+  |            ^^^^^^^^^ its type is Nothing
+  |
+  = help: `print` and the other statements that print or warn return nothing. Use the value they were given
+
+## version(1)
+error[Z0407]: `version` takes 0 arguments, but more were given
+ --> scripts/main.zeff:1:9
+  |
+1 | version(1)
+  |         ^ one too many
+  |
+  = help: usage: `version()`
+
+## version() + 1
+error[Z0215]: `+` does not apply to text
+ --> scripts/main.zeff:1:1
+  |
+1 | version() + 1
+  | ^^^^^^^^^^^^^ text in arithmetic
+  |
+  = help: `join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`

@@ -12,6 +12,7 @@ n_missing,core.do,not run
 is_missing,core.do,not run
 attempt,,nothing to compare
 timer,,nothing to compare
+help,,nothing to compare
 iterate,,nothing to compare
 seed,,nothing to compare
 note,,nothing to compare

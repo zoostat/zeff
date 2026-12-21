@@ -44,6 +44,7 @@ fn try_with(body: Body, values: Vec<Option<Value>>) -> Result<Value, Fail> {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     body(
         &mut ctx,

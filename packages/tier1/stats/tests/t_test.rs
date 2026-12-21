@@ -44,6 +44,7 @@ fn with_context<T>(f: impl FnOnce(&mut CallContext<'_>) -> T) -> T {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     f(&mut ctx)
 }

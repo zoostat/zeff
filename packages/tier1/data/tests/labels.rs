@@ -438,6 +438,7 @@ fn label_call(frame: Frame, var: &str, labels: Value) -> Result<Frame, String> {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let args = Args {
         values: vec![

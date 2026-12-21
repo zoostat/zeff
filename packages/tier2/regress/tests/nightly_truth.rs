@@ -153,6 +153,7 @@ fn fit(table: &Table, kind: &str) -> Fit {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let (se, cluster) = if kind == "cluster" {
         (None, Some(Value::Var("g".to_string())))
@@ -350,6 +351,7 @@ fn fit_panel(table: &Table) -> Fit {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let args = Args {
         values: vec![
@@ -506,6 +508,7 @@ fn fit_staff(table: &Table, instrumented: bool, kind: &str) -> Fit {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     let frame = Some(Value::Frame(Frame::new(table.clone())));
     let model = Some(Value::Formula(formula(text)));
@@ -688,6 +691,7 @@ fn the_anderson_rubin_set_covers_under_a_weak_instrument() {
             statement: 1,
             width: zeff_core::display::PAGE_WIDTH,
             shown: None,
+            own_help: None,
         };
         let designs = Designs::build(
             &mut ctx,

@@ -49,6 +49,7 @@ fn call(p: Value, method: Option<&str>) -> Result<Value, Fail> {
         statement: 1,
         width: zeff_core::display::PAGE_WIDTH,
         shown: None,
+        own_help: None,
     };
     p_adjust(&mut ctx, args)
 }
