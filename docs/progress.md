@@ -153,3 +153,13 @@ Step 31 gave every statement an identity that is in the run record, kept what ea
 **For the owner.** Nothing to decide.
 
 **Next.** Step 35, `[function]` (model 2 · medium): `zeff cite`.
+
+## 20 and 21 December 2026, the planning session: Zemp Studio's window and Zemp Lite's look (#423, #425)
+
+**Done.** Two decisions recorded, outside the release's steps; no code changed. #423: Zemp Studio's window and its plain style, the design brought to the review at the close of 1.5. #425: Zemp Lite's look revamped after an audit against similar editors. It sets five kinds of control, one edge to every button (no second line round it, at rest or with the focus, in either theme), tables as wide as their contents, and the landing page as the only centred screen, in the owner's words. The audit, its pictures and its checks are in `~/dev/handbook/zemp-lite-look-audit/`; the draft plan of Zemp Lite 0.5 gains steps 3a and 3b for it.
+
+**Green.** Documents only; CI green on dfd3a0fc.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Release 0.11.0, step 35, `[function]` (model 2 · medium): `zeff cite`.
