@@ -469,6 +469,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 430 | Generalized quantile regression: a method of `quantile_reg`, at 1.14 | Decided: Powell's estimator (2020), in which the controls bear on the chance that a row lies below the quantile and not on what the effect means, joins the plan as `method: generalized` of `quantile_reg`, not as a function of its own; at 1.14, beside quantile regression with instruments, an exception to #113's place for methods found only in Stata, since a Stata reference can be had; the option names and the search are settled at the checklist of 1.14, which starts from what the replication showed, at the end of the entry | decided 21 December 2026 (the owner: “Add it”); the reference in Stata is due at the opening of 1.14 |
 | 431 | Tests across quantiles: a constant effect, no effect, dominance and exogeneity | Decided: they join the plan with the fits they test, equality of the coefficients across quantiles with `quantile_reg` at 1.2 and the four tests of a treatment with instruments at 1.14; the names, the statistic and the critical values are settled at those checklists | decided 21 December 2026 (the owner: “yes, record them”) |
 | 432 | The option word `each` of `arrange(legend:)`, now that `each` is a reserved word | Recommended A: another word for the option, `legend: shared \| separate`; B: a reserved word may stand as an option word after a colon | open; raised 21 December 2026 at step 37 of 0.11.0; S4; deadline 1.2 |
+| 433 | Example projects: six complete studies listed with Zeff and Zemp Lite, each opened once it is downloaded | Decided: Snow's cholera (1855), the Challenger O-rings (1989), the training course (`staff`), engagement (`engagement`), working from home (Bloom and others, 2015) and Project STAR (Krueger, 1999); all six stand in the list, none is carried in the engine or the app, and each is fetched only when the user asks for it; each is a finished project, its data, scripts, plots, tables and a paper that tells the history of the research with its results and findings, and passes `zeff verify`; Project STAR is also the article's case study (#155) | decided 21 December 2026 (the owner: "Record six and I want those will be listed in the project but available if downloaded"); 0.15.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -518,7 +519,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 158 | Testing a causal graph's implied independencies against the data | Recommended A: an option `data:` on `g.implied_independencies()` at 0.10.0 that tests each one, held to dagitty's local tests | decided 27 November 2026 (option A, as recommended); built at 0.10.0, step 18 |
 | 157 | Packages written in Zeff during 1.x, beside the ruling of #123 | Recommended B: Zeff-source packages at 1.6 as #8 once recommended, WebAssembly components at 2.0; A: #123 stands | open; the owner's word; deadline 1.1 |
 | 156 | When the article is submitted | Recommended A: a preprint at 1.0.0 and the submission at 1.1; B: submit at 1.0.0; C: wait for a wider range of methods | open; the owner's word; deadline 1.0.0 |
-| 155 | The article's case study and its replication project | Recommended A: one published study with openly licensed data replicated end to end, and the article itself a project that `zeff verify` re-runs within an hour; the study is the owner's choice | open; the study is the owner's word; deadline the opening of 0.15.0 (moved from 0.11.0 by the owner's word of 13 December 2026) |
+| 155 | The article's case study and its replication project | Decided: Project STAR, the class-size trial of Tennessee, after Krueger (1999), its data CC0 at Harvard Dataverse, replicated end to end as one of the example projects of #433; the article itself stays a project that `zeff verify` re-runs within an hour | decided 21 December 2026 (put to the owner with #433, who recorded the six); 0.15.0 |
 | 154 | Independent checking of the numerical core | Recommended A: the owner reads the reference scripts of the estimators and runs the Stata references himself by 0.10.0; an outside audit of the kernels and the variance layer, published, before submission | open; deadline 1.0.0 |
 | 153 | The NIST Statistical Reference Datasets in the validation suite | Recommended A: the linear-regression, univariate and analysis-of-variance problems at 0.9.0, accuracy as the log relative error, with R's and Stata's beside it | decided 21 November 2026 (option A, on the recommendation); built at 0.9.0, step 36 |
 | 152 | A home in a standard repository: an R package on CRAN and a Python wheel on PyPI | Recommended A: both at 1.0.0, the R package running a script or project and returning frames and results | decided 27 November 2026 (option A, as recommended); placed in release 0.12.0 with #162; the Python wheel moved to 1.1 by #370 |
@@ -3543,6 +3544,8 @@ The journal asks for a non-trivial case study and for replication material that 
 **Recommended: A.** The choice of study is the owner's. Deadline 0.11.0, the release of `zeff verify`.
 
 **Moved to the opening of 0.15.0 on 13 December 2026.** The owner's words, shown the questions of the opening of 0.11.0: "Postpone to later releases if possible". The study is needed for the article, which is not submitted before 1.0.0 (#156), and for nothing the engine builds: 0.11.0 proves `zeff verify` and the replication packages on a sample project of the shipped data. Named by the opening of 0.15.0, the replication is built during that release, the last in which what it finds can still change a name (#252). It cannot go later without meeting the frozen names; and since a published study is the hardest outside test the engine meets before 1.0, an earlier choice leaves more room to mend what it finds.
+
+*Decided (21 December 2026).* Project STAR, put to the owner with the six projects of #433: he was told that recording the six would record this choice with them unless he said otherwise, and he recorded the six. The study has what option A asks for: raw files under an open licence (CC0, Harvard Dataverse, doi:10.7910/DVN/SIWH9F), the cleaning, pupils followed over four years, school effects, the class drawn by lot as instrument for the class attended (Krueger, 1999, *Quarterly Journal of Economics* 114, 497–532), and a causal graph. It is his to change until the opening of 0.15.0.
 
 ### 156. When the article is submitted
 
@@ -9696,3 +9699,35 @@ Raised on 21 December 2026 at step 37 of release 0.11.0, which reserved `each` f
 | B. A reserved word may stand as an option word after a colon | The row stands | A rule of the grammar for one word; `each` would mean two things once #80 is built, and the editors' grammars follow |
 
 *Recommendation.* A. Deadline: 1.2, when `arrange` is built. No normative text changes now (#40).
+
+### 433. Example projects: six complete studies, listed and opened once downloaded
+
+Raised on 21 December 2026 by the owner: "Propose some new projects those can be shipped with zeff (Also some may be replication study)". Zeff ships eleven sample projects, which are the tests of its releases, and Zemp Lite opens on one Scratch project; neither holds a complete study. Nineteen projects were proposed, six of them to come first, with the licence of each dataset read from its archive's own record; the proposal is in the owner's handbook, outside the repository. The owner: "Record six and I want those will be listed in the project but available if downloaded. These projects should be complete with codes, plot, tables, and paper (in the paper history of this research along with the results findings etc should be written."
+
+*Decided: the six.*
+
+| Project | The study | Data and licence | The answer it is held to |
+| --- | --- | --- | --- |
+| Cholera and the water companies | Snow, 1855 | The tables of his book; public domain | 315 against 37 deaths in 10,000 houses |
+| The Challenger O-rings | Dalal, Fowlkes and Hoadley, 1989 | UCI archive, CC BY 4.0 | The published logistic fit |
+| What did the training course do? | `staff`, shipped | Synthetic, CC0 | 4.5, the effect the data were made with |
+| Is engagement one thing? | `engagement`, shipped | Synthetic, CC0 | Alpha 0.8469, the value in the population |
+| Working from home at a call centre | Bloom, Liang, Roberts and Ying, 2015 | Harvard Dataverse, CC0 | The published tables; 13% higher performance |
+| Small classes in Tennessee | Project STAR; Krueger, 1999 | Harvard Dataverse, CC0 | The published tables |
+
+*Decided: how they reach the reader.*
+
+1. All six stand in a list, in Zemp Lite's page of projects and at the command line, each with its question, its source, its licence, its size and whether it is on this computer.
+2. None travels inside the engine or the app, whatever its size. A project is fetched when the user presses **Download** or names it, never before; it is checked against its published hash, kept, and works without a network from then on. This takes the place of the rule first proposed, in which the small ones travelled inside.
+3. A downloaded project opens as a project of the user's own, to be changed at will; the list can give a fresh copy.
+
+*Decided: what each one holds.* A finished study, not an example of a function:
+
+1. the data as the source gives them, with the source, the licence and the citation beside them, and the script that cleans them;
+2. numbered scripts, short enough to read in one sitting;
+3. its plots and its tables, written by the scripts;
+4. a paper, in our own words: the history of the research (the question as it stood, who asked it, how the study was done, what became of its finding), then the data, the method, the results with their tables and figures, the findings and their limits, and the references; every figure in it comes from the scripts;
+5. for a published study, each published figure beside Zeff's, every difference explained;
+6. the run record of its author, so that `zeff verify` answers *identical*; a project that does not is not published.
+
+*Where and when.* 0.15.0, with the Zemp Lite that carries it (0.9, #366), beside the page of the article's examples (#368). They are written before then in the handbook folder, on released engines, and what they find is reported to the release then open. The word for the list, the option of `zeff new`, and where the files are published are settled at the checklist of 0.15.0. At its opening, section 8.5 of the Engine and Project Specification, row 0.15.0 of its section 14 and sections 5 and 15 of the Zemp Specification are amended, logged; no normative text changes now (#40).
