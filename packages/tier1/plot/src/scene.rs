@@ -54,6 +54,26 @@
 //! a scene ([`crate::drawing`], from step 21b) has neither, and so no exported figure carries a
 //! row of the data.
 //!
+//! **What a mark stands for** (open decision #350, point 2; release 0.11.0, step 39). A mark
+//! that is drawn from several rows, or that shows a number the page does not place, says so
+//! in the `values` of its layer: a list of named numbers, one for each mark. A bin of a
+//! histogram, a bar that counts rows and a box each have `count`, the rows it is drawn from; a
+//! bar that counts rows has `share` too, its count as a share of the rows counted in its
+//! panel; and an estimate of `coef_plot` or of the plot of an event study has `se` and `p`,
+//! its standard error and its p value. With the places of the mark these are what a viewer
+//! shows under the pointer: a bin reaches half its `span` to either side of its `x`, a box
+//! has its five numbers in `low`, `middle`, `y` and `whiskers`, and an interval its ends in
+//! `low` and `y`. A layer with nothing more to say has no `values`, and its JSON no such
+//! key, so that a scene written before them reads as it did. Like the rows, they belong to
+//! the viewer's scene alone.
+//!
+//! A layer whose marks the engine computed from several rows says which computation in
+//! `computed`: `bins`, `count`, `boxplot`, `density` or `fit`. Such a mark is read by its
+//! places and its `values` and has no row of its own: where the layer has `rows` all the
+//! same (a curve, a box), each names the first row of the group its mark belongs to, which
+//! is how a viewer finds the group's colour and key. A layer without `computed` draws one
+//! mark from one row.
+//!
 //! **Reserved for later** (F3 and F4). Version 1 keeps four names for what later releases
 //! draw: `frame` on the scene, the place of a scene in an animation; `z` on a layer, a third
 //! coordinate, with `projection` on its panel; and `crs` on a panel, the coordinate system of a
@@ -364,7 +384,41 @@ pub struct Layer {
     /// Whether the line of the layer is the curve of a density: a theme that tints its
     /// areas tints the area under it, down to zero.
     pub dense: bool,
+    /// What each mark stands for beyond its place (open decision #350, point 2): the rows a
+    /// bin, a counted bar or a box is drawn from, a counted bar's share, the standard error
+    /// and the p value of an estimate. Empty for a layer with nothing more to say.
+    pub values: Vec<Shown>,
+    /// How the engine computed the marks from several rows, where it did: `bins`, `count`,
+    /// `boxplot`, `density` or `fit`. `None` for a layer that draws one mark from one row.
+    pub computed: Option<&'static str>,
 }
+
+/// A number of each mark of a layer that a viewer shows under the pointer.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Shown {
+    /// What it is, as a reader of the scene asks for it: `count`, `share`, `se`, `p`.
+    pub name: String,
+    /// The words it is shown by.
+    pub title: String,
+    /// The number of each mark, in the order of the marks; not a number where there is none.
+    pub values: Vec<f64>,
+}
+
+impl Shown {
+    /// As the scene writes it: `name`, `title` and `values`, a value that is no number
+    /// `null`.
+    fn json(&self) -> Json {
+        Json::Object(vec![
+            ("name", Json::text(self.name.as_str())),
+            ("title", Json::text(self.title.as_str())),
+            ("values", Json::numbers(&self.values)),
+        ])
+    }
+}
+
+/// The name of the rows a mark is drawn from, and of a counted bar's share of its panel's.
+pub const COUNT: &str = "count";
+pub const SHARE: &str = "share";
 
 /// What the interval a layer draws is (decision #118, F11): its kind, and its level where
 /// the engine computed it.
@@ -1482,6 +1536,10 @@ struct Bars {
     /// For bars shown as shares: the bars left out because, at their `x`, a value is below
     /// zero or the total is not above it, and at how many values of `x`.
     unfit: (usize, usize),
+    /// For bars that count rows, and for the bins of a histogram: the rows of each.
+    count: Vec<f64>,
+    /// For bars that count rows: the rows of each as a share of those counted in its panel.
+    share: Vec<f64>,
 }
 
 /// The bars of a layer. Each row with an `x` and a `y` is a bar from zero to its `y`; where
@@ -1582,6 +1640,15 @@ fn bars(
     }
     let places: Vec<f64> = items.iter().map(|item| item.x).collect();
     let wide = width * resolution(&places, alone);
+    // The rows counted in each panel, which a counted bar is a share of.
+    let counted = cy.is_none();
+    let rows_of = |panel: usize| -> f64 {
+        items
+            .iter()
+            .filter(|item| item.panel == panel)
+            .map(|item| item.value)
+            .sum()
+    };
     let mut start = 0;
     while start < items.len() {
         let mut end = start + 1;
@@ -1593,12 +1660,17 @@ fn bars(
         }
         let here = &items[start..end];
         let x = here[0].x;
+        let in_panel = if counted { rows_of(here[0].panel) } else { 0.0 };
         let push = |out: &mut Bars, item: &Item, at: f64, low: f64, high: f64, span: f64| {
             out.points.x.push(at);
             out.points.y.push(high);
             out.points.rows.push(item.row);
             out.low.push(low);
             out.span.push(span);
+            if counted {
+                out.count.push(item.value);
+                out.share.push(item.value / in_panel);
+            }
         };
         match how {
             Arrangement::Dodge => {
@@ -1934,12 +2006,13 @@ fn binned(
                 edges[i] = (height(above), height(above + counts[bin]));
                 above += counts[bin];
             }
-            for ((_, row, _), (low, high)) in here.iter().zip(edges) {
+            for ((_, row, counts), (low, high)) in here.iter().zip(edges) {
                 out.points.x.push(bins.middle(bin));
                 out.points.y.push(high);
                 out.points.rows.push(*row);
                 out.low.push(low);
                 out.span.push(bins.width);
+                out.count.push(counts[bin] as f64);
             }
         }
         from = to;
@@ -1963,6 +2036,8 @@ struct Boxes {
     beyond: Vec<(usize, f64)>,
     /// The values beyond the whiskers that are not drawn, where the script asks for none.
     hidden: usize,
+    /// The rows of each box: the values its five numbers are of.
+    count: Vec<f64>,
 }
 
 /// The five numbers of a box, of values in order: the lower hinge, the median, the upper
@@ -2099,6 +2174,7 @@ fn boxed(
             out.span.push(slot);
             out.middle.push(median);
             out.whiskers.push(ends);
+            out.count.push(values.len() as f64);
             if outliers {
                 out.beyond
                     .extend(outside.into_iter().map(|value| (this, value)));
@@ -3309,6 +3385,16 @@ fn dealt(layer: &Layer, of: &[usize], panel: usize) -> Layer {
         own_width: layer.own_width,
         binned: layer.binned,
         dense: layer.dense,
+        values: layer
+            .values
+            .iter()
+            .map(|shown| Shown {
+                name: shown.name.clone(),
+                title: shown.title.clone(),
+                values: pick(&shown.values),
+            })
+            .collect(),
+        computed: layer.computed,
     }
 }
 
@@ -3460,6 +3546,14 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
         // For bars, how far each reaches along `x`, and whether they count rows.
         let mut span: Vec<f64> = Vec::new();
         let mut counted = false;
+        // What each mark stands for beyond its place: the rows it is drawn from, and for a
+        // bar that counts rows its share of them.
+        let mut stands_for: Vec<Shown> = Vec::new();
+        let said = |name: &str, values: Vec<f64>| Shown {
+            name: name.to_string(),
+            title: name.to_string(),
+            values,
+        };
         // For boxes: the median of each, the ends of its whiskers, and the values beyond.
         let mut middle: Vec<f64> = Vec::new();
         let mut whiskers: Vec<(f64, f64)> = Vec::new();
@@ -3509,6 +3603,7 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
             middle = drawn.middle;
             whiskers = drawn.whiskers;
             beyond = drawn.beyond;
+            stands_for.push(said(COUNT, drawn.count));
             Some(drawn.points)
         } else if layer.mark == Mark::Errorbars {
             // An interval at each row's `x`, from `low` to `high`; side by side where the
@@ -3674,6 +3769,7 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
                     }
                     low = drawn.low;
                     span = drawn.span;
+                    stands_for.push(said(COUNT, drawn.count));
                     Some(drawn.points)
                 }
                 (_, Some(x)) => {
@@ -3723,6 +3819,10 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
                     }
                     low = drawn.low;
                     span = drawn.span;
+                    if counted {
+                        stands_for.push(said(COUNT, drawn.count));
+                        stands_for.push(said(SHARE, drawn.share));
+                    }
                     Some(drawn.points)
                 }
                 (_, None) => Some(Drawn::default()),
@@ -4109,7 +4209,42 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
             span.clear();
             line.clear();
             label.clear();
+            stands_for.clear();
         }
+        // What the plot has a viewer show of each row of its frame (`coef_plot`): the value
+        // in the row each mark is drawn from, for a layer that draws that frame row by row.
+        // A layer that computes its marks from several rows (bins, a density, a fitted line,
+        // a box) has no one row to show the value of.
+        let computed = match (layer.mark, &layer.stat) {
+            (_, Some(Stat::Bins { .. })) => Some("bins"),
+            (_, Some(Stat::Density { .. })) => Some("density"),
+            (_, Some(Stat::Line { .. })) => Some("fit"),
+            (Mark::Box(_), _) => Some("boxplot"),
+            _ if counted => Some("count"),
+            _ => None,
+        };
+        if computed.is_none()
+            && layer.data.is_none()
+            && points.rows.len() == points.x.len().max(points.y.len())
+        {
+            for (variable, title) in &plot.shown {
+                if let Some(column) = plot.frame.table.column(variable) {
+                    stands_for.push(Shown {
+                        name: variable.clone(),
+                        title: title.clone(),
+                        values: points
+                            .rows
+                            .iter()
+                            .map(|row| number(column, *row).unwrap_or(f64::NAN))
+                            .collect(),
+                    });
+                }
+            }
+        }
+        // A list is one number for each mark, or it is not written.
+        stands_for.retain(|shown| {
+            !shown.values.is_empty() && shown.values.len() == points.x.len().max(points.y.len())
+        });
         layers.push(Layer {
             mark: layer.mark,
             x: points.x,
@@ -4165,6 +4300,8 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
             own_width: layer.width.is_some(),
             binned: matches!(layer.stat, Some(Stat::Bins { .. })),
             dense: matches!(layer.stat, Some(Stat::Density { .. })),
+            values: stands_for,
+            computed,
         });
         kept.push(points.rows);
     }
@@ -5165,6 +5302,26 @@ impl Scene {
                                                                 )),
                                                                 _ => None,
                                                             })
+                                                            // How the marks were computed
+                                                            // from several rows, where
+                                                            // they were.
+                                                            .chain(l.computed.map(|how| {
+                                                                ("computed", Json::text(how))
+                                                            }))
+                                                            // What each mark stands for
+                                                            // beyond its place, where the
+                                                            // layer has anything to say.
+                                                            .chain((!l.values.is_empty()).then(|| {
+                                                                (
+                                                                    "values",
+                                                                    Json::List(
+                                                                        l.values
+                                                                            .iter()
+                                                                            .map(Shown::json)
+                                                                            .collect(),
+                                                                    ),
+                                                                )
+                                                            }))
                                                             .collect(),
                                                         )
                                                     })
@@ -6239,6 +6396,7 @@ pub fn start(frame: Frame, mappings: Vec<PlotMapping>, constants: Vec<PlotConsta
         },
         figure: Some(zeff_core::value::FigureWriter(crate::figure::write)),
         made: Vec::new(),
+        shown: Vec::new(),
         diagram: None,
     };
     describe(&mut plot);

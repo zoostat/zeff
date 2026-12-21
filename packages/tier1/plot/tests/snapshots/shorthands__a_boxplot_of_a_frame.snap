@@ -65,7 +65,15 @@ expression: "written(&all[2].0).unwrap()"
           "whiskers": [
             [2.1, 16.4]
           ],
-          "beyond": []
+          "beyond": [],
+          "computed": "boxplot",
+          "values": [
+            {
+              "name": "count",
+              "title": "count",
+              "values": [8]
+            }
+          ]
         }
       ]
     }

@@ -67,6 +67,14 @@ expression: "boxed(of(&[1.0, 2.0, 3.0, 4.0, 100.0]), None, \"v\", boxes(true)).j
           ],
           "beyond": [
             [0, 100]
+          ],
+          "computed": "boxplot",
+          "values": [
+            {
+              "name": "count",
+              "title": "count",
+              "values": [5]
+            }
           ]
         }
       ]

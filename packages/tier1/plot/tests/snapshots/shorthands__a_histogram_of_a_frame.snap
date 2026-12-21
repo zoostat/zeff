@@ -61,7 +61,15 @@ expression: "written(&all[0].0).unwrap()"
           "low": [0, 0, 0],
           "span": [4.766666666666667, 4.766666666666667, 4.766666666666667],
           "fill": null,
-          "position": "stack"
+          "position": "stack",
+          "computed": "bins",
+          "values": [
+            {
+              "name": "count",
+              "title": "count",
+              "values": [3, 3, 2]
+            }
+          ]
         }
       ]
     }

@@ -151,3 +151,13 @@ Two decisions outside the release's steps, no code changed. #423: Zemp Studio's 
 **For the owner.** Nothing to decide.
 
 **Next.** Step 39, `[engine]` (model 1 · high): the viewer's scene and layout step.
+
+## 21 December 2026, release 0.11.0, step 39: what a mark stands for, in the scene
+
+**Done.** Step 39 was too large for one commit and is split in three in the checklist: 39 (this one), 39a (a kept plot laid out within given limits and without given groups) and 39b (the causal graph's parts and paths). At 39 the scene of a plot says what each mark stands for beyond its place: a bin of a histogram, a bar that counts rows and a box each say how many rows they are drawn from, a counted bar says its share of the rows of its panel, and each estimate of `coef_plot` (of one fit, of several, and of an event study) says its standard error and its p value. A layer whose marks the engine computed from several rows says which computation (`bins`, `count`, `boxplot`, `density`, `fit`), so that a viewer never shows a row for such a mark. The web host's `scene` message gives all of it for a kept plot, with no run. No printed page and no drawn file changed.
+
+**Green.** The full routine: 3985 tests in 479 programs, 10 parts of 10. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,442,131 bytes, 6 kB more. Conformance: nine digests of scenes and kept plots changed as meant and are stored; every printed page and drawn file is as it was.
+
+**For the owner.** Nothing to decide. One choice taken, yours to overturn: on a figure of odds ratios the standard error shown is that of the ratio, exp(b) × se(b), as the table of `summary(exponentiate: true)` prints it (#217), and not that of the coefficient.
+
+**Next.** Step 39a, `[engine]` (model 1 · high): the layout step, a kept plot within given limits and without given groups.

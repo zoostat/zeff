@@ -761,6 +761,224 @@ fn a_plot_is_given_as_its_scene() {
 
 // ----- each statement of a run (open decision #175, C5; release 0.9.0, step 26a) -----
 
+// ----- what a mark stands for, read without a run (open decision #350, points 2 and 7;
+// release 0.11.0, step 39) -----
+
+/// The sample project of the plots, as the project holds it.
+const PLOTS_SAMPLE: &str = include_str!("../../../samples/plots/scripts/main.zeff");
+
+/// The script of the sample with each of its fifteen figures kept under a name and no file
+/// written: the statements that only export are left out, and the two figures the sample
+/// exports without naming them are named.
+fn figures_of_the_sample() -> String {
+    let mut script = String::new();
+    for line in PLOTS_SAMPLE.lines() {
+        let name = line.split('.').next().unwrap_or_default();
+        let only_exports = line.contains(".export(")
+            && !name.is_empty()
+            && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+            && line[name.len()..].starts_with(".export(");
+        if only_exports {
+            continue;
+        }
+        script.push_str(line);
+        script.push('\n');
+    }
+    for (written, named) in [
+        (
+            "w2010.scatter(educ, log(wage), fit: linear, color: union).export(\"output/fig14_scatter.svg\")",
+            "let shorthand = w2010.scatter(educ, log(wage), fit: linear, color: union)",
+        ),
+        (
+            "fit.coef_plot().export(\"output/fig15_coefficients.svg\")",
+            "let coefficients = fit.coef_plot()",
+        ),
+    ] {
+        assert_eq!(script.matches(written).count(), 1, "{written}");
+        script = script.replace(written, named);
+    }
+    assert!(!script.contains(".export("));
+    script
+}
+
+/// The numbers of a member of a layer of a scene, `null` as not a number.
+fn numbers_of(layer: &zeff_engine::result_schema::json::Json, member: &str) -> Vec<f64> {
+    layer
+        .get(member)
+        .and_then(|list| list.as_array())
+        .map(|list| {
+            list.iter()
+                .map(|n| n.as_float().unwrap_or(f64::NAN))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The values a layer says under a name, if it says them.
+fn said_of(layer: &zeff_engine::result_schema::json::Json, name: &str) -> Option<Vec<f64>> {
+    layer
+        .get("values")?
+        .as_array()?
+        .iter()
+        .find(|shown| shown.get("name").and_then(|n| n.as_str()) == Some(name))
+        .map(|shown| numbers_of(shown, "values"))
+}
+
+#[test]
+fn every_figure_of_the_plots_sample_gives_its_values_without_a_run() {
+    let host = Host::new("demo");
+    let (told, done) = run(&host, &figures_of_the_sample(), None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    let events = told.len();
+    let listed = plots_of(&done);
+    for name in [
+        "schooling",
+        "logged",
+        "by_union",
+        "by_hours",
+        "sized",
+        "by_industry",
+        "trend",
+        "industries",
+        "shape",
+        "boxes",
+        "stacked",
+        "grid",
+        "panels",
+        "shorthand",
+        "coefficients",
+    ] {
+        assert!(
+            listed.contains(&format!("\"name\": \"{name}\"")),
+            "{name} in {listed}"
+        );
+    }
+    let figures = listed.matches("\"index\": ").count();
+    assert!(figures >= 15, "{listed}");
+    // What each kind of layer is read by, and how often it was met.
+    let (mut by_row, mut counted, mut boxed, mut curves, mut fixed, mut estimates) =
+        (0, 0, 0, 0, 0, 0);
+    for index in 0..figures {
+        let line = host.plot_scene(index);
+        let scene = parsed(&line);
+        let panels = scene
+            .get("scene")
+            .and_then(|scene| scene.get("panels"))
+            .and_then(|panels| panels.as_array())
+            .unwrap_or_else(|| panic!("no panels in figure {index}"));
+        for panel in panels {
+            for layer in panel.get("layers").and_then(|l| l.as_array()).unwrap() {
+                let mark = layer.get("mark").and_then(|m| m.as_str()).unwrap();
+                let marks = numbers_of(layer, "x")
+                    .len()
+                    .max(numbers_of(layer, "y").len());
+                let rows = layer
+                    .get("rows")
+                    .and_then(|rows| rows.as_array())
+                    .map_or(0, |rows| rows.len());
+                let at = format!("figure {index}, {mark}");
+                let computed = layer.get("computed").and_then(|how| how.as_str());
+                match (mark, computed) {
+                    // A bin holds its rows between `x` less half its `span` and `x` and
+                    // half its `span`, and says how many they are; so does a bar that
+                    // counts rows.
+                    ("bars", Some("bins" | "count")) => {
+                        let count = said_of(layer, "count").unwrap_or_else(|| panic!("{at}"));
+                        assert_eq!((count.len(), rows), (marks, 0), "{at}");
+                        assert_eq!(numbers_of(layer, "span").len(), marks, "{at}");
+                        assert!(count.iter().all(|n| *n >= 0.0 && n.fract() == 0.0), "{at}");
+                        counted += 1;
+                    }
+                    // A box has its five numbers and says how many values they are of.
+                    ("boxplot", Some("boxplot")) => {
+                        let count = said_of(layer, "count").unwrap_or_else(|| panic!("{at}"));
+                        assert_eq!(count.len(), marks, "{at}");
+                        for member in ["low", "middle", "y"] {
+                            assert_eq!(numbers_of(layer, member).len(), marks, "{at}, {member}");
+                        }
+                        assert!(layer.get("whiskers").is_some(), "{at}");
+                        boxed += 1;
+                    }
+                    // A curve the engine computed is read by its places, and says nothing
+                    // of a row.
+                    ("lines" | "ribbon", Some("density" | "fit")) => {
+                        assert!(marks > 0 && layer.get("values").is_none(), "{at}");
+                        curves += 1;
+                    }
+                    // A line across the panel and a word set at a place are where the
+                    // script put them.
+                    ("hline" | "vline" | "text", None) if rows == 0 => fixed += 1,
+                    // Every other mark is drawn from one row and read by it, and an
+                    // estimate says its standard error and its p value beside it.
+                    (_, None) => {
+                        assert!(
+                            rows == marks && marks > 0,
+                            "{at}: {rows} rows, {marks} marks"
+                        );
+                        if let Some(errors) = said_of(layer, "se") {
+                            let p = said_of(layer, "p").unwrap_or_else(|| panic!("{at}"));
+                            assert_eq!((errors.len(), p.len()), (marks, marks), "{at}");
+                            assert!(errors.iter().all(|e| *e > 0.0), "{at}");
+                            assert!(p.iter().all(|p| (0.0..=1.0).contains(p)), "{at}");
+                            estimates += 1;
+                        }
+                        by_row += 1;
+                    }
+                    (_, Some(how)) => panic!("{at}: computed as `{how}`"),
+                }
+            }
+        }
+    }
+    assert!(
+        by_row >= 15 && counted >= 1 && boxed >= 1 && curves >= 3 && fixed >= 3 && estimates == 2,
+        "{by_row} by row, {counted} counted, {boxed} boxed, {curves} curves, {fixed} fixed, {estimates} of estimates"
+    );
+    // No run was made for any of it: nothing more was told.
+    assert_eq!(told.len(), events);
+}
+
+#[test]
+fn the_scene_of_a_kept_plot_says_what_its_marks_stand_for() {
+    let host = Host::new("demo");
+    let (_, done) = run(
+        &host,
+        "let d = frame(x = [1.0, 2, 3, 4, 5, 6, 7, 8], y = [2.1, 3.9, 6.2, 7.8, 9.0, 11.5, 13.2, 15.1], g = [\"a\", \"b\", \"a\", \"b\", \"a\", \"b\", \"a\", \"a\"])\nlet h = d.histogram(x, bins: 4)\nlet b = d.plot(x: g).bars()\nlet k = d.plot(x: g, y: y).boxplot()\nlet m = d.reg(y ~ x)\nlet c = m.coef_plot()\n",
+        None,
+        never,
+    );
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    let layer = |index: usize, at: usize| {
+        let scene = parsed(&host.plot_scene(index));
+        scene
+            .get("scene")
+            .and_then(|scene| scene.get("panels"))
+            .and_then(|panels| panels.as_array())
+            .and_then(|panels| panels[0].get("layers"))
+            .and_then(|layers| layers.as_array())
+            .map(|layers| layers[at].clone())
+            .unwrap_or_else(|| panic!("no layer {at} in figure {index}"))
+    };
+    // Eight values in four bins of two.
+    assert_eq!(said_of(&layer(0, 0), "count"), Some(vec![2.0; 4]));
+    // Five rows of `a` and three of `b`, of eight.
+    assert_eq!(said_of(&layer(1, 0), "count"), Some(vec![5.0, 3.0]));
+    assert_eq!(said_of(&layer(1, 0), "share"), Some(vec![0.625, 0.375]));
+    assert_eq!(said_of(&layer(2, 0), "count"), Some(vec![5.0, 3.0]));
+    // The slope of `y` on `x`: R's `summary(lm(y ~ x))` gives its standard error as
+    // 0.04231357226 and its p value as 9.885321917e-9 (R 4.6.0).
+    let slope = layer(3, 2);
+    let (error, p) = (
+        said_of(&slope, "se").unwrap()[0],
+        said_of(&slope, "p").unwrap()[0],
+    );
+    assert!((error - 0.042_313_572_26).abs() < 5e-12, "{error}");
+    assert!((p / 9.885_321_917e-9 - 1.0).abs() < 5e-10, "{p}");
+    // A plot that says nothing more has no such member.
+    let (_, done) = run(&host, PLOTS, None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    assert!(!host.plot_scene(0).contains("\"values\": [{"));
+}
+
 #[test]
 fn the_outcome_of_a_run_says_of_each_statement_what_its_result_is_and_what_it_depends_on() {
     let host = Host::new("demo");

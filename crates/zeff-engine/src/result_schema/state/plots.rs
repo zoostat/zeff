@@ -549,6 +549,7 @@ pub(in crate::result_schema) fn plot_state(
         // The writer of figures is the plot package's, one for every plot.
         ("figure", Json::Bool(plot.figure.is_some())),
         ("made", plot.made.keep(w)?),
+        ("shown", plot.shown.keep(w)?),
         ("diagram", plot.diagram.keep(w)?),
     ]))
 }
@@ -577,6 +578,7 @@ pub(in crate::result_schema) fn plot_restore(
         summary: field!(public, p, summary),
         figure: figure.then_some(FigureWriter(zeff_plot::figure::write)),
         made: field!(state, s, made),
+        shown: field!(state, s, shown),
         diagram: field!(state, s, diagram),
     })
 }

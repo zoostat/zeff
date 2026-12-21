@@ -2374,6 +2374,10 @@ As #84 and #119 decided for 0.11.0. The reserved words are 28, ten of them for l
 
 As #388 decided. The row of `zeff help <name>` in the table of commands, and section 9.1 after the paragraph on the page's one source, say that `--format json` and the web host give the page in its parts, as one record with a version, and that a test holds that the parts of every page, joined, are its text. The row of #388 in zeff_open_decisions.md names the step.
 
+## 21 December 2026 — zeff_language_reference.md, section 7.6: what a mark of a scene stands for (#350, points 2 and 7; release 0.11.0, step 39)
+
+As #350 decided. The paragraph "What a scene keeps for the viewer and reserves for later" gains three sentences: a layer says in `values` the rows a bin, a counted bar or a box is drawn from, a counted bar's share, and the standard error and p value of an estimate; a layer whose marks are computed from several rows says so in `computed`, and its marks have no row of their own; both are new members of version 1. The row of #350 in zeff_open_decisions.md names the step.
+
 ## 21 December 2026 — zeff_open_decisions.md: six questions of release 0.12.0 answered (#286, #289, #335, #337, #351, #352, #369, #374)
 
 Six questions were put to the owner with the draft plan of 0.12.0, and he answered: "Record all six as recommended". A dated paragraph in each entry, and its row:

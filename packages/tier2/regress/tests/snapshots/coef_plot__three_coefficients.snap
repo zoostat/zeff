@@ -74,7 +74,19 @@ expression: scene.json().write()
           "low": [0.07390887835168086, 0.020844140990372875, 0.07330050976163736],
           "span": [0, 0, 0],
           "interval": "ci 0.95",
-          "width": 0
+          "width": 0,
+          "values": [
+            {
+              "name": "se",
+              "title": "standard error",
+              "values": [0.006974367957456647, 0.0004564719504845883, 0.0013748071652318738]
+            },
+            {
+              "name": "p",
+              "title": "p value",
+              "values": [5.114460601677473e-36, 0, 0]
+            }
+          ]
         },
         {
           "mark": "points",
@@ -85,7 +97,19 @@ expression: scene.json().write()
           "shape": "circle",
           "alpha": 1,
           "data": null,
-          "rows": [1, 2, 3]
+          "rows": [1, 2, 3],
+          "values": [
+            {
+              "name": "se",
+              "title": "standard error",
+              "values": [0.0013748071652318738, 0.0004564719504845883, 0.006974367957456647]
+            },
+            {
+              "name": "p",
+              "title": "p value",
+              "values": [0, 0, 5.114460601677473e-36]
+            }
+          ]
         }
       ]
     }

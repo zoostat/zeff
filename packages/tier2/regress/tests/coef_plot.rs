@@ -84,6 +84,16 @@ fn plotted(table: &Table, text: &str, fe: Option<&str>, level: Option<f64>) -> (
     ((*fit).clone(), plot, scene)
 }
 
+/// The values of a name that a layer has for each of its marks.
+fn said<'a>(layer: &'a zeff_plot::scene::Layer, name: &str) -> &'a [f64] {
+    layer
+        .values
+        .iter()
+        .find(|shown| shown.name == name)
+        .map(|shown| shown.values.as_slice())
+        .unwrap_or_else(|| panic!("no `{name}` among {:?}", layer.values))
+}
+
 fn wages() -> Table {
     zeff_datasets::table("wages").expect("the shipped wages")
 }
@@ -125,7 +135,28 @@ fn agrees(fit: &Fit, plot: &Plot, scene: &Scene) {
         );
         // Without caps.
         assert_eq!(bars.span[j], 0.0);
+        // What a viewer shows of the estimate beside its place: the standard error and
+        // the p value of the fit's own table, with the point and with the bar (open
+        // decision #350, point 2).
+        for (layer, mark) in [(points, i), (bars, j)] {
+            assert_eq!(
+                (said(layer, "se")[mark], said(layer, "p")[mark]),
+                (fit.std_errors[at], fit.p_values[at]),
+                "{}",
+                fit.terms[at]
+            );
+        }
     }
+    assert_eq!(
+        points
+            .values
+            .iter()
+            .map(|shown| (shown.name.as_str(), shown.title.as_str()))
+            .collect::<Vec<_>>(),
+        [("se", "standard error"), ("p", "p value")]
+    );
+    // The line of no effect is drawn from no row.
+    assert!(layers[0].values.is_empty());
     // The line of no effect.
     assert_eq!(layers[0].y, [0.0]);
     // What the intervals are: recorded, and said.
@@ -435,6 +466,14 @@ fn the_event_study_holds_the_estimates_of_its_fit() {
         assert_eq!(points.y[i], fit.estimates[at], "{term}");
         let j = (0..bars.x.len()).find(|&j| bars.x[j] == period).unwrap();
         assert_eq!((bars.low[j], bars.y[j]), fit.intervals[at], "{term}");
+        // The standard error and the p value of the period's estimate.
+        for (layer, mark) in [(points, i), (bars, j)] {
+            assert_eq!(
+                (said(layer, "se")[mark], said(layer, "p")[mark]),
+                (fit.std_errors[at], fit.p_values[at]),
+                "{term}"
+            );
+        }
     }
     assert_eq!((seen, points.x.len()), (5, 5));
     // The periods in their order along the axis, the base period having none.

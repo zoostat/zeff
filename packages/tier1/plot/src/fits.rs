@@ -66,6 +66,35 @@ const C_EXPONENTIATE: usize = 3;
 pub const COEF_FIT: &str = "fit";
 pub const COEF_PLACE: &str = "place";
 
+/// The variables a plot of estimates holds for a viewer beside those it draws: the standard
+/// error and the p value of each estimate (open decision #350, point 2).
+pub const COEF_SE: &str = "se";
+pub const COEF_P: &str = "p";
+
+/// What a viewer shows of each estimate beside its place, with the words for each.
+fn shown_of_estimates() -> Vec<(String, String)> {
+    vec![
+        (COEF_SE.to_string(), "standard error".to_string()),
+        (COEF_P.to_string(), "p value".to_string()),
+    ]
+}
+
+/// The p value of an estimate of a fit, nothing where the fit has none.
+fn p_value(fit: &Fit, at: usize) -> Option<f64> {
+    fit.p_values.get(at).copied().filter(|v| !v.is_nan())
+}
+
+/// `drawn` with what a viewer shows of each estimate.
+fn showing(ctx: &CallContext<'_>, drawn: Value) -> Result<Value, Fail> {
+    let Value::Plot(plot) = drawn else {
+        return Err(internal(ctx, "the plot of the estimates is no plot"));
+    };
+    let mut plot: Plot = (*plot).clone();
+    plot.shown = shown_of_estimates();
+    describe(&mut plot);
+    Ok(Value::Plot(Rc::new(plot)))
+}
+
 /// How a coefficient plot shows its numbers: as they are, with a line at nought, or
 /// exponentiated, as ratios on a logarithmic axis with a line at one.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -80,6 +109,18 @@ impl Shown {
         } else {
             x
         }
+    }
+
+    /// The standard error of an estimate as it is shown: that of the coefficient, and of a
+    /// ratio exp(b) × se(b), by the delta method, as the table of `summary(exponentiate:
+    /// true)` has it (open decision #217). Nothing where the fit has none.
+    fn error(self, fit: &Fit, at: usize) -> Option<f64> {
+        let error = fit.std_errors.get(at).copied().filter(|v| !v.is_nan())?;
+        Some(if self.exponentiated {
+            zeff_numeric::maths::exp(fit.estimates[at]) * error
+        } else {
+            error
+        })
     }
 
     fn no_effect(self) -> f64 {
@@ -123,11 +164,16 @@ pub(crate) fn coefficients(
     let of = |pick: &dyn Fn(usize) -> f64| {
         Column::floats(kept.iter().map(|&at| Some(shown.value(pick(at))))).0
     };
+    // The standard error and the p value of each, as the table of the fit has them.
+    let errors = Column::floats(kept.iter().map(|&at| shown.error(fit, at))).0;
+    let p_values = Column::floats(kept.iter().map(|&at| p_value(fit, at))).0;
     let Ok(table) = Table::new(vec![
         (COEF_TERM.to_string(), term),
         (COEF_ESTIMATE.to_string(), of(&|at| fit.estimates[at])),
         (COEF_LOWER.to_string(), of(&|at| fit.intervals[at].0)),
         (COEF_UPPER.to_string(), of(&|at| fit.intervals[at].1)),
+        (COEF_SE.to_string(), errors),
+        (COEF_P.to_string(), p_values),
     ]) else {
         return Err(unbuilt(ctx));
     };
@@ -149,6 +195,7 @@ pub(crate) fn coefficients(
         ],
     )?;
     drawn = marks_of_estimates(ctx, drawn, fit.level, shown)?;
+    drawn = showing(ctx, drawn)?;
     // The axis of the terms names them itself, and has no title.
     call(
         ctx,
@@ -463,6 +510,7 @@ fn of_several(
     let step = (0.7 / fits.len() as f64).min(0.22);
     let (mut place, mut of_fit) = (Vec::new(), Vec::new());
     let (mut estimate, mut lower, mut upper) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut se, mut p): (Vec<Option<f64>>, Vec<Option<f64>>) = (Vec::new(), Vec::new());
     for (i, term) in terms.iter().enumerate() {
         for (j, fit) in fits.iter().enumerate() {
             let Some(at) = fit.terms.iter().position(|t| t == term) else {
@@ -474,6 +522,8 @@ fn of_several(
             estimate.push(shown.value(fit.estimates[at]));
             lower.push(shown.value(fit.intervals[at].0));
             upper.push(shown.value(fit.intervals[at].1));
+            se.push(shown.error(fit, at));
+            p.push(p_value(fit, at));
         }
     }
     let unbuilt =
@@ -488,6 +538,8 @@ fn of_several(
         (COEF_ESTIMATE.to_string(), floats(estimate)),
         (COEF_LOWER.to_string(), floats(lower)),
         (COEF_UPPER.to_string(), floats(upper)),
+        (COEF_SE.to_string(), Column::floats(se).0),
+        (COEF_P.to_string(), Column::floats(p).0),
     ]) else {
         return Err(unbuilt(ctx));
     };
@@ -513,6 +565,7 @@ fn of_several(
         ],
     )?;
     drawn = marks_of_estimates(ctx, drawn, fits[0].level, shown)?;
+    drawn = showing(ctx, drawn)?;
     // The side names the terms at their rows, the first at the top.
     let breaks: Vec<Value> = (1..=rows).map(|k| Value::Float(k as f64)).collect();
     let written: Vec<Value> = terms
@@ -588,6 +641,12 @@ fn event_study(
     let of = |pick: &dyn Fn(usize) -> f64| {
         Column::floats(periods.iter().map(|(at, _)| Some(pick(*at)))).0
     };
+    // The standard error and the p value of each, as the table of the fit has them.
+    let plain = Shown {
+        exponentiated: false,
+    };
+    let errors = Column::floats(periods.iter().map(|(at, _)| plain.error(fit, *at))).0;
+    let p_values = Column::floats(periods.iter().map(|(at, _)| p_value(fit, *at))).0;
     let Ok(table) = Table::new(vec![
         (
             EVENT_PERIOD.to_string(),
@@ -596,6 +655,8 @@ fn event_study(
         (COEF_ESTIMATE.to_string(), of(&|at| fit.estimates[at])),
         (COEF_LOWER.to_string(), of(&|at| fit.intervals[at].0)),
         (COEF_UPPER.to_string(), of(&|at| fit.intervals[at].1)),
+        (COEF_SE.to_string(), errors),
+        (COEF_P.to_string(), p_values),
     ]) else {
         return Err(unbuilt(ctx));
     };
@@ -616,6 +677,7 @@ fn event_study(
             var(COEF_ESTIMATE),
         ],
     )?;
+    drawn = showing(ctx, drawn)?;
     drawn = call(
         ctx,
         marks::hline,

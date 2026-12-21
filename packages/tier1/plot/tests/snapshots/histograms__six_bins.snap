@@ -61,7 +61,15 @@ expression: "histogram(of(&series()), \"v\",\nbins(BinRule::Fd, None, None, BinS
           "low": [0, 0, 0, 0, 0, 0],
           "span": [16.75, 16.75, 16.75, 16.75, 16.75, 16.75],
           "fill": null,
-          "position": "stack"
+          "position": "stack",
+          "computed": "bins",
+          "values": [
+            {
+              "name": "count",
+              "title": "count",
+              "values": [34, 33, 33, 32, 35, 33]
+            }
+          ]
         }
       ]
     }

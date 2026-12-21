@@ -122,6 +122,12 @@ pub struct Plot {
     /// `qq_plot`): a note about the rows left out names the variables the script wrote, not
     /// these (release 0.8.0, step 8o). Empty for a plot the script built itself.
     pub made: Vec<String>,
+    /// The variables of the frame that a viewer shows of each mark beside the place it is
+    /// drawn at, each with the words it is shown by: the standard error and the p value of
+    /// an estimate (`coef_plot`; open decision #350, point 2). The scene holds their values
+    /// for each mark a layer draws from a row of this frame. Empty for a plot the script
+    /// built itself, whose rows a viewer reads from the frame.
+    pub shown: Vec<(String, String)>,
     /// The diagram the plot draws in place of marks (`g.plot()`, section 7.3; release
     /// 0.10.0, step 22b); `None` for a plot of data. Such a plot has no layer, no scale and
     /// no axis, and its frame is empty.

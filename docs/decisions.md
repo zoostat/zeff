@@ -11431,3 +11431,25 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **In the engine and not the registry.** The writer sits beside the other JSON of the engine, so that the registry stays without a dependency. The registry shares what its printed page works out: the rows of the arguments, the two sides of the common mistake, the status.
 
 **No new dependency.**
+
+## 21 December 2026: release 0.11.0, step 39, what a mark stands for, in the scene
+
+**The step split in three.** The checklist's step 39 asked for the values of each mark, the layout within limits and without groups, and the causal graph's parts and paths. They touch three different places (the scene of a plot of data, the layout and the web host's messages, the graph form) and each has its own tests, so they are 39, 39a and 39b, each at model 1 · high. The checklist stays under sixty-one numbered steps as before: the sub-steps carry letters.
+
+**`values`, a list of named numbers for each mark.** A layer of a scene gains `values`: each entry has `name` (`count`, `share`, `se`, `p`), `title` (the words a viewer shows it by) and `values`, one number for each mark in the order of the marks, `null` where there is none. It is written only where the layer has something to say, so a scene of points or lines is the same to the byte as before. The other things decision #350 lists for the card were already in the scene: a bin reaches half its `span` to either side of its `x`; a box has its five numbers in `low`, `middle`, `y` and `whiskers` and the values beyond in `beyond`; a line has its `x` and `y`; an interval its ends in `low` and `y`; a point its row.
+
+**What is counted.** A bin's `count` is the rows of its group in the bin, whatever `scale:` makes its height (density, fraction, percent). A counted bar's `share` is its count over the rows counted in its panel, whatever the arrangement (side by side, stacked, shares of a place). A box's `count` is the values its five numbers are of, a row without a value being in no box. R's `table`, `hist` and `boxplot.stats` give the same counts on the test's 200 rows (R 4.6.0).
+
+**`computed`, so that no row is shown for a mark made from several.** A density curve, a fitted line with its band and a box keep in `rows` the first row of their group, which is how the scene has always told the group's colour. A viewer reading `rows` alone would show that row as the mark's own. So a layer now says `computed`: `bins`, `count`, `boxplot`, `density` or `fit`. A layer without it draws one mark from one row. The member is written only for such layers. Seven stored scenes gained that one line.
+
+**The estimates of a fit.** `Plot` gains `shown`: the variables of its frame that a viewer shows of each mark, with their words. `coef_plot` and the plot of an event study put `se` and `p` in their frame of estimates and name them there. The scene gives their values for every layer that draws that frame row by row (the points and the bars), and for no computed layer and no layer with a frame of its own. Nothing was added to `PlotLayer`, which about 110 places build by hand. A plot the script builds itself names nothing, since a viewer reads its rows from the frame.
+
+**The standard error of a ratio.** With `exponentiate: true` the figure draws exp(b), and the standard error beside it is exp(b) × se(b), the delta method, as `summary(exponentiate: true)` prints it (#217). The p value is that of the coefficient, as there. A viewer's card then agrees with the table of the same fit.
+
+**The scene's version stays 1.** The version rises when a reader of the earlier version would misread the new one (the constant's own rule). `values` and `computed` are new members that an earlier reader passes over, and nothing it read has changed its meaning.
+
+**The kept plot.** The kept state of a plot gains `shown`. A state kept by an earlier build of this release lacks it and does not read back, which the engine treats as nothing kept: the statement is computed again. Nine conformance digests changed, all of scenes and kept states of plots (`results/print_26` to `print_30`, and the results of the plots sample); every printed page and every SVG, PDF and PNG is the same to the byte.
+
+**The test of the samples.** The web host runs the plots sample with its fifteen figures kept by name, asks for each scene without a run, and requires of every layer of every panel that it is read one of four ways: by its row, by its count, as a computed curve by its places, or as a line or a word the script placed. A layer of any other kind fails the test, so a new mark cannot pass unread.
+
+**No new dependency.**

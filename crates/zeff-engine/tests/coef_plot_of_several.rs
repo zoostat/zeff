@@ -141,6 +141,16 @@ fn wages() -> Table {
 /// and each fit that holds it, a point at the fit's estimate and a bar between the limits of
 /// its interval, at the fit's place within the term's row, the first fit uppermost.
 fn agrees(scene: &Scene, plot: &Plot, fits: &[Rc<Fit>], rows: &[&str], of: fn(f64) -> f64) {
+    // Whether the estimates are drawn as ratios: the function is no identity at one.
+    let ratios = of(1.0) != 1.0;
+    let said = |layer: &'_ zeff_plot::scene::Layer, name: &str, mark: usize| -> f64 {
+        layer
+            .values
+            .iter()
+            .find(|shown| shown.name == name)
+            .unwrap_or_else(|| panic!("no `{name}` among {:?}", layer.values))
+            .values[mark]
+    };
     let layers = &scene.panels[0].layers;
     assert_eq!(
         layers.iter().map(|l| l.mark).collect::<Vec<_>>(),
@@ -167,6 +177,22 @@ fn agrees(scene: &Scene, plot: &Plot, fits: &[Rc<Fit>], rows: &[&str], of: fn(f6
                 "{term}, fit {}",
                 j + 1
             );
+            // What a viewer shows beside the place: the p value of the coefficient, and
+            // the standard error of what is drawn, which for a ratio is exp(b) × se(b), as
+            // the table of `summary(exponentiate: true)` has it (open decision #217).
+            let error = if ratios {
+                of(fit.estimates[at]) * fit.std_errors[at]
+            } else {
+                fit.std_errors[at]
+            };
+            for (layer, mark) in [(points, k), (bars, b)] {
+                assert_eq!(
+                    (said(layer, "se", mark), said(layer, "p", mark)),
+                    (error, fit.p_values[at]),
+                    "{term}, fit {}",
+                    j + 1
+                );
+            }
             marks += 1;
         }
     }
