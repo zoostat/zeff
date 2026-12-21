@@ -11397,3 +11397,21 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **Not done.** `help()` with nothing named. `zeff help` lists the commands of the terminal, which are no use inside a script.
 
 **No new dependency.**
+
+## 21 December 2026: release 0.11.0, step 37, the words reserved before the freeze
+
+**One list.** The lexer's list of reserved words gains `each` and `diagram`, 28 in all. `core` keeps its own copy for writing a name back, since it may not see the lexer, and a test compares the two. The editors' grammar has the third copy, compared by the grammar check.
+
+**The help line lives with the word.** Each word reserved for later use has its line beside its spelling, and being reserved for later is defined as having one, so a word added later cannot be without it. A test asks that no two words share a line.
+
+**Two sentences.** The help says what to write today, then how a variable of that name is written, in backticks. The parser cannot tell `add(type = x)`, a variable, from `type Point = ...`, an attempt at the construct, so the line serves both.
+
+**No release in the lines.** #342 wrote "at 1.11" for named types. The lines say "a later release" or "yet": a message that names a release is wrong the day the plan moves, and the plan after 1.0 has moved twice.
+
+**A type that comes later.** A signature naming `Diagram`, `RichText`, `Matrix` or another type kept for later was told "no type is called" it, while a `let` of the same name was told that `core` has it. It is now told that the type comes in a later release. The names are listed apart from the other names of `core`, since `dist` is one of those and is no type.
+
+**A variable may have the names.** `Diagram` and `RichText` are refused to a `let` and to a function, as `Matrix` is. A variable of a frame may have them, as it may have `Matrix`: only the two words need backticks.
+
+**What the search found.** No dataset, no example of any page and no line of the sample script writes `each` or `diagram` as a name, and a test keeps it so. The catalogue has one use, an option word of `arrange` at 1.2, recorded as #432.
+
+**No new dependency.**

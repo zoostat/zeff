@@ -1696,7 +1696,15 @@ impl Checker<'_> {
                             format!("no type is called `{}`", written_type(ty)),
                         )
                         .primary(ty.span, "not a type");
-                        if let Some(near) = did_you_mean(name, TYPE_NAMES.iter().copied()) {
+                        if LATER_TYPES.contains(&name) {
+                            // A name `core` keeps for a type that a later release brings.
+                            d = Diagnostic::error(
+                                "Z0101",
+                                format!("the type `{name}` comes in a later release"),
+                            )
+                            .primary(ty.span, "not a type yet")
+                            .help("the name is kept for it, so that no script can take it. The types of today are those of section 4, among them Float, Str, Frame, Column<Float>, List<RegFit> and Record");
+                        } else if let Some(near) = did_you_mean(name, TYPE_NAMES.iter().copied()) {
                             d = d.help(format!("did you mean `{near}`?"));
                         } else {
                             d = d.help("the types of section 4: Bool, Int, Float, Str, Frame, Column<Float>, List<RegFit>, Var, Formula, Record, and the result types");
@@ -10012,6 +10020,22 @@ fn comparison_or_logic(op: ast::BinaryOp) -> bool {
 /// The namespaces of section 3.7: `dist.normal(...)` names a function, not a method on a value.
 const NAMESPACES: &[&str] = &["dist", "power", "spec"];
 
+/// The names among them of types that a later release brings (section 4.3, rules 2 and 5, and
+/// section 3.6): a signature that names one is told so.
+const LATER_TYPES: &[&str] = &[
+    "SurveyDesign",
+    "Geometry",
+    "Bytes",
+    "FileRef",
+    "Duration",
+    "Period",
+    "Matrix",
+    "Vector",
+    "Network",
+    "Diagram",
+    "RichText",
+];
+
 const RESERVED_CORE_NAMES: &[&str] = &[
     "Bool",
     "Int",
@@ -10050,6 +10074,9 @@ const RESERVED_CORE_NAMES: &[&str] = &[
     "Matrix",
     "Vector",
     "Network",
+    // Kept for the diagram block and for rich text in labels (open decision #119).
+    "Diagram",
+    "RichText",
     "matrix",
     "vector",
     "transpose",

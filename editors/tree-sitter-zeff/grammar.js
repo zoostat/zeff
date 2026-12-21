@@ -29,7 +29,7 @@ const PREC = {
 const RESERVED = [
   'let', 'fn', 'if', 'else', 'case', 'for', 'in', 'break', 'continue', 'return', 'use',
   'model', 'dag', 'as', 'true', 'false', 'NA', 'Inf',
-  'type', 'while', 'match', 'mut', 'pub', 'loop', 'trait', 'impl',
+  'type', 'while', 'match', 'mut', 'pub', 'loop', 'trait', 'impl', 'each', 'diagram',
 ];
 
 const commaSep1 = (rule) => seq(rule, repeat(seq(',', rule)), optional(','));

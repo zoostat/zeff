@@ -2,7 +2,7 @@
 
 use zeff_diagnostics::Span;
 
-/// The 26 reserved words of section 3.1: the 18 in use and the 8 reserved for later.
+/// The 28 reserved words of section 3.1: the 18 in use and the 10 reserved for later.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Keyword {
     Let,
@@ -32,11 +32,14 @@ pub enum Keyword {
     Loop,
     Trait,
     Impl,
+    // Reserved at release 0.11.0, before the names freeze (open decisions #84 and #119).
+    Each,
+    Diagram,
 }
 
 impl Keyword {
-    /// All 26, the 18 in use first.
-    pub const ALL: [Keyword; 26] = [
+    /// All 28, the 18 in use first.
+    pub const ALL: [Keyword; 28] = [
         Keyword::Let,
         Keyword::Fn,
         Keyword::If,
@@ -63,6 +66,8 @@ impl Keyword {
         Keyword::Loop,
         Keyword::Trait,
         Keyword::Impl,
+        Keyword::Each,
+        Keyword::Diagram,
     ];
 
     /// The word as written (`NA` and `Inf` keep their capitals).
@@ -94,6 +99,8 @@ impl Keyword {
             Keyword::Loop => "loop",
             Keyword::Trait => "trait",
             Keyword::Impl => "impl",
+            Keyword::Each => "each",
+            Keyword::Diagram => "diagram",
         }
     }
 
@@ -102,19 +109,58 @@ impl Keyword {
         Keyword::ALL.into_iter().find(|k| k.as_str() == word)
     }
 
-    /// One of the eight reserved so that a later release can give them a meaning.
+    /// One of the ten reserved so that a later release can give them a meaning.
     pub fn is_reserved_for_later(self) -> bool {
-        matches!(
-            self,
-            Keyword::Type
-                | Keyword::While
-                | Keyword::Match
-                | Keyword::Mut
-                | Keyword::Pub
-                | Keyword::Loop
-                | Keyword::Trait
-                | Keyword::Impl
-        )
+        self.written_today().is_some()
+    }
+
+    /// For a word reserved for later use, what a script writes today in its place (open
+    /// decision #342): the first part of the help line of the message that refuses the word.
+    /// The words in use have none.
+    pub fn written_today(self) -> Option<&'static str> {
+        Some(match self {
+            Keyword::Type => {
+                "Zeff has no named types yet. A record, as in `{x: 1.0, y: 2.0}`, keeps named values together"
+            }
+            Keyword::While => {
+                "Zeff has no `while`. Loops are `for` over a known length, and `iterate` repeats until convergence"
+            }
+            Keyword::Loop => {
+                "Zeff has no `loop`. Loops are `for` over a known length, and `iterate` repeats until convergence"
+            }
+            Keyword::Match => {
+                "Zeff has no `match`. `case` chooses among conditions, as in `case { x > 0 => \"up\", _ => \"down\" }`"
+            }
+            Keyword::Mut => {
+                "a binding never changes. `let` binds the new value, to a new name or to the same one again"
+            }
+            Keyword::Pub => {
+                "Zeff has no `pub`. Other files can use every function of a file in `functions/`, except one whose name begins with `_`"
+            }
+            Keyword::Trait => {
+                "Zeff has no `trait` yet. A function written with `fn` names the type of each argument it takes"
+            }
+            Keyword::Impl => {
+                "Zeff has no `impl` yet. A function written with `fn` is called on its first argument, as in `x.twice()`"
+            }
+            Keyword::Each => {
+                "`each`, for a call made once for each of several variables, comes in a later release. Today a `for` makes the calls, as in `[for v in vars(a, b) { data.t_test(v) }]`"
+            }
+            Keyword::Diagram => {
+                "the `diagram { }` block comes in a later release. Today `dag { }` writes a causal graph, and `.plot()` draws it"
+            }
+            _ => return None,
+        })
+    }
+
+    /// The help line of the message that refuses a word reserved for later use: what to write
+    /// today, then how a variable of that name is written.
+    pub fn help_when_refused(self) -> Option<String> {
+        let today = self.written_today()?;
+        Some(format!(
+            "{today}. A variable called `{word}` is written in backticks, as `` `{word}` ``",
+            word = self.as_str()
+        ))
     }
 }
 

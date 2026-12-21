@@ -212,6 +212,11 @@ fn argument_forms() {
         expr("f(model: x, case: 1, type: Str, as: 2, in: 3)"),
         "(f model:x case:1 type:Str as:2 in:3)"
     );
+    // The two reserved at release 0.11.0 as well, and a name in backticks is a name.
+    assert_eq!(
+        expr("f(each: x, diagram: 1, `each`, `diagram`)"),
+        "(f each:x diagram:1 each diagram)"
+    );
 }
 
 #[test]
@@ -518,6 +523,9 @@ fn messages() {
         ("missing_closing_brace", "if a {\n    1\n"),
         ("reserved_word_as_name", "let case = 1\n"),
         ("reserved_for_later", "while x {\n}\n"),
+        ("each_is_reserved", "wages.t_test(each(lwage, educ))\n"),
+        ("diagram_is_reserved", "let d = diagram {\n    a -> b\n}\n"),
+        ("reserved_for_later_as_name", "let mut total = 0\n"),
         (
             "line_begins_with_operator",
             "let m = wages.reg(y ~ a +\n    b)\n+ c\n",

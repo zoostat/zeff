@@ -1,0 +1,116 @@
+---
+source: crates/zeff-engine/tests/reserved_words.rs
+expression: all
+---
+let Diagram = 1
+---- exit code 1
+error[Z0105]: `Diagram` is a name of `core` and cannot be rebound
+ --> scripts/main.zeff:1:5
+  |
+1 | let Diagram = 1
+  |     ^^^^^^^ a reserved name
+  |
+  = help: type names and the names reserved for later values belong to `core` (sections 3.7 and 4.3). Choose another name
+
+====
+/// One.
+fn Diagram() -> Int { 1 }
+---- exit code 1
+error[Z0105]: `Diagram` is a name of `core` and cannot be rebound
+ --> scripts/main.zeff:2:4
+  |
+2 | fn Diagram() -> Int { 1 }
+  |    ^^^^^^^ a reserved name
+  |
+  = help: type names and the names reserved for later values belong to `core` (sections 3.7 and 4.3). Choose another name
+
+====
+/// One.
+fn one(x: Diagram) -> Int { 1 }
+---- exit code 1
+error[Z0101]: the type `Diagram` comes in a later release
+ --> scripts/main.zeff:2:11
+  |
+2 | fn one(x: Diagram) -> Int { 1 }
+  |           ^^^^^^^ not a type yet
+  |
+  = help: the name is kept for it, so that no script can take it. The types of today are those of section 4, among them Float, Str, Frame, Column<Float>, List<RegFit> and Record
+
+====
+/// One.
+fn one() -> List<Diagram> { [] }
+---- exit code 1
+error[Z0101]: the type `Diagram` comes in a later release
+ --> scripts/main.zeff:2:18
+  |
+2 | fn one() -> List<Diagram> { [] }
+  |                  ^^^^^^^ not a type yet
+  |
+  = help: the name is kept for it, so that no script can take it. The types of today are those of section 4, among them Float, Str, Frame, Column<Float>, List<RegFit> and Record
+
+====
+1.is(Diagram)
+---- exit code 1
+error[Z0101]: nothing is called `Diagram` here
+ --> scripts/main.zeff:1:6
+  |
+1 | 1.is(Diagram)
+  |      ^^^^^^^ not a binding
+
+====
+let RichText = 1
+---- exit code 1
+error[Z0105]: `RichText` is a name of `core` and cannot be rebound
+ --> scripts/main.zeff:1:5
+  |
+1 | let RichText = 1
+  |     ^^^^^^^^ a reserved name
+  |
+  = help: type names and the names reserved for later values belong to `core` (sections 3.7 and 4.3). Choose another name
+
+====
+/// One.
+fn RichText() -> Int { 1 }
+---- exit code 1
+error[Z0105]: `RichText` is a name of `core` and cannot be rebound
+ --> scripts/main.zeff:2:4
+  |
+2 | fn RichText() -> Int { 1 }
+  |    ^^^^^^^^ a reserved name
+  |
+  = help: type names and the names reserved for later values belong to `core` (sections 3.7 and 4.3). Choose another name
+
+====
+/// One.
+fn one(x: RichText) -> Int { 1 }
+---- exit code 1
+error[Z0101]: the type `RichText` comes in a later release
+ --> scripts/main.zeff:2:11
+  |
+2 | fn one(x: RichText) -> Int { 1 }
+  |           ^^^^^^^^ not a type yet
+  |
+  = help: the name is kept for it, so that no script can take it. The types of today are those of section 4, among them Float, Str, Frame, Column<Float>, List<RegFit> and Record
+
+====
+/// One.
+fn one() -> List<RichText> { [] }
+---- exit code 1
+error[Z0101]: the type `RichText` comes in a later release
+ --> scripts/main.zeff:2:18
+  |
+2 | fn one() -> List<RichText> { [] }
+  |                  ^^^^^^^^ not a type yet
+  |
+  = help: the name is kept for it, so that no script can take it. The types of today are those of section 4, among them Float, Str, Frame, Column<Float>, List<RegFit> and Record
+
+====
+1.is(RichText)
+---- exit code 1
+error[Z0101]: nothing is called `RichText` here
+ --> scripts/main.zeff:1:6
+  |
+1 | 1.is(RichText)
+  |      ^^^^^^^^ not a binding
+
+====

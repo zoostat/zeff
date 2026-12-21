@@ -8,4 +8,4 @@ error[Z0301]: `while` is reserved for later use
 1 | while x {
   | ^^^^^ reserved word
   |
-  = help: Zeff has no `while`. Loops are `for` over a known length, and `iterate` repeats until convergence
+  = help: Zeff has no `while`. Loops are `for` over a known length, and `iterate` repeats until convergence. A variable called `while` is written in backticks, as `` `while` ``

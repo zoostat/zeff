@@ -200,7 +200,7 @@ fn names() {
 
 #[test]
 fn every_reserved_word_is_a_keyword_and_case_matters() {
-    assert_eq!(Keyword::ALL.len(), 26);
+    assert_eq!(Keyword::ALL.len(), 28);
     for keyword in Keyword::ALL {
         assert_eq!(
             kinds(keyword.as_str()),
@@ -214,7 +214,7 @@ fn every_reserved_word_is_a_keyword_and_case_matters() {
             .iter()
             .filter(|k| k.is_reserved_for_later())
             .count(),
-        8
+        10
     );
     for word in ["Let", "LET", "na", "inf", "True", "NaN", "Nothing"] {
         assert_eq!(kinds(word), [name(word)], "{word}");

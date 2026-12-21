@@ -183,3 +183,13 @@ Step 31 gave every statement an identity that is in the run record, kept what ea
 **For the owner.** Nothing to decide.
 
 **Next.** Step 37, `[engine]` (model 1 · medium): the words reserved before the freeze.
+
+## 21 December 2026, release 0.11.0, step 37: the words reserved before the freeze
+
+**Done.** `each` and `diagram` are reserved for later use (28 reserved words, ten for later), and `Diagram` and `RichText` are names of `core`. Each of the ten words is refused with its own help line, which says what to write today (#342). Sections 3.1, 3.4 and 3.6 amended and logged. The editors' grammar regenerated.
+
+**Green.** The full routine: 3966 tests in 477 programs, 10 parts of 10. The grammar check: 318 scripts, none differ, and the grammar's own corpus. The browser side: worker 16, browser 1, measure 10. Conformance as stored. One test of the engine bound `each` in its script and now binds another name.
+
+**For the owner.** #432, new, due at 1.2: `arrange(legend: shared | each)` on the roadmap uses a word that is now reserved. Recommended: `separate`. Zemp Lite's own copy of the grammar, if it keeps one, takes the two words when it next takes an engine.
+
+**Next.** Step 38, `[engine]` (model 2 · high): a help page as data.

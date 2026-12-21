@@ -1,0 +1,344 @@
+---
+source: crates/zeff-engine/tests/reserved_words.rs
+expression: all
+---
+type x {
+}
+---- exit code 1
+error[Z0301]: `type` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | type x {
+  | ^^^^ reserved word
+  |
+  = help: Zeff has no named types yet. A record, as in `{x: 1.0, y: 2.0}`, keeps named values together. A variable called `type` is written in backticks, as `` `type` ``
+
+====
+let type = 1
+---- exit code 1
+error[Z0301]: `type` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let type = 1
+  |     ^^^^ reserved word
+  |
+  = help: Zeff has no named types yet. A record, as in `{x: 1.0, y: 2.0}`, keeps named values together. A variable called `type` is written in backticks, as `` `type` ``
+
+====
+let d = frame(a = [1.5]).add(type = a)
+---- exit code 1
+error[Z0301]: `type` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(type = a)
+  |                              ^^^^ reserved word
+  |
+  = help: Zeff has no named types yet. A record, as in `{x: 1.0, y: 2.0}`, keeps named values together. A variable called `type` is written in backticks, as `` `type` ``
+
+====
+while x {
+}
+---- exit code 1
+error[Z0301]: `while` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | while x {
+  | ^^^^^ reserved word
+  |
+  = help: Zeff has no `while`. Loops are `for` over a known length, and `iterate` repeats until convergence. A variable called `while` is written in backticks, as `` `while` ``
+
+====
+let while = 1
+---- exit code 1
+error[Z0301]: `while` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let while = 1
+  |     ^^^^^ reserved word
+  |
+  = help: Zeff has no `while`. Loops are `for` over a known length, and `iterate` repeats until convergence. A variable called `while` is written in backticks, as `` `while` ``
+
+====
+let d = frame(a = [1.5]).add(while = a)
+---- exit code 1
+error[Z0301]: `while` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(while = a)
+  |                              ^^^^^ reserved word
+  |
+  = help: Zeff has no `while`. Loops are `for` over a known length, and `iterate` repeats until convergence. A variable called `while` is written in backticks, as `` `while` ``
+
+====
+match x {
+}
+---- exit code 1
+error[Z0301]: `match` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | match x {
+  | ^^^^^ reserved word
+  |
+  = help: Zeff has no `match`. `case` chooses among conditions, as in `case { x > 0 => "up", _ => "down" }`. A variable called `match` is written in backticks, as `` `match` ``
+
+====
+let match = 1
+---- exit code 1
+error[Z0301]: `match` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let match = 1
+  |     ^^^^^ reserved word
+  |
+  = help: Zeff has no `match`. `case` chooses among conditions, as in `case { x > 0 => "up", _ => "down" }`. A variable called `match` is written in backticks, as `` `match` ``
+
+====
+let d = frame(a = [1.5]).add(match = a)
+---- exit code 1
+error[Z0301]: `match` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(match = a)
+  |                              ^^^^^ reserved word
+  |
+  = help: Zeff has no `match`. `case` chooses among conditions, as in `case { x > 0 => "up", _ => "down" }`. A variable called `match` is written in backticks, as `` `match` ``
+
+====
+mut x {
+}
+---- exit code 1
+error[Z0301]: `mut` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | mut x {
+  | ^^^ reserved word
+  |
+  = help: a binding never changes. `let` binds the new value, to a new name or to the same one again. A variable called `mut` is written in backticks, as `` `mut` ``
+
+====
+let mut = 1
+---- exit code 1
+error[Z0301]: `mut` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let mut = 1
+  |     ^^^ reserved word
+  |
+  = help: a binding never changes. `let` binds the new value, to a new name or to the same one again. A variable called `mut` is written in backticks, as `` `mut` ``
+
+====
+let d = frame(a = [1.5]).add(mut = a)
+---- exit code 1
+error[Z0301]: `mut` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(mut = a)
+  |                              ^^^ reserved word
+  |
+  = help: a binding never changes. `let` binds the new value, to a new name or to the same one again. A variable called `mut` is written in backticks, as `` `mut` ``
+
+====
+pub x {
+}
+---- exit code 1
+error[Z0301]: `pub` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | pub x {
+  | ^^^ reserved word
+  |
+  = help: Zeff has no `pub`. Other files can use every function of a file in `functions/`, except one whose name begins with `_`. A variable called `pub` is written in backticks, as `` `pub` ``
+
+====
+let pub = 1
+---- exit code 1
+error[Z0301]: `pub` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let pub = 1
+  |     ^^^ reserved word
+  |
+  = help: Zeff has no `pub`. Other files can use every function of a file in `functions/`, except one whose name begins with `_`. A variable called `pub` is written in backticks, as `` `pub` ``
+
+====
+let d = frame(a = [1.5]).add(pub = a)
+---- exit code 1
+error[Z0301]: `pub` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(pub = a)
+  |                              ^^^ reserved word
+  |
+  = help: Zeff has no `pub`. Other files can use every function of a file in `functions/`, except one whose name begins with `_`. A variable called `pub` is written in backticks, as `` `pub` ``
+
+====
+loop x {
+}
+---- exit code 1
+error[Z0301]: `loop` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | loop x {
+  | ^^^^ reserved word
+  |
+  = help: Zeff has no `loop`. Loops are `for` over a known length, and `iterate` repeats until convergence. A variable called `loop` is written in backticks, as `` `loop` ``
+
+====
+let loop = 1
+---- exit code 1
+error[Z0301]: `loop` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let loop = 1
+  |     ^^^^ reserved word
+  |
+  = help: Zeff has no `loop`. Loops are `for` over a known length, and `iterate` repeats until convergence. A variable called `loop` is written in backticks, as `` `loop` ``
+
+====
+let d = frame(a = [1.5]).add(loop = a)
+---- exit code 1
+error[Z0301]: `loop` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(loop = a)
+  |                              ^^^^ reserved word
+  |
+  = help: Zeff has no `loop`. Loops are `for` over a known length, and `iterate` repeats until convergence. A variable called `loop` is written in backticks, as `` `loop` ``
+
+====
+trait x {
+}
+---- exit code 1
+error[Z0301]: `trait` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | trait x {
+  | ^^^^^ reserved word
+  |
+  = help: Zeff has no `trait` yet. A function written with `fn` names the type of each argument it takes. A variable called `trait` is written in backticks, as `` `trait` ``
+
+====
+let trait = 1
+---- exit code 1
+error[Z0301]: `trait` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let trait = 1
+  |     ^^^^^ reserved word
+  |
+  = help: Zeff has no `trait` yet. A function written with `fn` names the type of each argument it takes. A variable called `trait` is written in backticks, as `` `trait` ``
+
+====
+let d = frame(a = [1.5]).add(trait = a)
+---- exit code 1
+error[Z0301]: `trait` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(trait = a)
+  |                              ^^^^^ reserved word
+  |
+  = help: Zeff has no `trait` yet. A function written with `fn` names the type of each argument it takes. A variable called `trait` is written in backticks, as `` `trait` ``
+
+====
+impl x {
+}
+---- exit code 1
+error[Z0301]: `impl` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | impl x {
+  | ^^^^ reserved word
+  |
+  = help: Zeff has no `impl` yet. A function written with `fn` is called on its first argument, as in `x.twice()`. A variable called `impl` is written in backticks, as `` `impl` ``
+
+====
+let impl = 1
+---- exit code 1
+error[Z0301]: `impl` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let impl = 1
+  |     ^^^^ reserved word
+  |
+  = help: Zeff has no `impl` yet. A function written with `fn` is called on its first argument, as in `x.twice()`. A variable called `impl` is written in backticks, as `` `impl` ``
+
+====
+let d = frame(a = [1.5]).add(impl = a)
+---- exit code 1
+error[Z0301]: `impl` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(impl = a)
+  |                              ^^^^ reserved word
+  |
+  = help: Zeff has no `impl` yet. A function written with `fn` is called on its first argument, as in `x.twice()`. A variable called `impl` is written in backticks, as `` `impl` ``
+
+====
+each x {
+}
+---- exit code 1
+error[Z0301]: `each` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | each x {
+  | ^^^^ reserved word
+  |
+  = help: `each`, for a call made once for each of several variables, comes in a later release. Today a `for` makes the calls, as in `[for v in vars(a, b) { data.t_test(v) }]`. A variable called `each` is written in backticks, as `` `each` ``
+
+====
+let each = 1
+---- exit code 1
+error[Z0301]: `each` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let each = 1
+  |     ^^^^ reserved word
+  |
+  = help: `each`, for a call made once for each of several variables, comes in a later release. Today a `for` makes the calls, as in `[for v in vars(a, b) { data.t_test(v) }]`. A variable called `each` is written in backticks, as `` `each` ``
+
+====
+let d = frame(a = [1.5]).add(each = a)
+---- exit code 1
+error[Z0301]: `each` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(each = a)
+  |                              ^^^^ reserved word
+  |
+  = help: `each`, for a call made once for each of several variables, comes in a later release. Today a `for` makes the calls, as in `[for v in vars(a, b) { data.t_test(v) }]`. A variable called `each` is written in backticks, as `` `each` ``
+
+====
+diagram x {
+}
+---- exit code 1
+error[Z0301]: `diagram` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | diagram x {
+  | ^^^^^^^ reserved word
+  |
+  = help: the `diagram { }` block comes in a later release. Today `dag { }` writes a causal graph, and `.plot()` draws it. A variable called `diagram` is written in backticks, as `` `diagram` ``
+
+====
+let diagram = 1
+---- exit code 1
+error[Z0301]: `diagram` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let diagram = 1
+  |     ^^^^^^^ reserved word
+  |
+  = help: the `diagram { }` block comes in a later release. Today `dag { }` writes a causal graph, and `.plot()` draws it. A variable called `diagram` is written in backticks, as `` `diagram` ``
+
+====
+let d = frame(a = [1.5]).add(diagram = a)
+---- exit code 1
+error[Z0301]: `diagram` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(diagram = a)
+  |                              ^^^^^^^ reserved word
+  |
+  = help: the `diagram { }` block comes in a later release. Today `dag { }` writes a causal graph, and `.plot()` draws it. A variable called `diagram` is written in backticks, as `` `diagram` ``
+
+====

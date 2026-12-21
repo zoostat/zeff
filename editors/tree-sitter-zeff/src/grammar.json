@@ -1841,6 +1841,14 @@
             {
               "type": "STRING",
               "value": "impl"
+            },
+            {
+              "type": "STRING",
+              "value": "each"
+            },
+            {
+              "type": "STRING",
+              "value": "diagram"
             }
           ]
         },

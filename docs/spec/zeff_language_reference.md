@@ -65,7 +65,7 @@ report([m]).export("output/table1.docx")
 | Value of a block | A block's value is the value of its last statement when that statement is an expression; when it is a `let`, a `for` without brackets, `break`, `continue` or `return`, or the block is empty, the value is `Nothing` (section 3.7) |
 | Bindings | `let name = expr` binds a value; bindings never change. A later `let` with the same name shadows the earlier one |
 | Printing | A statement that is not a `let` prints its value; a frame prints its `describe` header and first ten rows |
-| Calls | Arguments are positional, in parameter order, or `name: value`; once one is named, the rest must be. An unknown name or a repeated argument is an error. Argument names and record field names may be any of the 26 reserved words, the eight reserved for later included (`model:`, `case:`, `type:`), since they always sit before a colon |
+| Calls | Arguments are positional, in parameter order, or `name: value`; once one is named, the rest must be. An unknown name or a repeated argument is an error. Argument names and record field names may be any of the 28 reserved words, the ten reserved for later included (`model:`, `case:`, `type:`), since they always sit before a colon |
 | Definitions | `name = expr` creates a name; `name: value` sets an option. In `add`, `update`, `aggregate`, `rename`, `derive` and `frame`, each `name = expr` defines a column, a new variable name or a derived quantity, while `by:` and `where:` set options: `wages.add(dev = lwage - mean(lwage), by: firm)`, `wages.rename(gross_wage = wage)`. Option records (`{se: robust}`, `types: {hours: Str}`) keep `:`, and model blocks keep lavaan's `:=` |
 | Methods | `x.f(a)` is the same call as `f(x, a)`, for every function, built in or user-written. `dist.`, `power.` and `spec.` are namespaces, not values: `dist.normal()` names a function |
 | Qualified names | `package::name` picks a function when two share a name: `functions::summary`, `data::summary` |
@@ -73,7 +73,7 @@ report([m]).export("output/table1.docx")
 | Names | Case-sensitive; ASCII letters, digits and `_`; file names that are not valid names in backticks (section 3.6) |
 | Comments | `//` to the end of the line; `///` directly before a function becomes its help text (section 5.3); `// zeff:` begins a pragma (section 11.1); `// # Title` on a line of its own between two statements begins a section of the script, and `// ## Title` a subsection, for an editor's outline and folding (to the engine it is a comment like any other). There are no block comments |
 | Indexing | Positions start at 1: `fits[1]`, and `slice(s, 1, 3)` for text; a frame's column by name: `wages["lwage"]`, and one value of a column by its row: `wages["lwage"][1]`; results by term name, never by position: `m.coef(educ)`, `m.std_errors(educ)`, `t.p_values()`; a record's field by name: `state.loglik` |
-| Reserved words | `let`, `fn`, `if`, `else`, `case`, `for`, `in`, `break`, `continue`, `return`, `use`, `model`, `dag`, `as`, `true`, `false`, `NA`, `Inf`; and, reserved for later use so that no edition is needed to add them, `type`, `while`, `match`, `mut`, `pub`, `loop`, `trait`, `impl` (section 3.6) |
+| Reserved words | `let`, `fn`, `if`, `else`, `case`, `for`, `in`, `break`, `continue`, `return`, `use`, `model`, `dag`, `as`, `true`, `false`, `NA`, `Inf`; and, reserved for later use so that no edition is needed to add them, `type`, `while`, `match`, `mut`, `pub`, `loop`, `trait`, `impl`, `each`, `diagram` (section 3.6) |
 
 ### 3.2 Literals
 
@@ -190,7 +190,7 @@ dag_block   = "dag" "{" { NEWLINE } { dag_line NEWLINE { NEWLINE } } "}"   // se
 dag_line    = node { ( "->" | "<->" | "--" ) node } | ( "latent" | "selected" ) NAME { "," NAME }
 node        = NAME | "[" NAME { "," NAME } "]"
 CMP_OP      = "==" | "!=" | "<" | "<=" | ">" | ">="
-KEYWORD     = one of the 26 reserved words of section 3.1: the 18 in use and the 8 reserved for later
+KEYWORD     = one of the 28 reserved words of section 3.1: the 18 in use and the 10 reserved for later
 NAME        = ( LETTER | "_" ) { LETTER | DIGIT | "_" }
             | "`" { any character but "`" and a line break } "`"
             // "_" alone is not a NAME: it is the case catch-all; section 3.6
@@ -323,10 +323,10 @@ This section fixes the rules an implementation needs beyond the grammar.
 
 | Kind | Words | Rule |
 | --- | --- | --- |
-| Reserved | The 18 of section 3.1, and the 8 reserved for later use | Never a name, except as an argument or record field name before `:` (section 3.1). A column with a reserved name, such as `case` or `model`, is written in backticks: `` wages.mean(`case`) `` |
+| Reserved | The 18 of section 3.1, and the 10 reserved for later use | Never a name, except as an argument or record field name before `:` (section 3.1). A column with a reserved name, such as `case` or `model`, is written in backticks: `` wages.mean(`case`) ``. A word reserved for later use is refused with a help line that says what to write today (Z0301). `each` and `diagram` are reserved from 0.11.0, for the marker of a call made once for each of several variables and for the `diagram { }` block (zeff_open_decisions.md, #80, #84 and #119) |
 | Contextual | `latent` and `selected` inside `dag { }`; `efa` inside `model { }`; `_` in `case` | Special only in their context; ordinary names elsewhere |
 | Namespaces | `dist`, `power` and `spec` | Only in `dist.normal(...)`, `power.t_test(...)` and `spec.penalized(...)`: the call has the shape of a method call, and the checker recognises the namespaced function from the function registry, so a column named `dist` stays an ordinary name |
-| Built-in names | Functions and constants of the packages | `core` names cannot be rebound; others may be shadowed by a `let`, with a warning (section 3.6) |
+| Built-in names | Functions and constants of the packages | `core` names cannot be rebound; others may be shadowed by a `let`, with a warning (section 3.6). `Diagram` and `RichText` are `core` names from 0.11.0, kept for the type of a diagram and for rich text in labels, with no constructor and no function in 1.0 (zeff_open_decisions.md, #119); a variable of a frame may still have either name |
 | Argument names | `by`, `where`, `se`, `fe` and every other parameter name | Never reserved: they have meaning only before a `:` in a call |
 
 **Types in expressions.**

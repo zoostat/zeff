@@ -268,3 +268,23 @@ print(
                 (identifier))))
           (number)))
       (string))))
+
+================================================================================
+The words reserved at release 0.11.0 as the names of arguments
+================================================================================
+
+f(each: 1, diagram: 2)
+
+--------------------------------------------------------------------------------
+
+(script
+  (call
+    (qualified_name
+      (identifier))
+    (arguments
+      (named_argument
+        (identifier)
+        (number))
+      (named_argument
+        (identifier)
+        (number)))))

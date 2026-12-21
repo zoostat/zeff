@@ -8,7 +8,7 @@
 use zeff_diagnostics::Span;
 
 /// A name, with the text between backticks for a quoted one. Argument and field names may be any
-/// of the 26 reserved words, so `text` can be a keyword.
+/// of the 28 reserved words, so `text` can be a keyword.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ident {
     pub text: String,

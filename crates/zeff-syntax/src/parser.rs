@@ -354,7 +354,7 @@ impl<'a> Parser<'a> {
             K::Keyword(keyword) if keyword.is_reserved_for_later() => {
                 Diagnostic::error("Z0301", format!("`{}` is reserved for later use", keyword.as_str()))
                     .primary(span, "reserved word")
-                    .help("Zeff has no `while`. Loops are `for` over a known length, and `iterate` repeats until convergence")
+                    .help(keyword.help_when_refused().unwrap_or_default())
             }
             _ => {
                 let mut d = Diagnostic::error("Z0301", format!("expected {expected}, found {found}"))
@@ -459,10 +459,12 @@ impl<'a> Parser<'a> {
                         ),
                     )
                     .primary(span, "reserved word")
-                    .help(format!(
-                        "a column with this name is written in backticks: `` `{}` ``",
-                        keyword.as_str()
-                    )),
+                    .help(keyword.help_when_refused().unwrap_or_else(|| {
+                        format!(
+                            "a column with this name is written in backticks: `` `{}` ``",
+                            keyword.as_str()
+                        )
+                    })),
                 );
                 Err(Abort)
             }
@@ -470,7 +472,7 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// A name that sits before a colon: any of the 26 reserved words is allowed (section 3.1).
+    /// A name that sits before a colon: any of the 28 reserved words is allowed (section 3.1).
     fn option_name(&mut self) -> PResult<Ident> {
         match self.kind().clone() {
             K::Name(text) => {

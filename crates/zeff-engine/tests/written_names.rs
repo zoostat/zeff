@@ -10,7 +10,7 @@ use zeff_syntax::Keyword;
 fn the_reserved_words_of_core_are_the_lexers() {
     let lexer: Vec<&str> = Keyword::ALL.into_iter().map(Keyword::as_str).collect();
     assert_eq!(reserved_words(), lexer.as_slice());
-    assert_eq!(lexer.len(), 26);
+    assert_eq!(lexer.len(), 28);
 }
 
 #[test]

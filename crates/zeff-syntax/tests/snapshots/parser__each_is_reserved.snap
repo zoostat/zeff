@@ -1,0 +1,11 @@
+---
+source: crates/zeff-syntax/tests/parser.rs
+expression: render(text)
+---
+error[Z0301]: `each` is reserved for later use
+ --> scripts/main.zeff:1:14
+  |
+1 | wages.t_test(each(lwage, educ))
+  |              ^^^^ reserved word
+  |
+  = help: `each`, for a call made once for each of several variables, comes in a later release. Today a `for` makes the calls, as in `[for v in vars(a, b) { data.t_test(v) }]`. A variable called `each` is written in backticks, as `` `each` ``

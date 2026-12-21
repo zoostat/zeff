@@ -2361,3 +2361,11 @@ At the owner's word ("yes, record them"), what a replication of a study in Zeff,
 - #420: point 6 now covers notes as well as warnings, and a tenth fault is added, a named value taken from a variable and refused by `hline`, `vline` and `points(size:)`. Both go to 0.12.0.
 
 No normative text changes now.
+
+## 21 December 2026 — zeff_language_reference.md, sections 3.1, 3.4 and 3.6: `each` and `diagram` reserved for later use, `Diagram` and `RichText` names of `core` (#80, #84, #119, #342; release 0.11.0, step 37)
+
+As #84 and #119 decided for 0.11.0. The reserved words are 28, ten of them for later use: section 3.1 lists the two new ones and counts them where a reserved word names an argument, section 3.4 counts them in the token `KEYWORD`, and section 3.6 counts them in the kinds of word, says that a word reserved for later use is refused with a help line of its own (#342), and names `Diagram` and `RichText` among the built-in names.
+
+## 21 December 2026 — zeff_open_decisions.md: #432 new, and the steps that built #80, #84, #119, #269 and #342
+
+#432, new and open: catalogue row 488 writes the option word `each` for `arrange(legend:)`, at 1.2, and `each` is now reserved. Recommended: another word. The rows of #80, #84, #119 and #342 name step 37 of 0.11.0, and the row of #269 step 36. No normative text changes.
