@@ -455,6 +455,14 @@ fn words() {
 fn argument_matching() {
     assert_eq!(codes("import(\"d.csv\", heade: false)\n"), ["Z0404"]);
     assert!(render("import(\"d.csv\", heade: false)\n").contains("did you mean `header:`?"));
+    // A call one of whose arguments is refused has no known result, so nothing more is said
+    // of what stands around it (release 0.11.0, step 39c): the minus sign here was once told
+    // that a Frame cannot be negated, ahead of the refusal that is its cause.
+    assert_eq!(
+        codes("let d = -import(\"d.csv\", heade: false)\n"),
+        ["Z0404"]
+    );
+    assert_eq!(codes("let d = -import(\"d.csv\")\n"), ["Z0221"]);
     assert_eq!(
         codes("import(\"d.csv\", header: false, header: true)\n"),
         ["Z0405"]

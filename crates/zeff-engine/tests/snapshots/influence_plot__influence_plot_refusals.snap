@@ -11,12 +11,12 @@ error[Z0401]: `influence_plot` cannot be called on a Frame
   |
   = help: `influence_plot` takes a RegFit or GlmFit first. `x.influence_plot(...)` is `influence_plot(x, ...)`
 
-> dataset(wages).t_test(wage, by: female).influence_plot()
+> dataset(wages).t_test(wage, group: female).influence_plot()
 error[Z0401]: `influence_plot` cannot be called on a TestResult
  --> scripts/main.zeff:1:1
   |
-1 | dataset(wages).t_test(wage, by: female).influence_plot()
-  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is a TestResult
+1 | dataset(wages).t_test(wage, group: female).influence_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is a TestResult
   |
   = help: `influence_plot` takes a RegFit or GlmFit first. `x.influence_plot(...)` is `influence_plot(x, ...)`
 

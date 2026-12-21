@@ -17,7 +17,7 @@ that rest on estimates, the standard error of one row is read by naming it: an e
 
 ## Arguments
 - fit: The result.
-- term: A term of the model, a bare name or text: `educ`, `industry=Retail`, `educ:female`. On the result of `margins` or `posthoc`, a row of its table.
+- term: A term of the model: a bare name where the term is a plain name, `educ`, and text otherwise, `"industry=Retail"`, `"educ:female"`. On the result of `margins` or `posthoc`, a row of its table.
 
 ## Value
 A `Mapping` from term name to standard error, or a `Float` when a term is named.

@@ -11497,3 +11497,17 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **Checked.** The sample project's graph against the answers written out, which are those its own functions print. 2,000 generated graphs with common causes, latent and selected variables: every path against a second walk that shares no code with the kernel, its kind and its openness against the definition, every part against the definition by reachability. R's dagitty is not in the library, so there is no R figure for these; the reference file of the sample says the same of the adjustment sets.
 
 **No new dependency.**
+
+## 21 December 2026: release 0.11.0, step 39c, an interaction named bare
+
+**Mended now, as a lettered step.** The faults are in functions of 0.3.0 and in the checker, found by the planning session while it wrote the cholera project. Each is a few lines, a reader of the help page meets the first at once, and neither belongs to a later release, so they are step 39c and not an entry in the register.
+
+**The specification was right and the pages loose.** Section 7.2 says a term name that is no valid identifier is given as text, `m.coef("industry=Retail")`. The argument line of four pages read "a bare name or text: `educ`, `industry=Retail`, `educ:female`", which a reader takes as three bare names. It now reads "a bare name where the term is a plain name, `educ`, and text otherwise, `"industry=Retail"`, `"educ:female"`". The pages of `statistic`, `effect_size` and `df` already wrote their example in quotes.
+
+**The refusal says how.** `educ:female` inside a call is the option `educ` set to `female`, and that cannot change: it is the grammar of every call. Where the function takes a term (a parameter of type `Term`), the option's value is one bare name and no option has a near name, Z0404's help now reads: a term with a colon in its name is given as text, with the name written out, and the usage after it. A near name still wins (`trem:` is told `term:`).
+
+**A refused argument leaves no result to judge.** The checker gave a call its declared result even after refusing one of its arguments, and went on to check what stood around it. For `-m.coef(a:b)` it reported that a Mapping cannot be negated as well as the unknown argument, and since a run shows the first error by its place, the reader saw only the consequence. A call with a refused argument now has an unknown result, as an expression with any other fault has, so one thing is said. This holds for every function, not `coef` alone.
+
+**Two tests the old order had hidden a slip in.** The refusals of `influence_plot` and of `check` on a test's result were shown by scripts that wrote `t_test(..., by: ...)`, an option `t_test` does not have (it is `group:`). The checker reported both faults, the run showed the first by its place, and that happened to be the one the test meant. With one thing said, the slip showed. The two scripts now write `group:` and their stored messages show the refusal they were written for.
+
+**No new dependency.**

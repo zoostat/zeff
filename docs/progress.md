@@ -181,3 +181,13 @@ Two decisions outside the release's steps, no code changed. #423: Zemp Studio's 
 **For the owner.** One naming choice, taken on the recommendation and yours to overturn: the eleven parts and their order. A variable has the first that holds: exposure, outcome, mediator, common cause (latent common cause when not measured), instrument (with the variables it needs held fixed), common effect, cause of the exposure, cause of the outcome, effect of the outcome, effect of the exposure. Decision #350 named the first six; a graph has other variables, and the last five are for them. Dragging a variable (the same point) needs nothing more of the engine at this release: the viewer moves it in its own drawing and writes `at:` for the script, with #193 in Zemp Lite 0.5.
 
 **Next.** Step 40, `[function]` (model 2 · medium): `scatter(alpha:)`.
+
+## 21 December 2026, release 0.11.0, step 39c: an interaction named bare
+
+**Done.** A step added to the checklist for two small faults found while the first example project of #433 was written. `m.coef(educ:female)` is refused, rightly, since a name that is no plain name is given as text (Language Reference, section 7.2, "Term names"); but four help pages (`coef`, `p_values`, `ci`, `std_errors`) listed such names as if they could be written bare, and the refusal did not say how the name is given. The pages now say it, and the refusal says "a term with a colon in its name is given as text" with the name written out. And a call one of whose arguments is refused no longer has a result the checker goes on to judge: `-m.coef(educ:female)` was told first that a Mapping cannot be negated, and is now told the one thing that is wrong.
+
+**Green.** The full routine: 4011 tests in 481 programs, 10 parts of 10. Both lints clean. The browser side: worker 16, browser 1, measure 10. Conformance: every digest as stored. Two stored messages changed, each because its script had written `by:` for `group:`, a slip the old order of messages had hidden; the scripts are corrected and show the refusal they were written for. The build machine is green on step 39b.
+
+**For the owner.** Nothing to decide. The second finding of the same report (`zeff export replication` leaves out `paper/`, `refs.bib` and `README.md`, as its page says) is no fault now and belongs to the checklist of 0.15.0 with #433.
+
+**Next.** Step 40, `[function]` (model 2 · medium): `scatter(alpha:)`.

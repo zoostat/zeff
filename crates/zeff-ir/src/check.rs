@@ -7026,9 +7026,26 @@ impl Checker<'_> {
                             .skip(usize::from(spec.method))
                             .map(|(n, _, _)| n.as_str())
                             .collect();
-                        d = match did_you_mean(&arg_name.text, names.iter().copied()) {
-                            Some(near) => d.help(format!("did you mean `{near}:`?")),
-                            None => d.help(format!("usage: `{}`", spec.usage())),
+                        // `m.coef(educ:female)`: the name of an interaction written bare
+                        // reads as an option called `educ`. A function that takes a term is
+                        // told how such a name is given (Language Reference, section 7.2,
+                        // "Term names").
+                        let as_term = match &value.kind {
+                            ast::ExprKind::Name(path)
+                                if path.segments.len() == 1
+                                    && spec.params.iter().any(|p| p.ty == "Term") =>
+                            {
+                                Some(format!("{}:{}", arg_name.text, path.segments[0].text))
+                            }
+                            _ => None,
+                        };
+                        d = match (did_you_mean(&arg_name.text, names.iter().copied()), as_term) {
+                            (Some(near), _) => d.help(format!("did you mean `{near}:`?")),
+                            (None, Some(term)) => d.help(format!(
+                                "a term with a colon in its name is given as text, `\"{term}\"`. Usage: `{}`",
+                                spec.usage()
+                            )),
+                            (None, None) => d.help(format!("usage: `{}`", spec.usage())),
                         };
                         self.report(d);
                         continue;
@@ -7776,6 +7793,13 @@ impl Checker<'_> {
         // (`min(max(w["educ"], 10), 14)`) and does not receive the column whole.
         if (lifted || joined_a_column) && !matches!(ty, Ty::Column(_)) {
             ty = Ty::Column(Box::new(ty));
+        }
+        // A call one of whose arguments was refused is not the call the script meant: what
+        // it gives is not known, so that nothing more is said of the expression around it.
+        // Without this, `-m.coef(a:b)` was told that a Mapping cannot be negated, ahead of
+        // the refusal of `a:` that is its cause.
+        if argument_error {
+            ty = Ty::Unknown;
         }
         let _ = expected;
         self.called.push((package.clone(), fname.clone()));

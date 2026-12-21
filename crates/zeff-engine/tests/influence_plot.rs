@@ -446,7 +446,7 @@ fn every_refusal_says_what_to_write() {
     let scripts = [
         // Not a fit, and a fit by instrumental variables.
         "dataset(wages).influence_plot()\n",
-        "dataset(wages).t_test(wage, by: female).influence_plot()\n",
+        "dataset(wages).t_test(wage, group: female).influence_plot()\n",
         "dataset(wages).ivreg(log(wage) ~ educ + exper, instruments: educ ~ age).influence_plot()\n",
         // Several fixed effects: the leverage of the full design waits.
         "dataset(wages).reg(log(wage) ~ educ, fe: industry + year).influence_plot()\n",

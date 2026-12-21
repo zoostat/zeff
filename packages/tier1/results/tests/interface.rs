@@ -1047,3 +1047,47 @@ fn the_squares_of_residuals_vanish_below_the_smallest_normal_number() {
     assert!(!squares_vanish(&[f64::NAN, f64::INFINITY], 0.0, outcome));
     assert!(!squares_vanish(&[0.0, 0.0], 0.0, 0.0));
 }
+
+/// The name of an interaction written bare reads as an option (release 0.11.0, step 39c,
+/// found while writing the first example project): the refusal says how such a name is
+/// given, it is the one thing said of the statement whatever stands around the call, and
+/// the name as text gives the coefficient.
+#[test]
+fn an_interaction_named_bare_is_refused_once_and_told_how_it_is_given() {
+    const M: &str = "let m = dataset(wages).add(ef = educ * female).reg(log(wage) ~ educ + female + educ:female)\n";
+    let help = "a term with a colon in its name is given as text, `\"educ:female\"`. Usage: `fit.";
+    for (method, around) in [
+        ("coef", "m.coef(educ:female)"),
+        // What stands around the call is told nothing: the minus sign was once told that a
+        // Mapping cannot be negated, ahead of the refusal that is its cause.
+        ("coef", "let v = -m.coef(educ:female)"),
+        ("coef", "print(m.coef(educ:female) * 2 + 1)"),
+        ("std_errors", "let s = 1 / m.std_errors(educ:female)"),
+        ("p_values", "m.p_values(educ:female)"),
+        ("ci", "m.ci(educ:female, level: 0.9)"),
+    ] {
+        let outcome = run(&format!("{M}{around}\n"));
+        let stderr = &outcome.output.stderr;
+        assert_eq!(outcome.exit_code, 1, "{around}\n{stderr}");
+        assert_eq!(stderr.matches("error[").count(), 1, "{around}\n{stderr}");
+        assert!(
+            stderr.contains(&format!(
+                "error[Z0404]: `{method}` has no argument called `educ`"
+            )),
+            "{around}\n{stderr}"
+        );
+        assert!(stderr.contains(help), "{around}\n{stderr}");
+    }
+    // As text, the name gives the coefficient, a number to compute with.
+    let outcome = run(&format!(
+        "{M}let v = -m.coef(\"educ:female\")\nprint(v == -m.coef()[\"educ:female\"])\n"
+    ));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout, "true\n");
+    // A name near an option is still told the option, and another refused argument still
+    // says nothing of what stands around it.
+    let outcome = run(&format!("{M}let v = -m.coef(trem: educ)\n"));
+    let stderr = &outcome.output.stderr;
+    assert_eq!(stderr.matches("error[").count(), 1, "{stderr}");
+    assert!(stderr.contains("did you mean `term:`?"), "{stderr}");
+}

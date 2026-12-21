@@ -16,7 +16,7 @@ collinear has no coefficient and gives `NA`. A test's result has none and gives 
 
 ## Arguments
 - fit: The result.
-- term: A term of the model, a bare name or text: `educ`, `industry=Retail`, `educ:female`.
+- term: A term of the model: a bare name where the term is a plain name, `educ`, and text otherwise, `"industry=Retail"`, `"educ:female"`.
 
 ## Value
 A `Mapping` from term name to coefficient, or a `Float` when a term is named.

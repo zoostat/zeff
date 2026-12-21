@@ -19,7 +19,7 @@ row of a table is the `Pr(>F)` column of `car::Anova()` or the `p adj` column of
 
 ## Arguments
 - fit: The result.
-- term: A term of the model, a bare name or text: `educ`, `industry=Retail`, `educ:female`. On a test's result, a row of its table: a term of a factorial `anova` or a comparison of `posthoc`.
+- term: A term of the model: a bare name where the term is a plain name, `educ`, and text otherwise, `"industry=Retail"`, `"educ:female"`. On a test's result, a row of its table: a term of a factorial `anova` or a comparison of `posthoc`.
 
 ## Value
 A `Mapping` from term name to p-value, or a `Float` when a term is named or the result is a

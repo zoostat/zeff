@@ -23,7 +23,7 @@ is asked of the test itself, as `t_test(level: 0.9)`, and for `margins` of the f
 
 ## Arguments
 - fit: The result.
-- term: A term of the model, a bare name or text: `educ`, `industry=Retail`, `educ:female`. On the result of `margins` or `posthoc`, a row of its table.
+- term: A term of the model: a bare name where the term is a plain name, `educ`, and text otherwise, `"industry=Retail"`, `"educ:female"`. On the result of `margins` or `posthoc`, a row of its table.
 - level: The confidence level, the fit's level unless given.
 
 ## Value

@@ -856,7 +856,7 @@ fn every_form_and_every_message() {
         "let m = dataset(staff).reg(productivity ~ training)\nm.check(dag { training -> productivity }, exposure: \"training\")\n",
         "let m = dataset(staff).reg(productivity ~ training)\nm.check(dag { training -> productivity }, exposure: training, outcome: productivity)\n",
         "dataset(staff).check(dag { training -> productivity }, exposure: training)\n",
-        "dataset(staff).t_test(productivity, by: training).check(dag { training -> productivity }, exposure: training)\n",
+        "dataset(staff).t_test(productivity, group: training).check(dag { training -> productivity }, exposure: training)\n",
     ] {
         let (exit, _, stderr) = go(script);
         assert_eq!(exit, 1, "{script}");
