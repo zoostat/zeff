@@ -394,6 +394,83 @@ fn refused(message: &str) -> String {
     )
 }
 
+/// A view as an interface writes it ([`Host::plot_view`]), or what is wrong with it.
+fn view_of(text: &str) -> Result<zeff_plot::view::View, String> {
+    use zeff_engine::result_schema::json::Json;
+    let parsed = Json::parse(text);
+    let Some(Json::Object(members)) = &parsed else {
+        return Err(
+            "a view is an object with any of `x`, `y`, `fit` and `hidden`, as in `{\"x\": [0, 10], \"fit\": true}`"
+                .to_string(),
+        );
+    };
+    if let Some((name, _)) = members
+        .iter()
+        .find(|(name, _)| !["x", "y", "fit", "hidden"].contains(&name.as_str()))
+    {
+        return Err(format!(
+            "`{name}` is no part of a view, which has any of `x`, `y`, `fit` and `hidden`"
+        ));
+    }
+    let view = parsed.as_ref();
+    let limits = |name: &str| -> Result<Option<(f64, f64)>, String> {
+        match view.and_then(|view| view.get(name)) {
+            None | Some(Json::Null) => Ok(None),
+            Some(given) => match given.as_array() {
+                Some([lower, upper]) => match (lower, upper) {
+                    (Json::Number(lower), Json::Number(upper)) => {
+                        match (lower.parse::<f64>(), upper.parse::<f64>()) {
+                            (Ok(lower), Ok(upper)) => Ok(Some((lower, upper))),
+                            _ => Err(()),
+                        }
+                    }
+                    _ => Err(()),
+                },
+                _ => Err(()),
+            }
+            .map_err(|()| {
+                format!("`{name}` of a view is the two limits of the axis, as in `[0, 10]`")
+            }),
+        }
+    };
+    let fit = match view.and_then(|view| view.get("fit")) {
+        None | Some(Json::Null) => false,
+        Some(Json::Bool(fit)) => *fit,
+        Some(_) => return Err("`fit` of a view is `true` or `false`".to_string()),
+    };
+    let mut hidden: Vec<(String, usize)> = Vec::new();
+    match view.and_then(|view| view.get("hidden")) {
+        None | Some(Json::Null) => {}
+        Some(given) => {
+            let keys = given.as_array().and_then(|keys| {
+                keys.iter()
+                    .map(|key| {
+                        Some((
+                            key.get("scale")?.as_str()?.to_string(),
+                            key.get("place")?.as_count()?,
+                        ))
+                    })
+                    .collect::<Option<Vec<(String, usize)>>>()
+            });
+            match keys {
+                Some(keys) => hidden = keys,
+                None => {
+                    return Err(
+                        "`hidden` of a view is a list of keys, each with its `scale` and its `place` from 1, as in `[{\"scale\": \"color\", \"place\": 2}]`"
+                            .to_string(),
+                    );
+                }
+            }
+        }
+    }
+    Ok(zeff_plot::view::View {
+        x: limits("x")?,
+        y: limits("y")?,
+        fit,
+        hidden,
+    })
+}
+
 impl Host {
     /// A project called `name`, pinned to this engine, with nothing in it yet.
     pub fn new(name: &str) -> Host {
@@ -494,7 +571,48 @@ impl Host {
         theme: Option<&str>,
         mode: Option<&str>,
     ) -> String {
+        self.plot_drawn(index, width, height, theme, mode, None)
+    }
+
+    /// A plot of the last run under a view, laid out at a size without a new run (open
+    /// decision #350, points 3, 4 and 7): within limits along its axes, the other axis
+    /// fitted where asked, and without the groups whose keys are switched off. `view` is a
+    /// JSON object with any of `x` and `y`, each the two limits of an axis in its own units
+    /// (on an axis of dates, microseconds since 1970-01-01 00:00:00 UTC), `fit`, whether
+    /// the axis without limits is fitted to the marks in sight, and `hidden`, a list of
+    /// keys, each with its `scale` and its `place` on it from 1. The limits act as
+    /// `scale_x(limits:)` and `scale_y(limits:)` do, and nothing is computed again. The
+    /// answer is that of [`Host::plot_svg`] with `frame` after it: where each panel and
+    /// each key of a legend stands on the page, the scales of each panel, and the limits
+    /// the view set (`zeff_plot::figure::Seen::frame`). A view of `{}` gives the plot as
+    /// it is, with its frame.
+    pub fn plot_view(
+        &self,
+        index: usize,
+        width: f64,
+        height: f64,
+        theme: Option<&str>,
+        mode: Option<&str>,
+        view: &str,
+    ) -> String {
+        self.plot_drawn(index, width, height, theme, mode, Some(view))
+    }
+
+    fn plot_drawn(
+        &self,
+        index: usize,
+        width: f64,
+        height: f64,
+        theme: Option<&str>,
+        mode: Option<&str>,
+        view: Option<&str>,
+    ) -> String {
         use zeff_core::value::{ThemeMode, ThemeName};
+        let view = match view.map(view_of) {
+            Some(Err(why)) => return refused(&why),
+            Some(Ok(view)) => Some(view),
+            None => None,
+        };
         let plots = self.plots.borrow();
         let Some(made) = plots.get(index) else {
             return refused(&format!(
@@ -541,11 +659,17 @@ impl Host {
                 drawn_by.name()
             ));
         }
-        match zeff_plot::figure::svg_at(&made.plot, width, height, named, form) {
+        let drawn = match &view {
+            Some(view) => zeff_plot::figure::seen_at(&made.plot, view, width, height, named, form)
+                .map(|seen| (seen.svg, Some(seen.frame))),
+            None => zeff_plot::figure::svg_at(&made.plot, width, height, named, form)
+                .map(|svg| (svg, None)),
+        };
+        match drawn {
             // The form is told where it is not the light one, so that an answer of an
-            // earlier engine reads as it did.
-            Ok(svg) => format!(
-                "{{\"type\": \"plot\", \"index\": {index}, \"width\": {}, \"height\": {}, \"theme\": {},{} \"svg\": {}}}",
+            // earlier engine reads as it did, and the frame where a view was given.
+            Ok((svg, frame)) => format!(
+                "{{\"type\": \"plot\", \"index\": {index}, \"width\": {}, \"height\": {}, \"theme\": {},{} \"svg\": {}{}}}",
                 zeff_plot::json::number(width),
                 zeff_plot::json::number(height),
                 json_string(drawn_by.name()),
@@ -554,7 +678,11 @@ impl Host {
                 } else {
                     ""
                 },
-                json_string(&svg)
+                json_string(&svg),
+                match frame {
+                    Some(frame) => format!(", \"frame\": {frame}"),
+                    None => String::new(),
+                }
             ),
             Err(problem) => format!(
                 "{{\"type\": \"error\", \"message\": {}, \"of_size\": {}}}",
@@ -607,6 +735,24 @@ impl Host {
                 zeff_plot::scene::scene(&made.plot).json().write_line()
             ),
             None => refused(&format!("the last run made no plot numbered {index}")),
+        }
+    }
+
+    /// The scene of a plot of the last run under a view ([`Host::plot_view`]): the marks in
+    /// sight, the scales within the limits, and the keys switched off under `hidden`. A line
+    /// of JSON of type `scene`, or of type `error`.
+    pub fn scene_view(&self, index: usize, view: &str) -> String {
+        let view = match view_of(view) {
+            Ok(view) => view,
+            Err(why) => return refused(&why),
+        };
+        let plots = self.plots.borrow();
+        let Some(made) = plots.get(index) else {
+            return refused(&format!("the last run made no plot numbered {index}"));
+        };
+        match zeff_plot::figure::scene_seen(&made.plot, &view) {
+            Ok(scene) => format!("{{\"type\": \"scene\", \"index\": {index}, \"scene\": {scene}}}"),
+            Err(why) => refused(&why),
         }
     }
 

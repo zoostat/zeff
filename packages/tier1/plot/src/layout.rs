@@ -338,6 +338,55 @@ const _: () = assert!(
         && JOURNAL.leading >= 1.0
 );
 
+/// Where the parts of a figure that a viewer points at stand on the page, in points from
+/// its top left corner (open decision #350, point 7): each panel, and each key of a legend.
+/// A viewer finds the value under the pointer from the panel's place and its two scales, and
+/// the key a click switches off from the key's.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Places {
+    pub panels: Vec<PanelPlace>,
+    pub keys: Vec<KeyPlace>,
+}
+
+/// The place of a panel: the rectangle its marks are drawn in.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PanelPlace {
+    /// The panel's place among the panels of the scene, from 0.
+    pub panel: usize,
+    pub left: f64,
+    pub top: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+/// The place of a key of a legend: its mark and its label.
+#[derive(Debug, Clone, PartialEq)]
+pub struct KeyPlace {
+    /// The scales the legend stands for.
+    pub scales: Vec<&'static str>,
+    /// The key's place on them, counted from 1.
+    pub place: usize,
+    pub left: f64,
+    pub top: f64,
+    pub width: f64,
+    pub height: f64,
+    /// Whether the key is switched off, and drawn faint.
+    pub hidden: bool,
+}
+
+/// How much of its colour the mark of a key that is switched off keeps, the rest being the
+/// background's.
+const FAINT: f64 = 0.3;
+
+/// `colour` with only a share of itself, the rest the colour of the page behind it.
+fn faded(colour: &str, background: &str, share: f64) -> String {
+    let (front, back) = (rgb(colour), rgb(background));
+    let mix = |at: usize| {
+        (f64::from(back[at]) + (f64::from(front[at]) - f64::from(back[at])) * share).round() as u8
+    };
+    format!("#{:02X}{:02X}{:02X}", mix(0), mix(1), mix(2))
+}
+
 /// Why a scene cannot be laid out.
 #[derive(Debug, Clone, PartialEq)]
 pub enum LayoutError {
@@ -728,6 +777,9 @@ struct Key {
     point: bool,
     /// For a legend of filled marks: the colour and the opacity of the patch that is the key.
     patch: Option<(String, f64)>,
+    /// Whether a viewer has switched the key off: its mark is drawn faint and its label
+    /// with a line through it.
+    faint: bool,
 }
 
 /// What a legend shows, measured.
@@ -741,6 +793,8 @@ enum Content {
         mark_width: f64,
         label_widths: Vec<f64>,
         row_height: f64,
+        /// How wide the label of each key is.
+        label_each: Vec<f64>,
     },
     /// A bar of colours with the labels of its breaks at their share of the way along it:
     /// standing, from the largest value at the top, or lying (`across`), from the smallest
@@ -755,6 +809,8 @@ enum Content {
 
 struct LegendPlan {
     name: String,
+    /// The scales the legend stands for.
+    scales: Vec<&'static str>,
     title: Vec<String>,
     content: Content,
     width: f64,
@@ -894,6 +950,10 @@ fn plan_legend(
                                 opacity,
                             )
                         }),
+                        faint: legend
+                            .scales
+                            .iter()
+                            .any(|id| scene.hidden.contains(&(*id, i + 1))),
                     }
                 })
                 .collect(),
@@ -916,6 +976,7 @@ fn plan_legend(
                     line: None,
                     point: true,
                     patch: None,
+                    faint: false,
                 })
                 .collect()
         })
@@ -985,6 +1046,7 @@ fn plan_legend(
                     mark_width: widest_mark,
                     label_widths,
                     row_height,
+                    label_each: labels,
                 },
                 width,
                 height,
@@ -1054,6 +1116,7 @@ fn plan_legend(
                 mark_width: 0.0,
                 label_widths: Vec::new(),
                 row_height: 0.0,
+                label_each: Vec::new(),
             },
             0.0,
             0.0,
@@ -1061,6 +1124,7 @@ fn plan_legend(
     };
     LegendPlan {
         name: format!("legend:{}", legend.scales.join("+")),
+        scales: legend.scales.clone(),
         title,
         content,
         width: width.max(title_width),
@@ -1671,7 +1735,13 @@ fn turned(item: Item, origin: (f64, f64), size: (f64, f64)) -> Item {
 }
 
 /// The items of a legend with its top left corner at `at`.
-fn draw_legend(plan: &LegendPlan, at: (f64, f64), theme: &Theme, items: &mut Vec<Item>) {
+fn draw_legend(
+    plan: &LegendPlan,
+    at: (f64, f64),
+    theme: &Theme,
+    items: &mut Vec<Item>,
+    places: &mut Vec<KeyPlace>,
+) {
     let (left, mut y) = at;
     for line in &plan.title {
         y += theme.title_size * theme.leading;
@@ -1698,11 +1768,30 @@ fn draw_legend(plan: &LegendPlan, at: (f64, f64), theme: &Theme, items: &mut Vec
             mark_width,
             label_widths,
             row_height,
+            label_each,
         } => {
             let mut x = left;
             for (column, part) in keys.chunks(*rows).enumerate() {
                 for (row, key) in part.iter().enumerate() {
                     let middle = y + (row as f64 + 0.5) * row_height;
+                    let number = column * rows + row;
+                    places.push(KeyPlace {
+                        scales: plan.scales.clone(),
+                        place: number + 1,
+                        left: x,
+                        top: middle - row_height / 2.0,
+                        width: mark_width + theme.label_gap + label_widths[column],
+                        height: *row_height,
+                        hidden: key.faint,
+                    });
+                    // A key that is switched off keeps a share of its colours.
+                    let shade = |colour: &String| {
+                        if key.faint {
+                            faded(colour, theme.background, FAINT)
+                        } else {
+                            colour.clone()
+                        }
+                    };
                     // The patch is under the piece of line and the point, as the fill is.
                     if let Some((colour, opacity)) = &key.patch {
                         let (top, bottom) =
@@ -1716,7 +1805,7 @@ fn draw_legend(plan: &LegendPlan, at: (f64, f64), theme: &Theme, items: &mut Vec
                                     (x + mark_width, bottom),
                                     (x, bottom),
                                 ]],
-                                fill: Some(colour.clone()),
+                                fill: Some(shade(colour)),
                                 stroke: None,
                                 opacity: *opacity,
                             },
@@ -1729,7 +1818,7 @@ fn draw_legend(plan: &LegendPlan, at: (f64, f64), theme: &Theme, items: &mut Vec
                                 from: (x, middle),
                                 to: (x + KEY_LINE, middle),
                                 stroke: Stroke {
-                                    colour: key.colour.clone(),
+                                    colour: shade(&key.colour),
                                     width,
                                     dash,
                                 },
@@ -1744,7 +1833,7 @@ fn draw_legend(plan: &LegendPlan, at: (f64, f64), theme: &Theme, items: &mut Vec
                                 at: (x + mark_width / 2.0, middle),
                                 shape: key.shape,
                                 size: key.size,
-                                colour: key.colour.clone(),
+                                colour: shade(&key.colour),
                                 opacity: 1.0,
                             },
                         ));
@@ -1760,6 +1849,24 @@ fn draw_legend(plan: &LegendPlan, at: (f64, f64), theme: &Theme, items: &mut Vec
                             theme,
                         ),
                     ));
+                    // The label of a key that is switched off has a line through it.
+                    if key.faint {
+                        let from = x + mark_width + theme.label_gap;
+                        let wide = label_each.get(number).copied().unwrap_or(0.0);
+                        items.push(named(
+                            &plan.name,
+                            Primitive::Segment {
+                                from: (from, middle),
+                                to: (from + wide, middle),
+                                stroke: Stroke {
+                                    colour: theme.label_ink.to_string(),
+                                    width: theme.axis_width,
+                                    dash: LineType::Solid,
+                                },
+                                heads: (Head::Plain, Head::Plain),
+                            },
+                        ));
+                    }
                 }
                 x += mark_width + theme.label_gap + label_widths[column] + COLUMN_GAP;
             }
@@ -1882,13 +1989,35 @@ pub fn layout_with_notes(scene: &Scene, size: Size, theme: &Theme) -> Result<Dra
 }
 
 fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing, LayoutError> {
+    lay_placed(scene, size, theme, noted).map(|(drawing, _)| drawing)
+}
+
+/// A scene laid out, with where its panels and the keys of its legends stand on the page:
+/// what a viewer needs beside the drawing (open decision #350, point 7).
+pub fn layout_placed(
+    scene: &Scene,
+    size: Size,
+    theme: &Theme,
+    noted: bool,
+) -> Result<(Drawing, Places), LayoutError> {
+    lay_placed(scene, size, theme, noted)
+}
+
+fn lay_placed(
+    scene: &Scene,
+    size: Size,
+    theme: &Theme,
+    noted: bool,
+) -> Result<(Drawing, Places), LayoutError> {
     if let Some(why) = scene.undrawn() {
         return Err(LayoutError::Undrawn(why));
     }
     // A scene that holds a diagram is drawn as one: it has no panel, no scale and no axis.
     if scene.graph.is_some() {
-        return crate::diagram::draw(scene, size, theme, noted);
+        return crate::diagram::draw(scene, size, theme, noted)
+            .map(|drawing| (drawing, Places::default()));
     }
+    let mut stand = Places::default();
     let (wide, high) = size.millimetres();
     if !(wide.is_finite() && high.is_finite() && wide > 0.0 && high > 0.0) {
         return Err(LayoutError::NotASize);
@@ -2489,6 +2618,15 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
             + head_room
             + (row - 1) as f64 * (panel_height + strip_room + between_down)
             + strip_room;
+        if panel.is_some() {
+            stand.panels.push(PanelPlace {
+                panel: at,
+                left,
+                top,
+                width: panel_width,
+                height: panel_height,
+            });
+        }
         // The scales of this panel: its own where it has them, and the plot's.
         let data_x = panel.and_then(|panel| panel.own_x.as_ref()).or(data_x);
         let data_y = panel.and_then(|panel| panel.own_y.as_ref()).or(data_y);
@@ -3798,7 +3936,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
         for (tallest, members) in &bands {
             let mut x = left;
             for &at in members {
-                draw_legend(&plans[at], (x, y), theme, &mut items);
+                draw_legend(&plans[at], (x, y), theme, &mut items, &mut stand.keys);
                 x += plans[at].width + theme.legend_gap;
             }
             y += tallest + theme.legend_gap;
@@ -3809,7 +3947,7 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
     for (widest, members) in &legend_columns {
         let mut y = top - half_capital;
         for &at in members {
-            draw_legend(&plans[at], (x, y), theme, &mut items);
+            draw_legend(&plans[at], (x, y), theme, &mut items, &mut stand.keys);
             y += plans[at].height + theme.legend_gap;
         }
         x += widest + theme.legend_gap;
@@ -3905,12 +4043,15 @@ fn lay(scene: &Scene, size: Size, theme: &Theme, noted: bool) -> Result<Drawing,
     if let (Some(pixel), false) = (theme.pixel, polar) {
         sharpen(&mut items, pixel);
     }
-    Ok(Drawing {
-        width,
-        height,
-        items,
-        notes,
-    })
+    Ok((
+        Drawing {
+            width,
+            height,
+            items,
+            notes,
+        },
+        stand,
+    ))
 }
 
 #[cfg(test)]

@@ -503,7 +503,9 @@ fn the_drawing_of_a_causal_graph_is_listed_as_a_diagram() {
 fn svg_of(line: &str) -> String {
     assert!(line.starts_with(r#"{"type": "plot", "#), "{line}");
     let from = line.find("\"svg\": \"").expect("an svg") + 8;
-    let escaped = &line[from..line.len() - 2];
+    // The picture is the last member, or the frame of a view follows it.
+    let to = line.rfind("\", \"frame\": {").unwrap_or(line.len() - 2);
+    let escaped = &line[from..to];
     // The few escapes a JSON string of an SVG has.
     escaped
         .replace("\\n", "\n")
@@ -977,6 +979,345 @@ fn the_scene_of_a_kept_plot_says_what_its_marks_stand_for() {
     let (_, done) = run(&host, PLOTS, None, never);
     assert!(done.contains(r#""exit_code": 0"#), "{done}");
     assert!(!host.plot_scene(0).contains("\"values\": [{"));
+}
+
+// ----- a kept plot under a view (open decision #350, points 3, 4 and 7; release 0.11.0,
+// step 39a) -----
+
+/// The two numbers of a member of an object, as they are written.
+fn pair_of(object: &zeff_engine::result_schema::json::Json, member: &str) -> Option<(f64, f64)> {
+    let numbers = numbers_of(object, member);
+    (numbers.len() == 2).then(|| (numbers[0], numbers[1]))
+}
+
+/// The frame of a `plot` answer.
+fn frame_in(line: &str) -> zeff_engine::result_schema::json::Json {
+    parsed(line)
+        .get("frame")
+        .cloned()
+        .unwrap_or_else(|| panic!("no frame in {}", &line[..line.len().min(200)]))
+}
+
+#[test]
+fn a_plot_is_laid_out_under_a_view_without_a_new_run() {
+    let host = Host::new("demo");
+    let (told, done) = run(&host, PLOTS, None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    let events = told.len();
+    // A view that asks nothing: the picture of `plot`, and the frame of its layout.
+    let plain = host.plot_svg(0, 480.0, 320.0, None, None);
+    let framed = host.plot_view(0, 480.0, 320.0, None, None, "{}");
+    assert_eq!(svg_of(&framed), svg_of(&plain));
+    assert!(!plain.contains("\"frame\""));
+    let frame = frame_in(&framed);
+    assert_eq!(
+        frame.get("coord").and_then(|c| c.as_str()),
+        Some("cartesian")
+    );
+    let panels = frame.get("panels").and_then(|p| p.as_array()).unwrap();
+    assert_eq!(panels.len(), 1);
+    let number = |object: &zeff_engine::result_schema::json::Json, member: &str| {
+        object.get(member).and_then(|n| n.as_float()).unwrap()
+    };
+    let (left, top, wide, high) = (
+        number(&panels[0], "left"),
+        number(&panels[0], "top"),
+        number(&panels[0], "width"),
+        number(&panels[0], "height"),
+    );
+    assert!(left > 0.0 && top > 0.0 && left + wide < 480.0 && top + high < 320.0);
+    assert!(wide > 200.0 && high > 150.0, "{wide} by {high}");
+    // The scales of the panel are those of the scene.
+    let scene = parsed(&host.plot_scene(0));
+    let scales = scene
+        .get("scene")
+        .and_then(|s| s.get("scales"))
+        .and_then(|s| s.as_array())
+        .unwrap();
+    for (side, id) in [("across", "x"), ("up", "y")] {
+        let of_scene = scales
+            .iter()
+            .find(|scale| scale.get("id").and_then(|i| i.as_str()) == Some(id))
+            .unwrap();
+        let of_frame = panels[0].get(side).unwrap();
+        assert_eq!(of_frame.get("scale").and_then(|s| s.as_str()), Some(id));
+        assert_eq!(
+            of_frame.get("kind").and_then(|k| k.as_str()),
+            Some("linear")
+        );
+        assert_eq!(pair_of(of_frame, "limits"), pair_of(of_scene, "limits"));
+    }
+    // The two keys of the legend, one under the other at the right of the panel, none hidden.
+    let keys = frame.get("keys").and_then(|k| k.as_array()).unwrap();
+    assert_eq!(keys.len(), 2);
+    for (at, key) in keys.iter().enumerate() {
+        assert_eq!(key.get("place").and_then(|p| p.as_count()), Some(at + 1));
+        assert_eq!(key.get("hidden").and_then(|h| h.as_bool()), Some(false));
+        assert_eq!(
+            key.get("scales").map(|s| s.line()),
+            Some("[\"color\"]".to_string())
+        );
+        assert!(number(key, "left") > left + wide && number(key, "width") > 0.0);
+    }
+    assert!(number(&keys[1], "top") >= number(&keys[0], "top") + number(&keys[0], "height") - 1e-9);
+    let limits = frame.get("limits").unwrap();
+    assert_eq!(limits.line(), "{\"x\": null, \"y\": null}");
+    // Limits along `x`, and `y` fitted to the rows in sight: `x` from 2 to 5 holds `y` of 1,
+    // 4, 3 and 6, so `y` runs from 1 to 6 with a twentieth of 5 beyond each end.
+    let zoomed = host.plot_view(
+        0,
+        480.0,
+        320.0,
+        None,
+        None,
+        r#"{"x": [1.5, 5.5], "fit": true}"#,
+    );
+    let frame = frame_in(&zoomed);
+    let limits = frame.get("limits").unwrap();
+    assert_eq!(pair_of(limits, "x"), Some((1.5, 5.5)));
+    assert_eq!(pair_of(limits, "y"), Some((0.75, 6.25)));
+    let panel = &frame.get("panels").and_then(|p| p.as_array()).unwrap()[0];
+    assert_eq!(
+        pair_of(panel.get("across").unwrap(), "limits"),
+        Some((1.5, 5.5))
+    );
+    assert_ne!(svg_of(&zoomed), svg_of(&plain));
+    // The same figure, byte for byte, as the script that says those limits makes: what a
+    // viewer's Save writes.
+    let written = PLOTS.replace(
+        "let p = d.scatter(x, y, color: g)\n",
+        "let p = d.scatter(x, y, color: g).scale_x(limits: [1.5, 5.5]).scale_y(limits: [0.75, 6.25])\n",
+    );
+    assert_ne!(written, PLOTS);
+    let other = Host::new("demo");
+    let (_, done) = run(&other, &written, None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    assert_eq!(
+        svg_of(&other.plot_svg(0, 480.0, 320.0, None, None)),
+        svg_of(&zoomed)
+    );
+    // And its scene under the view is the scene of that script's plot.
+    assert_eq!(
+        host.scene_view(0, r#"{"x": [1.5, 5.5], "fit": true}"#),
+        other.plot_scene(0)
+    );
+    // A key switched off: its marks are gone, the key is said to be hidden, and the other
+    // group is where it was.
+    let off = r#"{"hidden": [{"scale": "color", "place": 1}]}"#;
+    let hidden = host.plot_view(0, 480.0, 320.0, None, None, off);
+    let frame = frame_in(&hidden);
+    let keys = frame.get("keys").and_then(|k| k.as_array()).unwrap();
+    assert_eq!(
+        keys.iter()
+            .map(|key| key.get("hidden").and_then(|h| h.as_bool()))
+            .collect::<Vec<_>>(),
+        [Some(true), Some(false)]
+    );
+    assert_ne!(svg_of(&hidden), svg_of(&plain));
+    let seen = parsed(&host.scene_view(0, off));
+    let seen = seen.get("scene").unwrap();
+    assert_eq!(
+        seen.get("hidden").map(|h| h.line()),
+        Some("[{\"scale\": \"color\", \"place\": 1}]".to_string())
+    );
+    let layer = &seen
+        .get("panels")
+        .and_then(|p| p.as_array())
+        .and_then(|p| p[0].get("layers"))
+        .and_then(|l| l.as_array())
+        .unwrap()[0];
+    // The rows of `b` are 2, 4 and 6.
+    assert_eq!(numbers_of(layer, "rows"), [2.0, 4.0, 6.0]);
+    assert_eq!(numbers_of(layer, "x"), [2.0, 4.0, 6.0]);
+    assert_eq!(numbers_of(layer, "y"), [1.0, 3.0, 5.0]);
+    // In the dark form of the screen's theme too.
+    let dark = host.plot_view(0, 480.0, 320.0, Some("screen"), Some("dark"), off);
+    assert!(dark.contains(r#""theme": "screen", "mode": "dark", "svg""#));
+    assert!(dark.contains("\"frame\": {"));
+    // What a view cannot ask is answered in plain words, and nothing is drawn.
+    for (view, message) in [
+        (
+            "[1, 2]",
+            "a view is an object with any of `x`, `y`, `fit` and `hidden`, as in `{\"x\": [0, 10], \"fit\": true}`",
+        ),
+        (
+            r#"{"zoom": 2}"#,
+            "`zoom` is no part of a view, which has any of `x`, `y`, `fit` and `hidden`",
+        ),
+        (
+            r#"{"x": [1]}"#,
+            "`x` of a view is the two limits of the axis, as in `[0, 10]`",
+        ),
+        (
+            r#"{"y": ["a", "b"]}"#,
+            "`y` of a view is the two limits of the axis, as in `[0, 10]`",
+        ),
+        (r#"{"fit": 1}"#, "`fit` of a view is `true` or `false`"),
+        (
+            r#"{"hidden": [{"scale": "color"}]}"#,
+            "`hidden` of a view is a list of keys, each with its `scale` and its `place` from 1, as in `[{\"scale\": \"color\", \"place\": 2}]`",
+        ),
+        (
+            r#"{"x": [5, 2]}"#,
+            "the limits of the `x` axis are two numbers, the lower below the upper, and 5 and 2 were given",
+        ),
+        (
+            r#"{"hidden": [{"scale": "color", "place": 3}]}"#,
+            "the legend of `color` has 2 keys, numbered from 1, and key 3 was asked for",
+        ),
+    ] {
+        let answer = parsed(&host.plot_view(0, 480.0, 320.0, None, None, view));
+        assert_eq!(
+            answer.get("type").and_then(|t| t.as_str()),
+            Some("error"),
+            "{view}"
+        );
+        assert_eq!(
+            answer.get("message").and_then(|m| m.as_str()),
+            Some(message),
+            "{view}"
+        );
+        let answer = parsed(&host.scene_view(0, view));
+        assert_eq!(
+            answer.get("message").and_then(|m| m.as_str()),
+            Some(message),
+            "{view}"
+        );
+    }
+    // A fault of the view is not one of the size.
+    assert!(
+        host.plot_view(0, 480.0, 320.0, None, None, r#"{"x": [5, 2]}"#)
+            .contains("\"of_size\": false")
+    );
+    assert_eq!(
+        host.plot_view(9, 480.0, 320.0, None, None, "{}"),
+        r#"{"type": "error", "message": "the last run made 4 plots, numbered 0 to 3, and none is numbered 9"}"#
+    );
+    assert_eq!(
+        host.scene_view(9, "{}"),
+        r#"{"type": "error", "message": "the last run made no plot numbered 9"}"#
+    );
+    // No run was made for any of it: nothing more was told.
+    assert_eq!(told.len(), events);
+}
+
+#[test]
+fn every_figure_of_the_plots_sample_is_laid_out_within_limits_without_a_run() {
+    use zeff_engine::result_schema::json::Json;
+    let host = Host::new("demo");
+    let (told, done) = run(&host, &figures_of_the_sample(), None, never);
+    assert!(done.contains(r#""exit_code": 0"#), "{done}");
+    let events = told.len();
+    let figures = plots_of(&done).matches("\"index\": ").count();
+    let (mut zoomed, mut refused, mut keyed) = (0, 0, 0);
+    for index in 0..figures {
+        let plain = host.plot_view(index, 720.0, 480.0, None, None, "{}");
+        assert_eq!(
+            svg_of(&plain),
+            svg_of(&host.plot_svg(index, 720.0, 480.0, None, None)),
+            "figure {index}"
+        );
+        let frame = frame_in(&plain);
+        let flipped = frame.get("coord").and_then(|c| c.as_str()) == Some("flip");
+        let panels = frame.get("panels").and_then(|p| p.as_array()).unwrap();
+        assert!(!panels.is_empty(), "figure {index}");
+        // Each axis in turn: the middle half of an axis of numbers or of dates, the other
+        // fitted, and an axis of categories refused in plain words.
+        for (aesthetic, side) in [
+            ("x", if flipped { "up" } else { "across" }),
+            ("y", if flipped { "across" } else { "up" }),
+        ] {
+            let scale = panels[0].get(side).unwrap();
+            if matches!(scale, Json::Null) {
+                continue;
+            }
+            assert_eq!(
+                scale.get("scale").and_then(|s| s.as_str()),
+                Some(aesthetic),
+                "figure {index}"
+            );
+            let kind = scale.get("kind").and_then(|k| k.as_str()).unwrap();
+            let (lower, upper) = pair_of(scale, "limits").unwrap();
+            // The middle half as the scale places its values.
+            let (from, to) = match kind {
+                "log" => (
+                    lower * (upper / lower).powf(0.25),
+                    lower * (upper / lower).powf(0.75),
+                ),
+                _ => (
+                    lower + (upper - lower) * 0.25,
+                    lower + (upper - lower) * 0.75,
+                ),
+            };
+            let view = format!("{{\"{aesthetic}\": [{from:?}, {to:?}], \"fit\": true}}");
+            let answer = host.plot_view(index, 720.0, 480.0, None, None, &view);
+            if kind == "category" {
+                assert!(
+                    answer.contains(&format!(
+                        "the `{aesthetic}` axis is of categories, which have their places and take no limits"
+                    )),
+                    "figure {index}: {answer}"
+                );
+                refused += 1;
+                continue;
+            }
+            let seen = frame_in(&answer);
+            assert_eq!(
+                pair_of(seen.get("limits").unwrap(), aesthetic),
+                Some((from, to)),
+                "figure {index}"
+            );
+            let panel = &seen.get("panels").and_then(|p| p.as_array()).unwrap()[0];
+            // A panel that scales the axis for itself keeps its own; elsewhere the scale is
+            // the range in sight.
+            let now = pair_of(panel.get(side).unwrap(), "limits").unwrap();
+            let scene = host.scene_view(index, &view);
+            if !scene.contains("\"own\"") {
+                assert_eq!(now, (from, to), "figure {index}, {aesthetic}");
+            }
+            assert_ne!(
+                svg_of(&answer),
+                svg_of(&plain),
+                "figure {index}, {aesthetic}"
+            );
+            zoomed += 1;
+        }
+        // Each key of each legend switched off in turn.
+        let keys = frame.get("keys").and_then(|k| k.as_array()).unwrap();
+        for key in keys {
+            let scale = key
+                .get("scales")
+                .and_then(|s| s.as_array())
+                .and_then(|s| s[0].as_str())
+                .unwrap();
+            let place = key.get("place").and_then(|p| p.as_count()).unwrap();
+            let view = format!("{{\"hidden\": [{{\"scale\": \"{scale}\", \"place\": {place}}}]}}");
+            let answer = host.plot_view(index, 720.0, 480.0, None, None, &view);
+            if scale == "size" {
+                // The keys of a legend of sizes are steps of a scale of numbers, not groups.
+                assert!(
+                    answer.contains("this plot has no legend of `size`"),
+                    "{answer}"
+                );
+                continue;
+            }
+            let seen = frame_in(&answer);
+            let now = seen.get("keys").and_then(|k| k.as_array()).unwrap();
+            assert_eq!(now.len(), keys.len(), "figure {index}");
+            let hidden = now
+                .iter()
+                .filter(|key| key.get("hidden").and_then(|h| h.as_bool()) == Some(true))
+                .count();
+            assert!(hidden >= 1, "figure {index}, {scale} {place}");
+            keyed += 1;
+        }
+    }
+    assert!(
+        zoomed >= 20 && refused >= 3 && keyed >= 10,
+        "{zoomed} zoomed, {refused} refused, {keyed} keys"
+    );
+    // No run was made for any of it: nothing more was told.
+    assert_eq!(told.len(), events);
 }
 
 #[test]

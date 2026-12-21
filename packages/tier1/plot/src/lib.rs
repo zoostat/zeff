@@ -41,6 +41,7 @@ pub mod shape;
 pub mod shorthands;
 pub mod svg;
 mod trace;
+pub mod view;
 
 pub use scene::{SCENE_VERSION, Scene, scene};
 

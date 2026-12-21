@@ -51,15 +51,24 @@
 //                                       folder: what a script wrote with `save` or `export`,
 //                                       or what the engine keeps under `.zeff/`
 //   { type: "frame", name }             a frame of the last run, by the name of its binding
-//   { type: "plot", index, width, height, theme?, mode? }
+//   { type: "plot", index, width, height, theme?, mode?, view? }
 //                                       a plot of the last run, by its number in the outcome's
 //                                       list, laid out on a page of `width` by `height` points
 //                                       without a new run; `theme` is journal, minimal, slide
 //                                       or screen, and the plot's own when it is left out;
 //                                       `mode` is light or dark, the form of the theme, which
 //                                       screen alone has in dark: left out, it is the plot's
-//                                       own, or the light form of a theme named here
-//   { type: "scene", index }            the same plot as its scene, the engine's data of it
+//                                       own, or the light form of a theme named here; `view`
+//                                       is how a viewer looks at it, still without a run:
+//                                       { x?: [lower, upper], y?: [lower, upper], fit?,
+//                                       hidden?: [{ scale, place }] }, limits along the axes
+//                                       in their own units (microseconds since 1970 on an
+//                                       axis of dates), whether the axis without limits is
+//                                       fitted to the marks in sight, and the keys of legends
+//                                       switched off, each by its scale and its place from 1;
+//                                       `{}` is the plot as it is
+//   { type: "scene", index, view? }     the same plot as its scene, the engine's data of it,
+//                                       under a view where one is given
 //   { type: "print", statement, width } what a statement of the last run printed, made again
 //                                       at `width` characters without a new run; `statement`
 //                                       is its place from 1, as the outcome numbers it
@@ -114,8 +123,17 @@
 //                                       script gives the plot a theme; and the frames its
 //                                       bindings hold:
 //                                       [{ name, rows, variables }]
-//   { type: "plot", index, width, height, theme, mode, svg }    the plot as an SVG at that size;
-//                                       `mode` is there only when it is "dark"
+//   { type: "plot", index, width, height, theme, mode, svg, frame }
+//                                       the plot as an SVG at that size; `mode` is there only
+//                                       when it is "dark", and `frame` only when a view was
+//                                       given: { coord, panels: [{ panel, left, top, width,
+//                                       height, across, up }], keys: [{ scales, place, left,
+//                                       top, width, height, hidden }], limits: { x, y } },
+//                                       places in points from the top left of the page;
+//                                       `across` and `up` are the scales along a panel's width
+//                                       and up its height, each { scale, kind, limits }, by
+//                                       which a pointer is read as a value; `limits` are those
+//                                       the view set, null for an axis left to the plot
 //   { type: "scene", index, scene }     the plot's scene: scales, panels, layers and marks
 //   { type: "printed", statement, width, stdout }               the statement's print at that
 //                                       width, as `zeff run --width` prints it
@@ -326,7 +344,18 @@ export function serve(engine, port, deviceBytes) {
           port.postMessage({ type: "error", message: "a plot was asked for before a project was opened" });
           break;
         }
-        port.postMessage(JSON.parse(project.plot(said.index, said.width, said.height, said.theme, said.mode)));
+        port.postMessage(
+          JSON.parse(
+            project.plot(
+              said.index,
+              said.width,
+              said.height,
+              said.theme,
+              said.mode,
+              said.view === undefined ? undefined : JSON.stringify(said.view),
+            ),
+          ),
+        );
         break;
       case "print":
         if (project === null) {
@@ -340,7 +369,9 @@ export function serve(engine, port, deviceBytes) {
           port.postMessage({ type: "error", message: "a scene was asked for before a project was opened" });
           break;
         }
-        port.postMessage(JSON.parse(project.scene(said.index)));
+        port.postMessage(
+          JSON.parse(project.scene(said.index, said.view === undefined ? undefined : JSON.stringify(said.view))),
+        );
         break;
       case "report":
         if (project === null) {

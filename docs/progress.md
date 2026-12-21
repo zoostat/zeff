@@ -161,3 +161,13 @@ Two decisions outside the release's steps, no code changed. #423: Zemp Studio's 
 **For the owner.** Nothing to decide. One choice taken, yours to overturn: on a figure of odds ratios the standard error shown is that of the ratio, exp(b) × se(b), as the table of `summary(exponentiate: true)` prints it (#217), and not that of the coefficient.
 
 **Next.** Step 39a, `[engine]` (model 1 · high): the layout step, a kept plot within given limits and without given groups.
+
+## 21 December 2026, release 0.11.0, step 39a: a kept plot under a view
+
+**Done.** The layout step of decision #350 (points 3, 4 and 7). A plot of the last run is laid out again, without a run, under a *view*: limits along `x`, `y` or both, the other axis fitted to the marks in sight where asked, and keys of a legend switched off. Limits act exactly as `scale_x(limits:)` and `scale_y(limits:)` do, so the picture a viewer shows is, to the byte, the picture of the script its Save writes. A switched-off key takes its group's marks out and stays in the legend, faint, with a line through its label. With the picture the engine gives the frame of the layout: where each panel and each key stands on the page and the scales along each panel's sides, by which an interface reads the pointer as a value. The web host's `plot` and `scene` messages take the view. Nothing is computed again, and `export` and print are untouched.
+
+**Green.** The full routine: 4001 tests in 480 programs, 10 parts of 10. Both lints clean. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,452,136 bytes, 10 kB more. Conformance: every digest as stored. The two new properties hold over 34,000 random cases. One mend beside the step, in a commit of its own: the build machine's test job failed on step 39's commit, on a property of that step's own tests, which expected a panel without a box to have no list of counts where the scene gives it an empty one. The test was wrong and the scene right, and the case is now a test of its own.
+
+**For the owner.** Nothing to decide. Choices taken, yours to overturn: a fitted axis reads the marks themselves and not the line between two of them that both lie out of sight; panels that each scale an axis for themselves are not fitted; a stacked bar keeps the gap of a hidden group, since nothing is computed again.
+
+**Next.** Step 39b, `[engine]` (model 1 · high): the causal graph's parts and paths.

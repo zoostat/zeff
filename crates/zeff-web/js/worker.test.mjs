@@ -480,6 +480,30 @@ test("a plot of the last run is drawn at a size without a new run, and given as 
   assert.equal(typeof scene.scene.zeff_scene, "number");
   assert.ok(Array.isArray(scene.scene.scales) && scene.scene.scales.length >= 2);
   assert.ok(Array.isArray(scene.scene.panels) && scene.scene.panels.length === 1);
+  // The same plot as a viewer looks at it, still without a run: within limits along `x`
+  // with `y` fitted to the rows in sight, and the frame of the layout beside the picture.
+  worker.postMessage({ type: "plot", index: 0, width: 420, height: 300, view: {} });
+  const framed = await next("plot");
+  assert.equal(framed.svg, small.svg);
+  assert.equal(small.frame, undefined);
+  assert.equal(framed.frame.coord, "cartesian");
+  assert.equal(framed.frame.panels.length, 1);
+  assert.deepEqual(framed.frame.limits, { x: null, y: null });
+  assert.deepEqual(
+    [framed.frame.panels[0].across.scale, framed.frame.panels[0].up.scale],
+    ["x", "y"],
+  );
+  worker.postMessage({ type: "plot", index: 0, width: 420, height: 300, view: { x: [1.5, 4.5], fit: true } });
+  const zoomed = await next("plot");
+  assert.notEqual(zoomed.svg, small.svg);
+  // Rows 2, 3 and 4 are in sight, their `y` 1, 4 and 3: from 1 to 4, a twentieth of 3 beyond.
+  assert.deepEqual(zoomed.frame.limits, { x: [1.5, 4.5], y: [0.85, 4.15] });
+  assert.deepEqual(zoomed.frame.panels[0].across.limits, [1.5, 4.5]);
+  worker.postMessage({ type: "scene", index: 0, view: { x: [1.5, 4.5], fit: true } });
+  const seen = await next("scene");
+  assert.deepEqual(seen.scene.scales.find((scale) => scale.id === "y").limits, [0.85, 4.15]);
+  worker.postMessage({ type: "plot", index: 0, width: 420, height: 300, view: { x: [4, 1] } });
+  assert.match((await next("error")).message, /the lower below the upper/);
   // What a statement printed, made again at another width: the frame of six rows is printed
   // by statement 3 as a plot's line, and a `let` printed nothing.
   worker.postMessage({ type: "print", statement: 1, width: 60 });

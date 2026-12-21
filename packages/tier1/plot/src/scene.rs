@@ -190,6 +190,11 @@ pub struct Scene {
     /// The diagram the scene draws, in the one form every diagram has before it is laid out
     /// ([`crate::graph`]); `None` for a plot of data.
     pub graph: Option<crate::graph::GraphForm>,
+    /// The keys of legends whose marks a viewer has taken out of sight ([`crate::view`]):
+    /// the scale of each and its place on it, counted from 1. Their marks are not in the
+    /// layers, and the layout draws their keys faint. Empty for the scene of a plot as its
+    /// script made it.
+    pub hidden: Vec<(&'static str, usize)>,
 }
 
 /// A scale: how the values of an aesthetic are placed, coloured, sized or shaped, with the
@@ -3283,7 +3288,7 @@ pub fn rows_and_columns(n: usize) -> Vec<(usize, usize)> {
 
 /// The marks of a layer that stand in one panel: the layer with those of its marks, in
 /// their order, whose rows are the panel's. `of` is the panel of each mark.
-fn dealt(layer: &Layer, of: &[usize], panel: usize) -> Layer {
+pub(crate) fn dealt(layer: &Layer, of: &[usize], panel: usize) -> Layer {
     let marks = of.len();
     let pick = |all: &Vec<f64>| -> Vec<f64> {
         if all.len() == marks {
@@ -3396,6 +3401,64 @@ fn dealt(layer: &Layer, of: &[usize], panel: usize) -> Layer {
             .collect(),
         computed: layer.computed,
     }
+}
+
+/// The kind of scale of an axis of numbers or of dates and its limits, with their margin,
+/// from the extent of the marks it places, and whether it is an axis of whole days. What
+/// the script says of the limits is not looked at here: the scene applies it afterwards.
+fn spread(
+    plot: &Plot,
+    aesthetic: Aesthetic,
+    on_dates: bool,
+    found: Option<(f64, f64)>,
+) -> (ScaleKind, (f64, f64), bool) {
+    // An axis of whole days, one named by a Date, has no break within a day.
+    let whole_days = on_dates
+        && first_mapping(plot, aesthetic)
+            .and_then(|(mapping, _, layer)| values(plot, layer, mapping.aesthetic))
+            .is_some_and(|column| column.ty() == ColumnType::Date);
+    // The kind of scale the script asks of the axis: its limits, with their margin, and
+    // its breaks are taken as that kind places its values.
+    let asked = plot.axis(aesthetic);
+    let (kind, (lo, hi)) = match asked {
+        _ if on_dates => (ScaleKind::Date, dates::limits(found, whole_days)),
+        AxisKind::Linear | AxisKind::Date => (ScaleKind::Linear, scale::limits(found)),
+        AxisKind::Log => (
+            ScaleKind::Log,
+            scale::log_limits(found.filter(|(lo, _)| *lo > 0.0)),
+        ),
+        AxisKind::Sqrt => (
+            ScaleKind::Sqrt,
+            scale::sqrt_limits(found.filter(|(lo, _)| *lo >= 0.0)),
+        ),
+    };
+    // In polar coordinates an axis has no margin: the angle runs once round over the
+    // values of `x` exactly, its lowest and its highest at the top together, and the
+    // lowest value of `y` is at the centre and its highest on the rim. Values that are
+    // one value, or that the kind of the axis cannot place, keep the limits above.
+    let (lo, hi) = match found {
+        Some((least, most))
+            if plot.coord == Coord::Polar
+                && least < most
+                && match kind {
+                    ScaleKind::Log => least > 0.0,
+                    ScaleKind::Sqrt => least >= 0.0,
+                    _ => true,
+                } =>
+        {
+            (least, most)
+        }
+        _ => (lo, hi),
+    };
+    (kind, (lo, hi), whole_days)
+}
+
+/// The limits an axis of numbers or of dates takes, with their margin, to show marks that
+/// reach from the lower of `found` to the upper: what the scene gives the axis where the
+/// script sets no limit, and what a view fitted to the marks in sight sets (open decision
+/// #350, point 3).
+pub(crate) fn limits_to_show(plot: &Plot, aesthetic: Aesthetic, found: (f64, f64)) -> (f64, f64) {
+    spread(plot, aesthetic, dated(plot, aesthetic), Some(found)).1
 }
 
 /// The scene of a plot.
@@ -4327,43 +4390,8 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
             } else {
                 up_dates
             };
-            let whole_days = on_dates
-                && first_mapping(plot, aesthetic)
-                    .and_then(|(mapping, _, layer)| values(plot, layer, mapping.aesthetic))
-                    .is_some_and(|column| column.ty() == ColumnType::Date);
-            // The kind of scale the script asks of the axis: its limits, with their margin, and
-            // its breaks are taken as that kind places its values.
+            let (kind, (lo, hi), whole_days) = spread(plot, aesthetic, on_dates, found);
             let asked = plot.axis(aesthetic);
-            let (kind, (lo, hi)) = match asked {
-                _ if on_dates => (ScaleKind::Date, dates::limits(found, whole_days)),
-                AxisKind::Linear | AxisKind::Date => (ScaleKind::Linear, scale::limits(found)),
-                AxisKind::Log => (
-                    ScaleKind::Log,
-                    scale::log_limits(found.filter(|(lo, _)| *lo > 0.0)),
-                ),
-                AxisKind::Sqrt => (
-                    ScaleKind::Sqrt,
-                    scale::sqrt_limits(found.filter(|(lo, _)| *lo >= 0.0)),
-                ),
-            };
-            // In polar coordinates an axis has no margin: the angle runs once round over the
-            // values of `x` exactly, its lowest and its highest at the top together, and the
-            // lowest value of `y` is at the centre and its highest on the rim. Values that are
-            // one value, or that the kind of the axis cannot place, keep the limits above.
-            let (lo, hi) = match found {
-                Some((least, most))
-                    if plot.coord == Coord::Polar
-                        && least < most
-                        && match kind {
-                            ScaleKind::Log => least > 0.0,
-                            ScaleKind::Sqrt => least >= 0.0,
-                            _ => true,
-                        } =>
-                {
-                    (least, most)
-                }
-                _ => (lo, hi),
-            };
             // The limits the script sets are the visible range and nothing more (decision #118,
             // F5): an end it gives is that end exactly, with no margin, no row is dropped for
             // it, and the marks beyond it, which the edge of the panel cuts off, are counted.
@@ -4819,6 +4847,7 @@ pub fn scene<'a>(plot: &'a Plot) -> Scene {
         caption: said(&plot.labels.caption).or(stated),
         frame: None,
         graph: None,
+        hidden: Vec::new(),
     }
 }
 
@@ -5354,6 +5383,23 @@ impl Scene {
             // Panels that follow one another in rows, which a writer may lay in more
             // columns or fewer.
             .chain(self.wrapped.then_some(("wrapped", Json::Bool(true))))
+            // The keys a viewer has taken out of sight, where there are any.
+            .chain((!self.hidden.is_empty()).then(|| {
+                (
+                    "hidden",
+                    Json::List(
+                        self.hidden
+                            .iter()
+                            .map(|(scale, place)| {
+                                Json::Object(vec![
+                                    ("scale", Json::text(*scale)),
+                                    ("place", Json::whole(*place)),
+                                ])
+                            })
+                            .collect(),
+                    ),
+                )
+            }))
             // What is written over each panel of a plot parted into panels, in the order
             // of the panels.
             .chain(
@@ -5507,6 +5553,7 @@ impl Scene {
             notes: Vec::new(),
             frame: None,
             graph: Some(form),
+            hidden: Vec::new(),
         }
     }
 

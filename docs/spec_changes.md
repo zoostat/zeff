@@ -2391,6 +2391,10 @@ Six questions were put to the owner with the draft plan of 0.12.0, and he answer
 
 No normative text changes now. Section 4.2 of the Language Reference, section 6 and the catalogue's rows are amended at the steps that build them, logged.
 
+## 21 December 2026 — zeff_language_reference.md, section 7.6: a scene under a view (#350, points 3, 4 and 7; release 0.11.0, step 39a)
+
+As #350 decided. A paragraph "A scene under a view" follows "What a scene keeps for the viewer and reserves for later": a kept plot is laid out again without a run within limits, with the other axis fitted and keys of a legend switched off; limits act as those of `scale_x` and `scale_y`; the scene lists the keys in `hidden`, a member of version 1 written only where there is one; the engine gives the frame of the layout with the figure; a view is never part of the plot.
+
 ## 21 December 2026 — zeff_open_decisions.md: six example projects (#433), and the article's case study (#155)
 
 The owner recorded six example projects: Snow's cholera, the Challenger O-rings, the training course, engagement, working from home, and Project STAR. All six are listed with Zeff and Zemp Lite; each is opened once it is downloaded, and none is carried in the engine or the app. Each is a complete study, with its data, scripts, plots, tables and a paper that tells the history of the research with its results and findings. They ship at 0.15.0. Project STAR is also the case study of the article, which settles #155.

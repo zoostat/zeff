@@ -137,7 +137,9 @@ impl Engine {
 impl Engine {
     /// A plot of the last run laid out at a size in points, as a line of JSON holding its SVG
     /// (`Host::plot_svg`); `theme` is left out for the plot's own, and `mode` (`light` or
-    /// `dark`) for the form the plot or the theme named has of its own.
+    /// `dark`) for the form the plot or the theme named has of its own. With `view`, a JSON
+    /// object, the plot is laid out under that view and the line holds the frame of the
+    /// layout too (`Host::plot_view`).
     pub fn plot(
         &self,
         index: u32,
@@ -145,14 +147,25 @@ impl Engine {
         height: f64,
         theme: Option<String>,
         mode: Option<String>,
+        view: Option<String>,
     ) -> String {
-        self.host.plot_svg(
-            index as usize,
-            width,
-            height,
-            theme.as_deref(),
-            mode.as_deref(),
-        )
+        match view {
+            Some(view) => self.host.plot_view(
+                index as usize,
+                width,
+                height,
+                theme.as_deref(),
+                mode.as_deref(),
+                &view,
+            ),
+            None => self.host.plot_svg(
+                index as usize,
+                width,
+                height,
+                theme.as_deref(),
+                mode.as_deref(),
+            ),
+        }
     }
 
     /// What a statement of the last run printed, made again at a width, as a line of JSON
@@ -161,9 +174,13 @@ impl Engine {
         self.host.print_at(statement as usize, width as usize)
     }
 
-    /// A plot of the last run as its scene, a line of JSON (`Host::plot_scene`).
-    pub fn scene(&self, index: u32) -> String {
-        self.host.plot_scene(index as usize)
+    /// A plot of the last run as its scene, a line of JSON (`Host::plot_scene`), under a
+    /// view where one is given (`Host::scene_view`).
+    pub fn scene(&self, index: u32, view: Option<String>) -> String {
+        match view {
+            Some(view) => self.host.scene_view(index as usize, &view),
+            None => self.host.plot_scene(index as usize),
+        }
     }
 
     /// The last output of a script, without a run, as a line of JSON of type `last_run`
