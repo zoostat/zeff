@@ -214,15 +214,15 @@ fn counted(n: usize, one: &str, many: &str) -> String {
 
 /// Whether a path can be an entry's name: parts with `/` between them, none empty, `.` or
 /// `..`, and no backslash, which another system would read as a folder.
-fn can_be_named(name: &str) -> bool {
-    !name.contains('\\')
+pub(crate) fn can_be_named(name: &str) -> bool {
+    !name.contains(['\\', ':'])
         && name
             .split('/')
             .all(|part| !part.is_empty() && part != "." && part != "..")
 }
 
 /// The latest whole run of each script of `scripts`, as this release records one.
-fn latest(fs: &dyn FileSystem, root: &Path, scripts: &[String]) -> Vec<Recorded> {
+pub(crate) fn latest(fs: &dyn FileSystem, root: &Path, scripts: &[String]) -> Vec<Recorded> {
     let runs = runs_read::all(fs, root);
     scripts
         .iter()
@@ -490,6 +490,14 @@ pub fn package(
                 record.exit_code
             ));
         }
+        // A seed the engine chose is another in each run, so the package would differ from
+        // its own record when it is verified (open decision #428).
+        if let Some(seed) = record.seeds.iter().find(|seed| seed.chosen) {
+            notes.push(format!(
+                "`{script}` drew with a seed the engine chose, {}, and a new run is given another, so `zeff verify` will say the package differs. Write `seed({})` at the top of the script, run it again, then export",
+                seed.seed, seed.seed
+            ));
+        }
     }
     // The files read: those no run wrote are the data, and those another script wrote say
     // which script runs first.
@@ -688,7 +696,7 @@ pub fn package(
     for (name, _) in &entries {
         if !can_be_named(name) {
             errors.push(format!(
-                "`{name}` cannot be carried under its name: a package names a file by its folders and its name, with `/` between them and no `\\`"
+                "`{name}` cannot be carried under its name: a package names a file by its folders and its name, with `/` between them and neither `\\` nor `:`"
             ));
         }
     }

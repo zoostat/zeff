@@ -1,0 +1,9 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: masked(&out(&o))
+---
+identical
+  package  replication.zip, pinned to Zeff <version>
+  same     scripts/pay.zeff: 2 results, 1 file written and 3 messages, as in the author's run <run 1>
+  same     scripts/tables.zeff: 3 results, 0 files written and 5 messages, as in the author's run <run 2>
+  same     scripts/wages.zeff: 2 results, 0 files written and 2 messages, as in the author's run <run 3>

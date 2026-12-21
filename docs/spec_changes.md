@@ -2311,3 +2311,15 @@ A new row in the table of warnings, after W0710.
 ## 21 December 2026 — zeff_run_record.md, sections 6 and 15: the record of a package made with `--messages codes` (#427; release 0.11.0, step 33b)
 
 Section 6 said a message is kept in full. It still is, in the project. The section now adds that the record a replication package carries can hold `left out of the package` in place of a message's words, and nothing of what a loop held, and section 15 says the same of what a reader may rely on.
+
+## 21 December 2026 — zeff_open_decisions.md, #428 new and decided
+
+A new entry, raised at step 34 of release 0.11.0: what `zeff verify` gives a new run from the author's record. Decided under the standing instruction by its option A: the clock is given again and a seed the engine chose is not.
+
+## 21 December 2026 — zeff_engine_specification.md, section 2.1: what `zeff verify` does, its four verdicts and its exit codes (#229, points 1 and 3; #428; release 0.11.0, step 34)
+
+The paragraph said that `zeff verify` prints *identical* or a table of what differs, and exits 0 when identical and 1 when not. That was written before #229, whose point 1 gives four verdicts and leaves the exit codes to engineering, and whose point 3 asks for the differences as data. The paragraph now says what is compared and what is not, the order the scripts run in, what is given to a run from the author's record (#428), the four verdicts with what is printed under them, `--format json` and `--quiet`, and the exit codes: 0, 1, and 5 and 6 for the two verdicts that are neither, since 2, 3 and 4 have their meanings already (section 3 of the Language Reference). `--data <root>=<path>` is written `--data <root>=<folder>`, since it names a folder. The sentence on `--engine` stands.
+
+## 21 December 2026 — zeff_language_reference.md, section 11.1: the row of `zeff export replication` and `zeff verify` (#229, point 1; release 0.11.0, step 34)
+
+The row said "printing *identical* or what differs, exit code 0 or 1". It now names the four verdicts and their exit codes, as section 2.1 of the Engine and Project Specification does.

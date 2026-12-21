@@ -1,0 +1,8 @@
+---
+source: crates/zeff-engine/tests/verify.rs
+expression: "text(&report, \"replication.zip\").replace(VERSION, \"<version>\")"
+---
+identical
+  package  replication.zip, pinned to Zeff <version>
+  same     scripts/clean.zeff: 2 results, 1 file written and 3 messages, as in the author's run 2026-11-22T14-03-22
+  same     scripts/report.zeff: 2 results, 0 files written and 2 messages, as in the author's run 2026-11-22T14-04-22

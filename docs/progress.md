@@ -133,3 +133,13 @@ Step 31 gave every statement an identity that is in the run record, kept what ea
 **For the owner.** #427 is taken by its recommended option A. Two things are yours to change: the words of the option (`--messages full | codes`), and whether a hash keyed by the data should follow later for verifiers who hold the data.
 
 **Next.** Step 34, `[engine]` (model 1 · high): `zeff verify`.
+
+## 21 December 2026, step 34: `zeff verify`, and the step split in two
+
+**Done.** `zeff verify replication.zip` unpacks a package into a temporary folder, runs each script again from nothing in the order the records give, and compares each new run with its author's: how it ended, the script, every file read and written by its hash, every result, everything printed, the seed and the messages. The first line is one of the four verdicts of #229. Under it each script is `same` with what was compared, `differs` with each difference in a sentence, or `not run` with the reason and, for a missing data root, the option to write (`--data <root>=<folder>`). `--format json` gives the same as data. A package with a file named out of its folder is refused before anything is written. The step was split: choosing the engine a package pins is the launcher's work, now step 34a.
+
+**Green.** The full routine (3,946 tests in 474 programs, 14.1 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check, the format test of the specification (29) and the conformance report, unchanged to the byte. The browser's engine file is 4,407.7 kB as sent and the readers' file 2,182.0 kB, with no imports; cold start 60.9 ms. CI on step 33b is read with this step's.
+
+**For the owner.** #428 is taken by its recommended option A: a new run is given the author's clock and not a seed the engine chose, so a script that draws without `seed(n)` is said to differ, with the seed to write. Yours to change as well: the exit codes 5 and 6 for the two middle verdicts, and the layout of the printed report.
+
+**Next.** Step 34a, `[engine]` (model 1 · high): the launcher chooses the engine for `zeff verify`.

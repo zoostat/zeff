@@ -1,0 +1,11 @@
+---
+source: crates/zeff-engine/tests/verify.rs
+expression: "sentences(&report).join(\"\\n\")"
+---
+scripts/clean.zeff: data/wages.csv changed between the runs: 68 B (blake3:52adb962dff8), then 68 B (blake3:ca1035cd05a7).
+scripts/clean.zeff: output/clean.csv was written with other bytes: 62 B (blake3:18b3c47f310d), then 62 B (blake3:f4e5f8c0803a).
+scripts/clean.zeff: The result of `w` (line 1) differs: Frame 6 × 3 (blake3:704aa436dc9e), then Frame 6 × 3 (blake3:1022c8bf75a3).
+scripts/clean.zeff: The result of `kept` (line 2) differs: Frame 5 × 3 (blake3:e014cd739ccc), then Frame 5 × 3 (blake3:d63216f844fb).
+scripts/report.zeff: output/clean.csv changed between the runs: 62 B (blake3:18b3c47f310d), then 62 B (blake3:f4e5f8c0803a).
+scripts/report.zeff: The result of `c` (line 1) differs: Frame 5 × 3 (blake3:318692fd92a0), then Frame 5 × 3 (blake3:8d2749e5f3ba).
+scripts/report.zeff: What the statement at line 2 printed differs: blake3:403c18d6dcd8, then blake3:6ff59a93f0c6.

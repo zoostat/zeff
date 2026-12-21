@@ -17,7 +17,7 @@ function __zeff_command
             continue
         end
         switch $token
-            case -p --project --format --color --width --memory --out --data --messages --line --reference
+            case -p --project --format --color --width --memory --out --data --engine --messages --line --reference
                 set skip 1
             case '-*'
             case '*'
@@ -60,6 +60,7 @@ complete -c zeff -n __zeff_no_command -a version -d 'print the version of Zeff'
 complete -c zeff -n __zeff_no_command -a audit -d 'read the recorded runs against the known wrong results'
 complete -c zeff -n __zeff_no_command -a runs -d 'list the recorded runs, show one, or compare two'
 complete -c zeff -n __zeff_no_command -a export -d 'write the replication package of the project'
+complete -c zeff -n __zeff_no_command -a verify -d 'run a replication package again and compare it with its records'
 complete -c zeff -n __zeff_no_command -a selftest -d 'check this installation against the published results'
 complete -c zeff -n __zeff_no_command -a completions -d 'write the completions of a shell'
 
@@ -79,6 +80,7 @@ complete -c zeff -l replay -d 'for run: today() and now() give what the last rec
 complete -c zeff -l clean-output -d 'for run: first remove the files of output/ no latest run wrote'
 complete -c zeff -l out -x -d 'for export replication: the file to write'
 complete -c zeff -l data -x -a 'copy checksums' -d 'for export replication: whether the files of data roots are in the package'
+complete -c zeff -l engine -x -d 'for verify: the engine that runs the package again'
 complete -c zeff -l messages -x -a 'full codes' -d 'for export replication: whether the records keep the words of their messages'
 complete -c zeff -l check -d 'for fmt: write nothing, say which scripts would change'
 complete -c zeff -l stdio -d 'for lsp: talk on standard input and output'

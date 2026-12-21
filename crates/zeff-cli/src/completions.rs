@@ -101,6 +101,11 @@ pub const COMMANDS: &[(&str, After, &str)] = &[
         "write the replication package of the project",
     ),
     (
+        "verify",
+        After::Nothing,
+        "run a replication package again and compare it with its records",
+    ),
+    (
         "selftest",
         After::Nothing,
         "check this installation against the published results",
@@ -234,6 +239,12 @@ pub const OPTIONS: &[(&str, Option<&str>, Takes, &str)] = &[
         None,
         Takes::OneOf(&["copy", "checksums"]),
         "for export replication: whether the files of data roots are in the package",
+    ),
+    (
+        "--engine",
+        None,
+        Takes::Value,
+        "for verify: the engine that runs the package again",
     ),
     (
         "--messages",

@@ -1,0 +1,21 @@
+---
+source: crates/zeff-engine/tests/verify.rs
+expression: "sentences(&report).join(\"\\n\")"
+---
+scripts/clean.zeff: How the run ended: at its end (exit code 0), then stopped at line 1 (Z0715) (exit code 1).
+scripts/clean.zeff: data/wages.csv was read by the author's run alone.
+scripts/clean.zeff: output/clean.csv was written by the author's run alone.
+scripts/clean.zeff: `w` (line 1) failed in the new run alone.
+scripts/clean.zeff: `kept` (line 2) ran in the author's run alone.
+scripts/clean.zeff: The statement at line 3 ran in the author's run alone.
+scripts/clean.zeff: The author's run alone said note at line 1: data/wages.csv read as CSV: 6 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories
+scripts/clean.zeff: The author's run alone said note at line 1: 1 value of wage read as NA: 1 empty cell
+scripts/clean.zeff: The author's run alone said note at line 3: saved output/clean.csv, 5 rows × 3 variables
+scripts/clean.zeff: The new run alone said error[Z0715] at line 1: no file `data/wages.csv` in the project
+scripts/report.zeff: How the run ended: at its end (exit code 0), then stopped at line 1 (Z0715) (exit code 1).
+scripts/report.zeff: output/clean.csv was read by the author's run alone.
+scripts/report.zeff: `c` (line 1) failed in the new run alone.
+scripts/report.zeff: The statement at line 2 ran in the author's run alone.
+scripts/report.zeff: The author's run alone said note at line 1: output/clean.csv read as CSV: 5 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories
+scripts/report.zeff: The author's run alone said warning[W0704] at line 1: `output/clean.csv` was written by an earlier run, the run of `scripts/clean.zeff`
+scripts/report.zeff: The new run alone said error[Z0715] at line 1: no file `output/clean.csv` in the project

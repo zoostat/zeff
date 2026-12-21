@@ -1,0 +1,9 @@
+---
+source: crates/zeff-engine/tests/verify.rs
+expression: "text(&report, \"replication.zip\").replace(VERSION, \"<version>\")"
+---
+partly verified, data not available
+  package  replication.zip, pinned to Zeff <version>
+  not run  scripts/pay.zeff: it reads `lfs:staff.csv`, and the files of the data root `lfs` are not here. With the files at hand, name their folder, as in `--data lfs=<folder>`
+  not run  scripts/tables.zeff: it reads `output/paid.csv`, which `scripts/pay.zeff` writes, and `scripts/pay.zeff` was not run
+  same     scripts/wages.zeff: 2 results, 0 files written and 3 messages, as in the author's run 2026-11-22T14-05-22

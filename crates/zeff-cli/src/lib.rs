@@ -86,6 +86,11 @@ Commands:
                     (`replication.zip` unless --out names another): the project file, the
                     scripts and functions, the data the scripts read, the record of each
                     script's latest whole run, and a first page that says how to run it
+  verify <package>  run a replication package again in a temporary folder, each script
+                    from nothing and in the order its records give, compare every result,
+                    output file and message with the author's records, and say `identical`
+                    or what differs; the package is a zip archive or the folder one was
+                    unpacked into
   selftest          run the conformance cases shipped with the engine against their published
                     results and say whether this installation is conformant
   completions <shell>
@@ -95,7 +100,7 @@ Commands:
 
 Options:
   -p, --project <dir>     the project to act on (default: the nearest folder with zeff.toml)
-  --format text|json      for `run`, `check`, `test`, `version`, `selftest`, `audit`, `runs` and `explain`: text (the
+  --format text|json      for `run`, `check`, `test`, `version`, `selftest`, `audit`, `runs`, `verify` and `explain`: text (the
                           default), or JSON records for an editor
   --color auto|always|never
                           colour in messages; `auto` means a terminal, and NO_COLOR is honoured
@@ -122,6 +127,10 @@ Options:
   --data copy|checksums   for `export replication`: `checksums` (the default) leaves the
                           files of data roots out and keeps their sizes and hashes; `copy`
                           puts them in the package too
+  --data <root>=<folder>  for `verify`: the folder of a data root on this machine, where the
+                          package left the files of the root out
+  --engine <version>      for `verify`: run the package again on this engine, whatever
+                          version the package pins
   --messages full|codes   for `export replication`: `codes` writes the messages of a run
                           on data the package leaves out without their words, and its
                           loops without their values; `full` (the default) keeps them
@@ -155,7 +164,7 @@ line ending with an operator, continues on the next line.
 ";
 
 /// Commands the specification names that this release does not have yet.
-const LATER: [&str; 5] = ["selftest", "verify", "app", "self", "dataset"];
+const LATER: [&str; 4] = ["selftest", "app", "self", "dataset"];
 
 /// Options the specification names that this release does not have yet.
 const LATER_OPTIONS: [&str; 6] = [
@@ -246,9 +255,13 @@ struct Settings {
     reference: Option<String>,
     /// `--out <file>`, of `zeff export replication`: the package to write.
     out: Option<String>,
-    /// `--data <word>`, of `zeff export replication`, each time it is given: whether the
-    /// files of the data roots are in the package.
+    /// `--data <word>`, each time it is given. Of `zeff export replication`: whether the
+    /// files of the data roots are in the package. Of `zeff verify`: `<root>=<folder>`, the
+    /// folder of a data root on this machine.
     data: Vec<String>,
+    /// `--engine <version>`, of `zeff verify`: the engine that runs the package again,
+    /// whatever version the package pins.
+    engine: Option<String>,
     /// `--messages <word>`, of `zeff export replication`, each time it is given: whether
     /// the records in the package keep the words of their messages.
     messages: Vec<String>,
@@ -277,6 +290,7 @@ impl Default for Settings {
             reference: None,
             out: None,
             data: Vec::new(),
+            engine: None,
             messages: Vec::new(),
         }
     }
@@ -392,9 +406,11 @@ fn take_options<'a>(words: &[&'a str]) -> Result<(Vec<&'a str>, Settings), Strin
             }
             "--reference" => settings.reference = Some(value("a file")?.to_string()),
             "--out" => settings.out = Some(value("a file")?.to_string()),
-            "--data" => settings
-                .data
-                .push(value("`copy` or `checksums`")?.to_string()),
+            "--data" => settings.data.push(
+                value("`copy` or `checksums`, or for `zeff verify` a data root and its folder")?
+                    .to_string(),
+            ),
+            "--engine" => settings.engine = Some(value("a version of Zeff")?.to_string()),
             "--messages" => settings
                 .messages
                 .push(value("`full` or `codes`")?.to_string()),
@@ -581,13 +597,14 @@ pub fn run(
                     | "explain"
                     | "audit"
                     | "runs"
+                    | "verify"
                     | "run")
             )
         )
     {
         return usage_error(
             &mut err,
-            "`--format json` applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit`, `zeff runs` and `zeff explain` in this release",
+            "`--format json` applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit`, `zeff runs`, `zeff verify` and `zeff explain` in this release",
         );
     }
     if settings.deny_warnings
@@ -624,13 +641,21 @@ pub fn run(
             "`--include-data`, `--synthetic`, `--line` and `--reference` apply to `zeff report-bug`",
         );
     }
-    if (settings.out.is_some() || !settings.data.is_empty() || !settings.messages.is_empty())
-        && words.first() != Some(&"export")
+    if (settings.out.is_some() || !settings.messages.is_empty()) && words.first() != Some(&"export")
     {
         return usage_error(
             &mut err,
-            "`--out`, `--data` and `--messages` apply to `zeff export replication`",
+            "`--out` and `--messages` apply to `zeff export replication`",
         );
+    }
+    if !settings.data.is_empty() && !matches!(words.first(), Some(&("export" | "verify"))) {
+        return usage_error(
+            &mut err,
+            "`--data` applies to `zeff export replication` and `zeff verify`",
+        );
+    }
+    if settings.engine.is_some() && words.first() != Some(&"verify") {
+        return usage_error(&mut err, "`--engine` applies to `zeff verify`");
     }
     let cwd = match &settings.project {
         Some(dir) => {
@@ -704,6 +729,11 @@ pub fn run(
         ["export", ..] => usage_error(
             &mut err,
             "`zeff export` takes `replication` and nothing after it, as in `zeff export replication`",
+        ),
+        ["verify", package] => verify_command(&command, package, &mut out, &mut err),
+        ["verify", ..] => usage_error(
+            &mut err,
+            "`zeff verify` takes one replication package, as in `zeff verify replication.zip`, or the folder one was unpacked into",
         ),
         ["audit"] => audit_command(&command, &mut out, &mut err),
         ["audit", ..] => usage_error(&mut err, "`zeff audit` takes no arguments"),
@@ -824,6 +854,121 @@ fn usage_error(err: &mut dyn Write, message: &str) -> i32 {
         "error: {message}\n\nrun `zeff help` to see the commands"
     );
     1
+}
+
+/// What this build is, as a run record says it.
+fn this_build(command: &Command<'_, '_>) -> zeff_engine::run_record::Build {
+    zeff_engine::run_record::Build {
+        version: VERSION.to_string(),
+        build: build_kind().to_string(),
+        target: Some(target_name()),
+        commit: Some(env!("ZEFF_BUILD_COMMIT").to_string()),
+        toolchain: Some(env!("ZEFF_BUILD_TOOLCHAIN").to_string()),
+        launcher: command.env.launcher.clone(),
+    }
+}
+
+/// `zeff verify <package>` (Engine and Project Specification, section 2.1; open decision
+/// #229, points 1 and 3; release 0.11.0, step 34): the package is unpacked into a temporary
+/// folder, its scripts run again from nothing, and each new run compared with its author's
+/// record. The verdict is the first line. Exit code 0 for *identical*, 1 for *differs* and
+/// for what cannot be verified at all, 5 for *identical, external steps not verified* and
+/// 6 for *partly verified, data not available*.
+fn verify_command(
+    command: &Command<'_, '_>,
+    package: &str,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    use zeff_engine::verify::{self, Asked};
+    let fs = command.fs;
+    let any_engine = match &command.settings.engine {
+        None => false,
+        Some(version) if version == VERSION => true,
+        Some(version) => {
+            let _ = writeln!(
+                err,
+                "error: `--engine {version}` names another engine than this one, which is Zeff {VERSION} and runs a package again on itself alone, as `--engine {VERSION}` asks"
+            );
+            return 1;
+        }
+    };
+    let mut data: Vec<(String, PathBuf)> = Vec::new();
+    for word in &command.settings.data {
+        let Some((root, folder)) = word
+            .split_once('=')
+            .filter(|(root, folder)| !root.is_empty() && !folder.is_empty())
+        else {
+            return usage_error(
+                err,
+                &format!(
+                    "`--data {word}` does not name a data root and its folder: for `zeff verify` write `--data <root>=<folder>`"
+                ),
+            );
+        };
+        let path = command.cwd.join(folder);
+        if !fs.is_dir(&path) {
+            let _ = writeln!(
+                err,
+                "error: `--data {word}` names `{folder}` for the data root `{root}`, and it is not a folder"
+            );
+            return 1;
+        }
+        if data.iter().any(|(name, _)| name == root) {
+            return usage_error(
+                err,
+                &format!("`zeff verify` takes one folder for the data root `{root}`"),
+            );
+        }
+        data.push((root.to_string(), path));
+    }
+    // The folder of the new runs: one of this command's own, removed when it ends. Its path
+    // is used as the system gives it: the engine resolves links where it compares paths, and
+    // a resolved path on Windows is of a form in which `/` no longer parts folders.
+    let work = std::env::temp_dir().join(format!(
+        "zeff-verify-{}-{}",
+        std::process::id(),
+        fs.now().unwrap_or(0)
+    ));
+    if fs.is_dir(&work) || verify::make_folders(fs, &work).is_err() {
+        let _ = writeln!(
+            err,
+            "error: the temporary folder `{}` could not be made: the package was not run",
+            work.display()
+        );
+        return 1;
+    }
+    let verified = verify::verify(
+        fs,
+        &Asked {
+            source: &command.cwd.join(package),
+            shown: package,
+            work: &work,
+            data: &data,
+            any_engine,
+            build: this_build(command),
+        },
+    );
+    let _ = fs.remove_dir_all(&work);
+    match verified {
+        Err(reasons) => {
+            for reason in reasons {
+                let _ = writeln!(err, "error: {reason}");
+            }
+            1
+        }
+        Ok(report) => {
+            let said = match command.settings.format {
+                Format::Json => verify::json(&report, package) + "\n",
+                Format::Text if command.settings.quiet => {
+                    format!("{}\n", report.verdict.words())
+                }
+                Format::Text => verify::text(&report, package),
+            };
+            let _ = out.write_all(said.as_bytes());
+            report.verdict.exit_code()
+        }
+    }
 }
 
 /// The machine this engine was built for, named as the archives of an engine name it.
@@ -1828,14 +1973,7 @@ fn run_command(
             &text,
             &outcome,
             &options,
-            zeff_engine::run_record::Build {
-                version: VERSION.to_string(),
-                build: build_kind().to_string(),
-                target: Some(target_name()),
-                commit: Some(env!("ZEFF_BUILD_COMMIT").to_string()),
-                toolchain: Some(env!("ZEFF_BUILD_TOOLCHAIN").to_string()),
-                launcher: command.env.launcher.clone(),
-            },
+            this_build(command),
             registry,
         );
         // The most memory the program held, read once the run and its record are made.

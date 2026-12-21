@@ -1,0 +1,10 @@
+---
+source: crates/zeff-engine/tests/verify.rs
+expression: "text(&report, \"replication.zip\").replace(VERSION, \"<version>\")"
+---
+differs
+  package  replication.zip, pinned to Zeff <version>
+  same     scripts/clean.zeff: 2 results, 1 file written and 3 messages, as in the author's run 2026-11-22T14-03-22
+  differs  scripts/report.zeff: the author's run 2026-11-22T14-04-22, then the new run
+    The script's text changed: blake3:d2dd158dedf6, then blake3:bf54f3a0f512.
+    What the statement at line 2 printed differs: blake3:403c18d6dcd8, then blake3:f58470b565a0.

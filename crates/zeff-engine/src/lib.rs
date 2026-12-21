@@ -60,6 +60,7 @@ pub mod shrink;
 pub mod standing;
 pub mod statements;
 pub mod testing;
+pub mod verify;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod worker;
 

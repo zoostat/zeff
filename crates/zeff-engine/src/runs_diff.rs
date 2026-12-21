@@ -40,7 +40,12 @@ impl Difference {
         }
     }
 
-    fn json(&self) -> Json {
+    /// A difference that is its sentence alone.
+    pub(crate) fn said(part: &'static str, sentence: String) -> Self {
+        Difference::new(part, sentence, Vec::new())
+    }
+
+    pub(crate) fn json(&self) -> Json {
         let mut members = vec![("part", Json::text(self.part))];
         members.extend(self.members.iter().cloned());
         members.push(("sentence", Json::text(&self.sentence)));
@@ -305,10 +310,37 @@ fn result_json(statement: &StatementRecord) -> Json {
     ])
 }
 
+/// How the sentences of a comparison name its two runs: `the first run`, `the second run`
+/// for `zeff runs diff`, and `the author's run`, `the new run` for `zeff verify`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Sides {
+    /// `first` in `the first run`.
+    pub first: &'static str,
+    pub second: &'static str,
+    /// `the first run's script`.
+    pub first_script: &'static str,
+    pub second_script: &'static str,
+}
+
+impl Sides {
+    /// Two runs of a project, in the order given.
+    pub const IN_ORDER: Sides = Sides {
+        first: "first",
+        second: "second",
+        first_script: "the first run's script",
+        second_script: "the second run's script",
+    };
+}
+
 /// What differs between the runs `first` and `second` record, in the order of a shown run:
 /// how they ended, the engine, the script, the options, the seeds, the clock, the files
 /// read and written, the statements and the messages.
 pub fn differences(first: &Record, second: &Record) -> Vec<Difference> {
+    differences_of(first, second, Sides::IN_ORDER)
+}
+
+/// [`differences`], its sentences naming the two runs as `sides` says.
+pub fn differences_of(first: &Record, second: &Record, sides: Sides) -> Vec<Difference> {
     let mut found = Vec::new();
     let then = |a: &str, b: &str| format!("{a}, then {b}");
 
@@ -502,14 +534,16 @@ pub fn differences(first: &Record, second: &Record) -> Vec<Difference> {
                 b.value
             ),
             (Some(a), None) => format!(
-                "The clock was read by {}, which gave {}, in the first run alone.",
+                "The clock was read by {}, which gave {}, in the {} run alone.",
                 said(a),
-                a.value
+                a.value,
+                sides.first
             ),
             (None, Some(b)) => format!(
-                "The clock was read by {}, which gave {}, in the second run alone.",
+                "The clock was read by {}, which gave {}, in the {} run alone.",
                 said(b),
-                b.value
+                b.value,
+                sides.second
             ),
             (None, None) => continue,
         };
@@ -572,8 +606,10 @@ pub fn differences(first: &Record, second: &Record) -> Vec<Difference> {
                     },
                     then(&file_text(*m, x), &file_text(*n, y))
                 ),
-                (Some(_), None) => format!("{path} was {verb} by the first run alone."),
-                (None, Some(_)) => format!("{path} was {verb} by the second run alone."),
+                (Some(_), None) => format!("{path} was {verb} by the {} run alone.", sides.first),
+                (None, Some(_)) => {
+                    format!("{path} was {verb} by the {} run alone.", sides.second)
+                }
                 (None, None) => continue,
             };
             found.push(Difference::new(
@@ -600,13 +636,13 @@ pub fn differences(first: &Record, second: &Record) -> Vec<Difference> {
         match (a, b) {
             (Some(x), None) => push(
                 "only",
-                format!("{label} is in the first run's script alone."),
+                format!("{label} is in {} alone.", sides.first_script),
                 result_json(x),
                 Json::Null,
             ),
             (None, Some(y)) => push(
                 "only",
-                format!("{label} is in the second run's script alone."),
+                format!("{label} is in {} alone.", sides.second_script),
                 Json::Null,
                 result_json(y),
             ),
@@ -614,7 +650,7 @@ pub fn differences(first: &Record, second: &Record) -> Vec<Difference> {
                 "ran",
                 format!(
                     "{label} ran in the {} run alone.",
-                    if x.ran { "first" } else { "second" }
+                    if x.ran { sides.first } else { sides.second }
                 ),
                 Json::Bool(x.ran),
                 Json::Bool(y.ran),
@@ -623,7 +659,7 @@ pub fn differences(first: &Record, second: &Record) -> Vec<Difference> {
                 "failed",
                 format!(
                     "{label} failed in the {} run alone.",
-                    if x.failed { "first" } else { "second" }
+                    if x.failed { sides.first } else { sides.second }
                 ),
                 Json::Bool(x.failed),
                 Json::Bool(y.failed),
@@ -708,7 +744,8 @@ pub fn differences(first: &Record, second: &Record) -> Vec<Difference> {
         found.push(Difference::new(
             "message",
             format!(
-                "The first run alone said {}",
+                "The {} run alone said {}",
+                sides.first,
                 message_text(message, &first.script)
             ),
             vec![
@@ -721,7 +758,8 @@ pub fn differences(first: &Record, second: &Record) -> Vec<Difference> {
         found.push(Difference::new(
             "message",
             format!(
-                "The second run alone said {}",
+                "The {} run alone said {}",
+                sides.second,
                 message_text(message, &second.script)
             ),
             vec![
