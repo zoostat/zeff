@@ -110,8 +110,16 @@ fn main() -> ExitCode {
     }
     match &choice {
         Choice::Run { version, engine } => hand_over(engine, version, &args),
-        Choice::PinMissing { version, .. } => {
+        Choice::PinMissing { version, .. } | Choice::VerifyMissing { version, .. } => {
             use std::io::IsTerminal;
+            // What needs the engine, as the question before an install opens.
+            let needs = match &choice {
+                Choice::VerifyMissing { package: None, .. } => {
+                    format!("`--engine {version}` asks for Zeff {version}")
+                }
+                Choice::VerifyMissing { .. } => format!("this package needs Zeff {version}"),
+                _ => format!("this project needs Zeff {version}"),
+            };
             let mut err = std::io::stderr();
             let mut ask = |question: &str| {
                 eprint!("{question}");
@@ -123,7 +131,8 @@ fn main() -> ExitCode {
                 }
             };
             let on_a_terminal = std::io::stdin().is_terminal() && err.is_terminal();
-            let installed = zeff_launcher::engines::install_pinned(
+            let installed = zeff_launcher::engines::install_needed(
+                &needs,
                 version,
                 &readable,
                 &zeff_launcher::engines::Machine {

@@ -147,7 +147,7 @@ survival = "^1.2"
 
 ### 2.1 Installing and running from the command line
 
-**The launcher and the engines.** The `zeff` command is two things: a small *launcher*, which rarely changes, and *engines*, one per version, installed on demand. The launcher reads the project's `zeff.toml`, selects the engine it pins, verifies it and hands the command over; outside a project it uses the default engine. This is what exact pins, patch releases installed side by side (section 11.1 of the Language Reference) and one engine store shared with the Zemp desktop app (Zemp Specification, section 9) need, and it is how Rust's `rustup`, `uv` and `nvm` work. Before 0.9.0 launcher and engine are one binary; the split arrives with patch releases.
+**The launcher and the engines.** The `zeff` command is two things: a small *launcher*, which rarely changes, and *engines*, one per version, installed on demand. The launcher reads the project's `zeff.toml`, selects the engine it pins, verifies it and hands the command over; outside a project it uses the default engine. For `zeff verify` the engine is the one the package pins, or the one `--engine` names, wherever the command is given. This is what exact pins, patch releases installed side by side (section 11.1 of the Language Reference) and one engine store shared with the Zemp desktop app (Zemp Specification, section 9) need, and it is how Rust's `rustup`, `uv` and `nvm` work. Before 0.9.0 launcher and engine are one binary; the split arrives with patch releases.
 
 ```
 ~/.zeff/                   ZEFF_HOME; one folder, no administrator rights

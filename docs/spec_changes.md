@@ -2323,3 +2323,7 @@ The paragraph said that `zeff verify` prints *identical* or a table of what diff
 ## 21 December 2026 — zeff_language_reference.md, section 11.1: the row of `zeff export replication` and `zeff verify` (#229, point 1; release 0.11.0, step 34)
 
 The row said "printing *identical* or what differs, exit code 0 or 1". It now names the four verdicts and their exit codes, as section 2.1 of the Engine and Project Specification does.
+
+## 21 December 2026 — zeff_engine_specification.md, section 2.1: the engine the launcher starts for `zeff verify` (release 0.11.0, step 34a)
+
+"The launcher and the engines" said the launcher selects the engine the project pins and, outside a project, the default engine. The paragraph on verifying says `zeff verify` installs the pinned engine if allowed and that `--engine` replays on another, which a launcher that looks only at the project could not do. The first paragraph now adds that for `zeff verify` the engine is the one the package pins, or the one `--engine` names, wherever the command is given.

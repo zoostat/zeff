@@ -143,3 +143,13 @@ Step 31 gave every statement an identity that is in the run record, kept what ea
 **For the owner.** #428 is taken by its recommended option A: a new run is given the author's clock and not a seed the engine chose, so a script that draws without `seed(n)` is said to differ, with the seed to write. Yours to change as well: the exit codes 5 and 6 for the two middle verdicts, and the layout of the printed report.
 
 **Next.** Step 34a, `[engine]` (model 1 · high): the launcher chooses the engine for `zeff verify`.
+
+## 21 December 2026, step 34a: the launcher chooses the engine for `zeff verify`
+
+**Done.** Typed anywhere, `zeff verify replication.zip` now runs on the engine the package pins, read from the package's own project file, and `--engine <version>` names another. An engine that is not installed is refused with what to do (Z0710, exit code 4), or installed after the usual question on a terminal. The launcher's list of options that take a value was behind the engine's and is brought up to date.
+
+**Green.** The full routine (3,949 tests in 474 programs, 15.0 minutes), both lints, the house style and the format test of the specification (29). The web side and the conformance report were not run again: the step changes the launcher and its tests alone, and they stand as at step 34.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 35, `[function]` (model 2 · medium): `zeff cite`.

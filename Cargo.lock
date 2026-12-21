@@ -2762,6 +2762,7 @@ dependencies = [
  "toml",
  "ureq",
  "zeff-diagnostics",
+ "zip",
 ]
 
 [[package]]

@@ -281,6 +281,13 @@ pub enum Choice {
         manifest: PathBuf,
         installed: Vec<String>,
     },
+    /// `zeff verify`: the engine the package pins, or the one `--engine` names where
+    /// `package` is `None`, is not in the store.
+    VerifyMissing {
+        version: String,
+        package: Option<PathBuf>,
+        installed: Vec<String>,
+    },
     /// The default engine of `config.toml` is not in the store.
     DefaultMissing {
         version: String,
@@ -292,10 +299,74 @@ pub enum Choice {
     NoHome,
 }
 
+/// The longest project file of a replication package that is read for its pin.
+const LONGEST_MANIFEST: u64 = 1 << 20;
+
+/// For `zeff verify` (Engine and Project Specification, section 2.1, "Verifying and
+/// replicating"; release 0.11.0, step 34a): the engine that runs the package again, and the
+/// package where the version is its pin. `--engine <version>` names the engine. Otherwise it
+/// is the one pinned by the `zeff.toml` of the package, which is a zip archive or the folder
+/// one was unpacked into. `None` for another command, and for a package with no pin that can
+/// be read, which the default engine then reports.
+pub fn engine_for_verify(args: &[String], cwd: &Path) -> Option<(String, Option<PathBuf>)> {
+    if engines::command_of(args) != Some("verify") {
+        return None;
+    }
+    let end = args
+        .iter()
+        .position(|arg| arg == "--")
+        .unwrap_or(args.len());
+    let mut asked: Option<String> = None;
+    let mut words: Vec<&str> = Vec::new();
+    let mut at = 0;
+    while at < args.len() {
+        let arg = args[at].as_str();
+        at += 1;
+        if at > end {
+            // After `--` every word is the command's own.
+            if at - 1 > end {
+                words.push(arg);
+            }
+            continue;
+        }
+        if !arg.starts_with('-') || arg == "-" {
+            words.push(arg);
+            continue;
+        }
+        let (name, inline) = match arg.split_once('=') {
+            Some((name, value)) => (name, Some(value)),
+            None => (arg, None),
+        };
+        if !engines::WITH_VALUE.contains(&name) {
+            continue;
+        }
+        let value = inline.or_else(|| {
+            at += 1;
+            args.get(at - 1).map(String::as_str)
+        });
+        if name == "--engine" {
+            asked = value.map(str::to_string);
+        }
+    }
+    // A version that cannot be one is left to the engine, which says what `--engine` takes.
+    if let Some(version) = asked {
+        return Version::parse(&version).map(|_| (version, None));
+    }
+    // The words are `verify` and the package.
+    let package = cwd.join(words.get(1)?);
+    let manifest = if package.is_dir() {
+        std::fs::read_to_string(package.join(MANIFEST)).ok()?
+    } else {
+        archive::zip_text(&std::fs::read(&package).ok()?, MANIFEST, LONGEST_MANIFEST)?
+    };
+    Some((pin(&manifest)?, Some(package)))
+}
+
 /// The engine for a command: the one the project pins, the project being the folder
 /// `--project` names or the nearest above `cwd`; outside a project, or in a project whose
 /// `zeff.toml` pins nothing readable (which the engine then reports), the default engine: the
-/// one `config.toml` names, else the newest release installed.
+/// one `config.toml` names, else the newest release installed. `zeff verify` runs on the
+/// engine its package pins, or on the one `--engine` names, wherever it is given.
 pub fn choose(
     args: &[String],
     cwd: &Path,
@@ -306,6 +377,16 @@ pub fn choose(
         return Choice::NoHome;
     };
     let names = |versions: &[Version]| versions.iter().map(|v| v.text.clone()).collect();
+    if let Some((version, package)) = engine_for_verify(args, cwd) {
+        return match find_engine(&store, &version, platform) {
+            Some(engine) => Choice::Run { version, engine },
+            None => Choice::VerifyMissing {
+                version,
+                package,
+                installed: names(&installed(&store, platform)),
+            },
+        };
+    }
     let start = match project_argument(args) {
         Some(dir) if dir.is_absolute() => dir,
         Some(dir) => cwd.join(dir),
@@ -395,6 +476,35 @@ pub fn refusal(choice: &Choice) -> Option<Diagnostic> {
                 "`zeff engine install {version}` installs it. {}. The pin is in `{}`",
                 installed_help(installed),
                 manifest.display()
+            )),
+        ),
+        Choice::VerifyMissing {
+            version,
+            package: Some(package),
+            installed,
+        } => Some(
+            Diagnostic::error(
+                "Z0710",
+                format!("this package needs Zeff {version}, which is not installed"),
+            )
+            .help(format!(
+                "`zeff engine install {version}` installs it. {}. The pin is in the `zeff.toml` of `{}`. `--engine <version>` runs the package again on an engine that is installed, to see whether its results stand there",
+                installed_help(installed),
+                package.display()
+            )),
+        ),
+        Choice::VerifyMissing {
+            version,
+            package: None,
+            installed,
+        } => Some(
+            Diagnostic::error(
+                "Z0710",
+                format!("`--engine {version}` asks for Zeff {version}, which is not installed"),
+            )
+            .help(format!(
+                "`zeff engine install {version}` installs it. {}",
+                installed_help(installed)
             )),
         ),
         Choice::DefaultMissing { version, installed } => Some(

@@ -41,5 +41,9 @@ fs4 = { version = "=1.1.1", default-features = false, features = ["sync"] }
 tempfile = "=3.27.0"
 insta = "=1.49.0"
 proptest = "=1.12.0"
+# The workspace's own zip writer, by which the engine writes a replication package: the
+# tests read the pin of a package written as the engine writes one. Never linked into the
+# launcher.
+zip = { version = "=9.9.0", default-features = false }
 # Signs the archives of the tests with a key made in the test; never linked into the launcher.
 minisign = "=0.11.0"

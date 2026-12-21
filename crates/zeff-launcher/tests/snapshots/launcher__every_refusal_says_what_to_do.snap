@@ -14,3 +14,7 @@ error[Z0710]: the default engine, Zeff 0.8.0, is not installed
   = help: `zeff engine install 0.8.0` installs it, and `zeff engine default <version>` chooses another. The engines installed are 0.9.0, 0.9.1 and 0.10.0
 error[Z0710]: no Zeff engine can be found: this user has no home folder
   = help: set `ZEFF_HOME` to the folder that holds `engines/`
+error[Z0710]: this package needs Zeff 0.9.5, which is not installed
+  = help: `zeff engine install 0.9.5` installs it. The engines installed are 0.9.0, 0.9.1 and 0.10.0. The pin is in the `zeff.toml` of `<tmp>/replication.zip`. `--engine <version>` runs the package again on an engine that is installed, to see whether its results stand there
+error[Z0710]: `--engine 0.9.6` asks for Zeff 0.9.6, which is not installed
+  = help: `zeff engine install 0.9.6` installs it. The engines installed are 0.9.0, 0.9.1 and 0.10.0

@@ -7,8 +7,8 @@
 
 use std::path::{Path, PathBuf};
 use zeff_launcher::{
-    Choice, Platform, Store, Version, choose, default_setting, engine_in, find_engine, installed,
-    manifest_above, pin, project_argument, refusal, store,
+    Choice, Platform, Store, Version, choose, default_setting, engine_for_verify, engine_in,
+    find_engine, installed, manifest_above, pin, project_argument, refusal, store,
 };
 
 /// A store with the engines of `versions`, each a file that is there and no more.
@@ -323,6 +323,19 @@ fn every_refusal_says_what_to_do() {
         &env_of(&[]),
         Platform::Unix,
     )));
+    // `zeff verify`: a package that pins an engine not installed, and `--engine` naming one.
+    package(dir.path(), "replication.zip", "0.9.5");
+    for args in [
+        &["verify", "replication.zip"][..],
+        &["verify", "replication.zip", "--engine", "0.9.6"],
+    ] {
+        out.push_str(&said(&choose(
+            &strings(args),
+            dir.path(),
+            &env,
+            Platform::Unix,
+        )));
+    }
     assert!(
         refusal(&Choice::Run {
             version: "0.9.0".to_string(),
@@ -331,6 +344,163 @@ fn every_refusal_says_what_to_do() {
         .is_none()
     );
     insta::assert_snapshot!(out);
+}
+
+/// A replication package as the engine writes one, pinned to `version`.
+fn package(root: &Path, name: &str, version: &str) -> PathBuf {
+    let manifest =
+        format!("[project]\nname = \"study\"\nzeff = \"{version}\"\nedition = \"preview\"\n");
+    let bytes = zip::pack::archive(&[
+        ("REPLICATION.md", b"# Replication package\n".as_slice()),
+        ("zeff.toml", manifest.as_bytes()),
+        ("scripts/main.zeff", b"print(1)\n".as_slice()),
+    ])
+    .expect("an archive");
+    let file = root.join(name);
+    std::fs::write(&file, bytes).unwrap();
+    file
+}
+
+#[test]
+fn the_engine_for_verify_is_the_packages_or_the_one_asked() {
+    let dir = tempfile::tempdir().unwrap();
+    let home = dir.path().join("home");
+    store_with(&home, &["0.9.0", "0.9.1", "0.9.2"], Platform::Unix);
+    let env = env_of(&[("ZEFF_HOME", &home)]);
+    // The command is given inside a project that pins another engine than the package.
+    let here = project(dir.path(), "here", "0.9.1");
+    package(&here, "replication.zip", "0.9.0");
+    project(&here, "unpacked", "0.9.0");
+    let chosen = |args: &[&str]| choose(&strings(args), &here, &env, Platform::Unix);
+    let ran = |args: &[&str]| match chosen(args) {
+        Choice::Run { version, engine } => {
+            assert_eq!(engine, engine_in(&home, &version, Platform::Unix));
+            version
+        }
+        other => panic!("{args:?}: {other:?}"),
+    };
+    // The package's pin, for the archive and for the folder one was unpacked into, whatever
+    // stands before the command or after the package.
+    assert_eq!(ran(&["verify", "replication.zip"]), "0.9.0");
+    assert_eq!(ran(&["verify", "unpacked"]), "0.9.0");
+    assert_eq!(
+        ran(&[
+            "--format",
+            "json",
+            "verify",
+            "replication.zip",
+            "--data",
+            "lfs=../shared"
+        ]),
+        "0.9.0"
+    );
+    assert_eq!(
+        ran(&["verify", "--data", "lfs=../shared", "replication.zip"]),
+        "0.9.0"
+    );
+    let named = here.join("replication.zip").display().to_string();
+    assert_eq!(ran(&["verify", &named]), "0.9.0");
+    // `--engine` names another, in both ways of writing an option.
+    assert_eq!(
+        ran(&["verify", "replication.zip", "--engine", "0.9.2"]),
+        "0.9.2"
+    );
+    assert_eq!(
+        ran(&["verify", "--engine=0.9.2", "replication.zip"]),
+        "0.9.2"
+    );
+    assert_eq!(
+        engine_for_verify(
+            &strings(&["verify", "replication.zip", "--engine", "0.9.2"]),
+            &here
+        ),
+        Some(("0.9.2".to_string(), None))
+    );
+    assert_eq!(
+        engine_for_verify(&strings(&["verify", "replication.zip"]), &here),
+        Some(("0.9.0".to_string(), Some(here.join("replication.zip"))))
+    );
+    // An engine that is not installed is refused, for the package and for the one asked.
+    package(&here, "later.zip", "0.9.5");
+    assert_eq!(
+        chosen(&["verify", "later.zip"]),
+        Choice::VerifyMissing {
+            version: "0.9.5".to_string(),
+            package: Some(here.join("later.zip")),
+            installed: strings(&["0.9.0", "0.9.1", "0.9.2"]),
+        }
+    );
+    assert_eq!(
+        chosen(&["verify", "replication.zip", "--engine", "0.9.5"]),
+        Choice::VerifyMissing {
+            version: "0.9.5".to_string(),
+            package: None,
+            installed: strings(&["0.9.0", "0.9.1", "0.9.2"]),
+        }
+    );
+    // What has no pin to read goes as any command does, here to the project's engine, which
+    // says what is wrong with it: no package, a file that is no archive, an archive without
+    // a project file, a version that is none.
+    std::fs::write(here.join("notes.txt"), "not an archive").unwrap();
+    let bare = zip::pack::archive(&[("scripts/main.zeff", b"print(1)\n".as_slice())]).unwrap();
+    std::fs::write(here.join("bare.zip"), bare).unwrap();
+    for args in [
+        &["verify"][..],
+        &["verify", "nowhere.zip"],
+        &["verify", "notes.txt"],
+        &["verify", "bare.zip"],
+        &["verify", "replication.zip", "--engine", "newest"],
+    ] {
+        assert_eq!(ran(args), "0.9.1", "{args:?}");
+        assert_eq!(engine_for_verify(&strings(args), &here), None, "{args:?}");
+    }
+    // Another command that names the same file is not verify's.
+    assert_eq!(ran(&["run", "replication.zip"]), "0.9.1");
+    assert_eq!(ran(&["help", "verify"]), "0.9.1");
+}
+
+#[test]
+fn the_project_file_of_a_package_is_read_from_its_archive() {
+    use zeff_launcher::archive::zip_text;
+    let manifest = "[project]\nname = \"study\"\nzeff = \"0.9.0\"\n";
+    // As the engine writes a package, and a file long enough to be deflated.
+    let long = format!("{manifest}# {}\n", "a".repeat(4000));
+    for text in [manifest, long.as_str()] {
+        let bytes = zip::pack::archive(&[
+            ("REPLICATION.md", b"# Replication package\n".as_slice()),
+            ("zeff.toml", text.as_bytes()),
+        ])
+        .unwrap();
+        assert_eq!(
+            zip_text(&bytes, "zeff.toml", 1 << 20).as_deref(),
+            Some(text)
+        );
+        assert_eq!(
+            pin(&zip_text(&bytes, "zeff.toml", 1 << 20).unwrap()).as_deref(),
+            Some("0.9.0")
+        );
+        // A file longer than is read, one that is not there, and what is no archive.
+        assert_eq!(zip_text(&bytes, "zeff.toml", text.len() as u64 - 1), None);
+        assert_eq!(
+            zip_text(&bytes, "zeff.toml", text.len() as u64).as_deref(),
+            Some(text)
+        );
+        assert_eq!(zip_text(&bytes, "zeff.lock", 1 << 20), None);
+        assert_eq!(
+            zip_text(&bytes[..bytes.len() - 9], "zeff.toml", 1 << 20),
+            None
+        );
+    }
+    assert_eq!(zip_text(b"not an archive", "zeff.toml", 1 << 20), None);
+    // A changed byte of the file is seen by the archive's own check of it.
+    let bytes = zip::pack::archive(&[("zeff.toml", manifest.as_bytes())]).unwrap();
+    let at = bytes
+        .windows(7)
+        .position(|window| window == b"\"0.9.0\"")
+        .expect("the pin is stored as written");
+    let mut changed = bytes.clone();
+    changed[at + 5] = b'1';
+    assert_eq!(zip_text(&changed, "zeff.toml", 1 << 20), None);
 }
 
 // ----- the launcher itself, handing a command to an engine -----
@@ -458,6 +628,65 @@ mod handed_over {
             let o = launch(&home, dir.path(), &["exit", code], "");
             assert_eq!(o.status.code(), code.parse().ok(), "exit {code}");
         }
+    }
+
+    #[test]
+    fn a_package_is_verified_on_the_engine_it_pins() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        engine(&home, "0.9.0");
+        engine(&home, "0.9.1");
+        let launcher = format!("under launcher {}", zeff_launcher::VERSION);
+        // Outside a project the default engine is the newest, and the package pins the older.
+        super::package(dir.path(), "replication.zip", "0.9.0");
+        let o = launch(&home, dir.path(), &["verify", "replication.zip"], "");
+        assert_eq!(o.status.code(), Some(0));
+        assert_eq!(
+            text(&o.stdout),
+            format!("engine 0.9.0 {launcher}\narg: verify\narg: replication.zip\n")
+        );
+        assert_eq!(text(&o.stderr), "");
+        // `--engine` names the other, and is handed on for the engine to read.
+        let o = launch(
+            &home,
+            dir.path(),
+            &["verify", "replication.zip", "--engine", "0.9.1"],
+            "",
+        );
+        assert_eq!(
+            text(&o.stdout),
+            format!(
+                "engine 0.9.1 {launcher}\narg: verify\narg: replication.zip\narg: --engine\narg: 0.9.1\n"
+            )
+        );
+        // An engine that is not installed: exit code 4, with what to do, and nothing asked
+        // off a terminal.
+        super::package(dir.path(), "later.zip", "0.9.5");
+        let o = launch(&home, dir.path(), &["verify", "later.zip"], "");
+        assert_eq!(o.status.code(), Some(4));
+        assert_eq!(text(&o.stdout), "");
+        let said = text(&o.stderr);
+        assert!(
+            said.starts_with(
+                "error[Z0710]: this package needs Zeff 0.9.5, which is not installed\n"
+            ) && said.contains("`zeff engine install 0.9.5` installs it")
+                && said.contains("The engines installed are 0.9.0 and 0.9.1"),
+            "{said}"
+        );
+        let o = launch(
+            &home,
+            dir.path(),
+            &["verify", "replication.zip", "--engine", "0.9.5"],
+            "",
+        );
+        assert_eq!(o.status.code(), Some(4));
+        assert!(
+            text(&o.stderr).starts_with(
+                "error[Z0710]: `--engine 0.9.5` asks for Zeff 0.9.5, which is not installed\n"
+            ),
+            "{}",
+            text(&o.stderr)
+        );
     }
 
     #[test]

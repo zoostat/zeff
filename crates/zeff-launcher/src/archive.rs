@@ -220,6 +220,40 @@ pub fn pack_tar(name: &ArchiveName, contents: &Contents<'_>) -> Option<std::io::
     (name.kind == Kind::TarZst).then(|| tar_of(&files(name, contents)))
 }
 
+/// The text of the file `name` in the zip archive `bytes`, where it is there, is stored or
+/// deflated, is no longer than `most` bytes and is UTF-8; `None` otherwise. For the project
+/// file of a replication package, which the launcher reads for its pin.
+pub fn zip_text(bytes: &[u8], name: &str, most: u64) -> Option<String> {
+    use std::io::Read;
+    let archive = rawzip::ZipArchive::from_slice(bytes).ok()?;
+    let mut entries = archive.entries();
+    while let Some(entry) = entries.next_entry().ok()? {
+        if entry.file_path().as_ref() != name.as_bytes() || entry.is_dir() {
+            continue;
+        }
+        let method = entry.compression_method();
+        let local = archive.get_entry(entry.wayfinder()).ok()?;
+        let mut text = String::new();
+        // One byte more than is allowed is read, to tell a longer file from one that fits.
+        let read = match method {
+            rawzip::CompressionMethod::STORE => local
+                .verifying_reader(local.data())
+                .take(most + 1)
+                .read_to_string(&mut text),
+            rawzip::CompressionMethod::DEFLATE => local
+                .verifying_reader(flate2::bufread::DeflateDecoder::new(local.data()))
+                .take(most + 1)
+                .read_to_string(&mut text),
+            _ => return None,
+        };
+        return match read {
+            Ok(length) if length as u64 <= most => Some(text),
+            _ => None,
+        };
+    }
+    None
+}
+
 /// Make the archive `name` of `contents`. The same contents give the same bytes: the files in
 /// a fixed order, no owner and no time of day.
 pub fn pack(name: &ArchiveName, contents: &Contents<'_>) -> std::io::Result<Vec<u8>> {

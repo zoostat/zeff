@@ -25,7 +25,7 @@ pub const EXIT_REFUSED: u8 = 1;
 const CONFIG: &str = "config.toml";
 
 /// Options of the command line that take a value in the word after them.
-const WITH_VALUE: [&str; 8] = [
+pub(crate) const WITH_VALUE: [&str; 14] = [
     "-p",
     "--project",
     "--format",
@@ -34,6 +34,12 @@ const WITH_VALUE: [&str; 8] = [
     "--memory",
     "--threads",
     "--from",
+    "--out",
+    "--data",
+    "--engine",
+    "--messages",
+    "--line",
+    "--reference",
 ];
 
 /// What was asked of `zeff engine`.
@@ -1013,6 +1019,26 @@ pub fn install_pinned(
     ask: Option<&mut dyn FnMut(&str) -> String>,
     err: &mut dyn Write,
 ) -> Result<Option<PathBuf>, u8> {
+    install_needed(
+        &format!("this project needs Zeff {version}"),
+        version,
+        args,
+        machine,
+        ask,
+        err,
+    )
+}
+
+/// As [`install_pinned`], for an engine that something other than a project needs: `needs`
+/// opens the question, as in `this package needs Zeff 0.9.1`.
+pub fn install_needed(
+    needs: &str,
+    version: &str,
+    args: &[String],
+    machine: &Machine<'_>,
+    ask: Option<&mut dyn FnMut(&str) -> String>,
+    err: &mut dyn Write,
+) -> Result<Option<PathBuf>, u8> {
     let Some(store) = store(machine.env, machine.platform) else {
         return Ok(None);
     };
@@ -1034,7 +1060,7 @@ pub fn install_pinned(
             return Ok(None);
         };
         let answer = ask(&format!(
-            "this project needs Zeff {version}, which is not installed. Install it now? [Y/n] "
+            "{needs}, which is not installed. Install it now? [Y/n] "
         ));
         if !matches!(answer.trim().to_lowercase().as_str(), "" | "y" | "yes") {
             return Ok(None);
