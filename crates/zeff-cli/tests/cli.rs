@@ -3872,6 +3872,9 @@ fn runs_masked(text: &str, names: &[String]) -> String {
             if trimmed.starts_with("engine ") {
                 return "  engine <engine>".to_string();
             }
+            if trimmed.starts_with("memory ") {
+                return "  memory <held>".to_string();
+            }
             let mut out: Vec<String> = Vec::new();
             for word in line.split(' ') {
                 let took = matches!(word, "ms" | "s")
@@ -5223,4 +5226,46 @@ fn a_replication_package_of_every_sample_is_built() {
             "{name}"
         );
     }
+}
+
+#[test]
+fn a_run_records_the_most_memory_the_program_held() {
+    let (_dir, project) = demo();
+    let write = |name: &str, text: &str| std::fs::write(project.join(name), text).unwrap();
+    write("scripts/small.zeff", "print(1)\n");
+    write(
+        "scripts/large.zeff",
+        "seed(7)\nlet big = frame(x = dist.normal(mean: 0, sd: 1).draw(3000000))\nprint(big.n_rows())\n",
+    );
+    let o = zeff(&project, &["run", "scripts/small.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let small = record_of(&project, &o)
+        .peak_memory()
+        .expect("the program counts its memory");
+    let o = zeff(&project, &["run", "scripts/large.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let large = record_of(&project, &o)
+        .peak_memory()
+        .expect("the program counts its memory");
+    // The program holds its own tables before a script asks for anything, and three million
+    // decimals are 24 MB more: the bound leaves room for what differs between two starts.
+    assert!(small > 1_000_000 && small < 200_000_000, "{small}");
+    assert!(large > small + 20_000_000, "{small} {large}");
+    // A shown run says it, and so does the first page of the package.
+    let o = zeff(&project, &["runs", "show"]);
+    let shown = out(&o);
+    let line = shown
+        .lines()
+        .find(|line| line.trim_start().starts_with("memory "))
+        .unwrap_or_else(|| panic!("no line of memory:\n{shown}"));
+    assert!(line.ends_with(" MB held at most"), "{line}");
+    let o = zeff(&project, &["export", "replication", "-q"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let entries = zip_entries(&project.join("replication.zip"));
+    let page = String::from_utf8(entries[0].1.clone()).unwrap();
+    let said = page
+        .lines()
+        .find(|line| line.starts_with("The most memory the program held in one run was "))
+        .unwrap_or_else(|| panic!("no sentence of memory:\n{page}"));
+    assert!(said.ends_with(" MB, for `scripts/large.zeff`."), "{said}");
 }

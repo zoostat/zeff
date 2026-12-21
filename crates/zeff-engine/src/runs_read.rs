@@ -493,6 +493,12 @@ fn record_text(name: &str, record: &Record, this_year: Option<&str>) -> String {
             record.exit_code
         ),
     ]);
+    if let Some(bytes) = record.peak_memory() {
+        about.push(vec![
+            "memory".to_string(),
+            format!("{} held at most", size_text(bytes)),
+        ]);
+    }
     about.push(vec!["engine".to_string(), engine_text(&record.engine)]);
     about.push(vec![
         "asked".to_string(),

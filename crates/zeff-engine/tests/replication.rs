@@ -242,6 +242,15 @@ fn the_bytes_of_a_package_are_the_same_on_every_target() {
     let out = Path::new("/p/replication.zip");
     write(&fs, &package, out).expect("the package is written");
     let bytes = fs.read(out).unwrap();
+    // The frozen records hold the memory each run's program held, and the page gives the
+    // larger with its script.
+    assert!(
+        package.first_page.contains(
+            "## Time and memory\n\nThe author's runs together took 2.3 s, on `aarch64-apple-darwin`.\nThe most memory the program held in one run was 41.3 MB, for `scripts/report.zeff`.\n"
+        ),
+        "{}",
+        package.first_page
+    );
     assert_eq!(
         (bytes.len(), zeff_hash::hash_hex(&bytes).as_str()),
         (FROZEN_BYTES, FROZEN_HASH),
@@ -249,8 +258,8 @@ fn the_bytes_of_a_package_are_the_same_on_every_target() {
     );
 }
 
-const FROZEN_BYTES: usize = 5057;
-const FROZEN_HASH: &str = "939d7c1c70b2572543632266d70fe13a365cb7dd71e51dbddbab69be39e60801";
+const FROZEN_BYTES: usize = 5102;
+const FROZEN_HASH: &str = "74f5b3363560684fe07f0343615078256948bad64cc19259eda11a6c844cc879";
 
 #[test]
 fn a_package_that_would_not_agree_with_its_records_is_refused() {

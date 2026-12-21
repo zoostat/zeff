@@ -8,6 +8,85 @@ use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+/// The memory the program holds, counted as it is taken and given back, so that the record
+/// of a run can say the most the program held (open decision #229, point 2; release 0.11.0,
+/// step 33a). The system's allocator does the work, and this one counts beside it: two
+/// counters, each changed in one step, which the samples pay for with one to two parts in a
+/// hundred of their time (docs/decisions.md, release 0.11.0, step 33a). A file mapped into
+/// memory is not counted, since the system can let its pages go.
+#[allow(unsafe_code)]
+mod counted {
+    use std::alloc::{GlobalAlloc, Layout, System};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    /// The bytes held now, and the most held at any moment since the program began.
+    static HELD: AtomicUsize = AtomicUsize::new(0);
+    static MOST: AtomicUsize = AtomicUsize::new(0);
+
+    fn took(bytes: usize) {
+        let now = HELD.fetch_add(bytes, Ordering::Relaxed) + bytes;
+        MOST.fetch_max(now, Ordering::Relaxed);
+    }
+
+    fn gave(bytes: usize) {
+        HELD.fetch_sub(bytes, Ordering::Relaxed);
+    }
+
+    pub struct Counted;
+
+    // SAFETY: every request is handed to the system's allocator as it came, and what that
+    // allocator answers is given back as it is, so its own guarantees are this one's. The
+    // counters are read and written beside the request and bear on no pointer.
+    unsafe impl GlobalAlloc for Counted {
+        unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+            // SAFETY: the caller's guarantees for `alloc` are those the system's needs.
+            let block = unsafe { System.alloc(layout) };
+            if !block.is_null() {
+                took(layout.size());
+            }
+            block
+        }
+
+        unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
+            // SAFETY: as for `alloc`.
+            let block = unsafe { System.alloc_zeroed(layout) };
+            if !block.is_null() {
+                took(layout.size());
+            }
+            block
+        }
+
+        unsafe fn dealloc(&self, block: *mut u8, layout: Layout) {
+            // SAFETY: the block came from this allocator, which is to say from the system's,
+            // with this layout.
+            unsafe { System.dealloc(block, layout) };
+            gave(layout.size());
+        }
+
+        unsafe fn realloc(&self, block: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+            // SAFETY: the block came from the system's allocator with this layout, and the
+            // caller guarantees the new size as the system's needs it.
+            let moved = unsafe { System.realloc(block, layout, new_size) };
+            if !moved.is_null() {
+                if new_size >= layout.size() {
+                    took(new_size - layout.size());
+                } else {
+                    gave(layout.size() - new_size);
+                }
+            }
+            moved
+        }
+    }
+
+    /// The most bytes the program has held at one moment.
+    pub fn most() -> u64 {
+        MOST.load(Ordering::Relaxed) as u64
+    }
+}
+
+#[global_allocator]
+static HEAP: counted::Counted = counted::Counted;
+
 /// The stack of the thread the command runs on: that of the engine worker.
 const STACK_SIZE: usize = zeff_engine::worker::STACK_SIZE;
 
@@ -138,6 +217,7 @@ fn main() -> ExitCode {
                     .ok()
                     .filter(|v| !v.is_empty()),
                 cancel,
+                peak_memory: Some(counted::most),
             };
             let (mut out, mut err) = (std::io::stdout().lock(), std::io::stderr().lock());
             let code = zeff_cli::run(&args, &cwd, &fs, &mut env, &mut out, &mut err);

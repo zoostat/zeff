@@ -123,6 +123,12 @@ fn two_runs_of_the_same_script_on_the_same_data_agree() {
         (first.name.as_str(), second.name.as_str()),
         ("2026-11-22T14-03-22", "2026-11-22T14-04-22")
     );
+    // The memory each run's program held is a fact of one run on one machine, as the times
+    // are, and is not compared.
+    let (mut one, mut other) = (record(first).clone(), record(second).clone());
+    one.set_peak_memory(1_000_000);
+    other.set_peak_memory(9_000_000);
+    assert!(zeff_engine::runs_diff::differences(&one, &other).is_empty());
 }
 
 #[test]

@@ -369,6 +369,40 @@ fn the_members_kept_for_later_are_written_empty() {
     assert_eq!(json.get("zeff_run").and_then(Json::as_int), Some(VERSION));
 }
 
+/// The most memory the program held is written as the host gave it and read back, null
+/// where no host counted (open decision #229, point 2). No hash holds it: two records that
+/// differ only there have the same results.
+#[test]
+fn the_most_memory_held_is_kept_as_the_host_gives_it() {
+    let (fs, project) = a_project(Some(A_SUNDAY));
+    let (_, mut record) = recorded(&fs, &project, "print(1)\n");
+    assert_eq!(record.peak_memory(), None);
+    let without = record.json().write();
+    assert!(without.contains("\"peak_memory_bytes\": null"), "{without}");
+    assert_eq!(
+        Record::read(&without).expect("a record").peak_memory(),
+        None
+    );
+    record.set_peak_memory(28_412_000);
+    let with = record.json().write();
+    assert!(with.contains("\"peak_memory_bytes\": 28412000"), "{with}");
+    let read = Record::read(&with).expect("a record");
+    assert_eq!(read.peak_memory(), Some(28_412_000));
+    assert_eq!(read, record);
+    // Nothing else of the record moved.
+    assert_eq!(
+        with.replace(
+            "\"peak_memory_bytes\": 28412000",
+            "\"peak_memory_bytes\": null"
+        ),
+        without
+    );
+    // The page gives the member among the record's own, and no longer among those kept.
+    let page = include_str!("../../../docs/spec/zeff_run_record.md");
+    assert!(page.contains("| `peak_memory_bytes` | number or null | "));
+    assert!(!page.contains("| `peak_memory_bytes` | null | "));
+}
+
 /// A record is read back as it was written; a text that is not a record of this version is
 /// not read; and a member this engine does not know is passed over.
 #[test]

@@ -113,3 +113,13 @@ Step 31 gave every statement an identity that is in the run record, kept what ea
 **For the owner.** #426 is taken by its recommended option: the first page names the Git commit the folder is at when the package is made and says the files were not compared with it, and the fuller record of #134 stays after 1.0. Three more choices under the standing instruction, each yours to change: `--data checksums` is the default, so data kept outside the project never leave it unless asked. The package is written as `replication.zip` in the project folder, not in `output/`. A script whose last run failed can still be packaged, and the first page says so.
 
 **Next.** Step 33a, `[engine]` (model 1 · high): the peak memory of a run, in its record and on the first page.
+
+## 21 December 2026, step 33a: the peak memory of a run
+
+**Done.** The record of a run now says how much memory the `zeff` program held at most (`peak_memory_bytes`). `zeff runs show` prints it as a line `memory`, and the first page of a replication package has a section "Time and memory" with the figure of the author's run, or the largest with its script. The program counts its own memory as it takes it and gives it back, the same way on every target. The figure is below what the system reports (268.9 MB against 557.6 MB on a script of two million rows), and the difference is explained: macOS keeps freed blocks for reuse, and with that store off it reports 274.0 MB. The counter costs about one per cent on the small samples and 0.2 per cent on the larger script. The run record page is amended and the change logged.
+
+**Green.** The full routine (3,932 tests in 473 programs, 22.7 minutes after the build folder was cleared of 26 GB), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check, the format test of the specification (29) and the conformance report, unchanged to the byte. The browser's engine file is 4,407.7 kB as sent and the readers' file 2,182.0 kB, with no imports; cold start 59.6 ms. CI was green on step 33.
+
+**For the owner.** Nothing new to decide. The choice of the counted figure over the system's is recorded in `docs/decisions.md` and can be changed.
+
+**Next.** Step 33b, `[engine]` (model 1 · high): the warning before data values leave with a package.

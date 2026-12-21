@@ -2291,3 +2291,7 @@ The example verified `output/replication.zip`, a file nothing in the example mak
 ## 20 December 2026 — zeff_open_decisions.md, #426 new and decided
 
 A new entry records how the first page of a replication package comes by a Git commit while the run record's `git` member is still empty (#134, option A): the commit the project folder is at when the package is made is read from the files of `.git` alone, and the page says the files were not compared with it. Decided under the standing instruction by its recommended option A; the owner may overturn it.
+
+## 21 December 2026 — zeff_run_record.md, sections 1, 12 and 13: `peak_memory_bytes` is filled (#229, point 2; release 0.11.0, step 33a)
+
+`peak_memory_bytes` was among the members kept empty for later commands (section 12). The `zeff` program now counts the memory it holds and writes the most it held at one moment, so the member moves to the record's own: a number or null in section 1, its row gone from section 12, and section 13, now "Times and memory", says what is counted (not a file mapped into memory), where it is null, which commands print it and that nothing compares it. No other member moved and the record's version stays 1, as section 12 promised for a member filled later.

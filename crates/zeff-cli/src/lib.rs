@@ -184,6 +184,10 @@ pub struct Environment<'a> {
     /// The handle by which a run is cancelled from outside: an interrupt of `zeff run` cancels
     /// it, and the run stops before its next step (Z0705).
     pub cancel: zeff_engine::control::Control,
+    /// The most memory the program has held at one moment, in bytes, where the program
+    /// counts it: the `zeff` program does, and a run's record keeps the figure (open
+    /// decision #229, point 2).
+    pub peak_memory: Option<fn() -> u64>,
 }
 
 /// Whether the command these words give is one an interrupt cancels between its steps, and
@@ -1776,6 +1780,10 @@ fn run_command(
             },
             registry,
         );
+        // The most memory the program held, read once the run and its record are made.
+        if let Some(most) = command.env.peak_memory {
+            record.set_peak_memory(most());
+        }
         recorded = zeff_engine::run_record::keep(command.fs, &project.root, &mut record).ok();
         // The data manifest follows the record (open decision #231, L11): the list of the
         // files the project's scripts read, which a repository carries where it leaves the

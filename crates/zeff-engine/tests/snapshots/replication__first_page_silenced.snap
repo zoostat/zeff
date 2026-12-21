@@ -40,9 +40,10 @@ None. The engine computes every result itself.
 
 - `scripts/main.zeff`, line 2, W0205: the counts are known to be small
 
-## Time
+## Time and memory
 
 The author's run took 0 ms.
+The records hold no figure of memory: the program that made them did not count it.
 
 ## Git
 

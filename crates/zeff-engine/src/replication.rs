@@ -641,7 +641,7 @@ fn first_page(project: &Project, package: &Package) -> String {
             ));
         }
     }
-    page.push_str("\n## Time\n\n");
+    page.push_str("\n## Time and memory\n\n");
     let times: Vec<i64> = package
         .scripts
         .iter()
@@ -673,6 +673,25 @@ fn first_page(project: &Project, package: &Package) -> String {
         page.push_str(&format!(
             "The records hold no time for every run{on}: a machine with no clock made one of them.\n"
         ));
+    }
+    // The most memory a run held, with the script where there are several.
+    let held: Option<(u64, &str)> = package
+        .scripts
+        .iter()
+        .filter_map(|kept| Some((kept.record.peak_memory()?, kept.script.as_str())))
+        .max();
+    match held {
+        Some((bytes, _)) if package.scripts.len() == 1 => page.push_str(&format!(
+            "The program held {} of memory at most.\n",
+            size_text(bytes)
+        )),
+        Some((bytes, script)) => page.push_str(&format!(
+            "The most memory the program held in one run was {}, for `{script}`.\n",
+            size_text(bytes)
+        )),
+        None => page.push_str(
+            "The records hold no figure of memory: the program that made them did not count it.\n",
+        ),
     }
     page.push_str("\n## Git\n\n");
     match &package.git {

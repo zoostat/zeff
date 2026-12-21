@@ -32,8 +32,8 @@ pub const FILE: &str = "run.json";
 /// for the sources, a signature and the Git commit (open decision #134); stand-in data, an
 /// anonymous package and a verifier's certificates (open decision #229, points 6, 9 and 10);
 /// the external steps and the responses fetched (Engine and Project Specification, sections
-/// 8.5 and 8.6); and the peak of the memory the run held (open decision #229, point 2).
-pub const RESERVED: [(&str, Json); 11] = [
+/// 8.5 and 8.6).
+pub const RESERVED: [(&str, Json); 10] = [
     ("previous", Json::Null),
     ("plan", Json::Null),
     ("declared", Json::Array(Vec::new())),
@@ -44,7 +44,6 @@ pub const RESERVED: [(&str, Json); 11] = [
     ("certificates", Json::Array(Vec::new())),
     ("external", Json::Array(Vec::new())),
     ("fetched", Json::Array(Vec::new())),
-    ("peak_memory_bytes", Json::Null),
 ];
 
 /// What a build says of itself, as `zeff version --verbose` prints it. The host hands it
@@ -292,6 +291,27 @@ pub struct Record {
     pub fits: Vec<FitRecord>,
     /// The members of [`RESERVED`], by name, in its order.
     pub reserved: Vec<(String, Json)>,
+    /// The most memory the program that made the run held at one moment, in bytes, from its
+    /// start to the end of the run (open decision #229, point 2): what its own allocator
+    /// counted, so without the files it mapped. `None` where the host did not count, as the
+    /// engine in a browser and a run made inside another program do not. Like the times, it
+    /// is a fact of one run on one machine: no hash holds it and nothing compares it.
+    pub peak_memory_bytes: Option<u64>,
+}
+
+/// The member that holds the most memory the program that made the run held.
+pub const PEAK_MEMORY: &str = "peak_memory_bytes";
+
+impl Record {
+    /// The most memory the program that made the run held at one moment, in bytes.
+    pub fn peak_memory(&self) -> Option<u64> {
+        self.peak_memory_bytes
+    }
+
+    /// Keep the most memory the program held, which the host reads once the run is made.
+    pub fn set_peak_memory(&mut self, bytes: u64) {
+        self.peak_memory_bytes = Some(bytes);
+    }
 }
 
 /// The hash with its algorithm's name, as every hash of a record is written.
@@ -557,6 +577,7 @@ impl Record {
                 .iter()
                 .map(|(name, empty)| (name.to_string(), empty.clone()))
                 .collect(),
+            peak_memory_bytes: None,
         };
         (record, facts)
     }
@@ -816,6 +837,12 @@ impl Record {
         for (name, value) in &self.reserved {
             members.push((name.as_str(), value.clone()));
         }
+        members.push((
+            PEAK_MEMORY,
+            self.peak_memory_bytes.map_or(Json::Null, |bytes| {
+                Json::int(i64::try_from(bytes).unwrap_or(i64::MAX))
+            }),
+        ));
         Json::object(members)
     }
 
@@ -961,6 +988,10 @@ impl Record {
                 .iter()
                 .map(|(name, _)| Some((name.to_string(), json.get(name)?.clone())))
                 .collect::<Option<Vec<_>>>()?,
+            peak_memory_bytes: match json.get(PEAK_MEMORY)? {
+                Json::Null => None,
+                bytes => Some(bytes.as_count()? as u64),
+            },
         })
     }
 }

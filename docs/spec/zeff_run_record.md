@@ -58,7 +58,7 @@ Until Zeff 1.0 the language is in its preview edition, and so is this record: a 
 | `certificates` | list, empty | Kept for later (section 12) |
 | `external` | list, empty | Kept for later (section 12) |
 | `fetched` | list, empty | Kept for later (section 12) |
-| `peak_memory_bytes` | null | Kept for later (section 12) |
+| `peak_memory_bytes` | number or null | The most memory the program that made the run held at one moment, in bytes; null where the program does not count it (section 13) |
 
 ## 3. The engine
 
@@ -352,13 +352,14 @@ These are written by every run and are empty. A later release fills them without
 | `certificates` | empty list | Statements signed by someone who verified the run on data that may not be shared |
 | `external` | empty list | The external steps the run made, which no rerun verifies |
 | `fetched` | empty list | The responses fetched from outside, each with its hash |
-| `peak_memory_bytes` | null | The most memory the run held |
 
-## 13. Times
+## 13. Times and memory
 
 `on`, `at`, `duration_us`, each statement's `began` and `duration_us`, and the `duration_us` of each pass of a loop are read from the machine's clock: local time with no zone, as a `DateTime` of the language has none. On a machine with no clock they are null and the run is `undated`.
 
 They are facts of one run on one machine and differ at every run. No hash holds them, and nothing compares them: two runs that differ only in their times are the same run.
+
+`peak_memory_bytes` is a fact of the same kind. The `zeff` program counts the memory it takes and gives back, and the member holds the most it held at one moment from its start to the end of the run: the engine's own tables, the script's data and the working memory of its statements. A file the engine maps into memory, as the import cache's copy of a data file is, is not counted, since the system can let its pages go, so the figure is below what the system reports for the program. It is null in a record made where nothing counts, as in the browser. `zeff runs show` prints it, the first page of a replication package gives the largest of its runs, and `zeff runs diff` and `zeff verify` leave it out.
 
 ## 14. Records of releases 0.9.0 and 0.10.0
 
