@@ -2373,3 +2373,16 @@ As #84 and #119 decided for 0.11.0. The reserved words are 28, ten of them for l
 ## 21 December 2026 — zeff_engine_specification.md, sections 2.1 and 9.1: a help page as data (#388; release 0.11.0, step 38)
 
 As #388 decided. The row of `zeff help <name>` in the table of commands, and section 9.1 after the paragraph on the page's one source, say that `--format json` and the web host give the page in its parts, as one record with a version, and that a test holds that the parts of every page, joined, are its text. The row of #388 in zeff_open_decisions.md names the step.
+
+## 21 December 2026 — zeff_open_decisions.md: six questions of release 0.12.0 answered (#286, #289, #335, #337, #351, #352, #369, #374)
+
+Six questions were put to the owner with the draft plan of 0.12.0, and he answered: "Record all six as recommended". A dated paragraph in each entry, and its row:
+
+- #351 (W3): a category keeps a level that no row has after `where`, as now;
+- #337 (item 5): the columns `to_wide` makes keep the variable's name in front, as now, with an option to leave it out;
+- #286 and #289: `cross` also takes frames, and `append` takes columns;
+- #335: a plain zero on the axes of a figure, the faces of #222 and #234 unchanged;
+- #351 (W5 to W10 and W14) and #352: built at 0.12.0, where the draft plan holds them in 59 steps;
+- #369 and #374: the thirty-nine wordings stand as recommended.
+
+No normative text changes now. Section 4.2 of the Language Reference, section 6 and the catalogue's rows are amended at the steps that build them, logged.
