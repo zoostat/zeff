@@ -2404,3 +2404,9 @@ No normative text changes now. Section 8.5 and row 0.15.0 of section 14 of the E
 ## 21 December 2026 — zeff_language_reference.md, section 7.6, "Diagrams": what a causal graph says of its variables (#350, point 8; release 0.11.0, step 39b)
 
 As #350 decided. The paragraph gains the part `causal` of the section `graph`: what each variable causes and is caused by; under a question, the part of each variable, the first that holds of eleven, the paths between the exposure and the outcome with their kind and whether each is open, and for each edge the paths that run along it; worked out by the functions of the graph; a member of version 1 of the graph form.
+
+## 21 December 2026 — zeff_open_decisions.md: eight example projects, five shown at random, and no Scratch project in Zemp Lite (#433, amended)
+
+The owner added two studies to the example projects, the return to schooling and two drugs for sleep. Zemp Lite's projects screen shows five of the eight at random, and a **More** button opens the page of all eight. The Scratch project leaves Zemp Lite in the release that brings the studies (0.15.0, with Zemp Lite 0.9); one that a browser already holds stays as an ordinary project. The scratch session of `zeff repl` and `zeff eval` is not touched.
+
+No normative text changes now. The places that name Zemp's Scratch project (section 2 of the Engine and Project Specification, the glossary of the Language Reference and sections 4 and 5 of the Zemp Specification) are amended with the rest of #433 at the opening of 0.15.0, logged.
