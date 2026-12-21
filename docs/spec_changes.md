@@ -2331,3 +2331,7 @@ The row said "printing *identical* or what differs, exit code 0 or 1". It now na
 ## 21 December 2026 — zeff_open_decisions.md, #429 new and decided
 
 At the owner's word ("yes", to plan A with the recommended answers), a new entry, decided: where the functions of packages from outside Zeff stand in Zemp Studio's menus. Each stands in the menu of its task, after Zeff's own items, under "From packages", and there is no menu for packages alone. The entry also settles the mark on a package that is not validated, what a dialog writes, the registry in the tool finder, the codes, a method that repeats one of Zeff's own, the question before packages are fetched, and the place of a project's own functions. It goes to the review at the close of Zeff 1.5 (#125, #320); the package parts wait for Zeff 2.0.0 (#123), when the manifest of section 8.4 gains a field naming the menu. No normative text changes now.
+
+## 21 December 2026 — zeff_open_decisions.md, #430 new and decided
+
+At the owner's word ("Add it"), a new entry, decided: generalized quantile regression, the estimator of Powell (2020), joins the plan as `method: generalized` of `quantile_reg` at 1.14, beside quantile regression with instruments. It is an exception to #113's place for methods found only in Stata, since a Stata reference can be had; that reference is due at the opening of 1.14. The names of the options, the form of the probability and the search are left to that release's checklist. No normative text changes now.
