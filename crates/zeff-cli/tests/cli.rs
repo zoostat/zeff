@@ -5132,7 +5132,7 @@ fn zeff_export_replication_writes_the_package_of_the_project() {
         ),
         (
             &["run", "--out", "p.zip"],
-            "`--out` and `--messages` apply to `zeff export replication`",
+            "`--out` applies to `zeff export replication` and `zeff cite`",
         ),
         (
             &["check", "--data", "copy"],
@@ -5434,7 +5434,7 @@ fn zeff_export_replication_names_the_words_that_can_quote_data_left_out() {
         ),
         (
             &["run", "--messages", "codes"],
-            "`--out` and `--messages` apply to `zeff export replication`",
+            "`--messages` applies to `zeff export replication`",
         ),
     ] {
         let o = zeff(&project, words);
@@ -5686,4 +5686,84 @@ fn zeff_verify_runs_a_package_again_and_says_what_differs() {
         "{}",
         err(&o)
     );
+}
+
+// ----- zeff cite -----
+
+#[test]
+fn zeff_cite_gives_the_references_of_the_projects_runs() {
+    let (_dir, project) = demo();
+    let write = |name: &str, text: &str| std::fs::write(project.join(name), text).unwrap();
+    // No run yet.
+    let o = zeff(&project, &["cite"]);
+    assert_eq!((code(&o), out(&o).as_str()), (1, ""));
+    assert_eq!(
+        err(&o),
+        "error: no script of the project has a recorded run, and a bibliography is read from the runs. Run each script with `zeff run`, then cite\n"
+    );
+    write(
+        "scripts/main.zeff",
+        "let w = dataset(wages)\nprint(w.reg(log(wage) ~ educ + exper, se: robust))\n",
+    );
+    write("scripts/other.zeff", "print(dataset(sleep).n_rows())\n");
+    let o = zeff(&project, &["run", "scripts/main.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let run = recorded(&o)
+        .expect("the run names its record")
+        .trim_start_matches(".zeff/runs/")
+        .to_string();
+    let o = zeff(&project, &["cite"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!(
+        "cite",
+        format!("{}---\n{}", out(&o), err(&o))
+            .replace(VERSION, "<version>")
+            .replace(&run, "<run>")
+    );
+    // The two files, by `--format` on standard output and by the file's name.
+    for (form, file) in [("bibtex", "refs.bib"), ("ris", "refs.RIS")] {
+        let printed = zeff(&project, &["cite", "scripts/main.zeff", "--format", form]);
+        assert_eq!((code(&printed), err(&printed).as_str()), (0, ""));
+        let o = zeff(&project, &["cite", "./scripts/main.zeff", "--out", file]);
+        assert_eq!((code(&o), err(&o).as_str()), (0, ""));
+        assert!(
+            out(&o).starts_with(&format!("wrote {file}: ")),
+            "{}",
+            out(&o)
+        );
+        let written = std::fs::read_to_string(project.join(file)).unwrap();
+        assert_eq!(written, out(&printed), "{form}");
+        assert!(written.contains("mackinnon1985"), "{written}");
+    }
+    for (args, said) in [
+        (
+            &["cite", "--format", "json"][..],
+            "`--format json` applies to ",
+        ),
+        (
+            &["cite", "--format", "word"],
+            "`--format word` is not a format",
+        ),
+        (
+            &["cite", "--out", "refs.bib", "--format", "ris"],
+            "`--format ris` and the name of the file `refs.bib` ask for two forms: leave one out",
+        ),
+        (
+            &["runs", "list", "--format", "bibtex"],
+            "`--format bibtex` applies to `zeff cite`",
+        ),
+        (
+            &["cite", "a.zeff", "b.zeff"],
+            "`zeff cite` takes at most one script",
+        ),
+        (&["cite", "--out", "scripts"], "`scripts` is a folder"),
+        (
+            &["cite", "scripts/other.zeff"],
+            "`scripts/other.zeff` has no recorded run",
+        ),
+    ] {
+        let o = zeff(&project, args);
+        assert_eq!(code(&o), 1, "{args:?}");
+        assert!(err(&o).contains(said), "{args:?}: {}", err(&o));
+    }
 }

@@ -11359,3 +11359,21 @@ The step's line held three pieces of work and is three steps: the package itself
 ## 21 December 2026: release 0.11.0, step 34, the round trip on each target
 
 Step 34 is done when the round trip is green on the four targets. The whole suite runs on one Linux machine in CI and on the Mac here, so the round trip was on two targets only. The job that runs the conformance cases on each target (Linux x86-64, the same with the newer instructions, Linux arm64, macOS arm64) now also runs the engine's tests of `zeff verify` and the command-line test that runs, packages and verifies every sample. The first of these verifies the frozen package of step 33, whose records were made on a Mac, so each target is also shown to give the Mac's results.
+
+## 21 December 2026: release 0.11.0, step 35, `zeff cite`
+
+**What it reads.** The latest whole run of each script in `scripts/`, or of the one script named. #135 says "everything the last run used". A project's paper rests on all its scripts, so one bibliography for the project joins the latest run of each, as `zeff export replication` does; `zeff cite scripts/main.zeff` gives one script's alone.
+
+**What it lists.** Zeff at the version of the engine that made the run, which may not be this one; the works on the page of every built-in function called, those tied to an option only where a call used the option; and each dataset, as its page asks to be cited. A work appears once, in the order of a reference list. As text, each work has under it what rests on it, with the option and the chapter, so that a user can decide which works a paper needs.
+
+**The record gains a member.** `calls` keeps the names of the options and not their words, and no dataset. `cites` adds the datasets named and the options a page ties a work to, taken from the checked script when the record is made. The alternative was to check the script again when citing, which would cite the script as it stands and not the run, and would fail for a script changed or gone. A test compares the works of twelve ways of calling `reg` with those `fit.cite()` gives.
+
+**One rule of `reg` is known outside `reg`.** Sampling weights without `se:` or `cluster:` give robust standard errors, so the work on them is cited. The rule is written in `bibliography.rs` as well as in `reg`, and the comparison with `fit.cite()` fails if the two come apart.
+
+**What is read from the script and not from the run.** A call in a branch that was not taken is cited, as `zeff audit` counts it. This can list a work too many and never one too few.
+
+**Notes, on standard error.** A script with no recorded run, one changed since its run, a run of another version, and a run that stopped at an error are each named, and the bibliography is written all the same. A project with no recorded run at all is an error, exit code 1.
+
+**The options.** `--format text | bibtex | ris`, text by default, the words of `cite` in a script. `--out <file>` writes a file, and `.bib` or `.ris` at the end of its name says the form without `--format`; the two disagreeing is an error. There is no JSON form: the two file formats are what programs read.
+
+**No new dependency.**

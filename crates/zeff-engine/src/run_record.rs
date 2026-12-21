@@ -9,6 +9,7 @@
 //! that command comes. The times are facts of one run on one machine: no fingerprint holds
 //! them, and nothing compares them.
 
+use crate::bibliography::Cites;
 use crate::fs::FileSystem;
 use crate::interpreter::Said;
 use crate::project::Project;
@@ -287,6 +288,9 @@ pub struct Record {
     /// Every distinct call of a built-in function in the script and in the project's
     /// functions, for `zeff audit`.
     pub calls: Vec<CallMade>,
+    /// What those calls rest on that `calls` does not say, for `zeff cite`: the datasets
+    /// named and the options a page ties a work to.
+    pub cites: Vec<Cites>,
     pub statements: Vec<StatementRecord>,
     pub fits: Vec<FitRecord>,
     /// The members of [`RESERVED`], by name, in its order.
@@ -571,6 +575,7 @@ impl Record {
             read,
             wrote,
             calls: crate::runs::calls_of(program, script, registry),
+            cites: crate::bibliography::cites_of(program, script, registry),
             statements,
             fits,
             reserved: RESERVED
@@ -758,6 +763,10 @@ impl Record {
                 Json::Array(self.calls.iter().map(call_json).collect()),
             ),
             (
+                "cites",
+                Json::Array(self.cites.iter().map(cites_json).collect()),
+            ),
+            (
                 "statements",
                 Json::Array(
                     self.statements
@@ -942,6 +951,11 @@ impl Record {
                 })
             })?,
             calls: list_at(&json, "calls", call_read)?,
+            // Not in a record made before release 0.11.0, step 35.
+            cites: match json.get("cites") {
+                Some(_) => list_at(&json, "cites", cites_read)?,
+                None => Vec::new(),
+            },
             statements: list_at(&json, "statements", |statement| {
                 Some(StatementRecord {
                     index: statement.get("index")?.as_count()?,
@@ -1175,6 +1189,26 @@ fn call_read(call: &Json) -> Option<CallMade> {
         function: text_at(call, "function")?,
         package: text_at(call, "package")?,
         options: list_at(call, "options", |option| {
+            option.as_str().map(str::to_string)
+        })?,
+    })
+}
+
+fn cites_json(cites: &Cites) -> Json {
+    Json::object(vec![
+        ("function", Json::text(&cites.function)),
+        ("package", Json::text(&cites.package)),
+        ("dataset", Json::optional_text(cites.dataset.as_deref())),
+        ("options", Json::texts(&cites.options)),
+    ])
+}
+
+fn cites_read(cites: &Json) -> Option<Cites> {
+    Some(Cites {
+        function: text_at(cites, "function")?,
+        package: text_at(cites, "package")?,
+        dataset: optional_text_at(cites, "dataset")?,
+        options: list_at(cites, "options", |option| {
             option.as_str().map(str::to_string)
         })?,
     })

@@ -1,6 +1,7 @@
 //! The engine: projects, the interpreter and the assembled function registry.
 
 pub mod audit;
+pub mod bibliography;
 pub mod budget;
 pub mod bug_report;
 pub mod cache_space;

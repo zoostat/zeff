@@ -46,6 +46,7 @@ Until Zeff 1.0 the language is in its preview edition, and so is this record: a 
 | `read` | list | Every file the run read (section 8) |
 | `wrote` | list | Every file the run wrote (section 8) |
 | `calls` | list | Every distinct call of a built-in function (section 9) |
+| `cites` | list | What those calls rest on, for a bibliography: the datasets named and the options a reference is tied to (section 9) |
 | `statements` | list | Each statement of the script (section 10) |
 | `fits` | list | Each fitted model the script bound, with what was done with it (section 11) |
 | `previous` | null | Kept for later (section 12) |
@@ -192,6 +193,17 @@ Every distinct call of a built-in function in the script and in the functions of
 | `function` | text | The function's name: `reg` |
 | `package` | text | Its package: `regress` |
 | `options` | list of text | The options written at the call, by name, in the order of the names |
+
+`calls` does not say which dataset a script asked for, or that its `se:` was `robust`, and a bibliography needs both: the help page of `reg` ties one work to robust standard errors and others to `cluster` and `fe`. `cites` holds them, read from the checked script in the same way, for `zeff cite` (Engine and Project Specification, section 2.1). It has one item for each dataset named, and one for each function called with an option its page ties a work to; a function used without such an option is in `calls` alone. An option left at a default that a work is tied to is among them, and so is one whose word only the run could know.
+
+*Members of `cites`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `function` | text | The function's name: `reg`; `dataset` for a dataset |
+| `package` | text | Its package |
+| `dataset` | text or null | The dataset named, `wages`; null for any other function |
+| `options` | list of text | The options used, as the help page writes them: `fe`, `se: robust` |
 
 ## 10. Statements
 
@@ -372,7 +384,7 @@ Those releases kept a smaller, provisional record for `zeff audit`: one file `.z
 - One record for every run, under a name that sorts in the order of the runs.
 - Every member of sections 2 to 11 present, with the type its row gives.
 - A hash that names its algorithm, and that is the same for the same bytes on every machine.
-- `messages`, `silenced`, `read`, `wrote`, `calls` and `statements` without their times the same for two runs of the same script on the same files, engine and options, whatever the machine, where the script sets its seed if it draws and does not read the clock.
+- `messages`, `silenced`, `read`, `wrote`, `calls`, `cites` and `statements` without their times the same for two runs of the same script on the same files, engine and options, whatever the machine, where the script sets its seed if it draws and does not read the clock.
 - Nothing of the data beyond what a message quotes and what a loop's passes keep (section 10): what a loop variable held, in a few words, and the fields of `iterate`'s state. No other value of a result, and no row of a frame. A record in a replication package made with `--messages codes` holds neither of the two (section 6).
 
 ## 16. The data manifest

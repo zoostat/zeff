@@ -1,0 +1,8 @@
+---
+source: crates/zeff-engine/tests/bibliography.rs
+expression: "found.notes.join(\"\\n\").replace(VERSION, \"<version>\")"
+---
+`scripts/never.zeff` has no recorded run, so what it uses is not here: `zeff run scripts/never.zeff` records one
+`scripts/main.zeff` has changed since its latest run, and this is what the run used: run it again to cite the script as it stands
+the latest run of `scripts/main.zeff` was made by Zeff 0.10.0, which is cited, and this is Zeff <version>
+the latest run of `scripts/main.zeff` did not reach its end, and this is what the whole script uses

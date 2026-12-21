@@ -163,3 +163,13 @@ Step 31 gave every statement an identity that is in the run record, kept what ea
 **For the owner.** Nothing to decide.
 
 **Next.** Release 0.11.0, step 35, `[function]` (model 2 · medium): `zeff cite`.
+
+## 21 December 2026, release 0.11.0, step 35: `zeff cite`
+
+**Done.** `zeff cite` prints the references of everything the project's latest runs used: Zeff at the version that ran them, the works behind each function, those of an option only where it was used (`se: robust`, `cluster:`, `fe:`), and the datasets. It writes a reference list, or a BibTeX or a RIS file. The run record gained a short list, `cites`, because it did not say which dataset or which kind of standard error a script asked for.
+
+**Green.** The full routine: 3955 tests in 475 programs, 10 parts of 10. The browser side: worker 15, browser 1, measure 10; the engine sent is 4,416,873 bytes, 9 kB more. Conformance unchanged on this machine.
+
+**For the owner.** Nothing to decide. The works without authors' initials ("Welch (1947)") are step 64e.
+
+**Next.** Step 36, `[function]` (model 2 · high): `version()` and `help()`.

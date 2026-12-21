@@ -1,0 +1,17 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: "format!(\"{}---\\n{}\", out(&o),\nerr(&o)).replace(VERSION, \"<version>\").replace(&run, \"<run>\")"
+---
+references of the project: 5 works
+  from scripts/main.zeff, run <run>
+
+Davidson, R. and MacKinnon, J. G. (2004), Econometric Theory and Methods, Oxford University Press.
+  for `reg` (chapters 2 and 3)
+IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic.
+  for `log` (section 9.2 (recommended correctly rounded functions))
+MacKinnon, J. G. and White, H. (1985), Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties, Journal of Econometrics 29, 305–325.
+  for `reg` with `se: robust`
+Patra, S. (2026), Zeff: a statistics language for empirical and causal research, version <version>, https://github.com/zoostat/zeff.
+Zeff synthetic wages panel, version 0.2.0, a dataset shipped with Zeff, https://github.com/zoostat/zeff.
+---
+note: `scripts/other.zeff` has no recorded run, so what it uses is not here: `zeff run scripts/other.zeff` records one

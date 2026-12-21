@@ -2328,6 +2328,14 @@ The row said "printing *identical* or what differs, exit code 0 or 1". It now na
 
 "The launcher and the engines" said the launcher selects the engine the project pins and, outside a project, the default engine. The paragraph on verifying says `zeff verify` installs the pinned engine if allowed and that `--engine` replays on another, which a launcher that looks only at the project could not do. The first paragraph now adds that for `zeff verify` the engine is the one the package pins, or the one `--engine` names, wherever the command is given.
 
+## 21 December 2026 — zeff_engine_specification.md, section 2.1: the row of `zeff cite` (#135; release 0.11.0, step 35)
+
+The command was decided on 13 November 2026, with its row in the table of commands to be written when it was planned, and the row was missing. It is added after the row of `zeff runs`.
+
+## 21 December 2026 — zeff_run_record.md, sections 2, 9 and 15: the member `cites` (#135; release 0.11.0, step 35)
+
+`zeff cite` reads the record of a run, and the record did not say which dataset a script named or the word an option was given (`se: robust`), so neither could be cited. The list `cites` holds both. It is an addition to version 1, which section 1 allows, and a record made before it is read as one with nothing in the list.
+
 ## 21 December 2026 — zeff_open_decisions.md, #429 new and decided
 
 At the owner's word ("yes", to plan A with the recommended answers), a new entry, decided: where the functions of packages from outside Zeff stand in Zemp Studio's menus. Each stands in the menu of its task, after Zeff's own items, under "From packages", and there is no menu for packages alone. The entry also settles the mark on a package that is not validated, what a dialog writes, the registry in the tool finder, the codes, a method that repeats one of Zeff's own, the question before packages are fetched, and the place of a project's own functions. It goes to the review at the close of Zeff 1.5 (#125, #320); the package parts wait for Zeff 2.0.0 (#123), when the manifest of section 8.4 gains a field naming the menu. No normative text changes now.

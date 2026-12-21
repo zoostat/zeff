@@ -28,6 +28,7 @@ _zeff() {
         'version:print the version of Zeff'
         'audit:read the recorded runs against the known wrong results'
         'runs:list the recorded runs, show one, or compare two'
+        'cite:list the works behind the functions, options and datasets used'
         'export:write the replication package of the project'
         'verify:run a replication package again and compare it with its records'
         'selftest:check this installation against the published results'
@@ -36,7 +37,7 @@ _zeff() {
     options=(
         '--project:the project to act on'
         '-p:the project to act on'
-        '--format:text, or JSON records for an editor'
+        '--format:text, or JSON records for an editor; for cite, a BibTeX or a RIS file'
         '--color:colour in messages'
         '--ascii:rules and symbols in ASCII'
         '--width:the width frames and tables wrap at'
@@ -50,7 +51,7 @@ _zeff() {
         '--fresh:for run: compute every statement, taking no kept result'
         '--replay:for run: today() and now() give what the last recorded run read'
         '--clean-output:for run: first remove the files of output/ no latest run wrote'
-        '--out:for export replication: the file to write'
+        '--out:for export replication and cite: the file to write'
         '--data:for export replication: whether the files of data roots are in the package'
         '--engine:for verify: the engine that runs the package again'
         '--messages:for export replication: whether the records keep the words of their messages'
@@ -81,7 +82,7 @@ _zeff() {
     done
     case "${words[CURRENT-1]}" in
         -p|--project) _files -/; return ;;
-        --format) compadd text json; return ;;
+        --format) compadd text json bibtex ris; return ;;
         --color) compadd auto always never; return ;;
         --width) return ;;
         --memory) return ;;
@@ -101,7 +102,7 @@ _zeff() {
         help) compadd -a topics ;;
         explain) compadd -a codes ;;
         completions) compadd -a shells ;;
-        run|check|repl|report-bug) _files -g '*.zeff' ;;
+        run|check|repl|report-bug|cite) _files -g '*.zeff' ;;
         runs) [[ "${words[CURRENT-1]}" == runs ]] && compadd list show diff ;;
         export) [[ "${words[CURRENT-1]}" == export ]] && compadd replication ;;
     esac

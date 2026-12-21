@@ -324,7 +324,11 @@ fn the_record_of_a_run() {
     // the record of a second run, which reads the file this one wrote (step 28c).
     let page = members_of_the_page();
     let mut met: BTreeSet<String> = agrees_with_the_page(&record, &page).into_iter().collect();
-    let (_, mut second) = recorded(&fs, &project, "let back = import(\"output/joined.csv\")\n");
+    let (_, mut second) = recorded(
+        &fs,
+        &project,
+        "let back = import(\"output/joined.csv\")\nlet known = dataset(wages)\n",
+    );
     keep(&fs, &project.root, &mut second).expect("kept");
     assert_eq!(
         second.read[0].written_by,

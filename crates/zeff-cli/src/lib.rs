@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 use zeff_diagnostics::{Diagnostic, Severity, Source, Sources};
 use zeff_engine::VERSION;
+use zeff_engine::bibliography::Form;
 use zeff_engine::create::{InitError, NewError, apply_init, create_project, plan_init};
 use zeff_engine::fs::FileSystem;
 use zeff_engine::project::{MANIFEST, OpenError, Project, exit_code, not_in_project};
@@ -81,6 +82,9 @@ Commands:
                     say in sentences what differs between two runs: by default the latest
                     and the run of its script before it; one run named is compared with
                     the latest of its script
+  cite [script]     the references of the project, or of one script, read from the latest run
+                    of each: Zeff at its version, the works behind the functions and options
+                    used, and the datasets; as a list, or as a BibTeX or a RIS file
   export replication
                     write the replication package of the project as one zip archive
                     (`replication.zip` unless --out names another): the project file, the
@@ -102,6 +106,9 @@ Options:
   -p, --project <dir>     the project to act on (default: the nearest folder with zeff.toml)
   --format text|json      for `run`, `check`, `test`, `version`, `selftest`, `audit`, `runs`, `verify` and `explain`: text (the
                           default), or JSON records for an editor
+  --format text|bibtex|ris
+                          for `cite`: a reference list (the default), or the text of a
+                          BibTeX or a RIS file
   --color auto|always|never
                           colour in messages; `auto` means a terminal, and NO_COLOR is honoured
   --ascii                 rules and symbols in ASCII, for fonts without them
@@ -123,7 +130,8 @@ Options:
   --clean-output          for `run`: first remove each file of `output/` that no script's
                           latest run wrote, and after a run that reaches its end, each file
                           it then left so
-  --out <file>            for `export replication`: the file to write
+  --out <file>            for `export replication`: the file to write; for `cite` too, where
+                          `.bib` or `.ris` at the end of its name says the form
   --data copy|checksums   for `export replication`: `checksums` (the default) leaves the
                           files of data roots out and keeps their sizes and hashes; `copy`
                           puts them in the package too
@@ -220,6 +228,9 @@ enum Format {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Settings {
     format: Format,
+    /// `--format bibtex` and `--format ris`, and `text` where it is written, of `zeff cite`:
+    /// the form of the bibliography.
+    bibliography: Option<Form>,
     project: Option<String>,
     /// `--color`: `Some(true)` always, `Some(false)` never, `None` auto.
     color: Option<bool>,
@@ -271,6 +282,7 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             format: Format::Text,
+            bibliography: None,
             project: None,
             color: None,
             ascii: false,
@@ -333,12 +345,25 @@ fn take_options<'a>(words: &[&'a str]) -> Result<(Vec<&'a str>, Settings), Strin
         };
         match name {
             "--format" => {
+                settings.bibliography = None;
                 settings.format = match value("`text` or `json`")? {
-                    "text" => Format::Text,
+                    "text" => {
+                        settings.bibliography = Some(Form::Text);
+                        Format::Text
+                    }
                     "json" => Format::Json,
+                    // The two files of a bibliography, which `zeff cite` alone writes.
+                    "bibtex" => {
+                        settings.bibliography = Some(Form::Bibtex);
+                        Format::Text
+                    }
+                    "ris" => {
+                        settings.bibliography = Some(Form::Ris);
+                        Format::Text
+                    }
                     other => {
                         return Err(format!(
-                            "`--format {other}` is not a format: write `--format text` or `--format json`"
+                            "`--format {other}` is not a format: write `--format text` or `--format json`, or for `zeff cite` `--format bibtex` or `--format ris`"
                         ));
                     }
                 }
@@ -607,6 +632,14 @@ pub fn run(
             "`--format json` applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit`, `zeff runs`, `zeff verify` and `zeff explain` in this release",
         );
     }
+    if let Some(form @ (Form::Bibtex | Form::Ris)) = settings.bibliography
+        && words.first() != Some(&"cite")
+    {
+        return usage_error(
+            &mut err,
+            &format!("`--format {}` applies to `zeff cite`", form.word()),
+        );
+    }
     if settings.deny_warnings
         && !matches!(words.first(), Some(&("run" | "check" | "test" | "export")))
     {
@@ -641,11 +674,16 @@ pub fn run(
             "`--include-data`, `--synthetic`, `--line` and `--reference` apply to `zeff report-bug`",
         );
     }
-    if (settings.out.is_some() || !settings.messages.is_empty()) && words.first() != Some(&"export")
-    {
+    if settings.out.is_some() && !matches!(words.first(), Some(&("export" | "cite"))) {
         return usage_error(
             &mut err,
-            "`--out` and `--messages` apply to `zeff export replication`",
+            "`--out` applies to `zeff export replication` and `zeff cite`",
+        );
+    }
+    if !settings.messages.is_empty() && words.first() != Some(&"export") {
+        return usage_error(
+            &mut err,
+            "`--messages` applies to `zeff export replication`",
         );
     }
     if !settings.data.is_empty() && !matches!(words.first(), Some(&("export" | "verify"))) {
@@ -724,6 +762,12 @@ pub fn run(
         ["runs", ..] => usage_error(
             &mut err,
             "`zeff runs` takes `list`, `show` or `diff`, as in `zeff runs list`",
+        ),
+        ["cite"] => cite_command(&command, None, &mut out, &mut err),
+        ["cite", script] => cite_command(&command, Some(script), &mut out, &mut err),
+        ["cite", ..] => usage_error(
+            &mut err,
+            "`zeff cite` takes at most one script, as in `zeff cite scripts/main.zeff`",
         ),
         ["export", "replication"] => export_command(&command, &mut out, &mut err),
         ["export", ..] => usage_error(
@@ -1262,6 +1306,81 @@ fn export_command(command: &Command<'_, '_>, out: &mut dyn Write, err: &mut dyn 
         "Its first page is {}. Check the package with `zeff verify {shown}`.",
         replication::FIRST_PAGE
     );
+    0
+}
+
+/// `zeff cite [script]` (Engine and Project Specification, section 2.1; open decision #135;
+/// release 0.11.0, step 35): the bibliography of the project, or of one script, read from
+/// the latest whole run of each script; printed, or written to the file `--out` names. Exit
+/// code 1 where no run is recorded or the file cannot be written.
+fn cite_command(
+    command: &Command<'_, '_>,
+    script: Option<&str>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    // The form: the one asked for, else the one the file's extension names.
+    let named = command.settings.out.as_deref().and_then(Form::of_file);
+    let form = match (command.settings.bibliography, named) {
+        (Some(asked), Some(named)) if asked != named => {
+            return usage_error(
+                err,
+                &format!(
+                    "`--format {}` and the name of the file `{}` ask for two forms: leave one out",
+                    asked.word(),
+                    command.settings.out.as_deref().unwrap_or_default()
+                ),
+            );
+        }
+        (asked, named) => asked.or(named).unwrap_or(Form::Text),
+    };
+    let project = match open_project(command.fs, &command.cwd, command.messages, err) {
+        Ok(project) => project,
+        Err(code) => return code,
+    };
+    let registry = match zeff_engine::registry::registry() {
+        Ok(registry) => registry,
+        Err(_) => {
+            let _ = writeln!(err, "error: the engine's own functions could not be read");
+            return 2;
+        }
+    };
+    let script = script.map(|script| script.trim_start_matches("./").to_string());
+    let found = match zeff_engine::bibliography::bibliography(
+        command.fs,
+        &project,
+        registry,
+        script.as_deref(),
+    ) {
+        Ok(found) => found,
+        Err(reason) => {
+            let _ = writeln!(err, "error: {reason}");
+            return 1;
+        }
+    };
+    if !command.settings.quiet {
+        for note in &found.notes {
+            let _ = writeln!(err, "note: {note}");
+        }
+    }
+    let text = found.text(form);
+    let Some(file) = &command.settings.out else {
+        let _ = out.write_all(text.as_bytes());
+        return 0;
+    };
+    let path = command.cwd.join(file);
+    if command.fs.is_dir(&path) {
+        let _ = writeln!(
+            err,
+            "error: `{file}` is a folder: name the file to write, as in `--out {file}/references.bib`"
+        );
+        return 1;
+    }
+    if let Err(error) = command.fs.write(&path, text.as_bytes()) {
+        let _ = writeln!(err, "error: `{file}` could not be written: {error}");
+        return 1;
+    }
+    let _ = writeln!(out, "wrote {file}: {}", found.works());
     0
 }
 

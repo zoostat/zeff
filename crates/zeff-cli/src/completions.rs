@@ -96,6 +96,11 @@ pub const COMMANDS: &[(&str, After, &str)] = &[
         "list the recorded runs, show one, or compare two",
     ),
     (
+        "cite",
+        After::Script,
+        "list the works behind the functions, options and datasets used",
+    ),
+    (
         "export",
         After::Words(EXPORT),
         "write the replication package of the project",
@@ -158,8 +163,8 @@ pub const OPTIONS: &[(&str, Option<&str>, Takes, &str)] = &[
     (
         "--format",
         None,
-        Takes::OneOf(&["text", "json"]),
-        "text, or JSON records for an editor",
+        Takes::OneOf(&["text", "json", "bibtex", "ris"]),
+        "text, or JSON records for an editor; for cite, a BibTeX or a RIS file",
     ),
     (
         "--color",
@@ -232,7 +237,7 @@ pub const OPTIONS: &[(&str, Option<&str>, Takes, &str)] = &[
         "--out",
         None,
         Takes::Value,
-        "for export replication: the file to write",
+        "for export replication and cite: the file to write",
     ),
     (
         "--data",

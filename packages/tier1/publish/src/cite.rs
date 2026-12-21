@@ -65,6 +65,18 @@ pub fn zeff_itself() -> Work {
     }
 }
 
+/// A dataset as a work, in the words its page asks to be cited by; `None` for a page that
+/// gives none.
+pub fn dataset_itself(page: &Page) -> Option<Work> {
+    page.cite_as.as_ref().map(|words| Work {
+        key: page.name.clone(),
+        title: words.clone(),
+        note: Some("a dataset shipped with Zeff".to_string()),
+        url: cff("repository-code"),
+        ..Work::default()
+    })
+}
+
 /// The printed form asked for.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Form {
@@ -204,18 +216,10 @@ pub fn cite(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             }
             let mut cited = Vec::new();
             for page in &found {
-                if let Some(words) = &page.cite_as {
-                    cited.push(Cited {
-                        work: Work {
-                            key: page.name.clone(),
-                            title: words.clone(),
-                            note: Some("a dataset shipped with Zeff".to_string()),
-                            url: cff("repository-code"),
-                            ..Work::default()
-                        },
-                        locator: None,
-                    });
-                }
+                cited.extend(dataset_itself(page).map(|work| Cited {
+                    work,
+                    locator: None,
+                }));
                 cited.extend(works_of_page(page, &|_| true));
             }
             let what = if found[0].dataset {

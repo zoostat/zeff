@@ -132,6 +132,7 @@ survival = "^1.2"
 | `zeff selftest` | Run the conformance cases shipped with the engine against their published checksums and say whether this installation is conformant (section 8.3, point 3) |
 | `zeff engine list \| install \| remove \| default \| use` | Manage the installed engines; `use <version>` runs the project on the pinned engine and on another, compares every result, lists the bare names the other engine's built-ins would capture (Z0109) and the warning codes it newly raises, and with `--write` rewrites those calls to their full form and moves the pin (section 2.1; section 3.6 of the Language Reference) |
 | `zeff runs list \| show \| diff` | Read the run records in `.zeff/runs/`; `diff` compares two runs in sentences |
+| `zeff cite [script]` | Print or write the bibliography of the project's latest runs: Zeff at its version, the works behind the functions and options used, and the datasets; `--format text \| bibtex \| ris`, `--out <file>` |
 | `zeff export replication` | Build the project's replication package (section 11.1 of the Language Reference) |
 | `zeff verify <package>` | Re-run a replication package in a temporary folder and compare every result and output with its run record (section 11.1 of the Language Reference) |
 | `zeff doctor` | Report the versions and builds installed, the paths, the settings in effect and their source, PATH and completions, connectivity and disk space, each problem with the command that fixes it |
