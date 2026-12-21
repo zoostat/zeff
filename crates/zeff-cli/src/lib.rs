@@ -122,6 +122,9 @@ Options:
   --data copy|checksums   for `export replication`: `checksums` (the default) leaves the
                           files of data roots out and keeps their sizes and hashes; `copy`
                           puts them in the package too
+  --messages full|codes   for `export replication`: `codes` writes the messages of a run
+                          on data the package leaves out without their words, and its
+                          loops without their values; `full` (the default) keeps them
   --check                 for `fmt`: write nothing; exit code 1 if a script would change
   --include-data          for `report-bug`: write the data files the kept statements read
                           beside the report, shrunk to the lines the failure needs
@@ -246,6 +249,9 @@ struct Settings {
     /// `--data <word>`, of `zeff export replication`, each time it is given: whether the
     /// files of the data roots are in the package.
     data: Vec<String>,
+    /// `--messages <word>`, of `zeff export replication`, each time it is given: whether
+    /// the records in the package keep the words of their messages.
+    messages: Vec<String>,
 }
 
 impl Default for Settings {
@@ -271,6 +277,7 @@ impl Default for Settings {
             reference: None,
             out: None,
             data: Vec::new(),
+            messages: Vec::new(),
         }
     }
 }
@@ -388,6 +395,9 @@ fn take_options<'a>(words: &[&'a str]) -> Result<(Vec<&'a str>, Settings), Strin
             "--data" => settings
                 .data
                 .push(value("`copy` or `checksums`")?.to_string()),
+            "--messages" => settings
+                .messages
+                .push(value("`full` or `codes`")?.to_string()),
             "--help" | "-h" | "--version" | "-V" => rest.push(word),
             later if LATER_OPTIONS.contains(&later) => {
                 return Err(format!("`{later}` is not available in this release yet"));
@@ -580,10 +590,12 @@ pub fn run(
             "`--format json` applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit`, `zeff runs` and `zeff explain` in this release",
         );
     }
-    if settings.deny_warnings && !matches!(words.first(), Some(&("run" | "check" | "test"))) {
+    if settings.deny_warnings
+        && !matches!(words.first(), Some(&("run" | "check" | "test" | "export")))
+    {
         return usage_error(
             &mut err,
-            "`--deny-warnings` applies to `zeff run`, `zeff check` and `zeff test` in this release",
+            "`--deny-warnings` applies to `zeff run`, `zeff check`, `zeff test` and `zeff export replication` in this release",
         );
     }
     if settings.check && words.first() != Some(&"fmt") {
@@ -612,10 +624,12 @@ pub fn run(
             "`--include-data`, `--synthetic`, `--line` and `--reference` apply to `zeff report-bug`",
         );
     }
-    if (settings.out.is_some() || !settings.data.is_empty()) && words.first() != Some(&"export") {
+    if (settings.out.is_some() || !settings.data.is_empty() || !settings.messages.is_empty())
+        && words.first() != Some(&"export")
+    {
         return usage_error(
             &mut err,
-            "`--out` and `--data` apply to `zeff export replication`",
+            "`--out`, `--data` and `--messages` apply to `zeff export replication`",
         );
     }
     let cwd = match &settings.project {
@@ -931,12 +945,14 @@ fn audit_command(command: &Command<'_, '_>, out: &mut dyn Write, err: &mut dyn W
     i32::from(!report.affected.is_empty())
 }
 
-/// `zeff export replication [--out <file.zip>] [--data copy | checksums]` (Engine and Project
-/// Specification, section 2.1; open decisions #229, point 2, and #231, L4 and L8; release
-/// 0.11.0, step 33): the replication package of the project, as one zip archive. It is made
-/// from the record of the latest whole run of each script, and is refused, with what to do,
-/// where the project no longer agrees with those records. Exit code 0 when the package is
-/// written and 1 when it is not.
+/// `zeff export replication [--out <file.zip>] [--data copy | checksums] [--messages full |
+/// codes]` (Engine and Project Specification, section 2.1; open decisions #229, points 2 and
+/// 5, #231, L4 and L8, and #427; release 0.11.0, steps 33 and 33b): the replication package of
+/// the project, as one zip archive. It is made from the record of the latest whole run of
+/// each script, and is refused, with what to do, where the project no longer agrees with
+/// those records. Where the package leaves data out and its records keep words that can
+/// quote that data, each is named (W0711). Exit code 0 when the package is written, 1 when
+/// it is not, and 3 when `--deny-warnings` refused it for those words alone.
 fn export_command(command: &Command<'_, '_>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     use zeff_engine::replication::{self, Data};
     let fs = command.fs;
@@ -958,6 +974,21 @@ fn export_command(command: &Command<'_, '_>, out: &mut dyn Write, err: &mut dyn 
             }
         },
         _ => return usage_error(err, "`zeff export replication` takes `--data` once"),
+    };
+    let messages = match command.settings.messages.as_slice() {
+        [] => replication::Messages::Full,
+        [word] => match replication::Messages::read(word) {
+            Some(messages) => messages,
+            None => {
+                return usage_error(
+                    err,
+                    &format!(
+                        "`--messages {word}` is not a choice: write `--messages codes`, which leaves the words of the messages out, or `--messages full`"
+                    ),
+                );
+            }
+        },
+        _ => return usage_error(err, "`zeff export replication` takes `--messages` once"),
     };
     // The package is written where the command was given, or in the project folder.
     let (path, shown) = match &command.settings.out {
@@ -986,7 +1017,7 @@ fn export_command(command: &Command<'_, '_>, out: &mut dyn Write, err: &mut dyn 
         );
         return 1;
     }
-    let package = match replication::package(fs, &project, data) {
+    let package = match replication::package(fs, &project, data, messages) {
         Ok(package) => package,
         Err(reasons) => {
             for reason in reasons {
@@ -995,6 +1026,33 @@ fn export_command(command: &Command<'_, '_>, out: &mut dyn Write, err: &mut dyn 
             return 1;
         }
     };
+    // The words that can quote data the package leaves out are named before anything is
+    // written, `--quiet` or not, and `--deny-warnings` then writes nothing.
+    let mut quoting = replication::warnings(&package);
+    let refused = command.settings.deny_warnings && !quoting.is_empty();
+    if refused {
+        for warning in &mut quoting {
+            warning.severity = Severity::Error;
+        }
+        if let Some(last) = quoting.last_mut() {
+            last.help.push(
+                "`--deny-warnings` makes every warning an error, and the package was not written"
+                    .to_string(),
+            );
+        }
+    }
+    for (at, warning) in quoting.iter().enumerate() {
+        if at > 0 {
+            let _ = writeln!(err);
+        }
+        command.messages.show(err, warning, &Sources::new());
+    }
+    if refused {
+        return 3;
+    }
+    if !quoting.is_empty() {
+        let _ = writeln!(err);
+    }
     let written = match replication::write(fs, &package, &path) {
         Ok(written) => written,
         Err(reason) => {

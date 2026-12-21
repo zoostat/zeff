@@ -2295,3 +2295,19 @@ A new entry records how the first page of a replication package comes by a Git c
 ## 21 December 2026 — zeff_run_record.md, sections 1, 12 and 13: `peak_memory_bytes` is filled (#229, point 2; release 0.11.0, step 33a)
 
 `peak_memory_bytes` was among the members kept empty for later commands (section 12). The `zeff` program now counts the memory it holds and writes the most it held at one moment, so the member moves to the record's own: a number or null in section 1, its row gone from section 12, and section 13, now "Times and memory", says what is counted (not a file mapped into memory), where it is null, which commands print it and that nothing compares it. No other member moved and the record's version stays 1, as section 12 promised for a member filled later.
+
+## 21 December 2026 — zeff_open_decisions.md, #427 new and decided
+
+Step 33b builds the warning of #229, point 5, and found that a hash kept beside words left out gives a quoted value to whoever tries each candidate. The entry records the four options and the decision, A, taken under the standing instruction: the warning W0711, `--messages codes` leaving the words out with no hash, and `--deny-warnings` refusing the package.
+
+## 21 December 2026 — zeff_engine_specification.md, section 2.1: `--messages full | codes` and the warning W0711 (#229, point 5; #427; release 0.11.0, step 33b)
+
+The paragraph on `zeff export replication` gains the option in the command's form and three sentences: that a package which leaves data out names the words of its records that can quote that data, that `--messages codes` writes those records without them, and that `--deny-warnings` refuses the package. Nothing else of the paragraph changes.
+
+## 21 December 2026 — zeff_language_reference.md, section 11.1: the row of W0711 (#229, point 5; #427; release 0.11.0, step 33b)
+
+A new row in the table of warnings, after W0710.
+
+## 21 December 2026 — zeff_run_record.md, sections 6 and 15: the record of a package made with `--messages codes` (#427; release 0.11.0, step 33b)
+
+Section 6 said a message is kept in full. It still is, in the project. The section now adds that the record a replication package carries can hold `left out of the package` in place of a message's words, and nothing of what a loop held, and section 15 says the same of what a reader may rely on.

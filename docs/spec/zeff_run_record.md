@@ -128,6 +128,8 @@ Every error, warning and note the run printed, in the order printed: first those
 
 A message is kept in full. One that quotes rows of the data, as an error of the data does, holds those values (Language Reference, section 11.1).
 
+The record that a replication package carries can differ here. Where the package leaves data out and was made with `--messages codes`, the record of each run on that data holds `left out of the package` as the `message` of every message a statement raised, of every item of `silenced` and of every message of a loop's pass, and null for `start`, for the `value` of each pass and for its `state` (section 10). Every other member is the run's. The project's own record is not changed.
+
 ## 7. Silenced warnings
 
 Each warning that a pragma `// zeff: allow(CODE) reason` silenced, in the order raised. None of them is among `messages`.
@@ -371,7 +373,7 @@ Those releases kept a smaller, provisional record for `zeff audit`: one file `.z
 - Every member of sections 2 to 11 present, with the type its row gives.
 - A hash that names its algorithm, and that is the same for the same bytes on every machine.
 - `messages`, `silenced`, `read`, `wrote`, `calls` and `statements` without their times the same for two runs of the same script on the same files, engine and options, whatever the machine, where the script sets its seed if it draws and does not read the clock.
-- Nothing of the data beyond what a message quotes and what a loop's passes keep (section 10): what a loop variable held, in a few words, and the fields of `iterate`'s state. No other value of a result, and no row of a frame.
+- Nothing of the data beyond what a message quotes and what a loop's passes keep (section 10): what a loop variable held, in a few words, and the fields of `iterate`'s state. No other value of a result, and no row of a frame. A record in a replication package made with `--messages codes` holds neither of the two (section 6).
 
 ## 16. The data manifest
 

@@ -11297,3 +11297,21 @@ The step's line held three pieces of work and is three steps: the package itself
 **Unsafe code.** The workspace refuses unsafe code, and an allocator cannot be written without it. The module `counted` of the `zeff` program is the third place with leave, after the mapped files of the engine and the browser's host, and holds nothing but the hand-over to the system's allocator.
 
 **The record.** `peak_memory_bytes` was a member kept empty for later and is now a member in its own right, a number or null, at the same place in the file, so a record written before reads as before and the version of the record stays 1. The page `zeff_run_record.md` is amended (sections 1, 12 and 13). `zeff runs show` gives a line `memory` where the record has the figure. `zeff runs diff` does not compare it, as it does not compare times. The first page's section "Time" is "Time and memory" and gives the figure of the one run, or the largest with its script, or says the records hold none.
+
+## 21 December 2026: release 0.11.0, step 33b, the warning before values of the data leave with a package
+
+**The rule.** A script is on data the package leaves out when its latest whole run read a file of a data root that the package does not carry, or a file that such a script writes. For each such script the package names every message a statement raised, every silenced warning, and every loop that kept what its variable or its state held, or a message of a pass. A message of the check is left alone. The engine does not try to tell which sentences quote a value: it has no means that would not miss some, and missing one is the failure the warning is there to prevent. Register #427 has the options and the reasons.
+
+**One warning to each, W0711.** A diagnostic holds one sentence and its advice, so each message named is a warning of its own and the advice stands under the last. They are printed before the package is written, with `--quiet` too, since a warning is not a note.
+
+**`--messages codes`.** The records of those scripts are written from the record with `left out of the package` for the words of each such message and silenced warning, the loop variable's value and the state of `iterate` gone from every pass, and the same done to the messages of the passes. Everything a rerun is compared on stays: codes, severities, places, counts, types and the hashes of results and of what was printed. The other records of the package are still the project's files, byte for byte, and no record of the project is changed. `zeff verify` (step 34) does the same to its own run's record before it compares, which is why `without_words` and `is_without_words` are functions of the engine and not of the command line.
+
+**No hash.** #229, point 5, kept a hash of the words left out. A sentence around one value can be found from its hash by trying each value, so none is kept (#427, option A).
+
+**`--deny-warnings`.** The option now applies to `zeff export replication` as well: the warnings become errors, nothing is written and the exit code is 3, as for `zeff run`. The advice says the package was not written. It does not offer the pragma that `zeff run` offers, since no statement raises this warning.
+
+**The option's words.** `--messages full | codes`, after `--data copy | checksums`: two short words for what the records keep. The owner may change them.
+
+**A word of step 33a corrected.** The house style keeps four words out of what the engine prints, "held" among them, and two sentences of step 33a used it: the line `memory` of `zeff runs show` and the first page's sentence on memory. The check did not see them, since the stored outputs hide the figure and the frozen page is compared by its hash. They now read `22.6 MB at most` and "The program used 22.6 MB of memory at most", and the frozen package's hash is updated.
+
+**Seen and left.** `zeff check --deny-warnings` gives a refused W0709 or W0710 the advice to write a pragma above "the statement", and neither is raised by a statement. Noted for the pass over messages before 1.0, not changed here.

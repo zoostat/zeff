@@ -34,6 +34,7 @@ use crate::project::{Project, script_files};
 use crate::run_record::{self, Record};
 use crate::runs_read::{self, Kept};
 use std::path::{Path, PathBuf};
+use zeff_diagnostics::Diagnostic;
 
 /// The first page's name in the package.
 pub const FIRST_PAGE: &str = "REPLICATION.md";
@@ -67,6 +68,60 @@ impl Data {
             Data::Checksums => "checksums",
         }
     }
+}
+
+/// `--messages`: whether the records in the package keep the words of their messages.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Messages {
+    /// Each message as it was printed.
+    Full,
+    /// Each message of a run on data the package leaves out without its words, and each loop
+    /// of such a run without what it held: the code, the severity and the place stay.
+    Codes,
+}
+
+impl Messages {
+    /// The word of `--messages`.
+    pub fn read(word: &str) -> Option<Messages> {
+        match word {
+            "full" => Some(Messages::Full),
+            "codes" => Some(Messages::Codes),
+            _ => None,
+        }
+    }
+}
+
+/// What stands in a package's record for the words of a message left out. No hash of the
+/// words is kept: a message that quotes one value of the data is a known sentence around
+/// that value, and a hash of it gives the value to whoever tries each candidate (open
+/// decision #427).
+pub const LEFT_OUT: &str = "left out of the package";
+
+/// Words of a record that can quote the data, in a package that leaves that data out (open
+/// decision #229, point 5): a message of a statement, or what a loop kept of its passes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Quoted {
+    pub script: String,
+    pub line: Option<u32>,
+    pub what: Quote,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Quote {
+    /// A message a statement raised: its code, empty for a note, its severity and its words.
+    Message {
+        code: String,
+        severity: String,
+        message: String,
+    },
+    /// A warning a pragma silenced, as it would have been printed.
+    Silenced { code: String, message: String },
+    /// A loop: `for` with its variable, or `iterate`, and the passes it kept anything of.
+    Loop {
+        kind: String,
+        variable: Option<String>,
+        passes: usize,
+    },
 }
 
 /// A script with the record of its latest whole run.
@@ -112,6 +167,10 @@ pub struct Package {
     pub unrecorded: Vec<String>,
     pub inputs: Vec<Input>,
     pub data: Data,
+    pub messages: Messages,
+    /// The words of the records that can quote data the package leaves out: those of each
+    /// script whose run read a file left out, or a file that such a script writes.
+    pub quoted: Vec<Quoted>,
     /// The Git commit the project folder is at, where it is kept in Git.
     pub git: Option<String>,
     /// What the user is told beside the package.
@@ -226,8 +285,167 @@ pub fn git_commit(fs: &dyn FileSystem, root: &Path) -> Option<String> {
     })
 }
 
+/// Whether a pass of a loop keeps anything that can quote the data.
+fn pass_quotes(pass: &run_record::PassRecord) -> bool {
+    pass.value.is_some() || pass.state.is_some() || !pass.messages.is_empty()
+}
+
+/// The words of `record` that can quote the data its run read: each message a statement
+/// raised, each silenced warning, and each loop that kept what its variable or its state
+/// held. A message of the check is about the script's text and is not among them.
+fn quotes(script: &str, record: &Record) -> Vec<Quoted> {
+    let mut found: Vec<Quoted> = Vec::new();
+    for message in &record.messages {
+        if message.statement.is_some() {
+            found.push(Quoted {
+                script: script.to_string(),
+                line: message.line,
+                what: Quote::Message {
+                    code: message.code.clone(),
+                    severity: message.severity.clone(),
+                    message: message.message.clone(),
+                },
+            });
+        }
+    }
+    for silenced in &record.silenced {
+        found.push(Quoted {
+            script: script.to_string(),
+            line: Some(silenced.line),
+            what: Quote::Silenced {
+                code: silenced.code.clone(),
+                message: silenced.message.clone(),
+            },
+        });
+    }
+    for statement in &record.statements {
+        for looped in &statement.loops {
+            let passes = looped.kept.iter().filter(|pass| pass_quotes(pass)).count();
+            if passes > 0 || looped.start.is_some() {
+                found.push(Quoted {
+                    script: script.to_string(),
+                    line: Some(looped.line),
+                    what: Quote::Loop {
+                        kind: looped.kind.clone(),
+                        variable: looped.variable.clone(),
+                        passes,
+                    },
+                });
+            }
+        }
+    }
+    found
+}
+
+/// `record` without the words [`quotes`] finds: each message of a statement and each
+/// silenced warning with [`LEFT_OUT`] for its words, and each loop without what its variable
+/// held, without the state of `iterate`, and with the same done to the messages of its
+/// passes. Codes, severities, places, counts, types and hashes stay, so a rerun can still be
+/// compared with it, the same having been done to the rerun's record.
+pub fn without_words(record: &Record) -> Record {
+    let mut bare = record.clone();
+    for message in &mut bare.messages {
+        if message.statement.is_some() {
+            message.message = LEFT_OUT.to_string();
+        }
+    }
+    for silenced in &mut bare.silenced {
+        silenced.message = LEFT_OUT.to_string();
+    }
+    for statement in &mut bare.statements {
+        for looped in &mut statement.loops {
+            looped.start = None;
+            for pass in &mut looped.kept {
+                pass.value = None;
+                pass.state = None;
+                for message in &mut pass.messages {
+                    message.message = LEFT_OUT.to_string();
+                }
+            }
+        }
+    }
+    bare
+}
+
+/// Whether `record` is one [`without_words`] made: it has a message of a statement, or a
+/// silenced warning, whose words are [`LEFT_OUT`].
+pub fn is_without_words(record: &Record) -> bool {
+    record
+        .messages
+        .iter()
+        .any(|message| message.statement.is_some() && message.message == LEFT_OUT)
+        || record
+            .silenced
+            .iter()
+            .any(|silenced| silenced.message == LEFT_OUT)
+}
+
+/// What `zeff export replication` warns of (W0711): each of the package's quoted words, in
+/// the order of the scripts, where the package keeps them. None where it leaves them out.
+pub fn warnings(package: &Package) -> Vec<Diagnostic> {
+    if package.messages == Messages::Codes {
+        return Vec::new();
+    }
+    let mut warnings: Vec<Diagnostic> = package
+        .quoted
+        .iter()
+        .map(|quoted| {
+            let script = &quoted.script;
+            let line = match quoted.line {
+                Some(line) => format!("line {line}"),
+                None => "no line".to_string(),
+            };
+            let text = match &quoted.what {
+                Quote::Message {
+                    code,
+                    severity,
+                    message,
+                } => {
+                    let kind = if code.is_empty() {
+                        format!("a {severity}")
+                    } else {
+                        code.clone()
+                    };
+                    format!(
+                        "the package carries a message of `{script}` from a run on data it leaves out ({line}, {kind}), in these words. {message}"
+                    )
+                }
+                Quote::Silenced { code, message } => format!(
+                    "the package carries a silenced warning of `{script}` from a run on data it leaves out ({line}, {code}), in these words. {message}"
+                ),
+                Quote::Loop {
+                    kind,
+                    variable,
+                    passes,
+                } => {
+                    let kept = match variable {
+                        Some(variable) => format!("the value of `{variable}` in each"),
+                        None => format!("the state of `{kind}` at the start and after each"),
+                    };
+                    format!(
+                        "the package carries what a loop of `{script}` kept from a run on data it leaves out ({line}): {kept} of {}, with the messages of each",
+                        counted(*passes, "pass", "passes")
+                    )
+                }
+            };
+            Diagnostic::warning("W0711", text)
+        })
+        .collect();
+    if let Some(last) = warnings.last_mut() {
+        last.help.push(
+            "a message can quote values of the data, and the records in the package hold each as it was printed. Read them before the package leaves. `--messages codes` writes each without its words and each loop without its values, and `zeff verify` then compares the codes and the places".to_string(),
+        );
+    }
+    warnings
+}
+
 /// The package of `project`, checked against its records; or every reason it cannot be made.
-pub fn package(fs: &dyn FileSystem, project: &Project, data: Data) -> Result<Package, Vec<String>> {
+pub fn package(
+    fs: &dyn FileSystem,
+    project: &Project,
+    data: Data,
+    messages: Messages,
+) -> Result<Package, Vec<String>> {
     let root = &project.root;
     let mut errors: Vec<String> = Vec::new();
     let mut notes: Vec<String> = Vec::new();
@@ -428,11 +646,40 @@ pub fn package(fs: &dyn FileSystem, project: &Project, data: Data) -> Result<Pac
             Source::Text(manifest.text()),
         ));
     }
+    // The scripts whose runs were on data the package leaves out: a script that read a
+    // file of a data root that is not carried, and a script that reads what such a script
+    // writes, since the file between them holds values of that data.
+    let mut on_left_out: Vec<&str> = Vec::new();
+    for kept in &ordered {
+        let read_one = kept.record.read.iter().any(|read| {
+            inputs.iter().any(|input| {
+                input.path == read.path && input.root.is_some() && input.entry.is_none()
+            })
+        });
+        let after_one = kept
+            .after
+            .iter()
+            .any(|(writer, _)| on_left_out.contains(&writer.as_str()));
+        if read_one || after_one {
+            on_left_out.push(&kept.script);
+        }
+    }
+    let quoted: Vec<Quoted> = ordered
+        .iter()
+        .filter(|kept| on_left_out.contains(&kept.script.as_str()))
+        .flat_map(|kept| quotes(&kept.script, &kept.record))
+        .collect();
     for kept in &ordered {
         let folder = format!("{}/{}", crate::runs::FOLDER, kept.run);
+        let bare =
+            messages == Messages::Codes && quoted.iter().any(|quoted| quoted.script == kept.script);
         entries.push((
             format!("{folder}/{}", run_record::FILE),
-            Source::File(root.join(&folder).join(run_record::FILE)),
+            if bare {
+                Source::Text(without_words(&kept.record).text())
+            } else {
+                Source::File(root.join(&folder).join(run_record::FILE))
+            },
         ));
     }
     entries.sort_by(|a, b| a.0.cmp(&b.0));
@@ -453,6 +700,8 @@ pub fn package(fs: &dyn FileSystem, project: &Project, data: Data) -> Result<Pac
         unrecorded,
         inputs,
         data,
+        messages,
+        quoted,
         git: git_commit(fs, root),
         notes,
         first_page: String::new(),
@@ -613,6 +862,31 @@ fn first_page(project: &Project, package: &Package) -> String {
             }
         }
     }
+    if package.messages == Messages::Codes && !package.quoted.is_empty() {
+        let words = package
+            .quoted
+            .iter()
+            .filter(|quoted| !matches!(quoted.what, Quote::Loop { .. }))
+            .count();
+        let loops = package.quoted.len() - words;
+        let mut left: Vec<String> = Vec::new();
+        if words > 0 {
+            left.push(format!(
+                "the words of {}",
+                counted(words, "message", "messages")
+            ));
+        }
+        if loops > 0 {
+            left.push(format!(
+                "the values of {} at each pass",
+                counted(loops, "loop", "loops")
+            ));
+        }
+        page.push_str(&format!(
+            "\nThe records in this package leave out {} (`--messages codes`), since a message can quote values of the data that are not here. Each message keeps its code and its place, and `zeff verify` compares those.\n",
+            left.join(" and ")
+        ));
+    }
     page.push_str(
         "\nA dataset that comes with the engine, read by `dataset` or under a path that begins `zeff:`, is part of the engine and is no file of the package.\n",
     );
@@ -682,11 +956,11 @@ fn first_page(project: &Project, package: &Package) -> String {
         .max();
     match held {
         Some((bytes, _)) if package.scripts.len() == 1 => page.push_str(&format!(
-            "The program held {} of memory at most.\n",
+            "The program used {} of memory at most.\n",
             size_text(bytes)
         )),
         Some((bytes, script)) => page.push_str(&format!(
-            "The most memory the program held in one run was {}, for `{script}`.\n",
+            "The most memory the program used in one run was {}, for `{script}`.\n",
             size_text(bytes)
         )),
         None => page.push_str(

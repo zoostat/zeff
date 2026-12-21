@@ -2609,7 +2609,9 @@ fn deny_warnings_and_pragmas_through_the_program() {
     let o = zeff(&project, &["--deny-warnings", "eval", "1 + 1"]);
     assert_eq!(code(&o), 1);
     assert!(
-        err(&o).contains("`--deny-warnings` applies to `zeff run`, `zeff check` and `zeff test`"),
+        err(&o).contains(
+            "`--deny-warnings` applies to `zeff run`, `zeff check`, `zeff test` and `zeff export replication`"
+        ),
         "{}",
         err(&o)
     );
@@ -3873,7 +3875,7 @@ fn runs_masked(text: &str, names: &[String]) -> String {
                 return "  engine <engine>".to_string();
             }
             if trimmed.starts_with("memory ") {
-                return "  memory <held>".to_string();
+                return "  memory <most>".to_string();
             }
             let mut out: Vec<String> = Vec::new();
             for word in line.split(' ') {
@@ -5130,11 +5132,11 @@ fn zeff_export_replication_writes_the_package_of_the_project() {
         ),
         (
             &["run", "--out", "p.zip"],
-            "`--out` and `--data` apply to `zeff export replication`",
+            "`--out`, `--data` and `--messages` apply to `zeff export replication`",
         ),
         (
             &["check", "--data", "copy"],
-            "`--out` and `--data` apply to `zeff export replication`",
+            "`--out`, `--data` and `--messages` apply to `zeff export replication`",
         ),
     ] {
         let o = zeff(&project, words);
@@ -5258,14 +5260,174 @@ fn a_run_records_the_most_memory_the_program_held() {
         .lines()
         .find(|line| line.trim_start().starts_with("memory "))
         .unwrap_or_else(|| panic!("no line of memory:\n{shown}"));
-    assert!(line.ends_with(" MB held at most"), "{line}");
+    assert!(line.ends_with(" MB at most"), "{line}");
     let o = zeff(&project, &["export", "replication", "-q"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
     let entries = zip_entries(&project.join("replication.zip"));
     let page = String::from_utf8(entries[0].1.clone()).unwrap();
     let said = page
         .lines()
-        .find(|line| line.starts_with("The most memory the program held in one run was "))
+        .find(|line| line.starts_with("The most memory the program used in one run was "))
         .unwrap_or_else(|| panic!("no sentence of memory:\n{page}"));
     assert!(said.ends_with(" MB, for `scripts/large.zeff`."), "{said}");
+}
+
+/// Open decisions #229, point 5, and #427 (release 0.11.0, step 33b): a package that leaves
+/// data out names the words of its records that can quote that data (W0711), leaves them out
+/// on request, and is refused under `--deny-warnings`.
+#[test]
+fn zeff_export_replication_names_the_words_that_can_quote_data_left_out() {
+    let (dir, project) = demo();
+    let write = |name: &str, text: &str| std::fs::write(project.join(name), text).unwrap();
+    let manifest = std::fs::read_to_string(project.join("zeff.toml")).unwrap();
+    write(
+        "zeff.toml",
+        &format!("{manifest}\n[data]\nlfs = {{ path = \"../shared\" }}\n"),
+    );
+    std::fs::create_dir_all(dir.path().join("shared")).unwrap();
+    std::fs::write(
+        dir.path().join("shared/staff.csv"),
+        "id,wage,grade\n1,12.5,A\n2,oops,B\n3,20,B\n4,9,A\n",
+    )
+    .unwrap();
+    std::fs::remove_file(project.join("scripts/main.zeff")).unwrap();
+    write(
+        "scripts/pay.zeff",
+        "let staff = import(\"lfs:staff.csv\")\nlet paid = staff.add(w = to(wage, Float))\nprint(paid.mean(w))\n",
+    );
+    let o = zeff(&project, &["run", "scripts/pay.zeff"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let run = recorded(&o)
+        .expect("the run names its record")
+        .trim_start_matches(".zeff/runs/")
+        .to_string();
+    let own = std::fs::read(project.join(format!(".zeff/runs/{run}/run.json"))).unwrap();
+    // The words are named, with `--quiet` too, and the package is written with them.
+    let o = zeff(&project, &["export", "replication", "--quiet"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    insta::assert_snapshot!(
+        "export_replication_quoted",
+        format!(
+            "{}---\n{}",
+            export_said(&out(&o), std::slice::from_ref(&run)),
+            err(&o)
+        )
+    );
+    let record_in = |file: &str| -> Vec<u8> {
+        zip_entries(&project.join(file))
+            .into_iter()
+            .find(|(name, _)| name.ends_with("/run.json"))
+            .expect("a record in the package")
+            .1
+    };
+    assert_eq!(record_in("replication.zip"), own);
+    // `--messages codes` leaves them out and says nothing, and the project's record stays.
+    let o = zeff(
+        &project,
+        &[
+            "export",
+            "replication",
+            "--messages",
+            "codes",
+            "--out",
+            "bare.zip",
+        ],
+    );
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(err(&o), "");
+    let bare = String::from_utf8(record_in("bare.zip")).unwrap();
+    assert!(!bare.contains("became NA"), "{bare}");
+    assert_eq!(
+        bare.matches("\"message\": \"left out of the package\"")
+            .count(),
+        3
+    );
+    assert_eq!(
+        std::fs::read(project.join(format!(".zeff/runs/{run}/run.json"))).unwrap(),
+        own
+    );
+    let page = String::from_utf8(zip_entries(&project.join("bare.zip"))[0].1.clone()).unwrap();
+    assert!(
+        page.contains(
+            "The records in this package leave out the words of 3 messages (`--messages codes`)"
+        ),
+        "{page}"
+    );
+    // `--deny-warnings` refuses the package for the words, and none is written.
+    let o = zeff(
+        &project,
+        &[
+            "export",
+            "replication",
+            "--deny-warnings",
+            "--out",
+            "refused.zip",
+        ],
+    );
+    assert_eq!(code(&o), 3, "{}", err(&o));
+    assert_eq!(out(&o), "");
+    assert!(
+        err(&o).starts_with("error[W0711]: the package carries a message of `scripts/pay.zeff`"),
+        "{}",
+        err(&o)
+    );
+    assert!(
+        err(&o).ends_with("  = help: `--deny-warnings` makes every warning an error, and the package was not written\n"),
+        "{}",
+        err(&o)
+    );
+    assert!(!project.join("refused.zip").exists());
+    // With the words left out there is nothing to refuse, and nothing with the data inside.
+    for words in [
+        &[
+            "export",
+            "replication",
+            "--deny-warnings",
+            "--messages",
+            "codes",
+        ][..],
+        &["export", "replication", "--deny-warnings", "--data", "copy"],
+    ] {
+        let o = zeff(&project, words);
+        assert_eq!(code(&o), 0, "{words:?}: {}", err(&o));
+        assert_eq!(err(&o), "", "{words:?}");
+    }
+    // The page of the code.
+    let o = zeff(&project, &["explain", "W0711"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert!(
+        out(&o).starts_with("W0711: a package carries words of a run on data it leaves out"),
+        "{}",
+        out(&o)
+    );
+    // The words of the command line.
+    for (words, said) in [
+        (
+            &["export", "replication", "--messages", "none"][..],
+            "`--messages none` is not a choice: write `--messages codes`, which leaves the words of the messages out, or `--messages full`",
+        ),
+        (
+            &[
+                "export",
+                "replication",
+                "--messages",
+                "full",
+                "--messages",
+                "codes",
+            ],
+            "`zeff export replication` takes `--messages` once",
+        ),
+        (
+            &["run", "--messages", "codes"],
+            "`--out`, `--data` and `--messages` apply to `zeff export replication`",
+        ),
+    ] {
+        let o = zeff(&project, words);
+        assert_eq!(code(&o), 1, "{words:?}");
+        assert_eq!(
+            err(&o),
+            format!("error: {said}\n\nrun `zeff help` to see the commands\n"),
+            "{words:?}"
+        );
+    }
 }

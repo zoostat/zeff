@@ -123,3 +123,13 @@ Step 31 gave every statement an identity that is in the run record, kept what ea
 **For the owner.** Nothing new to decide. The choice of the counted figure over the system's is recorded in `docs/decisions.md` and can be changed.
 
 **Next.** Step 33b, `[engine]` (model 1 · high): the warning before data values leave with a package.
+
+## 21 December 2026, step 33b: the warning before values of the data leave with a package
+
+**Done.** A package that leaves the files of a data root out still carries the records of the runs, and a record keeps each message in full: `1 value could not be converted to Float and became NA: "oops"` is a value of the data. `zeff export replication` now names each message, silenced warning and loop of a run on such data (the new warning W0711, with its page), for the script that read the file and for any script that reads what it writes. `--messages codes` writes those records without the words and without what the loops held, keeping each code and place, and the first page says so. `--deny-warnings` refuses the package with exit code 3. No hash of the words is kept, since a hash of a sentence around one value gives the value away to whoever tries each candidate: that departs from #229, point 5, and is recorded as #427.
+
+**Green.** The full routine (3,935 tests in 473 programs, 14.7 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check, the format test of the specification (29) and the conformance report, unchanged to the byte. The browser's engine file is 4,407.4 kB as sent and the readers' file 2,182.0 kB, with no imports; cold start 59.9 ms. CI was green on step 33a.
+
+**For the owner.** #427 is taken by its recommended option A. Two things are yours to change: the words of the option (`--messages full | codes`), and whether a hash keyed by the data should follow later for verifiers who hold the data.
+
+**Next.** Step 34, `[engine]` (model 1 · high): `zeff verify`.

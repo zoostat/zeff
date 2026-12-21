@@ -5,7 +5,7 @@ expression: "runs_masked(&out(&o), &names)"
 run <run 1> of scripts/main.zeff
   began <when>
   ended  stopped at line 2 (Z0001) (exit code 1)
-  memory <held>
+  memory <most>
   engine <engine>
   asked  the whole script
   options  width 118; warnings allowed; no memory budget

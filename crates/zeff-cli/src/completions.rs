@@ -236,6 +236,12 @@ pub const OPTIONS: &[(&str, Option<&str>, Takes, &str)] = &[
         "for export replication: whether the files of data roots are in the package",
     ),
     (
+        "--messages",
+        None,
+        Takes::OneOf(&["full", "codes"]),
+        "for export replication: whether the records keep the words of their messages",
+    ),
+    (
         "--check",
         None,
         Takes::Nothing,

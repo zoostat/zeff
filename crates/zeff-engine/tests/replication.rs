@@ -7,7 +7,10 @@ use std::path::Path;
 use zeff_engine::VERSION;
 use zeff_engine::fs::{FileSystem, MemoryFileSystem};
 use zeff_engine::project::Project;
-use zeff_engine::replication::{Data, FIRST_PAGE, Package, Written, git_commit, package, write};
+use zeff_engine::replication::{
+    Data, FIRST_PAGE, LEFT_OUT, Messages, Package, Quote, Written, git_commit, is_without_words,
+    package, warnings, without_words, write,
+};
 use zeff_engine::run::{RunOptions, run_script_with};
 use zeff_engine::run_record::{Build, Record, keep};
 
@@ -98,7 +101,7 @@ impl Lab {
     }
 
     fn package(&self, data: Data) -> Result<Package, Vec<String>> {
-        package(&self.fs, &self.project(), data)
+        package(&self.fs, &self.project(), data, Messages::Full)
     }
 
     /// The package written to `/p/replication.zip`: what was written, and its bytes.
@@ -238,7 +241,8 @@ fn frozen() -> MemoryFileSystem {
 fn the_bytes_of_a_package_are_the_same_on_every_target() {
     let fs = frozen();
     let project = Project::open(&fs, Path::new("/p")).expect("the project opens");
-    let package = package(&fs, &project, Data::Checksums).expect("the package is made");
+    let package =
+        package(&fs, &project, Data::Checksums, Messages::Full).expect("the package is made");
     let out = Path::new("/p/replication.zip");
     write(&fs, &package, out).expect("the package is written");
     let bytes = fs.read(out).unwrap();
@@ -246,7 +250,7 @@ fn the_bytes_of_a_package_are_the_same_on_every_target() {
     // larger with its script.
     assert!(
         package.first_page.contains(
-            "## Time and memory\n\nThe author's runs together took 2.3 s, on `aarch64-apple-darwin`.\nThe most memory the program held in one run was 41.3 MB, for `scripts/report.zeff`.\n"
+            "## Time and memory\n\nThe author's runs together took 2.3 s, on `aarch64-apple-darwin`.\nThe most memory the program used in one run was 41.3 MB, for `scripts/report.zeff`.\n"
         ),
         "{}",
         package.first_page
@@ -259,7 +263,7 @@ fn the_bytes_of_a_package_are_the_same_on_every_target() {
 }
 
 const FROZEN_BYTES: usize = 5102;
-const FROZEN_HASH: &str = "74f5b3363560684fe07f0343615078256948bad64cc19259eda11a6c844cc879";
+const FROZEN_HASH: &str = "b7a04b0c538ab0634d15ce7e05ae3975dbd5867f4accca1e74d9d1dc0c018ff1";
 
 #[test]
 fn a_package_that_would_not_agree_with_its_records_is_refused() {
@@ -556,4 +560,170 @@ fn a_file_that_changes_after_the_check_stops_the_writing() {
         "`data/wages.csv` changed while the package was being written. Run the scripts again, then export"
     );
     assert_eq!(lab.fs.read(out).unwrap(), b"what was there");
+}
+
+const STAFF: &str = "id,wage,grade\n1,12.5,A\n2,oops,B\n3,20,B\n4,9,A\n";
+const PAY: &str = "scripts/pay.zeff";
+const PAY_TEXT: &str = "let staff = import(\"lfs:staff.csv\")\nlet paid = staff.add(w = to(wage, Float))\nfor g in [\"A\", \"B\"] {\n    print(paid.where(grade == g).mean(w))\n}\npaid.save(\"output/paid.csv\")\n";
+const AFTER: &str = "scripts/tables.zeff";
+const AFTER_TEXT: &str = "let paid = import(\"output/paid.csv\")\nprint(paid.mean(w))\n";
+const APART: &str = "scripts/wages.zeff";
+const APART_TEXT: &str = "let w = import(\"data/wages.csv\")\nprint(w.mean(wage))\n";
+
+/// A project with a data root: one script reads a file of the root, a second reads what the
+/// first writes, and a third reads a file of the project alone.
+fn on_a_root() -> Lab {
+    let lab = Lab::with_root();
+    lab.fs.add_file("/roots/lfs/staff.csv", STAFF);
+    lab.run(PAY, PAY_TEXT);
+    lab.run(AFTER, AFTER_TEXT);
+    lab.run(APART, APART_TEXT);
+    lab
+}
+
+fn said(package: &Package) -> String {
+    warnings(package)
+        .iter()
+        .map(|warning| {
+            let mut text = format!("warning[{}]: {}\n", warning.code, warning.message);
+            for help in &warning.help {
+                text.push_str(&format!("  = help: {help}\n"));
+            }
+            text
+        })
+        .collect()
+}
+
+/// Open decision #229, point 5: a package that leaves data out names each message, each
+/// silenced warning and each loop of a run on that data, since a record keeps their words.
+/// A script that reads what such a script writes is on that data too. A script on the
+/// project's own files is not, and nothing is named where the data go with the package.
+#[test]
+fn the_words_of_a_run_on_data_left_out_are_named() {
+    let lab = on_a_root();
+    let package = lab.package(Data::Checksums).expect("the package is made");
+    let scripts: Vec<&str> = package
+        .quoted
+        .iter()
+        .map(|quoted| quoted.script.as_str())
+        .collect();
+    assert!(
+        scripts.contains(&PAY) && scripts.contains(&AFTER),
+        "{scripts:?}"
+    );
+    assert!(!scripts.contains(&APART), "{scripts:?}");
+    assert!(package.quoted.iter().any(|quoted| matches!(
+        &quoted.what,
+        Quote::Message { code, message, .. } if code == "W0203" && message.contains("\"oops\"")
+    )));
+    assert!(package.quoted.iter().any(|quoted| matches!(
+        &quoted.what,
+        Quote::Loop { kind, variable: Some(variable), passes: 2 } if kind == "for" && variable == "g"
+    )));
+    insta::assert_snapshot!("quoted", said(&package));
+    // Every warning has the code, and the last says what to do.
+    let all = warnings(&package);
+    assert_eq!(all.len(), package.quoted.len());
+    assert!(all.iter().all(|warning| warning.code == "W0711"));
+    assert!(
+        all[..all.len() - 1]
+            .iter()
+            .all(|warning| warning.help.is_empty())
+    );
+    // The first page of a package that keeps the words is the page it was.
+    assert!(!package.first_page.contains("--messages"));
+    // With the data in the package nothing is left out, and nothing is named.
+    let whole = lab.package(Data::Copy).expect("the package is made");
+    assert!(whole.quoted.is_empty());
+    assert!(warnings(&whole).is_empty());
+    // Nor in a project that reads no data root.
+    let plain = Lab::joined().package(Data::Checksums).expect("made");
+    assert!(plain.quoted.is_empty());
+}
+
+/// `--messages codes` (open decision #427): the records of those scripts go without the words,
+/// and without what their loops held. Codes, places and hashes stay. The other records are
+/// the project's files, byte for byte, and the project's own records are not touched.
+#[test]
+fn the_words_are_left_out_of_the_records_on_request() {
+    let lab = on_a_root();
+    let project = lab.project();
+    let package = package(&lab.fs, &project, Data::Checksums, Messages::Codes).expect("made");
+    assert!(!package.quoted.is_empty());
+    assert!(warnings(&package).is_empty());
+    assert!(package.first_page.contains(
+        "\nThe records in this package leave out the words of 8 messages and the values of 1 loop at each pass (`--messages codes`), since a message can quote values of the data that are not here. Each message keeps its code and its place, and `zeff verify` compares those.\n"
+    ), "{}", package.first_page);
+    let out = Path::new("/p/replication.zip");
+    write(&lab.fs, &package, out).expect("written");
+    let first = lab.fs.read(out).unwrap();
+    let inside = entries(&first);
+    for kept in &package.scripts {
+        let name = format!(".zeff/runs/{}/run.json", kept.run);
+        let carried = &inside
+            .iter()
+            .find(|(entry, _)| *entry == name)
+            .unwrap_or_else(|| panic!("{name} is in the package"))
+            .1;
+        let own = lab.fs.read(&Path::new("/p").join(&name)).unwrap();
+        // The project's own record holds the run as it was.
+        assert_eq!(
+            Record::read(&String::from_utf8(own.clone()).unwrap()),
+            Some(kept.record.clone())
+        );
+        if kept.script == APART {
+            assert_eq!(*carried, own, "{name}");
+            assert!(!is_without_words(&kept.record));
+            continue;
+        }
+        let text = String::from_utf8(carried.clone()).unwrap();
+        assert!(!text.contains("became NA"), "{text}");
+        let read = Record::read(&text).expect("a record");
+        assert!(is_without_words(&read));
+        assert_eq!(read, without_words(&kept.record));
+        // Done twice it is the same record.
+        assert_eq!(without_words(&read), read);
+        // What a rerun is compared on is all there.
+        assert_eq!(read.messages.len(), kept.record.messages.len());
+        for (bare, full) in read.messages.iter().zip(&kept.record.messages) {
+            assert_eq!(
+                (&bare.code, &bare.severity, bare.line, bare.statement),
+                (&full.code, &full.severity, full.line, full.statement)
+            );
+            assert_eq!(bare.message, LEFT_OUT);
+        }
+        for (bare, full) in read.statements.iter().zip(&kept.record.statements) {
+            assert_eq!((&bare.result, &bare.printed), (&full.result, &full.printed));
+            for (bare, full) in bare.loops.iter().zip(&full.loops) {
+                assert_eq!(
+                    (bare.passes, bare.kept.len()),
+                    (full.passes, full.kept.len())
+                );
+                assert!(bare.kept.iter().all(|pass| pass.value.is_none()));
+                assert!(full.kept.iter().all(|pass| pass.value.is_some()));
+            }
+        }
+    }
+    // The same package twice.
+    write(&lab.fs, &package, out).expect("written");
+    assert_eq!(lab.fs.read(out).unwrap(), first);
+    // A message of the check is about the script's text, and keeps its words.
+    let mut record = package.scripts[0].record.clone();
+    let mut of_the_check = record.messages[0].clone();
+    of_the_check.statement = None;
+    of_the_check.message = "a name is never read".to_string();
+    record.messages.insert(0, of_the_check.clone());
+    assert_eq!(without_words(&record).messages[0], of_the_check);
+    // Where nothing can quote the data, the option changes nothing.
+    let joined = Lab::joined();
+    let project = joined.project();
+    let full = package_bytes(&joined, &project, Messages::Full);
+    assert_eq!(package_bytes(&joined, &project, Messages::Codes), full);
+}
+
+fn package_bytes(lab: &Lab, project: &Project, messages: Messages) -> Vec<u8> {
+    let package = package(&lab.fs, project, Data::Checksums, messages).expect("made");
+    let out = Path::new("/p/replication.zip");
+    write(&lab.fs, &package, out).expect("written");
+    lab.fs.read(out).unwrap()
 }

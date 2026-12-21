@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: list
 ---
-171 codes are explained. `zeff explain <code>` prints a code's page.
+172 codes are explained. `zeff explain <code>` prints a code's page.
 
 Z00xx  Errors a script raises itself
     Z0001  the script stopped itself with error()
@@ -186,6 +186,7 @@ W0xxx  Warnings, numbered by the same areas
     W0708  a file that is not the one the data manifest lists
     W0709  a file of output/ that no script's latest run wrote
     W0710  a script that reads a file another script writes
+    W0711  a package carries words of a run on data it leaves out
     W0801  failed values skipped
     W0805  iterate stopped at max: without converging
 

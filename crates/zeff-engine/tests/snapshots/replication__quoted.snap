@@ -1,0 +1,14 @@
+---
+source: crates/zeff-engine/tests/replication.rs
+expression: said(&package)
+---
+warning[W0711]: the package carries a message of `scripts/pay.zeff` from a run on data it leaves out (line 1, a note), in these words. lfs:staff.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories
+warning[W0711]: the package carries a message of `scripts/pay.zeff` from a run on data it leaves out (line 2, W0203), in these words. 1 value could not be converted to Float and became NA: "oops"
+warning[W0711]: the package carries a message of `scripts/pay.zeff` from a run on data it leaves out (line 3, W0201), in these words. 1 row with NA in w was skipped
+warning[W0711]: the package carries a message of `scripts/pay.zeff` from a run on data it leaves out (line 6, a note), in these words. saved output/paid.csv, 4 rows × 4 variables
+warning[W0711]: the package carries what a loop of `scripts/pay.zeff` kept from a run on data it leaves out (line 3): the value of `g` in each of 2 passes, with the messages of each
+warning[W0711]: the package carries a message of `scripts/tables.zeff` from a run on data it leaves out (line 1, a note), in these words. output/paid.csv read as CSV: 4 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories
+warning[W0711]: the package carries a message of `scripts/tables.zeff` from a run on data it leaves out (line 1, a note), in these words. 1 value of w read as NA: 1 empty cell
+warning[W0711]: the package carries a message of `scripts/tables.zeff` from a run on data it leaves out (line 1, W0704), in these words. `output/paid.csv` was written by an earlier run, the run of `scripts/pay.zeff` on 2026-11-22 at 14:03:22
+warning[W0711]: the package carries a message of `scripts/tables.zeff` from a run on data it leaves out (line 2, W0201), in these words. 1 row with NA in w was skipped
+  = help: a message can quote values of the data, and the records in the package hold each as it was printed. Read them before the package leaves. `--messages codes` writes each without its words and each loop without its values, and `zeff verify` then compares the codes and the places

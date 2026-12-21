@@ -1,0 +1,15 @@
+---
+source: crates/zeff-cli/tests/cli.rs
+expression: "format!(\"{}---\\n{}\", export_said(&out(&o), std::slice::from_ref(&run)),\nerr(&o))"
+---
+wrote replication.zip: 5 files, <size>
+  scripts  scripts/pay.zeff
+  data     0 files in the package, 1 file of a data root left out with its hash (`--data copy` puts it in)
+Its first page is REPLICATION.md. Check the package with `zeff verify replication.zip`.
+---
+warning[W0711]: the package carries a message of `scripts/pay.zeff` from a run on data it leaves out (line 1, a note), in these words. lfs:staff.csv read as CSV: 4 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories
+
+warning[W0711]: the package carries a message of `scripts/pay.zeff` from a run on data it leaves out (line 2, W0203), in these words. 1 value could not be converted to Float and became NA: "oops"
+
+warning[W0711]: the package carries a message of `scripts/pay.zeff` from a run on data it leaves out (line 3, W0201), in these words. 1 row with NA in w was skipped
+  = help: a message can quote values of the data, and the records in the package hold each as it was printed. Read them before the package leaves. `--messages codes` writes each without its words and each loop without its values, and `zeff verify` then compares the codes and the places
