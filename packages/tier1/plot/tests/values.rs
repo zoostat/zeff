@@ -375,6 +375,33 @@ fn layers(scene: &Scene) -> impl Iterator<Item = &Layer> {
     scene.panels.iter().flat_map(|panel| panel.layers.iter())
 }
 
+/// The case the property met on the build machine (21 December 2026): two rows in two
+/// panels, the row of the first without a value. The first panel draws no box and counts
+/// no mark, and the second counts its one row.
+#[test]
+fn a_panel_without_a_box_counts_no_mark() {
+    let d = frame(
+        "d",
+        vec![
+            ("a", floats(&[None, Some(0.0)])),
+            ("g", texts(&["g0", "g0"])),
+            ("site", texts(&["s0", "s1"])),
+        ],
+    );
+    let plot = plot_of(d, &[(Aesthetic::X, "g"), (Aesthetic::Y, "a")], true);
+    let boxes = PlotLayer {
+        mark: Mark::Box(true),
+        ..points(1.0)
+    };
+    let drawn = with_layer(&plot, boxes).1;
+    assert_eq!(drawn.panels.len(), 2);
+    let (none, one) = (&drawn.panels[0].layers[0], &drawn.panels[1].layers[0]);
+    assert!(none.x.is_empty());
+    assert!(none.values.iter().all(|shown| shown.values.is_empty()));
+    assert_eq!(one.x.len(), 1);
+    assert_eq!(named(one, COUNT), [1.0]);
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(property_cases(64)))]
 
@@ -440,8 +467,10 @@ proptest! {
         let drawn = with_layer(&plot, boxes).1;
         let mut counted = 0.0;
         for layer in layers(&drawn) {
+            // A panel none of whose rows has a value draws no box, and its list of counts
+            // has a number for each mark as everywhere: none.
             if layer.x.is_empty() {
-                prop_assert!(layer.values.is_empty());
+                prop_assert!(layer.values.iter().all(|shown| shown.values.is_empty()));
                 continue;
             }
             prop_assert_eq!(named(layer, COUNT).len(), layer.x.len());
