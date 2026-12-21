@@ -215,21 +215,18 @@ pub fn readers_wanted(path: &str, bytes: &[u8]) -> bool {
     zeff_engine::readers_file::wanted(path, bytes)
 }
 
-/// The help page `zeff help <name>` prints: a line of JSON of type `help` with the `name`
-/// asked for and the page's `text`, or of type `error` when nothing is called `name`. Before
-/// the help file has been given, a function's page is its header, usage and arguments, and a
-/// line that says where the rest is.
+/// The help page `zeff help <name>` prints, a code's among them: a line of JSON of type `help`
+/// with the `name` asked for, the `kind` of page, the `page` in its parts and its `text`, the
+/// very record of `zeff help <name> --format json` (open decision #388), or of type `error`
+/// when nothing is called `name`. Before the help file has been given, a function's page is
+/// its header, usage and arguments, and what says where the rest is.
 pub fn help(name: &str) -> String {
     let registry = match zeff_engine::registry::registry() {
         Ok(registry) => registry,
         Err(errors) => return registry_error(&errors),
     };
-    match zeff_engine::help::help_text(registry, name) {
-        Ok(text) => format!(
-            "{{\"type\": \"help\", \"name\": {}, \"text\": {}}}",
-            json_string(name),
-            json_string(&text)
-        ),
+    match zeff_engine::help::find(registry, name) {
+        Ok(found) => found.json(registry, name),
         Err(message) => format!(
             "{{\"type\": \"error\", \"message\": {}}}",
             json_string(&message)

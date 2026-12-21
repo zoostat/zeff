@@ -104,8 +104,8 @@ Commands:
 
 Options:
   -p, --project <dir>     the project to act on (default: the nearest folder with zeff.toml)
-  --format text|json      for `run`, `check`, `test`, `version`, `selftest`, `audit`, `runs`, `verify` and `explain`: text (the
-                          default), or JSON records for an editor
+  --format text|json      for `run`, `check`, `test`, `version`, `selftest`, `audit`, `runs`, `verify`, `explain`
+                          and `help <name>`: text (the default), or JSON records for an editor
   --format text|bibtex|ris
                           for `cite`: a reference list (the default), or the text of a
                           BibTeX or a RIS file
@@ -623,13 +623,14 @@ pub fn run(
                     | "audit"
                     | "runs"
                     | "verify"
+                    | "help"
                     | "run")
             )
         )
     {
         return usage_error(
             &mut err,
-            "`--format json` applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit`, `zeff runs`, `zeff verify` and `zeff explain` in this release",
+            "`--format json` applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit`, `zeff runs`, `zeff verify`, `zeff explain` and `zeff help` in this release",
         );
     }
     if let Some(form @ (Form::Bibtex | Form::Ris)) = settings.bibliography
@@ -716,6 +717,10 @@ pub fn run(
         messages,
     };
     match words.as_slice() {
+        ["help"] if command.settings.format == Format::Json => usage_error(
+            &mut err,
+            "`zeff help --format json` gives the page of a name, as in `zeff help mean --format json`",
+        ),
         [] | ["help" | "--help" | "-h"] => {
             let _ = out.write_all(USAGE.as_bytes());
             0
@@ -2687,24 +2692,34 @@ fn internal_error(err: &mut dyn Write, errors: Vec<zeff_registry::RegistryError>
 }
 
 /// `zeff help <name>`: a function's page, a package's functions, or the explained page of a code
-/// such as `Z0101` (Language Reference, section 11.1), on standard output.
+/// such as `Z0101` (Language Reference, section 11.1), on standard output; with `--format
+/// json` the page in its parts, as one record (open decision #388).
 fn help_command(
     command: &Command<'_, '_>,
     name: &str,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
+    use zeff_engine::help;
+    let registry = match zeff_engine::registry::registry() {
+        Ok(registry) => registry,
+        Err(errors) => return internal_error(err, errors),
+    };
     // Inside a project, a function of its `functions/` folder has a page too (section 5.3).
-    if !zeff_engine::explain::is_code(name)
-        && let Ok(project) = zeff_engine::project::Project::open(command.fs, &command.cwd)
-        && let Ok(registry) = zeff_engine::registry::registry()
-        && let Some(page) = zeff_engine::help::project_help(command.fs, &project, registry, name)
-    {
-        let _ = out.write_all(page.as_bytes());
-        return 0;
-    }
-    match zeff_engine::help::text(name) {
-        Ok(text) => {
+    let own = if zeff_engine::explain::is_code(name) {
+        None
+    } else {
+        zeff_engine::project::Project::open(command.fs, &command.cwd)
+            .ok()
+            .and_then(|project| help::find_own(command.fs, &project, registry, name))
+    };
+    match own.map_or_else(|| help::find(registry, name), Ok) {
+        Ok(found) => {
+            let text = if command.settings.format == Format::Json {
+                format!("{}\n", found.json(registry, name))
+            } else {
+                found.text(registry)
+            };
             let _ = out.write_all(text.as_bytes());
             0
         }

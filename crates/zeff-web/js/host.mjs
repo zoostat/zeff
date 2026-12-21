@@ -134,8 +134,15 @@
 //                                       `name` carries the engine's version and the digest of
 //                                       its pages; `waiting` is 0 once the file was given, and
 //                                       always in a build that has its pages inside
-//   { type: "help", name, text }        the page, or what the engine has of it while its
-//                                       help file is still to come
+//   { type: "help", format, name, kind, page, notes, text }
+//                                       the page: `page` in its parts, by its `kind`
+//                                       ("function", "functions", "dataset", "package",
+//                                       "code", "method", "language_page", "notice" ...),
+//                                       `notes` the lines beside it, and `text` as the
+//                                       command line prints it; or what the engine has of it
+//                                       while its help file is still to come, where
+//                                       `page.waiting` says so. The members of each kind are
+//                                       written in crates/zeff-engine/src/help/data.rs
 //   { type: "data_file", name, waiting }
 //                                       `name` carries the engine's version and the digest of
 //                                       its sample data; `waiting` is false once the file was

@@ -113,6 +113,20 @@ test("help in a script prints the page the browser's own help gives, whole or no
   const { worker, next } = await opened(0);
   worker.postMessage({ type: "help", name: "mean" });
   const page = await next("help");
+  // The page is given in its parts too: those the engine has while its help file is to come.
+  assert.equal(page.format, 1);
+  assert.equal(page.kind, "function");
+  assert.deepEqual(
+    page.page.arguments.map((argument) => [argument.name, argument.option]),
+    [
+      ["data", false],
+      ["var", false],
+      ["by", true],
+      ["weights", true],
+      ["weight_type", true],
+    ],
+  );
+  assert.equal(page.page.examples.length === 0, typeof page.page.waiting === "string");
   worker.postMessage({ type: "run", script: "scripts/main.zeff", text: "help(mean)\nversion().is(Str)\n" });
   const done = await next("done");
   assert.equal(done.exit_code, 0, done.stderr);
@@ -643,6 +657,8 @@ test("the help file is asked for by name, refused from another build, and gives 
       /\nTHE REST OF THIS PAGE\n {4}The rest of this page is in the help file of this build, which the engine has not been given yet\.\n$/,
     );
     assert.doesNotMatch(short.text, /\nEXAMPLES\n/);
+    assert.match(short.page.waiting, /^The rest of this page is in the help file/);
+    assert.deepEqual(short.page.examples, []);
 
     // A file of another build: one letter of one page is another letter. Nothing is taken.
     const other = Uint8Array.from(file);
@@ -680,6 +696,8 @@ test("the help file is asked for by name, refused from another build, and gives 
   for (const page of printed.pages) {
     const got = await ask({ type: "help", name: page.ask }, "help");
     assert.equal(got.text, page.text, `the page of ${page.ask}`);
+    assert.ok(got.page.examples?.length > 0 || got.kind === "functions", `the parts of ${page.ask}`);
+    assert.ok(!got.page.waiting, `the whole page of ${page.ask}`);
   }
   assert.match(
     (await ask({ type: "help", name: "no_such_function" }, "error")).message,

@@ -1,0 +1,155 @@
+---
+source: crates/zeff-engine/tests/help_data.rs
+expression: shown
+---
+## small::share
+share: The share of a part, in per cent.                              functions/small.zeff, a function of this project
+
+USAGE
+    share(part: Float, total: Float, digits: Int = …, note: Str?)
+
+DESCRIPTION
+    A share is of a total,
+    which may not be zero.
+
+    A second paragraph.
+
+ARGUMENTS
+    total     What the part is a part of.
+    part      The part.
+    digits    How many decimals.
+
+VALUE
+    Float: The share.
+
+DETAILS
+    The part over the total, times 100.
+
+REFERENCES
+    Any book of arithmetic.
+
+SEE ALSO
+    round, mean
+
+EXAMPLES
+    // a fifth
+    > share(1, 5)
+    20
+    > share(1, 5,
+    > digits: 2)
+    20
+
+{
+  "functions": [
+    {
+      "arguments": [
+        {
+          "given": "required",
+          "name": "total",
+          "text": "What the part is a part of.",
+          "type": "Float"
+        },
+        {
+          "given": "required",
+          "name": "part",
+          "text": "The part.",
+          "type": "Float"
+        },
+        {
+          "given": "default",
+          "name": "digits",
+          "text": "How many decimals.",
+          "type": "Int"
+        },
+        {
+          "given": "optional",
+          "name": "note",
+          "text": null,
+          "type": "Str"
+        }
+      ],
+      "description": [
+        "A share is of a total,\nwhich may not be zero.",
+        "A second paragraph."
+      ],
+      "details": [
+        "The part over the total, times 100."
+      ],
+      "examples": [
+        {
+          "caption": "a fifth",
+          "code": [
+            "share(1, 5)"
+          ],
+          "output": [
+            "20"
+          ]
+        },
+        {
+          "caption": null,
+          "code": [
+            "share(1, 5,",
+            "digits: 2)"
+          ],
+          "output": [
+            "20"
+          ]
+        }
+      ],
+      "file": "functions/small.zeff",
+      "module": "small",
+      "name": "share",
+      "references": [
+        "Any book of arithmetic."
+      ],
+      "see_also": [
+        "round",
+        "mean"
+      ],
+      "summary": "The share of a part, in per cent.",
+      "usage": "share(part: Float, total: Float, digits: Int = …, note: Str?)",
+      "value": {
+        "text": "The share.",
+        "type": "Float"
+      }
+    }
+  ]
+}
+
+## _half
+_half: Half of a number.                                              functions/small.zeff, a function of this project
+
+USAGE
+    _half(x: Float)
+
+VALUE
+    Float
+
+{
+  "functions": [
+    {
+      "arguments": [
+        {
+          "given": "required",
+          "name": "x",
+          "text": null,
+          "type": "Float"
+        }
+      ],
+      "description": [],
+      "details": [],
+      "examples": [],
+      "file": "functions/small.zeff",
+      "module": "small",
+      "name": "_half",
+      "references": [],
+      "see_also": [],
+      "summary": "Half of a number.",
+      "usage": "_half(x: Float)",
+      "value": {
+        "text": null,
+        "type": "Float"
+      }
+    }
+  ]
+}

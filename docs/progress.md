@@ -104,65 +104,13 @@ Step 29 kept each pass of a statement's loops in the run record, at most 300 pas
 
 Step 31 gave every statement an identity that is in the run record, kept what each run printed beside its record, and let the browser's engine record its runs and read the device's clock. Step 31a kept results between runs in a browser, in an eighth of the memory budget (#424). Step 31b says without a run whether each statement's result still stands, and why not. Step 32 added `zeff runs list` and `zeff runs show`, step 32a `zeff runs diff`, which says in sentences what differs between two runs, and step 32b the warnings W0709 (a file of `output/` no script's latest run wrote) and W0710 (a script that reads what another writes) with `zeff run --clean-output`. Each step was green on the routine, both lints, the web tests and CI. To know: Zemp Lite must itself store the engine's working files in the browser and give them back on opening.
 
-## 21 December 2026, step 33: `zeff export replication`, and the step split in three
+## 21 December 2026, steps 33 to 34a of release 0.11.0: `zeff export replication` and `zeff verify` (folded)
 
-**Done.** Step 33 held three pieces of work and is three steps now: the package (33, done), the peak memory of a run (33a) and the warning when messages quote rows of data sent as checksums (33b). `zeff export replication` writes the replication package of a project as one zip file, `replication.zip` unless `--out` names another: the project file, the scripts and functions, every file the scripts read wherever it lies, the record of each script's latest whole run, and a first page, `REPLICATION.md`. The first page gives the engine, how to run, the scripts in the order they must run, each data file with its size and hash, the external steps (none yet), each silenced warning with its reason, the time of the author's runs and the Git commit. Before anything is written every file is read again in full and compared with its record, and a project that no longer agrees with its records is refused with what to do: a changed script, a changed or missing data file, a script that read what an older run of another wrote. The files of a data root are left out by default, with their sizes and hashes, and `--data copy` puts them in. The same project gives the same bytes every time, and a package of each of the eleven samples is built in the tests.
+Step 33 wrote the replication package of a project as one zip file, with a first page saying how to run it; a project that no longer agrees with its records is refused, and the files of a data root stay out unless `--data copy` puts them in (#426). Step 33a counts the memory a run held at most (`peak_memory_bytes`): the program's own count, below what the system reports, since macOS keeps freed blocks. Step 33b warns before a message that quotes a value of the data leaves with a package (W0711, `--messages codes`, #427). Step 34 runs a package again and compares every result, file and printed line with its author's, under one of the four verdicts of #229 (#428), and at step 34a the launcher picks the engine the package pins. Each step was green on the routine, both lints, the web tests and CI. For the owner to change if he wishes: the defaults and words of `--data` and `--messages`, the exit codes 5 and 6 of the two middle verdicts, and the layout of the report.
 
-**Green.** The full routine (3,930 tests in 473 programs, 14.6 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check, the format test of the specification (29) and the conformance report, unchanged to the byte. The browser's engine file is 4,407.4 kB as sent and the readers' file 2,182.0 kB, with no imports; cold start 59.5 ms. The readers' file was 2,177.8 kB: the zip crate's new writer moved its raw size by 250 bytes, and the rest is the order the linker now gives the code. CI was green on step 32b.
+## 20 and 21 December 2026, the planning session: Zemp Studio's window and Zemp Lite's look (folded)
 
-**For the owner.** #426 is taken by its recommended option: the first page names the Git commit the folder is at when the package is made and says the files were not compared with it, and the fuller record of #134 stays after 1.0. Three more choices under the standing instruction, each yours to change: `--data checksums` is the default, so data kept outside the project never leave it unless asked. The package is written as `replication.zip` in the project folder, not in `output/`. A script whose last run failed can still be packaged, and the first page says so.
-
-**Next.** Step 33a, `[engine]` (model 1 · high): the peak memory of a run, in its record and on the first page.
-
-## 21 December 2026, step 33a: the peak memory of a run
-
-**Done.** The record of a run now says how much memory the `zeff` program held at most (`peak_memory_bytes`). `zeff runs show` prints it as a line `memory`, and the first page of a replication package has a section "Time and memory" with the figure of the author's run, or the largest with its script. The program counts its own memory as it takes it and gives it back, the same way on every target. The figure is below what the system reports (268.9 MB against 557.6 MB on a script of two million rows), and the difference is explained: macOS keeps freed blocks for reuse, and with that store off it reports 274.0 MB. The counter costs about one per cent on the small samples and 0.2 per cent on the larger script. The run record page is amended and the change logged.
-
-**Green.** The full routine (3,932 tests in 473 programs, 22.7 minutes after the build folder was cleared of 26 GB), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check, the format test of the specification (29) and the conformance report, unchanged to the byte. The browser's engine file is 4,407.7 kB as sent and the readers' file 2,182.0 kB, with no imports; cold start 59.6 ms. CI was green on step 33.
-
-**For the owner.** Nothing new to decide. The choice of the counted figure over the system's is recorded in `docs/decisions.md` and can be changed.
-
-**Next.** Step 33b, `[engine]` (model 1 · high): the warning before data values leave with a package.
-
-## 21 December 2026, step 33b: the warning before values of the data leave with a package
-
-**Done.** A package that leaves the files of a data root out still carries the records of the runs, and a record keeps each message in full: `1 value could not be converted to Float and became NA: "oops"` is a value of the data. `zeff export replication` now names each message, silenced warning and loop of a run on such data (the new warning W0711, with its page), for the script that read the file and for any script that reads what it writes. `--messages codes` writes those records without the words and without what the loops held, keeping each code and place, and the first page says so. `--deny-warnings` refuses the package with exit code 3. No hash of the words is kept, since a hash of a sentence around one value gives the value away to whoever tries each candidate: that departs from #229, point 5, and is recorded as #427.
-
-**Green.** The full routine (3,935 tests in 473 programs, 14.7 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check, the format test of the specification (29) and the conformance report, unchanged to the byte. The browser's engine file is 4,407.4 kB as sent and the readers' file 2,182.0 kB, with no imports; cold start 59.9 ms. CI was green on step 33a.
-
-**For the owner.** #427 is taken by its recommended option A. Two things are yours to change: the words of the option (`--messages full | codes`), and whether a hash keyed by the data should follow later for verifiers who hold the data.
-
-**Next.** Step 34, `[engine]` (model 1 · high): `zeff verify`.
-
-## 21 December 2026, step 34: `zeff verify`, and the step split in two
-
-**Done.** `zeff verify replication.zip` unpacks a package into a temporary folder, runs each script again from nothing in the order the records give, and compares each new run with its author's: how it ended, the script, every file read and written by its hash, every result, everything printed, the seed and the messages. The first line is one of the four verdicts of #229. Under it each script is `same` with what was compared, `differs` with each difference in a sentence, or `not run` with the reason and, for a missing data root, the option to write (`--data <root>=<folder>`). `--format json` gives the same as data. A package with a file named out of its folder is refused before anything is written. The step was split: choosing the engine a package pins is the launcher's work, now step 34a.
-
-**Green.** The full routine (3,946 tests in 474 programs, 14.1 minutes), both lints, the lint of the web build, the worker, browser and measuring tests (15, 1 and 10), the house style, the grammar check, the format test of the specification (29) and the conformance report, unchanged to the byte. The browser's engine file is 4,407.7 kB as sent and the readers' file 2,182.0 kB, with no imports; cold start 60.9 ms. CI on step 33b is read with this step's.
-
-**For the owner.** #428 is taken by its recommended option A: a new run is given the author's clock and not a seed the engine chose, so a script that draws without `seed(n)` is said to differ, with the seed to write. Yours to change as well: the exit codes 5 and 6 for the two middle verdicts, and the layout of the printed report.
-
-**Next.** Step 34a, `[engine]` (model 1 · high): the launcher chooses the engine for `zeff verify`.
-
-## 21 December 2026, step 34a: the launcher chooses the engine for `zeff verify`
-
-**Done.** Typed anywhere, `zeff verify replication.zip` now runs on the engine the package pins, read from the package's own project file, and `--engine <version>` names another. An engine that is not installed is refused with what to do (Z0710, exit code 4), or installed after the usual question on a terminal. The launcher's list of options that take a value was behind the engine's and is brought up to date.
-
-**Green.** The full routine (3,949 tests in 474 programs, 15.0 minutes), both lints, the house style and the format test of the specification (29). The web side and the conformance report were not run again: the step changes the launcher and its tests alone, and they stand as at step 34.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 35, `[function]` (model 2 · medium): `zeff cite`.
-
-## 20 and 21 December 2026, the planning session: Zemp Studio's window and Zemp Lite's look (#423, #425)
-
-**Done.** Two decisions recorded, outside the release's steps; no code changed. #423: Zemp Studio's window and its plain style, the design brought to the review at the close of 1.5. #425: Zemp Lite's look revamped after an audit against similar editors. It sets five kinds of control, one edge to every button (no second line round it, at rest or with the focus, in either theme), tables as wide as their contents, and the landing page as the only centred screen, in the owner's words. The audit, its pictures and its checks are in `~/dev/handbook/zemp-lite-look-audit/`; the draft plan of Zemp Lite 0.5 gains steps 3a and 3b for it.
-
-**Green.** Documents only; CI green on dfd3a0fc.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Release 0.11.0, step 35, `[function]` (model 2 · medium): `zeff cite`.
+Two decisions outside the release's steps, no code changed. #423: Zemp Studio's window and its plain style, the design brought to the review at the close of 1.5. #425: Zemp Lite's look after an audit against similar editors, kept in `~/dev/handbook/zemp-lite-look-audit/`; the draft plan of Zemp Lite 0.5 gained steps 3a and 3b for it.
 
 ## 21 December 2026, release 0.11.0, step 35: `zeff cite`
 
@@ -193,3 +141,13 @@ Step 31 gave every statement an identity that is in the run record, kept what ea
 **For the owner.** #432, new, due at 1.2: `arrange(legend: shared | each)` on the roadmap uses a word that is now reserved. Recommended: `separate`. Zemp Lite's own copy of the grammar, if it keeps one, takes the two words when it next takes an engine.
 
 **Next.** Step 38, `[engine]` (model 2 · high): a help page as data.
+
+## 21 December 2026, release 0.11.0, step 38: a help page as data
+
+**Done.** `zeff help mean --format json` gives the page in its parts, as one record: the summary, the usage, each argument with its type, default and sentence and whether a call writes its name, the value, the details, the messages, the common mistake, the table of R and Stata, and each example with its output. The browser's engine gives the same record. Every kind of page has its parts: functions, datasets, packages, methods, the language, codes and a project's own functions. A test writes every page again from its parts alone and compares it with the printed page, letter for letter. The printed pages are as they were (809 names compared with the program before the step), but for stray blanks on an empty line between two examples of a project's function.
+
+**Green.** The full routine: 3974 tests in 478 programs, 10 parts of 10. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,436,273 bytes, 11 kB more. Conformance as stored.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 39, `[engine]` (model 1 · high): the viewer's scene and layout step.

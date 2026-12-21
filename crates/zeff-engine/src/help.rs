@@ -1,8 +1,253 @@
 //! `zeff help <name>` (Engine and Project Specification, section 2): a function's page, or a
 //! package's functions; a function of a later release says when it arrives (section 8.1, rule 7).
 
-use zeff_diagnostics::did_you_mean;
-use zeff_registry::Registry;
+mod data;
+
+pub use data::FORMAT;
+
+use zeff_diagnostics::{did_you_mean, json_string};
+use zeff_registry::{Example, Registered, RegisteredDataset, Registry};
+
+/// What `zeff help <name>` finds. The text the command line prints ([`Found::text`]) and the
+/// record an interface reads ([`Found::json`]) are both made from it, so that they cannot
+/// name two different pages (open decision #388).
+#[derive(Debug, Clone)]
+pub enum Found<'a> {
+    /// The page of a function, with what it is called on where two functions share the name.
+    Function {
+        function: &'a Registered,
+        on: Option<&'static str>,
+        notes: Vec<Note>,
+    },
+    /// A name of two functions: a chooser between them (open decision #215).
+    Functions {
+        name: String,
+        functions: Vec<&'a Registered>,
+        notes: Vec<Note>,
+    },
+    Dataset(&'a RegisteredDataset),
+    /// The functions of a package this release ships.
+    Package {
+        list: PackageList<'a>,
+        notes: Vec<Note>,
+    },
+    /// The explained page of a code (`crate::explain`).
+    Code(crate::explain::Explained),
+    /// The index of methods, and one method of it (`crate::methods`).
+    Methods(Vec<crate::methods::Topic>),
+    Method(crate::methods::Topic, crate::methods::Method),
+    /// The list of the pages of the language, and one of them (`crate::language_pages`).
+    Language(Vec<crate::language_pages::LanguagePage>),
+    LanguagePage(crate::language_pages::LanguagePage),
+    /// The functions of the project of a name, one or, in several modules, more.
+    Project(Vec<OwnPage>),
+    /// No page, and what there is to say of the name instead.
+    Notice(Vec<Note>),
+}
+
+/// A line beside a page, or in place of one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Note {
+    /// `package`, of a package of the name; `later`, of what a later release brings;
+    /// `replaced`, of a name a release took out.
+    pub about: &'static str,
+    pub text: String,
+}
+
+impl Note {
+    fn new(about: &'static str, text: impl Into<String>) -> Note {
+        Note {
+            about,
+            text: text.into(),
+        }
+    }
+}
+
+/// The functions of a package, as `zeff help <package>` lists them.
+#[derive(Debug, Clone)]
+pub struct PackageList<'a> {
+    pub name: &'a str,
+    pub tier: u8,
+    /// How many functions of 1.0 the package is to have.
+    pub planned: usize,
+    pub functions: Vec<&'a Registered>,
+}
+
+/// The lines after a page: a blank line before each kind of them.
+fn write_notes(out: &mut String, notes: &[Note]) {
+    let mut about = "";
+    for note in notes {
+        if note.about != about {
+            out.push('\n');
+            about = note.about;
+        }
+        out.push_str(&note.text);
+        out.push('\n');
+    }
+}
+
+impl Found<'_> {
+    /// The page as the command line prints it.
+    pub fn text(&self, registry: &Registry) -> String {
+        match self {
+            Found::Function {
+                function,
+                on,
+                notes,
+            } => {
+                let mut text = match on {
+                    Some(on) => {
+                        registry.page_titled(function, &format!("{} {on}", function.spec.name))
+                    }
+                    None => registry.page(function),
+                };
+                write_notes(&mut text, notes);
+                text
+            }
+            Found::Functions {
+                name,
+                functions,
+                notes,
+            } => {
+                let count = match functions.len() {
+                    2 => "two".to_string(),
+                    3 => "three".to_string(),
+                    n => n.to_string(),
+                };
+                let mut text =
+                    format!("{name} is {count} functions. Choose one by what it is called on.\n");
+                for f in functions {
+                    let on = called_on(&f.spec);
+                    text.push_str(&format!("\n{name} {on}: {}\n", f.doc.summary));
+                    // The usage as the function's own page wraps it.
+                    for line in zeff_registry::render::usage_lines(&f.spec, &f.row) {
+                        text.push_str(&line);
+                        text.push('\n');
+                    }
+                    text.push_str(&format!(
+                        "    {} package, its page: zeff help {name} {on}\n",
+                        f.spec.package
+                    ));
+                }
+                write_notes(&mut text, notes);
+                text
+            }
+            Found::Dataset(dataset) => {
+                zeff_registry::render_dataset_page(&dataset.spec, &dataset.doc)
+            }
+            Found::Package { list, notes } => {
+                let width = list
+                    .functions
+                    .iter()
+                    .map(|f| f.spec.name.len())
+                    .max()
+                    .unwrap_or(4)
+                    .max(4)
+                    + 3;
+                let mut text = format!(
+                    "{}: tier {}, {} of {} functions in this release\n\n",
+                    list.name,
+                    list.tier,
+                    list.functions.len(),
+                    list.planned
+                );
+                for f in &list.functions {
+                    text.push_str(&format!("  {:<width$}{}\n", f.spec.name, f.doc.summary));
+                }
+                write_notes(&mut text, notes);
+                text
+            }
+            Found::Code(page) => crate::explain::render(page),
+            Found::Methods(topics) => crate::methods::render_index(topics),
+            Found::Method(topic, method) => crate::methods::render(topic, method, registry),
+            Found::Language(pages) => crate::language_pages::render_index(pages),
+            Found::LanguagePage(page) => crate::language_pages::render(page, registry),
+            Found::Project(pages) => pages
+                .iter()
+                .map(OwnPage::text)
+                .collect::<Vec<_>>()
+                .join("\n"),
+            Found::Notice(notes) => notes
+                .iter()
+                .map(|note| format!("{}\n", note.text))
+                .collect(),
+        }
+    }
+
+    /// The kind of page, as the record names it.
+    pub fn kind(&self) -> &'static str {
+        match self {
+            Found::Function { .. } => "function",
+            Found::Functions { .. } => "functions",
+            Found::Dataset(_) => "dataset",
+            Found::Package { .. } => "package",
+            Found::Code(_) => "code",
+            Found::Methods(_) => "methods",
+            Found::Method(..) => "method",
+            Found::Language(_) => "language",
+            Found::LanguagePage(_) => "language_page",
+            Found::Project(_) => "project",
+            Found::Notice(_) => "notice",
+        }
+    }
+
+    /// The answer to `name` as one JSON record on a line, of the form of [`data`]: what
+    /// `zeff help <name> --format json` prints and the browser's worker gives. The parts of a
+    /// code, a method and a page of the language are the records their own commands give.
+    pub fn json(&self, registry: &Registry, name: &str) -> String {
+        let none: &[Note] = &[];
+        let (page, notes) = match self {
+            Found::Function {
+                function,
+                on,
+                notes,
+            } => (data::function(registry, function, *on), notes.as_slice()),
+            Found::Functions {
+                name,
+                functions,
+                notes,
+            } => (data::functions(name, functions), notes.as_slice()),
+            Found::Dataset(dataset) => (data::dataset(dataset), none),
+            Found::Package { list, notes } => (data::package(registry, list), notes.as_slice()),
+            Found::Code(page) => (crate::explain::json(page), none),
+            Found::Methods(topics) => (crate::methods::index_json(topics), none),
+            Found::Method(topic, method) => (crate::methods::json(topic, method, registry), none),
+            Found::Language(pages) => (crate::language_pages::index_json(pages), none),
+            Found::LanguagePage(page) => (crate::language_pages::json(page, registry), none),
+            Found::Project(pages) => (data::project(pages), none),
+            Found::Notice(notes) => ("null".to_string(), notes.as_slice()),
+        };
+        let notes: Vec<String> = notes
+            .iter()
+            .map(|note| {
+                format!(
+                    "{{\"about\": {}, \"text\": {}}}",
+                    json_string(note.about),
+                    json_string(&note.text)
+                )
+            })
+            .collect();
+        format!(
+            "{{\"type\": \"help\", \"format\": {FORMAT}, \"name\": {}, \"kind\": {}, \"page\": {page}, \"notes\": [{}], \"text\": {}}}",
+            json_string(name),
+            json_string(self.kind()),
+            notes.join(", "),
+            json_string(&self.text(registry))
+        )
+    }
+}
+
+/// The errors of a part of the engine that did not build, as one message.
+fn internal<E: ToString>(errors: &[E]) -> String {
+    format!(
+        "internal error: this is a bug in Zeff, not in your script: {}",
+        errors
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join("; ")
+    )
+}
 
 /// What a function is called on, in the words that tell two functions of one name apart
 /// (open decision #215): read from the type of its first value, so that nothing is worded by
@@ -35,15 +280,18 @@ pub fn called_on(spec: &zeff_registry::FunctionSpec) -> &'static str {
 
 /// The line under a function's page when a package has its name (open decision #216, part
 /// 1): `text`, `plot` and `datasets` are each a function and a package.
-fn package_line(registry: &Registry, name: &str) -> Option<String> {
+fn package_note(registry: &Registry, name: &str) -> Option<Note> {
     registry
         .catalogue()
         .rows()
         .iter()
         .any(|r| r.package == name)
         .then(|| {
-            format!(
-                "`{name}` is also the name of a package: `zeff help package {name}` lists its functions\n"
+            Note::new(
+                "package",
+                format!(
+                    "`{name}` is also the name of a package: `zeff help package {name}` lists its functions"
+                ),
             )
         })
 }
@@ -51,28 +299,25 @@ fn package_line(registry: &Registry, name: &str) -> Option<String> {
 /// The text `zeff help <name>`, the console's `:help <name>` and `help("<name>")` in a script
 /// print, a project's own functions apart: the explained page of a code, or [`help_text`].
 pub fn text(name: &str) -> Result<String, String> {
+    let registry = crate::registry::registry().map_err(|errors| internal(&errors))?;
+    Ok(find(registry, name)?.text(registry))
+}
+
+/// What `zeff help <name>` finds, a project's own functions apart: the page of a code, or
+/// what [`find_name`] finds.
+pub fn find<'a>(registry: &'a Registry, name: &str) -> Result<Found<'a>, String> {
     if crate::explain::is_code(name) {
         return crate::explain::explain(name)
-            .map(|page| crate::explain::render(&page))
+            .map(Found::Code)
             .map_err(|problem| problem.to_string());
     }
-    let registry = crate::registry::registry().map_err(|errors| {
-        format!(
-            "internal error: this is a bug in Zeff, not in your script: {}",
-            errors
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join("; ")
-        )
-    })?;
-    help_text(registry, name)
+    find_name(registry, name)
 }
 
 /// The page of `<type>.<name>`, as `RegFit.residuals` or `Frame.append` (section 9.1): the
 /// function of that name called on a value of the type. `None` where the words are not a type
 /// and a function of this release.
-fn method_text(registry: &Registry, asked: &str) -> Option<Result<String, String>> {
+fn of_type<'a>(registry: &'a Registry, asked: &str) -> Option<Result<Found<'a>, String>> {
     let (ty, name) = asked.rsplit_once('.')?;
     if !ty.starts_with(|c: char| c.is_ascii_uppercase()) {
         return None;
@@ -81,7 +326,7 @@ fn method_text(registry: &Registry, asked: &str) -> Option<Result<String, String
     if registered.is_empty() {
         // Of a later release: when it arrives, by its name alone.
         return (!registry.catalogue().rows_named(name).is_empty())
-            .then(|| help_text(registry, name));
+            .then(|| find_name(registry, name));
     }
     // A type with what it holds, `Column<Float>`, is asked for by its name alone.
     let bare = |ty: &str| ty.split('<').next().unwrap_or(ty).trim().to_string();
@@ -97,10 +342,7 @@ fn method_text(registry: &Registry, asked: &str) -> Option<Result<String, String
         .iter()
         .find(|f| takes(f, &|t| t == ty || (is_result && t == "Result")));
     Some(match found {
-        Some(f) if registered.len() > 1 => {
-            Ok(registry.page_titled(f, &format!("{} {}", f.spec.name, called_on(&f.spec))))
-        }
-        Some(f) => Ok(registry.page(f)),
+        Some(f) => Ok(one_of(f, registered.len())),
         None => {
             let of: Vec<String> = registered
                 .iter()
@@ -124,26 +366,32 @@ fn method_text(registry: &Registry, asked: &str) -> Option<Result<String, String
 /// `method <name>` for the index of methods, and `language` and `language <name>` for the
 /// pages of the language; a word of the language that nothing else has opens its page.
 pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
+    Ok(find_name(registry, name)?.text(registry))
+}
+
+/// The page of one of the functions of a name, titled by what it is called on where there
+/// are more of them.
+fn one_of(function: &Registered, of_the_name: usize) -> Found<'_> {
+    Found::Function {
+        function,
+        on: (of_the_name > 1).then(|| called_on(&function.spec)),
+        notes: Vec::new(),
+    }
+}
+
+/// What the words after `zeff help` find, a code apart: see [`help_text`].
+pub fn find_name<'a>(registry: &'a Registry, name: &str) -> Result<Found<'a>, String> {
     let catalogue = registry.catalogue();
     let name = name.trim();
     // The index of methods, and a method's page by its name (open decision #211, stage 2).
     if name == "methods" || name == "method" || name.starts_with("method ") {
-        let topics = crate::methods::index().map_err(|errors| {
-            format!(
-                "internal error: this is a bug in Zeff, not in your script: {}",
-                errors
-                    .iter()
-                    .map(ToString::to_string)
-                    .collect::<Vec<_>>()
-                    .join("; ")
-            )
-        })?;
+        let topics = crate::methods::index().map_err(|errors| internal(&errors))?;
         let Some(asked) = name.strip_prefix("method ") else {
-            return Ok(crate::methods::render_index(&topics));
+            return Ok(Found::Methods(topics));
         };
         let asked = asked.trim().trim_matches('"').trim();
         return match crate::methods::find(&topics, asked) {
-            Some((topic, method)) => Ok(crate::methods::render(topic, method, registry)),
+            Some((topic, method)) => Ok(Found::Method(topic.clone(), method.clone())),
             None => {
                 let names: Vec<&str> = topics
                     .iter()
@@ -163,13 +411,13 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
     if name == "language" || name.starts_with("language ") {
         let pages = language_pages()?;
         let Some(asked) = name.strip_prefix("language ") else {
-            return Ok(crate::language_pages::render_index(&pages));
+            return Ok(Found::Language(pages));
         };
         let asked = asked.trim().trim_matches('"').trim();
         return match crate::language_pages::find(&pages, asked)
             .or_else(|| crate::language_pages::of_word(&pages, asked))
         {
-            Some(page) => Ok(crate::language_pages::render(page, registry)),
+            Some(page) => Ok(Found::LanguagePage(page.clone())),
             None => {
                 let names: Vec<&str> = pages.iter().map(|p| p.name.as_str()).collect();
                 let mut message = format!("no page of the language is called `{asked}`");
@@ -182,7 +430,7 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
         };
     }
     if let Some(package) = name.strip_prefix("package ") {
-        return package_text(registry, package.trim()).ok_or_else(|| {
+        return find_package(registry, package.trim()).ok_or_else(|| {
             let packages: Vec<&str> = catalogue
                 .rows()
                 .iter()
@@ -201,7 +449,7 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
         let (of_name, on) = (of_name.trim(), on.trim());
         let registered = registry.named(of_name);
         if registered.is_empty() {
-            return help_text(registry, of_name);
+            return find_name(registry, of_name);
         }
         let words = |text: &str| -> String {
             let text = text.trim().to_lowercase();
@@ -216,10 +464,7 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
             .iter()
             .find(|f| words(called_on(&f.spec)) == asked)
         {
-            Some(f) if registered.len() > 1 => {
-                Ok(registry.page_titled(f, &format!("{} {}", f.spec.name, called_on(&f.spec))))
-            }
-            Some(f) => Ok(registry.page(f)),
+            Some(f) => Ok(one_of(f, registered.len())),
             None => {
                 let forms: Vec<String> = registered
                     .iter()
@@ -237,73 +482,51 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
     // decision #215); a home of a later release is named after it.
     let registered = registry.named(name);
     if !registered.is_empty() {
-        let mut text: String = if registered.len() == 1 {
-            registry.page(registered[0])
-        } else {
-            let count = match registered.len() {
-                2 => "two".to_string(),
-                3 => "three".to_string(),
-                n => n.to_string(),
-            };
-            let mut text =
-                format!("{name} is {count} functions. Choose one by what it is called on.\n");
-            for f in &registered {
-                let on = called_on(&f.spec);
-                text.push_str(&format!("\n{name} {on}: {}\n", f.doc.summary));
-                // The usage as the function's own page wraps it.
-                for line in zeff_registry::render::usage_lines(&f.spec, &f.row) {
-                    text.push_str(&line);
-                    text.push('\n');
-                }
-                text.push_str(&format!(
-                    "    {} package, its page: zeff help {name} {on}\n",
-                    f.spec.package
-                ));
-            }
-            text
-        };
-        if let Some(line) = package_line(registry, name) {
-            text.push('\n');
-            text.push_str(&line);
-        }
         let shipped: Vec<&str> = registered.iter().map(|f| f.spec.package).collect();
-        let later: Vec<String> = catalogue
-            .rows_named(name)
-            .iter()
-            .filter(|row| !shipped.contains(&row.package.as_str()))
-            .map(|row| arrives_line(row, true))
-            .collect();
-        if !later.is_empty() {
-            text.push('\n');
-            text.push_str(&later.join("\n"));
-            text.push('\n');
-        }
-        return Ok(text);
+        let mut notes: Vec<Note> = package_note(registry, name).into_iter().collect();
+        notes.extend(
+            catalogue
+                .rows_named(name)
+                .iter()
+                .filter(|row| !shipped.contains(&row.package.as_str()))
+                .map(|row| arrives(row, true)),
+        );
+        return Ok(if let [function] = registered[..] {
+            Found::Function {
+                function,
+                on: None,
+                notes,
+            }
+        } else {
+            Found::Functions {
+                name: name.to_string(),
+                functions: registered,
+                notes,
+            }
+        });
     }
 
     // A function by the type it is called on, `RegFit.residuals`.
-    if let Some(page) = method_text(registry, name) {
+    if let Some(page) = of_type(registry, name) {
         return page;
     }
 
     // A shipped dataset: its page (section 8.5).
     if let Some(dataset) = registry.dataset(name) {
-        return Ok(zeff_registry::render_dataset_page(
-            &dataset.spec,
-            &dataset.doc,
-        ));
+        return Ok(Found::Dataset(dataset));
     }
 
     // A package: its functions, or when its first arrives.
-    if let Some(text) = package_text(registry, name) {
-        return Ok(text);
+    if let Some(found) = find_package(registry, name) {
+        return Ok(found);
     }
 
     // A function of a later release.
     let later = catalogue.rows_named(name);
     if !later.is_empty() {
-        let lines: Vec<String> = later.iter().map(|row| arrives_line(row, false)).collect();
-        return Ok(lines.join("\n") + "\n");
+        return Ok(Found::Notice(
+            later.iter().map(|row| arrives(row, false)).collect(),
+        ));
     }
     let packages: Vec<&str> = {
         let mut p: Vec<&str> = catalogue
@@ -318,13 +541,13 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
 
     // A name a release took out: what to write in its place.
     if let Some(rewrite) = zeff_registry::replaced(name) {
-        return Ok(format!("{rewrite}\n"));
+        return Ok(Found::Notice(vec![Note::new("replaced", rewrite)]));
     }
 
     // A word of the language that no function has, as `for`, `let` or `NA`: its page.
     let pages = language_pages()?;
     if let Some(page) = crate::language_pages::of_word(&pages, name) {
-        return Ok(crate::language_pages::render(page, registry));
+        return Ok(Found::LanguagePage(page.clone()));
     }
 
     let mut candidates: Vec<&str> = catalogue.rows().iter().map(|r| r.name.as_str()).collect();
@@ -342,61 +565,42 @@ pub fn help_text(registry: &Registry, name: &str) -> Result<String, String> {
 /// The pages of the language, or the internal error a page that is not in shape is: a test
 /// holds every page to its shape, so a reader never meets it.
 fn language_pages() -> Result<Vec<crate::language_pages::LanguagePage>, String> {
-    crate::language_pages::index().map_err(|errors| {
-        format!(
-            "internal error: this is a bug in Zeff, not in your script: {}",
-            errors
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join("; ")
-        )
-    })
+    crate::language_pages::index().map_err(|errors| internal(&errors))
 }
 
 /// What `zeff help package <name>` prints, and `zeff help <name>` for a package whose name is
 /// no function's: the functions of a package this release ships, or when a package's first
 /// function arrives; `None` when no package has the name.
-pub fn package_text(registry: &Registry, name: &str) -> Option<String> {
+fn find_package<'a>(registry: &'a Registry, name: &str) -> Option<Found<'a>> {
     let catalogue = registry.catalogue();
     // A package with at least one function shipped: its functions.
     if let Some(package) = registry.packages_shipped().into_iter().find(|p| *p == name) {
-        let functions: Vec<_> = registry
+        let functions: Vec<&Registered> = registry
             .functions()
             .iter()
             .filter(|f| f.spec.package == package)
             .collect();
-        let total = catalogue
-            .rows()
-            .iter()
-            .filter(|r| r.package == package && r.status != "roadmap")
-            .count();
-        let tier = functions[0].row.tier;
-        let width = functions
-            .iter()
-            .map(|f| f.spec.name.len())
-            .max()
-            .unwrap_or(4)
-            .max(4)
-            + 3;
-        let mut text = format!(
-            "{package}: tier {tier}, {} of {total} functions in this release\n\n",
-            functions.len()
-        );
-        for f in &functions {
-            text.push_str(&format!("  {:<width$}{}\n", f.spec.name, f.doc.summary));
-        }
+        let of_the_package = || catalogue.rows().iter().filter(|r| r.package == package);
         // Only where the catalogue has more of the package than this release ships, before
         // 1.0 or after it: a package with all its functions here has no rest to come.
-        let in_all = catalogue
-            .rows()
-            .iter()
-            .filter(|r| r.package == package)
-            .count();
-        if in_all > functions.len() {
-            text.push_str("\nthe rest arrive with later releases. `zeff help <name>` says when\n");
-        }
-        return Some(text);
+        let more = of_the_package().count() > functions.len();
+        return Some(Found::Package {
+            notes: more
+                .then(|| {
+                    Note::new(
+                        "later",
+                        "the rest arrive with later releases. `zeff help <name>` says when",
+                    )
+                })
+                .into_iter()
+                .collect(),
+            list: PackageList {
+                name: package,
+                tier: functions[0].row.tier,
+                planned: of_the_package().filter(|r| r.status != "roadmap").count(),
+                functions,
+            },
+        });
     }
 
     if !catalogue.rows().iter().any(|r| r.package == name) {
@@ -408,26 +612,29 @@ pub fn package_text(registry: &Registry, name: &str) -> Option<String> {
         .filter(|r| r.package == name && r.status != "roadmap")
         .map(|r| r.release.as_str())
         .min();
-    Some(match first {
-        Some(release) => format!(
-            "the `{name}` package has no function in this release. Its first arrives with release {release}\n"
-        ),
-        None => format!(
-            "the `{name}` package has no function in this release. It is on the roadmap after 1.0\n"
-        ),
-    })
+    Some(Found::Notice(vec![Note::new(
+        "later",
+        match first {
+            Some(release) => format!(
+                "the `{name}` package has no function in this release. Its first arrives with release {release}"
+            ),
+            None => format!(
+                "the `{name}` package has no function in this release. It is on the roadmap after 1.0"
+            ),
+        },
+    )]))
 }
 
 /// The line that says when a catalogued function arrives and where; `another` when it follows
 /// the page of a function of the same name that has shipped, so that the line does not read as
 /// though the function at hand were unavailable (open decision #103).
-fn arrives_line(row: &zeff_registry::CatalogueRow, another: bool) -> String {
+fn arrives(row: &zeff_registry::CatalogueRow, another: bool) -> Note {
     let when = if row.status != "roadmap" {
         format!("release {}", row.release)
     } else {
         "a release after 1.0".to_string()
     };
-    if another {
+    let text = if another {
         format!(
             "Another `{}`, of the `{}` package, arrives with {when}: {}",
             row.name, row.package, row.description
@@ -437,142 +644,248 @@ fn arrives_line(row: &zeff_registry::CatalogueRow, another: bool) -> String {
             "`{}` arrives with {when}, in the `{}` package: {}",
             row.name, row.package, row.description
         )
-    }
+    };
+    Note::new("later", text)
 }
 
 /// The page of a function of the project, from its `///` lines (section 9.1 of the Engine and
 /// Project Specification; Language Reference, section 5.3): the parts a built-in page has,
 /// with Usage generated from the signature. A function of a script and a private helper may
 /// have a summary line alone (open decision #269), and a part with nothing in it is left out.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OwnPage {
+    pub name: String,
+    pub module: Option<String>,
+    pub file: String,
+    pub summary: String,
+    /// The paragraphs, a line break where the file has one.
+    pub description: Vec<String>,
+    /// The arguments the page writes of, in its order, then the others of the signature.
+    pub arguments: Vec<OwnArgument>,
+    /// The type it gives, and what the page says of it, which may be empty.
+    pub returns: String,
+    pub value: String,
+    pub details: Vec<String>,
+    pub references: Vec<String>,
+    pub see_also: Vec<String>,
+    pub examples: Vec<Example>,
+}
+
+/// An argument of a function of the project.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OwnArgument {
+    pub name: String,
+    pub ty: String,
+    /// `required`, `optional` (`x: Str?`) or `default`, for one with a default of its own.
+    pub given: &'static str,
+    /// `None` where the page writes nothing of it.
+    pub text: Option<String>,
+    /// Its place in the signature, which the usage follows.
+    place: usize,
+}
+
+/// The page of a function of the project, as `zeff help` prints it.
 pub fn project_page(function: &zeff_ir::Function) -> String {
-    let doc = &function.doc;
-    /// A `key: text` line of the page, with the key in lower case.
-    fn is_key(line: &str) -> Option<(&str, &str)> {
-        let (key, rest) = line.split_once(':')?;
-        let key = key.trim();
-        let plain = !key.is_empty()
-            && key
-                .chars()
-                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == ' ')
-            && !key.starts_with(|c: char| c.is_ascii_digit());
-        plain.then_some((key, rest.trim()))
-    }
-    let summary = doc.first().cloned().unwrap_or_default();
-    let mut description: Vec<String> = Vec::new();
-    let mut arguments: Vec<(String, String)> = Vec::new();
-    let mut returns = String::new();
-    let mut details: Vec<String> = Vec::new();
-    let mut references: Vec<String> = Vec::new();
-    let mut see_also = String::new();
-    let mut examples: Vec<String> = Vec::new();
-    for line in doc.iter().skip(1) {
-        if let Some(rest) = line.strip_prefix('>') {
-            examples.push(format!("> {}", rest.trim_start()));
-            continue;
+    OwnPage::of(function).text()
+}
+
+impl OwnPage {
+    /// Read from the `///` lines of a function and its signature.
+    pub fn of(function: &zeff_ir::Function) -> OwnPage {
+        let doc = &function.doc;
+        /// A `key: text` line of the page, with the key in lower case.
+        fn is_key(line: &str) -> Option<(&str, &str)> {
+            let (key, rest) = line.split_once(':')?;
+            let key = key.trim();
+            let plain = !key.is_empty()
+                && key
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == ' ')
+                && !key.starts_with(|c: char| c.is_ascii_digit());
+            plain.then_some((key, rest.trim()))
         }
-        // An `example:` line is the caption of the example that follows, shown as the comment
-        // a built-in page shows.
-        if let Some(("example", text)) = is_key(line) {
-            examples.push(format!("// {text}"));
-            continue;
-        }
-        if !examples.is_empty() {
-            examples.push(line.clone());
-            continue;
-        }
-        match is_key(line) {
-            Some(("returns", text)) => returns = text.to_string(),
-            Some(("details", text)) => details.push(text.to_string()),
-            Some(("reference" | "references", text)) => references.push(text.to_string()),
-            Some(("see also", text)) => see_also = text.to_string(),
-            Some((key, text)) if function.params.iter().any(|p| p.name == key) => {
-                arguments.push((key.to_string(), text.to_string()));
+        let argument = |place: usize, text: Option<String>| {
+            let p = &function.params[place];
+            OwnArgument {
+                name: p.name.clone(),
+                ty: p.ty.to_string(),
+                given: match (&p.default, p.optional) {
+                    (Some(_), _) => "default",
+                    (None, true) => "optional",
+                    (None, false) => "required",
+                },
+                text,
+                place,
             }
-            _ => description.push(line.clone()),
+        };
+        let mut page = OwnPage {
+            name: function.name.clone(),
+            module: function.module.clone(),
+            file: function.file.clone(),
+            summary: doc.first().cloned().unwrap_or_default(),
+            description: Vec::new(),
+            arguments: Vec::new(),
+            returns: function.returns.to_string(),
+            value: String::new(),
+            details: Vec::new(),
+            references: Vec::new(),
+            see_also: Vec::new(),
+            examples: Vec::new(),
+        };
+        let mut description: Vec<&str> = Vec::new();
+        for line in doc.iter().skip(1) {
+            // A statement follows the statement or the caption before it, or begins an example.
+            if let Some(rest) = line.strip_prefix('>') {
+                if page.examples.last().is_none_or(|e| !e.output.is_empty()) {
+                    page.examples.push(Example::default());
+                }
+                if let Some(example) = page.examples.last_mut() {
+                    example.code.push(rest.trim_start().to_string());
+                }
+                continue;
+            }
+            // An `example:` line is the caption of the example that follows, shown as the
+            // comment a built-in page shows.
+            if let Some(("example", text)) = is_key(line) {
+                page.examples.push(Example {
+                    caption: Some(text.to_string()),
+                    ..Example::default()
+                });
+                continue;
+            }
+            if let Some(example) = page.examples.last_mut() {
+                example.output.push(line.clone());
+                continue;
+            }
+            match is_key(line) {
+                Some(("returns", text)) => page.value = text.to_string(),
+                Some(("details", text)) => page.details.push(text.to_string()),
+                Some(("reference" | "references", text)) => page.references.push(text.to_string()),
+                Some(("see also", text)) => {
+                    page.see_also = text
+                        .split(',')
+                        .map(|name| name.trim().to_string())
+                        .filter(|name| !name.is_empty())
+                        .collect();
+                }
+                Some((key, text)) if function.params.iter().any(|p| p.name == key) => {
+                    let place = function.params.iter().position(|p| p.name == key);
+                    page.arguments
+                        .extend(place.map(|place| argument(place, Some(text.to_string()))));
+                }
+                _ => description.push(line.trim()),
+            }
         }
+        page.description = description
+            .join("\n")
+            .split("\n\n")
+            .map(|paragraph| paragraph.trim().to_string())
+            .filter(|paragraph| !paragraph.is_empty())
+            .collect();
+        for place in 0..function.params.len() {
+            if page.arguments.iter().all(|a| a.place != place) {
+                page.arguments.push(argument(place, None));
+            }
+        }
+        // The blank lines after the last example are the file's, and print nothing.
+        if let Some(example) = page.examples.last_mut() {
+            while example
+                .output
+                .last()
+                .is_some_and(|line| line.trim().is_empty())
+            {
+                example.output.pop();
+            }
+        }
+        page
     }
-    let usage = format!(
-        "{}({})",
-        function.name,
-        function
-            .params
+
+    /// `half(x: Float, by: Float = …)`, from the signature.
+    pub fn usage(&self) -> String {
+        let mut arguments: Vec<&OwnArgument> = Vec::new();
+        for argument in &self.arguments {
+            if arguments.iter().all(|a| a.place != argument.place) {
+                arguments.push(argument);
+            }
+        }
+        arguments.sort_by_key(|a| a.place);
+        let arguments: Vec<String> = arguments
             .iter()
-            .map(|p| match (&p.default, p.optional) {
-                (Some(_), _) => format!("{}: {} = …", p.name, p.ty),
-                (None, true) => format!("{}: {}?", p.name, p.ty),
-                (None, false) => format!("{}: {}", p.name, p.ty),
+            .map(|a| match a.given {
+                "default" => format!("{}: {} = …", a.name, a.ty),
+                "optional" => format!("{}: {}?", a.name, a.ty),
+                _ => format!("{}: {}", a.name, a.ty),
             })
-            .collect::<Vec<_>>()
-            .join(", ")
-    );
-    let left = format!("{}: {}", function.name, summary);
-    let right = format!("{}, a function of this project", function.file);
-    let gap = zeff_core::display::PAGE_WIDTH
-        .saturating_sub(left.chars().count() + right.chars().count())
-        .max(2);
-    let mut out = format!("{left}{}{right}\n\n", " ".repeat(gap));
-    let section = |out: &mut String, title: &str| {
-        out.push_str(title);
-        out.push('\n');
-    };
-    section(&mut out, "USAGE");
-    out.push_str(&format!("    {usage}\n\n"));
-    let text = description.join("\n").trim().to_string();
-    if !text.is_empty() {
-        section(&mut out, "DESCRIPTION");
+            .collect();
+        format!("{}({})", self.name, arguments.join(", "))
     }
-    for paragraph in text.split("\n\n").filter(|p| !p.trim().is_empty()) {
-        for line in paragraph.lines() {
-            out.push_str(&format!("    {}\n", line.trim()));
+
+    /// The page as `zeff help` prints it.
+    pub fn text(&self) -> String {
+        let left = format!("{}: {}", self.name, self.summary);
+        let right = format!("{}, a function of this project", self.file);
+        let gap = zeff_core::display::PAGE_WIDTH
+            .saturating_sub(left.chars().count() + right.chars().count())
+            .max(2);
+        let mut out = format!("{left}{}{right}\n", " ".repeat(gap));
+        let mut section = |title: &str, lines: &[String]| {
+            if !lines.is_empty() {
+                out.push_str(&format!("\n{title}\n"));
+                for line in lines {
+                    if !line.is_empty() {
+                        out.push_str(&format!("    {line}"));
+                    }
+                    out.push('\n');
+                }
+            }
+        };
+        section("USAGE", &[self.usage()]);
+        // Its paragraphs, with an empty line between two.
+        let description: Vec<String> = self
+            .description
+            .join("\n\n")
+            .lines()
+            .map(str::to_string)
+            .collect();
+        section("DESCRIPTION", &description);
+        let written: Vec<(&str, &str)> = self
+            .arguments
+            .iter()
+            .filter_map(|a| Some((a.name.as_str(), a.text.as_deref()?)))
+            .collect();
+        let width = written
+            .iter()
+            .map(|(name, _)| name.chars().count())
+            .max()
+            .unwrap_or(0);
+        let arguments: Vec<String> = written
+            .iter()
+            .map(|(name, text)| format!("{name:<width$}    {text}"))
+            .collect();
+        section("ARGUMENTS", &arguments);
+        section(
+            "VALUE",
+            &[if self.value.is_empty() {
+                self.returns.clone()
+            } else {
+                format!("{}: {}", self.returns, self.value)
+            }],
+        );
+        section("DETAILS", &self.details);
+        section("REFERENCES", &self.references);
+        if !self.see_also.is_empty() {
+            section("SEE ALSO", &[self.see_also.join(", ")]);
         }
-        out.push('\n');
-    }
-    if !arguments.is_empty() {
-        section(&mut out, "ARGUMENTS");
-    }
-    let width = arguments
-        .iter()
-        .map(|(n, _)| n.chars().count())
-        .max()
-        .unwrap_or(0);
-    for (name, text) in &arguments {
-        out.push_str(&format!("    {name:<width$}    {text}\n"));
-    }
-    if !arguments.is_empty() {
-        out.push('\n');
-    }
-    section(&mut out, "VALUE");
-    if returns.is_empty() {
-        out.push_str(&format!("    {}\n\n", function.returns));
-    } else {
-        out.push_str(&format!("    {}: {returns}\n\n", function.returns));
-    }
-    if !details.is_empty() {
-        section(&mut out, "DETAILS");
-        for line in &details {
-            out.push_str(&format!("    {line}\n"));
+        let mut examples: Vec<String> = Vec::new();
+        for example in &self.examples {
+            examples.extend(example.caption.iter().map(|text| format!("// {text}")));
+            examples.extend(example.code.iter().map(|line| format!("> {line}")));
+            examples.extend(example.output.iter().cloned());
         }
-        out.push('\n');
+        section("EXAMPLES", &examples);
+        // One line break ends the page, whatever its last part is.
+        format!("{}\n", out.trim_end())
     }
-    if !references.is_empty() {
-        section(&mut out, "REFERENCES");
-        for line in &references {
-            out.push_str(&format!("    {line}\n"));
-        }
-        out.push('\n');
-    }
-    if !see_also.is_empty() {
-        section(&mut out, "SEE ALSO");
-        out.push_str(&format!("    {see_also}\n\n"));
-    }
-    if !examples.is_empty() {
-        section(&mut out, "EXAMPLES");
-        for line in &examples {
-            out.push_str(&format!("    {line}\n"));
-        }
-    }
-    // One line break ends the page, whatever its last part is.
-    format!("{}\n", out.trim_end())
 }
 
 /// `zeff help <name>` inside a project: the page of a module function called `name`, or
@@ -584,6 +897,17 @@ pub fn project_help(
     registry: &Registry,
     name: &str,
 ) -> Option<String> {
+    Some(find_own(fs, project, registry, name)?.text(registry))
+}
+
+/// What `zeff help <name>` finds among the functions of the project's modules: see
+/// [`project_help`].
+pub fn find_own(
+    fs: &dyn crate::fs::FileSystem,
+    project: &crate::project::Project,
+    registry: &Registry,
+    name: &str,
+) -> Option<Found<'static>> {
     let loaded = crate::modules::load(fs, project);
     if loaded.modules.is_empty() {
         return None;
@@ -596,26 +920,30 @@ pub fn project_help(
         Some(""),
         &loaded.modules,
     );
-    own_page(&checked.program.functions, name)
+    let pages = own_pages(&checked.program.functions, name);
+    (!pages.is_empty()).then_some(Found::Project(pages))
 }
 
 /// The page of the project's function `name`, or `module::name`, among `functions`: those of
 /// its modules, private helpers under their own names too, and those of the script; `None`
 /// where there is none.
 pub fn own_page(functions: &[zeff_ir::Function], name: &str) -> Option<String> {
+    let pages: Vec<String> = own_pages(functions, name)
+        .iter()
+        .map(OwnPage::text)
+        .collect();
+    (!pages.is_empty()).then(|| pages.join("\n"))
+}
+
+fn own_pages(functions: &[zeff_ir::Function], name: &str) -> Vec<OwnPage> {
     let (module, function) = match name.split_once("::") {
         Some((m, f)) => (Some(m), f),
         None => (None, name),
     };
-    let pages: Vec<String> = functions
+    functions
         .iter()
         .filter(|f| f.name == function)
         .filter(|f| module.is_none_or(|m| f.module.as_deref() == Some(m)))
-        .map(project_page)
-        .collect();
-    if pages.is_empty() {
-        None
-    } else {
-        Some(pages.join("\n"))
-    }
+        .map(OwnPage::of)
+        .collect()
 }

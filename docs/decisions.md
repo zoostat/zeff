@@ -11415,3 +11415,19 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **What the search found.** No dataset, no example of any page and no line of the sample script writes `each` or `diagram` as a name, and a test keeps it so. The catalogue has one use, an option word of `arrange` at 1.2, recorded as #432.
 
 **No new dependency.**
+
+## 21 December 2026: release 0.11.0, step 38, a help page as data
+
+**One record for the command and the browser.** `zeff help <name> --format json` and the web host's `help` message give the same line: `type`, `format` (1), `name` as asked, `kind`, `page` (the parts), `notes` (lines said beside the page, each with what it is about) and `text`, the page as printed. The web message only gains members, so what reads `text` today still works. The members of each kind are written in `crates/zeff-engine/src/help/data.rs`. Within a format a member is never taken out or given another meaning; a new one may join.
+
+**The lookup finds, then writes.** `help::find` now gives what a name means (a function, two functions of a name, a dataset, a package, a code, a method, a page of the language, a project's functions, or only a line to say), and the text and the record are both made from it. Before, the lookup wrote its text as it went, and a second lookup for the data could have answered a name differently.
+
+**What the parts are not.** They are not the text cut up: an argument has its name, whether a call writes it, its type and its default apart, since Zemp Lite's Help marks the options of the reader's own call (#387). The sentences written keep their backticks, as the files have them. In a browser whose help file has not come, `waiting` gives the sentence that says so and the parts not there are empty.
+
+**The test writes the page.** It reads the record by its member names, lays out the terminal's page with code of its own, and compares every page of the engine. A second test changes each of the 25 parts of `reg` in turn and requires the difference to be seen, so that a part nobody lays out cannot pass.
+
+**A project's functions.** Their page is read into parts first too. One printed thing changed: an empty line between two examples no longer has four blanks in it.
+
+**In the engine and not the registry.** The writer sits beside the other JSON of the engine, so that the registry stays without a dependency. The registry shares what its printed page works out: the rows of the arguments, the two sides of the common mistake, the status.
+
+**No new dependency.**

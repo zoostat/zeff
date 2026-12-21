@@ -162,18 +162,23 @@ fn heading(out: &mut String, title: &str) {
 
 /// The availability as the header prints it: `data, tier 1, since 0.2.0, 1.0, exact`.
 pub fn availability(row: &CatalogueRow) -> String {
-    let status = match row.status.as_str() {
-        // Planned for 1.0 or already implemented: the function is part of 1.0.
-        "planned" | "implemented" => "1.0",
-        other => other,
-    };
     format!(
-        "{}, tier {}, since {}, {status}, {}",
+        "{}, tier {}, since {}, {}, {}",
         row.package,
         row.tier,
         row.release,
+        status(row),
         row.accuracy_words()
     )
+}
+
+/// The status as the header prints it: `1.0` for a function planned for 1.0 or implemented,
+/// which is part of 1.0, and otherwise the catalogue's word.
+pub fn status(row: &CatalogueRow) -> &str {
+    match row.status.as_str() {
+        "planned" | "implemented" => "1.0",
+        other => other,
+    }
 }
 
 /// The first line: name and summary on the left, availability on the right.
@@ -229,56 +234,96 @@ pub fn usage_lines(spec: &FunctionSpec, row: &CatalogueRow) -> Vec<String> {
     lines
 }
 
-/// The ARGUMENTS part: each parameter with its type and its text, then the open-ended
+/// One argument as the page gives it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArgumentRow {
+    /// The parameter's name, or `...` for the open-ended arguments.
+    pub name: String,
+    /// Whether a call writes it with its name, `name: value`.
+    pub option: bool,
+    pub ty: String,
+    pub default: Option<String>,
+    /// Whether it means the same in every function that has it (section 7.2).
+    pub shared: bool,
+    /// What it is: the meaning of a shared argument, then what the page adds.
+    pub meaning: String,
+}
+
+/// The arguments of a page: each parameter with its type and its text, then the open-ended
 /// arguments as `...` when the function takes them.
-fn arguments(out: &mut String, spec: &FunctionSpec, doc: &HelpDoc) {
-    heading(out, "ARGUMENTS");
-    let mut rows: Vec<(String, String, Option<&str>, bool)> = spec
+pub fn argument_rows(spec: &FunctionSpec, doc: &HelpDoc) -> Vec<ArgumentRow> {
+    let written = |key: &str| {
+        doc.arguments
+            .iter()
+            .find(|(n, _)| n == key)
+            .map_or("", |(_, t)| t.as_str())
+    };
+    // The words of the text, wherever the page's file breaks its lines.
+    let plain = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut rows: Vec<ArgumentRow> = spec
         .params
         .iter()
         .map(|p| {
-            let name = if p.option {
-                format!("{}:", p.name)
-            } else {
-                p.name.to_string()
+            let written = written(p.name);
+            let shared = p.is_shared().then(|| shared_argument(p.name)).flatten();
+            let meaning = match &shared {
+                Some(s) if written.is_empty() => s.meaning.to_string(),
+                Some(s) => format!("{} {written}", s.meaning),
+                None => written.to_string(),
             };
-            let ty = match (p.option, p.default) {
-                (true, Some(default)) => format!("{} = {default}", p.ty),
-                _ => p.ty.to_string(),
-            };
-            (name, ty, Some(p.name), p.is_shared())
+            ArgumentRow {
+                name: p.name.to_string(),
+                option: p.option,
+                ty: p.ty.to_string(),
+                default: p.default.map(|d| d.to_string()),
+                shared: shared.is_some(),
+                meaning: plain(&meaning),
+            }
         })
         .collect();
-    match &spec.rest {
-        Some(Rest::Values(ty)) => rows.push(("...".to_string(), (*ty).to_string(), None, false)),
-        Some(Rest::Definitions(ty)) => {
-            rows.push(("...".to_string(), format!("name = {ty}"), None, false))
-        }
-        None => {}
+    let rest = match &spec.rest {
+        Some(Rest::Values(ty)) => Some((*ty).to_string()),
+        Some(Rest::Definitions(ty)) => Some(format!("name = {ty}")),
+        None => None,
+    };
+    if let Some(ty) = rest {
+        rows.push(ArgumentRow {
+            name: "...".to_string(),
+            option: false,
+            ty,
+            default: None,
+            shared: false,
+            meaning: plain(written("...")),
+        });
     }
-    let shown: Vec<String> = rows.iter().map(|(name, _, _, _)| name.clone()).collect();
+    rows
+}
+
+/// The ARGUMENTS part.
+fn arguments(out: &mut String, spec: &FunctionSpec, doc: &HelpDoc) {
+    heading(out, "ARGUMENTS");
+    let rows = argument_rows(spec, doc);
+    let shown: Vec<String> = rows
+        .iter()
+        .map(|row| {
+            if row.option {
+                format!("{}:", row.name)
+            } else {
+                row.name.clone()
+            }
+        })
+        .collect();
     let column = shown.iter().map(|s| width(s)).max().unwrap_or(0).max(10) + 2;
     let hanging = " ".repeat(INDENT.len() + column);
-    for ((name, ty, param_name, is_shared), _) in rows.iter().zip(&shown) {
-        let key = param_name.unwrap_or("...");
-        let written = doc
-            .arguments
-            .iter()
-            .find(|(n, _)| n == key)
-            .map(|(_, t)| t.as_str())
-            .unwrap_or("");
-        let shared = is_shared
-            .then(|| param_name.and_then(shared_argument))
-            .flatten();
-        let meaning = match shared {
-            Some(s) if written.is_empty() => s.meaning.to_string(),
-            Some(s) => format!("{} {written}", s.meaning),
-            None => written.to_string(),
+    for (row, name) in rows.iter().zip(&shown) {
+        let ty = match (row.option, &row.default) {
+            (true, Some(default)) => format!("{} = {default}", row.ty),
+            _ => row.ty.clone(),
         };
-        let text = format!("{ty}. {meaning}");
+        let text = format!("{ty}. {}", row.meaning);
         let first = format!("{INDENT}{name}{}", " ".repeat(column - width(name)));
         let mut lines = wrap(&text, &first, &hanging, TEXT_WIDTH);
-        if shared.is_some() {
+        if row.shared {
             let tag = "(shared)";
             if let Some(last) = lines.last_mut() {
                 if width(last) + 2 + tag.len() <= PAGE_WIDTH {
@@ -294,6 +339,19 @@ fn arguments(out: &mut String, spec: &FunctionSpec, doc: &HelpDoc) {
             out.push_str(&line);
             out.push('\n');
         }
+    }
+}
+
+/// The common mistake about its run: the text before it, up to a paragraph that ends in a
+/// colon, and any text after it, the corrected call.
+pub fn mistake_parts(doc: &HelpDoc) -> (&[Block], &[Block]) {
+    match doc
+        .mistake
+        .iter()
+        .position(|b| matches!(b, Block::Paragraph(p) if p.ends_with(':')))
+    {
+        Some(i) => doc.mistake.split_at(i + 1),
+        None => (&doc.mistake, &[]),
     }
 }
 
@@ -409,16 +467,8 @@ pub fn render_page_with(
 
     if !doc.mistake.is_empty() || doc.mistake_example.is_some() {
         heading(&mut out, "A COMMON MISTAKE");
-        // The text before the run, the run, then any text after it (the corrected call).
-        let (before, after): (Vec<Block>, Vec<Block>) = match doc
-            .mistake
-            .iter()
-            .position(|b| matches!(b, Block::Paragraph(p) if p.ends_with(':')))
-        {
-            Some(i) => (doc.mistake[..=i].to_vec(), doc.mistake[i + 1..].to_vec()),
-            None => (doc.mistake.clone(), Vec::new()),
-        };
-        blocks(&mut out, &before);
+        let (before, after) = mistake_parts(doc);
+        blocks(&mut out, before);
         if let Some(example) = &doc.mistake_example {
             if !before.is_empty() {
                 out.push('\n');
@@ -427,7 +477,7 @@ pub fn render_page_with(
         }
         if !after.is_empty() {
             out.push('\n');
-            blocks(&mut out, &after);
+            blocks(&mut out, after);
         }
     }
 

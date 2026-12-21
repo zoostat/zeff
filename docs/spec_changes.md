@@ -2369,3 +2369,7 @@ As #84 and #119 decided for 0.11.0. The reserved words are 28, ten of them for l
 ## 21 December 2026 — zeff_open_decisions.md: #432 new, and the steps that built #80, #84, #119, #269 and #342
 
 #432, new and open: catalogue row 488 writes the option word `each` for `arrange(legend:)`, at 1.2, and `each` is now reserved. Recommended: another word. The rows of #80, #84, #119 and #342 name step 37 of 0.11.0, and the row of #269 step 36. No normative text changes.
+
+## 21 December 2026 — zeff_engine_specification.md, sections 2.1 and 9.1: a help page as data (#388; release 0.11.0, step 38)
+
+As #388 decided. The row of `zeff help <name>` in the table of commands, and section 9.1 after the paragraph on the page's one source, say that `--format json` and the web host give the page in its parts, as one record with a version, and that a test holds that the parts of every page, joined, are its text. The row of #388 in zeff_open_decisions.md names the step.

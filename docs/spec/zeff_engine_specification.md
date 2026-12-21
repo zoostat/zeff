@@ -121,7 +121,7 @@ survival = "^1.2"
 | `zeff fmt` | Format every script in the project, the `.zeff` files of `scripts/` and `functions/` (section 3.5 of the Language Reference). The style has no settings. `--check` writes nothing, names the scripts that would change and exits with 1 if there is one |
 | `zeff test` | Run the project's `assert` checks and function tests |
 | `zeff lsp` | Start the language server used by editors (section 12) |
-| `zeff help <name>` | Print a function's help page (section 9.1); `zeff help regress` lists a package, and `zeff help package plot` lists one whose name is also a function's, which that function's page says under it (zeff_open_decisions.md, #216). A name that two functions share, `histogram` of a frame and of a plot, is answered with a short chooser that gives each its usage, its one line and how to ask for its page, `zeff help histogram of a frame`; that page is titled by what the function is called on, words read from the type of its first value (#215) |
+| `zeff help <name>` | Print a function's help page (section 9.1); `zeff help regress` lists a package, and `zeff help package plot` lists one whose name is also a function's, which that function's page says under it (zeff_open_decisions.md, #216). A name that two functions share, `histogram` of a frame and of a plot, is answered with a short chooser that gives each its usage, its one line and how to ask for its page, `zeff help histogram of a frame`; that page is titled by what the function is called on, words read from the type of its first value (#215). `--format json` gives the page in its parts, as one record (section 9.1; #388) |
 | `zeff version` | Print the engine version |
 | `zeff fix --edition` | Rewrite the project's scripts to a newer edition, showing each changed line (section 2) |
 | `zeff explain <code>` | Explain an error or warning code: meaning, common causes, an example and the fix (section 11.1 of the Language Reference) |
@@ -564,6 +564,8 @@ Each package's functions by group. Usage, behaviour, R and Stata equivalents, pu
 ### 9.1 The help contract
 
 Every function in this catalogue, built in or written in a project module, ships with a help page, and a function without a complete one does not exist: the engine does not build with a built-in function whose page is incomplete, and `zeff check` fails a module in `functions/` whose function lacks one (Z0319). The page follows R's manual pages, the best in the field, with two differences. Usage and Arguments are generated from the signature, so the help can never disagree with the code (R's "codoc mismatch" cannot happen), and every example is run by the test suite, so the help can never go stale. `zeff help reg` prints the page; the editor shows the summary in completion and the page on hover (section 12); Zemp builds each dialog's labels and tooltips from Arguments and offers the examples as "Try it"; the reference manual on the website is generated from the same files. One source, four views.
+
+An interface that sets the page itself reads it as data (zeff_open_decisions.md, #388): `zeff help <name> --format json`, and the same record through the web host, gives the page in the parts of the table below, each argument with its name, type, default and sentence and each example with the output the engine printed, beside the text the command line prints. The record states the version of its form, and a test holds that the parts of every page, joined, are its text.
 
 | Part | Content | Source | Required |
 | --- | --- | --- | --- |

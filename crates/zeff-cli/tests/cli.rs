@@ -159,7 +159,7 @@ fn format_json_gives_records_for_version_and_check() {
         (&["check", "--format", "xml"][..], "not a format"),
         (
             &["fmt", "--format", "json"][..],
-            "applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit`, `zeff runs`, `zeff verify` and `zeff explain`",
+            "applies to `zeff run`, `zeff check`, `zeff test`, `zeff version`, `zeff selftest`, `zeff audit`, `zeff runs`, `zeff verify`, `zeff explain` and `zeff help`",
         ),
     ] {
         let o = zeff(&project, args);
@@ -705,6 +705,54 @@ fn zeff_help_prints_a_functions_page() {
         "{reg}"
     );
     insta::assert_snapshot!("help_reg", reg);
+}
+
+/// `zeff help <name> --format json` (open decision #388): the page in its parts as one record
+/// on a line, of the functions of the project too, with the text the command prints without
+/// it; a name nothing has is the same error, and the usage text asks for a name.
+#[test]
+fn help_gives_a_page_as_data() {
+    let dir = tempfile::tempdir().unwrap();
+    let name = "page";
+    assert_eq!(code(&zeff(dir.path(), &["new", name])), 0);
+    let project = dir.path().join(name);
+    std::fs::create_dir_all(project.join("functions")).unwrap();
+    std::fs::write(
+        project.join("functions/clean.zeff"),
+        "/// Half of a number.\n/// x: The number.\n/// returns: Its half.\n/// > half(3)\n/// 1.5\nfn half(x: Float) -> Float { x / 2 }\n",
+    )
+    .unwrap();
+    for (name, kind) in [
+        ("mean", "function"),
+        ("histogram", "functions"),
+        ("wages", "dataset"),
+        ("package plot", "package"),
+        ("Z0101", "code"),
+        ("methods", "methods"),
+        ("half", "project"),
+    ] {
+        let page = zeff(&project, &["help", name]);
+        let o = zeff(&project, &["help", name, "--format", "json"]);
+        assert_eq!((code(&page), code(&o)), (0, 0), "{}", err(&o));
+        let line = out(&o);
+        assert_eq!(line.matches('\n').count(), 1, "{line}");
+        let record: serde_json::Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(record["kind"], kind, "{name}");
+        assert_eq!(record["name"], name);
+        assert_eq!(record["text"], out(&page).as_str(), "{name}");
+        assert!(record["page"].is_object(), "{name}");
+    }
+    let page = zeff(&project, &["help", "nothing_has_this"]);
+    let o = zeff(&project, &["help", "nothing_has_this", "--format", "json"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!((out(&o), err(&o)), (String::new(), err(&page)));
+    let o = zeff(&project, &["help", "--format", "json"]);
+    assert_eq!(code(&o), 1);
+    assert!(
+        err(&o).starts_with("error: `zeff help --format json` gives the page of a name, as in"),
+        "{}",
+        err(&o)
+    );
 }
 
 // ----- zeff explain -----

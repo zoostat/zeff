@@ -1,0 +1,743 @@
+---
+source: crates/zeff-engine/tests/help_data.rs
+expression: shown
+---
+## mean
+{
+  "format": 1,
+  "kind": "function",
+  "name": "mean",
+  "notes": [],
+  "page": {
+    "accuracy": {
+      "class": "closed form",
+      "last_run": null,
+      "reference": "..."
+    },
+    "arguments": [
+      {
+        "default": null,
+        "name": "data",
+        "option": false,
+        "shared": false,
+        "text": "The frame.",
+        "type": "Frame"
+      },
+      {
+        "default": null,
+        "name": "var",
+        "option": false,
+        "shared": false,
+        "text": "The variable, which must be Bool, Int or Float.",
+        "type": "Var"
+      },
+      {
+        "default": null,
+        "name": "by",
+        "option": true,
+        "shared": true,
+        "text": "Repeat the computation within each group; plots draw one panel per group.",
+        "type": "Vars"
+      },
+      {
+        "default": null,
+        "name": "weights",
+        "option": true,
+        "shared": true,
+        "text": "Weight variable.",
+        "type": "Var"
+      },
+      {
+        "default": "sampling",
+        "name": "weight_type",
+        "option": true,
+        "shared": true,
+        "text": "Stata's fweight, aweight and pweight. In 1.0 the tests refuse `weights:` with `weight_type: sampling` (Z0411) and point to regression with robust errors.",
+        "type": "frequency | analytic | sampling"
+      }
+    ],
+    "class": "closed form",
+    "coming_from": {
+      "blocks": [
+        {
+          "head": [
+            "Zeff",
+            "R",
+            "Stata"
+          ],
+          "kind": "table",
+          "rows": [
+            [
+              "d.mean(wage)",
+              "mean(d$wage, na.rm = TRUE)",
+              "summarize wage, then display r(mean)"
+            ],
+            [
+              "d.mean(wage, by: year)",
+              "tapply(d$wage, d$year, mean, na.rm = TRUE)",
+              "tabstat wage, by(year) statistics(mean)"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "R's `mean` gives `NA` when a value is missing unless `na.rm = TRUE`. Stata skips missing values and says nothing. Here they are skipped and the warning counts them. With `weights:` R's form is `weighted.mean(d$wage, d$hours, na.rm = TRUE)` and Stata's `summarize wage [aweight = hours]`."
+        }
+      ],
+      "equivalent": "R mean()"
+    },
+    "description": [
+      {
+        "kind": "paragraph",
+        "text": "The arithmetic mean of the non-missing values of `var`. Missing values are skipped with a warning that gives their count, or a column with no value left, or none at all, gives `NA` with a warning. On a Bool column the mean is the share of `true` values, the commonest summary of a treatment indicator. An infinite value gives `Inf` or `-Inf`. `Inf` and `-Inf` together give `NA` with a warning."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Unlike R's `mean`, which needs `na.rm = TRUE`, missing values never make the result `NA` silently: they are skipped and counted. With `by:` the result is a table with one row per group, in key order with `NA` last. With `weights:` the mean is Σwx / Σw, whatever `weight_type:` says. Inside `add` the same function is a reducer: `add(dev = wage - mean(wage), by: region)` takes group means."
+      }
+    ],
+    "details": [
+      {
+        "kind": "paragraph",
+        "text": "The sum is a compensated (Neumaier) sum taken in row order, divided by the count and corrected once by the mean of the deviations. So the result is within a rounding of the exact mean whatever the magnitude of the values, and the same bits on every target."
+      }
+    ],
+    "examples": [
+      {
+        "caption": "The mean of the wages. The warning counts the rows with no wage.",
+        "code": [
+          "let wages = dataset(wages)",
+          "wages.mean(wage)"
+        ],
+        "output": [
+          "27.3695",
+          "warning[W0201]: 211 rows with NA in wage were skipped (line 2)"
+        ]
+      },
+      {
+        "caption": "One row for each group with `by:`.",
+        "code": [
+          "wages.mean(wage, by: female)"
+        ],
+        "output": [
+          "mean: wage by female",
+          "",
+          "  female     mean",
+          "  male     29.189",
+          "  female   25.437",
+          "warning[W0201]: 211 rows with NA in wage were skipped (line 3)"
+        ]
+      },
+      {
+        "caption": "Weighted by the hours worked.",
+        "code": [
+          "wages.mean(wage, weights: hours)"
+        ],
+        "output": [
+          "27.433",
+          "warning[W0201]: 35 rows with NA in hours were dropped (line 4)",
+          "warning[W0201]: 210 rows with NA in wage were skipped (line 4)"
+        ]
+      },
+      {
+        "caption": "Of a variable of true and false, or of 0 and 1, the mean is the share: here the share of union members.",
+        "code": [
+          "wages.mean(union)"
+        ],
+        "output": [
+          "0.318053"
+        ]
+      },
+      {
+        "caption": "Inside `add`, the mean of each group on every row of the group: each wage less the mean of its year.",
+        "code": [
+          "wages",
+          "    .add(dev = wage - mean(wage), by: year)",
+          "    .select([worker, year, wage, dev])",
+          "    .head(3)"
+        ],
+        "output": [
+          "frame: 3 rows × 4 variables, panel worker × year",
+          "",
+          "      worker   year    wage        dev",
+          "  1        1   2015   18.08   -8.93159",
+          "  2        1   2016   17.28   -10.5654",
+          "  3        1   2017   20.93   -7.51246",
+          "warning[W0201]: 211 rows with NA in wage were skipped (line 6)"
+        ]
+      }
+    ],
+    "in_brief": [
+      {
+        "items": [
+          "`d.mean(wage)`: the mean of a variable, one value.",
+          "`d.mean(wage, by: year)`: a table with the mean of each group.",
+          "`d.mean(wage, weights: hours)`: the weighted form.",
+          "`d.aggregate(m = mean(wage), by: year)` or `d.add(m = mean(wage), by: year)`: inside a definition, the mean of the frame or of each group."
+        ],
+        "kind": "list"
+      }
+    ],
+    "messages": [
+      {
+        "code": "W0201",
+        "when": "missing values skipped, with the count; all missing, or no rows at all, gives NA"
+      },
+      {
+        "code": "W0204",
+        "when": "Inf and -Inf both present, so the result is NA"
+      },
+      {
+        "code": "Z0101",
+        "when": "no such variable in the frame"
+      },
+      {
+        "code": "Z0102",
+        "when": "a variable that differs only in case from the name written"
+      },
+      {
+        "code": "Z0401",
+        "when": "the variable is not Bool, Int or Float"
+      }
+    ],
+    "methods": null,
+    "missing_values": [
+      {
+        "kind": "paragraph",
+        "text": "Missing values are skipped, and a warning counts the rows skipped. A variable with no value left gives `NA`, with a warning."
+      }
+    ],
+    "mistake": {
+      "after": [
+        {
+          "kind": "paragraph",
+          "text": "Make the variable, then name it: `dataset(wages).add(lwage = log(wage)).mean(lwage)`."
+        }
+      ],
+      "before": [
+        {
+          "kind": "paragraph",
+          "text": "Giving an expression where the variable goes. The variable is named, and a new one is made first:"
+        }
+      ],
+      "example": {
+        "caption": null,
+        "code": [
+          "dataset(wages).mean(log(wage))"
+        ],
+        "output": [
+          "error[Z0401]: `var` of `mean` takes a variable of the frame, not an expression",
+          "  = help: compute it first and name the new variable: `.add(v = log(wage))` before `.mean(v)`"
+        ]
+      }
+    },
+    "name": "mean",
+    "on": null,
+    "package": "data",
+    "references": [
+      "Neumaier (1974), Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen, ZAMM 54, 39–51.",
+      "Higham (2002), Accuracy and Stability of Numerical Algorithms, second edition, chapter 4."
+    ],
+    "related": [
+      {
+        "items": [
+          "For the spread about the mean, use `sd`.",
+          "For the middle value, which a few extreme values do not move, use `median`.",
+          "For the usual statistics of several variables at once, use `summary`.",
+          "To test a mean against a value or another mean, use `t_test`."
+        ],
+        "kind": "list"
+      }
+    ],
+    "see_also": [
+      "sd",
+      "summary",
+      "describe"
+    ],
+    "since": "0.1.0",
+    "status": "1.0",
+    "summary": "Mean of a variable",
+    "tier": 1,
+    "usage": "data.mean(var, by: Vars, weights: Var, weight_type: frequency | analytic | sampling = sampling)",
+    "value": [
+      {
+        "kind": "paragraph",
+        "text": "A `Float`. A `Table` with `by:`."
+      }
+    ],
+    "waiting": null
+  },
+  "text": "...",
+  "type": "help"
+}
+
+## histogram
+{
+  "format": 1,
+  "kind": "functions",
+  "name": "histogram",
+  "notes": [],
+  "page": {
+    "functions": [
+      {
+        "ask": "histogram of a plot",
+        "on": "of a plot",
+        "package": "plot",
+        "summary": "A histogram layer: the rows counted in bins along `x`",
+        "usage": "p.histogram(data: Frame, bins: Int | sturges | scott | fd = fd, binwidth: Float, start: Float, scale: count | density | fraction | percent = count)"
+      },
+      {
+        "ask": "histogram of a frame",
+        "on": "of a frame",
+        "package": "plot",
+        "summary": "A histogram of a variable of a frame: its values counted in bins",
+        "usage": "data.histogram(var, bins: Int | sturges | scott | fd = fd, binwidth: Float, start: Float, scale: count | density | fraction | percent = count, by: Var | Vars)"
+      }
+    ],
+    "name": "histogram"
+  },
+  "text": "...",
+  "type": "help"
+}
+
+## publish
+{
+  "format": 1,
+  "kind": "package",
+  "name": "publish",
+  "notes": [],
+  "page": {
+    "functions": [
+      {
+        "name": "cite",
+        "on": null,
+        "summary": "Citation details, as a table of references"
+      },
+      {
+        "name": "report",
+        "on": null,
+        "summary": "Publication table of several regressions"
+      }
+    ],
+    "name": "publish",
+    "planned": 2,
+    "tier": 1
+  },
+  "text": "...",
+  "type": "help"
+}
+
+## text
+{
+  "format": 1,
+  "kind": "function",
+  "name": "text",
+  "notes": [
+    {
+      "about": "package",
+      "text": "`text` is also the name of a package: `zeff help package text` lists its functions"
+    }
+  ],
+  "page": {
+    "accuracy": {
+      "class": "exact",
+      "last_run": null,
+      "reference": "..."
+    },
+    "arguments": [
+      {
+        "default": null,
+        "name": "p",
+        "option": false,
+        "shared": false,
+        "text": "The plot to which the layer is added. Between them, the plot and the layer must map a variable or an expression to `x` and one to `y`, and a variable to `label`.",
+        "type": "Plot"
+      },
+      {
+        "default": null,
+        "name": "data",
+        "option": true,
+        "shared": false,
+        "text": "A frame for this layer alone, in place of the frame of the plot. It must hold what the layer takes from the plot. What the layer names itself is read in this frame.",
+        "type": "Frame"
+      },
+      {
+        "default": null,
+        "name": "x",
+        "option": true,
+        "shared": false,
+        "text": "For this layer alone, the variable or the expression the labels are placed by along `x`.",
+        "type": "Var | Expr"
+      },
+      {
+        "default": null,
+        "name": "y",
+        "option": true,
+        "shared": false,
+        "text": "The same along `y`.",
+        "type": "Var | Expr"
+      },
+      {
+        "default": null,
+        "name": "label",
+        "option": true,
+        "shared": false,
+        "text": "The variable whose values are written, for this layer alone, in place of `label:` of the plot. Any type will do: a number is written as it prints, and a value with a value label as its label.",
+        "type": "Var"
+      },
+      {
+        "default": null,
+        "name": "color",
+        "option": true,
+        "shared": true,
+        "text": "Colour points, lines or bars by group within one panel. For this layer alone, as on `plot`: a bare name colours each label by the value of a variable in its row, and a string sets one colour for every label.",
+        "type": "Var | Str"
+      },
+      {
+        "default": "8",
+        "name": "size",
+        "option": true,
+        "shared": false,
+        "text": "The size of the type, in points of 1/72 inch, above 0.",
+        "type": "Float"
+      },
+      {
+        "default": null,
+        "name": "nudge",
+        "option": true,
+        "shared": false,
+        "text": "A list of two numbers: how far every label is moved from its place, to the right and up, in points of 1/72 inch. A number below zero moves it left or down.",
+        "type": "List"
+      }
+    ],
+    "class": "exact",
+    "coming_from": {
+      "blocks": [
+        {
+          "head": [
+            "Zeff",
+            "R",
+            "Stata"
+          ],
+          "kind": "table",
+          "rows": [
+            [
+              "p.text(label: name)",
+              "geom_text(aes(label = name))",
+              "scatter y x, mlabel(name) msymbol(none)"
+            ],
+            [
+              "p.points().text(label: name, nudge: [0, 7])",
+              "geom_point() + geom_text(aes(label = name), vjust = -1)",
+              "scatter y x, mlabel(name) mlabposition(12)"
+            ],
+            [
+              "p.text(label: name, size: 8, color: \"firebrick\")",
+              "geom_text(aes(label = name), size = 2.8, colour = \"firebrick\")",
+              "scatter y x, mlabel(name) mlabsize(small) mlabcolor(red)"
+            ],
+            [
+              "p.text(data: top, label: name)",
+              "geom_text(aes(label = name), data = top)",
+              "scatter y x, mlabel(shown), with shown empty for the other rows"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "A move here is in points on the page, and ggplot2's `nudge_x` and `nudge_y` are in the units of the data. A size here is in points of 1/72 inch, and ggplot2's is in millimetres."
+        }
+      ],
+      "equivalent": "geom_text()"
+    },
+    "description": [
+      {
+        "kind": "paragraph",
+        "text": "Adds a layer of text to a plot: for each row, the value of the variable `label:` names, written at the row's `x` and `y`. Text names the marks of a plot: the country of each point of a scatter, the value on top of each bar, the industry at the end of each line."
+      },
+      {
+        "kind": "paragraph",
+        "text": "`p.points().text(label: name)` writes each name on its point, which hides both. `nudge:` moves the labels off their places: `nudge: [0, 6]` writes each label 6 points higher, clear of a point drawn there. `size:` is the size of the type and `color:` its colour, one colour for every label or the colour of a variable in each row."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Every row has a label, so text suits a few rows, the ones worth naming. A layer may have a frame of its own for that: `p.points().text(data: top, label: name)` names the rows of `top` alone."
+      },
+      {
+        "kind": "paragraph",
+        "text": "In R with ggplot2 this is `geom_text()`, whose `nudge_x` and `nudge_y` move a label in the units of the data and not in points. In Stata it is the option `mlabel()` of `scatter`."
+      }
+    ],
+    "details": [
+      {
+        "kind": "paragraph",
+        "text": "The place. A label is centred on its place, in both directions, and then moved by `nudge:`. The move is in points on the page and not in the units of the data, so it is the same on every scale: 6 points clear a point of the usual size whatever the axes hold. The axes take their limits from the places, not from the labels, so a long label near an edge of the panel is cut off there. Nudge it inwards, or widen the axis."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Rows not drawn. A row with `NA` or an infinite value in `x` or `y` writes nothing, and neither does a row without a label, or without the number its colour shows on a continuous scale. Notes count them. A label that is empty text is written, and shows nothing."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The type. The text is set in the sans-serif face of the theme, 8 points high unless `size:` says otherwise, as the labels of the axes are. A label is written on one line, however long."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Overlap. Labels are written where their rows are, and labels of rows that lie close are written on one another. Name fewer rows, or move some by giving them a layer of their own with another `nudge:`."
+      }
+    ],
+    "examples": [
+      {
+        "caption": "The mean wage against the share of union members in each industry, each point named 7 points above it. The axes are given room, since a label at an edge of the panel is cut. Three names in the middle still run into one another.",
+        "code": [
+          "let w = dataset(wages).where(year == 2019)",
+          "let m = w.aggregate(wage = mean(wage), members = mean(union), by: industry)",
+          "let p = m",
+          "    .plot(x: members, y: wage)",
+          "    .scale_x(limits: [0.05, 0.7])",
+          "    .scale_y(limits: [25, 36])",
+          "p.points().text(label: industry, nudge: [0, 7])"
+        ],
+        "output": [
+          "warning[W0201]: 26 rows with NA in wage were skipped (line 2)",
+          "note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)",
+          "plot: m, wage against members",
+          "",
+          "  axis   title     scale    limits        breaks",
+          "  x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7",
+          "  y      wage      linear   25 to 36      26, 28, 30, 32, 34, 36",
+          "",
+          "  layer   mark     data   marks   settings",
+          "      1   points   m         12   size 4.5, alpha 1",
+          "      2   text     m         12   label industry, size 8, nudge 0, 7"
+        ]
+      },
+      {
+        "caption": "A frame for the layer alone: only the industries with the highest and the lowest mean wages are named.",
+        "code": [
+          "let named = m.where(wage > 32 || wage < 29)",
+          "p.points().text(data: named, label: industry, nudge: [0, 7])"
+        ],
+        "output": [
+          "plot: m, wage against members",
+          "",
+          "  axis   title     scale    limits        breaks",
+          "  x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7",
+          "  y      wage      linear   25 to 36      26, 28, 30, 32, 34, 36",
+          "",
+          "  layer   mark     data    marks   settings",
+          "      1   points   m          12   size 4.5, alpha 1",
+          "      2   text     named       5   label industry, size 8, nudge 0, 7"
+        ]
+      },
+      {
+        "caption": "Larger type, in one colour.",
+        "code": [
+          "p.points().text(data: named, label: industry, size: 10, color: \"firebrick\", nudge: [0, 8])"
+        ],
+        "output": [
+          "plot: m, wage against members",
+          "",
+          "  axis   title     scale    limits        breaks",
+          "  x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7",
+          "  y      wage      linear   25 to 36      26, 28, 30, 32, 34, 36",
+          "",
+          "  layer   mark     data    marks   settings",
+          "      1   points   m          12   size 4.5, alpha 1",
+          "      2   text     named       5   color firebrick, label industry, size 10, nudge 0, 8"
+        ]
+      },
+      {
+        "caption": "Each label in the colour of its category.",
+        "code": [
+          "let k = named.add(above = wage > 31)",
+          "p.points().text(data: k, label: industry, color: above, nudge: [0, 7])"
+        ],
+        "output": [
+          "plot: m, wage against members",
+          "",
+          "  axis   title     scale    limits        breaks",
+          "  x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7",
+          "  y      wage      linear   25 to 36      26, 28, 30, 32, 34, 36",
+          "",
+          "  aesthetic   title   scale      values        shown as",
+          "  color       above   category   false, true   orange, sky blue",
+          "",
+          "  layer   mark     data   marks   settings",
+          "      1   points   m         12   size 4.5, alpha 1",
+          "      2   text     k          5   color by above, label industry, size 8, nudge 0, 7"
+        ]
+      },
+      {
+        "caption": "A layer's own `x:` and `y:`: the labels are placed above the points in the units of the data, not in points of the page.",
+        "code": [
+          "p.points().text(data: named, x: members, y: wage + 0.4, label: industry)"
+        ],
+        "output": [
+          "plot: m, wage against members",
+          "",
+          "  axis   title     scale    limits        breaks",
+          "  x      members   linear   0.05 to 0.7   0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7",
+          "  y      wage      linear   25 to 36      26, 28, 30, 32, 34, 36",
+          "",
+          "  layer   mark     data    marks   settings",
+          "      1   points   m          12   size 4.5, alpha 1",
+          "      2   text     named       5   x members, y wage + 0.4, label industry, size 8"
+        ]
+      },
+      {
+        "caption": "A value written on top of each bar. It is computed first, since `label:` takes a variable, and the axis is given room for the labels.",
+        "code": [
+          "let b = m.add(shown = round(wage, 1))",
+          "b",
+          "    .plot(x: industry, y: wage)",
+          "    .bars()",
+          "    .text(label: shown, nudge: [0, 6])",
+          "    .scale_y(limits: [0, 40])"
+        ],
+        "output": [
+          "plot: b, wage against industry",
+          "",
+          "  axis   title      scale      limits        breaks",
+          "  x      Industry   category   0.4 to 12.6   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more",
+          "  y      wage       linear     0 to 40       0, 10, 20, 30, 40",
+          "",
+          "  layer   mark   data   marks   settings",
+          "      1   bars   b         12   width 0.9, alpha 1",
+          "      2   text   b         12   label shown, size 8, nudge 0, 6"
+        ]
+      }
+    ],
+    "in_brief": [
+      {
+        "items": [
+          "`p.text(label: name)`: a layer that writes, for each row, the value of a variable at the row's `x` and `y`.",
+          "`nudge: [0, 7]` moves every label off its place, here 7 points up, clear of a point drawn there.",
+          "`size:` is the size of the type, and `color:` one colour for every label or the colour of a variable.",
+          "Every row is written, so give the layer a small frame with `data:` to name a few rows."
+        ],
+        "kind": "list"
+      }
+    ],
+    "messages": [
+      {
+        "code": null,
+        "when": "the rows not drawn for NA, or for an infinite value, in x, y or a variable shown on a continuous colour scale; the rows with no label to write; more categories than the palette has colours"
+      },
+      {
+        "code": "W0102",
+        "when": "a name the layer maps, or one in an expression it maps, is both a variable and a binding"
+      },
+      {
+        "code": "Z0101",
+        "when": "the frame the layer draws lacks a variable the layer names, or one an expression it maps reads; the frame of data: lacks a variable the plot maps, or one a mapped expression reads"
+      },
+      {
+        "code": "Z0102",
+        "when": "the frame the layer draws, or the frame of data:, has the variable in another case"
+      },
+      {
+        "code": "Z0401",
+        "when": "neither the plot nor the layer maps anything to x, to y or to label; a variable the layer names for x: or y: of another kind than the axis already has, or one that no axis holds, or an expression that gives nothing an axis places for each row, or another kind of value on the frame of data: than on the frame of the plot; a string for color: that is not a colour; a variable for color: that a colour cannot show, or of another kind than the one the scale already shows; an expression given to label: or color:, which take a variable by its name; size: not above 0; a nudge: that is not a list of two numbers"
+      }
+    ],
+    "methods": null,
+    "missing_values": [
+      {
+        "kind": "paragraph",
+        "text": "A row with `NA` in `x` or in `y` writes nothing, and neither does a row whose label is `NA`. A note under the plot counts the rows left out."
+      }
+    ],
+    "mistake": {
+      "after": [
+        {
+          "kind": "paragraph",
+          "text": "Compute it first, with `add(shown = round(wage, 1))`, and write `label: shown`."
+        }
+      ],
+      "before": [
+        {
+          "kind": "paragraph",
+          "text": "Computing the label in the call. `label:` names a variable of the frame and takes no expression:"
+        }
+      ],
+      "example": {
+        "caption": null,
+        "code": [
+          "dataset(wages).plot(x: educ, y: wage).text(label: round(wage, 1))"
+        ],
+        "output": [
+          "error[Z0401]: `label:` of `text` takes a variable of the frame, not an expression",
+          "  = help: compute it first on the frame, with `add(v = round(wage, 1))`, and name the new variable: `.text(label: v)`"
+        ]
+      }
+    },
+    "name": "text",
+    "on": null,
+    "package": "plot",
+    "references": [],
+    "related": [
+      {
+        "items": [
+          "To mark the place that a label names, use `points`.",
+          "To write one note at a place on the plot, use `annotate`.",
+          "To name the axes and give the plot a title, use `labels`.",
+          "To compute the text that is written, use `add`."
+        ],
+        "kind": "list"
+      }
+    ],
+    "see_also": [
+      "points",
+      "plot",
+      "hline",
+      "vline"
+    ],
+    "since": "0.7.0",
+    "status": "1.0",
+    "summary": "The label of each row written at its place",
+    "tier": 1,
+    "usage": "p.text(data: Frame, x: Var | Expr, y: Var | Expr, label: Var, color: Var | Str, size: Float = 8, nudge: List)",
+    "value": [
+      {
+        "kind": "paragraph",
+        "text": "The `Plot` with the layer of text on top. The plot given is not changed, so a plot bound to a name can be extended in more than one way."
+      }
+    ],
+    "waiting": null
+  },
+  "text": "...",
+  "type": "help"
+}
+
+## days_between
+{
+  "format": 1,
+  "kind": "notice",
+  "name": "days_between",
+  "notes": [
+    {
+      "about": "replaced",
+      "text": "`days_between(start, end)` is `time_between(start, end)` since release 0.8.0"
+    }
+  ],
+  "page": null,
+  "text": "...",
+  "type": "help"
+}
+
+## matching
+{
+  "format": 1,
+  "kind": "notice",
+  "name": "matching",
+  "notes": [
+    {
+      "about": "later",
+      "text": "`matching` arrives with a release after 1.0, in the `adjust` package: Matching on observables"
+    }
+  ],
+  "page": null,
+  "text": "...",
+  "type": "help"
+}
