@@ -477,6 +477,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 438 | A code of two values other than 0 and 1, and a short scale, read as measurements by `suggest_kinds` | Decided B: two whole values of any size other than 0 and 1 are suggested as a code of two groups, labelled with words to be typed over; 0 and 1 stay yes / no; a short scale stays a number (C not taken) | decided 22 December 2026 by the owner ("Record #438 as recommended"); raised at step 41 of 0.11.0; built at 0.12.0 |
 | 439 | A value the checker could not type is not held to a project function's parameter type when the script runs: a Str column is taken for a `Column<Category>` or a `Column<Float>` parameter | Recommended A: the value is checked against the declared type where the function is entered, and what the body gives against the declared result, Z0401 and Z0225 at the call; B: as now | open; raised 22 December 2026 at step 42a of 0.11.0; S3; deadline 0.12.0 |
 | 440 | An Int joined with a Float in a list, an `if` or a `case` stays an Int: `[3000000, 2.5][1]` is an Int, and its cube stops the script (Z0211) | Recommended A: as section 3.7 says, the Int becomes a Float where the join is made; B: section 3.7 changed, a join keeps each value as written | open; raised 22 December 2026 at step 42b of 0.11.0; S3; deadline 0.12.0 |
+| 441 | A function handed a model, `union ~ educ + exper`, cannot learn which variable its outcome is, so an estimator written in Zeff still takes the outcome a second time, `y: union` | Recommended A: `f.outcome()` gives the outcome of a formula as a `Var`, built with `result` (#268); B: leave it, the estimator names its outcome beside the formula | open; raised 23 December 2026 at step 43c of 0.11.0; deadline 0.12.0 |
 | 442 | Zemp Lite 0.4.1, on Zeff 0.10.0: the app's own work taken early, with no risk | Decided: a release between 0.4 and 0.5 on the engine Zemp Lite carries, of 24 steps, about four days, each step passing six tests (nothing from a newer engine; built once; decided in full; no risk to a user's work; able to stop after any step; nothing seen half done); it takes #425, Lite's screens of #386, #403, #394 without undo after a delete, Recently deleted and Change these lines too, the finding half of #399, #392, #401, #402, #437 as revamped, and Zemp Lite's half of #433 with seven studies, the eighth (working from home) at 0.5; until 0.5 the build runs each study on the carried engine in place of `zeff verify`; the studies published at the app's own address and fetched only on Download; 0.5 keeps the rest, about 26 steps in place of 38 | decided 23 December 2026 (the owner: "A riskfree fresh plan", "Also want to replace scratch with example projects as recorded before", then "Record it except the readymade equations (keep it to desktop version)"); Zemp Lite 0.4.1; section 15 of the Zemp Specification amended at its first step, logged |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
@@ -9919,6 +9920,23 @@ prints `List<Float>`, then `Int`, then stops with Z0211, "Int overflow: 90000000
 | B. Section 3.7 changed: a join keeps each value as written, and the type of a list says only what its items convert to | Nothing to build | `type_of` of a list and of its item disagree; whole-number arithmetic where the type says Float |
 
 *Recommended: A.* *When.* 0.12.0, "Data and lists", with the other changes to lists. From step 42b a `List<Float>` parameter of a project function already holds Floats, whatever was joined.
+
+### 441. The outcome of a formula, read by a function
+
+Raised on 23 December 2026 at step 43c of release 0.11.0, while `with_outcome` (#274) was built. #274 was taken so that "a project estimator takes `y ~ x` as a built-in does and fits its own working outcome". `with_outcome` gives the second half: handed `union ~ educ + exper + female`, the logistic estimator of the owner's note on functions fits the same terms on its working response with `d.reg(f.with_outcome(work))`. The first half is not reached. The estimator must also read the values of `union`, and nothing gives a function the outcome of a formula it was handed, so its caller still names it twice:
+
+```
+wages.logit_fit(union ~ educ + exper + female, y: union)
+```
+
+where `glm` is called with the formula alone. Before step 43c the call was `wages.logit_fit(work ~ educ + exper + female, y: union)`, with the estimator's own working variable in the caller's formula, so the model now reads as the caller thinks of it. The repetition stays.
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **`f.outcome()` gives the outcome of a formula as a `Var`, so that `data.add(y_obs = to(f.outcome(), Float))` reads it. An outcome that is an expression, `log(wage)`, is refused with a help line that says to add it as a variable first** | An estimator written in Zeff is called as `reg` and `glm` are, which is what #274 was taken for, and with `result` (#268) it reads as a built-in throughout | One more name in `core` before the names freeze at 1.0.0 |
+| B. Leave it. The estimator names its outcome beside the formula | Nothing to build | The call differs from every built-in estimator's, and a caller can name one outcome in the formula and another in `y:` |
+
+*Recommended: A.* *When.* 0.12.0, with `result` (#268), the other half of an estimator that reads as a built-in. Nothing in 0.11.0 depends on it.
 
 ### 442. Zemp Lite 0.4.1, on Zeff 0.10.0
 
