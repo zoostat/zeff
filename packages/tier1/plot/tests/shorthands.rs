@@ -1471,3 +1471,197 @@ fn an_infinite_value_is_left_out_of_the_fitted_line_and_counted() {
             .all(|v| v.is_finite())
     );
 }
+
+// ----- see-through points (release 0.11.0, step 40; open decision #301) -----
+
+/// `data.scatter(x, y, fit:, color:, by:, alpha:)`.
+fn scatter_with(frame: &Frame, fit: Option<&str>, color: Option<&str>, alpha: Option<f64>) -> Gave {
+    chain(
+        Value::Frame(frame.clone()),
+        vec![(
+            shorthands::scatter,
+            vec![
+                var("x"),
+                var("y"),
+                fit.and_then(word),
+                color.and_then(var),
+                None,
+                alpha.map(Value::Float),
+            ],
+        )],
+    )
+}
+
+/// A stable fingerprint of a file, FNV-1a of 64 bits, for the stored snapshot.
+fn fingerprint(bytes: &[u8]) -> String {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for &byte in bytes {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(0x0100_0000_01b3);
+    }
+    format!("{hash:016x}, {} bytes", bytes.len())
+}
+
+/// The figure of a scene in the three formats: the SVG text, the PDF bytes, the PNG bytes.
+fn three_formats(scene: &zeff_plot::Scene) -> (String, Vec<u8>, Vec<u8>) {
+    use zeff_plot::layout::{JOURNAL, Size, layout};
+    use zeff_plot::raster::{DOTS, render};
+    let drawing = layout(scene, Size::OneColumn, &JOURNAL).expect("it is laid out");
+    let svg = zeff_plot::svg::write(&drawing);
+    let pdf = zeff_plot::pdf::write(&drawing);
+    let picture = render(&drawing, DOTS).expect("it is drawn");
+    let png = zeff_plot::png::write(&picture, DOTS).expect("it is written");
+    (svg, pdf, png)
+}
+
+#[test]
+fn see_through_points_change_the_points_alone() {
+    use zeff_core::value::Mark;
+    // The shorthand with `alpha:` is its grammar form, `points(alpha:)`.
+    for (color, alpha) in [(None, 0.3), (Some("g"), 0.5), (None, 0.0), (None, 1.0)] {
+        let short = scatter_with(&doses(), None, color, Some(alpha));
+        let long = chain(
+            Value::Frame(doses()),
+            vec![
+                (grammar::plot, vec![var("x"), var("y"), color.and_then(var)]),
+                (
+                    marks::points,
+                    vec![
+                        None,
+                        None,
+                        None,
+                        None,
+                        None,
+                        None,
+                        Some(Value::Float(alpha)),
+                    ],
+                ),
+            ],
+        );
+        assert!(short.0.is_ok(), "{:?}", short.0);
+        same(&short, &long).unwrap();
+    }
+
+    // With a fit, the points take the opacity and the band and the line keep their own.
+    let solid = scene_of(&scatter_with(&doses(), Some("linear"), None, None));
+    let light = scene_of(&scatter_with(&doses(), Some("linear"), None, Some(0.3)));
+    let layers = |scene: &zeff_plot::Scene| -> Vec<(String, f64)> {
+        scene.panels[0]
+            .layers
+            .iter()
+            .map(|layer| (format!("{:?}", layer.mark), layer.alpha))
+            .collect()
+    };
+    let (before, after) = (layers(&solid), layers(&light));
+    assert_eq!(before.len(), 3);
+    assert!(matches!(solid.panels[0].layers[1].mark, Mark::Points));
+    assert_eq!(after[0], before[0], "the band");
+    assert_eq!(after[2], before[2], "the line");
+    assert_eq!((before[1].1, after[1].1), (1.0, 0.3), "the points");
+    assert_eq!(solid.panels[0].layers[1].x, light.panels[0].layers[1].x);
+    assert_eq!(solid.panels[0].layers[1].y, light.panels[0].layers[1].y);
+
+    // `alpha: 1` is today's figure, byte for byte, in the scene and in the three formats.
+    for fit in [None, Some("linear")] {
+        for color in [None, Some("g")] {
+            let plain = scene_of(&scatter_with(&doses(), fit, color, None));
+            let one = scene_of(&scatter_with(&doses(), fit, color, Some(1.0)));
+            assert_eq!(plain.json().write(), one.json().write());
+            assert_eq!(three_formats(&plain), three_formats(&one));
+        }
+    }
+
+    // The figure with see-through points in the three formats, each the same bytes again.
+    let (svg, pdf, png) = three_formats(&light);
+    assert_eq!(
+        (svg.clone(), pdf.clone(), png.clone()),
+        three_formats(&light)
+    );
+    assert_ne!(three_formats(&solid).0, svg);
+    // Read back by the independent readers: the SVG gives the points the opacity, the PDF a
+    // graphics state of it, and the PNG a point paler than a solid one.
+    let document = roxmltree::Document::parse(&svg).expect("the SVG is XML");
+    // The points are one group of the file, the opacity on the group: eight marks in it.
+    let see_through: Vec<_> = document
+        .descendants()
+        .filter(|node| node.attribute("fill-opacity") == Some("0.3"))
+        .collect();
+    assert_eq!(see_through.len(), 1, "one group of points at 0.3");
+    let points = see_through[0]
+        .children()
+        .filter(|node| node.is_element())
+        .count();
+    assert_eq!(points, 8, "a point for each row");
+    let solid_svg = three_formats(&solid).0;
+    assert!(!solid_svg.contains("fill-opacity=\"0.3\""));
+    let read = lopdf::Document::load_mem(&pdf).expect("the PDF is read");
+    // The opacity of filling, `/ca`, wherever a graphics state holds it, however deep.
+    fn fills(object: &lopdf::Object, found: &mut Vec<f32>) {
+        match object {
+            lopdf::Object::Dictionary(dictionary) => {
+                for (key, value) in dictionary.iter() {
+                    if key.as_slice() == b"ca"
+                        && let Ok(number) = value.as_float()
+                    {
+                        found.push(number);
+                    }
+                    fills(value, found);
+                }
+            }
+            lopdf::Object::Array(items) => items.iter().for_each(|item| fills(item, found)),
+            lopdf::Object::Stream(stream) => {
+                fills(&lopdf::Object::Dictionary(stream.dict.clone()), found)
+            }
+            _ => {}
+        }
+    }
+    let mut opacities = Vec::new();
+    for object in read.objects.values() {
+        fills(object, &mut opacities);
+    }
+    assert!(
+        opacities.iter().any(|a| (a - 0.3).abs() < 1e-6),
+        "{opacities:?}"
+    );
+    // In the PNG the solid points are dark and the see-through ones are not: the dots darker
+    // than mid-grey are fewer by the points' own, the line and the words being the same.
+    let dark = |file: &[u8]| -> usize {
+        let decoder = ::png::Decoder::new(std::io::Cursor::new(file));
+        let mut reader = decoder.read_info().expect("the PNG is read");
+        let mut buffer = vec![0; reader.output_buffer_size().expect("a size")];
+        let info = reader.next_frame(&mut buffer).expect("its frame");
+        let channels = info.color_type.samples();
+        buffer[..info.buffer_size()]
+            .chunks(channels)
+            .filter(|dot| dot[..3].iter().all(|&c| c < 100))
+            .count()
+    };
+    let (in_solid, in_light) = (dark(&three_formats(&solid).2), dark(&png));
+    assert!(
+        in_light > 0 && in_light < in_solid,
+        "{in_light} against {in_solid}"
+    );
+    insta::assert_snapshot!(
+        "scatter_alpha_0_3",
+        format!(
+            "{}\n--- scene\n{}\n--- pdf\n{}\n--- png\n{}",
+            svg,
+            light.json().write(),
+            fingerprint(&pdf),
+            fingerprint(&png)
+        )
+    );
+
+    // Outside 0 to 1 it is refused by `points`, in its own words.
+    for wrong in [-0.1, 1.5, f64::NAN] {
+        let words = refusal(scatter_with(&doses(), Some("linear"), None, Some(wrong)));
+        assert!(
+            words.starts_with("Z0401: `alpha:` of `points` is an opacity between 0 and 1"),
+            "{words}"
+        );
+    }
+    zeff_validation::check("scatter", zeff_validation::STORED, "see-through points").agreed(
+        "the opacity of the points alone, and today's figure at 1",
+        6,
+    );
+}

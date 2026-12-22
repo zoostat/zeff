@@ -113,6 +113,10 @@ const S_Y: usize = 2;
 const S_FIT: usize = 3;
 const S_COLOR: usize = 4;
 const S_BY: usize = 5;
+const S_ALPHA: usize = 6;
+
+/// The slot of `alpha:` among the arguments of `points`.
+const POINTS_ALPHA: usize = 7;
 
 /// The level of the band of a fitted line.
 pub const BAND_LEVEL: f64 = zeff_stats::line::LEVEL;
@@ -138,10 +142,12 @@ fn fit_layer(mark: Mark, alpha: f64) -> PlotLayer {
     }
 }
 
-/// `data.scatter(x, y, fit: none | linear = none, color: Var, by: Var | Vars)`:
-/// `data.plot(x: x, y: y, color:).points()`, parted into panels by `by:`. With `fit: linear`
-/// the least-squares line of `y` on `x` is drawn over the points, and its 95% confidence
-/// band under them, one for each category of `color:` and each panel.
+/// `data.scatter(x, y, fit: none | linear = none, color: Var, by: Var | Vars, alpha: Float = 1)`:
+/// `data.plot(x: x, y: y, color:).points(alpha:)`, parted into panels by `by:`. With
+/// `fit: linear` the least-squares line of `y` on `x` is drawn over the points, and its 95%
+/// confidence band under them, one for each category of `color:` and each panel. `alpha:` is
+/// the opacity of the points alone (open decision #301): the line and its band are drawn as
+/// they are without it.
 pub fn scatter(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     if !matches!(args.get(DATA), Some(Value::Frame(_))) {
         return Err(internal(ctx, "`scatter` reached its body without a frame"));
@@ -197,7 +203,10 @@ pub fn scatter(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         }
         drawn = marks::finish(ctx, &started, fit_layer(Mark::Ribbon, BAND_ALPHA))?;
     }
-    drawn = call(ctx, marks::points, vec![(Some(drawn), None)])?;
+    let mut layer = vec![NONE; POINTS_ALPHA + 1];
+    layer[0] = (Some(drawn), None);
+    layer[POINTS_ALPHA] = handed(ctx, &args, S_ALPHA);
+    drawn = call(ctx, marks::points, layer)?;
     if fit {
         let Value::Plot(pointed) = &drawn else {
             return Err(internal(ctx, "`points` gave no plot"));

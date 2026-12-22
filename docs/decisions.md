@@ -11527,3 +11527,15 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **The dataset `sleep` keeps its labels, and its page says they are mistaken.** The labels are Student's (1908). Senn and Richardson (1994) show that he copied the headings of Cushny and Peebles's table wrongly. The page says so in one sentence and gains the reference. Changing the labels changes the file of a dataset that is in every release since 0.2.0 and the stored output of nine pages and tests, and is the owner's to decide: #434, recommended B (the right names), due at 0.15.0 with the example study that uses the data.
 
 **No new dependency.**
+
+## 22 December 2026: release 0.11.0, step 40, `scatter(alpha:)`
+
+**Handed to `points`.** The option is the last argument of `scatter`, `alpha: Float = 1`, and the shorthand passes it to `points(alpha:)` as it passes `color:` to `plot`. So `w.scatter(educ, wage, alpha: 0.3)` is `w.plot(x: educ, y: wage).points(alpha: 0.3)`, value for value, and a wrong value draws the refusal of `points`, as every refusal of the shorthand is the refusal of the grammar it writes. The band keeps its own lightness, 0.2, and the line is solid, as #301 decided.
+
+**Tests.** The shorthand against its grammar form at four values, the three layers of a fitted scatter (only the points change), `alpha: 1` giving the scene and the SVG, PDF and PNG bytes of a scatter without it, and the figure at 0.3 stored as its SVG text with the fingerprints of its PDF and PNG files. Each file is read back by its independent reader: the SVG holds the points in one group at opacity 0.3, the PDF a graphics state of 0.3, and the PNG has fewer dark dots than the solid figure. A fault put in by hand, the option not handed on, was caught.
+
+**In the validation record** the test counts as held to stored output, six cases, since what it holds the figure to is the stored file and the files it is read back from.
+
+**The fingerprint.** FNV-1a of 64 bits with the file's length, written in the test. It needs no crate and is stable; it only tells that the bytes changed, which is all a stored figure asks.
+
+**No new dependency.**

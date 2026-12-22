@@ -9,7 +9,7 @@ error[Z0406]: `scatter` needs `y`
 2 | d.scatter(dose)
   |   ^^^^^^^ `y` is missing
   |
-  = help: usage: `data.scatter(x, y, fit: none | linear = none, color: Var, by: Var | Vars)`
+  = help: usage: `data.scatter(x, y, fit: none | linear = none, color: Var, by: Var | Vars, alpha: Float = 1)`
 
 == a_variable_not_there
 error[Z0101]: no variable `doses` in `d`

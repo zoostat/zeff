@@ -969,6 +969,7 @@ pub fn functions() -> Vec<Function> {
                     ParamSpec::option_with_default("fit", "none | linear", "none"),
                     ParamSpec::option("color", "Var"),
                     ParamSpec::option("by", "Var | Vars"),
+                    ParamSpec::option_with_default("alpha", "Float", "1"),
                 ],
                 rest: None,
                 returns: "Plot",
@@ -990,7 +991,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "Z0401",
-                        "a variable for x or y that no axis places; fit: linear with categories along x or y, or dates along y; a variable named twice in by:",
+                        "a variable for x or y that no axis places; fit: linear with categories along x or y, or dates along y; a variable named twice in by:; alpha: outside [0, 1]",
                     ),
                 ],
                 help: zeff_registry::help_page!("../help/scatter.md"),

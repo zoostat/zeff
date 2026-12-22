@@ -165,3 +165,13 @@ Step 35 gave `zeff cite`, the references of everything a project's latest runs u
 **For the owner.** #434, new, due at 0.15.0: the labels of the two drugs in `sleep`. Recommended B, their right names, laevo-hyoscyamine and laevo-hyoscine. Until decided the labels stay as Student printed them. The check under an instrumented exposure still gives W0510 alone, as for every other path. #436, new, due at 0.12.0: `describe([wage, hours])` takes the list as `by:` and prints 200,457 lines. Recommended A, the variables first, as `summary` takes them.
 
 **Next.** Step 40, `[function]` (model 2 · medium): `scatter(alpha:)`.
+
+## 22 December 2026, release 0.11.0, step 40: `scatter(alpha:)`
+
+**Done.** `scatter` takes `alpha:`, how solid its points are, from 0 to 1 (#301). It is handed to `points(alpha:)`, so the shorthand stays its grammar form; the fitted line and its band are drawn as without it. An `alpha:` outside 0 to 1 is refused by `points`, pointing at the argument of `scatter`. The page gained an example with `alpha: 0.3` on the wages of 2019, a line in the table of R and Stata, and a paragraph on why crowded points need it. Catalogue row 230 and section 7.6 name the option.
+
+**Green.** The full routine: 4017 tests in 482 programs, 10 parts of 10. Both lints and the style, grammar and message checks clean. The browser side: worker 16, browser 1, measure 10. Conformance as stored: no stored figure changed. One stored message changed as meant, the usage line of `scatter`. The validation record rebuilt: `scatter` is held to stored output in 15 cases, from 9. The build machine is green on step 39d.
+
+**For the owner.** Nothing to decide. The Scratch project's sample paper is drawn again with the option at the Zemp Lite release that takes this engine, as #301 says.
+
+**Next.** Step 41, `[function]` (model 2 · high): `data.suggest_kinds()`.

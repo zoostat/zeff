@@ -7,6 +7,7 @@ A scatter plot of a frame: a point for each row, with a fitted line if asked
 - `d.scatter(x, y)`: a point for each row.
 - `fit: linear` adds the least-squares line with its confidence band.
 - `color:` colours the points by a variable. `by:` parts the plot into panels.
+- `alpha: 0.3` makes the points see-through, so that crowded points show how many lie there.
 
 ## Description
 Draws `y` against `x`, a point for each row, in one call: `w.scatter(educ, wage)`. It is the
@@ -19,8 +20,9 @@ categories each has a line and a band of its own. `by:` gives each value of a va
 panel of its own, as `facet(by:)` does, each with its own line.
 
 Without a fit it is a shorthand of the grammar: `w.scatter(educ, wage, color: union)` is
-`w.plot(x: educ, y: wage, color: union).points()`, the same `Plot` value. So everything a plot
-takes may follow it in the chain: `scale_y(log)`, `labels`, `theme`, `export`.
+`w.plot(x: educ, y: wage, color: union).points()`, the same `Plot` value, and `alpha: 0.3` is
+`points(alpha: 0.3)`. So everything a plot takes may follow it in the chain: `scale_y(log)`,
+`labels`, `theme`, `export`.
 
 In R this is `plot(x, y)`, with `abline(lm(y ~ x))` for the line. With ggplot2 it is
 `geom_point()` and `geom_smooth(method = "lm")`. In Stata it is `scatter y x`, and
@@ -38,6 +40,9 @@ In R this is `plot(x, y)`, with `abline(lm(y ~ x))` for the line. With ggplot2 i
   one line, of all the rows.
 - by: A variable, or several in brackets, whose values part the plot into panels with the
   same axes.
+- alpha: How solid the points are, from 0 (not seen) to 1 (solid). A share such as 0.3 lets
+  the points show through one another, so that where many lie the colour is deeper. The
+  fitted line and its band are drawn as they are without it.
 
 ## Value
 A `Plot`. Without a fit it is the one its grammar form gives. It is drawn where it is printed
@@ -79,8 +84,13 @@ the line is believed.
 Rows not drawn. A row with `NA` or an infinite value of `x` or `y` is left out of the points
 and of the fit, and a note says how many there are.
 
+See-through points. Where thousands of rows share a few values of `x`, solid points lie on
+one another and a column of one point looks like a column of a hundred. With `alpha:` below 1
+each point lets through what is under it, so the colour deepens where points crowd. Only the
+points change: the line and its band keep their own colours, and the band its own lightness.
+
 A refusal of the shorthand is the refusal of `plot`, of `points` or of `facet`, and points
-at the argument of `scatter` that caused it.
+at the argument of `scatter` that caused it. An `alpha:` outside 0 to 1 is refused by `points`.
 
 ## A common mistake
 Asking for a smooth curve. This release fits a straight line. The smooth comes with a later one:
@@ -95,12 +105,13 @@ Write `fit: linear`, or leave `fit:` out for the points alone.
 | d.scatter(x, y, fit: linear) | ggplot(d, aes(x, y)) + geom_point() + geom_smooth(method = "lm") | twoway (scatter y x) (lfitci y x) |
 | d.scatter(x, y, color: g) | ggplot(d, aes(x, y, colour = g)) + geom_point() | twoway (scatter y x if g == 0) (scatter y x if g == 1) |
 | d.scatter(x, y, by: g) | ggplot(d, aes(x, y)) + geom_point() + facet_wrap(~g) | scatter y x, by(g) |
+| d.scatter(x, y, alpha: 0.3) | ggplot(d, aes(x, y)) + geom_point(alpha = 0.3) | scatter y x, mcolor(%30) |
 
 Stata writes the variable of the side first, `scatter y x`. Here and in ggplot2 the foot
 comes first.
 
 ## Related tasks
-- To choose the size, shape or transparency of the points, build the plot with `plot`.
+- To choose the size or shape of the points, build the plot with `plot`.
 - To get the fitted line's numbers, use `reg`.
 - To join the rows by a line, use `line`.
 - To see how strongly two variables go together, use `correlation`.
@@ -142,6 +153,22 @@ plot: w, wage against educ
 caption: Band: 95% confidence interval of the fitted line
 note: 26 rows with NA in wage dropped (line 3)
 
+// See-through points, so that the crowded columns of schooling show how many rows lie in them.
+> w.scatter(educ, wage, fit: linear, alpha: 0.3)
+plot: w, wage against educ
+
+  axis   title                scale    limits              breaks
+  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+
+  layer   mark       data   marks   settings
+      1   fit band   w         80   95% confidence band, alpha 0.2, 1 band
+      2   points     w      1,492   size 4.5, alpha 0.3
+      3   fit line   w         80   least squares of wage on educ, width 1, 1 line
+
+caption: Band: 95% confidence interval of the fitted line
+note: 26 rows with NA in wage dropped (line 4)
+
 // Coloured by sex, and parted into panels by union membership.
 > w.scatter(educ, wage, fit: linear, color: female, by: union)
 plot: w, wage against educ
@@ -161,7 +188,7 @@ plot: w, wage against educ
 
 caption: Band: 95% confidence interval of the fitted line
 panels: 2 by union: no, yes
-note: 26 rows with NA in wage dropped (line 4)
+note: 26 rows with NA in wage dropped (line 5)
 
 // An expression on an axis, and the default of `fit:` written out.
 > w.scatter(exper, log(wage), fit: none)
@@ -177,4 +204,4 @@ plot: w, log(wage) against exper
 
   layer   mark     data   marks   settings
       1   points   w      1,490   size 4.5, alpha 1
-note: 28 rows with NA in exper or log(wage) dropped (line 5)
+note: 28 rows with NA in exper or log(wage) dropped (line 6)

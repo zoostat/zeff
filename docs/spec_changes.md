@@ -2430,3 +2430,7 @@ Raised after step 39d of release 0.11.0. `wages.describe([wage, hours])` takes t
 The owner asked for mathematical and statistical notation, equations of several lines and matrices in Paper's Insert menu and, shown a mockup, recorded it. Insert's one Equation item gives way to a part headed Mathematics: inline, displayed and numbered equations, aligned lines, cases, a matrix by its size and brackets, 27 pieces of statistical notation, 16 whole formulas, symbols, structures, and a page of Typst beside LaTeX. A numbered equation is labelled, and the paper's first writes the line that numbers equations. Zemp Lite 0.6, beside Zeff 0.12.0.
 
 No normative text changes now. Point 1 of #303 and section 5 of the Zemp Specification are amended at the step that builds it, logged.
+
+## 22 December 2026 — zeff_language_reference.md, section 7.6, "Shorthands"; zeff_functions.csv, row 230: `scatter(alpha:)` (#301; release 0.11.0, step 40)
+
+The paragraph on the shorthands says that `scatter` takes `alpha:`, the opacity of its points alone, and row 230 of the catalogue writes it in the signature, as #301 decided. Built at this step.
