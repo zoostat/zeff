@@ -1,0 +1,28 @@
+---
+source: crates/zeff-engine/tests/signatures_and_bodies.rs
+expression: "all(&[IS_EVEN,\n\"/// True for an even whole number.\\nfn is_even(i: Int) -> Bool {\\n    mod(i, 2) == 0\\n}\\nis_even(4)\\nis_even(7)\\n\",])"
+---
+/// True for an even whole number.
+fn is_even(i: Int) -> Bool {
+    i % 2 == 0
+}
+is_even(4)
+---- exit code 1
+error[Z0315]: `%` is not used in Zeff
+ --> scripts/main.zeff:3:7
+  |
+3 |     i % 2 == 0
+  |       ^ not a Zeff token
+  |
+  = help: write `mod(a, b)` for the remainder
+
+====
+/// True for an even whole number.
+fn is_even(i: Int) -> Bool {
+    mod(i, 2) == 0
+}
+is_even(4)
+is_even(7)
+---- exit code 0
+true
+false

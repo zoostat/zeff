@@ -9,7 +9,7 @@ error[Z0205]: `fn(x)` stands where no parameter takes a function
 1 | let f = fn(x) x + 1
   |         ^^^^^^^^^^^ a function literal
   |
-  = help: a function literal is the argument of a parameter typed `Fn(...)`, as `map(xs, fn(i) i / n)`. A function to call by name is defined at the top level, `fn name(i: Int) -> Float { ... }`
+  = help: a function literal stands only where a parameter takes a function, as in `map(xs, fn(i) i / n)`. Name it with `fn` at the top level, `fn name(i: Int) -> Float { ... }`, to bind it, give it back or call it by name
 
 ## too_many_parameters
 error[Z0205]: `fn(i, j)` has 2 parameters, but `Fn(Int) -> ?` takes 1
@@ -147,10 +147,10 @@ error[Z0215]: `+` does not apply to text
   = help: `join` puts texts together and `format` builds text from values. A number in text converts with `to(x, Float)`
 
 ## a_literal_as_a_statement_in_a_block
-error[Z0309]: `fn` is only allowed at the top level of a file
+error[Z0205]: `fn(i)` stands where no parameter takes a function
  --> scripts/main.zeff:2:5
   |
 2 |     fn(i) i
-  |     ^^ inside a block
+  |     ^^^^^^^ a function literal
   |
-  = help: define the function at the top level, or use a project function from `functions/`
+  = help: a function literal stands only where a parameter takes a function, as in `map(xs, fn(i) i / n)`. Name it with `fn` at the top level, `fn name(i: Int) -> Float { ... }`, to bind it, give it back or call it by name

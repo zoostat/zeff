@@ -102,6 +102,10 @@ pub enum Ty {
     /// A diagnostic code written bare, `W0205`, or as text; the `code:` of `warn` and `note`
     /// (Language Reference, section 5.4). At run time it is text.
     Code,
+    /// The values of a category column, written only inside `Column<Category>` in a signature
+    /// (section 4; open decision #345). No expression has this type: a category column is a
+    /// `Column` whose values the checker does not type, and `Column<Category>` accepts it.
+    Category,
     Column(Box<Ty>),
     List(Box<Ty>),
     /// `Mapping<K, V>`: one key type and one value type (section 3.7).
@@ -377,6 +381,16 @@ impl Ty {
         }
     }
 
+    /// The type as an expression has it: a signature's `Column<Category>` is, for a binding or
+    /// a call's result, a column whose values the checker does not type, as every category
+    /// column is (open decision #345).
+    pub fn as_held(&self) -> Ty {
+        match self {
+            Ty::Column(inner) if **inner == Ty::Category => Ty::Column(Box::new(Ty::Unknown)),
+            other => other.clone(),
+        }
+    }
+
     /// The one type of two expressions that must agree (section 3.7, "Joining types"): a type with
     /// itself, Int with Float as Float, anything with NA, two kinds of result as `Result`; `None`
     /// when they do not join.
@@ -458,6 +472,7 @@ impl fmt::Display for Ty {
             Ty::Vars => write!(f, "Vars"),
             Ty::Type => write!(f, "Type"),
             Ty::Code => write!(f, "Code"),
+            Ty::Category => write!(f, "Category"),
             Ty::Column(t) if **t == Ty::Unknown => write!(f, "Column"),
             Ty::Column(t) => write!(f, "Column<{t}>"),
             Ty::List(t) if **t == Ty::Any => write!(f, "List"),

@@ -55,6 +55,11 @@ pub struct FnDef {
     pub ret: Type,
     pub body: Block,
     pub span: Span,
+    /// Whether the definition was read whole: `false` when the lexer or the parser reported an
+    /// error inside it, so that what follows the error in its body is not in `body`. Such a
+    /// body is not type-checked (open decision #343): the error of reading is the fault, and a
+    /// check of what was read up to it would point somewhere else.
+    pub read_whole: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

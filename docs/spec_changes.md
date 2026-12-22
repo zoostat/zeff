@@ -2448,3 +2448,11 @@ Raised at step 41 of release 0.11.0, from R's reading of the shipped files. Unde
 The owner: "Record #438 as recommended". B is taken: `suggest_kinds` suggests a whole-number variable of two values other than 0 and 1 as a code of two groups, labelled with two words to be typed over, so that `sleep`'s `group` (1 and 2) is no longer read as a measurement. 0 and 1 stay yes / no, and a short scale such as a questionnaire's 1 to 5 stays a number. Built at 0.12.0.
 
 No normative text changes now. Point 2 of #305 and the page of `suggest_kinds` are amended at the step that builds it, logged.
+
+## 22 December 2026 — zeff_language_reference.md, sections 3.7, 4, 5.3 and the row of Z0225 in section 11: what a signature may name (#343, #345, #348; release 0.11.0, step 42a)
+
+Open decisions #343, #345 and #348 (each taken as recommended on 13 December 2026), applied. Section 3.7: "Functions as values" says that a literal is not bound, is no statement and is not given back, though a named function may be; "Words and types" says that a function may be declared to give one of a list of words, where its call stands, and that binding the call is Z0206, and that a type name is a value of type `Type`, bound, passed and given back. Section 4: the row "Column" says that `Column<Category>` is written in a signature and `Category` not by itself, and that `Column` alone takes any column; "Collection" that `List` alone takes any items; "Failure" that `Failed` is no parameter's type and no result's; "Type" as section 3.7. Section 5.3: the rows "Types" and "Values" say the same of a signature. The row of Z0225 says that a definition with an error of reading inside it is not checked for its types. No rule already written is withdrawn.
+
+## 22 December 2026 — zeff_open_decisions.md: a value the checker could not type, at a project function's boundary (#439, new)
+
+Raised at step 42a of release 0.11.0. A column or a value whose type is known only when the script runs is not held to the parameter's declared type: a Str column is taken for a `Column<Category>` or a `Column<Float>` parameter. Recommended A, the check made where the function is entered, due at 0.12.0. No normative text changes.

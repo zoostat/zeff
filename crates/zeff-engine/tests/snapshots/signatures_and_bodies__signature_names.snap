@@ -1,0 +1,147 @@
+---
+source: crates/zeff-engine/tests/signatures_and_bodies.rs
+expression: "all(&[&format!(\"{LEVELS_OF}frame(c = [\\\"b\\\", \\\"a\\\"]).add(k = category(c)).levels_of()\\n\"),\n\"/// Fixture.\\nfn f(x: Category) -> Int {\\n    1\\n}\\n\",\n\"/// Fixture.\\nfn f(d: Frame) -> Column<Category> {\\n    d[\\\"c\\\"].to(Str).to(List)\\n}\\n\",\n\"/// Fixture.\\nfn f(x: Colum<Float>) -> Int {\\n    1\\n}\\n\",\n\"/// Fixture.\\nfn f(x: Sequence) -> Int {\\n    1\\n}\\n\",\n&format!(\"{PICK}{sleep}report([s.reg(extra ~ id, se: pick(true)), s.reg(extra ~ id, se: pick(false))])\\n\"),\n&format!(\"{PICK}{sleep}let k = pick(true)\\ns.reg(extra ~ id, se: k)\\n\"),\n\"/// Adds n.\\nfn adder(n: Float) -> Fn(Float) -> Float {\\n    fn(x) x + n\\n}\\n\",\n\"let f = fn(x) x + 1\\n\",\n\"/// A fit, or its failure.\\nfn fit_or_fail(d: Frame) -> Failed {\\n    attempt(d.glm(y ~ x, family: binomial))\\n}\\n\",])"
+---
+/// The category column of a frame.
+fn levels_of(d: Frame) -> Column<Category> {
+    d["k"]
+}
+frame(c = ["b", "a"]).add(k = category(c)).levels_of()
+---- exit code 0
+Column<Category>: 2 values
+b
+a
+
+====
+/// Fixture.
+fn f(x: Category) -> Int {
+    1
+}
+---- exit code 1
+error[Z0101]: `Category` is the type of a column's values, not of one value
+ --> scripts/main.zeff:2:9
+  |
+2 | fn f(x: Category) -> Int {
+  |         ^^^^^^^^ not a type by itself
+  |
+  = help: write `Column<Category>` for a category column. One value of it is its label, a Str
+
+====
+/// Fixture.
+fn f(d: Frame) -> Column<Category> {
+    d["c"].to(Str).to(List)
+}
+---- exit code 1
+error[Z0225]: `f` is declared to return a Column<Category>, but its body gives a List<Str>
+ --> scripts/main.zeff:3:5
+  |
+2 | fn f(d: Frame) -> Column<Category> {
+  |                   ---------------- the declared type
+3 |     d["c"].to(Str).to(List)
+  |     ^^^^^^^^^^^^^^^^^^^^^^^ a List<Str>
+  |
+  = help: the body's last expression gives the declared type. Int is accepted for Float
+
+====
+/// Fixture.
+fn f(x: Colum<Float>) -> Int {
+    1
+}
+---- exit code 1
+error[Z0101]: no type is called `Colum<Float>`
+ --> scripts/main.zeff:2:9
+  |
+2 | fn f(x: Colum<Float>) -> Int {
+  |         ^^^^^^^^^^^^ not a type
+  |
+  = help: did you mean `Column`?
+
+====
+/// Fixture.
+fn f(x: Sequence) -> Int {
+    1
+}
+---- exit code 1
+error[Z0101]: no type is called `Sequence`
+ --> scripts/main.zeff:2:9
+  |
+2 | fn f(x: Sequence) -> Int {
+  |         ^^^^^^^^ not a type
+  |
+  = help: the types of section 4: Bool, Int, Float, Str, Frame, List<RegFit>, Var, Formula, Record, the result types, and a column of Bool, Int, Float, Str, Date, DateTime or Category, as `Column<Float>`
+
+====
+/// The kind of standard error wanted.
+fn pick(robust_wanted: Bool) -> classical | robust {
+    if robust_wanted { robust } else { classical }
+}
+let s = dataset(sleep)
+report([s.reg(extra ~ id, se: pick(true)), s.reg(extra ~ id, se: pick(false))])
+---- exit code 0
+                    (1)         (2)
+  (intercept)   -0.283      -0.283
+                (0.698)     (0.876)
+  id             0.332*      0.332*
+                (0.121)     (0.141)
+  ───────────────────────────────────
+  SEs              robust   classical
+  N                    20          20
+  R²                0.234       0.234
+
+* p < 0.05, ** p < 0.01, *** p < 0.001
+
+====
+/// The kind of standard error wanted.
+fn pick(robust_wanted: Bool) -> classical | robust {
+    if robust_wanted { robust } else { classical }
+}
+let s = dataset(sleep)
+let k = pick(true)
+s.reg(extra ~ id, se: k)
+---- exit code 1
+error[Z0206]: a word cannot be bound, so `k` cannot hold this
+ --> scripts/main.zeff:6:9
+  |
+6 | let k = pick(true)
+  |         ^^^^^^^^^^ gives the word `classical` or `robust`
+  |
+  = help: write the call itself where the word is wanted, in place of `k`. A word stands as an argument or as a field of a record, never under a name
+
+====
+/// Adds n.
+fn adder(n: Float) -> Fn(Float) -> Float {
+    fn(x) x + n
+}
+---- exit code 1
+error[Z0205]: `fn(x)` is given back by a function, and a function literal cannot be
+ --> scripts/main.zeff:3:5
+  |
+3 |     fn(x) x + n
+  |     ^^^^^^^^^^^ a function literal
+  |
+  = help: a function literal stands only where a parameter takes a function, as in `map(xs, fn(i) i / n)`. Name it with `fn` at the top level, `fn name(i: Int) -> Float { ... }`, to bind it, give it back or call it by name
+
+====
+let f = fn(x) x + 1
+---- exit code 1
+error[Z0205]: `fn(x)` stands where no parameter takes a function
+ --> scripts/main.zeff:1:9
+  |
+1 | let f = fn(x) x + 1
+  |         ^^^^^^^^^^^ a function literal
+  |
+  = help: a function literal stands only where a parameter takes a function, as in `map(xs, fn(i) i / n)`. Name it with `fn` at the top level, `fn name(i: Int) -> Float { ... }`, to bind it, give it back or call it by name
+
+====
+/// A fit, or its failure.
+fn fit_or_fail(d: Frame) -> Failed {
+    attempt(d.glm(y ~ x, family: binomial))
+}
+---- exit code 1
+error[Z0101]: `Failed` is not a type a signature names
+ --> scripts/main.zeff:2:29
+  |
+2 | fn fit_or_fail(d: Frame) -> Failed {
+  |                             ^^^^^^ not a parameter's type or a result's
+  |
+  = help: a failure travels inside a list, whose type is that of what was attempted, as `List<GlmFit>` (section 5.4). Test an item with `x.is(Failed)`

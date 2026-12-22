@@ -389,6 +389,11 @@ impl Diagnostics {
         self.items.len()
     }
 
+    /// Keep the first `len` found and drop what was found after them.
+    pub fn truncate(&mut self, len: usize) {
+        self.items.truncate(len);
+    }
+
     pub fn iter(&self) -> impl Iterator<Item = &Diagnostic> {
         self.items.iter()
     }

@@ -248,6 +248,10 @@ struct Checker<'a> {
     file: String,
     registry: &'a Registry,
     found: Diagnostics,
+    /// Where the function being checked gives back a function literal, as the value of its
+    /// body or of a `return`: each is refused where it stands (Z0205; open decision #348,
+    /// question 4).
+    returned_literals: Vec<Span>,
     bindings: Vec<Binding>,
     /// The bindings in scope, by name; a later `let` shadows an earlier one.
     scope: Vec<(String, BindingId)>,
@@ -350,6 +354,7 @@ impl<'a> Checker<'a> {
             file: file.to_string(),
             registry,
             found: Diagnostics::new(),
+            returned_literals: Vec::new(),
             bindings: Vec::new(),
             scope: Vec::new(),
             frame_scope: 0,
@@ -486,6 +491,85 @@ struct FormUnder {
     name: String,
     columns: Vec<bool>,
     chosen: Vec<Option<Ty>>,
+}
+
+/// The type of one item of a list whose items have the type `items`: an item of a `List`
+/// written alone, a list of any items (section 4; open decision #348, question 3), has a type
+/// the checker does not know, as a field of a `Record` written alone has.
+fn one_item(items: &Ty) -> Ty {
+    match items {
+        Ty::Any => Ty::Unknown,
+        other => other.clone(),
+    }
+}
+
+/// Where a function's body gives back a function literal: the value of the body (its last
+/// expression) and of every `return`, through the branches of an `if` or a `case`. A literal
+/// inside a call's arguments is not one of them: that is where a literal stands.
+fn literals_given_back(body: &ast::Block, out: &mut Vec<Span>) {
+    fn value(e: &ast::Expr, out: &mut Vec<Span>) {
+        match &e.kind {
+            ast::ExprKind::FnLiteral { .. } => out.push(e.span),
+            ast::ExprKind::Paren(inner) => value(inner, out),
+            ast::ExprKind::If {
+                then, otherwise, ..
+            } => {
+                block(then, true, out);
+                match otherwise.as_deref() {
+                    Some(ast::Else::If(e)) => value(e, out),
+                    Some(ast::Else::Block(b)) => block(b, true, out),
+                    None => {}
+                }
+            }
+            ast::ExprKind::Case { arms } => {
+                for arm in arms {
+                    match &arm.body {
+                        ast::ArmBody::Expr(e) => value(e, out),
+                        ast::ArmBody::Block(b) => block(b, true, out),
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    // Every `return` of a block, at any depth, and, where the block is itself a value, its
+    // last expression.
+    fn block(b: &ast::Block, is_value: bool, out: &mut Vec<Span>) {
+        let last = b.statements.len().saturating_sub(1);
+        for (i, statement) in b.statements.iter().enumerate() {
+            match &statement.kind {
+                ast::StmtKind::Return(Some(e)) => value(e, out),
+                ast::StmtKind::Expr(e) if is_value && i == last => value(e, out),
+                ast::StmtKind::Expr(e) => returns_in(e, out),
+                ast::StmtKind::For(f) => block(&f.body, false, out),
+                _ => {}
+            }
+        }
+    }
+    // The `return`s inside an `if` or a `case` that is a statement, not a value.
+    fn returns_in(e: &ast::Expr, out: &mut Vec<Span>) {
+        match &e.kind {
+            ast::ExprKind::If {
+                then, otherwise, ..
+            } => {
+                block(then, false, out);
+                match otherwise.as_deref() {
+                    Some(ast::Else::If(e)) => returns_in(e, out),
+                    Some(ast::Else::Block(b)) => block(b, false, out),
+                    None => {}
+                }
+            }
+            ast::ExprKind::Case { arms } => {
+                for arm in arms {
+                    if let ast::ArmBody::Block(b) = &arm.body {
+                        block(b, false, out);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    block(body, true, out);
 }
 
 /// `Join` or `Same` written as a return type in a built-in's file (open decision #68): a rule
@@ -1083,6 +1167,30 @@ impl Checker<'_> {
             ast::StmtKind::Let { name, value } => {
                 let value = self.expr(value, None);
                 let value = self.no_nothing(value, "bound");
+                // A word exists as an argument and as a field of a record (section 3.7, "Words
+                // and types"): under a name it could not be used again, since a name written
+                // where a word is taken is read as that word (open decision #348, question 1).
+                if let Ty::Words(words) = &value.ty
+                    && matches!(value.kind, ExprKind::CallFn { .. })
+                    && !self.builtin_file
+                {
+                    let listed = words
+                        .iter()
+                        .map(|w| format!("`{w}`"))
+                        .collect::<Vec<_>>()
+                        .join(" or ");
+                    self.report(
+                        Diagnostic::error(
+                            "Z0206",
+                            format!("a word cannot be bound, so `{}` cannot hold this", name.text),
+                        )
+                        .primary(value.span, format!("gives the word {listed}"))
+                        .help(format!(
+                            "write the call itself where the word is wanted, in place of `{}`. A word stands as an argument or as a field of a record, never under a name",
+                            name.text
+                        )),
+                    );
+                }
                 if value.ty == Ty::Na {
                     self.report(
                         Diagnostic::error(
@@ -1266,7 +1374,7 @@ impl Checker<'_> {
         let iter = self.expr(&f.iter, None);
         let iter = self.no_nothing(iter, "run over by `for`");
         let element = match &iter.ty {
-            Ty::List(inner) => (**inner).clone(),
+            Ty::List(inner) => one_item(inner),
             Ty::Vars => Ty::Var,
             Ty::Unknown => Ty::Unknown,
             other => {
@@ -1677,6 +1785,38 @@ impl Checker<'_> {
             }
             ast::TypeKind::Named { path, args } => {
                 let name = path.segments.last().map(|s| s.text.as_str()).unwrap_or("");
+                // `Column<Category>` (section 4; open decision #345): `Category` is the type of
+                // a column's values and of nothing else.
+                let of_categories = |t: &ast::Type| {
+                    matches!(&t.kind, ast::TypeKind::Named { path, args }
+                        if args.is_empty()
+                            && path.segments.len() == 1
+                            && path.segments[0].text == "Category")
+                };
+                if name == "Column" && args.len() == 1 && of_categories(&args[0]) {
+                    return (Ty::Column(Box::new(Ty::Category)), false);
+                }
+                if of_categories(ty) {
+                    self.report(
+                        Diagnostic::error(
+                            "Z0101",
+                            "`Category` is the type of a column's values, not of one value",
+                        )
+                        .primary(ty.span, "not a type by itself")
+                        .help("write `Column<Category>` for a category column. One value of it is its label, a Str"),
+                    );
+                    return (Ty::Unknown, false);
+                }
+                // A failure is never the declared type of anything (open decision #348,
+                // question 5): `attempt(e)` has the type of `e`.
+                if name == "Failed" && args.is_empty() && !self.builtin_file {
+                    self.report(
+                        Diagnostic::error("Z0101", "`Failed` is not a type a signature names")
+                            .primary(ty.span, "not a parameter's type or a result's")
+                            .help("a failure travels inside a list, whose type is that of what was attempted, as `List<GlmFit>` (section 5.4). Test an item with `x.is(Failed)`"),
+                    );
+                    return (Ty::Unknown, false);
+                }
                 let lowered: Vec<Ty> = args.iter().map(|a| self.lower_type(a).0).collect();
                 let named = match (name, lowered.len()) {
                     ("Column", 1) => Some(Ty::Column(Box::new(lowered[0].clone()))),
@@ -1707,7 +1847,7 @@ impl Checker<'_> {
                         } else if let Some(near) = did_you_mean(name, TYPE_NAMES.iter().copied()) {
                             d = d.help(format!("did you mean `{near}`?"));
                         } else {
-                            d = d.help("the types of section 4: Bool, Int, Float, Str, Frame, Column<Float>, List<RegFit>, Var, Formula, Record, and the result types");
+                            d = d.help("the types of section 4: Bool, Int, Float, Str, Frame, List<RegFit>, Var, Formula, Record, the result types, and a column of Bool, Int, Float, Str, Date, DateTime or Category, as `Column<Float>`");
                         }
                         self.report(d);
                         (Ty::Unknown, false)
@@ -1838,6 +1978,11 @@ impl Checker<'_> {
         self.term_depth = 0;
         self.current_function = Some(index);
         let sig = self.signatures[index].clone();
+        // What the checker has found before this definition: a definition that was not read
+        // whole keeps nothing found in it (open decision #343).
+        let found_before = self.found.len();
+        self.returned_literals.clear();
+        literals_given_back(&f.body, &mut self.returned_literals);
         let mut params = Vec::with_capacity(f.params.len());
         for (i, (p, (pname, ty, optional, pspan))) in f.params.iter().zip(&sig.params).enumerate() {
             // Under a form of a lifted built-in that reads this parameter as a column, its default
@@ -1886,7 +2031,7 @@ impl Checker<'_> {
                 lowered
             });
             let ty = &sig.params[i].1;
-            let binding = self.bind(&p.name, ty.clone(), BindingKind::Parameter);
+            let binding = self.bind(&p.name, ty.as_held(), BindingKind::Parameter);
             params.push(Param {
                 binding,
                 name: pname.clone(),
@@ -1898,7 +2043,12 @@ impl Checker<'_> {
         }
         let (body, body_ty) = self.block(&f.body, Some(&sig.returns));
         let name = &sig.name;
-        if sig.returns != Ty::Nothing && sig.returns != Ty::Unknown {
+        if !f.read_whole {
+            // An error of reading lies inside the definition: the body stops where the reading
+            // did, so its type and everything else found in it would speak of a body the user
+            // did not write (open decision #343). The error of reading is reported by itself.
+            self.found.truncate(found_before);
+        } else if sig.returns != Ty::Nothing && sig.returns != Ty::Unknown {
             if body_ty == Ty::Nothing {
                 if !matches!(
                     body.statements.last(),
@@ -2707,7 +2857,7 @@ impl Checker<'_> {
             }
         }
         let lowered = Expr {
-            ty: sig.returns.clone(),
+            ty: sig.returns.as_held(),
             span,
             kind: ExprKind::CallFn {
                 function: index,
@@ -5274,7 +5424,7 @@ impl Checker<'_> {
                     );
                 }
                 Expr {
-                    ty: *item,
+                    ty: one_item(&item),
                     span,
                     kind: ExprKind::Index {
                         receiver: Box::new(target),
@@ -5891,14 +6041,19 @@ impl Checker<'_> {
                 .collect::<Vec<_>>()
                 .join(", ")
         );
-        let Some(Ty::Fn(want, dots, ret)) = expected else {
+        let given_back = self.returned_literals.contains(&span);
+        let Some(Ty::Fn(want, dots, ret)) = expected.filter(|_| !given_back) else {
             self.report(
                 Diagnostic::error(
                     "Z0205",
-                    format!("`{written_form}` stands where no parameter takes a function"),
+                    if given_back {
+                        format!("`{written_form}` is given back by a function, and a function literal cannot be")
+                    } else {
+                        format!("`{written_form}` stands where no parameter takes a function")
+                    },
                 )
                 .primary(span, "a function literal")
-                .help("a function literal is the argument of a parameter typed `Fn(...)`, as `map(xs, fn(i) i / n)`. A function to call by name is defined at the top level, `fn name(i: Int) -> Float { ... }`"),
+                .help("a function literal stands only where a parameter takes a function, as in `map(xs, fn(i) i / n)`. Name it with `fn` at the top level, `fn name(i: Int) -> Float { ... }`, to bind it, give it back or call it by name"),
             );
             return Expr::error(span);
         };
@@ -7673,7 +7828,7 @@ impl Checker<'_> {
         } else if spec.returns == "Element" {
             match slots.first().and_then(|s| s.as_ref()).map(|e| &e.ty) {
                 // Of a column, the type of one row's value (open decision #168).
-                Some(Ty::List(inner) | Ty::Column(inner)) => (**inner).clone(),
+                Some(Ty::List(inner) | Ty::Column(inner)) => one_item(inner),
                 _ => Ty::Unknown,
             }
         // `Keys` (`keys`): the field names of a record as `List<Str>`, the keys of a mapping as a

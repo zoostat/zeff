@@ -116,55 +116,9 @@ Two decisions outside the release's steps, no code changed. #423: Zemp Studio's 
 
 Step 35 gave `zeff cite`, the references of everything a project's latest runs used, as a list or a BibTeX or RIS file; the run record gained `cites`. Step 36 gave `version()` and `help()` inside a script, which made every function planned for 1.0 built, 284 of 284. Step 37 reserved `each` and `diagram` for later use and made `Diagram` and `RichText` names of `core` (#342); #432, new and due at 1.2, asks for another word than `each` in `arrange(legend:)`, recommended `separate`. Step 38 gave a help page in its parts as one record (`zeff help mean --format json`), every page written again from its parts and compared letter for letter. Each step was green on the routine, both lints, the web tests and CI.
 
-## 21 December 2026, release 0.11.0, step 39: what a mark stands for, in the scene
+## 21 December 2026, steps 39 to 39d of release 0.11.0: what a figure knows of itself, and findings from the example studies (folded)
 
-**Done.** Step 39 was too large for one commit and is split in three in the checklist: 39 (this one), 39a (a kept plot laid out within given limits and without given groups) and 39b (the causal graph's parts and paths). At 39 the scene of a plot says what each mark stands for beyond its place: a bin of a histogram, a bar that counts rows and a box each say how many rows they are drawn from, a counted bar says its share of the rows of its panel, and each estimate of `coef_plot` (of one fit, of several, and of an event study) says its standard error and its p value. A layer whose marks the engine computed from several rows says which computation (`bins`, `count`, `boxplot`, `density`, `fit`), so that a viewer never shows a row for such a mark. The web host's `scene` message gives all of it for a kept plot, with no run. No printed page and no drawn file changed.
-
-**Green.** The full routine: 3985 tests in 479 programs, 10 parts of 10. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,442,131 bytes, 6 kB more. Conformance: nine digests of scenes and kept plots changed as meant and are stored; every printed page and drawn file is as it was.
-
-**For the owner.** Nothing to decide. One choice taken, yours to overturn: on a figure of odds ratios the standard error shown is that of the ratio, exp(b) × se(b), as the table of `summary(exponentiate: true)` prints it (#217), and not that of the coefficient.
-
-**Next.** Step 39a, `[engine]` (model 1 · high): the layout step, a kept plot within given limits and without given groups.
-
-## 21 December 2026, release 0.11.0, step 39a: a kept plot under a view
-
-**Done.** The layout step of decision #350 (points 3, 4 and 7). A plot of the last run is laid out again, without a run, under a *view*: limits along `x`, `y` or both, the other axis fitted to the marks in sight where asked, and keys of a legend switched off. Limits act exactly as `scale_x(limits:)` and `scale_y(limits:)` do, so the picture a viewer shows is, to the byte, the picture of the script its Save writes. A switched-off key takes its group's marks out and stays in the legend, faint, with a line through its label. With the picture the engine gives the frame of the layout: where each panel and each key stands on the page and the scales along each panel's sides, by which an interface reads the pointer as a value. The web host's `plot` and `scene` messages take the view. Nothing is computed again, and `export` and print are untouched.
-
-**Green.** The full routine: 4001 tests in 480 programs, 10 parts of 10. Both lints clean. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,452,136 bytes, 10 kB more. Conformance: every digest as stored. The two new properties hold over 34,000 random cases. One mend beside the step, in a commit of its own: the build machine's test job failed on step 39's commit, on a property of that step's own tests, which expected a panel without a box to have no list of counts where the scene gives it an empty one. The test was wrong and the scene right, and the case is now a test of its own.
-
-**For the owner.** Nothing to decide. Choices taken, yours to overturn: a fitted axis reads the marks themselves and not the line between two of them that both lie out of sight; panels that each scale an axis for themselves are not fitted; a stacked bar keeps the gap of a hidden group, since nothing is computed again.
-
-**Next.** Step 39b, `[engine]` (model 1 · high): the causal graph's parts and paths.
-
-## 21 December 2026, release 0.11.0, step 39b: the causal graph's parts and paths
-
-**Done.** The last part of decision #350's engine work (point 8). The scene of a causal graph says, in a new part `causal` of its `graph` section, what each variable causes and is caused by and, where the figure is drawn for the effect of an exposure on an outcome, the part each variable plays, the paths between the two, and for each arrow the paths that run along it. Each path says whether it is causal, back-door or other, and whether it is open with nothing held fixed. They are worked out when `g.plot()` is called, by the functions that answer `g.instruments()` and `g.adjustment_sets()`, kept with the plot, and read without a run. Nothing printed or drawn changed.
-
-**Green.** The full routine: 4010 tests in 481 programs, 10 parts of 10. Both lints clean. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,463,991 bytes, 12 kB more. Conformance: the two digests of the kept causal-graph plot (its scene and its state) changed as meant and are stored; every printed page and drawn file is as it was. The build machine is green on step 39a and on the mended test of step 39.
-
-**For the owner.** One naming choice, taken on the recommendation and yours to overturn: the eleven parts and their order. A variable has the first that holds: exposure, outcome, mediator, common cause (latent common cause when not measured), instrument (with the variables it needs held fixed), common effect, cause of the exposure, cause of the outcome, effect of the outcome, effect of the exposure. Decision #350 named the first six; a graph has other variables, and the last five are for them. Dragging a variable (the same point) needs nothing more of the engine at this release: the viewer moves it in its own drawing and writes `at:` for the script, with #193 in Zemp Lite 0.5.
-
-**Next.** Step 40, `[function]` (model 2 · medium): `scatter(alpha:)`.
-
-## 21 December 2026, release 0.11.0, step 39c: an interaction named bare
-
-**Done.** A step added to the checklist for two small faults found while the first example project of #433 was written. `m.coef(educ:female)` is refused, rightly, since a name that is no plain name is given as text (Language Reference, section 7.2, "Term names"); but four help pages (`coef`, `p_values`, `ci`, `std_errors`) listed such names as if they could be written bare, and the refusal did not say how the name is given. The pages now say it, and the refusal says "a term with a colon in its name is given as text" with the name written out. And a call one of whose arguments is refused no longer has a result the checker goes on to judge: `-m.coef(educ:female)` was told first that a Mapping cannot be negated, and is now told the one thing that is wrong.
-
-**Green.** The full routine: 4011 tests in 481 programs, 10 parts of 10. Both lints clean. The browser side: worker 16, browser 1, measure 10. Conformance: every digest as stored. Two stored messages changed, each because its script had written `by:` for `group:`, a slip the old order of messages had hidden; the scripts are corrected and show the refusal they were written for. The build machine is green on step 39b.
-
-**For the owner.** Nothing to decide. The second finding of the same report (`zeff export replication` leaves out `paper/`, `refs.bib` and `README.md`, as its page says) is no fault now and belongs to the checklist of 0.15.0 with #433.
-
-**Next.** Step 40, `[function]` (model 2 · medium): `scatter(alpha:)`.
-
-## 21 December 2026, release 0.11.0, step 39d: three findings from the example studies
-
-**Done.** A second report of the planning session, each point tried first. (1) `fit.check` judged a regressor that removes part of the effect for that alone, so a mediator that another cause of the outcome acts on too was not said to open the path through that cause. Both are now said, in the table and as W0511 with the path named; the same holds below a mediator and below the outcome. (2) Two runs of one project at once could stop with Z0707 because each tried to create `output/`. A folder another run has just made is no longer a failure, here and wherever a run makes a folder, and two records begun in the same second take two numbers. (3) The page of the dataset `sleep` now says that its labels are the names Student printed, which are mistaken, with the reference.
-
-**Green.** The full routine: 4016 tests in 482 programs, 10 parts of 10. Both lints clean, the style, grammar and message checks clean. The browser side: worker 16, browser 1, measure 10. Conformance: one case changed as meant, the references of `sleep`, now three works. The validation record rebuilt: `check` is held by hand in 23 cases, from 15. The build machine is green on step 39c.
-
-**For the owner.** #434, new, due at 0.15.0: the labels of the two drugs in `sleep`. Recommended B, their right names, laevo-hyoscyamine and laevo-hyoscine. Until decided the labels stay as Student printed them. The check under an instrumented exposure still gives W0510 alone, as for every other path. #436, new, due at 0.12.0: `describe([wage, hours])` takes the list as `by:` and prints 200,457 lines. Recommended A, the variables first, as `summary` takes them.
-
-**Next.** Step 40, `[function]` (model 2 · medium): `scatter(alpha:)`.
+Step 39 was split in three. At 39 the scene of a plot says what each mark stands for (a bin's, a bar's and a box's count of rows, a counted bar's share, an estimate's standard error and p value) and which computation made a layer; on a figure of odds ratios the standard error is that of the ratio (#217). At 39a a kept plot is laid out again without a run under a view (limits along either axis, the other fitted, keys of a legend switched off), to the byte the picture of the script its Save writes (#350, points 3, 4 and 7). At 39b the scene of a causal graph says the part each variable plays, in eleven parts and their order, and the paths, causal, back-door or other, open or closed (#350, point 8). Step 39c made the refusal of `m.coef(educ:female)` say that such a name is given as text, and corrected four pages. Step 39d made `fit.check` say both things of a mediator that another cause acts on, let two runs of one project start at once, and corrected the page of `sleep`; it raised #434 (the labels of the two drugs in `sleep`, recommended B, due 0.15.0) and #436 (`describe` given a list without a name, recommended A, due 0.12.0). Each step was green on the routine, both lints, the browser side and the build machine; the routine stood at 4016 tests in 482 programs.
 
 ## 22 December 2026, release 0.11.0, step 40: `scatter(alpha:)`
 
@@ -185,3 +139,13 @@ Step 35 gave `zeff cite`, the references of everything a project's latest runs u
 **For the owner.** #438, new, due at 0.12.0: under the rules of #305 a code of 1 and 2 (`sleep`'s `group`) and a 1-to-5 questionnaire item read as measurements. Recommended B, two whole values of any size suggested as a code of two groups, with words to type; a scale left as a number, since that is a choice of analysis.
 
 **Next.** Step 42, `[engine]` (model 1 · high): project functions, signatures and boundaries.
+
+## 22 December 2026, release 0.11.0, step 42a: what a signature may name, and a body that could not be read
+
+**Done.** Step 42 is split in three in the checklist: 42a (this one), 42b (an Int made a Float where a function is entered and left, #347) and 42c (`Range` a type of its own, #346). At 42a: an error of reading inside a function's body is the message given, and the body is not checked for its types, so `i % 2 == 0` is answered with `%` and `mod(a, b)` and no longer with a wrong result type (#343); `Column<Category>` is a parameter's type and a result's (#345); a function may give a word to the parameter that takes it, a type name, or a named function, `List` and `Column` stand alone, a function literal given back or bound is refused with one help line, and `Failed` is no type of a signature (#348). Sections 3.7, 4 and 5.3 of the Language Reference say so, logged.
+
+**Green.** The full routine: 4034 tests in 484 programs, 10 parts of 10. Both lints and the style, grammar and message checks clean. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,483,371 bytes, 2 kB more. Conformance: every digest as stored. Two stored messages of other tests changed as meant. The build machine is green on step 41.
+
+**For the owner.** #439, new, due at 0.12.0: a column whose type is known only when the script runs is not held to the parameter's declared type, so a text column passes for a `Column<Category>`. Recommended A, the check made where the function is entered.
+
+**Next.** Step 42b, `[engine]` (model 1 · high): an Int made a Float at a function's boundary.

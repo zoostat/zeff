@@ -37,10 +37,21 @@ pub fn parse(file: &str, text: &str) -> Parsed {
     let lexed = lex(file, text);
     let lexer_found_unclosed = lexed.diagnostics.iter().any(|d| d.code == "Z0302");
     let mut parser = Parser::new(file, lexed.tokens, lexer_found_unclosed);
-    let script = parser.script();
+    let mut script = parser.script();
 
     let mut all = lexed.diagnostics.into_vec();
     all.extend(parser.diags.into_vec());
+    // A definition with an error of reading inside it was not read whole (open decision #343).
+    for item in &mut script.items {
+        if let Item::Fn(f) = item {
+            f.read_whole = !all.iter().any(|d| {
+                d.severity == zeff_diagnostics::Severity::Error
+                    && d.labels
+                        .first()
+                        .is_some_and(|l| f.span.start <= l.span.start && l.span.start < f.span.end)
+            });
+        }
+    }
     // A pragma is placed against the statements the parser found; where the file did not
     // parse, a statement may be missing from them, and only what the pragma says is checked.
     let parsed_whole = !all
@@ -593,7 +604,11 @@ impl<'a> Parser<'a> {
 
     fn item(&mut self) -> PResult<Item> {
         match self.kind() {
-            K::Keyword(Keyword::Fn) => Ok(Item::Fn(self.fn_def()?)),
+            // `fn(` begins a function literal, an expression (section 3.4, `fn_literal`); `fn`
+            // and a name begins a definition.
+            K::Keyword(Keyword::Fn) if !matches!(self.kind_at(1), K::LParen) => {
+                Ok(Item::Fn(self.fn_def()?))
+            }
             K::Keyword(Keyword::Use) => {
                 let start = self.span().start;
                 self.bump();
@@ -634,7 +649,9 @@ impl<'a> Parser<'a> {
             }
             K::Keyword(Keyword::Return) => self.return_statement(),
             K::Keyword(Keyword::Break | Keyword::Continue) => Ok(self.break_or_continue()),
-            K::Keyword(Keyword::Fn) if !top_level => Err(self.nested_fn()),
+            K::Keyword(Keyword::Fn) if !top_level && !matches!(self.kind_at(1), K::LParen) => {
+                Err(self.nested_fn())
+            }
             K::Keyword(Keyword::Use) if !top_level => Err(self.nested_use()),
             _ => {
                 let expr = self.expr()?;
@@ -907,6 +924,8 @@ impl<'a> Parser<'a> {
             ret,
             body: body?,
             span: self.span_from(first),
+            // Settled when the whole file is read, in `parse`.
+            read_whole: true,
         })
     }
 

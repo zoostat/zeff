@@ -11559,3 +11559,23 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **Found.** Two readings of the rules that the owner may want changed are put in the register as #438: a 1/2 code (`sleep`'s `group`) and a 1-to-5 item (`engagement`) read as measurements.
 
 **No new dependency.**
+
+## 22 December 2026: release 0.11.0, step 42a, what a signature may name, and a body that could not be read
+
+**Step 42 is split in three.** The five entries of the step reach the parser, the checker and every way a value comes to a function, and `Range` alone changes what a value can be. 42a holds what the checker decides (#343, #345, #348); 42b the change of an Int to a Float when a function is entered and left (#347); 42c `Range` (#346).
+
+**An error of reading a body (#343).** The parser marks a definition with an error of the lexer or the parser inside it as not read whole (`FnDef::read_whole`, settled when the whole file is read, by the place of each error). The checker still lowers such a body, so that the editor has it, and then drops everything it found in the definition, defaults included: the result type is not checked and neither is anything else, since what follows the error was never read and a name bound before it may have another type than the one written. The signature stands, so calls of the function are checked. Other definitions of the file are checked as ever.
+
+**A function literal as a statement.** `fn(x) x + n` at the start of a statement was read as a definition without a name and refused twice, as `fn` inside a block (Z0309) and for the missing name (Z0301). The grammar of section 3.4 makes a literal an expression, so `fn` followed by `(` is now read as one, in a script and in a block, and the checker says what is wrong with it (Z0205). Without this the returned literal of #348 would have been an error of reading, and its body unchecked by the rule above.
+
+**`Column<Category>` (#345).** `Category` is a type of the checker that stands only inside `Column<...>` in a signature. No expression has it: a category column is typed as a column whose values the checker does not know, as it was, so a parameter written `Column<Category>` is such a column inside the body and a call's result is one outside. What the declaration adds is the check where types are known: a `Column<Float>` given for it, or a body that gives a list, is refused. `Category` alone and inside `List<...>` are refused with their own message (Z0101), and the help of an unknown type lists the column types.
+
+**What a signature may name (#348).** (1) A word list as a result stood already; a `let` whose value is a call of a project function giving a word is refused, Z0206, whose page and meaning are widened from "nothing" to "nothing or a word". The refusal is of such a call alone, as the entry says: a word parameter bound inside a body still compares with text. (2) A type name bound, passed and given back stood already; tests hold it. (3) `List` and `Column` alone stood, but an item of a `List` was typed "an Any" and refused wherever a type was asked of it; an item read by index, by `for` or by `first` and `last` now has a type the checker does not know, as a field of `Record` alone has. (4) A literal that is the value of a body or of a `return`, through `if` and `case`, is Z0205; one help line now serves every misplaced literal. (5) `Failed` in a signature is Z0101, with the list type to write instead; a built-in's own file may still name it.
+
+**Codes.** No new code: Z0101 for a name that is no type of a signature (as "several types" already was), Z0205 for a literal out of place, Z0206 for what cannot be bound.
+
+**Not built, and why.** A value whose type the checker could not know, such as `d["c"]` of a frame without a known schema, is not held to a parameter's type when the script runs: a Str column goes into a `Column<Category>` parameter, as it goes into a `Column<Float>` one today. That is one question for every type and is put in the register (#439), not settled for `Category` alone.
+
+**Tests.** `crates/zeff-engine/tests/signatures_and_bodies.rs`: each entry's case first, with what was said before in its comment; the codes of the whole check, not only the first message; two snapshots of messages. Two stored messages of other tests changed as meant (the help of Z0205 and of an unknown type; a literal as a statement in a body, once Z0309).
+
+**No new dependency.**
