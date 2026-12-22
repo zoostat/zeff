@@ -849,6 +849,25 @@ impl<'a> Printer<'a> {
             .collect();
         // The statements lie between the two braces.
         let inside = (block.span.start + 1, block.span.end.saturating_sub(1));
+        // A value that begins with a minus sign may stand directly after `{` on its line and
+        // nowhere else in a block (section 3.1; Z0305; open decision #273). Such a first
+        // statement therefore stays on the line of the brace, and the statements after it
+        // take a line each. The formatter changes the layout and never the script, so it
+        // cannot put the value in brackets.
+        if let Some(first) = block.statements.first()
+            && matches!(first.kind, StmtKind::Expr(_))
+            && self.source(first.span).starts_with('-')
+        {
+            self.indent = base + INDENT;
+            self.put(" ");
+            self.statement(first);
+            let after = (first.span.end, inside.1);
+            self.sequence(&things[1..], after, base + INDENT, false, |printer, at| {
+                printer.statement(&block.statements[at + 1]);
+            });
+            self.close(base);
+            return;
+        }
         self.sequence(&things, inside, base + INDENT, false, |printer, at| {
             printer.statement(&block.statements[at]);
         });

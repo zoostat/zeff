@@ -1,0 +1,24 @@
+---
+source: packages/tier0/core/tests/case_default.rs
+expression: all
+---
+2 rows took the value of the `_` arm of the `case` because the condition `wage > 30` is NA there
+an arm whose condition is NA does not match. To keep a missing value missing, add an arm before it that asks with `is_missing`
+
+2 rows took the value of the `_` arm of the `case` because `wage` is NA there
+an arm whose condition is NA does not match. To keep a missing value missing, add a first arm, `is_missing(wage) => NA`
+
+2 rows took the value of the `_` arm of the `case` because `wage` or `hours` is NA there
+an arm whose condition is NA does not match. To keep a missing value missing, add a first arm, `is_missing(wage) || is_missing(hours) => NA`
+
+2 rows took the value of the `_` arm of the `case` because `a`, `b` or `c` is NA there
+an arm whose condition is NA does not match. To keep a missing value missing, add a first arm, `is_missing(a) || is_missing(b) || is_missing(c) => NA`
+
+1 row took the value of the `_` arm of the `case` because `wage` is NA there
+an arm whose condition is NA does not match. To keep a missing value missing, add a first arm, `is_missing(wage) => NA`
+
+2 rows took the value of the `_` arm of the `case` because a condition is NA there
+an arm whose condition is NA does not match. To keep a missing value missing, add an arm before it that asks with `is_missing`
+
+this `case` took the value of its `_` arm because the condition `wage > 30` is NA
+an arm whose condition is NA does not match. To keep a missing value missing, add an arm before it that asks with `is_missing`

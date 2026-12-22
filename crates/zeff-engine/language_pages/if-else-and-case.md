@@ -39,7 +39,7 @@ tabulate: the frame, band
 - `if` takes one `Bool`: a column or an `NA` is an error, never a guess.
 - An `else` stands on the line of the `}` before it, and an `if` used as a value must have one.
 - `case` checks its arms in order and the first true one wins. `_` catches the rest, and stands last.
-- An arm whose condition is `NA` does not match, so `_` catches a row with a missing value too. Give such rows an arm of their own first, as the example does. Without it the 211 rows with no wage would be counted as high.
+- An arm whose condition is `NA` does not match, so `_` catches a row with a missing value too. Give such rows an arm of their own first, as the example does. Without it the 211 rows with no wage would be counted as high, and a warning would count them (W0214).
 - Without `_`, a row that matches no arm is `NA`, and a warning gives the count.
 - Every arm gives the same type. A whole number and a decimal one join to a `Float`, and `NA` fits any type.
 

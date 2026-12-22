@@ -678,9 +678,10 @@ impl<'a> Parser<'a> {
         Abort
     }
 
-    /// A statement of a block that begins with a minus sign. It is Z0305, as any line that
-    /// begins with an operator is (Language Reference, section 3.1, the Statements row), and
-    /// the statement is given up. One case more is taken care of: where what follows the
+    /// A statement of a block that begins with a minus sign, on a line of its own or after
+    /// another statement. It is Z0305, as any line that begins with an operator is (Language
+    /// Reference, section 3.1, the Statements row), and the statement is given up. Directly
+    /// after the `{`, on its line, such a value is allowed, and `block` reads it. One case more is taken care of: where what follows the
     /// minus reads as an expression and is the last statement of its block, the expression
     /// is kept as that statement, so that the block still has its value when it is checked.
     /// Without it a block such as `{ -1.0 }` was left empty, the check said of the `if` or the
@@ -850,6 +851,11 @@ impl<'a> Parser<'a> {
         }
         self.bump();
         let mut statements = Vec::new();
+        // A value that begins with a minus sign is allowed directly after `{`, on the same
+        // line, `if p <= 0 { -Inf } else { p }`: nothing stands before it that it could
+        // continue (section 3.1, the Statements row; open decision #273). On a line of its
+        // own it is Z0305, as before.
+        let mut directly_after_the_brace = !self.at(&K::Newline);
         loop {
             self.skip_newlines();
             if self.at(&K::RBrace) {
@@ -859,7 +865,15 @@ impl<'a> Parser<'a> {
                 return Err(self.unexpected("`}`"));
             }
             let saved = self.depth;
-            match self.statement(false) {
+            let statement = if std::mem::take(&mut directly_after_the_brace) && self.at(&K::Minus) {
+                self.expr().map(|expr| Stmt {
+                    span: expr.span,
+                    kind: StmtKind::Expr(expr),
+                })
+            } else {
+                self.statement(false)
+            };
+            match statement {
                 Ok(statement) => {
                     self.statements.push(statement.span);
                     statements.push(statement);

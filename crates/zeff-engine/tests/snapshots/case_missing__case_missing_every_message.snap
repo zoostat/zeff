@@ -1,0 +1,77 @@
+---
+source: crates/zeff-engine/tests/case_missing.rs
+expression: all
+---
+== one variable
+let w = dataset(wages)
+let d = w.add(hi = case { wage > 30 => "high", _ => "low" })
+---- exit code 0
+warning[W0214]: 211 rows took the value of the `_` arm of the `case` because `wage` is NA there (line 2)
+  = help: an arm whose condition is NA does not match. To keep a missing value missing, add a first arm, `is_missing(wage) => NA`
+
+== two variables in one condition, and a third in the next
+let w = dataset(wages)
+let d = w.add(g = case { wage > 30 && hours > 40 => "a", exper > 10 => "b", _ => "c" })
+---- exit code 0
+warning[W0214]: 44 rows took the value of the `_` arm of the `case` because `wage`, `hours` or `exper` is NA there (line 2)
+  = help: an arm whose condition is NA does not match. To keep a missing value missing, add a first arm, `is_missing(wage) || is_missing(hours) || is_missing(exper) => NA`
+
+== a condition that is NA where its variable is not: the condition is quoted
+let w = dataset(wages)
+let lim = 30
+let d = w.add(hi = case { lag(wage) > lim => "high", _ => "low" })
+---- exit code 0
+warning[W0214]: 4,078 rows took the value of the `_` arm of the `case` because the condition `lag(wage) > lim` is NA there (line 3)
+  = help: an arm whose condition is NA does not match. To keep a missing value missing, add an arm before it that asks with `is_missing`
+
+== over one value
+let k = to(NA, Int)
+let y = case { k > 3 => "big", _ => "small" }
+y
+---- exit code 0
+small
+warning[W0214]: this `case` took the value of its `_` arm because the condition `k > 3` is NA (line 2)
+  = help: an arm whose condition is NA does not match. To keep a missing value missing, add an arm before it that asks with `is_missing`
+
+== over one value, two conditions
+let k = to(NA, Int)
+let y = case { k > 3 => "big", k < 0 => "below", _ => "small" }
+y
+---- exit code 0
+small
+warning[W0214]: this `case` took the value of its `_` arm because a condition is NA (line 2)
+  = help: an arm whose condition is NA does not match. To keep a missing value missing, add an arm before it that asks with `is_missing`
+
+== in a function of the project
+/// Pay in two bands.
+fn banded(data: Frame, v: Var) -> Frame {
+    data.add(band = case { v > 30 => "high", _ => "low" })
+}
+let w = dataset(wages)
+let d = w.banded(wage)
+d.where(band == "low").n_rows()
+---- exit code 0
+12376
+warning[W0214]: 211 rows took the value of the `_` arm of the `case` because the condition `v > 30` is NA there (line 6)
+  = help: an arm whose condition is NA does not match. To keep a missing value missing, add an arm before it that asks with `is_missing`
+
+== in `where`
+let w = dataset(wages)
+w.where(case { wage > 30 => true, _ => female == 1 }).n_rows()
+---- exit code 0
+12493
+warning[W0214]: 211 rows took the value of the `_` arm of the `case` because `wage` is NA there (line 2)
+  = help: an arm whose condition is NA does not match. To keep a missing value missing, add a first arm, `is_missing(wage) => NA`
+
+== as the check shows it
+let w = dataset(wages)
+let d = w.add(hi = case { wage > 30 => "high", _ => "low" })
+d.undefined_method()
+---- exit code 1
+error[Z0103]: no function is called `undefined_method`
+ --> scripts/main.zeff:3:3
+  |
+3 | d.undefined_method()
+  |   ^^^^^^^^^^^^^^^^ not a function of Zeff
+  |
+  = help: `zeff help` lists the functions of this release

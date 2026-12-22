@@ -92,6 +92,8 @@ frame: 2 rows × 1 variable
 warning[W0203]: "2026-02-30" could not be converted to Date and became NA (line 1)
   = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 note: 1 row dropped where `sold > to("2000-01-01", Date)` was NA. `f.where(is_missing(sold))` lists them (line 4)
+warning[W0214]: 1 row took the value of the `_` arm of the `case` because `sold` is NA there (line 6)
+  = help: an arm whose condition is NA does not match. To keep a missing value missing, add a first arm, `is_missing(sold) => NA`
 warning[W0206]: `recode`: 1950-01-01 is not a value of `sold` (line 9)
   = help: check the spelling or the type of the key. The other keys were applied
 note: `sold` recoded: 1 row changed (line 9)

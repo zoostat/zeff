@@ -141,7 +141,7 @@ control/check/stderr 78f09813226bf7ad
 control/schemas/stdout cbf29ce484222325
 control/schemas/stderr b848503fd91236e1
 control/case/stdout e1da583450dd1d79
-control/case/stderr 7a00247606c82a90
+control/case/stderr ebd7d8abbe8e17fc
 control/modules/stdout dfd3255f4fb8b4cf
 control/modules/stderr cbf29ce484222325
 control/methods/stdout 815e65838dcef72c
@@ -174,7 +174,7 @@ control/collections_seq/stdout 0004a4e7de00c74a
 control/collections_seq/stderr cbf29ce484222325
 control/collections_order/stdout 1966de83f4ac272c
 control/collections_order/stderr cbf29ce484222325
-control/iterate/stdout 1e578ed47248b4af
+control/iterate/stdout 8a3f7244cdb8b417
 control/iterate/stderr 2d27bb0cfcdfb59e
 control/for_draws/stdout b97664aa762d1efa
 control/for_draws/stderr cbf29ce484222325

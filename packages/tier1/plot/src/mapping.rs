@@ -238,6 +238,14 @@ impl Evaluator<'_, '_> {
                         if let Some(warning) = chosen.warning() {
                             self.ctx.message(warning);
                         }
+                        // The rows the catch-all took after a condition that was `NA`
+                        // (W0214), the condition quoted as the mapping wrote it.
+                        if let Some(first) = chosen.defaulted.arms.first()
+                            && let Some(warning) =
+                                chosen.defaulted_warning(&[], &arms[*first].written)
+                        {
+                            self.ctx.message(warning);
+                        }
                         chosen.value
                     }
                     Err(Failed::Other(refusal)) => return Err(refusal),

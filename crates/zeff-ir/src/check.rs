@@ -9581,7 +9581,8 @@ impl Checker<'_> {
     }
 
     /// The checks of `iterate` that its signature cannot say (Language Reference, section 5.5;
-    /// section 3.7, "Records"): `start:`, `step:` and `done:` are needed; the fields of `args:`
+    /// section 3.7, "Records"): `start:` and `step:` are needed, and `done:` or `max:`, since
+    /// without `done:` the passes are exactly `max:` (open decision #275); the fields of `args:`
     /// are the parameters of `step` after the state, by name and type; the fields `step` and
     /// `done` read from the state are fields of `start:`; `max:` written below 1 is refused; and
     /// the result has the type of `start:`, in a list under `keep: true`.
@@ -9591,7 +9592,7 @@ impl Checker<'_> {
         };
         let callee_span = call.callee_span;
         let arg = |i: usize| call.args.get(i).and_then(|a| a.as_ref());
-        for (i, name) in [(0, "start"), (1, "step"), (2, "done")] {
+        for (i, name) in [(0, "start"), (1, "step")] {
             if arg(i).is_none() {
                 self.report(
                     Diagnostic::error("Z0406", format!("`iterate` needs `{name}:`"))
@@ -9599,6 +9600,13 @@ impl Checker<'_> {
                         .help("usage: `iterate(start: Record, step: Fn(Record, ..) -> Record, done: Fn(Record, Record) -> Bool, args: Record, max: Int = 1000, keep: Bool = false)`"),
                 );
             }
+        }
+        if arg(2).is_none() && arg(4).is_none() {
+            self.report(
+                Diagnostic::error("Z0406", "`iterate` needs `done:` or `max:`")
+                    .primary(callee_span, "neither is given")
+                    .help("with `done:` the passes stop when it is true. With `max:` alone, `max: 100`, exactly that many passes are made"),
+            );
         }
         let start_ty = arg(0).map(|e| e.ty.clone());
         let start_fields: Option<Vec<(String, Ty)>> = match &start_ty {

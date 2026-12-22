@@ -193,6 +193,35 @@ fn a_line_break_typed_inside_a_statement_is_not_kept() {
 
 /// Rule 3: the three signals that keep a layout open.
 #[test]
+fn a_value_that_begins_with_a_minus_sign_stays_on_the_line_of_its_brace() {
+    // Section 3.1, the Statements row (open decision #273): such a value may stand directly
+    // after `{` on its line, and on a line of its own it is Z0305. A block that fits its
+    // line is written as any other.
+    gives(
+        "let x = if p <= 0 {-Inf} else {log(p)}\n",
+        "let x = if p <= 0 { -Inf } else { log(p) }\n",
+    );
+    // A block that is opened keeps the value beside the brace, where it parses, and the
+    // statements after it take a line each.
+    gives(
+        "let x = if a { -b\nlet c = 2\nc + 1 } else { 0 }\n",
+        "let x = if a { -b\n    let c = 2\n    c + 1\n} else {\n    0\n}\n",
+    );
+    // Too long for its line: broken after an operator, as any long expression is.
+    gives(
+        "let a_long_name_for_a_value = if x > 0 { -x * 1000000 + 2000000 * x - 3000000 * x * x * x + 123456789 } else { x }\n",
+        "let a_long_name_for_a_value = if x > 0 { -x * 1000000 + 2000000 * x - 3000000 * x * x * x +\n        123456789\n} else {\n    x\n}\n",
+    );
+    // A comment after the value stays on its line, at the column of such comments.
+    let commented = formatted("let x = if a { -b // the sign turned\n} else { 0 }\n");
+    let mut lines = commented.lines();
+    let first = lines.next().unwrap();
+    assert!(first.starts_with("let x = if a { -b ") && first.ends_with("// the sign turned"));
+    assert_eq!(lines.collect::<Vec<_>>(), ["} else {", "    0", "}"]);
+    assert_eq!(formatted(&commented), commented);
+}
+
+#[test]
 fn the_three_signals_keep_a_layout_open() {
     // A line break right after an opening bracket: the members one to a line.
     gives(

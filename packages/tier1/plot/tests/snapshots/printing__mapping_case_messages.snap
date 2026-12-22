@@ -48,6 +48,8 @@ error[Z0401]: an expression mapped to an aesthetic cannot use `mean`, a function
   = help: a mapping is computed from variables, numbers, the operators, `case` and the functions of `core`, `time` and `text`, as in `log(wage)`, `wage / hours` or `year(hired)`. Compute anything else with `add` first and map the new variable
 
 == a_frame_that_cannot_give_the_condition
+warning[W0214]: 211 rows took the value of the `_` arm of the `case` because the condition `wage > 10` is NA there (line 2)
+  = help: an arm whose condition is NA does not match. To keep a missing value missing, add an arm before it that asks with `is_missing`
 error[Z0221]: `>` compares values of one type, but these are text and a number
  --> scripts/main.zeff:2:66
   |

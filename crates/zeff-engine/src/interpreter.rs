@@ -2607,6 +2607,22 @@ impl<'a> Interpreter<'a> {
         match outcome {
             Ok(chosen) => {
                 messages.extend(chosen.warning());
+                if let Some(first) = chosen.defaulted.arms.first() {
+                    let written = |k: usize| {
+                        let span = arms[k].condition.as_ref().map_or(arms[k].span, |c| c.span);
+                        (
+                            span,
+                            self.source.text()[span.start..span.end].trim().to_string(),
+                        )
+                    };
+                    let names = self.missing_in(arms, &chosen.defaulted);
+                    let (span, text) = written(*first);
+                    messages.extend(
+                        chosen
+                            .defaulted_warning(&names, &text)
+                            .map(|warning| warning.in_file(self.script).primary(span, "NA here")),
+                    );
+                }
                 Ok(chosen.value)
             }
             Err(Failed::Other(refusal)) => Err(refusal),
@@ -2626,6 +2642,52 @@ impl<'a> Interpreter<'a> {
                 Err(fail(cases::diagnostic(&trouble, self.script, at, text)))
             }
         }
+    }
+
+    /// The variables whose `NA` sent rows of a `case` to its catch-all (W0214): those written
+    /// in the conditions that were `NA`, in the order written, that are `NA` in one of the
+    /// rows at least. Empty when they do not account for every row (a condition on
+    /// `lag(wage)` is `NA` where `wage` is not), or when the `case` is not over the rows of
+    /// the frame in scope, and the message then quotes the condition.
+    fn missing_in(&self, arms: &[Arm], defaulted: &zeff_core::cases::Defaulted) -> Vec<String> {
+        let Some(receiver) = self.receivers.last() else {
+            return Vec::new();
+        };
+        let table = &receiver.current().table;
+        let mut names: Vec<String> = Vec::new();
+        for k in &defaulted.arms {
+            let Some(condition) = &arms[*k].condition else {
+                continue;
+            };
+            zeff_ir::walk::expr(condition, &mut |found| {
+                let zeff_ir::walk::Found::Expr(expr) = found else {
+                    return;
+                };
+                let (ExprKind::Var(name)
+                | ExprKind::VarOrBound { name, .. }
+                | ExprKind::FrameName { name, .. }) = &expr.kind
+                else {
+                    return;
+                };
+                let missing = table.column(name).is_some_and(|column| {
+                    defaulted
+                        .rows
+                        .iter()
+                        .any(|r| *r < column.len() && column.is_na(*r))
+                });
+                if missing && !names.contains(name) {
+                    names.push(name.clone());
+                }
+            });
+        }
+        let accounted = defaulted.rows.iter().all(|r| {
+            names.iter().any(|name| {
+                table
+                    .column(name)
+                    .is_some_and(|column| *r < column.len() && column.is_na(*r))
+            })
+        });
+        if accounted { names } else { Vec::new() }
     }
 
     /// A variable named to a function inside a definition (`mean(spend)`): noted as read by
@@ -3026,8 +3088,10 @@ impl<'a> Interpreter<'a> {
     }
 
     /// `iterate` (Language Reference, section 5.5): `step(state, ..args)` until `done(old, new)`
-    /// is true or `max:` passes, the final state returned, or every state under `keep: true`;
-    /// the number of passes is a note under the result, and stopping at `max:` is W0805. Every
+    /// is true or `max:` passes, the final state returned, or every state under `keep: true`,
+    /// the starting one first; the number of passes is a note under the result, and stopping
+    /// at `max:` is W0805. Without `done:` the passes are exactly `max:`, with neither the
+    /// note nor the warning (open decision #275). Every
     /// pass keeps the fields of `start:` (Z0401 otherwise), and `done` must answer true or false
     /// (Z0203 on NA).
     fn run_iterate(
@@ -3064,14 +3128,18 @@ impl<'a> Interpreter<'a> {
                 call.callee_span,
             )));
         };
-        let Some(Value::Function(done)) = take(2) else {
-            return Err(fail(at(
-                Diagnostic::error(
-                    "Z9001",
-                    "internal error: this is a bug in Zeff, not in your script (`iterate` without a stopping function)",
-                ),
-                call.callee_span,
-            )));
+        let done = match take(2) {
+            Some(Value::Function(done)) => Some(done),
+            None => None,
+            Some(_) => {
+                return Err(fail(at(
+                    Diagnostic::error(
+                        "Z9001",
+                        "internal error: this is a bug in Zeff, not in your script (`done:` of `iterate` is not a function)",
+                    ),
+                    call.callee_span,
+                )));
+            }
         };
         let args: Vec<(String, Value)> = match take(3) {
             Some(Value::Record(fields)) => fields,
@@ -3167,7 +3235,11 @@ impl<'a> Interpreter<'a> {
         let script = self.script;
         let at = move |d: Diagnostic, span: Span| d.in_file(script).primary(span, "in this call");
         let mut state = start;
+        // Under `keep: true` the list begins with the starting state, as a path does.
         let mut states: Vec<Value> = Vec::new();
+        if keep {
+            states.push(Value::Record(state.clone()));
+        }
         let mut passes: i64 = 0;
         let mut converged = false;
         for pass in 1..=max {
@@ -3219,16 +3291,21 @@ impl<'a> Interpreter<'a> {
                     ));
                 }
             }
-            let stop = match self.apply(
-                &done,
-                vec![
-                    Some(Value::Record(state.clone())),
-                    Some(Value::Record(new.clone())),
-                ],
-                done_span,
-                printed,
-                messages,
-            )? {
+            let asked = match &done {
+                // Without `done:` the passes are exactly `max:`.
+                None => Value::Bool(false),
+                Some(done) => self.apply(
+                    done,
+                    vec![
+                        Some(Value::Record(state.clone())),
+                        Some(Value::Record(new.clone())),
+                    ],
+                    done_span,
+                    printed,
+                    messages,
+                )?,
+            };
+            let stop = match asked {
                 Value::Bool(b) => b,
                 Value::Na => {
                     return Err(fail(
@@ -3254,7 +3331,8 @@ impl<'a> Interpreter<'a> {
             passes = pass;
             if recorded {
                 let kept = Self::state_json(&new);
-                self.pass_closes("next", None, Some(kept), Some(stop), messages, None);
+                let answered = done.as_ref().map(|_| stop);
+                self.pass_closes("next", None, Some(kept), answered, messages, None);
             }
             if keep {
                 states.push(Value::Record(new.clone()));
@@ -3270,7 +3348,7 @@ impl<'a> Interpreter<'a> {
                 "{} until done",
                 passes_text(passes)
             )));
-        } else {
+        } else if done.is_some() {
             messages.push(
                 Diagnostic::warning(
                     "W0805",
@@ -7023,7 +7101,7 @@ impl LoopRecorder {
 struct IterateParts {
     start: Vec<(String, Value)>,
     step: FunctionValue,
-    done: FunctionValue,
+    done: Option<FunctionValue>,
     further: Vec<Option<Value>>,
     max: i64,
     keep: bool,

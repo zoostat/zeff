@@ -328,7 +328,8 @@ pub fn functions() -> Vec<Function> {
         },
         // `iterate(start:, step:, done:, ...)` is run by the interpreter, which calls the step
         // and the stopping function it is given (Language Reference, section 5.5); the entry here
-        // carries its page and signature.
+        // carries its page and signature. Without `done:` the passes are exactly `max:` (open
+        // decision #275).
         Function {
             spec: FunctionSpec {
                 name: "iterate",
@@ -355,6 +356,7 @@ pub fn functions() -> Vec<Function> {
                         "max: below 1, or a step whose record gains or loses a field of the state",
                     ),
                     DiagnosticDecl::new("Z0203", "done gave NA where true or false was needed"),
+                    DiagnosticDecl::new("Z0406", "neither done: nor max: is given"),
                 ],
                 help: zeff_registry::help_page!("../help/iterate.md"),
                 accuracy: None,

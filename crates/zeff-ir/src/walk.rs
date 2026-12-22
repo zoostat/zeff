@@ -41,6 +41,11 @@ pub fn walk<'p>(
     }
 }
 
+/// Walk one expression and what is written inside it.
+pub fn expr<'p>(expr: &'p Expr, tell: &mut dyn FnMut(Found<'p>)) {
+    expr_walk(expr, tell);
+}
+
 fn function_walk<'p>(function: &'p Function, tell: &mut dyn FnMut(Found<'p>)) {
     tell(Found::Function {
         span: function.span,

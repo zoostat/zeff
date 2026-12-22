@@ -5282,6 +5282,8 @@ One behaviour was found that no reader would see. Section 5.1 of the Language Re
 
 *Decided (27 November 2026).* Shown the entry, the owner said: "A: keep it, warn". The rule of section 5.1 stands: an arm whose condition is `NA` does not match, and the row goes on to the next arm or to `_`. From 0.11.0, when rows reach `_` because an earlier arm's condition was `NA`, a warning counts them, names the variables whose `NA` sent them there, and suggests a first arm `is_missing(x) => ...`. The opening of 0.11.0 places it in that release's checklist as a step of its own; its code and text, the sentence added to section 5.1 and the row added to section 11 are written at that step and logged here, with the stored outputs that gain the warning.
 
+*Built (23 December 2026, release 0.11.0, step 45a).* The warning is W0214, "211 rows took the value of the `_` arm of the `case` because `wage` is NA there", with the help "add a first arm, `is_missing(wage) => NA`". A row that `_` leaves `NA` is not counted; the variables are named when they account for every row, and the condition is quoted otherwise; a `case` over one value is told of as well. Sections 5.1 and 11 are amended, logged. No stored output of a shipped example gained the warning but those written for it.
+
 **The owner's decision (27 November 2026).** Shown the four options set side by side in the real font files, he answered "A, from JetBrains Mono". A letter the label face lacks is taken from JetBrains Mono, letter by letter, in the same line; #222 stands as decided. Step 4 of release 0.10.0 is split: 4a, the renderer sets one line in two faces (the widths, the SVG and PNG outlines, the PDF's text), on the faces of today and with its own tests; 4b, the faces change and every stored figure is drawn again. Section 7.6 of the Language Reference is amended at 4b for both, logged then.
 
 ### 240. The everyday data options left after 1.0
@@ -6424,6 +6426,8 @@ Z0319 requires every function in a module of `functions/` to carry the full page
 
 *Recommendation.* A. Either way the silent `Nothing` is a fault, to be fixed as engineering at once, so that the line gives Z0305 or its value.
 
+*Built (23 December 2026, release 0.11.0, step 45a).* As A. `zeff fmt` keeps such a value on the line of its brace when it opens the block, since a line of its own is where it is refused. Section 3.1 is amended, logged.
+
 ### 274. Formulas built inside a project function
 
 A `Var` parameter stands for its variable in a formula (`fn f(data: Frame, y: Var)` with `data.reg(y ~ educ)` fits `age ~ educ` for `f(age)`), but a `Vars` or `Terms` parameter does not: `reg(z ~ x)` with `x: Vars` or `x: Terms` is refused, "no variable `x`" (Z0101). Nor can a function change the outcome of a formula it is given, or write to the column a `Var` parameter names (`update(y = work)` makes a column called `y`). The logistic regression must therefore be called with its internal working response as the outcome, `logit_fit(work ~ educ + exper + female, y: union)`.
@@ -6440,6 +6444,8 @@ A `Var` parameter stands for its variable in a formula (`fn f(data: Frame, y: Va
 Section 5.5 offers `keep: true` "for a simulated path or a sampler's chain", but such a run must pass a `done:` that is never true and then warns at its end, "iterate stopped at max: 20,000 passes without done becoming true" (W0805); the kept list begins after the starting state, where R's `Reduce(accumulate = TRUE)` begins with it.
 
 *Recommendation.* A: `done:` becomes optional; without it `iterate` runs exactly `max:` passes and gives no W0805; with `keep: true` the list begins with the starting state. Section 5.5 is amended in that point when it is built.
+
+*Built (23 December 2026, release 0.11.0, step 45a).* As A, with one rule more: a call with neither `done:` nor `max:` is refused (Z0406), since the passes would be the 1,000 of the default, unasked. Section 5.5 is amended, logged.
 
 ### 276. Words reserved for later use that are everyday words of statistics
 

@@ -2895,6 +2895,28 @@ fn a_mapping_computes_a_case_as_add_does() {
 }
 
 #[test]
+fn a_case_in_a_mapping_counts_the_rows_its_catch_all_took_after_na() {
+    // W0214 (open decision #239), by the kernel that computes a `case` in a script: the 211
+    // rows with no wage are drawn at 0, and the warning says so. The condition is quoted
+    // as the mapping wrote it.
+    const W: &str = "let w = dataset(wages)\n";
+    let text = printed(&format!(
+        "{W}w.plot(x: educ, y: case {{ wage > 30 => 1, _ => 0 }}).points()\n"
+    ));
+    assert!(
+        text.contains(
+            "warning[W0214]: 211 rows took the value of the `_` arm of the `case` because the condition `wage > 30` is NA there"
+        ),
+        "{text}"
+    );
+    // A catch-all that leaves them missing says nothing of them.
+    let text = printed(&format!(
+        "{W}w.plot(x: educ, y: case {{ wage > 100 => 100, _ => wage }}).points()\n"
+    ));
+    assert!(!text.contains("W0214"), "{text}");
+}
+
+#[test]
 fn every_message_of_a_case_in_a_mapping() {
     let mut all = String::new();
     for (name, script) in [

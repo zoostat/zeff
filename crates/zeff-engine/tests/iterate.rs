@@ -106,10 +106,12 @@ fn keep_true_gives_every_state_in_order() {
         "{NEWTON}let path = iterate(start: {{x: 1.0}}, step: newton, args: {{a: 9.0}}, done: close, keep: true)\npath\n"
     ));
     assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
-    // A list of records prints one record per line: as many lines as passes.
+    // A list of records prints one record per line: the starting state, then one line for
+    // each pass (open decision #275: the list begins with the starting state, as a path does).
     let lines: Vec<&str> = out.output.stdout.lines().collect();
-    assert_eq!(lines[0], "{x: 5}", "{:?}", lines);
-    let passes = lines.len();
+    assert_eq!(lines[0], "{x: 1}", "{:?}", lines);
+    assert_eq!(lines[1], "{x: 5}", "{:?}", lines);
+    let passes = lines.len() - 1;
     assert!(
         out.output
             .stderr
@@ -118,9 +120,86 @@ fn keep_true_gives_every_state_in_order() {
         out.output.stderr
     );
     stored("Newton's square root of 9, with every state kept").agreed(
-        "the first state, x: 5, and as many states as the note counts passes",
+        "the starting state, x: 1, the first pass, x: 5, and one state more than the note counts passes",
+        3,
+    );
+}
+
+/// A step that needs no stopping rule: one period of x → x / 2 + 1, counted in `t`.
+const HALVE: &str =
+    "/// One period.\nfn period(s: Record) -> Record { {t: s.t + 1, x: s.x / 2 + 1} }\n";
+
+#[test]
+fn without_done_the_passes_are_exactly_max() {
+    // Open decision #275: a loop of fixed length, with neither the note of the passes nor
+    // the warning that `done` never became true.
+    let out = run(&format!(
+        "{HALVE}let ended = iterate(start: {{t: 0, x: 0.0}}, step: period, max: 10)\nended.t\nended.x\n"
+    ));
+    assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+    assert_eq!(out.output.stderr, "");
+    // The same ten steps, made here.
+    let mut x = 0.0_f64;
+    for _ in 0..10 {
+        x = x / 2.0 + 1.0;
+    }
+    assert_eq!(x, 1.998046875);
+    assert_eq!(out.output.stdout, "10\n1.99805\n");
+    let out = run(&format!(
+        "{HALVE}iterate(start: {{t: 0, x: 0.0}}, step: period, max: 10).x == 1.998046875\n"
+    ));
+    assert_eq!(out.output.stdout, "true\n", "{}", out.output.stderr);
+    // One pass.
+    let out = run(&format!(
+        "{HALVE}iterate(start: {{t: 0, x: 0.0}}, step: period, max: 1)\n"
+    ));
+    assert_eq!(
+        (out.output.stdout.as_str(), out.output.stderr.as_str()),
+        ("t: 1\nx: 1\n", "")
+    );
+    stored("a loop of fixed length, without `done:`").agreed(
+        "ten periods of x / 2 + 1 from 0 give 1.998046875 exactly, as the same steps made in the test, with no note and no warning",
         2,
     );
+}
+
+#[test]
+fn without_done_a_kept_path_has_the_start_and_max_states_more() {
+    let out = run(&format!(
+        "{HALVE}let path = iterate(start: {{t: 0, x: 0.0}}, step: period, max: 4, keep: true)\npath\nlen(path)\npath[1].x\npath[5].x\n"
+    ));
+    assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+    assert_eq!(out.output.stderr, "");
+    assert_eq!(
+        out.output.stdout,
+        "{t: 0, x: 0}\n{t: 1, x: 1}\n{t: 2, x: 1.5}\n{t: 3, x: 1.75}\n{t: 4, x: 1.875}\n5\n0\n1.875\n"
+    );
+    stored("a kept path of fixed length").agreed(
+        "the starting state and the four after it, 0, 1, 1.5, 1.75 and 1.875",
+        5,
+    );
+}
+
+#[test]
+fn done_or_max_is_needed() {
+    // With neither, the passes would be the 1,000 of the default, unasked.
+    let out = run(&format!(
+        "{HALVE}iterate(start: {{t: 0, x: 0.0}}, step: period)\n"
+    ));
+    assert_eq!(out.exit_code, 1);
+    assert!(
+        out.output
+            .stderr
+            .starts_with("error[Z0406]: `iterate` needs `done:` or `max:`"),
+        "{}",
+        out.output.stderr
+    );
+    // With `done:` alone the limit is the default, as before.
+    let out = run(&format!(
+        "{NEWTON}iterate(start: {{x: 1.0}}, step: newton, args: {{a: 2.0}}, done: close).x\n"
+    ));
+    assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+    stored("edge cases").edge("neither `done:` nor `max:`", "refused, Z0406");
 }
 
 #[test]
@@ -203,7 +282,7 @@ fn the_checks_at_the_call() {
         "refused, Z0209",
     );
     edge.edge("`max:` of nought", "refused, Z0401");
-    edge.edge("`step:` and `done:` left out", "refused, Z0406");
+    edge.edge("`step:`, `done:` and `max:` left out", "refused, Z0406");
 }
 
 #[test]
@@ -265,6 +344,11 @@ fn every_message_of_iterate() {
         ("start_lacks_field", format!("{NEWTON}iterate(start: {{y: 1.0}}, step: newton, args: {{a: 2.0}}, done: close)\n")),
         ("max_below_one", format!("{NEWTON}iterate(start: {{x: 1.0}}, step: newton, args: {{a: 2.0}}, done: close, max: 0)\n")),
         ("options_missing", "iterate(start: {x: 1.0})\n".to_string()),
+        ("done_and_max_missing", format!("{HALVE}iterate(start: {{t: 0, x: 0.0}}, step: period)\n")),
+        ("without_done", format!("{HALVE}iterate(start: {{t: 0, x: 0.0}}, step: period, max: 3)\n")),
+        ("without_done_kept", format!("{HALVE}iterate(start: {{t: 0, x: 0.0}}, step: period, max: 3, keep: true)\n")),
+        ("kept_until_done", format!("{NEWTON}iterate(start: {{x: 1.0}}, step: newton, args: {{a: 2.0}}, done: close, keep: true)\n")),
+        ("done_that_is_not_a_function", format!("{HALVE}let never = false\niterate(start: {{t: 0, x: 0.0}}, step: period, done: never, max: 3)\n")),
         ("step_adds_field", "/// Grows.\nfn grow(s: Record) -> Record { {x: s.x, extra: 1} }\n/// Never.\nfn never(old: Record, new: Record) -> Bool { false }\niterate(start: {x: 1.0}, step: grow, done: never, max: 3)\n".to_string()),
         ("step_drops_field", "/// Shrinks.\nfn shrink(s: Record) -> Record { {x: s.x} }\n/// Never.\nfn never(old: Record, new: Record) -> Bool { false }\niterate(start: {x: 1.0, k: 2}, step: shrink, done: never, max: 3)\n".to_string()),
         ("done_na", "/// Keeps NA.\nfn blanked(s: Record) -> Record { {x: NA * 1.0} }\n/// Compares with NA.\nfn cmp(old: Record, new: Record) -> Bool { new.x > 0 }\niterate(start: {x: 1.0}, step: blanked, done: cmp)\n".to_string()),
@@ -346,12 +430,27 @@ proptest! {
         let note = out.output.stderr.lines().find(|l| l.contains("until done")).expect("the note");
         let passes: usize = note.split_whitespace().nth(1).expect("a count").replace(',', "").parse().expect("a number");
         let script = format!(
-            "{NEWTON}let path = iterate(start: {{x: 1.0}}, step: newton, args: {{a: {a:?}}}, done: close, max: 200, keep: true)\npath[{passes}].x == {a:?}.sqrt() || true\nattempt(path[{}]).is(Failed)\n",
-            passes + 1
+            "{NEWTON}let path = iterate(start: {{x: 1.0}}, step: newton, args: {{a: {a:?}}}, done: close, max: 200, keep: true)\npath[1].x == 1\npath[{}].x == r_of_the_last\nattempt(path[{}]).is(Failed)\n",
+            passes + 1,
+            passes + 2
+        ).replace("r_of_the_last", &format!("iterate(start: {{x: 1.0}}, step: newton, args: {{a: {a:?}}}, done: close, max: 200).x"));
+        let out = run(&script);
+        prop_assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+        prop_assert_eq!(out.output.stdout, "true\ntrue\ntrue\n", "{}", out.output.stderr);
+    }
+
+    /// Without `done:` the passes are exactly `max:`: the state counts them, the kept path
+    /// has one state more, and its last state is the state returned without `keep:`.
+    #[test]
+    fn a_loop_of_fixed_length_makes_exactly_max_passes(max in 1i64..40) {
+        let script = format!(
+            "/// Adds one.\nfn inc(s: Record) -> Record {{ {{n: s.n + 1}} }}\nlet ended = iterate(start: {{n: 0}}, step: inc, max: {max})\nlet path = iterate(start: {{n: 0}}, step: inc, max: {max}, keep: true)\nended.n\nlen(path)\npath[1].n\npath[{}].n\n",
+            max + 1
         );
         let out = run(&script);
         prop_assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
-        prop_assert_eq!(out.output.stdout, "true\ntrue\n", "{}", out.output.stderr);
+        prop_assert_eq!(out.output.stderr.as_str(), "");
+        prop_assert_eq!(out.output.stdout, format!("{max}\n{}\n0\n{max}\n", max + 1));
     }
 
     /// Stopping at `max:` returns the state after exactly `max:` passes and warns.

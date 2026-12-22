@@ -438,20 +438,38 @@ fn syntax_errors_have_their_codes() {
 }
 
 #[test]
-fn a_value_of_a_block_that_begins_with_a_minus_sign_is_refused_once_and_kept() {
-    // Section 3.1, the Statements row: a statement of a block may not begin with a minus
-    // sign, and that is Z0305. The fault (open decision #273): the statement was dropped,
-    // the block was left empty, and the check then said that the `if` or the function gives
-    // no value, a second message that stood first on the line. The message is still Z0305,
-    // alone, and the block keeps what follows the sign as its value.
+fn a_value_of_a_block_that_begins_with_a_minus_sign() {
+    // Section 3.1, the Statements row, as open decision #273 amended it: a value that begins
+    // with a minus sign is allowed directly after `{`, on the same line. Elsewhere in a block
+    // a statement may not begin with a minus sign, and that is Z0305, alone: where the
+    // statement is the last of its block, the block keeps what follows the sign as its value,
+    // so that no second message says the block gives nothing.
     let in_a_function =
         "/// a\nfn f(p: Float) -> Float { if p <= 0 { -1.0 } else { p } }\nf(0.5)\n";
-    assert_eq!(codes(in_a_function), ["Z0305"], "{}", render(in_a_function));
+    assert_eq!(codes(in_a_function), [""; 0], "{}", render(in_a_function));
     let bound = "let x = if 1 > 0 { -1.0 } else { 2.0 }\n";
-    assert_eq!(codes(bound), ["Z0305"], "{}", render(bound));
+    assert_eq!(codes(bound), [""; 0], "{}", render(bound));
     let kept = sexp::script(&parse("a.zeff", bound).script);
     assert!(kept.contains("(neg 1.0)"), "{kept}");
-    // On a line of its own, as the last statement of the block: the same.
+    // The whole expression is the value, and a statement may follow it.
+    let longer = "let x = if a { -b + 2 * c } else { 2.0 }\n";
+    assert_eq!(codes(longer), [""; 0], "{}", render(longer));
+    let two = "let x = if a { -b\n    c\n} else { 2.0 }\n";
+    assert_eq!(codes(two), [""; 0], "{}", render(two));
+    // In a function written in place, and in a loop's block.
+    assert_eq!(
+        codes("let ys = map(xs, fn(x) if x > 1 { -x } else { x })\n"),
+        [""; 0]
+    );
+    assert_eq!(codes("for i in 1..2 { -i }\n"), [""; 0]);
+    // After the brace but on the next line, it begins a line: refused.
+    let below = "let x = if a {\n    -b\n} else {\n    2.0\n}\n";
+    assert_eq!(codes(below), ["Z0305"], "{}", render(below));
+    // Only the first statement of a block stands directly after its brace: a minus on a
+    // later line of a block that began on the brace's line is refused as any other.
+    let later = "let x = if a { let b = 2\n    -b\n} else {\n    2.0\n}\n";
+    assert_eq!(codes(later), ["Z0305"], "{}", render(later));
+    // On a line of its own, as the last statement of the block: refused, and kept.
     let lines = "let x = if a {\n    let b = 2\n    -b\n} else {\n    2.0\n}\n";
     assert_eq!(codes(lines), ["Z0305"], "{}", render(lines));
     assert!(sexp::script(&parse("a.zeff", lines).script).contains("(neg b)"));
@@ -459,9 +477,13 @@ fn a_value_of_a_block_that_begins_with_a_minus_sign_is_refused_once_and_kept() {
     let wrapped = "/// a\nfn g(a: Float) -> Float {\n    let c = a\n    - 2\n    c\n}\n";
     assert_eq!(codes(wrapped), ["Z0305"], "{}", render(wrapped));
     assert!(!sexp::script(&parse("a.zeff", wrapped).script).contains("neg"));
-    // Nothing after the sign that reads as a value: the one message, and no second.
+    // Nothing after the sign that reads as a value. Directly after the brace the sign is
+    // allowed, so what is missing is the value (Z0301). On a line of its own, the one
+    // message, and no second.
     let bare = "let x = if a { - } else { 2.0 }\n";
-    assert_eq!(codes(bare), ["Z0305"], "{}", render(bare));
+    assert_eq!(codes(bare), ["Z0301"], "{}", render(bare));
+    let bare_below = "let x = if a {\n    -\n} else { 2.0 }\n";
+    assert_eq!(codes(bare_below), ["Z0305"], "{}", render(bare_below));
     // At the top level nothing changes: the statement is given up.
     let top = "let y = 3\n-1.0\nlet z = 4\n";
     assert_eq!(codes(top), ["Z0305"], "{}", render(top));

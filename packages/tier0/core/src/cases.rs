@@ -8,6 +8,11 @@
 //! matches is `NA`, and is counted. What a value has to say of its rows is said of the rows
 //! its arm decides, which `choose_over` tells the evaluator (release 0.8.0, step 20k).
 //!
+//! An arm whose condition is `NA` does not match, so a row with a missing value goes on to
+//! the next arm and, where there is one, to the catch-all `_`, which gives it a value as if
+//! every condition had been false. Those rows are counted too, with the arms whose `NA` sent
+//! them on (open decision #239, release 0.11.0, step 45), and W0214 tells of them.
+//!
 //! The kernel asks for the parts of the arms it needs, so that whoever holds the arms
 //! evaluates them: the interpreter, for a `case` in a script, and the `plot` package, for one
 //! kept in a mapping (open decision #107, option B). Both get the same values, the same
@@ -67,6 +72,19 @@ pub struct Chosen {
     pub unmatched: usize,
     /// Whether a condition was a column, so that the `case` ran row by row.
     pub by_rows: bool,
+    /// The rows the catch-all `_` gave a value to after a condition that was `NA`.
+    pub defaulted: Defaulted,
+}
+
+/// The rows that reached the catch-all `_` because an earlier arm's condition was `NA`
+/// there, and were given a value that is not `NA`. A row the catch-all leaves `NA` is not
+/// among them: its missing value stayed missing.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Defaulted {
+    /// The rows, counted from 0 and in order; for a `case` over single values, row 0.
+    pub rows: Vec<usize>,
+    /// The arms whose condition was `NA` in one of those rows at least, in order.
+    pub arms: Vec<usize>,
 }
 
 impl Chosen {
@@ -87,6 +105,44 @@ impl Chosen {
         Some(
             Diagnostic::warning("W0208", message).help("add a last arm for the rest, `_ => value`"),
         )
+    }
+
+    /// W0214 for the rows the catch-all `_` gave a value to after a condition that was
+    /// `NA`, `None` when there is none. `names` are the variables whose `NA` sent the rows
+    /// there, when whoever evaluated the arms can tell, and `condition` is the first of the
+    /// conditions that were `NA`, as the script wrote it.
+    pub fn defaulted_warning(&self, names: &[String], condition: &str) -> Option<Diagnostic> {
+        let rows = self.defaulted.rows.len();
+        if rows == 0 {
+            return None;
+        }
+        let quoted: Vec<String> = names.iter().map(|name| format!("`{name}`")).collect();
+        let cause = match (quoted.as_slice(), self.defaulted.arms.len()) {
+            ([], 1) => format!("the condition `{condition}` is NA"),
+            ([], _) => "a condition is NA".to_string(),
+            ([one], _) => format!("{one} is NA"),
+            ([first @ .., last], _) => format!("{} or {last} is NA", first.join(", ")),
+        };
+        let message = if self.by_rows {
+            format!(
+                "{} took the value of the `_` arm of the `case` because {cause} there",
+                plural_rows(rows)
+            )
+        } else {
+            format!("this `case` took the value of its `_` arm because {cause}")
+        };
+        let apart = if names.is_empty() {
+            "add an arm before it that asks with `is_missing`".to_string()
+        } else {
+            let asked: Vec<String> = names
+                .iter()
+                .map(|name| format!("is_missing({name})"))
+                .collect();
+            format!("add a first arm, `{} => NA`", asked.join(" || "))
+        };
+        Some(Diagnostic::warning("W0214", message).help(format!(
+            "an arm whose condition is NA does not match. To keep a missing value missing, {apart}"
+        )))
     }
 }
 
@@ -113,15 +169,31 @@ pub fn choose_over<E>(
         value,
         unmatched: 0,
         by_rows: false,
+        defaulted: Defaulted::default(),
     };
+    // The arms so far whose condition was `NA`.
+    let mut na: Vec<usize> = Vec::new();
     for (k, has_condition) in conditions.iter().enumerate() {
         if !has_condition {
-            return Ok(one(part(Part::Value(k)).map_err(Failed::Other)?));
+            let value = part(Part::Value(k)).map_err(Failed::Other)?;
+            let defaulted = if na.is_empty() || matches!(value, Value::Na) {
+                Defaulted::default()
+            } else {
+                Defaulted {
+                    rows: vec![0],
+                    arms: na,
+                }
+            };
+            return Ok(Chosen {
+                defaulted,
+                ..one(value)
+            });
         }
         match part(Part::Condition(k)).map_err(Failed::Other)? {
             Value::Bool(true) => return Ok(one(part(Part::Value(k)).map_err(Failed::Other)?)),
-            Value::Bool(false) | Value::Na => {}
-            Value::Column(column) => return by_rows(conditions, k, column, part, decides),
+            Value::Bool(false) => {}
+            Value::Na => na.push(k),
+            Value::Column(column) => return by_rows(conditions, k, column, &na, part, decides),
             other => {
                 return Err(Failed::Trouble(Box::new(Trouble::Condition {
                     arm: k,
@@ -134,14 +206,17 @@ pub fn choose_over<E>(
         value: Value::Na,
         unmatched: 1,
         by_rows: false,
+        defaulted: Defaulted::default(),
     })
 }
 
-/// `case` row by row, from the arm `start` whose condition, `first`, is a column.
+/// `case` row by row, from the arm `start` whose condition, `first`, is a column. `na_before`
+/// are the arms before it whose one condition was `NA`, which is so of every row.
 fn by_rows<E>(
     conditions: &[bool],
     start: usize,
     first: zeff_columns::Column,
+    na_before: &[usize],
     mut part: impl FnMut(Part) -> Result<Value, E>,
     mut decides: impl FnMut(usize, &[usize], usize),
 ) -> Result<Chosen, Failed<E>> {
@@ -151,6 +226,11 @@ fn by_rows<E>(
     let mut remaining = rows;
     let mut values: Vec<Option<Value>> = vec![None; conditions.len()];
     let mut first = Some(first);
+    // For each arm, the rows not yet decided in which its condition was `NA`.
+    let mut na: Vec<Vec<usize>> = vec![Vec::new(); conditions.len()];
+    for k in na_before {
+        na[*k] = (0..rows).collect();
+    }
     for (k, has_condition) in conditions.iter().enumerate().skip(start) {
         if remaining == 0 {
             break;
@@ -164,7 +244,11 @@ fn by_rows<E>(
             };
             match value {
                 Value::Bool(true) => (0..rows).filter(|r| chosen[*r].is_none()).collect(),
-                Value::Bool(false) | Value::Na => Vec::new(),
+                Value::Bool(false) => Vec::new(),
+                Value::Na => {
+                    na[k] = (0..rows).filter(|r| chosen[*r].is_none()).collect();
+                    Vec::new()
+                }
                 Value::Column(column) => {
                     let Some(bools) = column.as_bools() else {
                         return trouble(Trouble::Condition {
@@ -179,11 +263,18 @@ fn by_rows<E>(
                             rows,
                         });
                     }
-                    bools
-                        .enumerate()
-                        .filter(|(r, b)| *b == Some(true) && chosen[*r].is_none())
-                        .map(|(r, _)| r)
-                        .collect()
+                    let mut covers = Vec::new();
+                    for (r, b) in bools.enumerate() {
+                        if chosen[r].is_some() {
+                            continue;
+                        }
+                        match b {
+                            Some(true) => covers.push(r),
+                            Some(false) => {}
+                            None => na[k].push(r),
+                        }
+                    }
+                    covers
                 }
                 other => {
                     return trouble(Trouble::Condition {
@@ -256,10 +347,27 @@ fn by_rows<E>(
         },
         None => return trouble(Trouble::Mixed { start }),
     };
+    // The rows the catch-all gave a value to after a condition that was `NA` there.
+    let to_the_rest =
+        |r: usize| chosen[r].is_some_and(|k| !conditions[k]) && !matches!(per_row[r], Value::Na);
+    let mut defaulted = Defaulted::default();
+    let mut among = vec![false; rows];
+    for (k, rows_of_arm) in na.iter().enumerate() {
+        let mut any = false;
+        for r in rows_of_arm.iter().copied().filter(|r| to_the_rest(*r)) {
+            among[r] = true;
+            any = true;
+        }
+        if any {
+            defaulted.arms.push(k);
+        }
+    }
+    defaulted.rows = (0..rows).filter(|r| among[*r]).collect();
     Ok(Chosen {
         value,
         unmatched: remaining,
         by_rows: true,
+        defaulted,
     })
 }
 
