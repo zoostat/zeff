@@ -2442,3 +2442,9 @@ Open decision #305 (decided 3 December 2026), point 4, applied. One row is new: 
 ## 22 December 2026 — zeff_open_decisions.md: a code of two values other than 0 and 1, and a short scale, read as measurements by `suggest_kinds` (#438, new)
 
 Raised at step 41 of release 0.11.0, from R's reading of the shipped files. Under the rules of #305, `sleep`'s `group`, coded 1 and 2, and the six items of `engagement`, each 1 to 5, read as measurements. Recommended B, two whole values of any size suggested as a code of two groups, due at 0.12.0. No normative text changes.
+
+## 22 December 2026 — zeff_open_decisions.md: #438 decided
+
+The owner: "Record #438 as recommended". B is taken: `suggest_kinds` suggests a whole-number variable of two values other than 0 and 1 as a code of two groups, labelled with two words to be typed over, so that `sleep`'s `group` (1 and 2) is no longer read as a measurement. 0 and 1 stay yes / no, and a short scale such as a questionnaire's 1 to 5 stays a number. Built at 0.12.0.
+
+No normative text changes now. Point 2 of #305 and the page of `suggest_kinds` are amended at the step that builds it, logged.
