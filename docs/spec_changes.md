@@ -2424,3 +2424,9 @@ No normative text changes now. Section 5 of the Zemp Specification is amended at
 ## 22 December 2026 — zeff_open_decisions.md: a list of variables written to `describe` without a name (#436, new)
 
 Raised after step 39d of release 0.11.0. `wages.describe([wage, hours])` takes the list as `by:` and prints 200,457 lines, where `summary` takes such a list as the variables to summarise. Recommended A, `describe` takes the variables first as `summary` does, due at 0.12.0 with #265. No normative text changes.
+
+## 22 December 2026 — zeff_open_decisions.md: mathematics in Paper's Insert menu (#437, new)
+
+The owner asked for mathematical and statistical notation, equations of several lines and matrices in Paper's Insert menu and, shown a mockup, recorded it. Insert's one Equation item gives way to a part headed Mathematics: inline, displayed and numbered equations, aligned lines, cases, a matrix by its size and brackets, 27 pieces of statistical notation, 16 whole formulas, symbols, structures, and a page of Typst beside LaTeX. A numbered equation is labelled, and the paper's first writes the line that numbers equations. Zemp Lite 0.6, beside Zeff 0.12.0.
+
+No normative text changes now. Point 1 of #303 and section 5 of the Zemp Specification are amended at the step that builds it, logged.
