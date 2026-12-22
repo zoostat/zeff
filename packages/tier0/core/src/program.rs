@@ -49,19 +49,25 @@ fn code_of(ctx: &CallContext<'_>, args: &Args, name: &str) -> Result<Option<Stri
 
 fn warn(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let message = message(&args);
-    ctx.message(match code_of(ctx, &args, "warn")? {
-        Some(code) => Diagnostic::warning(&code, message),
-        None => Diagnostic::plain_warning(message),
-    });
+    ctx.message(
+        match code_of(ctx, &args, "warn")? {
+            Some(code) => Diagnostic::warning(&code, message),
+            None => Diagnostic::plain_warning(message),
+        }
+        .written(),
+    );
     Ok(Value::Nothing)
 }
 
 fn note(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let message = message(&args);
-    ctx.message(match code_of(ctx, &args, "note")? {
-        Some(code) => Diagnostic::note(&code, message),
-        None => Diagnostic::plain_note(message),
-    });
+    ctx.message(
+        match code_of(ctx, &args, "note")? {
+            Some(code) => Diagnostic::note(&code, message),
+            None => Diagnostic::plain_note(message),
+        }
+        .written(),
+    );
     Ok(Value::Nothing)
 }
 

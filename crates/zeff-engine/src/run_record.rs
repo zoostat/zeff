@@ -109,6 +109,9 @@ pub struct Message {
     pub code: String,
     pub severity: String,
     pub message: String,
+    /// For a note of a step inside a project function, the function: the note is kept here
+    /// and was not printed (open decision #284).
+    pub inside: Option<String>,
 }
 
 /// A warning a pragma silenced, with the reason the pragma gives.
@@ -692,6 +695,7 @@ impl Record {
                                 ),
                                 ("severity", Json::text(&message.severity)),
                                 ("message", Json::text(&message.message)),
+                                ("inside", Json::optional_text(message.inside.as_deref())),
                             ])
                         })
                         .collect(),
@@ -918,6 +922,7 @@ impl Record {
                     code: optional_text_at(message, "code")?.unwrap_or_default(),
                     severity: text_at(message, "severity")?,
                     message: text_at(message, "message")?,
+                    inside: inside_at(message)?,
                 })
             })?,
             silenced: list_at(&json, "silenced", |silenced| {
@@ -1047,7 +1052,16 @@ fn message_json(message: &Message) -> Json {
         ),
         ("severity", Json::text(&message.severity)),
         ("message", Json::text(&message.message)),
+        ("inside", Json::optional_text(message.inside.as_deref())),
     ])
+}
+
+/// The member `inside` of a message, which a record written before release 0.11.0 lacks.
+fn inside_at(message: &Json) -> Option<Option<String>> {
+    match message.get("inside") {
+        None => Some(None),
+        Some(_) => optional_text_at(message, "inside"),
+    }
 }
 
 fn message_read(json: &Json) -> Option<Message> {
@@ -1061,6 +1075,7 @@ fn message_read(json: &Json) -> Option<Message> {
         code: optional_text_at(json, "code")?.unwrap_or_default(),
         severity: text_at(json, "severity")?,
         message: text_at(json, "message")?,
+        inside: inside_at(json)?,
     })
 }
 
@@ -1173,6 +1188,7 @@ fn message(statement: Option<usize>, said: &Said) -> Message {
         code: said.code.clone(),
         severity: said.severity.to_string(),
         message: said.message.clone(),
+        inside: said.inside.clone(),
     }
 }
 

@@ -435,7 +435,8 @@ pub(crate) fn engine_text(engine: &crate::run_record::Build) -> String {
 }
 
 /// A message in one line, by its first: `note[W0703] at line 3: today() read the clock`. Its
-/// file is named where it is not the run's script.
+/// file is named where it is not the run's script, and a note of a step inside a project
+/// function, which the run kept and did not print, names the function.
 pub(crate) fn message_text(message: &crate::run_record::Message, script: &str) -> String {
     let code = if message.code.is_empty() {
         String::new()
@@ -448,7 +449,13 @@ pub(crate) fn message_text(message: &crate::run_record::Message, script: &str) -
         _ => String::new(),
     };
     let first = message.message.lines().next().unwrap_or_default();
-    format!("{}{code}{place}: {first}", message.severity)
+    match &message.inside {
+        Some(function) => format!(
+            "{}{code}{place}, not printed, inside `{function}`: {first}",
+            message.severity
+        ),
+        None => format!("{}{code}{place}: {first}", message.severity),
+    }
 }
 
 /// What a statement gave, as the table of a shown run says it: `not run`, `failed`, its type

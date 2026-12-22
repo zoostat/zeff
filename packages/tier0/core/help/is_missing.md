@@ -8,10 +8,11 @@ Whether a value is missing: `true` for `NA` and `false` for anything else, inclu
 the empty text. It is the test to write where `x == NA` would not do: a comparison with `NA` is
 always `NA` (section 4.1 of the Language Reference), so it never selects anything. Given a column,
 `is_missing` applies row by row and returns a column of Bools with no `NA` in it, which is what
-`where` needs to keep or drop the rows with gaps. R has `is.na`. Stata has `missing`.
+`where` needs to keep or drop the rows with gaps. Inside a function it also says whether the
+caller left out an optional variable, `group: Var?`. R has `is.na`. Stata has `missing`.
 
 ## Arguments
-- x: A value of any computable type (Bool, Int, Float or Str), or a column of one.
+- x: A value of any computable type (Bool, Int, Float or Str), or a column of one. Inside a function, also an optional variable or list of variables of that function.
 
 ## Value
 A Bool, or a column of Bools when `x` is a column.
@@ -73,3 +74,19 @@ frame: 5 rows × 6 variables, panel worker × year
   3       19   2014   35.49    33.5       1   false
   4       19   2015   26.07    58.2       2   false
   5       19   2016      NA      30       3   true
+
+// Inside a function, whether the caller named the optional variable. The rows with no wage are set aside first.
+> /// The mean of a variable, or of the rows where a 0/1 group is 1.
+> fn mean_in(data: Frame, var: Var, group: Var?) -> Float {
+>     if is_missing(group) { data.mean(var) } else { data.where(group == 1).mean(var) }
+> }
+> let pay = dataset(wages).drop_missing([wage])
+note: 211 rows with NA in wage dropped (line 10)
+
+// The group left out, so the mean of every row.
+> pay.mean_in(wage)
+27.3695
+
+// With the group named, the mean of its rows.
+> pay.mean_in(wage, group: female)
+25.437

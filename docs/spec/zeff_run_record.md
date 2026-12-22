@@ -114,7 +114,7 @@ Only the options that bear on what a run gives.
 
 ## 6. Messages
 
-Every error, warning and note the run printed, in the order printed: first those of the check, before any statement ran, then each statement's. A warning printed once for many cases is one item, as it was printed. A warning that `--deny-warnings` refused is here as the error it was made.
+Every error, warning and note the run printed, in the order printed: first those of the check, before any statement ran, then each statement's. Among a statement's are the notes the engine raised on the steps inside a project function, which the run did not print (Language Reference, section 10.2): each names its function in `inside`. A warning printed once for many cases is one item, as it was printed. A warning that `--deny-warnings` refused is here as the error it was made.
 
 *Members of `messages`.*
 
@@ -126,6 +126,7 @@ Every error, warning and note the run printed, in the order printed: first those
 | `code` | text or null | The code, `W1001`; null for a note that has none |
 | `severity` | text | `error`, `warning` or `note` |
 | `message` | text | The message's own sentence, without its code, its place and its advice |
+| `inside` | text or null | For a note of a step inside a project function, the function: the note is kept here and was not printed. Null for a message that was printed |
 
 A message is kept in full. One that quotes rows of the data, as an error of the data does, holds those values (Language Reference, section 11.1).
 
@@ -321,6 +322,7 @@ However many passes a loop makes, at most 300 are kept: every pass of a loop of 
 | `code` | text or null | As in section 6 |
 | `severity` | text | As in section 6 |
 | `message` | text | As in section 6 |
+| `inside` | text or null | As in section 6 |
 
 ### Partial runs
 

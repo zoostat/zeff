@@ -1,0 +1,57 @@
+---
+source: crates/zeff-engine/tests/function_bodies.rs
+expression: all
+---
+==== /// A share.
+fn share(data: Frame, var: Var) -> Float {
+    if is_missing(var) { 0.0 } else { data.mean(var) }
+}
+dataset(sleep).share(extra)
+---- exit code 1
+error[Z0401]: `x` of `is_missing` must be a Bool, Int, Float, Str, Date or DateTime, but this is a Var
+ --> scripts/main.zeff:3:19
+  |
+3 |     if is_missing(var) { 0.0 } else { data.mean(var) }
+  |                   ^^^ a Var
+  |
+  = help: only an optional parameter, as in `group: Var?`, can be asked whether the caller left it out. Inside a frame's method, `is_missing(x)` tests the values of a column
+
+==== /// A share.
+fn share(data: Frame, var: Var = extra) -> Float {
+    if is_missing(var) { 0.0 } else { data.mean(var) }
+}
+dataset(sleep).share()
+---- exit code 1
+error[Z0401]: `x` of `is_missing` must be a Bool, Int, Float, Str, Date or DateTime, but this is a Var
+ --> scripts/main.zeff:3:19
+  |
+3 |     if is_missing(var) { 0.0 } else { data.mean(var) }
+  |                   ^^^ a Var
+  |
+  = help: only an optional parameter, as in `group: Var?`, can be asked whether the caller left it out. Inside a frame's method, `is_missing(x)` tests the values of a column
+
+==== /// A count.
+fn count_of(data: Frame, of: Vars) -> Int {
+    if is_missing(of) { 0 } else { data.select(of).n_cols() }
+}
+dataset(sleep).count_of([extra])
+---- exit code 1
+error[Z0401]: `x` of `is_missing` must be a Bool, Int, Float, Str, Date or DateTime, but this is a Vars
+ --> scripts/main.zeff:3:19
+  |
+3 |     if is_missing(of) { 0 } else { data.select(of).n_cols() }
+  |                   ^^ a Vars
+  |
+  = help: only an optional parameter, as in `group: Var?`, can be asked whether the caller left it out. Inside a frame's method, `is_missing(x)` tests the values of a column
+
+==== for v in vars(extra) {
+    print(is_missing(v))
+}
+---- exit code 1
+error[Z0401]: `x` of `is_missing` must be a Bool, Int, Float, Str, Date or DateTime, but this is a Var
+ --> scripts/main.zeff:2:22
+  |
+2 |     print(is_missing(v))
+  |                      ^ a Var
+  |
+  = help: only an optional parameter, as in `group: Var?`, can be asked whether the caller left it out. Inside a frame's method, `is_missing(x)` tests the values of a column

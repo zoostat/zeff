@@ -10,7 +10,9 @@ Language Reference), is hidden by `zeff run --quiet`, and is kept in the run rec
 exists (release 0.11.0). With `code:` the note carries a warning's code, `note[W0703]: ...`, so
 that a function written in Zeff can raise the note of section 11 that its page declares. A code
 no warning has is an error (Z0401). `note` returns nothing: it is a statement, and its result
-cannot be bound or passed on (Z0206). R has `message`.
+cannot be bound or passed on (Z0206). Inside a function of the project, `note` is how the
+function tells its caller something: the engine's own notes on the steps of the body go to the
+run record and are not printed. R has `message`.
 
 ## Arguments
 - message: The text to print, a Str.

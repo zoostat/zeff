@@ -124,6 +124,9 @@ pub struct Said {
     /// a statement's are at the statement.
     pub file: Option<String>,
     pub line: Option<u32>,
+    /// For a note of a step inside a project function, the function: the note was not
+    /// printed (open decision #284).
+    pub inside: Option<String>,
 }
 
 impl Said {
@@ -138,6 +141,7 @@ impl Said {
             message: message.message.clone(),
             file: None,
             line: None,
+            inside: message.inside.clone(),
         }
     }
 }
@@ -1272,6 +1276,7 @@ impl<'a> Interpreter<'a> {
             code: said.code,
             severity: said.severity.to_string(),
             message: said.message,
+            inside: said.inside,
         }
     }
 
@@ -1599,7 +1604,9 @@ impl<'a> Interpreter<'a> {
                     let error = crate::pragmas::denied(message);
                     statement_errors.push_str(&error.short(Some(line)));
                     first_refused.get_or_insert_with(|| message.clone());
-                } else {
+                } else if message.inside.is_none() {
+                    // A note of a step inside a project function is in the record alone
+                    // (open decision #284).
                     statement_errors.push_str(&message.short(Some(line)));
                 }
             }
@@ -3254,6 +3261,22 @@ impl<'a> Interpreter<'a> {
         let raised_from = messages.len();
         let result = self.eval_block(&f.body, printed, messages);
         self.silence(f.span.start, raised_from, messages);
+        // A project function prints as a built-in does (open decision #284): the notes the
+        // engine raised on the steps of its body are kept in the record of the run and are not
+        // printed. What the body says itself with `note` is printed, and so is every warning.
+        // A function written where it is used, `fn(x) ...`, is a part of the line it stands
+        // on; a built-in written in Zeff places its notes at the call.
+        if !allow_columns && !f.name.starts_with("fn(") {
+            for message in &mut messages[raised_from..] {
+                if message.severity == Severity::Note
+                    && !message.written
+                    && message.inside.is_none()
+                    && zeff_core::runtime::withdrawn(message).is_none()
+                {
+                    message.inside = Some(f.name.clone());
+                }
+            }
+        }
         let result = result?;
         let result = match self.jump.take() {
             Some(Jump::Return(value)) => value,
@@ -6535,6 +6558,7 @@ fn once_for_the_statement(messages: &mut Vec<Diagnostic>) {
                 && messages[later].message == messages[at].message
                 && messages[later].help == messages[at].help
                 && messages[later].labels == messages[at].labels
+                && messages[later].inside == messages[at].inside
             {
                 messages.remove(later);
                 times += 1;
@@ -6562,7 +6586,9 @@ fn once_for_the_statement(messages: &mut Vec<Diagnostic>) {
         while later < messages.len() {
             match append_note(&messages[later]) {
                 // The next step of the chain: it adds below what this one ended with.
-                Some((more, under, what)) if under == below + added => {
+                Some((more, under, what))
+                    if under == below + added && messages[later].inside == messages[at].inside =>
+                {
                     added += more;
                     times += 1;
                     for part in what {
@@ -6831,6 +6857,7 @@ fn once_for_the_passes(messages: &mut Vec<Diagnostic>, from: usize, made: usize,
                 && messages[later].message == messages[at].message
                 && messages[later].help == messages[at].help
                 && messages[later].labels == messages[at].labels
+                && messages[later].inside == messages[at].inside
             {
                 messages.remove(later);
                 times += 1;

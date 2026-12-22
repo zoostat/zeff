@@ -375,6 +375,8 @@ fn message_json(kept: &KeptMessage) -> Json {
             ),
         ),
         ("mark", Json::optional_text(message.mark.as_deref())),
+        ("written", Json::Bool(message.written)),
+        ("inside", Json::optional_text(message.inside.as_deref())),
     ])
 }
 
@@ -430,6 +432,8 @@ fn message_of_json(json: &Json) -> Option<KeptMessage> {
             fixes,
             mark: optional_text(json.get("mark")?)?,
             chain: Vec::new(),
+            written: json.get("written")?.as_bool()?,
+            inside: optional_text(json.get("inside")?)?,
         },
     })
 }

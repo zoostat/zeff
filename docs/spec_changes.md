@@ -2473,6 +2473,14 @@ Open decision #346 (taken as recommended, A, on 13 December 2026), applied. Sect
 
 A new row of the table of types: a range is written as its two ends, `from` and `to`, and its items never. Version 1 of the schema has not been released, so its number stands. Found by measuring: a run from the command line keeps what each statement gave, and a range under a name was written to the record as the list of its items, at 4 GB for twenty million.
 
+## 22 December 2026 — zeff_language_reference.md, sections 3.7, 4.1, 5.3 and 10.2: what the body of a function can ask and say (#341, #344, #284; release 0.11.0, step 43a)
+
+Three open decisions (taken as recommended, A, on 13 December 2026), applied. #341: section 4.1, the row "Testing", and section 5.3, the row "Optional without a default", say that `is_missing` tells whether an optional variable or list of variables was left out, and that any other variable given to it outside a frame's method is Z0401. #344: section 3.7, "Words and types", says that the body of a function compares a word parameter with text, and that a text written there that is none of the parameter's words is Z0403 when the script is checked. #284: section 5.3, the row "Effects", and section 10.2 say that the notes the engine raises on the steps inside a project function are kept in the run record and are not printed, while the function's own `note` and every warning are.
+
+## 22 December 2026 — zeff_run_record.md, sections 6 and 10: the member `inside` of a message (#284; release 0.11.0, step 43a)
+
+A message of the record, of a statement and of a loop's pass, has a new member, `inside`: for a note of a step inside a project function it names the function, and the note was not printed. It is null for every message that was printed. Section 6 now says that the list holds these notes beside what the run printed. A member added to version 1, as section 1 allows; a record written before it reads as before.
+
 ## 22 December 2026 — zeff_open_decisions.md: #436 decided
 
 The owner: "Record #436 as recommended". A is taken: `describe` takes the variables to describe first, as `summary` does, `data.describe(vars, by:)`, so that `wages.describe([wage, hours])` describes the two variables instead of grouping by them. A script that groups with a bare argument, `d.describe(female)`, is rewritten `d.describe(by: female)` at 0.12.0, a breaking change listed in its notes. A limit for tables parted by `by:`, as #314 sets for plots, is put to the owner at the opening of 0.12.0.

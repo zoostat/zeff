@@ -84,6 +84,12 @@ pub struct Diagnostic {
     /// a pass of a loop, the pass and what the loop variable held (C22 of open decision #175).
     /// Empty for anything else.
     pub chain: Vec<Link>,
+    /// Whether the script wrote it, with `note` or `warn`, and the engine did not raise it.
+    pub written: bool,
+    /// For a note the engine raised on a step inside a project function, the function: such
+    /// a note is kept in the record of the run and is not printed, so that a project function
+    /// prints as a built-in does (open decision #284). `None` for every other message.
+    pub inside: Option<String>,
 }
 
 /// A link of the chain an error came through.
@@ -174,6 +180,8 @@ impl Diagnostic {
             fixes: Vec::new(),
             mark: None,
             chain: Vec::new(),
+            written: false,
+            inside: None,
         }
     }
 
@@ -200,6 +208,12 @@ impl Diagnostic {
     /// (Language Reference, section 5.4); the engine's warnings carry a code.
     pub fn plain_warning(message: impl Into<String>) -> Self {
         Self::new(Severity::Warning, "", message)
+    }
+
+    /// A message the script wrote, with `note` or `warn`.
+    pub fn written(mut self) -> Self {
+        self.written = true;
+        self
     }
 
     /// The file the labels refer to.

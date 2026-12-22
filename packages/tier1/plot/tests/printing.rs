@@ -3088,12 +3088,18 @@ fn the_notes_of_a_statement_are_those_of_the_plot_it_ends_with() {
         [format!("{na}, the same for each of 2 passes (line 2)")],
         "the note of the rows dropped, said once for the passes (release 0.8.0, step 8o), and no other"
     );
-    assert_eq!(
-        notes(&format!(
-            "{head}/// A plot by industry.\nfn drawn(data: Frame) -> Plot {{\n    data.plot(x: educ, y: wage, color: industry).points().scale(color: viridis)\n}}\nlet q = w.drawn()\n"
-        )),
-        [format!("{na} (line 6)")]
+    // The notes of the steps inside a function are kept in the record of the run and are not
+    // printed (open decision #284): the one kept is the plot's, and the stale one is gone.
+    let in_a_function = format!(
+        "{head}/// A plot by industry.\nfn drawn(data: Frame) -> Plot {{\n    data.plot(x: educ, y: wage, color: industry).points().scale(color: viridis)\n}}\nlet q = w.drawn()\n"
     );
+    assert_eq!(notes(&in_a_function), Vec::<String>::new());
+    let kept: Vec<(Option<String>, String)> = run(&in_a_function).output.statements[1]
+        .said
+        .iter()
+        .map(|said| (said.inside.clone(), format!("note: {}", said.message)))
+        .collect();
+    assert_eq!(kept, [(Some("drawn".to_string()), na.to_string())]);
 }
 
 #[test]

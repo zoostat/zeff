@@ -51,7 +51,8 @@ expression: text
       "line": 2,
       "code": null,
       "severity": "note",
-      "message": "data/wages.csv read as CSV: 6 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories"
+      "message": "data/wages.csv read as CSV: 6 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories",
+      "inside": null
     },
     {
       "statement": 2,
@@ -59,7 +60,8 @@ expression: text
       "line": 2,
       "code": null,
       "severity": "note",
-      "message": "1 value of wage read as NA: 1 empty cell"
+      "message": "1 value of wage read as NA: 1 empty cell",
+      "inside": null
     },
     {
       "statement": 3,
@@ -67,7 +69,8 @@ expression: text
       "line": 3,
       "code": null,
       "severity": "note",
-      "message": "lfs:more.csv read as CSV: 3 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories"
+      "message": "lfs:more.csv read as CSV: 3 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories",
+      "inside": null
     },
     {
       "statement": 4,
@@ -75,7 +78,8 @@ expression: text
       "line": 4,
       "code": "W1006",
       "severity": "warning",
-      "message": "2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 4, 6)"
+      "message": "2 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 4, 6)",
+      "inside": null
     },
     {
       "statement": 8,
@@ -83,7 +87,8 @@ expression: text
       "line": 8,
       "code": null,
       "severity": "note",
-      "message": "3 of 6 rows sampled with seed 7"
+      "message": "3 of 6 rows sampled with seed 7",
+      "inside": null
     },
     {
       "statement": 10,
@@ -91,7 +96,8 @@ expression: text
       "line": 11,
       "code": "W0703",
       "severity": "note",
-      "message": "now() read the clock: 2026-11-22T14:03:22"
+      "message": "now() read the clock: 2026-11-22T14:03:22",
+      "inside": null
     },
     {
       "statement": 11,
@@ -99,7 +105,8 @@ expression: text
       "line": 12,
       "code": null,
       "severity": "note",
-      "message": "merge: 3 rows matched, 3 left rows unmatched, 0 right rows unmatched"
+      "message": "merge: 3 rows matched, 3 left rows unmatched, 0 right rows unmatched",
+      "inside": null
     },
     {
       "statement": 11,
@@ -107,7 +114,8 @@ expression: text
       "line": 12,
       "code": null,
       "severity": "note",
-      "message": "saved output/joined.csv, 6 rows × 5 variables"
+      "message": "saved output/joined.csv, 6 rows × 5 variables",
+      "inside": null
     },
     {
       "statement": 12,
@@ -115,7 +123,8 @@ expression: text
       "line": 13,
       "code": "W0201",
       "severity": "warning",
-      "message": "1 row with NA in wage was skipped, the same for each of 2 passes"
+      "message": "1 row with NA in wage was skipped, the same for each of 2 passes",
+      "inside": null
     },
     {
       "statement": 13,
@@ -123,7 +132,8 @@ expression: text
       "line": 16,
       "code": "Z0001",
       "severity": "error",
-      "message": "seven rows"
+      "message": "seven rows",
+      "inside": null
     }
   ],
   "silenced": [
@@ -635,7 +645,8 @@ expression: text
                   "line": null,
                   "code": "W0201",
                   "severity": "warning",
-                  "message": "1 row with NA in wage was skipped"
+                  "message": "1 row with NA in wage was skipped",
+                  "inside": null
                 }
               ],
               "duration_us": 0
@@ -657,7 +668,8 @@ expression: text
                   "line": null,
                   "code": "W0201",
                   "severity": "warning",
-                  "message": "1 row with NA in wage was skipped"
+                  "message": "1 row with NA in wage was skipped",
+                  "inside": null
                 }
               ],
               "duration_us": 0

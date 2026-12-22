@@ -1,0 +1,64 @@
+---
+source: crates/zeff-engine/tests/function_bodies.rs
+expression: all
+---
+==== print("before")
+/// A spread, with a typo in the word tested.
+fn spread(data: Frame, var: Var, by: sd | iqr = sd) -> Float {
+    if by == "sdd" { data.sd(var) } else { data.iqr(var) }
+}
+dataset(sleep).spread(extra)
+---- exit code 1
+error[Z0403]: expected one of sd, iqr, found "sdd"
+ --> scripts/main.zeff:4:14
+  |
+4 |     if by == "sdd" { data.sd(var) } else { data.iqr(var) }
+  |              ^^^^^ not a word of `by`
+  |
+  = help: did you mean "sd"?
+
+==== /// A spread.
+fn spread(data: Frame, var: Var, by: sd | iqr = sd) -> Float {
+    if by != "IQR" { data.sd(var) } else { data.iqr(var) }
+}
+dataset(sleep).spread(extra)
+---- exit code 1
+error[Z0403]: expected one of sd, iqr, found "IQR"
+ --> scripts/main.zeff:3:14
+  |
+3 |     if by != "IQR" { data.sd(var) } else { data.iqr(var) }
+  |              ^^^^^ not a word of `by`
+  |
+  = help: did you mean "iqr"?
+
+==== /// A spread.
+fn spread(data: Frame, var: Var, by: sd | iqr = sd) -> Float {
+    if "range" == by { data.sd(var) } else { data.iqr(var) }
+}
+dataset(sleep).spread(extra)
+---- exit code 1
+error[Z0403]: expected one of sd, iqr, found "range"
+ --> scripts/main.zeff:3:8
+  |
+3 |     if "range" == by { data.sd(var) } else { data.iqr(var) }
+  |        ^^^^^^^ not a word of `by`
+  |
+  = help: `by` is always one of its words, so this is never true. Compare it with one of them in quotes, as in `== "sd"`
+
+==== /// A spread.
+fn spread(data: Frame, var: Var, by: sd | iqr = sd) -> Float {
+    case {
+        by == "sd" => data.sd(var),
+        by == "iqrs" => data.iqr(var),
+        _ => 0.0,
+    }
+}
+dataset(sleep).spread(extra)
+---- exit code 1
+error[Z0403]: expected one of sd, iqr, found "iqrs"
+ --> scripts/main.zeff:5:15
+  |
+5 |         by == "iqrs" => data.iqr(var),
+  |               ^^^^^^ not a word of `by`
+  |
+  = help: did you mean "iqr"?

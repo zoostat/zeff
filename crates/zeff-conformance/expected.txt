@@ -147,7 +147,7 @@ control/modules/stderr cbf29ce484222325
 control/methods/stdout 815e65838dcef72c
 control/methods/stderr cbf29ce484222325
 control/share_missing/stdout 2ac0ba7d1ed18e32
-control/share_missing/stderr 513c7a42967c934b
+control/share_missing/stderr cbf29ce484222325
 control/attempt/stdout 188c3de8e986cb8d
 control/attempt/stderr 4756d7f085aa3b72
 control/collections_basics/stdout 0b15b0ef80f5deb9
@@ -922,7 +922,7 @@ regression/output/model5.tex aea927aa4ccfeeb7
 regression/output/table1.docx 11f869de63d45d80
 regression/output/table1.tex 846128cf7eaa3da6
 user_functions/stdout e13828377e20a482
-user_functions/stderr 0d31d5a23b0be9f4
+user_functions/stderr da23624f3fce3dc2
 user_functions/exit_code a8c7f832281a39c5
 # user_functions/exit_code bits 0000000000000000
 user_functions/results 4fc69422829ca3b0

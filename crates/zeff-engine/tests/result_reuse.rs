@@ -502,6 +502,39 @@ fn what_a_statement_said_is_said_again_and_a_pragma_and_deny_warnings_are_applie
     assert_eq!(twins.row(SAID), "ccccc");
 }
 
+/// The notes of the steps inside a project function, which a run keeps in its record and
+/// does not print (open decision #284), are kept with the result and are still not printed
+/// by the run that takes it.
+#[test]
+fn a_note_kept_of_a_step_inside_a_function_is_kept_again_and_not_printed() {
+    let script = "let w = import(\"data/wages.csv\")\n/// The rows above a cut.\nfn above(data: Frame, cut: Float) -> Frame {\n    note(\"cutting\")\n    data.where(wage > cut)\n}\nlet high = above(w, 100)\nprint(high.n_rows())\n";
+    let lab = Lab::new();
+    let twin = Lab::new();
+    let first = lab.run(script);
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    assert!(
+        first
+            .output
+            .stderr
+            .ends_with("(line 1)\nnote: cutting (line 7)\n")
+    );
+    let said: Vec<(Option<&str>, &str)> = first.output.statements[1]
+        .said
+        .iter()
+        .map(|said| (said.inside.as_deref(), said.message.as_str()))
+        .collect();
+    assert_eq!(said.len(), 3, "{said:?}");
+    assert_eq!(said[0], (None, "cutting"));
+    assert!(
+        said[1..].iter().all(|(inside, _)| *inside == Some("above")),
+        "{said:?}"
+    );
+    let second = lab.run(script);
+    assert_eq!(cached(&second), "ccc");
+    assert_eq!(told(&second), told(&first));
+    assert_eq!(told(&second), told(&twin.run_with(script, &computing())));
+}
+
 #[test]
 fn a_statement_inside_which_a_pragma_silenced_a_warning_always_runs() {
     let twins = Twins::new();

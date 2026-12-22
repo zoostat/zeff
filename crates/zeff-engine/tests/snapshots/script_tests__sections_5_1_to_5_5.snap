@@ -65,8 +65,6 @@ warning[W0201]: 211 rows with NA in lwage were skipped (line 16)
 note: 33 of the 3,911 clusters hold one observation (line 19)
 note: 8 of the 3,911 clusters hold one observation (line 19)
 note: 3 of the 3,911 clusters hold one observation (line 19)
-note: no row kept: the result is empty (line 25)
-note: 33 of the 3,911 clusters hold one observation (line 26)
 note: no row kept: the result is empty (line 29)
 warning[W0801]: 1 of 5 fits failed (Z0801 at line 30) and was skipped (line 32)
   = help: the table uses the fits that succeeded. `x.is(Failed)` tells which failed

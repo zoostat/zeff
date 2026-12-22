@@ -110,7 +110,8 @@ expression: loops_of(&record)
                 "line": null,
                 "code": null,
                 "severity": "note",
-                "message": "no row kept: the result is empty"
+                "message": "no row kept: the result is empty",
+                "inside": null
               }
             ],
             "duration_us": 0
@@ -147,7 +148,8 @@ expression: loops_of(&record)
                 "line": null,
                 "code": "W0201",
                 "severity": "warning",
-                "message": "1 row with NA in wage was skipped"
+                "message": "1 row with NA in wage was skipped",
+                "inside": null
               }
             ],
             "duration_us": 0

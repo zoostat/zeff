@@ -2,7 +2,6 @@
 source: crates/zeff-engine/tests/traceback.rs
 expression: out.output.stderr
 ---
-note: no row kept: the result is empty (line 3)
 error[Z0001]: no rows to take the mean of
  --> functions/clean.zeff:12:5
    |

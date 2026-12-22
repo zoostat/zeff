@@ -102,7 +102,8 @@ expression: loops_of(&record)
                 "line": 11,
                 "code": "Z0001",
                 "severity": "error",
-                "message": "k is positive"
+                "message": "k is positive",
+                "inside": null
               }
             ],
             "duration_us": 0

@@ -11621,3 +11621,23 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **Tests.** `crates/zeff-engine/tests/range_type.rs`: the entry's `years()`; a range's type through `let`, parameters, results, `return`, `if` and `case`; ranges of four million million items that could never be listed; thirty-three lines, each giving for a range what it gives for the list; functions that declare a list; every message; and a property, that a range and the list of its items give the same for random ends, run at 300 times its size (9,000 cases) before the commit. The schema's tests write and read a range. Sixteen planted faults: fifteen caught at once, one (a returned range listed) only after a test of `return` was added.
 
 **No new dependency.**
+
+## 22 December 2026: release 0.11.0, step 43a, what the body of a function can ask and say
+
+**The split.** Step 43 is in two parts in the checklist. 43a is the three entries that change what a body may write and what a call prints (#341, #344, #284). 43b is the two that change how a formula is built (#274, #323), with `with_outcome`.
+
+**An optional variable (#341).** While a function is checked, the checker keeps the parameters declared `Var?` or `Vars?` with no default. `is_missing` given one of them by its name is accepted, and nothing changes when the script runs: a parameter left out was already `NA`. A variable that must be given, one with a default, a loop variable and any other variable outside a frame's method stay Z0401, with a help line that says what can be asked. Inside a frame's method `is_missing(x)` tests the rows of a column, as before.
+
+**A word compared with text (#344).** Where `==` or `!=` has a word parameter on one side and a text written there on the other, the text must be one of the parameter's words, or the script is refused when checked: Z0403, "expected one of sd, iqr, found \"sdd\"", with the nearest word offered. A text under a name is compared when the line runs and is not checked. A parameter that takes words beside types is not checked either, since a text may be one of its values.
+
+**The notes of the steps (#284).** A message has two new marks: whether the script wrote it (`note`, `warn`), and the project function a step of whose body raised it. As a project function returns, every note the engine raised in it that carries neither mark is given the function's name, so the innermost function names it. Such a note stays among the statement's messages, so the record of the run, the result cache and `zeff verify` have it, and it is passed over where the statement's messages are printed. A warning is never marked. A function written where it is used, `fn(x) ...`, is a part of its line and marks nothing, and a built-in written in Zeff places its notes at the call as before. Two notes are counted as one only where both are printed or both are kept under one function, so a step of the script that follows a function's steps in one chain keeps its own note.
+
+**The record.** A message of the record has a new member, `inside`. `zeff runs` shows such a note as "not printed, inside `f`". The result cache writes both marks with a statement's messages. An entry written by an earlier build of 0.11.0 lacks them and is computed again.
+
+**What changed in stored output.** Six stored prints lose notes of steps inside a function ("no row kept" six times, "clusters hold one observation" twice), three snapshots of the record gain the member, the sample project `user_functions` loses one note, and two lines of the conformance report follow. One test of the plot package expected the note of a plot made inside a function to be printed: it now expects it kept under the function, and still expects the stale note gone.
+
+**Not found.** The entry mentions a count that "reads wrongly" in a repeated `append` note. Appending one frame eleven times, in a loop and with `reduce`, gives "append, 11 times: 11 rows added below 1 row", which is right. Without the function that printed it the fault could not be reproduced, and nothing was changed.
+
+**Tests.** `crates/zeff-engine/tests/function_bodies.rs`, twelve tests: each form of the entry's `mean_in` against the same line written out; `Vars?` and an optional number; every refusal; each word reaching its branch; the misspelt word on either side, under `!=` and in a `case`; the notes kept and printed for a call, a warning, a function called by another, a loop, a chain that leaves a function, and the record written and read. One test in the result cache's file: a run that takes a kept result tells what the run that computed it told. Thirteen planted faults were each caught.
+
+**No new dependency.**

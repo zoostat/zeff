@@ -319,6 +319,10 @@ struct Checker<'a> {
     /// The function whose body is being checked, and the functions each body calls, for the
     /// recursion check (Z0108).
     current_function: Option<FnId>,
+    /// The parameters of the function being checked that are a variable or a list of
+    /// variables the caller may leave out, `group: Var?`: `is_missing` may be asked of one
+    /// (open decision #341).
+    optional_variables: Vec<BindingId>,
     calls: Vec<Vec<(FnId, Span)>>,
     /// The script's bindings while a function body is checked, for the help of Z0101.
     hidden_scope: Vec<String>,
@@ -380,6 +384,7 @@ impl<'a> Checker<'a> {
             signatures: Vec::new(),
             functions: Vec::new(),
             current_function: None,
+            optional_variables: Vec::new(),
             calls: Vec::new(),
             hidden_scope: Vec::new(),
             modules: Vec::new(),
@@ -2034,6 +2039,7 @@ impl Checker<'_> {
         let found_before = self.found.len();
         self.returned_literals.clear();
         literals_given_back(&f.body, &mut self.returned_literals);
+        self.optional_variables.clear();
         let mut params = Vec::with_capacity(f.params.len());
         for (i, (p, (pname, ty, optional, pspan))) in f.params.iter().zip(&sig.params).enumerate() {
             // Under a form of a lifted built-in that reads this parameter as a column, its default
@@ -2083,6 +2089,9 @@ impl Checker<'_> {
             });
             let ty = &sig.params[i].1;
             let binding = self.bind(&p.name, ty.as_held(), BindingKind::Parameter);
+            if *optional && p.default.is_none() && matches!(ty, Ty::Var | Ty::Vars) {
+                self.optional_variables.push(binding);
+            }
             params.push(Param {
                 binding,
                 name: pname.clone(),
@@ -5209,6 +5218,40 @@ impl Checker<'_> {
                     | (Ty::Words(_), Ty::Words(_)) => true,
                     _ => false,
                 };
+                // A word parameter compared with a text that is none of its words (section
+                // 3.7, "Words and types"; open decision #344): the comparison would never be
+                // true, and a misspelt word sent every call to the other branch in silence.
+                if matches!(op, B::Eq | B::Ne) {
+                    for (word, text) in [(&left, &right), (&right, &left)] {
+                        if let (Ty::Words(words), ExprKind::Str(written)) = (&word.ty, &text.kind)
+                            && !words.contains(written)
+                        {
+                            let asked = match &word.kind {
+                                ExprKind::Binding(id) => {
+                                    format!("`{}`", self.bindings[*id].name)
+                                }
+                                _ => "the word".to_string(),
+                            };
+                            let mut d = Diagnostic::error(
+                                "Z0403",
+                                format!(
+                                    "expected one of {}, found \"{written}\"",
+                                    words.join(", ")
+                                ),
+                            )
+                            .primary(text.span, format!("not a word of {asked}"));
+                            d = match did_you_mean(written, words.iter().map(String::as_str)) {
+                                Some(near) => d.help(format!("did you mean \"{near}\"?")),
+                                None => d.help(format!(
+                                    "{asked} is always one of its words, so this is never true. Compare it with one of them in quotes, as in `== \"{}\"`",
+                                    words[0]
+                                )),
+                            };
+                            self.report(d);
+                            return Expr::error(span);
+                        }
+                    }
+                }
                 if !same {
                     // A Date never compares with text (section 3.7, "Comparison"): Z0210, with
                     // the conversion to write.
@@ -7717,6 +7760,15 @@ impl Checker<'_> {
                 Some(given) if *ty == Ty::Var && given.ty == Ty::Vars => {
                     self.one_variable_list(pname, &fname, given);
                 }
+                // An optional variable of the function around the call, `group: Var?`, asked
+                // whether the caller left it out (section 5.3, "Optional without a default";
+                // open decision #341): it is `NA` then, and `is_missing` says so.
+                Some(given)
+                    if spec.package == "core"
+                        && fname == "is_missing"
+                        && matches!(given.ty, Ty::Var | Ty::Vars)
+                        && matches!(&given.kind, ExprKind::Binding(id) if self.optional_variables.contains(id)) =>
+                    {}
                 Some(given) if !ty.accepts(&given.ty) => {
                     let (message, label) = if spec.method && i == 0 {
                         (
@@ -7751,6 +7803,14 @@ impl Checker<'_> {
                         Ty::Var => "name a variable of the frame, without quotes".to_string(),
                         Ty::Vars => {
                             "name the variables in a list, as in `[lwage, educ]`".to_string()
+                        }
+                        // A variable is tested only for having been left out (open decision
+                        // #341).
+                        _ if spec.package == "core"
+                            && fname == "is_missing"
+                            && matches!(given.ty, Ty::Var | Ty::Vars) =>
+                        {
+                            "only an optional parameter, as in `group: Var?`, can be asked whether the caller left it out. Inside a frame's method, `is_missing(x)` tests the values of a column".to_string()
                         }
                         _ => format!("usage: `{}`", spec.usage()),
                     };
