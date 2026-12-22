@@ -1,0 +1,131 @@
+---
+source: crates/zeff-engine/tests/sets_in_formulas.rs
+expression: all
+---
+==== let staff = dataset(staff)
+let xs = vars(age, tenure)
+let zs = vars(offer, distance)
+staff.reg(xs ~ training)
+---- exit code 1
+error[Z0401]: `xs` holds a list of variables and cannot be the outcome of a formula
+ --> scripts/main.zeff:4:11
+  |
+4 | staff.reg(xs ~ training)
+  |           ^^ a list of variables
+  |
+  = help: a list of variables stands in a formula as terms of its own, `y ~ x + xs`. Name one variable here
+
+==== let staff = dataset(staff)
+let xs = vars(age, tenure)
+let zs = vars(offer, distance)
+staff.reg(productivity ~ xs:training)
+---- exit code 1
+error[Z0401]: `xs` holds a list of variables and cannot be part of an interaction
+ --> scripts/main.zeff:4:26
+  |
+4 | staff.reg(productivity ~ xs:training)
+  |                          ^^ a list of variables
+  |
+  = help: a list of variables stands in a formula as terms of its own, `y ~ x + xs`. Name one variable here
+
+==== let staff = dataset(staff)
+let xs = vars(age, tenure)
+let zs = vars(offer, distance)
+staff.reg(productivity ~ training * xs)
+---- exit code 1
+error[Z0401]: `xs` holds a list of variables and cannot be part of a product
+ --> scripts/main.zeff:4:37
+  |
+4 | staff.reg(productivity ~ training * xs)
+  |                                     ^^ a list of variables
+  |
+  = help: a list of variables stands in a formula as terms of its own, `y ~ x + xs`. Name one variable here
+
+==== /// A fit on a list of regressors.
+fn fit_on(data: Frame, y: Var, x: Vars) -> RegFit {
+    data.reg(y ~ x)
+}
+/// A fit with effects absorbed.
+fn fit_fe(data: Frame, y: Var, x: Vars, by: Terms) -> RegFit {
+    data.reg(y ~ training + x, fe: by)
+}
+/// A fit on terms.
+fn fit_terms(data: Frame, t: Terms) -> RegFit {
+    data.reg(productivity ~ training + t)
+}
+/// By instruments.
+fn fit_iv(data: Frame, f: Formula, endog: Vars, by: Vars) -> IvFit {
+    data.ivreg(f + endog, instruments: endog ~ by)
+}
+/// A formula less some variables.
+fn less(f: Formula, x: Vars) -> Formula {
+    f - x
+}
+let staff = dataset(staff)
+/// Terms as an outcome.
+fn odd(data: Frame, t: Terms) -> RegFit {
+    data.reg(t ~ training)
+}
+staff.odd(t: age + tenure)
+---- exit code 1
+error[Z0401]: `t` holds a list of terms and cannot be the outcome of a formula
+ --> scripts/main.zeff:24:14
+   |
+24 |     data.reg(t ~ training)
+   |              ^ a list of terms
+   |
+   = help: a list of terms stands in a formula as terms of its own, `y ~ x + t`. Name one variable here
+
+==== let staff = dataset(staff)
+let xs = vars(age, tenure)
+let zs = vars(offer, distance)
+let more = vars(age, wage)
+staff.reg(productivity ~ training + more)
+---- exit code 1
+error[Z0101]: no variable `wage` in `staff`
+ --> scripts/main.zeff:5:7
+  |
+5 | staff.reg(productivity ~ training + more)
+  |       ^^^ not a variable of staff
+  |
+  = help: did you mean `age`? If you meant a category level, write it in quotes: `"age"`
+
+==== let staff = dataset(staff)
+let xs = vars(age, tenure)
+let zs = vars(offer, distance)
+staff.ivreg(productivity ~ training + age, instruments: xs ~ zs)
+---- exit code 1
+error[Z0504]: `tenure` is instrumented but is not a regressor
+ --> scripts/main.zeff:4:7
+  |
+4 | staff.ivreg(productivity ~ training + age, instruments: xs ~ zs)
+  |       ^^^^^ instrumented, missing from the formula
+  |
+  = help: add it to the regressors: `productivity ~ training + age + tenure`
+
+==== let staff = dataset(staff)
+let xs = vars(age, tenure)
+let zs = vars(offer, distance)
+let one = vars(offer)
+staff.ivreg(productivity ~ training + xs, instruments: xs ~ one)
+---- exit code 1
+error[Z0804]: the model is under-identified: 1 excluded instrument for 2 instrumented regressors
+ --> scripts/main.zeff:5:7
+  |
+5 | staff.ivreg(productivity ~ training + xs, instruments: xs ~ one)
+  |       ^^^^^ fewer instruments than instrumented regressors
+  |
+  = help: each instrumented regressor needs at least one instrument that is not a regressor of the formula
+
+==== let staff = dataset(staff)
+let xs = vars(age, tenure)
+let zs = vars(offer, distance)
+staff.ivreg(productivity ~ training + xs, instruments: xs ~ xs)
+---- exit code 1
+error[Z0505]: `xs` is on both sides of `~` in `instruments:`
+ --> scripts/main.zeff:4:61
+  |
+4 | staff.ivreg(productivity ~ training + xs, instruments: xs ~ xs)
+  |                                                             ^^ an instrument for itself
+  |
+  = help: the left of `~` holds the regressors that are instrumented and the right the variables that instrument them. `xs` belongs on one side

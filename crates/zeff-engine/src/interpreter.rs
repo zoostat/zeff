@@ -2295,19 +2295,30 @@ impl<'a> Interpreter<'a> {
     /// A term with its loop variables replaced by the variables they hold (section 5.2, "Loop
     /// variable in a formula"), so that `y ~ educ` is `lwage ~ educ` in this pass and keeps that
     /// name in the result.
-    fn resolve_term(&self, term: &Term, at: &Expr) -> Result<Term, Fail> {
-        let parts = |parts: &[Term]| -> Result<Vec<Term>, Fail> {
-            parts.iter().map(|p| self.resolve_term(p, at)).collect()
+    fn resolve_term(
+        &self,
+        term: &Term,
+        at: &Expr,
+        messages: &mut Vec<Diagnostic>,
+    ) -> Result<Term, Fail> {
+        let mut parts = |parts: &[Term]| -> Result<Vec<Term>, Fail> {
+            parts
+                .iter()
+                .map(|p| self.resolve_term(p, at, messages))
+                .collect()
         };
         Ok(match &term.kind {
             TermKind::Bound(id) => {
-                let name = match self.env.get(id) {
-                    Some(Value::Var(name)) => name.clone(),
-                    _ => {
-                        return Err(
-                            self.internal(at, "a loop variable in a formula holds no variable")
-                        );
-                    }
+                let name = match self.variable_of_the_frame(*id, messages) {
+                    Some(name) => name,
+                    None => match self.env.get(id) {
+                        Some(Value::Var(name)) => name.clone(),
+                        _ => {
+                            return Err(
+                                self.internal(at, "a loop variable in a formula holds no variable")
+                            );
+                        }
+                    },
                 };
                 Term {
                     text: name.clone(),
@@ -2355,6 +2366,78 @@ impl<'a> Interpreter<'a> {
             }
             TermKind::Var(_) | TermKind::Range(_, _) => term.clone(),
         })
+    }
+
+    /// Where a bound name in a formula is a binding of the script, made with `let`, and the
+    /// frame the call draws has a variable of that name: the variable, said with a warning
+    /// since both exist (section 6, "Names inside a frame's methods"; W0102; open decision
+    /// #323). `None` for a parameter, a loop variable or a name bound inside a function, which
+    /// come before the frame's variables, and where no frame is in scope or it has no such
+    /// variable.
+    fn variable_of_the_frame(
+        &self,
+        id: zeff_ir::BindingId,
+        messages: &mut Vec<Diagnostic>,
+    ) -> Option<String> {
+        let (name, frame_name) = self.variable_before(id)?;
+        messages.push(
+            Diagnostic::warning(
+                "W0102",
+                format!("`{name}` is both a variable of {frame_name} and a binding. The variable was used"),
+            )
+            .help(SET_COMES_SECOND),
+        );
+        Some(name)
+    }
+
+    /// The terms a term of a formula stands for when the statement runs: itself, with its
+    /// loop variables replaced, or, for a name bound to a list of variables or of terms, each
+    /// of those (section 6; open decisions #274 and #323). A range named in a list of
+    /// variables stays a range until it meets the frame.
+    fn term_values(
+        &self,
+        term: &Term,
+        at: &Expr,
+        messages: &mut Vec<Diagnostic>,
+    ) -> Result<Vec<TermValue>, Fail> {
+        if let TermKind::Bound(id) = &term.kind
+            && self.variable_before(*id).is_none()
+        {
+            match self.env.get(id) {
+                Some(Value::Vars(names)) => {
+                    return Ok(names
+                        .iter()
+                        .map(|name| TermValue {
+                            text: name.clone(),
+                            kind: match name.split_once("..") {
+                                Some((first, last)) => zeff_core::value::TermKind::Range(
+                                    first.to_string(),
+                                    last.to_string(),
+                                    Vec::new(),
+                                ),
+                                None => zeff_core::value::TermKind::Var(name.clone()),
+                            },
+                        })
+                        .collect());
+                }
+                Some(Value::Terms(terms)) => return Ok(terms.clone()),
+                _ => {}
+            }
+        }
+        Ok(vec![self.term_value(term, at, messages)?])
+    }
+
+    /// The variable of the frame in scope that comes before the binding `id`, with the name
+    /// the frame is shown by: one of the binding's own name, where the binding was made with
+    /// `let` in the script. Asked without a warning.
+    fn variable_before(&self, id: zeff_ir::BindingId) -> Option<(String, String)> {
+        let binding = &self.program.bindings[id];
+        if binding.kind != zeff_ir::BindingKind::Let || binding.in_function {
+            return None;
+        }
+        let frame = self.receivers.last()?.current();
+        frame.table.column(&binding.name)?;
+        Some((binding.name.clone(), frame.shown_name()))
     }
 
     /// An expression term with every loop variable that holds a `Var` written as that variable;
@@ -3769,7 +3852,7 @@ impl<'a> Interpreter<'a> {
             }
             ExprKind::Formula(formula) => {
                 let outcome = match &formula.outcome {
-                    Some(term) => Some(self.term_value(term, expr)?),
+                    Some(term) => Some(self.term_value(term, expr, messages)?),
                     None => None,
                 };
                 let mut value = FormulaValue {
@@ -3787,18 +3870,20 @@ impl<'a> Interpreter<'a> {
                 self.apply_steps(&mut value, steps, expr, messages)?;
                 Value::Formula(value)
             }
-            ExprKind::Terms(terms) => Value::Terms(
-                terms
-                    .iter()
-                    .map(|term| self.term_value(term, expr))
-                    .collect::<Result<Vec<_>, _>>()?,
-            ),
+            ExprKind::Terms(terms) => {
+                let mut all = Vec::with_capacity(terms.len());
+                for term in terms {
+                    all.extend(self.term_values(term, expr, messages)?);
+                }
+                Value::Terms(all)
+            }
             ExprKind::Instruments(instruments) => {
-                let side = |terms: &[Term]| {
-                    terms
-                        .iter()
-                        .map(|term| self.term_value(term, expr))
-                        .collect::<Result<Vec<_>, _>>()
+                let mut side = |terms: &[Term]| -> Result<Vec<TermValue>, Fail> {
+                    let mut all = Vec::with_capacity(terms.len());
+                    for term in terms {
+                        all.extend(self.term_values(term, expr, messages)?);
+                    }
+                    Ok(all)
                 };
                 Value::Instruments {
                     endogenous: side(&instruments.endogenous)?,
@@ -3826,12 +3911,18 @@ impl<'a> Interpreter<'a> {
                     .map(|receiver| receiver.current().shown_name());
                 match column {
                     Some(frame_name) => {
+                        let a_set =
+                            matches!(self.env.get(binding), Some(Value::Var(_) | Value::Vars(_)));
                         messages.push(
                             Diagnostic::warning(
                                 "W0102",
                                 format!("`{name}` is both a variable of {frame_name} and a binding. The variable was used"),
                             )
-                            .help("rename the binding, or the variable with `rename`. Where an option takes a variable or a value, a bare name is the frame's variable first"),
+                            .help(if a_set {
+                                SET_COMES_SECOND
+                            } else {
+                                "rename the binding, or the variable with `rename`. Where an option takes a variable or a value, a bare name is the frame's variable first"
+                            }),
                         );
                         Value::Var(name.clone())
                     }
@@ -6321,7 +6412,22 @@ impl<'a> Interpreter<'a> {
     ) -> Result<(), Fail> {
         for step in steps {
             match step {
-                TermStep::Add(term) => value.terms.push(self.term_value(term, at)?),
+                TermStep::Add(term) => value.terms.extend(self.term_values(term, at, messages)?),
+                // A name bound to a variable, to several or to terms takes each of them out.
+                TermStep::Remove(term) if matches!(term.kind, TermKind::Bound(_)) => {
+                    for taken in self.term_values(term, at, messages)? {
+                        let variable = match &taken.kind {
+                            zeff_core::value::TermKind::Var(name) => Some(name.as_str()),
+                            _ => None,
+                        };
+                        if !value.less(&taken.text, variable) {
+                            messages.push(Diagnostic::plain_note(format!(
+                                "`- {}` removed nothing: the formula has no term `{}`",
+                                taken.text, taken.text
+                            )));
+                        }
+                    }
+                }
                 TermStep::Remove(term) => {
                     // A variable that is no written term may lie in a range: the range keeps
                     // its name and leaves it out when it meets the frame, and says then if
@@ -6340,8 +6446,13 @@ impl<'a> Interpreter<'a> {
     }
 
     /// A lowered term as the formula value keeps it.
-    fn term_value(&self, term: &Term, at: &Expr) -> Result<TermValue, Fail> {
-        let term = self.resolve_term(term, at)?;
+    fn term_value(
+        &self,
+        term: &Term,
+        at: &Expr,
+        messages: &mut Vec<Diagnostic>,
+    ) -> Result<TermValue, Fail> {
+        let term = self.resolve_term(term, at, messages)?;
         crate::formulas::term_value(&term).map_err(|what| self.internal(at, &what))
     }
 
@@ -6356,6 +6467,10 @@ impl<'a> Interpreter<'a> {
         )
     }
 }
+
+/// The advice of W0102 where a set of variables made in the script has the name of a variable
+/// of the frame (section 6, "Names inside a frame's methods"; open decision #323).
+const SET_COMES_SECOND: &str = "rename the binding, or the variable with `rename`. A bare name is a variable of the frame first, and a set of variables made with `let` only where the frame has no variable of that name";
 
 /// The IR's operator as the value rules know it.
 /// The operator of `core` for a syntax operator; `..` and `:` never reach the interpreter.

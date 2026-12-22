@@ -133,3 +133,13 @@ At 40 `scatter` takes `alpha:` (#301). At 41 `data.suggest_kinds()` suggests eac
 **For the owner.** Nothing to decide. One thing to know: a note such as "no row kept" or "211 rows dropped" raised by a step inside one of your functions is no longer on the screen. It is in the run's record, and `zeff runs` shows it as "not printed, inside" the function. A function that should say it calls `note` itself.
 
 **Next.** Step 43b, `[engine]` (model 1 · high): a formula built inside a function.
+
+## 23 December 2026, release 0.11.0, step 43b: a list of variables in a formula
+
+**Done.** Step 43b is split in two in the checklist: 43b (this one) and 43c, `with_outcome`, a catalogued function with its own page and counts. Here a name that holds several variables stands for them in a formula: a set made in the script, `let xs = vars(age, tenure)` and then `staff.reg(productivity ~ training + xs)`, which was refused as "no variable `xs`" (#323), and a `Vars` or `Terms` parameter of a function, `data.reg(y ~ x)` with `x: Vars` (#274). The same holds under `fe:`, on either side of `instruments:`, and in `f + xs` and `f - xs`. Where the frame has a variable of the same name as a set of the script, the variable is used and a warning says so (W0102), as section 6 has it; that now holds for a set given as an argument too, which took the set in silence before. A set is refused as the outcome and inside an interaction or a product, with a help line. Section 3.7's table row is corrected and section 7.1 gains a row, logged. The page of `vars` says what a set is, with an example.
+
+**Green.** The full routine: 4081 tests in 488 programs, 10 parts of 10. Both lints and the style, grammar and message checks clean. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,495,762 bytes, 132 more. Conformance: every digest as stored. The validation record counts one more example of `vars`. Fifteen new tests and a property, run at 300 times its size; twelve planted faults each caught. In R the same models give the same coefficients: `lm` written out and from a vector of names, a fit by two stages for the instruments, and `lm` with the sites and regions as factors. The build machine is green on step 43a.
+
+**For the owner.** Nothing to decide. Two things to know. A set inside an interaction, `xs:training`, is refused for now, with a help line: nothing decided asks for it, and it can be added later without breaking a script. And the logistic estimator of your note on functions already runs exactly as you wrote it, and gives `glm`'s coefficients to every printed digit.
+
+**Next.** Step 43c, `[function]` (model 1 · high): `f.with_outcome(v)`.

@@ -3883,10 +3883,22 @@ impl Checker<'_> {
             && let Some(id) = self.lookup(&text)
             && matches!(self.bindings[id].ty, Ty::Var | Ty::Vars)
         {
+            // A set made in the script comes after a variable of the frame of that name,
+            // which is known when the statement runs (W0102; open decision #323). A parameter,
+            // a loop variable and a name bound inside a function come first.
+            let binding = &self.bindings[id];
+            let of_the_script = binding.kind == BindingKind::Let && !binding.in_function;
             return Expr {
-                ty: self.bindings[id].ty.clone(),
+                ty: binding.ty.clone(),
                 span,
-                kind: ExprKind::Binding(id),
+                kind: if of_the_script {
+                    ExprKind::VarOrBound {
+                        name: text,
+                        binding: id,
+                    }
+                } else {
+                    ExprKind::Binding(id)
+                },
             };
         }
         // Where a parameter takes a variable or a formula (`anova`), a binding holding a formula
@@ -4424,6 +4436,9 @@ impl Checker<'_> {
     /// The outcome: one variable, or an expression over variables, arithmetic throughout.
     fn outcome(&mut self, expr: &ast::Expr) -> Option<Term> {
         if let Some(name) = plain_name(expr) {
+            if self.several_under(&name, expr.span, "the outcome of a formula") {
+                return None;
+            }
             return self.var_term(expr, name);
         }
         if let ast::ExprKind::Binary {
@@ -4602,6 +4617,9 @@ impl Checker<'_> {
     /// range is refused, since its variables are several terms.
     fn part_of(&mut self, expr: &ast::Expr, of: &str) -> Option<Term> {
         if let Some(name) = plain_name(expr) {
+            if self.several_under(&name, expr.span, &format!("part of {of}")) {
+                return None;
+            }
             return self.var_term(expr, name);
         }
         if let ast::ExprKind::Binary {
@@ -4679,9 +4697,14 @@ impl Checker<'_> {
     /// A bare name as a term: a variable of the frame the formula is used with; a binding that
     /// holds a formula is the one name that cannot be meant as a variable (Z0221).
     fn var_term(&mut self, expr: &ast::Expr, name: String) -> Option<Term> {
-        // A loop variable holding a `Var` stands for the variable it holds (section 5.2).
+        // A loop variable holding a `Var` stands for the variable it holds (section 5.2), and
+        // a binding holding a `Vars` or `Terms` for the variables or terms it names (section 6,
+        // "Names inside a frame's methods"; open decisions #274 and #323): a parameter of a
+        // function, a loop variable, or a set made in the script, `let xs = vars(age, tenure)`.
+        // Which of a set of the script and a variable of the frame a name means is settled
+        // when the statement runs, since the frame's variables are not known before.
         if let Some(id) = self.lookup(&name)
-            && self.bindings[id].ty == Ty::Var
+            && matches!(self.bindings[id].ty, Ty::Var | Ty::Vars | Ty::Terms)
         {
             return Some(Term {
                 text: written(expr),
@@ -4707,6 +4730,31 @@ impl Checker<'_> {
             span: expr.span,
             kind: TermKind::Var(name),
         })
+    }
+
+    /// Whether `name` is a binding that holds several variables or terms, refused (Z0401)
+    /// where one variable stands: as the outcome of a formula, and as a part of an interaction
+    /// or a product, as a range of variables is refused there.
+    fn several_under(&mut self, name: &str, span: Span, place: &str) -> bool {
+        let Some(id) = self.lookup(name) else {
+            return false;
+        };
+        let what = match self.bindings[id].ty {
+            Ty::Vars => "a list of variables",
+            Ty::Terms => "a list of terms",
+            _ => return false,
+        };
+        self.report(
+            Diagnostic::error(
+                "Z0401",
+                format!("`{name}` holds {what} and cannot be {place}"),
+            )
+            .primary(span, what)
+            .help(format!(
+                "{what} stands in a formula as terms of its own, `y ~ x + {name}`. Name one variable here"
+            )),
+        );
+        true
     }
 
     /// An expression over variables as a term: lowered with every bare name a variable, it must

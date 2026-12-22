@@ -19,6 +19,12 @@ wherever a function takes one variable, directly or through an option record, so
 two or more there is an error (Z0401). Like Stata's global macros holding a varlist, with the
 names checked rather than pasted.
 
+A list bound to a name is a set of variables. It stands for its variables wherever they could be
+written out: as terms of a formula, `staff.reg(productivity ~ training + controls)`, on either
+side of `instruments:`, and as an argument that takes variables. One change to the set then
+reaches every model that names it. Where the frame has a variable of the same name as the set,
+the variable is used and a warning says so (W0102).
+
 ## Arguments
 - name: The first variable, a bare name, or a range of variables, `x1..x9`.
 - ...: Further variables or ranges.
@@ -62,3 +68,11 @@ warning[W0201]: 35 rows with NA in hours were skipped (line 3)
 // The list given to a frame method.
 > w.select(vars(worker, year)).n_cols()
 2
+
+// A set of controls, named once and used as terms of a formula.
+> let controls = vars(age, tenure)
+> dataset(staff).reg(productivity ~ training + controls).coef()
+(intercept) => 48.5709
+training => 4.88983
+age => 0.00410386
+tenure => 0.573521
