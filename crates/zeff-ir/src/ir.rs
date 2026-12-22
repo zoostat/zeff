@@ -481,6 +481,9 @@ pub struct CallSignature {
     /// a column's type before a scalar function is applied row by row (open decision #108).
     pub names: Vec<String>,
     pub types: Vec<String>,
+    /// Which parameters must be given: no option and no default. A variable that a project
+    /// function's caller left out is refused by name where one of these needs it.
+    pub required: Vec<bool>,
 }
 
 /// A call of a built-in function, with its arguments in parameter order.

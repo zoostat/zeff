@@ -32,7 +32,8 @@ educ:female => -0.00460638
 - A category becomes an indicator for each level but the first. `base(industry, "Retail")` names another base.
 - An intercept is included: `- 1` takes it out, and `y ~ 1` is the model with nothing else.
 - A bar never stands in a formula: `reg(y ~ x, fe: firm)` where fixest and lme4 write one.
-- With `let f = y ~ x`, `f + z` and `f - x` are new formulas.
+- With `let f = y ~ x`, `f + z` and `f - x` are new formulas, and `f.with_outcome(z)` is `f` with the outcome `z`.
+- A name that holds a list of variables stands for them: with `let xs = vars(age, tenure)`, `y ~ d + xs` is `y ~ d + age + tenure`.
 - A coefficient is read by the name of its term as the table prints it: `m.coef(educ)`, `m.coef("educ:female")`.
 
 ## Coming from R or Stata
@@ -44,7 +45,7 @@ educ:female => -0.00460638
 Stata lists variables after the command and marks categories with `i.`. Here, as in R, the formula says what each term is.
 
 ## Functions
-reg, ivreg, glm, base, category, interact, coef
+reg, ivreg, glm, base, category, interact, coef, with_outcome
 
 ## Words
 ~, Formula

@@ -143,3 +143,13 @@ At 40 `scatter` takes `alpha:` (#301). At 41 `data.suggest_kinds()` suggests eac
 **For the owner.** Nothing to decide. Two things to know. A set inside an interaction, `xs:training`, is refused for now, with a help line: nothing decided asks for it, and it can be added later without breaking a script. And the logistic estimator of your note on functions already runs exactly as you wrote it, and gives `glm`'s coefficients to every printed digit.
 
 **Next.** Step 43c, `[function]` (model 1 · high): `f.with_outcome(v)`.
+
+## 23 December 2026, release 0.11.0, step 43c: `with_outcome`
+
+**Done.** `f.with_outcome(v)` gives a formula with another outcome and the same terms (the second half of #274): catalogue row 704, its help page, and R's `update(f, y ~ .)` as its reference. A function handed a model can fit it on an outcome of its own, and one set of regressors is fitted on several outcomes in a loop. The estimator of the owner's note on functions runs as he wrote it and gives `glm`'s coefficients; written with `with_outcome` it is handed `union ~ educ + exper + female`. A fault met on the way is mended: an optional variable of a function that the caller left out, used without asking first, gave "internal error: this is a bug in Zeff" and is now refused by name (Z0406), with what to write. Step 43 is complete in its three parts.
+
+**Green.** The full routine: 4091 tests in 489 programs, nine parts of ten green at once. The tenth, the validation record, was green once the record was rebuilt from that run, as a new function needs: it counts 286 functions with no gap, `with_outcome` compared with R in 44 comparisons and with 26 edge cases. Both lints and the style, grammar and message checks clean. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,497,948 bytes, 2 kB more. Conformance: every digest as stored. Ten planted faults each caught. R gives the page's figures: `lm` on the updated formulas, and `glm` for the logistic estimator (-1.44413, 0.00726673, 0.0300405, 0.0236074). The build machine is green on step 43b.
+
+**For the owner.** One new entry, #441, due at 0.12.0: a function handed `union ~ educ + exper` cannot yet learn that the outcome is `union`, so your logistic estimator still takes `y: union` beside the formula. Recommended A: `f.outcome()` gives the outcome as a variable, built with `result` (#268). Still open from this session: #439 and #440 (each recommended A, due 0.12.0).
+
+**Next.** Step 45, `[engine]` (model 1 · medium): smaller points of the language (#239, #273, #275, #277, #290). Step 44 was moved to 0.12.0.

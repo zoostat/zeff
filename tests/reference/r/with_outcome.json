@@ -1,0 +1,143 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "note": "base R; numbers written with 15 significant digits"
+ },
+ "cases": [
+  {
+   "dataset": "staff",
+   "formula": "productivity ~ training",
+   "outcome": "tenure",
+   "updated": "tenure ~ training",
+   "terms": [
+    "training"
+   ],
+   "intercept": 1,
+   "back": "productivity ~ training"
+  },
+  {
+   "dataset": "staff",
+   "formula": "productivity ~ training + age + tenure",
+   "outcome": "distance",
+   "updated": "distance ~ training + age + tenure",
+   "terms": [
+    "training",
+    "age",
+    "tenure"
+   ],
+   "intercept": 1,
+   "back": "productivity ~ training + age + tenure"
+  },
+  {
+   "dataset": "staff",
+   "formula": "productivity ~ training + age + training:age",
+   "outcome": "tenure",
+   "updated": "tenure ~ training + age + training:age",
+   "terms": [
+    "training",
+    "age",
+    "training:age"
+   ],
+   "intercept": 1,
+   "back": "productivity ~ training + age + training:age"
+  },
+  {
+   "dataset": "staff",
+   "formula": "productivity ~ training + age - 1",
+   "outcome": "tenure",
+   "updated": "tenure ~ training + age - 1",
+   "terms": [
+    "training",
+    "age"
+   ],
+   "intercept": 0,
+   "back": "productivity ~ training + age - 1"
+  },
+  {
+   "dataset": "staff",
+   "formula": "productivity ~ log(distance) + age",
+   "outcome": "tenure",
+   "updated": "tenure ~ log(distance) + age",
+   "terms": [
+    "log(distance)",
+    "age"
+   ],
+   "intercept": 1,
+   "back": "productivity ~ log(distance) + age"
+  },
+  {
+   "dataset": "staff",
+   "formula": "productivity ~ training + age",
+   "outcome": "productivity",
+   "updated": "productivity ~ training + age",
+   "terms": [
+    "training",
+    "age"
+   ],
+   "intercept": 1,
+   "back": "productivity ~ training + age"
+  },
+  {
+   "dataset": "staff",
+   "formula": "productivity ~ training + age",
+   "outcome": "age",
+   "updated": "age ~ training + age",
+   "terms": [
+    "training",
+    "age"
+   ],
+   "intercept": 1,
+   "back": "productivity ~ training + age"
+  },
+  {
+   "dataset": "wages",
+   "formula": "wage ~ educ",
+   "outcome": "hours",
+   "updated": "hours ~ educ",
+   "terms": [
+    "educ"
+   ],
+   "intercept": 1,
+   "back": "wage ~ educ"
+  },
+  {
+   "dataset": "wages",
+   "formula": "wage ~ educ + exper + female",
+   "outcome": "union",
+   "updated": "union ~ educ + exper + female",
+   "terms": [
+    "educ",
+    "exper",
+    "female"
+   ],
+   "intercept": 1,
+   "back": "wage ~ educ + exper + female"
+  },
+  {
+   "dataset": "wages",
+   "formula": "wage ~ educ + exper + female + educ:female",
+   "outcome": "hours",
+   "updated": "hours ~ educ + exper + female + educ:female",
+   "terms": [
+    "educ",
+    "exper",
+    "female",
+    "educ:female"
+   ],
+   "intercept": 1,
+   "back": "wage ~ educ + exper + female + educ:female"
+  },
+  {
+   "dataset": "wages",
+   "formula": "wage ~ educ + log(tenure) - 1",
+   "outcome": "hours",
+   "updated": "hours ~ educ + log(tenure) - 1",
+   "terms": [
+    "educ",
+    "log(tenure)"
+   ],
+   "intercept": 0,
+   "back": "wage ~ educ + log(tenure) - 1"
+  }
+ ]
+}

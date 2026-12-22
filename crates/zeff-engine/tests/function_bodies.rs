@@ -340,3 +340,55 @@ fn the_record_of_the_run_names_the_function() {
     assert!(read.messages.iter().all(|message| message.inside.is_none()));
     assert_eq!(read.messages.len(), 3);
 }
+
+// ----- an optional variable that was left out, and used (step 43c) -----
+
+/// A variable declared `Var?` or `Vars?` that the caller left out holds nothing. Used where a
+/// variable is needed, in a built-in's argument, in a formula, or handed on to a function that
+/// must have one, it is refused by name. It was "internal error: this is a bug in Zeff".
+#[test]
+fn a_variable_left_out_and_used_is_refused_by_name() {
+    let functions = "/// A mean of a variable that may be left out.\nfn m(data: Frame, y: Var?) -> Float {\n    data.mean(y)\n}\n/// A fit on an outcome that may be left out.\nfn r(data: Frame, y: Var?) -> RegFit {\n    data.reg(y ~ age)\n}\n/// Handed on.\nfn inner(data: Frame, v: Var) -> Float {\n    data.mean(v)\n}\n/// Hands on.\nfn outer(data: Frame, y: Var?) -> Float {\n    data.inner(y)\n}\n/// Several.\nfn cut(data: Frame, x: Vars?) -> Frame {\n    data.select(x).head(1)\n}\n/// Several in a formula.\nfn fit(data: Frame, x: Vars?) -> RegFit {\n    data.reg(productivity ~ training + x)\n}\nlet staff = dataset(staff)\n";
+    let mut all = String::new();
+    for call in [
+        "staff.m()",
+        "staff.r()",
+        "staff.outer()",
+        "staff.cut()",
+        "staff.fit()",
+    ] {
+        let outcome = said(&format!("{functions}{call}\n"));
+        assert!(outcome.contains("error[Z0406]"), "{call}:\n{outcome}");
+        assert!(!outcome.contains("Z9001"), "{call}:\n{outcome}");
+        all.push_str(&format!("==== {call}\n{outcome}\n"));
+    }
+    insta::assert_snapshot!("a_variable_left_out_and_used", all);
+    // Named, each runs.
+    assert_eq!(
+        prints(&format!(
+            "{functions}staff.m(tenure)\nstaff.outer(tenure)\nstaff.cut([age, tenure]).n_cols()\n"
+        )),
+        "3.53633\n3.53633\n2\n"
+    );
+}
+
+/// Asked first, the variable is never used where it was left out. And a variable left out
+/// that is handed to an option of a built-in is that option left out, as before.
+#[test]
+fn a_variable_left_out_is_no_error_where_none_is_needed() {
+    let functions = "/// Asked first.\nfn asked(data: Frame, y: Var?) -> Float {\n    if is_missing(y) {\n        data.mean(age)\n    } else {\n        data.mean(y)\n    }\n}\n/// An option handed on.\nfn opt(data: Frame, g: Var?) -> RegFit {\n    data.reg(productivity ~ training, cluster: g)\n}\nlet staff = dataset(staff)\n";
+    assert_eq!(
+        prints(&format!("{functions}staff.asked()\nstaff.asked(tenure)\n")),
+        "41.0375\n3.53633\n"
+    );
+    assert_eq!(
+        prints(&format!("{functions}staff.opt()\n")),
+        prints("dataset(staff).reg(productivity ~ training)\n")
+    );
+    // Clustered on twelve sites, each fit warns of few clusters, alike.
+    let given = run(&format!("{functions}staff.opt(site)\n"));
+    let written_out = run("dataset(staff).reg(productivity ~ training, cluster: site)\n");
+    assert_eq!(given.exit_code, 0, "{}", given.output.stderr);
+    assert_eq!(given.output.stdout, written_out.output.stdout);
+    assert!(given.output.stdout.contains("clustered by site"));
+}

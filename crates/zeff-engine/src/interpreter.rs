@@ -2313,6 +2313,15 @@ impl<'a> Interpreter<'a> {
                     Some(name) => name,
                     None => match self.env.get(id) {
                         Some(Value::Var(name)) => name.clone(),
+                        Some(Value::Na)
+                            if self.program.bindings[*id].kind == BindingKind::Parameter =>
+                        {
+                            return Err(self.no_variable_given(
+                                "a formula needs a variable here",
+                                &self.program.bindings[*id].name,
+                                term.span,
+                            ));
+                        }
                         _ => {
                             return Err(
                                 self.internal(at, "a loop variable in a formula holds no variable")
@@ -3329,6 +3338,21 @@ impl<'a> Interpreter<'a> {
             {
                 let span = args[i].as_ref().map_or(callee_span, |e| e.span);
                 return Err(self.failed_used(failure, span, "as an argument"));
+            }
+            // A variable the caller of the enclosing function left out, handed on to a
+            // parameter that must have one.
+            if matches!(value, Value::Na)
+                && !param.optional
+                && param.default.is_none()
+                && matches!(param.ty, Ty::Var | Ty::Vars)
+                && let Some(arg) = args[i].as_ref()
+                && let Some(left_out) = self.left_out_variable(arg)
+            {
+                return Err(self.no_variable_given(
+                    &format!("`{}` needs a variable for `{}`", f.name, param.name),
+                    left_out,
+                    arg.span,
+                ));
             }
             // A project function's parameter holds what its type says (section 3.7,
             // "Conversions"; open decision #347). A built-in written in Zeff takes its
@@ -5549,6 +5573,31 @@ impl<'a> Interpreter<'a> {
             rest.iter_mut().for_each(list_a_range);
             definitions.iter_mut().for_each(|(_, v)| list_a_range(v));
         }
+        // An optional variable of a project function that its caller left out holds nothing,
+        // and is refused by name where a built-in must have a variable (open decision #341).
+        for (i, value) in values.iter().enumerate() {
+            // `name_of` is asked of such a variable and answers `NA`.
+            if call.signature.required.get(i) == Some(&true)
+                && !(call.package == "core" && call.name == "name_of")
+                && matches!(value, Some(Value::Na))
+                && call
+                    .signature
+                    .types
+                    .get(i)
+                    .is_some_and(|ty| ty.split(" | ").any(|part| part == "Var" || part == "Vars"))
+                && let Some(arg) = call.args[i].as_ref()
+                && let Some(left_out) = self.left_out_variable(arg)
+            {
+                return Err(self.no_variable_given(
+                    &format!(
+                        "`{}` needs a variable for `{}`",
+                        call.name, call.signature.names[i]
+                    ),
+                    left_out,
+                    arg.span,
+                ));
+            }
+        }
         // A list of variables given where one is taken (open decision #87): exactly one,
         // `cluster: vars(firm)` or a record's field or a binding holding it, is that variable;
         // any other count is refused here, where the count is first known.
@@ -6454,6 +6503,35 @@ impl<'a> Interpreter<'a> {
     ) -> Result<TermValue, Fail> {
         let term = self.resolve_term(term, at, messages)?;
         crate::formulas::term_value(&term).map_err(|what| self.internal(at, &what))
+    }
+
+    /// The name of the parameter `expr` reads, where it is a variable of a project function
+    /// declared optional, `y: Var?`, that the caller left out: it then holds nothing.
+    fn left_out_variable(&self, expr: &Expr) -> Option<&str> {
+        let ExprKind::Binding(id) = &expr.kind else {
+            return None;
+        };
+        let binding = &self.program.bindings[*id];
+        (binding.kind == BindingKind::Parameter
+            && matches!(binding.ty, Ty::Var | Ty::Vars)
+            && matches!(self.env.get(id), Some(Value::Na)))
+        .then_some(binding.name.as_str())
+    }
+
+    /// Z0406 for a variable that was left out and is used where one is needed: `what` says
+    /// who needs it.
+    fn no_variable_given(&self, what: &str, left_out: &str, span: Span) -> Fail {
+        fail(
+            Diagnostic::error(
+                "Z0406",
+                format!("{what}, but `{left_out}` was left out of the call"),
+            )
+            .in_file(self.script)
+            .primary(span, format!("`{left_out}` names no variable"))
+            .help(format!(
+                "`{left_out}` is an optional parameter. Ask before using it, as in `if is_missing({left_out}) {{ ... }}`, or take the `?` from its type so that every call names it"
+            )),
+        )
     }
 
     fn internal(&self, expr: &Expr, what: &str) -> Fail {

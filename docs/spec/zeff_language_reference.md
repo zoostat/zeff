@@ -916,6 +916,7 @@ One formula grammar covers every model, from OLS to SEM: R's notation for regres
 | `- 1` | No intercept | `y ~ x - 1` |
 | `y ~ 1` | The intercept-only model | `wages.reg(lwage ~ 1)` |
 | `f - term` | A formula binding less a term is a new formula | `wages.reg(f - female)` |
+| `f.with_outcome(v)` | The formula `f` with the variable `v` as its outcome, its terms and its intercept kept as written, so that a function handed a model fits it on an outcome of its own; `v` is one variable, checked when the formula meets a frame | `d.reg(f.with_outcome(work))` |
 | `y ~ d + xs` | A name bound to a list of variables or of terms, a `Vars` or `Terms` parameter of a function or a set made in the script, stands for them as terms of the formula, and likewise on either side of `instruments:`, under `fe:`, and in `f + xs` and `f - xs`; such a name is not the outcome, nor a part of an interaction or a product (Z0401) | `let xs = vars(age, tenure)`, then `staff.reg(productivity ~ training + xs)` |
 | `fe: fe1 + fe2` | Fixed effects absorbed, as fixest and reghdfe; `fe:` admits `+` and `:` only, and `*` is an error with help | `reg(y ~ x, fe: firm + year)` |
 | `instruments: endog ~ instr` | How the endogenous regressors, which appear in the formula, are instrumented; several of each are joined with `+` | `ivreg(y ~ exper + educ, instruments: educ ~ nearc4)`, `instruments: educ + exper ~ nearc4 + nearc2 + age2` |

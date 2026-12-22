@@ -33,6 +33,21 @@ fn vars(_ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     Ok(Value::Vars(names))
 }
 
+/// `f.with_outcome(outcome)`: the formula with another outcome, its terms and its intercept
+/// kept as written (Language Reference, section 7.1; open decision #274). The variable is one
+/// name, checked when the formula meets a frame.
+fn with_outcome(_ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
+    let (Some(Value::Formula(mut formula)), Some(Value::Var(name))) = (args.take(0), args.take(1))
+    else {
+        return Ok(Value::Na);
+    };
+    formula.outcome = Some(crate::value::Term {
+        text: name.clone(),
+        kind: crate::value::TermKind::Var(name),
+    });
+    Ok(Value::Formula(formula))
+}
+
 /// `len(x)`: the items of a list (failed ones skipped and counted, W0801), the Unicode scalar
 /// values of a string (section 3.8, "Unit"), the rows of a column, the entries of a mapping.
 fn len(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
@@ -728,6 +743,23 @@ pub fn functions() -> Vec<Function> {
                 accuracy: None,
             },
             body: vars,
+        },
+        Function {
+            spec: FunctionSpec {
+                name: "with_outcome",
+                package: "core",
+                method: true,
+                params: vec![
+                    ParamSpec::required("f", "Formula"),
+                    ParamSpec::required("outcome", "Var"),
+                ],
+                rest: None,
+                returns: "Formula",
+                diagnostics: vec![],
+                help: zeff_registry::help_page!("../help/with_outcome.md"),
+                accuracy: None,
+            },
+            body: with_outcome,
         },
         Function {
             spec: FunctionSpec {

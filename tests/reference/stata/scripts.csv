@@ -23,6 +23,7 @@ base,core.do,not run
 seq,core.do,not run
 is_in,core.do,not run
 vars,,nothing to compare
+with_outcome,,nothing to compare
 date,time.do,not run
 datetime,time.do,not run
 weekday,time.do,not run

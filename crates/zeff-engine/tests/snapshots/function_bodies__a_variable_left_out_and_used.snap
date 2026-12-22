@@ -1,0 +1,59 @@
+---
+source: crates/zeff-engine/tests/function_bodies.rs
+expression: all
+---
+==== staff.m()
+---- exit code 1
+error[Z0406]: `mean` needs a variable for `var`, but `y` was left out of the call
+ --> scripts/main.zeff:3:15
+  |
+3 |     data.mean(y)
+  |               ^ `y` names no variable
+  |
+  = in: `m(data: a frame of 2,400 rows × 9 variables)`, called at scripts/main.zeff:26:7
+  = help: `y` is an optional parameter. Ask before using it, as in `if is_missing(y) { ... }`, or take the `?` from its type so that every call names it
+
+==== staff.r()
+---- exit code 1
+error[Z0406]: a formula needs a variable here, but `y` was left out of the call
+ --> scripts/main.zeff:7:14
+  |
+7 |     data.reg(y ~ age)
+  |              ^ `y` names no variable
+  |
+  = in: `r(data: a frame of 2,400 rows × 9 variables)`, called at scripts/main.zeff:26:7
+  = help: `y` is an optional parameter. Ask before using it, as in `if is_missing(y) { ... }`, or take the `?` from its type so that every call names it
+
+==== staff.outer()
+---- exit code 1
+error[Z0406]: `inner` needs a variable for `v`, but `y` was left out of the call
+ --> scripts/main.zeff:15:16
+   |
+15 |     data.inner(y)
+   |                ^ `y` names no variable
+   |
+   = in: `inner(data: a frame of 2,400 rows × 9 variables, v: NA)`, called at scripts/main.zeff:15:10
+   = in: `outer(data: a frame of 2,400 rows × 9 variables)`, called at scripts/main.zeff:26:7
+   = help: `y` is an optional parameter. Ask before using it, as in `if is_missing(y) { ... }`, or take the `?` from its type so that every call names it
+
+==== staff.cut()
+---- exit code 1
+error[Z0406]: `select` needs a variable for `vars`, but `x` was left out of the call
+ --> scripts/main.zeff:19:17
+   |
+19 |     data.select(x).head(1)
+   |                 ^ `x` names no variable
+   |
+   = in: `cut(data: a frame of 2,400 rows × 9 variables)`, called at scripts/main.zeff:26:7
+   = help: `x` is an optional parameter. Ask before using it, as in `if is_missing(x) { ... }`, or take the `?` from its type so that every call names it
+
+==== staff.fit()
+---- exit code 1
+error[Z0406]: a formula needs a variable here, but `x` was left out of the call
+ --> scripts/main.zeff:23:40
+   |
+23 |     data.reg(productivity ~ training + x)
+   |                                        ^ `x` names no variable
+   |
+   = in: `fit(data: a frame of 2,400 rows × 9 variables)`, called at scripts/main.zeff:26:7
+   = help: `x` is an optional parameter. Ask before using it, as in `if is_missing(x) { ... }`, or take the `?` from its type so that every call names it

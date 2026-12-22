@@ -1,0 +1,131 @@
+---
+source: packages/tier0/core/tests/with_outcome.rs
+expression: all
+---
+==== an expression
+f.with_outcome(log(tenure))
+---- exit code 1
+error[Z0401]: `outcome` of `with_outcome` must be a Var, but this is a Float
+ --> scripts/main.zeff:3:16
+  |
+3 | f.with_outcome(log(tenure))
+  |                ^^^^^^^^^^^ a Float
+  |
+  = help: name a variable of the frame, without quotes
+
+==== text
+f.with_outcome("tenure")
+---- exit code 1
+error[Z0401]: `outcome` of `with_outcome` must be a Var, but this is a Str
+ --> scripts/main.zeff:3:16
+  |
+3 | f.with_outcome("tenure")
+  |                ^^^^^^^^ a Str
+  |
+  = help: name a variable of the frame, without quotes
+
+==== NA
+f.with_outcome(NA)
+---- exit code 1
+error[Z0406]: `with_outcome` needs `outcome`
+ --> scripts/main.zeff:3:16
+  |
+3 | f.with_outcome(NA)
+  |                ^^ `NA` names nothing
+  |
+  = help: usage: `f.with_outcome(outcome)`
+
+==== two variables
+f.with_outcome(vars(tenure, offer))
+---- exit code 1
+error[Z0401]: `outcome` of `with_outcome` takes one variable, but this names 2 variables: `tenure`, `offer`
+ --> scripts/main.zeff:3:16
+  |
+3 | f.with_outcome(vars(tenure, offer))
+  |                ^^^^^^^^^^^^^^^^^^^ more than one variable
+  |
+  = help: name one variable, `outcome: tenure` or `outcome: vars(tenure)`
+
+==== a list
+f.with_outcome([tenure, offer])
+---- exit code 1
+error[Z0401]: `outcome` of `with_outcome` must be a Var, but this is a List<?>
+ --> scripts/main.zeff:3:16
+  |
+3 | f.with_outcome([tenure, offer])
+  |                ^^^^^^^^^^^^^^^ a List<?>
+  |
+  = help: name a variable of the frame, without quotes
+
+==== no outcome
+f.with_outcome()
+---- exit code 1
+error[Z0406]: `with_outcome` needs `outcome`
+ --> scripts/main.zeff:3:3
+  |
+3 | f.with_outcome()
+  |   ^^^^^^^^^^^^ `outcome` is missing
+  |
+  = help: usage: `f.with_outcome(outcome)`
+
+==== one argument too many
+f.with_outcome(tenure, offer)
+---- exit code 1
+error[Z0407]: `with_outcome` takes 1 argument, but more were given
+ --> scripts/main.zeff:3:24
+  |
+3 | f.with_outcome(tenure, offer)
+  |                        ^^^^^ one too many
+  |
+  = help: usage: `f.with_outcome(outcome)`
+
+==== a frame before it
+staff.with_outcome(tenure)
+---- exit code 1
+error[Z0401]: `with_outcome` cannot be called on a Frame
+ --> scripts/main.zeff:3:1
+  |
+3 | staff.with_outcome(tenure)
+  | ^^^^^ this is a Frame
+  |
+  = help: `with_outcome` takes a Formula first. `x.with_outcome(...)` is `with_outcome(x, ...)`
+
+==== a number before it
+5.with_outcome(tenure)
+---- exit code 1
+error[Z0401]: `with_outcome` cannot be called on an Int
+ --> scripts/main.zeff:3:1
+  |
+3 | 5.with_outcome(tenure)
+  | ^ this is an Int
+  |
+  = help: `with_outcome` takes a Formula first. `x.with_outcome(...)` is `with_outcome(x, ...)`
+
+==== a variable the frame does not have, when the formula meets the frame
+staff.reg(f.with_outcome(wage))
+---- exit code 1
+error[Z0101]: no variable `wage` in `staff`
+ --> scripts/main.zeff:3:7
+  |
+3 | staff.reg(f.with_outcome(wage))
+  |       ^^^ not a variable of staff
+  |
+  = help: did you mean `age`? If you meant a category level, write it in quotes: `"age"`
+
+==== an optional variable of a function that the caller left out
+/// Another outcome, which may be left out.
+fn again(g: Formula, y: Var?) -> Formula {
+    g.with_outcome(y)
+}
+again(f, tenure)
+again(f)
+---- exit code 1
+tenure ~ training + age
+error[Z0406]: `with_outcome` needs a variable for `outcome`, but `y` was left out of the call
+ --> scripts/main.zeff:5:20
+  |
+5 |     g.with_outcome(y)
+  |                    ^ `y` names no variable
+  |
+  = in: `again(g: Formula)`, called at scripts/main.zeff:8:1
+  = help: `y` is an optional parameter. Ask before using it, as in `if is_missing(y) { ... }`, or take the `?` from its type so that every call names it

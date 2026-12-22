@@ -22,11 +22,12 @@ fn the_compiled_catalogue_reads_in_full() {
     // 673 until step 3 of release 0.10.0, which added `cite` (#135), `instruments` (#159) and the
     // `calibration` of a binary fit (#218).
     // 676 until step 41 of release 0.11.0, which added `suggest_kinds` (#305).
-    assert_eq!(catalogue.rows().len(), 677);
+    // 677 until step 43c of release 0.11.0, which added `with_outcome` (#274).
+    assert_eq!(catalogue.rows().len(), 678);
     let mut ids: Vec<u32> = catalogue.rows().iter().map(|r| r.id).collect();
     ids.sort_unstable();
     ids.dedup();
-    assert_eq!(ids.len(), 677, "ids are distinct");
+    assert_eq!(ids.len(), 678, "ids are distinct");
 }
 
 #[test]
