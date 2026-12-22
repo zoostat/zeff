@@ -162,6 +162,6 @@ Step 35 gave `zeff cite`, the references of everything a project's latest runs u
 
 **Green.** The full routine: 4016 tests in 482 programs, 10 parts of 10. Both lints clean, the style, grammar and message checks clean. The browser side: worker 16, browser 1, measure 10. Conformance: one case changed as meant, the references of `sleep`, now three works. The validation record rebuilt: `check` is held by hand in 23 cases, from 15. The build machine is green on step 39c.
 
-**For the owner.** #434, new, due at 0.15.0: the labels of the two drugs in `sleep`. Recommended B, their right names, laevo-hyoscyamine and laevo-hyoscine. Until decided the labels stay as Student printed them. The check under an instrumented exposure still gives W0510 alone, as for every other path.
+**For the owner.** #434, new, due at 0.15.0: the labels of the two drugs in `sleep`. Recommended B, their right names, laevo-hyoscyamine and laevo-hyoscine. Until decided the labels stay as Student printed them. The check under an instrumented exposure still gives W0510 alone, as for every other path. #436, new, due at 0.12.0: `describe([wage, hours])` takes the list as `by:` and prints 200,457 lines. Recommended A, the variables first, as `summary` takes them.
 
 **Next.** Step 40, `[function]` (model 2 · medium): `scatter(alpha:)`.

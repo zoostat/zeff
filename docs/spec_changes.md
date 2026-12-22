@@ -2420,3 +2420,7 @@ Raised at step 39d of release 0.11.0. The labels are the headings Student printe
 The owner asked for a better console and, shown a mockup, recorded it. Zemp Lite's console becomes a pane under or beside the script, its height dragged, with a line that grows, the answer shown before ↵, each answer under its statement, **Into the script** that brings the console's own `let` statements a statement needs, the console's names at the right, answers kept in view and asked again after every run, and ⌥↵ to ask a piece of the script. The history of #302 and the console's words stay. Zemp Lite 0.6, beside Zeff 0.12.0.
 
 No normative text changes now. Section 5 of the Zemp Specification is amended at the step that builds it, logged.
+
+## 22 December 2026 — zeff_open_decisions.md: a list of variables written to `describe` without a name (#436, new)
+
+Raised after step 39d of release 0.11.0. `wages.describe([wage, hours])` takes the list as `by:` and prints 200,457 lines, where `summary` takes such a list as the variables to summarise. Recommended A, `describe` takes the variables first as `summary` does, due at 0.12.0 with #265. No normative text changes.
