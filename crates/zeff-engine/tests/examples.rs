@@ -146,7 +146,7 @@ fn each_of_two_pages_that_share_a_name_has_its_own_mistake_run() {
 fn an_example_that_draws_a_warning_of_the_check_is_reported() {
     // A warning of the check is printed before the run and so under no example; a page whose
     // example drew one would hide it from its reader. Here the page of `n` is given an example
-    // that binds the name `n` and then calls the function, which is W0101; what the example
+    // that binds the name `trim` and then calls the function, which is W0101; what the example
     // prints is on the page as the engine prints it, so the warning is the one thing wrong.
     let fixture = registry_with(|spec| {
         if spec.name != "n" || spec.package != "data" {
@@ -154,24 +154,23 @@ fn an_example_that_draws_a_warning_of_the_check_is_reported() {
         }
         let statements = spec.help.lines().filter(|l| l.starts_with("> ")).count();
         let page = format!(
-            "{}\n// The name bound to a number, and the function then called.\n> let n = 5\n> dataset(wages).aggregate(rows = n())\nframe: 1 row × 1 variable\n\n       rows\n  1   18412\nnote: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line {})\n",
+            "{}\n// A name bound to a number, and the function of that name then called.\n> let trim = 5\n> trim(\" a \")\na\n",
             spec.help.trim_end(),
-            // The page's statements, less the one of its common mistake, and the two added.
-            statements - 1 + 2
         );
+        let _ = statements;
         spec.help = Box::leak(page.into_boxed_str());
     });
     let failures = run_examples(&fixture);
     assert_eq!(failures.len(), 1, "{failures:?}");
     assert_eq!(
         (failures[0].function.as_str(), failures[0].code[0].as_str()),
-        ("n", "let n = 5")
+        ("n", "let trim = 5")
     );
     assert_eq!(
         failures[0].found[..2],
         [
-            "warning[W0101]: `n` hides the function `data::n`",
-            "  = help: the function is still reachable as `data::n`. A different name avoids the confusion"
+            "warning[W0101]: `trim` is called here as the function `text::trim`, and `trim` is also a binding",
+            "  = help: a name before `(` is always a function. A different name for the binding avoids the confusion"
         ],
         "{:?}",
         failures[0].found

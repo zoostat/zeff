@@ -6464,6 +6464,8 @@ Section 5.5 offers `keep: true` "for a simulated path or a sampler's chain", but
 
 *Recommendation.* A: no W0101 for `n`, and for any function a binding cannot hide for the same reason.
 
+*Built (23 December 2026, release 0.11.0, step 45b).* With #290: no binding draws W0101 where it is made, and a call inside a frame's method, `aggregate(k = n())`, draws none either. Section 3.6 is amended, logged.
+
 ### 278. A frame from a list of records
 
 The kept states of `iterate`, and any list of results gathered in a loop, are records; `frame(path)` is refused (Z0406), and a frame takes one `map` per field: `frame(t = map(path, fn(s) s.t), x = map(path, fn(s) s.x))`.
@@ -6570,6 +6572,8 @@ After `n` (#277) and `now`, `curve`, `scale` and `df` drew W0101 in these exampl
 | C. As now | The binding is flagged early | Noise on everyday names |
 
 *Recommendation.* A, decided with #277.
+
+*Built (23 December 2026, release 0.11.0, step 45b).* As A, with one finding. No call is hidden by a binding: a name in call position is a function, so after `let df = 3` the call `df(t)` is to `results::df`. The warning at that call therefore reads "`df` is called here as the function `results::df`, and `df` is also a binding", once for a binding, with the binding shown. A method call, `t.df()`, and a call by the full name say which they mean and draw none. Sections 3.6, 3.7 and 11 are amended, logged.
 
 
 **Length compared (1 December 2026).** The owner asked how long a function is in each language. Eight of the examples (quantile regression, logistic regression, the EM mixture, Kaplan–Meier, Cronbach's alpha, the meta-analysis, k-means and Huber's estimate) were written again as an R, a Python (numpy) and a Stata user would write them. The R and Python versions were run on the same data and give the numbers of the Zeff versions; Stata is not installed, so its versions are written and not run. Counted without help lines and comments, the eight take 128 statements and 4,219 characters in Zeff, 96 and 2,180 in R, 86 and 2,144 in Python, and 222 and 5,559 in Stata. They are kept in the handbook folder, `zeff-examples/compare/`. Zeff's extra length has four causes: reducers that take only a named variable (below); iteration written as a step function, a stopping function and a state (section 5.5, and #275); no vectors or matrices outside a frame before 1.15 (#285, #286); and typed parameters, which add characters and no statements and let a script be checked before it runs. The owner asked that the first be recorded.

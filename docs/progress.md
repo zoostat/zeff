@@ -163,3 +163,13 @@ At 40 `scatter` takes `alpha:` (#301). At 41 `data.suggest_kinds()` suggests eac
 **For the owner.** Two things to know, nothing to decide. A script that keeps a path, `iterate(..., keep: true)`, now gets one state more, the starting one, first. A call of `iterate` with neither `done:` nor `max:` is refused, since it would make 1,000 passes unasked. Found on the way and left for 45b: `let k = 3` and `map(xs, k)` stops with an internal error where the check should refuse. Still open: #439, #440 and #441 (each recommended A, due 0.12.0).
 
 **Next.** Step 45b, `[engine]` (model 1 · medium): W0101 at the first call a binding hides, and the refusal of a binding that is no function where a function is needed.
+
+## 23 December 2026, release 0.11.0, step 45b: W0101 where a function is called beside a binding
+
+**Done.** `let n = w.n_rows()`, `let df = 2 * n - 2` and `let scale = w.sd(x)` draw no warning (#277, #290). W0101 is given at the first call of the name while the binding is in force, `df(t)` after `let df = 3`, once, with the binding shown; nothing is said inside a frame's method, `aggregate(k = n())`, nor of `t.df()` or `text::trim(s)`. One finding: no call is hidden by a binding, a name before `(` being always a function, so the warning says the call is to the function. The fault found at 45a is mended: `map(xs, k)` with `k` no function is refused by the check (Z0401) where it stopped the run with an internal error. Sections 3.6, 3.7 and 11 are amended as decided, logged. Step 45 is complete.
+
+**Green.** The routine: 4,120 tests passed and 5 failed in 492 programs, the five being stored outputs of `data` and `plot` that still showed the old warning at a `let`; each was read, showed that warning gone and nothing else, and was stored, and their three programs then passed (138 tests). The other nine parts green: both lints, the validation record (286 functions, 0 gaps), the messages (173 codes), the grammar (319 scripts, 0 differ), the house style, the tier rules. Conformance: 0 of 1,058 lines differ. Web side: worker 16, browser 1, measure 10, readers imports 0. Seven planted faults, each caught. The build machine: 45a (aa7a4297) green.
+
+**For the owner.** Nothing to decide. To know: after `let df = 3`, the call `df(t)` still gives the function's answer and not an error, as it always did; the warning now says so at that line. Still open: #439, #440 and #441 (each recommended A, due 0.12.0).
+
+**Next.** Step 50, `[engine]` (model 1 · xhigh): the incomplete beta function at large parameters (#317). Steps 46 to 49 are ticked, moved to later releases.

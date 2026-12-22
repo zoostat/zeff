@@ -67,9 +67,6 @@ expression: all
 > let mean = 3
 > fn half(x: Float) -> Float { x / 2 }
 > print(half(mean))
-0:4-0:8 warning[W0101]: `mean` hides the function `data::mean`
-    here: a binding with a built-in name
-    help: the function is still reachable as `data::mean`. A different name avoids the confusion
 1:3-1:7 warning[W0303]: `half` has no summary line
     here: a function without `///` text
     help: write one line above it, such as `/// What the function gives.`, which is its help, its hover text and the title of its dialog

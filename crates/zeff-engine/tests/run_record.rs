@@ -474,7 +474,7 @@ fn a_record_is_read_back_as_it_was_written() {
 #[test]
 fn a_run_the_check_refuses_is_recorded() {
     let (fs, project) = a_project(Some(A_SUNDAY));
-    let text = "let day = 3\nprint(no_such)\nprint(day)\n";
+    let text = "let day = 3\nprint(day(today()))\nprint(no_such)\n";
     let (outcome, record) = recorded(&fs, &project, text);
     assert_eq!((outcome.exit_code, record.exit_code), (1, 1));
     assert!(record.statements.iter().all(|s| !s.ran && !s.failed));
@@ -495,8 +495,8 @@ fn a_run_the_check_refuses_is_recorded() {
     assert_eq!(
         said,
         [
-            (None, Some("scripts/main.zeff"), Some(1), "W0101", "warning"),
-            (None, Some("scripts/main.zeff"), Some(2), "Z0101", "error"),
+            (None, Some("scripts/main.zeff"), Some(2), "W0101", "warning"),
+            (None, Some("scripts/main.zeff"), Some(3), "Z0101", "error"),
         ],
         "{}",
         outcome.output.stderr

@@ -169,7 +169,7 @@ pub fn hover(disk: &dyn FileSystem, open: &Documents, path: &Path, at: Position)
 
     // A name bound in the script: where it is bound, or the nearest of that name in reach;
     // called or not, since a binding may hold a function. Before a function of the same
-    // name, which the binding hides (W0101).
+    // name, which the binding stands beside (W0101 at the first call of the name).
     if !after_a_dot && let Some(check) = &check {
         let program = &check.checked.program;
         let id = bound_at(check, start, end).or_else(|| {

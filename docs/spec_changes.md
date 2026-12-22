@@ -2510,3 +2510,9 @@ No normative text changes now. At the first step of Zemp Lite 0.4.1, section 15 
 Three decisions, each amending the text it names, built at step 45a. Section 3.1, the Statements row (#273): a value that begins with a minus sign is allowed directly after the `{` of a block, on the same line, and `zeff fmt` keeps it there; elsewhere a statement that begins with a minus sign is Z0305 as before. Section 5.1 (#239, the owner's "A: keep it, warn"): the rule stands, and W0214 counts the rows that took the value of `_` because an earlier arm's condition was `NA`, names the variables and suggests a first arm; a row that `_` leaves `NA` is not counted. Section 11 gains the row of W0214. Section 5.5 (#275): without `done:`, `iterate` makes exactly `max:` passes with neither the note nor W0805; one of `done:` and `max:` must be given (Z0406); under `keep: true` the list begins with the starting state.
 
 The register's entries #239, #273 and #275 each gain a paragraph saying what was built.
+
+## 23 December 2026 — zeff_language_reference.md (sections 3.6, 3.7 and 11): W0101 at the first call beside a binding (#277, #290; release 0.11.0, step 45b)
+
+Decided A for both entries at the opening of 0.11.0, built at step 45b. Section 3.6, the "Built-in names" row: a binding with the name of a function of another package draws no warning where it is made; the first call of that name while the binding is in force warns that it is to the function and not the binding (W0101), and inside a frame's method nothing is said. The row of section 3.7's table of names and the row of W0101 in section 11 are amended to match. The page of W0101 is rewritten.
+
+The register's entries #277 and #290 each gain a paragraph saying what was built, with one finding: a call is never hidden by a binding, since a name in call position is a function, so the warning says which of the two the call reads.

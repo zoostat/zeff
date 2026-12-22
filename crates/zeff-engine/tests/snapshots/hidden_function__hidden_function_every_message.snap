@@ -1,0 +1,104 @@
+---
+source: crates/zeff-engine/tests/hidden_function.rs
+expression: all
+---
+== the first call beside a binding
+let trim = 3
+trim(" a ")
+trim(" b ")
+---- exit code 0
+a
+b
+warning[W0101]: `trim` is called here as the function `text::trim`, and `trim` is also a binding
+ --> scripts/main.zeff:2:1
+  |
+1 | let trim = 3
+  |     ---- the binding
+2 | trim(" a ")
+  | ^^^^ the function, not the binding
+  |
+  = help: a name before `(` is always a function. A different name for the binding avoids the confusion
+
+== the function of a result
+let w = dataset(wages)
+let df = 3
+let t = w.reg(wage ~ educ).test(educ == 0)
+df(t)
+---- exit code 0
+1
+18199
+warning[W0101]: `df` is called here as the function `results::df`, and `df` is also a binding
+ --> scripts/main.zeff:4:1
+  |
+2 | let df = 3
+  |     -- the binding
+...
+4 | df(t)
+  | ^^ the function, not the binding
+  |
+  = help: a name before `(` is always a function. A different name for the binding avoids the confusion
+
+== a loop variable with a function's name
+for trim in [1, 2] {
+    print(trim(" a "))
+}
+---- exit code 0
+a
+a
+warning[W0101]: `trim` is called here as the function `text::trim`, and `trim` is also a binding
+ --> scripts/main.zeff:2:11
+  |
+1 | for trim in [1, 2] {
+  |     ---- the binding
+2 |     print(trim(" a "))
+  |           ^^^^ the function, not the binding
+  |
+  = help: a name before `(` is always a function. A different name for the binding avoids the confusion
+
+== no function given to map
+let k = 3
+map([1, 2], k)
+---- exit code 1
+error[Z0401]: `f` of `map` must be a function, but this is an Int
+ --> scripts/main.zeff:2:13
+  |
+2 | map([1, 2], k)
+  |             ^ an Int
+  |
+  = help: `map` takes a function here. Write a function's name, or a function in place, `fn(x) x + 1`
+
+== a binding where the function of its name was meant
+let trim = 3
+map([" a ", " b "], trim)
+---- exit code 1
+error[Z0401]: `f` of `map` must be a function, but this is an Int
+ --> scripts/main.zeff:2:21
+  |
+1 | let trim = 3
+  |     ---- bound here
+2 | map([" a ", " b "], trim)
+  |                     ^^^^ an Int
+  |
+  = help: `trim` is a binding here, and a binding comes before the function of the same name. Give the binding another name
+
+== no function given to filter
+filter([1, 2], "a")
+---- exit code 1
+error[Z0401]: `f` of `filter` must be a function, but this is a Str
+ --> scripts/main.zeff:1:16
+  |
+1 | filter([1, 2], "a")
+  |                ^^^ a Str
+  |
+  = help: `filter` takes a function here. Write a function's name, or a function in place, `fn(x) x > 0`
+
+== no function given to reduce
+reduce([1, 2], 3, 0)
+---- exit code 1
+error[Z0401]: `f` of `reduce` must be a function, but this is an Int
+ --> scripts/main.zeff:1:16
+  |
+1 | reduce([1, 2], 3, 0)
+  |                ^ an Int
+  |
+  = help: `reduce` takes a function here. Write a function's name, or a function in place, `fn(acc, x) acc + x`

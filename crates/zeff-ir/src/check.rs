@@ -259,6 +259,9 @@ struct Checker<'a> {
     /// How many frame-method arguments that take columns enclose the expression being checked:
     /// inside one, a bare name is a column of the receiver before it is a binding.
     frame_scope: usize,
+    /// The bindings with a built-in function's name that a call has been warned of (W0101):
+    /// the warning is given once for a binding, at the first call.
+    hidden_told: Vec<BindingId>,
     /// The schema of the frame each enclosing definition is written on (`data.aggregate(m =
     /// max(day))`), innermost last, `None` where the checker does not know it: what a reducer
     /// inside the definition is asked of.
@@ -363,6 +366,7 @@ impl<'a> Checker<'a> {
             bindings: Vec::new(),
             scope: Vec::new(),
             frame_scope: 0,
+            hidden_told: Vec::new(),
             definition_schemas: Vec::new(),
             scalar_definitions: Vec::new(),
             formula_depth: 0,
@@ -1415,8 +1419,11 @@ impl Checker<'_> {
         (binding, iter, body, ty)
     }
 
-    /// A `let` may not reuse a `core` name, and shadowing another package's name is a warning
-    /// (section 3.6, "Built-in names").
+    /// A `let` may not reuse a `core` name (section 3.6, "Built-in names"). A binding with the
+    /// name of another package's function is made and says nothing here: `let df = 2 * n - 2`
+    /// and `let scale = data.mad(x)` are everyday names, and the warning is given where it can
+    /// matter, at the first call of that name while the binding is in force (W0101, in `call`;
+    /// open decisions #277 and #290).
     fn check_binding_name(&mut self, name: &ast::Ident) {
         if RESERVED_CORE_NAMES.contains(&name.text.as_str()) {
             self.report(
@@ -1442,14 +1449,46 @@ impl Checker<'_> {
                 .primary(name.span, "a built-in name")
                 .help("choose another name. The names of `core` are fixed"),
             );
-        } else {
-            let package = homes[0].spec.package;
-            self.report(
-                Diagnostic::warning("W0101", format!("`{}` hides the function `{package}::{}`", name.text, name.text))
-                    .primary(name.span, "a binding with a built-in name")
-                    .help(format!("the function is still reachable as `{package}::{}`. A different name avoids the confusion", name.text)),
-            );
         }
+    }
+
+    /// W0101 (section 3.6, "Built-in names"; open decisions #277 and #290): `name(...)` is
+    /// written where a binding called `name` is in force and a package has a function of that
+    /// name. A name in call position is a function (section 3.7, "Name lookup"), so the call
+    /// is to the function and the binding is not read, which a reader may not expect. Said
+    /// once for a binding, at the first such call. Inside a frame's method nothing is said:
+    /// there a name before `(` is a function whatever the frame's variables are called, and
+    /// `aggregate(k = n())` beside `let n = w.n_rows()` is how the language is written.
+    fn call_beside_a_binding(&mut self, name: &str, callee_span: Span) {
+        if self.frame_scope > 0 {
+            return;
+        }
+        let Some(id) = self.lookup(name) else {
+            return;
+        };
+        if self.hidden_told.contains(&id) || matches!(self.bindings[id].ty, Ty::Fn(..)) {
+            return;
+        }
+        let Some(package) = self
+            .registry
+            .named(name)
+            .first()
+            .map(|home| home.spec.package)
+            .filter(|package| *package != "core")
+        else {
+            return;
+        };
+        self.hidden_told.push(id);
+        let bound = self.bindings[id].span;
+        self.report(
+            Diagnostic::warning(
+                "W0101",
+                format!("`{name}` is called here as the function `{package}::{name}`, and `{name}` is also a binding"),
+            )
+            .primary(callee_span, "the function, not the binding")
+            .secondary(bound, "the binding")
+            .help("a name before `(` is always a function. A different name for the binding avoids the confusion"),
+        );
     }
 
     /// Z0206: `Nothing` cannot be bound or passed.
@@ -6585,6 +6624,44 @@ impl Checker<'_> {
             }
         };
         let f = self.argument(given[1].unwrap(), &f_type, false, false);
+        // A value that is no function, `let k = 3` and `map(xs, k)`: refused here. It reached
+        // the run and stopped it with an internal error (found at release 0.11.0, step 45a).
+        if !matches!(f.ty, Ty::Fn(..) | Ty::Unknown) && !matches!(f.kind, ExprKind::Error) {
+            let pname = names[1];
+            let mut refusal = Diagnostic::error(
+                "Z0401",
+                format!(
+                    "`{pname}` of `{fname}` must be a function, but this is {}",
+                    f.ty.with_article()
+                ),
+            )
+            .primary(f.span, f.ty.with_article());
+            // A binding comes before a function of the same name where a value is written.
+            let hides = match &given[1].unwrap().kind {
+                ast::ExprKind::Name(path) if path.segments.len() == 1 => {
+                    let written = path.segments[0].text.as_str();
+                    self.lookup(written)
+                        .filter(|_| !self.registry.named(written).is_empty())
+                        .map(|id| (written.to_string(), self.bindings[id].span))
+                }
+                _ => None,
+            };
+            refusal = match hides {
+                Some((written, bound)) => refusal
+                    .secondary(bound, "bound here")
+                    .help(format!("`{written}` is a binding here, and a binding comes before the function of the same name. Give the binding another name")),
+                None => refusal.help(format!(
+                    "`{fname}` takes a function here. Write a function's name, or a function in place, `{}`",
+                    match fname.as_str() {
+                        "map" => "fn(x) x + 1",
+                        "filter" => "fn(x) x > 0",
+                        _ => "fn(acc, x) acc + x",
+                    }
+                )),
+            };
+            self.report(refusal);
+            return Expr::error(span);
+        }
         let ty = match (fname.as_str(), &f.ty) {
             ("map", Ty::Fn(_, _, gives)) => Ty::List(gives.clone()),
             ("map", _) => Ty::List(Box::new(Ty::Unknown)),
@@ -6865,6 +6942,10 @@ impl Checker<'_> {
             && matches!(self.bindings[id].ty, Ty::Fn(..))
         {
             return self.call_value(id, args, callee_span, span);
+        }
+        // Any other binding of the name is not what a call reads (W0101).
+        if callee.segments.len() == 1 && receiver.is_none() {
+            self.call_beside_a_binding(&name, callee_span);
         }
         // A function of a module written in full, `clean::name` (section 5.3, "Modules").
         if callee.segments.len() == 2 && self.modules.contains(&callee.segments[0].text) {

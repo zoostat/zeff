@@ -365,14 +365,27 @@ fn a_check_error_stops_the_run_before_anything_prints() {
 
 #[test]
 fn a_check_warning_is_shown_and_the_script_runs() {
+    // A binding with a function's name says nothing where it is made (open decisions #277
+    // and #290).
     let outcome = run("let mean = 3\nmean\n");
+    assert_eq!(
+        (
+            outcome.exit_code,
+            outcome.output.stdout.as_str(),
+            outcome.output.stderr.as_str()
+        ),
+        (0, "3\n", "")
+    );
+    // The warning is the check's, at the first call of the name beside the binding: it is
+    // shown before anything runs, and the call is to the function.
+    let outcome = run("let trim = 3\ntrim(\" a \")\ntrim\n");
     assert_eq!(outcome.exit_code, 0);
-    assert_eq!(outcome.output.stdout, "3\n");
+    assert_eq!(outcome.output.stdout, "a\n3\n");
     assert!(
         outcome
             .output
             .stderr
-            .starts_with("warning[W0101]: `mean` hides the function `data::mean`"),
+            .starts_with("warning[W0101]: `trim` is called here as the function `text::trim`, and `trim` is also a binding"),
         "{}",
         outcome.output.stderr
     );

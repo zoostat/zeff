@@ -392,17 +392,42 @@ fn bindings_shadow_but_core_names_cannot_be_rebound() {
         "the later let wins"
     );
     assert_eq!(codes("let print = 1\n"), ["Z0105"]);
-    let checked = check_source(
-        "scripts/main.zeff",
+    // A binding with the name of another package's function is made and says nothing (open
+    // decisions #277 and #290): the warning is given at the first call of that name while the
+    // binding is in force, once.
+    let found = |script: &str| -> Vec<(String, Severity, usize)> {
+        check_source("scripts/main.zeff", script, &registry())
+            .diagnostics
+            .iter()
+            .map(|d| (d.code.clone(), d.severity, d.labels[0].span.start))
+            .collect()
+    };
+    for quiet in [
         "let mean = 3\nprint(mean)\n",
-        &registry(),
+        "let n = 5\nlet df = 2 * n - 2\nlet scale = 1.5\nprint(df * scale)\n",
+        // Called before the binding is made, and by its full name.
+        "let w = import(\"d.csv\")\nprint(n_rows(w))\nlet n_rows = 3\nprint(data::n_rows(w))\n",
+        // Written as a method, the call says which it is.
+        "let w = import(\"d.csv\")\nlet n_rows = 3\nprint(w.n_rows())\n",
+    ] {
+        assert_eq!(found(quiet), [], "{quiet}");
+    }
+    let script = "let w = import(\"d.csv\")\nlet n_rows = 3\nprint(n_rows(w))\nprint(n_rows(w))\n";
+    assert_eq!(
+        found(script),
+        [(
+            "W0101".to_string(),
+            Severity::Warning,
+            script.find("n_rows(w)").unwrap()
+        )],
+        "once, at the first call"
     );
-    let found: Vec<(&str, Severity)> = checked
-        .diagnostics
-        .iter()
-        .map(|d| (d.code.as_str(), d.severity))
-        .collect();
-    assert_eq!(found, [("W0101", Severity::Warning)]);
+    // A later `let` of the same name is another binding, told of at its own first call.
+    let twice = "let w = import(\"d.csv\")\nlet n_rows = 3\nprint(n_rows(w))\nlet n_rows = 4\nprint(n_rows(w))\n";
+    assert_eq!(found(twice).len(), 2, "{:?}", found(twice));
+    // A loop variable with a function's name, called in its loop.
+    let looped = "let w = import(\"d.csv\")\nfor n_rows in [1, 2] {\n    print(n_rows(w))\n}\n";
+    assert_eq!(found(looped).len(), 1, "{:?}", found(looped));
 }
 
 // ----- types -----
@@ -657,7 +682,10 @@ fn messages() {
         ),
         ("unknown_package", "nope::import(\"d.csv\")\n"),
         ("core_name_rebound", "let print = 1\n"),
-        ("package_name_hidden", "let mean = 3\n"),
+        (
+            "package_name_hidden",
+            "let w = import(\"d.csv\")\nlet n_rows = 3\nn_rows(w)\n",
+        ),
         (
             "var_in_quotes",
             "let wages = import(\"d.csv\")\nwages.mean(\"wage\")\n",

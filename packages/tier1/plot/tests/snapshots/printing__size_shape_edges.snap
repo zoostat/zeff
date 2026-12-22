@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/plot/tests/printing.rs
-assertion_line: 698
 expression: all
 ---
 let d = frame(a = [1, 2, 3, 4], b = [1.0, 2.0, 3.0, 4.0], g = ["b", NA, "a", "b"], t = [true, false, NA, true], z = [0.5, NA, 1 / 0, 2.5], k = [3, 3, 3, 3], n = [0, -1, 2, 0])
@@ -198,13 +197,6 @@ plot: n, b against a
   layer   mark     data   marks   settings
       1   points   n          0   size by z, shape by g, alpha 1
 ---
-warning[W0101]: `n` hides the function `data::n`
- --> scripts/main.zeff:4:5
-  |
-4 | let n = d.where(a == 2)
-  |     ^ a binding with a built-in name
-  |
-  = help: the function is still reachable as `data::n`. A different name avoids the confusion
 warning[W0204]: division by zero gave Inf (line 1)
   = help: test the divisor first, as in `b != 0 && a / b > 1`, or on a frame with `where(b != 0)`
 note: no row kept: the result is empty (line 2)

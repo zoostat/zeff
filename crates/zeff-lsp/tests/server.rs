@@ -265,7 +265,7 @@ fn a_document_opened_changed_and_closed_is_told_its_diagnostics_each_time() {
     let answers = session.change(
         MAIN,
         3,
-        "let mean = 3\nlet d = import(\"data/small.csv\")\nlet wide = d.to_wide(id: a, names_from: c, values_from: b)\nd.mean(aa)\n",
+        "for i in [1] { let i = 2 }\nlet d = import(\"data/small.csv\")\nlet wide = d.to_wide(id: a, names_from: c, values_from: b)\nd.mean(aa)\n",
     );
     let list = answers[0]["params"]["diagnostics"]
         .as_array()
@@ -279,10 +279,10 @@ fn a_document_opened_changed_and_closed_is_told_its_diagnostics_each_time() {
             )
         })
         .collect();
-    assert_eq!(seen, [(2, "W0101"), (3, ""), (1, "Z0101")]);
+    assert_eq!(seen, [(2, "W0302"), (3, ""), (1, "Z0101")]);
     assert_eq!(
         list[0]["message"],
-        "`mean` hides the function `data::mean`\nhelp: the function is still reachable as `data::mean`. A different name avoids the confusion"
+        "`i` shadows the loop variable of the same name\nhelp: the loop variable is hidden until the block ends. A different name keeps both readable"
     );
     assert!(list[1].get("code").is_none());
     assert!(

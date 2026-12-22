@@ -2,10 +2,12 @@
 source: crates/zeff-ir/tests/check.rs
 expression: render(text)
 ---
-warning[W0101]: `mean` hides the function `data::mean`
- --> scripts/main.zeff:1:5
+warning[W0101]: `n_rows` is called here as the function `data::n_rows`, and `n_rows` is also a binding
+ --> scripts/main.zeff:3:1
   |
-1 | let mean = 3
-  |     ^^^^ a binding with a built-in name
+2 | let n_rows = 3
+  |     ------ the binding
+3 | n_rows(w)
+  | ^^^^^^ the function, not the binding
   |
-  = help: the function is still reachable as `data::mean`. A different name avoids the confusion
+  = help: a name before `(` is always a function. A different name for the binding avoids the confusion

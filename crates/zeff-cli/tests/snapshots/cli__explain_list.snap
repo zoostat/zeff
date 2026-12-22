@@ -149,7 +149,7 @@ Z9xxx  Internal errors: a bug in Zeff, not in the script
     Z9001  an internal error: a bug in Zeff
 
 W0xxx  Warnings, numbered by the same areas
-    W0101  a binding hides a built-in function
+    W0101  a call of a function whose name a binding also has
     W0102  a name is both a variable of the frame and a binding
     W0201  missing values skipped by a statistic
     W0202  a number with a fraction became NA under to(Int)

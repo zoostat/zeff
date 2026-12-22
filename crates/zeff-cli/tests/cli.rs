@@ -134,7 +134,7 @@ fn format_json_gives_records_for_version_and_check() {
     assert_eq!(err(&o), "");
     std::fs::write(
         project.join("scripts/main.zeff"),
-        "let wages = import(\"data/wages.csv\", heade: false)\nwges.maen(wage)\nlet mean = 3\n",
+        "let wages = import(\"data/wages.csv\", heade: false)\nwges.maen(wage)\nlet trim = 3\ntrim(\" a \")\n",
     )
     .unwrap();
     let o = zeff(&project, &["check", "--format", "json"]);
@@ -391,7 +391,7 @@ fn zeff_check_reports_every_problem_and_exits_1() {
     let (_dir, project) = demo();
     std::fs::write(
         project.join("scripts/main.zeff"),
-        "use stats\nlet wages = import(\"data/wages.csv\", heade: false)\nwges.maen(wage)\nlet mean = 3\nwages.mean(\"wage\")\n",
+        "use stats\nlet wages = import(\"data/wages.csv\", heade: false)\nwges.maen(wage)\nlet trim = 3\nwages.mean(\"wage\")\ntrim(\" a \")\n",
     )
     .unwrap();
     let o = zeff(&project, &["check"]);
