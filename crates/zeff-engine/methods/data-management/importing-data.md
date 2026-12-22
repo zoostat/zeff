@@ -15,6 +15,10 @@ from. `zeff:` in front names a file that ships with Zeff. Options name the separ
 decimal comma, the type of a column or the codes that mean missing. `save` writes a frame
 back as CSV or TSV, by the ending of the name it is given. The built-in datasets, with their labels, come from `dataset`.
 
+What a plain file does not say, `suggest_kinds` reads from the values: which variables look like
+yes / no, a category, a code or the unit and time of a panel, each with the statement that makes
+it so. Nothing changes until the statement is written into the script and run.
+
 ## Example
 > let wages = import("zeff:wages.csv")
 > wages.head(3)
@@ -31,6 +35,7 @@ frame: 3 rows × 11 variables
 
 ## What it uses
 import delim: decimal: types: na_values:
+suggest_kinds
 save
 dataset
 datasets

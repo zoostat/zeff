@@ -11539,3 +11539,23 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **The fingerprint.** FNV-1a of 64 bits with the file's length, written in the test. It needs no crate and is stable; it only tells that the bytes changed, which is all a stored figure asks.
 
 **No new dependency.**
+
+## 22 December 2026: release 0.11.0, step 41, `data.suggest_kinds()`
+
+**Written in Rust**, in a module of its own in `data` (`kinds.rs`): a body in Zeff has no handle on a column's type or its metadata, and the panel needs the kernel's grouping. The function reads; it builds no column and changes nothing.
+
+**How the entry's rules are read.** Point 2 of #305 is followed as written; where it leaves a choice, the choice and the reason:
+- *yes / no* needs both 0 and 1 present: a column of 0 alone is a variable of one value. `-0.0` is 0. A Float 0/1 column is suggested with `.add(x = to(x, Int)).label(...)`, since `label` refuses value labels on a Float, which was found by running the statement the entry wrote.
+- *a code* is an Int variable only; a Float of whole numbers is a measurement. More than 50 values, and the 50 of a category is the same number: at most 50 is a category, more than 50 a code.
+- *a panel*: the entry's "a code or a text column" for the unit is read as whole numbers or text that repeat, of at least two values, with no `NA`, since an identifier with gaps or of fewer than 51 values is still a unit; the time needs at least two values. The pairs are tried unit by unit in the frame's order, each with its times in the frame's order, and the first that picks out every row once is taken. A frame already declared a panel is given none.
+- *dates as text*: the one form `to(x, Date)` reads, `YYYY-MM-DD`, spaces at the ends allowed as `to` allows them, so that the statement given always runs. Dates come before category: text of 12 dates is a date.
+- *Not second-guessed*: a variable label, value labels or a measurement level each count as "labels" in the entry's sense; so does a place in a declared panel. A type other than Int, Float or Str (Bool, Date, Category) is already of a kind, except a Date chosen as a panel's time.
+- A variable with no values, or with one value, gets none: a constant says nothing of its kind.
+
+**The table.** One row per variable suggested, in the frame's order; a panel takes two rows, the statement on the unit's. The columns are the entry's names: `variable`, `type`, `seen`, `kind`, `statement`. The mockup's "looks like" and "to make it so" are its words for a screen; the engine uses the entry's. The kind of dates is "a date", since "held", in the entry's "dates held as text", is a word the house style refuses in output. The title carries no raised dot, as the house style says. A code's `seen` gives its range, "397 values, 1 to 397 with no gap", which says the rule it met; the mockup had "every one a whole number". The unit's `seen` gives its count alone and a closing line says that the two pick out every row once: the shorter cell keeps the statement beside its variable on a page of 118 characters in more frames. A table wider than the page still prints its statements as a second block, as every table does, and `--width` widens the page. The closing lines: one per reason, in a fixed order, each naming up to twenty variables; the placeholder words of yes / no; a code's mean; and that nothing is changed. The table is data too: `to(Frame)` gives the five columns as text, which is what Zemp Lite will read.
+
+**Tests.** R's reading of six shipped files (`tests/reference/r/suggest_kinds.R`, base R, registered with `check_r.py` and the reference job): R applies the rules itself to `length(unique(na.omit(x)))`, the ends of the values and `duplicated()`, and every variable's kind or reason, type, count and ends are held to it exactly, 40 variables. Every statement given is run on its frame and its variable is then not suggested again. Thirteen edge cases (the entry's four, and the boundary of each rule) asserted and stored. Every message of a wrong call stored. A property on random frames, the rules worked again by a second algorithm in the test, run at 300 times its cases before the commit. Six faults put in by hand (the limit 49, a code from 2, a unit with `NA`, `-0.0` not 0, any year in range, a label not seen) were each caught. A conformance case on a frame typed into the script, so the four targets are compared. A block for Stata's `codebook` counts in `tests/reference/stata/data.do`, not run, as the rest of that file.
+
+**Found.** Two readings of the rules that the owner may want changed are put in the register as #438: a 1/2 code (`sleep`'s `group`) and a 1-to-5 item (`engagement`) read as measurements.
+
+**No new dependency.**

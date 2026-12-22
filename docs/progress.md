@@ -175,3 +175,13 @@ Step 35 gave `zeff cite`, the references of everything a project's latest runs u
 **For the owner.** Nothing to decide. The Scratch project's sample paper is drawn again with the option at the Zemp Lite release that takes this engine, as #301 says.
 
 **Next.** Step 41, `[function]` (model 2 · high): `data.suggest_kinds()`.
+
+## 22 December 2026, release 0.11.0, step 41: `data.suggest_kinds()`
+
+**Done.** A new frame method (#305, catalogue row 703): for each variable, the kind its values suggest (yes / no, category, a code, the unit and time of a panel, dates written as text), with what was seen and the statement that makes it so. It prints and changes nothing; the closing lines name the variables given none and why. On the wages CSV it gives the reading of the owner's mockup: `worker` and `year` a panel, `union` and `female` yes / no, `industry` a category, `firm` a code, five measurements. A 0/1 column stored as decimals is first made whole numbers, since value labels need them. The pages of `import` and `describe` point to it; the counts of the specifications follow, logged.
+
+**Green.** The full routine: 4024 tests in 483 programs, 10 parts of 10. Both lints and the style, grammar and message checks clean. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,481,104 bytes, 14 kB more. Conformance: one new case, `verbs/suggest_kinds`, read and stored; every other digest as it was. The validation record rebuilt: `suggest_kinds` held to R on six files in 40 comparisons, to a second algorithm in 65 cases, with 14 edge cases. The build machine is green on step 40.
+
+**For the owner.** #438, new, due at 0.12.0: under the rules of #305 a code of 1 and 2 (`sleep`'s `group`) and a 1-to-5 questionnaire item read as measurements. Recommended B, two whole values of any size suggested as a code of two groups, with words to type; a scale left as a number, since that is a choice of analysis.
+
+**Next.** Step 42, `[engine]` (model 1 · high): project functions, signatures and boundaries.

@@ -35,6 +35,7 @@ Stata  chi2                   chi2_test
 R      chisq.test             chi2_test
 R      citation               cite
 R      class                  type_of
+Stata  codebook               suggest_kinds
 Stata  coefplot               coef_plot
 Stata  collapse               aggregate
 R      confint                ci

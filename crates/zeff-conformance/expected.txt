@@ -228,6 +228,8 @@ functions/quantile_group/stdout fd4c849caa251150
 functions/quantile_group/stderr b1e8d7be4f419afd
 verbs/distinct/stdout 9353a9f06adaa833
 verbs/distinct/stderr 150a9c8a64556cc2
+verbs/suggest_kinds/stdout 79bba1a7c929dee0
+verbs/suggest_kinds/stderr c4da013e7036e3af
 verbs/sample/stdout 3bac36693a2e9fbf
 verbs/sample/stderr af1d53f1de4d9149
 verbs/aggregate/stdout b344a4a0b05ce469
@@ -1053,4 +1055,4 @@ nist/anova/SmLs08/stdout 4ef9956b07938556
 nist/anova/SmLs08/lre 6b01a8a79d919439
 nist/anova/SmLs09/stdout 957d00d2b0ddb02d
 nist/anova/SmLs09/lre 4bfbcaef68356c98
-results/suite c37022664fceacca
+results/suite 605dd12838c0d60a

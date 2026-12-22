@@ -1,7 +1,7 @@
 * Stata's answers for the functions of the data package that the catalogue pairs with a Stata
 * command (Engine and Project Specification, section 13; release 0.10.0, step 46i):
 * fill_missing, import, n_rows, describe, where, select, drop, rename, add, update, sort,
-* duplicates, sample, merge, append, to_long, to_wide, aggregate, panel, label, recode, save,
+* duplicates, suggest_kinds, sample, merge, append, to_long, to_wide, aggregate, panel, label, recode, save,
 * lag, lead, diff, running, bin, standardize, between, row, winsorize, quantile, n, skewness,
 * kurtosis, summary, tabulate, n_distinct and row_number; quantile, summary and append are
 * written quantile of a frame, summary of a frame and append of a frame in the markers and in
@@ -569,6 +569,31 @@ foreach keys in "id" "hours" {
     count if first == 1 & copies > 1
     zput "duplicates" "wages" "`keys': repeated values" "r(N)"
 }
+
+* == suggest_kinds == Stata: codebook
+* What suggest_kinds reads of each variable of the shipped wages read from its CSV file, as
+* tests/reference/r/suggest_kinds.R reads it: the number of distinct values present, which
+* codebook prints as its unique values and which is counted here with egen's tag(), the smallest
+* and largest value of a number variable, and whether worker and year pick out every row once,
+* by isid. The kind of each variable is Zeff's reading of these counts by the rules of open
+* decision #305, which no Stata command makes, so the counts alone are compared.
+* CHECK: that tag() with an if condition marks one row of each value that meets it.
+zdata "packages/tier1/datasets/data/wages.csv"
+foreach v of varlist _all {
+    quietly egen byte z_tag = tag(`v') if !missing(`v')
+    quietly count if z_tag == 1
+    zput "suggest_kinds" "shipped_wages" "`v': distinct values" "r(N)"
+    capture confirm numeric variable `v'
+    if _rc == 0 {
+        quietly summarize `v', meanonly
+        zput "suggest_kinds" "shipped_wages" "`v': smallest" "r(min)"
+        zput "suggest_kinds" "shipped_wages" "`v': largest" "r(max)"
+    }
+    drop z_tag
+}
+capture isid worker year
+local once = cond(_rc == 0, "yes", "no")
+zputs "suggest_kinds" "shipped_wages" "worker and year pick out every row once" "`once'"
 
 * == sample == Stata: sample
 * A random sample of the rows: 500 of them (sample 500, count), a tenth (sample 10, Stata's

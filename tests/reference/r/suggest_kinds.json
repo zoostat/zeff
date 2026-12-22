@@ -1,0 +1,478 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "note": "base R; numbers written with 15 significant digits"
+ },
+ "cases": [
+  {
+   "name": "wages",
+   "script": "import(\"zeff:wages.csv\")",
+   "reading": {
+    "rows": 18412,
+    "panel": [
+     "worker",
+     "year"
+    ],
+    "variables": [
+     {
+      "name": "worker",
+      "type": "Int",
+      "distinct": 3911,
+      "missing": 0,
+      "kind": "panel unit",
+      "ends": [
+       "1",
+       "3911"
+      ]
+     },
+     {
+      "name": "year",
+      "type": "Int",
+      "distinct": 12,
+      "missing": 0,
+      "kind": "panel time",
+      "ends": [
+       "2010",
+       "2021"
+      ]
+     },
+     {
+      "name": "wage",
+      "type": "Float",
+      "distinct": 5021,
+      "missing": 211,
+      "kind": "read as measurements",
+      "ends": []
+     },
+     {
+      "name": "educ",
+      "type": "Int",
+      "distinct": 13,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": [
+       "8",
+       "20"
+      ]
+     },
+     {
+      "name": "exper",
+      "type": "Int",
+      "distinct": 37,
+      "missing": 22,
+      "kind": "read as measurements",
+      "ends": [
+       "0",
+       "36"
+      ]
+     },
+     {
+      "name": "age",
+      "type": "Int",
+      "distinct": 34,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": [
+       "18",
+       "51"
+      ]
+     },
+     {
+      "name": "hours",
+      "type": "Float",
+      "distinct": 513,
+      "missing": 35,
+      "kind": "read as measurements",
+      "ends": []
+     },
+     {
+      "name": "union",
+      "type": "Int",
+      "distinct": 2,
+      "missing": 0,
+      "kind": "yes / no",
+      "ends": [
+       "0",
+       "1"
+      ]
+     },
+     {
+      "name": "female",
+      "type": "Int",
+      "distinct": 2,
+      "missing": 0,
+      "kind": "yes / no",
+      "ends": [
+       "0",
+       "1"
+      ]
+     },
+     {
+      "name": "industry",
+      "type": "Str",
+      "distinct": 12,
+      "missing": 0,
+      "kind": "category",
+      "ends": []
+     },
+     {
+      "name": "firm",
+      "type": "Int",
+      "distinct": 397,
+      "missing": 0,
+      "kind": "a code",
+      "ends": [
+       "1",
+       "397"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "firms",
+   "script": "import(\"zeff:firms.csv\")",
+   "reading": {
+    "rows": 400,
+    "panel": [],
+    "variables": [
+     {
+      "name": "firm",
+      "type": "Int",
+      "distinct": 400,
+      "missing": 0,
+      "kind": "a code",
+      "ends": [
+       "1",
+       "400"
+      ]
+     },
+     {
+      "name": "industry",
+      "type": "Str",
+      "distinct": 12,
+      "missing": 0,
+      "kind": "category",
+      "ends": []
+     },
+     {
+      "name": "size",
+      "type": "Int",
+      "distinct": 36,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": [
+       "0",
+       "39"
+      ]
+     },
+     {
+      "name": "founded",
+      "type": "Date",
+      "distinct": 396,
+      "missing": 0,
+      "kind": "already of a kind",
+      "ends": [
+       "1950-01-15",
+       "2009-11-26"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "firms, founded read as text",
+   "script": "import(\"zeff:firms.csv\", types: {founded: Str})",
+   "reading": {
+    "rows": 400,
+    "panel": [],
+    "variables": [
+     {
+      "name": "firm",
+      "type": "Int",
+      "distinct": 400,
+      "missing": 0,
+      "kind": "a code",
+      "ends": [
+       "1",
+       "400"
+      ]
+     },
+     {
+      "name": "industry",
+      "type": "Str",
+      "distinct": 12,
+      "missing": 0,
+      "kind": "category",
+      "ends": []
+     },
+     {
+      "name": "size",
+      "type": "Int",
+      "distinct": 36,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": [
+       "0",
+       "39"
+      ]
+     },
+     {
+      "name": "founded",
+      "type": "Str",
+      "distinct": 396,
+      "missing": 0,
+      "kind": "a date",
+      "ends": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "staff",
+   "script": "import(\"zeff:staff.csv\")",
+   "reading": {
+    "rows": 2400,
+    "panel": [],
+    "variables": [
+     {
+      "name": "employee",
+      "type": "Int",
+      "distinct": 2400,
+      "missing": 0,
+      "kind": "a code",
+      "ends": [
+       "1",
+       "2400"
+      ]
+     },
+     {
+      "name": "site",
+      "type": "Int",
+      "distinct": 12,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": [
+       "1",
+       "12"
+      ]
+     },
+     {
+      "name": "region",
+      "type": "Str",
+      "distinct": 4,
+      "missing": 0,
+      "kind": "category",
+      "ends": []
+     },
+     {
+      "name": "age",
+      "type": "Int",
+      "distinct": 39,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": [
+       "22",
+       "60"
+      ]
+     },
+     {
+      "name": "offer",
+      "type": "Int",
+      "distinct": 2,
+      "missing": 0,
+      "kind": "yes / no",
+      "ends": [
+       "0",
+       "1"
+      ]
+     },
+     {
+      "name": "distance",
+      "type": "Float",
+      "distinct": 268,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": []
+     },
+     {
+      "name": "training",
+      "type": "Int",
+      "distinct": 2,
+      "missing": 0,
+      "kind": "yes / no",
+      "ends": [
+       "0",
+       "1"
+      ]
+     },
+     {
+      "name": "tenure",
+      "type": "Float",
+      "distinct": 51,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": []
+     },
+     {
+      "name": "productivity",
+      "type": "Float",
+      "distinct": 322,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "engagement",
+   "script": "import(\"zeff:engagement.csv\")",
+   "reading": {
+    "rows": 1200,
+    "panel": [],
+    "variables": [
+     {
+      "name": "employee",
+      "type": "Int",
+      "distinct": 1200,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": [
+       "1",
+       "2399"
+      ]
+     },
+     {
+      "name": "eng1",
+      "type": "Int",
+      "distinct": 5,
+      "missing": 38,
+      "kind": "read as measurements",
+      "ends": [
+       "1",
+       "5"
+      ]
+     },
+     {
+      "name": "eng2",
+      "type": "Int",
+      "distinct": 5,
+      "missing": 35,
+      "kind": "read as measurements",
+      "ends": [
+       "1",
+       "5"
+      ]
+     },
+     {
+      "name": "eng3",
+      "type": "Int",
+      "distinct": 5,
+      "missing": 40,
+      "kind": "read as measurements",
+      "ends": [
+       "1",
+       "5"
+      ]
+     },
+     {
+      "name": "eng4",
+      "type": "Int",
+      "distinct": 5,
+      "missing": 33,
+      "kind": "read as measurements",
+      "ends": [
+       "1",
+       "5"
+      ]
+     },
+     {
+      "name": "eng5",
+      "type": "Int",
+      "distinct": 5,
+      "missing": 49,
+      "kind": "read as measurements",
+      "ends": [
+       "1",
+       "5"
+      ]
+     },
+     {
+      "name": "eng6",
+      "type": "Int",
+      "distinct": 5,
+      "missing": 47,
+      "kind": "read as measurements",
+      "ends": [
+       "1",
+       "5"
+      ]
+     },
+     {
+      "name": "recommend_before",
+      "type": "Int",
+      "distinct": 2,
+      "missing": 0,
+      "kind": "yes / no",
+      "ends": [
+       "0",
+       "1"
+      ]
+     },
+     {
+      "name": "recommend_after",
+      "type": "Int",
+      "distinct": 2,
+      "missing": 23,
+      "kind": "yes / no",
+      "ends": [
+       "0",
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "sleep",
+   "script": "import(\"zeff:sleep.csv\")",
+   "reading": {
+    "rows": 20,
+    "panel": [],
+    "variables": [
+     {
+      "name": "extra",
+      "type": "Float",
+      "distinct": 17,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": []
+     },
+     {
+      "name": "group",
+      "type": "Int",
+      "distinct": 2,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "name": "id",
+      "type": "Int",
+      "distinct": 10,
+      "missing": 0,
+      "kind": "read as measurements",
+      "ends": [
+       "1",
+       "10"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

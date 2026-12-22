@@ -1773,6 +1773,12 @@ fn panel_cases() -> Vec<Line> {
     // table; `sample` under explicit seeds, without and with replacement, by count and by share.
     let distinct = "let sales = frame(firm = [2, 1, 2, 1, 3, NA, NA], year = [2021, 2020, 2020, 2020, 2021, 2020, 2020], revenue = [12.5, 8, 11, 9, 7, 1, 1])\nsales.distinct(firm)\nsales.distinct([firm, year])\nsales.distinct([firm, year, revenue])\nsales.duplicates(firm)\nsales.duplicates([firm, year])\nsales.duplicates(revenue)\nlet w = dataset(wages).where(worker <= 40)\nw.distinct(worker).select([worker, year, industry])\nw.duplicates(industry)\n";
     let distinct_outcome = run_script(&fs, &project, "scripts/main.zeff", distinct);
+    // `suggest_kinds` (release 0.11.0, step 41; open decision #305): each kind and each reason
+    // for none on a frame typed into the script, the same frame once its statements are run,
+    // the labelled shipped wages beside a row number, which is a code, the table as data, and
+    // a frame of no rows.
+    let kinds = "let p = frame(unit = [1, 1, 2, 2, 3, 3], year = [2020, 2021, 2020, 2021, 2020, 2021], flag = [0, 1, 1, NA, 0, 1], share = [0.0, 1.0, 1.0, 0.0, 1.0, 1.0], kind = [\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"], day = [\"2020-01-31\", \"2021-02-28\", NA, \"2020-12-01\", \"2021-06-30\", \"2020-07-04\"], x = [1.5, 2.25, 3, 4, 5.5, 6], one = [7, 7, 7, 7, 7, 7])\np.suggest_kinds()\np.panel(unit: unit, time: year).label(flag, [0 => \"no\", 1 => \"yes\"]).add(kind = category(kind), day = to(day, Date)).suggest_kinds()\nlet w = dataset(wages).where(worker <= 20).add(n = row_number())\nw.suggest_kinds()\nw.suggest_kinds().to(Frame)\np.where(x > 100).suggest_kinds()\n";
+    let kinds_outcome = run_script(&fs, &project, "scripts/main.zeff", kinds);
     let sampled = "let w = dataset(wages)\nw.sample(n: 8, seed: 20261015).select([worker, year, wage])\nw.sample(frac: 0.0005, seed: 7).select([worker, year, wage])\nw.sample(n: 6, with_replacement: true, seed: 3).select([worker, year, wage])\nw.head(5).sample(n: 7, with_replacement: true, seed: 11).select([worker, year])\nw.sample(n: 0, seed: 1).n_rows()\n";
     let sampled_outcome = run_script(&fs, &project, "scripts/main.zeff", sampled);
     // `aggregate` (step 12): reducers and arithmetic over them by one and two keys, `NA` as a
@@ -2125,6 +2131,8 @@ fn panel_cases() -> Vec<Line> {
         ),
         text("verbs/distinct/stdout", &distinct_outcome.output.stdout),
         text("verbs/distinct/stderr", &distinct_outcome.output.stderr),
+        text("verbs/suggest_kinds/stdout", &kinds_outcome.output.stdout),
+        text("verbs/suggest_kinds/stderr", &kinds_outcome.output.stderr),
         text("verbs/sample/stdout", &sampled_outcome.output.stdout),
         text("verbs/sample/stderr", &sampled_outcome.output.stderr),
         text("verbs/aggregate/stdout", &aggregated_outcome.output.stdout),

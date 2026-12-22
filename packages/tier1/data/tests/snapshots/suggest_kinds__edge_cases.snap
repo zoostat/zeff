@@ -1,0 +1,129 @@
+---
+source: packages/tier1/data/tests/suggest_kinds.rs
+expression: all
+---
+## an empty frame
+suggested kinds: d, read from the values alone
+
+  variable   type   seen   kind   statement
+
+Not suggested, with no values: a, s.
+Nothing is changed until a statement is run.
+note: no row kept: the result is empty (line 1)
+
+## a frame of no variables
+suggested kinds: d, read from the values alone
+
+  variable   type   seen   kind   statement
+
+d has no variables.
+
+## a variable all missing
+suggested kinds: d, read from the values alone
+
+  variable   type   seen   kind   statement
+
+Not suggested, read as measurements: k.
+Not suggested, with no values: x.
+Nothing is changed until a statement is run.
+
+## a variable of one value
+suggested kinds: d, read from the values alone
+
+  variable   type   seen   kind   statement
+
+Not suggested, with one value: c, t, f.
+Nothing is changed until a statement is run.
+
+## a 0/1 variable stored as Float
+suggested kinds: d, read from the values alone
+
+  variable   type    seen                kind       statement
+  x          Float   2 values, 0 and 1   yes / no   .add(x = to(x, Int)).label(x, [0 => "no", 1 => "yes"])
+
+Not suggested, read as measurements: y, z.
+The words no and yes are placeholders: the data do not say what 1 means.
+Nothing is changed until a statement is run.
+
+## two values that are not 0 and 1
+suggested kinds: d, read from the values alone
+
+  variable   type   seen   kind   statement
+
+Not suggested, read as measurements: g, h.
+Nothing is changed until a statement is run.
+
+## text of 50 values and of 51
+suggested kinds: d, read from the values alone
+
+  variable   type   seen                kind       statement
+  a          Str    50 values of text   category   .add(a = category(a))
+
+Not suggested, text of more than 50 values: b.
+Nothing is changed until a statement is run.
+
+## whole numbers of 50 values and of 51, from 0 and from 1, with a gap, from 2
+suggested kinds: d, read from the values alone
+
+  variable   type   seen                             kind     statement
+  n51        Int    51 values, 1 to 51 with no gap   a code   category(n51) in a model
+  z51        Int    51 values, 0 to 50 with no gap   a code   category(z51) in a model
+
+Not suggested, read as measurements: n50, gap, from2.
+A code's mean has no meaning: a model takes it as category(n51).
+Nothing is changed until a statement is run.
+
+## dates as text, and one that is not a date
+suggested kinds: d, read from the values alone
+
+  variable   type   seen                         kind       statement
+  d          Str    2 values, every one a date   a date     .add(d = to(d, Date))
+  e          Str    3 values of text             category   .add(e = category(e))
+  f          Str    3 values of text             category   .add(f = category(f))
+
+Nothing is changed until a statement is run.
+
+## a panel of text units and Date times
+suggested kinds: d, read from the values alone
+
+  variable   type   seen                                 kind         statement
+  country    Str    2 values                             panel unit   .panel(unit: country, time: day)
+  day        Date   2 values, 2020-01-01 to 2020-01-02   panel time   (with country)
+
+Not suggested, read as measurements: y.
+country and day together pick out every row once, as a panel's unit and time do.
+Nothing is changed until a statement is run.
+note: `day` replaced the variable of that name (line 1)
+
+## no panel: a pair repeated, a time with NA, years outside 1800 to 2100
+suggested kinds: d, read from the values alone
+
+  variable   type   seen   kind   statement
+
+Not suggested, read as measurements: u, t, v, s, w, r.
+Nothing is changed until a statement is run.
+
+## the first of two panels, in the frame's order
+suggested kinds: d, read from the values alone
+
+  variable   type   seen                     kind         statement
+  a          Int    2 values                 panel unit   .panel(unit: a, time: t)
+  b          Str    2 values of text         category     .add(b = category(b))
+  t          Int    2 values, 2020 to 2021   panel time   (with a)
+
+Not suggested, read as measurements: s.
+a and t together pick out every row once, as a panel's unit and time do.
+Nothing is changed until a statement is run.
+
+## a declared panel, a labelled variable, a category, a Bool and a Date
+suggested kinds: d, read from the values alone
+
+  variable   type   seen                kind       statement
+  m          Int    2 values, 0 and 1   yes / no   .label(m, [0 => "no", 1 => "yes"])
+
+Not suggested, already of a kind: k, flag, day.
+Not suggested, already labelled: y, z.
+Not suggested, already the declared panel: u, t.
+The words no and yes are placeholders: the data do not say what 1 means.
+Nothing is changed until a statement is run.
+note: `k` replaced the variable of that name (line 1)

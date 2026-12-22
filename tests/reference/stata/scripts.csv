@@ -62,6 +62,7 @@ row_number,data.do,not run
 running,data.do,not run
 bin,data.do,not run
 duplicates,data.do,not run
+suggest_kinds,data.do,not run
 sample,data.do,not run
 aggregate,data.do,not run
 merge,data.do,not run

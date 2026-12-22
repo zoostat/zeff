@@ -2434,3 +2434,11 @@ No normative text changes now. Point 1 of #303 and section 5 of the Zemp Specifi
 ## 22 December 2026 — zeff_language_reference.md, section 7.6, "Shorthands"; zeff_functions.csv, row 230: `scatter(alpha:)` (#301; release 0.11.0, step 40)
 
 The paragraph on the shorthands says that `scatter` takes `alpha:`, the opacity of its points alone, and row 230 of the catalogue writes it in the signature, as #301 decided. Built at this step.
+
+## 22 December 2026 — zeff_functions.csv, row 703; zeff_engine_specification.md, sections 8.2, 9.2 and 14; zeff_language_reference.md, section 6; zemp_specification.md, "Scale": `suggest_kinds` (#305; release 0.11.0, step 41)
+
+Open decision #305 (decided 3 December 2026), point 4, applied. One row is new: `data.suggest_kinds()`, the kind each variable's values suggest (yes / no, category, a code, the unit and time of a panel, dates written as text), with what was seen and the statement that makes it so, changing nothing. The row "Look" of section 6's table of tasks names it. The counts follow: `data` has 58 functions in 1.0 and `suggest_kinds` joins its frames in section 9.2, the engine 285 (272 written in Rust, 188 in tier 1), the catalogue 677 rows; section 14 says 285; the Zemp Specification's scale reads 285, of which 187 are tagged `general` alone, as before, since the row is tagged `descriptive` too, and 677 in all. The page of `import` names `suggest_kinds` beside its note that a delimited file carries no labels, as #305 says. Additions only.
+
+## 22 December 2026 — zeff_open_decisions.md: a code of two values other than 0 and 1, and a short scale, read as measurements by `suggest_kinds` (#438, new)
+
+Raised at step 41 of release 0.11.0, from R's reading of the shipped files. Under the rules of #305, `sleep`'s `group`, coded 1 and 2, and the six items of `engagement`, each 1 to 5, read as measurements. Recommended B, two whole values of any size suggested as a code of two groups, due at 0.12.0. No normative text changes.

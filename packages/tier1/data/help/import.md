@@ -43,7 +43,10 @@ form is read as text, with a note that proposes the `types:` entry. Variable nam
 file has them unless `names: snake` turns them into valid snake_case names. A column with no
 name, which R's `write.csv` writes for the row names, is named by its position, `v1` for the
 first, with a note. Every import prints one note saying what was read and what the format
-carries. Further notes report what the reader changed or could not keep. Two warnings point at a
+carries. A delimited file carries no labels, value labels or categories, so a 0/1 code or a
+category comes in as bare numbers or text. `suggest_kinds` reads the values and says which
+variables look like yes / no, a category, a code or the unit and time of a panel, with the
+statement that makes each so. Further notes report what the reader changed or could not keep. Two warnings point at a
 file that was likely read wrongly. A file read as one column whose every value holds a space
 (W0603) is probably separated by spaces, and `delim: " "` reads it. Values that hold the
 replacement character U+FFFD (W0604) lost letters to an earlier wrong decoding, and the original
@@ -306,9 +309,10 @@ the last.
 - To see the type and the missing values of each variable read, use `describe`.
 - To type a small frame into the script, use `frame`.
 - To change the type of a variable after reading, use `to`.
+- To see which variables look like yes / no, a category, a code or a panel, use `suggest_kinds`.
 
 ## See also
-frame, describe, n_rows, variables
+frame, describe, suggest_kinds, n_rows, variables
 
 ## Examples
 // A file that ships with Zeff is read like any other. The note says what was read. The file carries the group as a code, where `dataset(sleep)` carries its label.

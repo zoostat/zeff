@@ -34,6 +34,7 @@ of the data asks first: the type, how many values are there, and what one looks 
 - For the first rows themselves, use `head`.
 - For the names alone, use `variables`.
 - For the count of each value of a variable, use `tabulate`.
+- To see which variables look like yes / no, a category, a code or a panel, use `suggest_kinds`.
 
 ## See also
 summary, n_rows, n_cols, variables

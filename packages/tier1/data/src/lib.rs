@@ -11,6 +11,7 @@ pub mod frame;
 pub mod import;
 pub mod json;
 mod kept;
+pub mod kinds;
 pub mod labels;
 pub mod look;
 pub mod merge;
@@ -511,6 +512,20 @@ pub fn functions() -> Vec<Function> {
                 accuracy: None,
             },
             body: look::describe,
+        },
+        Function {
+            spec: FunctionSpec {
+                name: "suggest_kinds",
+                package: "data",
+                method: true,
+                params: vec![ParamSpec::required("data", "Frame")],
+                rest: None,
+                returns: "Table",
+                diagnostics: vec![],
+                help: zeff_registry::help_page!("../help/suggest_kinds.md"),
+                accuracy: None,
+            },
+            body: kinds::suggest_kinds,
         },
         Function {
             spec: FunctionSpec {
