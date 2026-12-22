@@ -2472,3 +2472,9 @@ Open decision #346 (taken as recommended, A, on 13 December 2026), applied. Sect
 ## 22 December 2026 — zeff_result_schema.md, section 3: the type `Range` (#346; release 0.11.0, step 42c)
 
 A new row of the table of types: a range is written as its two ends, `from` and `to`, and its items never. Version 1 of the schema has not been released, so its number stands. Found by measuring: a run from the command line keeps what each statement gave, and a range under a name was written to the record as the list of its items, at 4 GB for twenty million.
+
+## 22 December 2026 — zeff_open_decisions.md: #436 decided
+
+The owner: "Record #436 as recommended". A is taken: `describe` takes the variables to describe first, as `summary` does, `data.describe(vars, by:)`, so that `wages.describe([wage, hours])` describes the two variables instead of grouping by them. A script that groups with a bare argument, `d.describe(female)`, is rewritten `d.describe(by: female)` at 0.12.0, a breaking change listed in its notes. A limit for tables parted by `by:`, as #314 sets for plots, is put to the owner at the opening of 0.12.0.
+
+No normative text changes now. The page of `describe`, and any page of the specification that gives its arguments, are amended at the step that builds it, logged.
