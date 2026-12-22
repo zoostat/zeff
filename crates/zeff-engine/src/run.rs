@@ -792,7 +792,7 @@ impl Files for ProjectFiles<'_> {
         {
             if folder == self.project.root.join("output") {
                 self.fs
-                    .create_dir(folder)
+                    .ensure_dir(folder)
                     .map_err(|e| unwritable(format!("`output/` could not be created ({e})")))?;
             } else {
                 let name = written.rsplit_once('/').map_or("", |(f, _)| f);

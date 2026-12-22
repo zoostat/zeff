@@ -49,9 +49,7 @@ pub(crate) fn ensure_folder(fs: &dyn FileSystem, root: &Path, folder: &str) -> i
     let mut path = root.to_path_buf();
     for part in folder.split('/') {
         path.push(part);
-        if !fs.is_dir(&path) {
-            fs.create_dir(&path)?;
-        }
+        fs.ensure_dir(&path)?;
     }
     Ok(())
 }

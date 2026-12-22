@@ -445,9 +445,7 @@ pub fn keep_provisional(
     let mut folder = root.to_path_buf();
     for part in FOLDER.split('/') {
         folder.push(part);
-        if !fs.is_dir(&folder) {
-            fs.create_dir(&folder)?;
-        }
+        fs.ensure_dir(&folder)?;
     }
     let stem = match (&record.on, &record.at) {
         (Some(on), Some(at)) => format!("{}-{}", on.replace('-', ""), at.replace(':', "")),

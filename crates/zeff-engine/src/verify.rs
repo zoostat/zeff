@@ -143,7 +143,7 @@ pub fn make_folders(fs: &dyn FileSystem, folder: &Path) -> std::io::Result<()> {
     if let Some(parent) = folder.parent() {
         make_folders(fs, parent)?;
     }
-    fs.create_dir(folder)
+    fs.ensure_dir(folder)
 }
 
 /// Where the entry `name` of a package goes: under the project, or under the data roots.

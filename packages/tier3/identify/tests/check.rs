@@ -18,6 +18,7 @@ fn the_verdict_on_two_thousand_generated_graphs() {
     let mut draws = Draws(0x2026_1128_0015_0002);
     let (mut questions, mut sufficient, mut mediators, mut opened, mut left, mut closing) =
         (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
+    let mut besides = 0usize;
     for _ in 0..2000 {
         let n = 3 + draws.below(5);
         let mut order: Vec<usize> = (0..n).collect();
@@ -116,6 +117,56 @@ fn the_verdict_on_two_thousand_generated_graphs() {
                 assert!(path.colliders().contains(collider));
                 assert!(given[*by] && reaches[*collider][*by], "{said}");
             }
+            // A regressor that takes away part of the effect may open a path besides
+            // (release 0.11.0, step 39d). Every path named is open in the graph itself with
+            // every regressor held and is no effect, and the regressor named takes away part
+            // of the effect and stands at or below the collider named; each is named once.
+            let mut all = marks(&held, plain.n);
+            for &s in &selected {
+                all[s] = true;
+            }
+            let open_with_all = plain.open_paths(x, y, &all);
+            for (at, (by, collider, path)) in got.besides.iter().enumerate() {
+                assert!(open_with_all.contains(&path.nodes), "{said}: {path:?}");
+                assert!(!path.is_causal() && path.colliders().contains(collider));
+                assert!(forbidden[*by] && held.contains(by), "{said}");
+                assert!(reaches[*collider][*by], "{said}");
+                assert!(got.besides[..at].iter().all(|(other, _, _)| other != by));
+                besides += 1;
+            }
+            // And none is missed. On an open path, a collider that is itself such a
+            // regressor is named; and where everything held at or below a collider is such
+            // a regressor, one of them is named. A path that is open with a regressor held
+            // and not without it is the second case, so its regressor is named.
+            for path in &open_with_all {
+                for i in 1..path.len() - 1 {
+                    let (before, here, after) = (path[i - 1], path[i], path[i + 1]);
+                    if !(plain.has(before, here) && plain.has(after, here)) {
+                        continue;
+                    }
+                    let below: Vec<usize> = (0..plain.n)
+                        .filter(|&d| all[d] && reaches[here][d])
+                        .collect();
+                    let takes = |v: &usize| forbidden[*v] && held.contains(v);
+                    if takes(&here) {
+                        assert!(got.besides.iter().any(|(by, _, _)| *by == here), "{said}");
+                    }
+                    if below.iter().all(takes) {
+                        assert!(
+                            got.besides.iter().any(|(by, _, _)| below.contains(by)),
+                            "{said}: {path:?}"
+                        );
+                    }
+                }
+            }
+            for &f in held.iter().filter(|&&v| forbidden[v]) {
+                let mut without = all.clone();
+                without[f] = false;
+                let open_without = plain.open_paths(x, y, &without);
+                if open_with_all.iter().any(|p| !open_without.contains(p)) {
+                    assert!(got.besides.iter().any(|(by, _, _)| *by == f), "{said}: {f}");
+                }
+            }
             // A set of observed variables that would do is one, and the verdict knows of
             // none exactly when none of the observed sets does.
             let observed: Vec<usize> = (0..n)
@@ -170,8 +221,9 @@ fn the_verdict_on_two_thousand_generated_graphs() {
             && mediators > 500
             && opened > 1000
             && left > 3000
-            && closing > 500,
-        "{questions} {sufficient} {mediators} {opened} {left} {closing}"
+            && closing > 500
+            && besides > 150,
+        "{questions} {sufficient} {mediators} {opened} {left} {closing} {besides}"
     );
     // The validation record: the function is held to its definition, worked by the second
     // algorithm of this test, and every question above was asserted as it was asked.
@@ -864,4 +916,148 @@ fn every_form_and_every_message() {
         all.push('\n');
     }
     insta::assert_snapshot!("check_messages", all);
+}
+
+/// A regressor that takes away part of the effect and opens a path besides (release 0.11.0,
+/// step 39d, found while an example study was written): both facts are said, in the table
+/// and in the warnings. Each verdict below is worked by hand from the graph.
+#[test]
+fn a_mediator_that_is_a_collider_as_well_is_said_to_open_its_path() {
+    const BASE: &str = "    training -> productivity\n    training -> tenure -> productivity\n    region -> [tenure, productivity]\n";
+    const MEDIATOR: &str = "warning[W0510]: tenure lies on the path training → tenure → productivity (line 7)\n  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect\n";
+    const NOTHING: &str = "  = help: adjusting for nothing is sufficient: {} is an adjustment set, and `adjustment_sets` lists every one\n";
+    // Tenure carries part of the effect, and region acts on it and on the outcome. Held
+    // fixed, tenure lets training → tenure ← region → productivity through as well.
+    let graph = format!("dag {{\n{BASE}}}");
+    let (stdout, stderr) = checked(&graph, "reg(productivity ~ training + tenure)", "training");
+    assert!(
+        stdout.contains("  tenure      a mediator: removes part of the effect, and opens a path\n"),
+        "{stdout}"
+    );
+    assert_eq!(
+        stderr,
+        format!(
+            "{MEDIATOR}warning[W0511]: adjusting for tenure opens the path training → tenure ← region → productivity (line 7)\n  = help: tenure is a collider on the path, a common effect of the variables on either side of it: drop tenure\n{NOTHING}"
+        )
+    );
+    // With region held as well the path is closed again: the mediator alone is warned of.
+    let (stdout, stderr) = checked(
+        &graph,
+        "reg(productivity ~ training + tenure + region)",
+        "training",
+    );
+    assert!(
+        stdout.contains("  tenure      a mediator: removes part of the effect\n"),
+        "{stdout}"
+    );
+    assert_eq!(stderr, MEDIATOR);
+    // Without the arrow from tenure to the outcome it is a collider and nothing else, and
+    // the same path is named as it was before this step.
+    let (_, stderr) = checked(
+        "dag {\n    training -> productivity\n    training -> tenure\n    region -> [tenure, productivity]\n}",
+        "reg(productivity ~ training + tenure)",
+        "training",
+    );
+    assert_eq!(
+        stderr,
+        format!(
+            "warning[W0511]: adjusting for tenure opens the path training → tenure ← region → productivity (line 7)\n  = help: tenure is a collider on the path, a common effect of the variables on either side of it: drop tenure\n{NOTHING}"
+        )
+    );
+
+    // A descendant of the mediator opens the path as the mediator would.
+    let below = format!("dag {{\n{BASE}    tenure -> site\n}}");
+    let (stdout, stderr) = checked(&below, "reg(productivity ~ training + site)", "training");
+    assert!(
+        stdout.contains(
+            "  site        a descendant of the mediator tenure: removes part of the effect, and opens a path\n"
+        ),
+        "{stdout}"
+    );
+    assert_eq!(
+        stderr,
+        format!(
+            "warning[W0510]: site is a descendant of tenure, which lies on the path training → tenure → productivity (line 8)\n  = help: adjusting for a descendant of a mediator removes part of the effect of training. Drop site to estimate the total effect\nwarning[W0511]: adjusting for site, a descendant of the collider tenure, opens the path training → tenure ← region → productivity (line 8)\n  = help: what is kept fixed below a collider opens the path as the collider would: drop site\n{NOTHING}"
+        )
+    );
+
+    // A descendant of the outcome that stands below a collider too.
+    let (stdout, stderr) = checked(
+        "dag {\n    training -> productivity\n    training -> tenure\n    region -> [tenure, productivity]\n    [productivity, tenure] -> site\n}",
+        "reg(productivity ~ training + site)",
+        "training",
+    );
+    assert!(
+        stdout.contains(
+            "  site        a descendant of the outcome: distorts the effect, and opens a path\n"
+        ),
+        "{stdout}"
+    );
+    assert_eq!(
+        stderr,
+        format!(
+            "warning[W0510]: site is a descendant of the outcome productivity (line 8)\n  = help: adjusting for a consequence of the outcome distorts the effect of training. Drop site\nwarning[W0511]: adjusting for site, a descendant of the collider tenure, opens the path training → tenure ← region → productivity (line 8)\n  = help: what is kept fixed below a collider opens the path as the collider would: drop site\n{NOTHING}"
+        )
+    );
+
+    // Two such regressors, each named once with its own path: the mediator for the path it
+    // is the collider of, though its descendant is held too, and the descendant for the
+    // path it is itself the collider of.
+    let two = format!(
+        "dag {{\n{BASE}    age -> [training, site]\n    distance -> [site, productivity]\n    tenure -> site\n}}"
+    );
+    let (stdout, stderr) = checked(
+        &two,
+        "reg(productivity ~ training + tenure + site)",
+        "training",
+    );
+    assert!(
+        stdout.contains("  tenure      a mediator: removes part of the effect, and opens a path\n  site        a descendant of the mediator tenure: removes part of the effect, and opens a path\n"),
+        "{stdout}"
+    );
+    assert_eq!(stderr.matches("warning[W0510]").count(), 2, "{stderr}");
+    assert!(
+        stderr.ends_with(&format!(
+            "warning[W0511]: adjusting for tenure opens the path training → tenure ← region → productivity (line 10)\n  = help: tenure is a collider on the path, a common effect of the variables on either side of it: drop tenure\n{NOTHING}warning[W0511]: adjusting for site opens the path training ← age → site ← distance → productivity (line 10)\n  = help: site is a collider on the path, a common effect of the variables on either side of it: drop site\n{NOTHING}"
+        )),
+        "{stderr}"
+    );
+    let count = go(&format!(
+        "let g = {two}\nprint(dataset(staff).reg(productivity ~ training + tenure + site).check(g, exposure: training).statistic())\n"
+    ));
+    assert_eq!(count.1, "4\n");
+
+    // Where no set of observed variables would do, that is said, and the path the mediator
+    // opens after it, with no set to offer.
+    let none =
+        format!("dag {{\n{BASE}    ability -> [training, productivity]\n    latent ability\n}}");
+    let (_, stderr) = checked(&none, "reg(productivity ~ training + tenure)", "training");
+    assert_eq!(
+        stderr,
+        "warning[W0510]: tenure lies on the path training → tenure → productivity (line 9)\n  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect\nwarning[W0511]: no sufficient adjustment set exists: ability is latent and confounds training and productivity (line 9)\n  = help: consider an instrument for training, or a front-door design\nwarning[W0511]: adjusting for tenure opens the path training → tenure ← region → productivity (line 9)\n  = help: tenure is a collider on the path, a common effect of the variables on either side of it: drop tenure\n"
+    );
+
+    // An exposure that is instrumented: W0511 is not given, as for every other path, and
+    // the mediator is warned of all the same.
+    let iv = format!("dag {{\n{BASE}    offer -> training\n}}");
+    let (stdout, stderr) = checked(
+        &iv,
+        "ivreg(productivity ~ training + tenure, instruments: training ~ offer)",
+        "training",
+    );
+    assert!(
+        stdout.contains("  tenure      a mediator: removes part of the effect\n"),
+        "{stdout}"
+    );
+    assert_eq!(
+        stderr,
+        "warning[W0510]: tenure lies on the path training → tenure → productivity (line 8)\n  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect\n"
+    );
+
+    zeff_validation::check(
+        "check",
+        zeff_validation::BY_HAND,
+        "a mediator that is a collider",
+    )
+    .agreed("the verdict on a model and its words", 8);
 }

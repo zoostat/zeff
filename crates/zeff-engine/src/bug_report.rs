@@ -1190,9 +1190,7 @@ pub fn write(fs: &dyn FileSystem, project: &Project, report: &Report) -> io::Res
         let mut at = project.root.clone();
         for part in relative.split('/') {
             at = at.join(part);
-            if !fs.is_dir(&at) {
-                fs.create_dir(&at)?;
-            }
+            fs.ensure_dir(&at)?;
         }
         Ok(())
     };

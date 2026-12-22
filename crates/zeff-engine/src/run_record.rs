@@ -1303,9 +1303,7 @@ pub fn keep(fs: &dyn FileSystem, root: &Path, record: &mut Record) -> std::io::R
     let mut folder = root.to_path_buf();
     for part in FOLDER.split('/') {
         folder.push(part);
-        if !fs.is_dir(&folder) {
-            fs.create_dir(&folder)?;
-        }
+        fs.ensure_dir(&folder)?;
     }
     let stem = match (&record.on, &record.at) {
         (Some(on), Some(at)) => format!("{on}T{}", at.replace(':', "-")),
@@ -1317,12 +1315,21 @@ pub fn keep(fs: &dyn FileSystem, root: &Path, record: &mut Record) -> std::io::R
         |id: &str| fs.is_dir(&folder.join(id)) || fs.is_file(&folder.join(format!("{id}.toml")));
     let mut id = stem.clone();
     let mut number = 1;
-    while taken(&id) {
-        number += 1;
-        id = format!("{stem}-{number}");
-    }
-    let own = folder.join(&id);
-    fs.create_dir(&own)?;
+    // The folder is this run's own, so it is created and never shared: where another run
+    // that began within the same second took the name after it was found free, the next
+    // number is tried.
+    let own = loop {
+        while taken(&id) {
+            number += 1;
+            id = format!("{stem}-{number}");
+        }
+        let own = folder.join(&id);
+        match fs.create_dir(&own) {
+            Ok(()) => break own,
+            Err(_) if taken(&id) => {}
+            Err(e) => return Err(e),
+        }
+    };
     // A file this run wrote and then read was written by the run that now has its name.
     for file in &mut record.read {
         if let Some((run, _)) = &mut file.written_by

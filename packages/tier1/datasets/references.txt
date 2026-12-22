@@ -18,3 +18,11 @@ title: The probable error of a mean
 journal: Biometrika
 volume: 6
 pages: 1–25
+
+[senn1994]
+authors: Senn, S.; Richardson, W.
+year: 1994
+title: The first t-test
+journal: Statistics in Medicine
+volume: 13
+pages: 785–803

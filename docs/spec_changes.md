@@ -2410,3 +2410,7 @@ As #350 decided. The paragraph gains the part `causal` of the section `graph`: w
 The owner added two studies to the example projects, the return to schooling and two drugs for sleep. Zemp Lite's projects screen shows five of the eight at random, and a **More** button opens the page of all eight. The Scratch project leaves Zemp Lite in the release that brings the studies (0.15.0, with Zemp Lite 0.9); one that a browser already holds stays as an ordinary project. The scratch session of `zeff repl` and `zeff eval` is not touched. The wording on the published gain of 22% in the paper of working from home stands as written (21 December 2026).
 
 No normative text changes now. The places that name Zemp's Scratch project (section 2 of the Engine and Project Specification, the glossary of the Language Reference and sections 4 and 5 of the Zemp Specification) are amended with the rest of #433 at the opening of 0.15.0, logged.
+
+## 21 December 2026 — zeff_open_decisions.md: the labels of the two drugs in the dataset `sleep` (#434, new)
+
+Raised at step 39d of release 0.11.0. The labels are the headings Student printed in 1908, which Senn and Richardson (1994) show to be mistaken. The page of the dataset now says so. Whether the labels change is open, recommended B (the right names), due at 0.15.0. No normative text changes.

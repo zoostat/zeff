@@ -14,10 +14,8 @@ pub const SCRATCH: &str = "scratch";
 
 /// Open the scratch project under `zeff_home`, making it if it is not there.
 pub fn open_scratch(fs: &dyn FileSystem, zeff_home: &Path) -> Result<Project, String> {
-    if !fs.is_dir(zeff_home) {
-        fs.create_dir(zeff_home)
-            .map_err(|e| format!("cannot create the Zeff folder {}: {e}", zeff_home.display()))?;
-    }
+    fs.ensure_dir(zeff_home)
+        .map_err(|e| format!("cannot create the Zeff folder {}: {e}", zeff_home.display()))?;
     let root = zeff_home.join(SCRATCH);
     if !fs.is_dir(&root) {
         create_project(fs, zeff_home, SCRATCH)

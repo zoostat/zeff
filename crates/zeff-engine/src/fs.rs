@@ -66,6 +66,19 @@ pub trait FileSystem {
     /// Create one folder; an error if it exists or its parent does not.
     fn create_dir(&self, path: &Path) -> io::Result<()>;
 
+    /// Make sure of a folder that may be there already: it is created when it is not, and
+    /// it is no error that another program made it after it was looked for, as two runs of
+    /// one project at the same time do with `output/` and `.zeff/`. Its parent must exist.
+    fn ensure_dir(&self, path: &Path) -> io::Result<()> {
+        if self.is_dir(path) {
+            return Ok(());
+        }
+        match self.create_dir(path) {
+            Err(_) if self.is_dir(path) => Ok(()),
+            made => made,
+        }
+    }
+
     /// Create a file, or replace its contents; the folder must exist.
     fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()>;
 

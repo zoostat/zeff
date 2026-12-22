@@ -71,9 +71,10 @@ report, export, datasets
 ## Examples
 // How to cite a dataset that ships with Zeff.
 > cite(sleep)
-references of the dataset `sleep`: 2 works
+references of the dataset `sleep`: 3 works
 Student (1908), The probable error of a mean, Biometrika 6, 1–25.
 Cushny, A. R. and Peebles, A. R. (1905), The action of optical isomers II: hyoscines, Journal of Physiology 32, 501–510.
+Senn, S. and Richardson, W. (1994), The first t-test, Statistics in Medicine 13, 785–803.
 
 // Which works a regression with robust standard errors and fixed effects cites, by their keys.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper, fe: industry, se: robust)

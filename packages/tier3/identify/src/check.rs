@@ -72,6 +72,11 @@ pub struct Verdict {
     pub opened: Vec<(usize, usize, Path)>,
     /// A regressor that closes one path and opens another, with the two paths.
     pub both: Vec<(usize, Path, Path)>,
+    /// A path that a regressor which takes away part of the effect opens besides, in the
+    /// graph itself with every regressor held: the regressor, the collider it stands under
+    /// (itself, or one above it), and the path, which is open. Each such regressor once,
+    /// with the first of its paths.
+    pub besides: Vec<(usize, usize, Path)>,
     /// Whether every open path was looked at.
     pub complete: bool,
 }
@@ -102,6 +107,30 @@ pub fn verdict(graph: &Graph, x: usize, y: usize, held: &[usize]) -> Verdict {
                 && !opened.iter().any(|(node, _, _)| *node == by)
             {
                 opened.push((by, collider, path.clone()));
+            }
+        }
+    }
+    // A regressor that takes away part of the effect may open a path as well, as a collider
+    // on it or below one: a mediator that the exposure and another cause of the outcome
+    // both act on. The proper back-door graph cannot show such a path, since the regressor
+    // is left aside there and the first arrow of a causal path is taken out, so it is
+    // looked for in the graph itself with every regressor held. The regressor named is the
+    // one by which the collider lets the path through: the collider when it is held, else
+    // the first by name of its descendants that are, as for the other regressors.
+    let mut besides: Vec<(usize, usize, Path)> = Vec::new();
+    let mut complete = found.complete;
+    if held.iter().any(|&v| forbidden[v]) {
+        let all = graph.open_paths(x, y, held, PATHS, STEPS);
+        complete &= all.complete;
+        for path in &all.paths {
+            for collider in path.colliders() {
+                if let Some(by) = graph.opener(collider, held)
+                    && forbidden[by]
+                    && held.contains(&by)
+                    && !besides.iter().any(|(node, _, _)| *node == by)
+                {
+                    besides.push((by, collider, path.clone()));
+                }
             }
         }
     }
@@ -152,7 +181,8 @@ pub fn verdict(graph: &Graph, x: usize, y: usize, held: &[usize]) -> Verdict {
         left_open,
         opened,
         both,
-        complete: found.complete,
+        besides,
+        complete,
     }
 }
 
@@ -497,6 +527,29 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         ctx.message(Diagnostic::warning("W0510", message).help(help));
     }
 
+    // What is said of a regressor that opens a path, as a collider on it or below one.
+    let opening = |by: usize, collider: usize, text: &str| -> (String, String) {
+        let by_name = name(by);
+        if by == collider {
+            (
+                format!("adjusting for {by_name} opens the path {text}"),
+                format!(
+                    "{by_name} is a collider on the path, a common effect of the variables on either side of it: drop {by_name}"
+                ),
+            )
+        } else {
+            (
+                format!(
+                    "adjusting for {by_name}, a descendant of the collider {}, opens the path {text}",
+                    name(collider)
+                ),
+                format!(
+                    "what is kept fixed below a collider opens the path as the collider would: drop {by_name}"
+                ),
+            )
+        }
+    };
+
     // W0511: a path between the two that is no effect and is open.
     let a_set = said.possible.as_ref().map(|set| {
         if set.is_empty() {
@@ -565,23 +618,9 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                             ),
                             None,
                         )
-                    } else if by == collider {
-                        (
-                            format!("adjusting for {by_name} opens the path {text}"),
-                            Some(format!(
-                                "{by_name} is a collider on the path, a common effect of the variables on either side of it: drop {by_name}"
-                            )),
-                        )
                     } else {
-                        (
-                            format!(
-                                "adjusting for {by_name}, a descendant of the collider {}, opens the path {text}",
-                                name(*collider)
-                            ),
-                            Some(format!(
-                                "what is kept fixed below a collider opens the path as the collider would: drop {by_name}"
-                            )),
-                        )
+                        let (message, advice) = opening(*by, *collider, &text);
+                        (message, Some(advice))
                     };
                     let mut d = Diagnostic::warning("W0511", message);
                     if let Some(advice) = advice {
@@ -604,6 +643,20 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     );
                 }
             }
+        }
+    }
+    // W0511 as well for a regressor that W0510 has named, when it opens a path besides:
+    // both facts are stated. The path is one of the graph as it stands, with every
+    // regressor of the fit held.
+    if !instrumented {
+        for (by, collider, path) in &said.besides {
+            let (message, advice) = opening(*by, *collider, &graph.path_text(path));
+            let mut d = Diagnostic::warning("W0511", message).help(advice);
+            if let Some(a_set) = &a_set {
+                d = d.help(a_set.clone());
+            }
+            warnings += 1;
+            ctx.message(d);
         }
     }
     if !taken_as_observed.is_empty() {
@@ -648,6 +701,12 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             && graph
                 .node(regressor)
                 .is_some_and(|v| v != x && graph.descendants(&[x])[v]);
+        // A regressor that takes away part of the effect and opens a path besides: both said.
+        let besides = !instrumented
+            && graph
+                .node(regressor)
+                .is_some_and(|v| said.besides.iter().any(|(by, _, _)| *by == v));
+        let and_opens = if besides { ", and opens a path" } else { "" };
         let text = match part {
             Part::Closes | Part::Opens(_) | Part::Both(_) | Part::Harmless
                 if effect_of_exposure =>
@@ -656,12 +715,14 @@ pub fn check(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             }
             Part::Exposure => "the exposure".to_string(),
             Part::Unknown => "not in the graph".to_string(),
-            Part::Mediator => "a mediator: removes part of the effect".to_string(),
+            Part::Mediator => format!("a mediator: removes part of the effect{and_opens}"),
             Part::BelowMediator(m) => format!(
-                "a descendant of the mediator {}: removes part of the effect",
+                "a descendant of the mediator {}: removes part of the effect{and_opens}",
                 name(m)
             ),
-            Part::BelowOutcome => "a descendant of the outcome: distorts the effect".to_string(),
+            Part::BelowOutcome => {
+                format!("a descendant of the outcome: distorts the effect{and_opens}")
+            }
             Part::Closes => "closes a path that is no effect".to_string(),
             Part::Opens(None) => "a collider: opens a path".to_string(),
             Part::Opens(Some(c)) => {

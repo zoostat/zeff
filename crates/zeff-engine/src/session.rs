@@ -132,9 +132,7 @@ impl Session {
     /// Write the session file.
     pub fn save(&self, fs: &dyn FileSystem, project: &Project) -> std::io::Result<()> {
         let folder = project.root.join(".zeff");
-        if !fs.is_dir(&folder) {
-            fs.create_dir(&folder)?;
-        }
+        fs.ensure_dir(&folder)?;
         fs.write(&project.root.join(SESSION_FILE), self.text().as_bytes())
     }
 

@@ -22,6 +22,10 @@ regressors leave open is warned of and named. It is a back-door path that none o
 a path that one of them opens, as a collider on it or a descendant of one. When no set of
 observed variables could do, the warning says so, with what stands in the way.
 
+A regressor may do both. A mediator that another cause of the outcome acts on as well removes
+part of the effect and, kept fixed, opens the path through that other cause. Both warnings are
+then given, and the table says both.
+
 A regressor that does neither is harmless, and draws no warning: a cause of the outcome
 alone, or a descendant of the exposure that is on no causal path to the outcome.
 
@@ -33,7 +37,7 @@ alone, or a descendant of the exposure that is on no causal path to the outcome.
 ## Value
 A `TestResult` that prints one line saying whether the regressors are a sufficient
 adjustment set, and a table of the regressors, each with its part in the graph. The part is the exposure, a mediator, a collider, one that closes a back-door path, a harmless one, or one that is not
-in the graph. `statistic()` is the number of warnings given. Nothing is tested here: the
+in the graph. A mediator, or a variable below one, that opens a path as well is said to do both. `statistic()` is the number of warnings given. Nothing is tested here: the
 result has no estimate and no p-value.
 
 ## Missing values
@@ -50,6 +54,9 @@ A regressor that is not a node of the graph is left out of the check and named u
 table: the graph says nothing of it. A regressor the graph declares `latent` is taken as
 observed, since the fit holds it, and a note says so. The paths named are the shortest, and
 of those the first by the names along them.
+
+A path that a regressor on a causal path opens, or one below such a regressor, is looked for
+in the graph as it is written, with every regressor of the fit kept fixed.
 
 For a fit of `ivreg` whose exposure is instrumented, the paths into the exposure are for its
 instruments to answer and are not checked against the regressors. A regressor that takes away
@@ -69,7 +76,7 @@ well. The coefficient of the exposure is then what is left of the effect, not th
 > }
 > let fit = dataset(staff).reg(productivity ~ training + tenure)
 > let held = fit.check(study, exposure: training)
-warning[W0510]: tenure lies on the path training → tenure → productivity (line 29)
+warning[W0510]: tenure lies on the path training → tenure → productivity (line 35)
   = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect
 
 For the total effect of training, fit the model without tenure.
@@ -155,6 +162,25 @@ the regressors are not a sufficient adjustment set for the effect of training on
   training    the exposure
   tenure      a collider: opens a path
 warning[W0511]: adjusting for tenure opens the path training ← age → tenure ← region → productivity (line 22)
+  = help: tenure is a collider on the path, a common effect of the variables on either side of it: drop tenure
+  = help: adjusting for nothing is sufficient: {} is an adjustment set, and `adjustment_sets` lists every one
+
+// A mediator that another cause of the outcome acts on as well: kept fixed, tenure removes part of the effect and opens the path through region.
+> let mixed = dag {
+>     training -> productivity
+>     training -> tenure -> productivity
+>     region -> [tenure, productivity]
+> }
+> staff.reg(productivity ~ training + tenure).check(mixed, exposure: training)
+check: the effect of training on productivity
+the regressors are not a sufficient adjustment set for the effect of training on productivity
+
+  regressor   in the graph
+  training    the exposure
+  tenure      a mediator: removes part of the effect, and opens a path
+warning[W0510]: tenure lies on the path training → tenure → productivity (line 28)
+  = help: adjusting for a mediator removes part of the effect of training. Drop tenure to estimate the total effect
+warning[W0511]: adjusting for tenure opens the path training → tenure ← region → productivity (line 28)
   = help: tenure is a collider on the path, a common effect of the variables on either side of it: drop tenure
   = help: adjusting for nothing is sufficient: {} is an adjustment set, and `adjustment_sets` lists every one
 

@@ -189,13 +189,9 @@ impl<'a> SchemaCache<'a> {
             return Ok(());
         }
         let zeff = self.project.root.join(".zeff");
-        if !self.fs.is_dir(&zeff) {
-            self.fs.create_dir(&zeff)?;
-        }
+        self.fs.ensure_dir(&zeff)?;
         let folder = zeff.join("schemas");
-        if !self.fs.is_dir(&folder) {
-            self.fs.create_dir(&folder)?;
-        }
+        self.fs.ensure_dir(&folder)?;
         let text = write_cache(
             &self.entries.borrow(),
             &self.runs.borrow(),

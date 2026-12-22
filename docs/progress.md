@@ -112,45 +112,9 @@ Step 33 wrote the replication package of a project as one zip file, with a first
 
 Two decisions outside the release's steps, no code changed. #423: Zemp Studio's window and its plain style, the design brought to the review at the close of 1.5. #425: Zemp Lite's look after an audit against similar editors, kept in `~/dev/handbook/zemp-lite-look-audit/`; the draft plan of Zemp Lite 0.5 gained steps 3a and 3b for it.
 
-## 21 December 2026, release 0.11.0, step 35: `zeff cite`
+## 21 December 2026, steps 35 to 38 of release 0.11.0: references, `version()` and `help()`, reserved words, a page as data (folded)
 
-**Done.** `zeff cite` prints the references of everything the project's latest runs used: Zeff at the version that ran them, the works behind each function, those of an option only where it was used (`se: robust`, `cluster:`, `fe:`), and the datasets. It writes a reference list, or a BibTeX or a RIS file. The run record gained a short list, `cites`, because it did not say which dataset or which kind of standard error a script asked for.
-
-**Green.** The full routine: 3955 tests in 475 programs, 10 parts of 10. The browser side: worker 15, browser 1, measure 10; the engine sent is 4,416,873 bytes, 9 kB more. Conformance unchanged on this machine.
-
-**For the owner.** Nothing to decide. The works without authors' initials ("Welch (1947)") are step 64e.
-
-**Next.** Step 36, `[function]` (model 2 · high): `version()` and `help()`.
-
-## 21 December 2026, release 0.11.0, step 36: `version()` and `help()`
-
-**Done.** `version()` gives the engine's version as text. `help(reg)` prints a function's page from inside a script, as `zeff help reg` does in the terminal: a package, a dataset, a message's code, a word of the language and `help("RegFit.residuals")` too, and the project's own functions from their `///` lines. A private helper in `functions/`, whose name begins with `_`, now needs its summary line alone (#269). Every function planned for 1.0 is now built: 284 of 284.
-
-**Green.** The full routine: 3960 tests in 476 programs, 10 parts of 10. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,423,445 bytes, 7 kB more. Conformance as stored, with two cases added.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 37, `[engine]` (model 1 · medium): the words reserved before the freeze.
-
-## 21 December 2026, release 0.11.0, step 37: the words reserved before the freeze
-
-**Done.** `each` and `diagram` are reserved for later use (28 reserved words, ten for later), and `Diagram` and `RichText` are names of `core`. Each of the ten words is refused with its own help line, which says what to write today (#342). Sections 3.1, 3.4 and 3.6 amended and logged. The editors' grammar regenerated.
-
-**Green.** The full routine: 3966 tests in 477 programs, 10 parts of 10. The grammar check: 318 scripts, none differ, and the grammar's own corpus. The browser side: worker 16, browser 1, measure 10. Conformance as stored. One test of the engine bound `each` in its script and now binds another name.
-
-**For the owner.** #432, new, due at 1.2: `arrange(legend: shared | each)` on the roadmap uses a word that is now reserved. Recommended: `separate`. Zemp Lite's own copy of the grammar, if it keeps one, takes the two words when it next takes an engine.
-
-**Next.** Step 38, `[engine]` (model 2 · high): a help page as data.
-
-## 21 December 2026, release 0.11.0, step 38: a help page as data
-
-**Done.** `zeff help mean --format json` gives the page in its parts, as one record: the summary, the usage, each argument with its type, default and sentence and whether a call writes its name, the value, the details, the messages, the common mistake, the table of R and Stata, and each example with its output. The browser's engine gives the same record. Every kind of page has its parts: functions, datasets, packages, methods, the language, codes and a project's own functions. A test writes every page again from its parts alone and compares it with the printed page, letter for letter. The printed pages are as they were (809 names compared with the program before the step), but for stray blanks on an empty line between two examples of a project's function.
-
-**Green.** The full routine: 3974 tests in 478 programs, 10 parts of 10. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,436,273 bytes, 11 kB more. Conformance as stored.
-
-**For the owner.** Nothing to decide.
-
-**Next.** Step 39, `[engine]` (model 1 · high): the viewer's scene and layout step.
+Step 35 gave `zeff cite`, the references of everything a project's latest runs used, as a list or a BibTeX or RIS file; the run record gained `cites`. Step 36 gave `version()` and `help()` inside a script, which made every function planned for 1.0 built, 284 of 284. Step 37 reserved `each` and `diagram` for later use and made `Diagram` and `RichText` names of `core` (#342); #432, new and due at 1.2, asks for another word than `each` in `arrange(legend:)`, recommended `separate`. Step 38 gave a help page in its parts as one record (`zeff help mean --format json`), every page written again from its parts and compared letter for letter. Each step was green on the routine, both lints, the web tests and CI.
 
 ## 21 December 2026, release 0.11.0, step 39: what a mark stands for, in the scene
 
@@ -189,5 +153,15 @@ Two decisions outside the release's steps, no code changed. #423: Zemp Studio's 
 **Green.** The full routine: 4011 tests in 481 programs, 10 parts of 10. Both lints clean. The browser side: worker 16, browser 1, measure 10. Conformance: every digest as stored. Two stored messages changed, each because its script had written `by:` for `group:`, a slip the old order of messages had hidden; the scripts are corrected and show the refusal they were written for. The build machine is green on step 39b.
 
 **For the owner.** Nothing to decide. The second finding of the same report (`zeff export replication` leaves out `paper/`, `refs.bib` and `README.md`, as its page says) is no fault now and belongs to the checklist of 0.15.0 with #433.
+
+**Next.** Step 40, `[function]` (model 2 · medium): `scatter(alpha:)`.
+
+## 21 December 2026, release 0.11.0, step 39d: three findings from the example studies
+
+**Done.** A second report of the planning session, each point tried first. (1) `fit.check` judged a regressor that removes part of the effect for that alone, so a mediator that another cause of the outcome acts on too was not said to open the path through that cause. Both are now said, in the table and as W0511 with the path named; the same holds below a mediator and below the outcome. (2) Two runs of one project at once could stop with Z0707 because each tried to create `output/`. A folder another run has just made is no longer a failure, here and wherever a run makes a folder, and two records begun in the same second take two numbers. (3) The page of the dataset `sleep` now says that its labels are the names Student printed, which are mistaken, with the reference.
+
+**Green.** The full routine: 4016 tests in 482 programs, 10 parts of 10. Both lints clean, the style, grammar and message checks clean. The browser side: worker 16, browser 1, measure 10. Conformance: one case changed as meant, the references of `sleep`, now three works. The validation record rebuilt: `check` is held by hand in 23 cases, from 15. The build machine is green on step 39c.
+
+**For the owner.** #434, new, due at 0.15.0: the labels of the two drugs in `sleep`. Recommended B, their right names, laevo-hyoscyamine and laevo-hyoscine. Until decided the labels stay as Student printed them. The check under an instrumented exposure still gives W0510 alone, as for every other path.
 
 **Next.** Step 40, `[function]` (model 2 · medium): `scatter(alpha:)`.
