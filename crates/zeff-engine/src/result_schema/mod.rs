@@ -825,6 +825,12 @@ impl Writer {
                     ],
                 )
             }
+            // A range is written as its two ends, as it is held: a long one is never listed
+            // (open decision #346).
+            Value::Range(from, to) => Self::typed(
+                "Range",
+                vec![("from", Json::int(*from)), ("to", Json::int(*to))],
+            ),
             Value::List(items) => match Self::items_column(items) {
                 Some((of, column)) => {
                     let table = self.one_column(column)?;
@@ -1485,6 +1491,24 @@ impl<'a> Reader<'a> {
                 name: text_of(node, "name")?,
                 format: optional_text_of(node, "format")?,
             }),
+            "Range" => {
+                let end = |name: &str| {
+                    member(node, name)?
+                        .as_int()
+                        .ok_or_else(|| wrong(format!("`{name}` of a range is not a whole number")))
+                };
+                let (from, to) = (end("from")?, end("to")?);
+                // The engine makes no range whose count is more than an Int holds.
+                if to >= from
+                    && to
+                        .checked_sub(from)
+                        .and_then(|d| d.checked_add(1))
+                        .is_none()
+                {
+                    return Err(wrong("a range has more items than an Int counts"));
+                }
+                Value::Range(from, to)
+            }
             "Distribution" => {
                 self.depth -= 1;
                 let distribution = self.distribution(node)?;

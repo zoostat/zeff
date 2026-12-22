@@ -6,7 +6,8 @@ True when a value has the type named
 ## Description
 Tests whether `x` is of the type named, by the names of section 4 of the Language Reference: the
 scalar types (`Int`, `Float`, `Str`, `Bool`), `Column`, `Frame`, `Table`, `Distribution`, `List`,
-`Record` and `Mapping`. A column holds values of one type, so a scalar type name tests what the
+`Range`, `Record` and `Mapping`. A range is a `Range` and not a `List`, although it is the list of
+its items wherever a list is expected. A column holds values of one type, so a scalar type name tests what the
 column holds: `wages["wage"].is(Float)` is true for a Float column, as is `wages["wage"].is(Column)`.
 `is(Category)` tests for a category column. An Int is not a Float here, although an Int is accepted
 wherever a Float is expected. `NA` has no type, so `is` gives `false` for it whatever the name.

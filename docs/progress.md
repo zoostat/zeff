@@ -159,3 +159,13 @@ Step 39 was split in three. At 39 the scene of a plot says what each mark stands
 **For the owner.** #440, new, due at 0.12.0: the same slip where a list or an `if` joins a whole number with a decimal, `[3000000, 2.5][1]` is an Int and its cube stops the script. Recommended A, the change made at the join, as section 3.7 says.
 
 **Next.** Step 42c, `[engine]` (model 1 · high): `Range`, a type held as its ends.
+
+## 22 December 2026, release 0.11.0, step 42c: `Range`, a type held as its two ends
+
+**Done.** The last part of step 42. `2..5` is a `Range` (#346): `type_of(2..5)` prints `Range`, a function may take one and give one, `for` walks it and `len` counts it from its two ends, and wherever a list is expected it is the list of its items, so every other function and every print is as it was. `len(1..20000000)` peaked at 3.5 GB and now at 20 MB, and a range of four million million items is counted, indexed and walked in a hundredth of a second. No list, record or mapping holds a range. The record of a run writes a range as its two ends, a new type of the result schema. Sections 3.2, 3.7, 4, 5.2 and 5.3 and the schema's page say so, logged.
+
+**Green.** The full routine: 4053 tests in 486 programs, 10 parts of 10. Both lints and the style, grammar and message checks clean. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,488,472 bytes, 3 kB more. Conformance: every digest as stored. Of all stored prints and messages, one expectation changed (the type of `let x = 1..5`) and two messages gained `Range` in their list of types. The validation record rebuilt: `len` and `type_of` each have one more example. The new property holds over 9,000 random cases, and sixteen planted faults were caught, one only after a test was added. The build machine is green on steps 42a and 42b.
+
+**For the owner.** Nothing to decide. One choice taken, yours to overturn: inside a frame's method (`d.add(...)`, `d.where(...)`) a range under a name is the list of its items, since a name there is typed only when the script runs.
+
+**Next.** Step 43, `[engine]` (model 1 · high): project functions, what a body can do.

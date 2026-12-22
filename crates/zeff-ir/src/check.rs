@@ -227,6 +227,7 @@ const TYPE_NAMES: &[&str] = &[
     "Plot",
     "Column",
     "List",
+    "Range",
     "Record",
     "Mapping",
     "Distribution",
@@ -1165,7 +1166,7 @@ impl Checker<'_> {
     fn statement_inner(&mut self, statement: &ast::Stmt) -> Option<Statement> {
         match &statement.kind {
             ast::StmtKind::Let { name, value } => {
-                let value = self.expr(value, None);
+                let value = self.expr_keeping(value, None);
                 let value = self.no_nothing(value, "bound");
                 // A word exists as an argument and as a field of a record (section 3.7, "Words
                 // and types"): under a name it could not be used again, since a name written
@@ -1298,7 +1299,12 @@ impl Checker<'_> {
                     .unwrap_or_default();
                 let value = match value {
                     Some(e) => {
-                        let lowered = self.expr(e, Some(&returns));
+                        // A range is given back as one only by a function declared to.
+                        let lowered = if returns == Ty::Range {
+                            self.expr_keeping(e, Some(&returns))
+                        } else {
+                            self.expr(e, Some(&returns))
+                        };
                         let lowered = self.no_nothing(lowered, "returned");
                         if returns == Ty::Nothing {
                             self.report(
@@ -1371,10 +1377,12 @@ impl Checker<'_> {
     /// `for x in xs { body }` (section 5.2): the loop runs over a `List`, a `Range` (a
     /// `List<Int>`) or `Vars`, and binds its variable, typed by the element, for the body alone.
     fn for_loop(&mut self, f: &ast::ForLoop) -> (BindingId, Expr, Block, Ty) {
-        let iter = self.expr(&f.iter, None);
+        let iter = self.expr_keeping(&f.iter, None);
         let iter = self.no_nothing(iter, "run over by `for`");
         let element = match &iter.ty {
             Ty::List(inner) => one_item(inner),
+            // Walked from one end to the other, never listed.
+            Ty::Range => Ty::Int,
             Ty::Vars => Ty::Var,
             Ty::Unknown => Ty::Unknown,
             other => {
@@ -1474,7 +1482,18 @@ impl Checker<'_> {
     // ----- expressions -----
 
     /// Lower an expression where `expected` is the type of the parameter it is given to, if any.
+    /// A range comes out as the `List<Int>` of its items (section 3.7, "Conversions"; open
+    /// decision #346): the few places where a range stands as a range ask for it with
+    /// [`Checker::expr_keeping`].
     fn expr(&mut self, expr: &ast::Expr, expected: Option<&Ty>) -> Expr {
+        listed(self.expr_keeping(expr, expected))
+    }
+
+    /// [`Checker::expr`] for a place that keeps a range as its two ends: the value of a `let`,
+    /// of a block and of the branches of an `if` or a `case`, what a function declared
+    /// `-> Range` gives, an argument for a parameter declared `Range`, what `for` runs over,
+    /// what `[ ]` indexes, and what `len`, `type_of` and `is` look at.
+    fn expr_keeping(&mut self, expr: &ast::Expr, expected: Option<&Ty>) -> Expr {
         let span = expr.span;
         match &expr.kind {
             ast::ExprKind::Int(v) => Expr {
@@ -1549,7 +1568,7 @@ impl Checker<'_> {
             },
             ast::ExprKind::Unary { op, operand } => self.unary(*op, operand, span),
             ast::ExprKind::Binary { op, lhs, rhs } => self.binary(*op, lhs, rhs, span, expected),
-            ast::ExprKind::Paren(inner) => self.expr(inner, expected),
+            ast::ExprKind::Paren(inner) => self.expr_keeping(inner, expected),
             ast::ExprKind::Name(path) => self.name(path, span, expected),
             ast::ExprKind::Call { callee, args } => self.call(callee, None, args, span, expected),
             ast::ExprKind::Method {
@@ -1649,8 +1668,13 @@ impl Checker<'_> {
     /// A block: its statements in a scope of their own, and its value, the last statement when
     /// that is an expression (section 3.1, "Value of a block"; section 3.7, "Block scope"). An
     /// expression statement before the last is kept for its effects and its value discarded:
-    /// only the script's own statements print.
+    /// only the script's own statements print. A range it gives is the list of its items.
     fn block(&mut self, block: &ast::Block, expected: Option<&Ty>) -> (Block, Ty) {
+        listed_block(self.block_keeping(block, expected))
+    }
+
+    /// [`Checker::block`] where a range is kept as its two ends.
+    fn block_keeping(&mut self, block: &ast::Block, expected: Option<&Ty>) -> (Block, Ty) {
         let depth = self.scope.len();
         let safe_depth = self.safe.len();
         let mut statements = Vec::new();
@@ -1660,7 +1684,7 @@ impl Checker<'_> {
             if i == last
                 && let ast::StmtKind::Expr(e) = &statement.kind
             {
-                tail = Some(Box::new(self.expr(e, expected)));
+                tail = Some(Box::new(self.expr_keeping(e, expected)));
                 break;
             }
             match self.statement(statement) {
@@ -1732,6 +1756,24 @@ impl Checker<'_> {
     /// A type as a signature writes it (section 3.4, `type`): a named type with its arguments, a
     /// nullable `T?` (optional, `NA` when absent), a list of words, a record type; function types
     /// arrive with step 7.
+    /// `Range` written as the type of an item, a field or a value (open decision #346): a
+    /// range put into a list, a record or a mapping is the list of its items, so none of them
+    /// holds a range and the type is refused (Z0101).
+    fn no_range_inside(&mut self, inner: Ty, span: Span) -> Ty {
+        if inner != Ty::Range {
+            return inner;
+        }
+        self.report(
+            Diagnostic::error(
+                "Z0101",
+                "`Range` is the type of a range by itself, not of an item, a field or a value",
+            )
+            .primary(span, "no list, record or mapping holds a range")
+            .help("a range put into a list, a record or a mapping is the list of its items. Write `List<Int>` here, as in `List<List<Int>>`"),
+        );
+        Ty::Unknown
+    }
+
     fn lower_type(&mut self, ty: &ast::Type) -> (Ty, bool) {
         match &ty.kind {
             ast::TypeKind::Nullable(inner) => (self.lower_type(inner).0, true),
@@ -1773,7 +1815,10 @@ impl Checker<'_> {
                 Ty::Record(
                     fields
                         .iter()
-                        .map(|(n, t)| (n.text.clone(), self.lower_type(t).0))
+                        .map(|(n, t)| {
+                            let field = self.lower_type(t).0;
+                            (n.text.clone(), self.no_range_inside(field, t.span))
+                        })
                         .collect(),
                 ),
                 false,
@@ -1817,7 +1862,13 @@ impl Checker<'_> {
                     );
                     return (Ty::Unknown, false);
                 }
-                let lowered: Vec<Ty> = args.iter().map(|a| self.lower_type(a).0).collect();
+                let lowered: Vec<Ty> = args
+                    .iter()
+                    .map(|a| {
+                        let inner = self.lower_type(a).0;
+                        self.no_range_inside(inner, a.span)
+                    })
+                    .collect();
                 let named = match (name, lowered.len()) {
                     ("Column", 1) => Some(Ty::Column(Box::new(lowered[0].clone()))),
                     ("List", 1) => Some(Ty::List(Box::new(lowered[0].clone()))),
@@ -1847,7 +1898,7 @@ impl Checker<'_> {
                         } else if let Some(near) = did_you_mean(name, TYPE_NAMES.iter().copied()) {
                             d = d.help(format!("did you mean `{near}`?"));
                         } else {
-                            d = d.help("the types of section 4: Bool, Int, Float, Str, Frame, List<RegFit>, Var, Formula, Record, the result types, and a column of Bool, Int, Float, Str, Date, DateTime or Category, as `Column<Float>`");
+                            d = d.help("the types of section 4: Bool, Int, Float, Str, Frame, List<RegFit>, Range, Var, Formula, Record, the result types, and a column of Bool, Int, Float, Str, Date, DateTime or Category, as `Column<Float>`");
                         }
                         self.report(d);
                         (Ty::Unknown, false)
@@ -2041,7 +2092,12 @@ impl Checker<'_> {
                 span: *pspan,
             });
         }
-        let (body, body_ty) = self.block(&f.body, Some(&sig.returns));
+        // A body gives a range as a range only where the function is declared to.
+        let (body, body_ty) = if sig.returns == Ty::Range {
+            self.block_keeping(&f.body, Some(&sig.returns))
+        } else {
+            self.block(&f.body, Some(&sig.returns))
+        };
         let name = &sig.name;
         if !f.read_whole {
             // An error of reading lies inside the definition: the body stops where the reading
@@ -2926,7 +2982,7 @@ impl Checker<'_> {
         if let Some((id, true)) = guard {
             self.safe.push(id);
         }
-        let (then_block, then_ty) = self.block(then, expected);
+        let (then_block, then_ty) = self.block_keeping(then, expected);
         if let Some((_, true)) = guard {
             self.safe.pop();
         }
@@ -2938,6 +2994,7 @@ impl Checker<'_> {
             self.safe.push(id);
         }
         let Some(otherwise) = otherwise else {
+            let (then_block, _) = listed_block((then_block, then_ty));
             return Expr {
                 ty: Ty::Nothing,
                 span,
@@ -2949,10 +3006,10 @@ impl Checker<'_> {
             };
         };
         let (else_block, else_ty) = match otherwise {
-            ast::Else::Block(b) => self.block(b, expected),
+            ast::Else::Block(b) => self.block_keeping(b, expected),
             // `else if`: an else block whose value is the next `if`.
             ast::Else::If(e) => {
-                let inner = self.expr(e, expected);
+                let inner = self.expr_keeping(e, expected);
                 let ty = inner.ty.clone();
                 (
                     Block {
@@ -2964,6 +3021,16 @@ impl Checker<'_> {
                 )
             }
         };
+        // An `if` gives a range where both branches do. A range beside a list is that list.
+        let ((then_block, then_ty), (else_block, else_ty)) =
+            if then_ty == Ty::Range && else_ty == Ty::Range {
+                ((then_block, then_ty), (else_block, else_ty))
+            } else {
+                (
+                    listed_block((then_block, then_ty)),
+                    listed_block((else_block, else_ty)),
+                )
+            };
         let ty = self.join_branches(&then_ty, &else_ty, then_block.span, else_block.span);
         Expr {
             ty,
@@ -3062,9 +3129,9 @@ impl Checker<'_> {
                 }
             };
             let value = match &arm.body {
-                ast::ArmBody::Expr(e) => self.expr(e, element_expected.as_ref()),
+                ast::ArmBody::Expr(e) => self.expr_keeping(e, element_expected.as_ref()),
                 ast::ArmBody::Block(b) => {
-                    let (block, ty) = self.block(b, element_expected.as_ref());
+                    let (block, ty) = self.block_keeping(b, element_expected.as_ref());
                     Expr {
                         ty,
                         span: b.span,
@@ -3106,6 +3173,13 @@ impl Checker<'_> {
             Some(Ty::Na) | None => element_expected.unwrap_or(Ty::Na),
             Some(t) => t,
         };
+        // A `case` gives a range where every arm does. A range beside a list is that list.
+        if element != Ty::Range {
+            for arm in &mut lowered {
+                let value = std::mem::replace(&mut arm.value, Expr::error(arm.span));
+                arm.value = listed(value);
+            }
+        }
         let ty = if column {
             Ty::Column(Box::new(element))
         } else {
@@ -3371,7 +3445,12 @@ impl Checker<'_> {
         if columns {
             self.frame_scope += 1;
         }
-        let lowered = self.expr(value, Some(ty));
+        // A parameter declared `Range` takes the range as it is.
+        let lowered = if *ty == Ty::Range {
+            self.expr_keeping(value, Some(ty))
+        } else {
+            self.expr(value, Some(ty))
+        };
         if columns {
             self.frame_scope -= 1;
         }
@@ -5069,7 +5148,7 @@ impl Checker<'_> {
                 );
             }
             return Expr {
-                ty: Ty::List(Box::new(Ty::Int)),
+                ty: Ty::Range,
                 span,
                 kind: ExprKind::Range {
                     start: Box::new(left),
@@ -5363,9 +5442,14 @@ impl Checker<'_> {
             );
             return Expr::error(span);
         }
-        let target = self.expr(receiver, None);
+        // A range is indexed as the list of its items is, from its ends.
+        let target = self.expr_keeping(receiver, None);
         let target = self.no_nothing(target, "indexed");
-        match target.ty.clone() {
+        let target_ty = match &target.ty {
+            Ty::Range => Ty::List(Box::new(Ty::Int)),
+            other => other.clone(),
+        };
+        match target_ty {
             Ty::Unknown => {
                 let i = self.expr(index, None);
                 Expr {
@@ -6176,7 +6260,11 @@ impl Checker<'_> {
             sig_params.push((p.name.text.clone(), ty.clone(), false, p.name.span));
         }
         let open = matches!(ret, Ty::Unknown | Ty::Any);
-        let lowered = self.expr(body, if open { None } else { Some(&ret) });
+        let lowered = if ret == Ty::Range {
+            self.expr_keeping(body, Some(&ret))
+        } else {
+            self.expr(body, if open { None } else { Some(&ret) })
+        };
         let lowered = self.no_nothing(lowered, "the body of a function literal");
         self.scope.truncate(depth);
         let mut captures: Vec<BindingId> = Vec::new();
@@ -8013,6 +8101,18 @@ impl Checker<'_> {
             }
         }
         let is_iterate = package == "core" && fname == "iterate";
+        // `len`, `type_of` and `is` look at a range as it is: its count from its ends, and its
+        // own type. Every other built-in function is given the list.
+        if package == "core" && matches!(fname.as_str(), "len" | "type_of" | "is") {
+            for slot in slots.iter_mut().flatten() {
+                if let ExprKind::Listed(_) = &slot.kind {
+                    let listed = std::mem::replace(slot, Expr::error(span));
+                    if let ExprKind::Listed(inner) = listed.kind {
+                        *slot = *inner;
+                    }
+                }
+            }
+        }
         let lowered = Expr {
             ty,
             span,
@@ -10059,6 +10159,28 @@ fn leftmost_name(expr: &ast::Expr) -> Option<String> {
         } => leftmost_name(lhs),
         _ => plain_name(expr),
     }
+}
+
+/// A range as the `List<Int>` of its items, and any other expression as it is (section 3.7,
+/// "Conversions"; open decision #346).
+fn listed(expr: Expr) -> Expr {
+    if expr.ty != Ty::Range {
+        return expr;
+    }
+    Expr {
+        ty: Ty::List(Box::new(Ty::Int)),
+        span: expr.span,
+        kind: ExprKind::Listed(Box::new(expr)),
+    }
+}
+
+/// [`listed`] for the value of a block.
+fn listed_block((mut block, ty): (Block, Ty)) -> (Block, Ty) {
+    if ty != Ty::Range {
+        return (block, ty);
+    }
+    block.tail = block.tail.map(|tail| Box::new(listed(*tail)));
+    (block, Ty::List(Box::new(Ty::Int)))
 }
 
 /// What a part of a term that is no arithmetic over variables is, for the message that

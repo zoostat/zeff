@@ -11597,3 +11597,27 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **Tests.** `crates/zeff-engine/tests/float_at_the_boundary.rs`, written first and seen to fail (8 of 9): the entry's `cube` and `rem0`; each way a function is entered and left; columns against `to(x, Float)`; lists, records and mappings; the ends of the Ints and 2^53; and a property, that a function of Floats called with whole numbers prints and says what it does called with the same numbers as Floats, run at 300 times its size (12,000 cases) before the commit. Seven faults planted in `as_declared` and at its two calls were each caught.
 
 **No new dependency.**
+
+## 22 December 2026: release 0.11.0, step 42c, `Range`, a type held as its two ends
+
+**The value.** `core` has a new kind of value, a range as its two ends. The engine makes one where `a..b` is evaluated and refuses there a range whose count no Int holds (Z0211), so that `len` and a position in a range are always Ints.
+
+**Where a range stays a range, and how that is kept true.** The checker has a new type, `Range`, and one rule: every expression of that type is made the `List<Int>` of its items (a node of the checked program, `Listed`, written around it) unless it stands in one of a few named places. The places: the value of a `let`, of a block, of the branches of an `if` or a `case` that all give ranges, what a function declared `-> Range` gives or returns, an argument for a parameter declared `Range`, what `for` runs over, what `[ ]` indexes, and what `len`, `type_of` and `is` look at. The rule is written as the default of the checker's one function for an expression, so a place not named gets the list without having been thought of. The engine evaluates the node and nothing else lists a range. Every built-in function but the three therefore sees what it saw before, and so does every stored print: of 485 test programs one expectation changed, the type of `let x = 1..5`.
+
+**A second hold, for names typed when the script runs.** Inside a frame's method a bound name has no type until the run, since it may be a variable of the frame. There a range under a name is always the list. And where a built-in function is called, any range among its arguments is made a list, except for the three. Lists, records and mappings list a range put into them. So no list, record or mapping ever holds a range, and `List<Range>`, a field or a mapping's value typed `Range` are refused (Z0101).
+
+**Indexing.** `r[3]` is computed from the first end and `r[2..4]` is the list of those items, with the checks and the words of a list ("index 9 is outside 1..4").
+
+**Printing.** A range prints as the list of its items, one to a line, as before. On one line, in the call shown under an error, it is written `2..5`.
+
+**The record of a run.** Measured with `/usr/bin/time -l`, as the entry measured: `len(1..20000000)` peaked at 3.5 GB and now at 20 MB. The first measurement of a range under a name was 4 GB: the record of a run wrote the range out as a list. The result schema has a new type, `Range`, with members `from` and `to`, read back as the same range; version 1 is not yet released and keeps its number. A script of a range of four million million items, counted, indexed, walked three passes and given by a function, runs in 0.01 s at 20 MB.
+
+**Messages.** No new code. Z0211 for a range too long to count, Z0101 for `Range` as the type of an item, Z0401 and Z0225 where a list is given for a declared `Range`.
+
+**Help.** The pages of `len`, `type_of` and `is` say what each does with a range, the first two with an example, and `seq` says that `2..5` is a range of the same numbers.
+
+**Not changed.** A list still costs what it cost, about 200 bytes an item (`[for i in 1..1000000 { i }]` peaks at 214 MB). The entry set that aside as an engineering question, and it stays one for the performance work of 0.14.0.
+
+**Tests.** `crates/zeff-engine/tests/range_type.rs`: the entry's `years()`; a range's type through `let`, parameters, results, `return`, `if` and `case`; ranges of four million million items that could never be listed; thirty-three lines, each giving for a range what it gives for the list; functions that declare a list; every message; and a property, that a range and the list of its items give the same for random ends, run at 300 times its size (9,000 cases) before the commit. The schema's tests write and read a range. Sixteen planted faults: fifteen caught at once, one (a returned range listed) only after a test of `return` was added.
+
+**No new dependency.**

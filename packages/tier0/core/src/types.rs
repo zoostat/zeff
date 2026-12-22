@@ -676,6 +676,7 @@ pub fn has_type(value: &Value, ty: &TypeValue) -> bool {
         "Term" => matches!(value, Value::Term(_) | Value::TermExpr { .. }),
         "Expr" => matches!(value, Value::Expr { .. }),
         "List" => matches!(value, Value::List(_)),
+        "Range" => matches!(value, Value::Range(..)),
         "Record" => matches!(value, Value::Record(_)),
         "Mapping" => matches!(value, Value::Mapping(_)),
         "Type" => matches!(value, Value::Type(_)),
@@ -738,6 +739,7 @@ pub fn type_name(value: &Value) -> String {
                 Some(_) => "List".to_string(),
             }
         }
+        Value::Range(..) => "Range".to_string(),
         Value::Record(_) => "Record".to_string(),
         Value::Mapping(pairs) => match pairs.first() {
             Some((k, v)) => format!("Mapping<{}, {}>", type_name(k), type_name(v)),

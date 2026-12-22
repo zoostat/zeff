@@ -275,6 +275,7 @@ fn expr_places(expr: &mut Expr, places: &mut dyn Places) {
             expr_places(end, places);
         }
         ExprKind::Field { receiver, name: _ } => expr_places(receiver, places),
+        ExprKind::Listed(inner) => expr_places(inner, places),
         ExprKind::Call(call) => call_places(call, places),
         ExprKind::Attempt(inner) => {
             places.attempt();

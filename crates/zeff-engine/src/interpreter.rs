@@ -2109,13 +2109,10 @@ impl<'a> Interpreter<'a> {
 
     /// What a `for` runs over (section 5.2): the items of a list, or each variable of a `Vars`
     /// as a `Var`; a range of variables cannot be expanded without a frame.
-    fn loop_items(
-        &mut self,
-        iter: &Expr,
-        printed: &mut String,
-        messages: &mut Vec<Diagnostic>,
-    ) -> Result<Vec<Value>, Fail> {
-        match self.eval(iter, printed, messages)? {
+    /// The items of a value a `for` runs over, held: a list's, or the variables of a list of
+    /// variables. A range is walked by the loop itself and never comes here.
+    fn items_run_over(&self, value: Value, iter: &Expr) -> Result<Vec<Value>, Fail> {
+        match value {
             Value::List(items) => Ok(items),
             Value::Vars(names) => {
                 if let Some(range) = names.iter().find(|n| n.contains("..")) {
@@ -2215,7 +2212,12 @@ impl<'a> Interpreter<'a> {
                 let (from, to) = self.range_ends(iter, start, end, printed, messages)?;
                 Box::new((from..=to).map(Value::Int))
             }
-            _ => Box::new(self.loop_items(iter, printed, messages)?.into_iter()),
+            // A range held under a name or given by a function is walked in the same way
+            // (open decision #346).
+            _ => match self.eval(iter, printed, messages)? {
+                Value::Range(from, to) => Box::new((from..=to).map(Value::Int)),
+                other => Box::new(self.items_run_over(other, iter)?.into_iter()),
+            },
         };
         // An exact count where the items are held; for a range, its length, which may be
         // more than a machine counts.
@@ -3563,13 +3565,18 @@ impl<'a> Interpreter<'a> {
         &mut self,
         package: &str,
         name: &str,
-        values: Vec<Option<Value>>,
-        rest: Vec<Value>,
+        mut values: Vec<Option<Value>>,
+        mut rest: Vec<Value>,
         callee_span: Span,
         arg_spans: Vec<Option<Span>>,
         printed: &mut String,
         messages: &mut Vec<Diagnostic>,
     ) -> Result<Value, Fail> {
+        // As at a call written out: a range is given as the list of its items.
+        if !keeps_a_range(package, name) {
+            values.iter_mut().flatten().for_each(list_a_range);
+            rest.iter_mut().for_each(list_a_range);
+        }
         // A function value names a built-in by its package and its name; where a package has
         // two of the name, methods of types apart, it is the one whose type is written first
         // in the order of the letters, so that the choice is the same on every run.
@@ -3805,8 +3812,9 @@ impl<'a> Interpreter<'a> {
                         );
                         Value::Var(name.clone())
                     }
+                    // The value goes to an option of a built-in function, a list for a range.
                     None => match self.env.get(binding) {
-                        Some(value) => value.clone(),
+                        Some(value) => value.clone().listed(),
                         None => {
                             return Err(
                                 self.internal(expr, "a binding was read before it was made")
@@ -3848,7 +3856,7 @@ impl<'a> Interpreter<'a> {
             ExprKind::List(items) => {
                 let mut values = Vec::with_capacity(items.len());
                 for item in items {
-                    values.push(self.eval(item, printed, messages)?);
+                    values.push(self.eval(item, printed, messages)?.listed());
                 }
                 Value::List(values)
             }
@@ -3861,7 +3869,7 @@ impl<'a> Interpreter<'a> {
                 for field in fields {
                     match field {
                         RecordField::Named(name, value) => {
-                            let v = self.eval(value, printed, messages)?;
+                            let v = self.eval(value, printed, messages)?.listed();
                             if let Value::Failed(failure) = &v {
                                 return Err(self.failed_used(failure, value.span, "in a record"));
                             }
@@ -3916,7 +3924,7 @@ impl<'a> Interpreter<'a> {
                             .help("keep one entry for the key"),
                         ));
                     }
-                    values.push((k, v));
+                    values.push((k, v.listed()));
                 }
                 Value::Mapping(values)
             }
@@ -3980,10 +3988,31 @@ impl<'a> Interpreter<'a> {
                 }
                 value
             }
+            // A range is held as its two ends (sections 3.2 and 4; open decision #346). Its
+            // count must be an Int, since `len` gives it and a position in it is one.
             ExprKind::Range { start, end } => {
                 let (from, to) = self.range_ends(expr, start, end, printed, messages)?;
-                Value::List((from..=to).map(Value::Int).collect())
+                if to >= from
+                    && to
+                        .checked_sub(from)
+                        .and_then(|d| d.checked_add(1))
+                        .is_none()
+                {
+                    return Err(fail(
+                        Diagnostic::error(
+                            "Z0211",
+                            format!("Int overflow: the range `{from}..{to}` has more items than fit in 64 bits"),
+                        )
+                        .in_file(self.script)
+                        .primary(expr.span, "the range")
+                        .help("the items of a range are counted by an Int. Write a range between nearer ends"),
+                    ));
+                }
+                Value::Range(from, to)
             }
+            // The list of a range's items, where a list is expected (section 3.7,
+            // "Conversions"). The checker writes this node around a range and nothing else.
+            ExprKind::Listed(inner) => self.eval(inner, printed, messages)?.listed(),
             ExprKind::Index { receiver, index } => {
                 let target = self.eval(receiver, printed, messages)?;
                 let key = self.eval(index, printed, messages)?;
@@ -4014,6 +4043,14 @@ impl<'a> Interpreter<'a> {
                             other => return Err(self.outside(&other, items.len(), index.span)),
                         };
                         items[position - 1].clone()
+                    }
+                    // An item of a range, from its first end, as of the list of its items.
+                    Value::Range(from, to) => {
+                        let count = range_count(from, to);
+                        match key {
+                            Value::Int(i) if i >= 1 && i <= count => Value::Int(from + (i - 1)),
+                            other => return Err(self.outside_of(&other, count, index.span)),
+                        }
                     }
                     // The value of one row of a column, `NA` where it is missing.
                     Value::Column(column) => match key {
@@ -4074,6 +4111,24 @@ impl<'a> Interpreter<'a> {
                 end,
             } => {
                 let target = self.eval(receiver, printed, messages)?;
+                // A stretch of a range is the list of those of its items, taken from its
+                // ends: the range itself is never listed.
+                if let Value::Range(from, to) = target {
+                    let count = range_count(from, to);
+                    let a = self.eval(start, printed, messages)?;
+                    let b = self.eval(end, printed, messages)?;
+                    let (Value::Int(a), Value::Int(b)) = (&a, &b) else {
+                        let which = if matches!(a, Value::Int(_)) { b } else { a };
+                        return Err(self.outside_of(&which, count, expr.span));
+                    };
+                    if *a < 1 || *a > count {
+                        return Err(self.outside_of(&Value::Int(*a), count, start.span));
+                    }
+                    if *b < 1 || *b > count {
+                        return Err(self.outside_of(&Value::Int(*b), count, end.span));
+                    }
+                    return Ok(Value::Range(from + (*a - 1), from + (*b - 1)).listed());
+                }
                 let Value::List(items) = target else {
                     return Err(self.internal(expr, "slicing a value that is not a list"));
                 };
@@ -4661,6 +4716,10 @@ impl<'a> Interpreter<'a> {
                 Value::List(items) => {
                     ColumnExpr::List(items.iter().map(constant).collect::<Option<_>>()?)
                 }
+                // A range is the list of its items.
+                Value::Range(from, to) => {
+                    ColumnExpr::List((*from..=*to).map(ColumnExpr::Int).collect())
+                }
                 _ => return None,
             })
         }
@@ -4727,7 +4786,9 @@ impl<'a> Interpreter<'a> {
                     )))
                 }
             },
-            Some(value) => Ok(value.clone()),
+            // Inside a frame's method a name is typed only when the script runs, so a range
+            // under it is the list of its items there (open decision #346).
+            Some(value) => Ok(value.clone().listed()),
             None => Err(self.internal(expr, "a binding was read before it was made")),
         }
     }
@@ -5359,12 +5420,21 @@ impl<'a> Interpreter<'a> {
         &mut self,
         call: &Call,
         mut values: Vec<Option<Value>>,
-        rest: Vec<Value>,
-        definitions: Vec<(String, Value)>,
+        mut rest: Vec<Value>,
+        mut definitions: Vec<(String, Value)>,
         columns_used: Vec<String>,
         printed: &mut String,
         messages: &mut Vec<Diagnostic>,
     ) -> Result<Value, Fail> {
+        // A built-in function is given a range as the list of its items (section 3.7,
+        // "Conversions"; open decision #346). The checker has written that wherever it knew
+        // the type. This holds it for a value typed only when the script runs. `len`,
+        // `type_of` and `is` look at the range itself.
+        if !keeps_a_range(&call.package, &call.name) {
+            values.iter_mut().flatten().for_each(list_a_range);
+            rest.iter_mut().for_each(list_a_range);
+            definitions.iter_mut().for_each(|(_, v)| list_a_range(v));
+        }
         // A list of variables given where one is taken (open decision #87): exactly one,
         // `cluster: vars(firm)` or a record's field or a binding holding it, is that variable;
         // any other count is refused here, where the count is first known.
@@ -6153,6 +6223,11 @@ impl<'a> Interpreter<'a> {
 
     /// Z0207: an index outside the list, or NA.
     fn outside(&self, index: &Value, len: usize, span: zeff_diagnostics::Span) -> Fail {
+        self.outside_of(index, len as i64, span)
+    }
+
+    /// [`Interpreter::outside`] for a count that a range may have and a list may not.
+    fn outside_of(&self, index: &Value, len: i64, span: zeff_diagnostics::Span) -> Fail {
         let message = match index {
             Value::Na => "the index is NA".to_string(),
             other => format!("index {} is outside 1..{}", shown(other), len),
@@ -7110,6 +7185,24 @@ fn plural_rows(n: usize) -> String {
         zeff_diagnostics::count(n as u64),
         if n == 1 { "row" } else { "rows" }
     )
+}
+
+/// Whether a built-in function looks at a range as it is, and not at the list of its items.
+fn keeps_a_range(package: &str, name: &str) -> bool {
+    package == "core" && matches!(name, "len" | "type_of" | "is")
+}
+
+/// A range made the list of its items, in place; any other value is left.
+fn list_a_range(value: &mut Value) {
+    if matches!(value, Value::Range(..)) {
+        *value = std::mem::replace(value, Value::Nothing).listed();
+    }
+}
+
+/// How many items a range has: none when its ends are the wrong way round. The count is an
+/// Int by the rule that makes a range.
+fn range_count(from: i64, to: i64) -> i64 {
+    if to < from { 0 } else { to - from + 1 }
 }
 
 fn shown(value: &Value) -> String {

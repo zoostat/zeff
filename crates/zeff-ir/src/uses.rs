@@ -108,6 +108,7 @@ pub fn expr_uses(expr: &Expr, used: &mut Vec<BindingId>) {
         | ExprKind::TermExpr(e)
         | ExprKind::FrameExpr { expr: e, .. }
         | ExprKind::Attempt(e)
+        | ExprKind::Listed(e)
         | ExprKind::Timer(e) => expr_uses(e, used),
         ExprKind::List(items) => {
             for e in items {

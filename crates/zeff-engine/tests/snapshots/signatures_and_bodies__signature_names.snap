@@ -68,7 +68,7 @@ error[Z0101]: no type is called `Sequence`
 2 | fn f(x: Sequence) -> Int {
   |         ^^^^^^^^ not a type
   |
-  = help: the types of section 4: Bool, Int, Float, Str, Frame, List<RegFit>, Var, Formula, Record, the result types, and a column of Bool, Int, Float, Str, Date, DateTime or Category, as `Column<Float>`
+  = help: the types of section 4: Bool, Int, Float, Str, Frame, List<RegFit>, Range, Var, Formula, Record, the result types, and a column of Bool, Int, Float, Str, Date, DateTime or Category, as `Column<Float>`
 
 ====
 /// The kind of standard error wanted.

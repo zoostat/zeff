@@ -1,0 +1,178 @@
+---
+source: crates/zeff-engine/tests/range_type.rs
+expression: all
+---
+==== /// How many.
+fn how_many(r: Range) -> Int {
+    len(r)
+}
+how_many([1, 2, 3])
+---- exit code 1
+error[Z0401]: `r` of `how_many` must be a Range, but this is a List<Int>
+ --> scripts/main.zeff:5:10
+  |
+5 | how_many([1, 2, 3])
+  |          ^^^^^^^^^ a List<Int>
+  |
+  = help: usage: `how_many(r: Range)`
+
+==== /// The years.
+fn years() -> Range {
+    [2015, 2016]
+}
+years()
+---- exit code 1
+error[Z0225]: `years` is declared to return a Range, but its body gives a List<Int>
+ --> scripts/main.zeff:3:5
+  |
+2 | fn years() -> Range {
+  |               ----- the declared type
+3 |     [2015, 2016]
+  |     ^^^^^^^^^^^^ a List<Int>
+  |
+  = help: the body's last expression gives the declared type. Int is accepted for Float
+
+==== let r = 2..5
+r[9]
+---- exit code 1
+error[Z0207]: index 9 is outside 1..4
+ --> scripts/main.zeff:2:3
+  |
+2 | r[9]
+  |   ^ the list has 4 items
+  |
+  = help: positions count from 1 to the list's length
+
+==== let r = 2..5
+r[0]
+---- exit code 1
+error[Z0207]: index 0 is outside 1..4
+ --> scripts/main.zeff:2:3
+  |
+2 | r[0]
+  |   ^ the list has 4 items
+  |
+  = help: positions count from 1 to the list's length
+
+==== let r = 2..5
+r[2..9]
+---- exit code 1
+error[Z0207]: index 9 is outside 1..4
+ --> scripts/main.zeff:2:6
+  |
+2 | r[2..9]
+  |      ^ the list has 4 items
+  |
+  = help: positions count from 1 to the list's length
+
+==== let r = 5..2
+r[1]
+---- exit code 1
+error[Z0207]: index 1 is outside 1..0
+ --> scripts/main.zeff:2:3
+  |
+2 | r[1]
+  |   ^ the list has 0 items
+  |
+  = help: positions count from 1 to the list's length
+
+==== let r = 2..to(NA, Int)
+len(r)
+---- exit code 1
+error[Z0207]: a range end is NA
+ --> scripts/main.zeff:1:9
+  |
+1 | let r = 2..to(NA, Int)
+  |         ^^^^^^^^^^^^^^ both ends must be Ints
+  |
+  = help: a range runs from one whole number to another: `2..5`
+
+==== let r = -9223372036854775807..9223372036854775807
+len(r)
+---- exit code 1
+error[Z0211]: Int overflow: the range `-9223372036854775807..9223372036854775807` has more items than fit in 64 bits
+ --> scripts/main.zeff:1:9
+  |
+1 | let r = -9223372036854775807..9223372036854775807
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the range
+  |
+  = help: the items of a range are counted by an Int. Write a range between nearer ends
+
+==== /// Ranges.
+fn both(rs: List<Range>) -> Int {
+    len(rs)
+}
+both([1..2])
+---- exit code 1
+error[Z0101]: `Range` is the type of a range by itself, not of an item, a field or a value
+ --> scripts/main.zeff:2:18
+  |
+2 | fn both(rs: List<Range>) -> Int {
+  |                  ^^^^^ no list, record or mapping holds a range
+  |
+  = help: a range put into a list, a record or a mapping is the list of its items. Write `List<Int>` here, as in `List<List<Int>>`
+
+==== /// A field.
+fn field(r: {years: Range}) -> Int {
+    len(r.years)
+}
+field({years: 1..2})
+---- exit code 1
+error[Z0101]: `Range` is the type of a range by itself, not of an item, a field or a value
+ --> scripts/main.zeff:2:21
+  |
+2 | fn field(r: {years: Range}) -> Int {
+  |                     ^^^^^ no list, record or mapping holds a range
+  |
+  = help: a range put into a list, a record or a mapping is the list of its items. Write `List<Int>` here, as in `List<List<Int>>`
+
+==== /// Values.
+fn values() -> Mapping<Str, Range> {
+    ["a" => 1..2]
+}
+values()
+---- exit code 1
+error[Z0101]: `Range` is the type of a range by itself, not of an item, a field or a value
+ --> scripts/main.zeff:2:29
+  |
+2 | fn values() -> Mapping<Str, Range> {
+  |                             ^^^^^ no list, record or mapping holds a range
+  |
+  = help: a range put into a list, a record or a mapping is the list of its items. Write `List<Int>` here, as in `List<List<Int>>`
+
+==== /// Twice.
+fn twice(x: Int) -> Int {
+    2 * x
+}
+twice(1..3)
+---- exit code 1
+error[Z0401]: `x` of `twice` must be an Int, but this is a List<Int>
+ --> scripts/main.zeff:5:7
+  |
+5 | twice(1..3)
+  |       ^^^^ a List<Int>
+  |
+  = help: usage: `twice(x: Int)`
+
+==== let k = if true { 1..3 } else { 4 }
+k
+---- exit code 1
+error[Z0214]: the branches of an `if` must give one type: this one has a List<Int> and an Int
+ --> scripts/main.zeff:1:31
+  |
+1 | let k = if true { 1..3 } else { 4 }
+  |                 -------- a List<Int>
+  |                               ^^^^^ an Int
+  |
+  = help: Int and Float join as Float and NA fits any type. Other types need a conversion, `to(x, Str)`
+
+==== let r = 2..5
+r + 1
+---- exit code 1
+error[Z0221]: `+` needs numbers, but one side is a List<Int>
+ --> scripts/main.zeff:2:1
+  |
+2 | r + 1
+  | ^^^^^ a List<Int>
+  |
+  = help: arithmetic takes Ints and Floats

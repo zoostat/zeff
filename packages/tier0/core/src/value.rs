@@ -1720,6 +1720,12 @@ pub enum Value {
     /// (section 3.7, "Columns and scalars").
     Column(Column),
     List(Vec<Value>),
+    /// `a..b`, held as its two ends, both included (Language Reference, sections 3.2 and 4;
+    /// open decision #346). It stands alone: bound, given to and by a project function that
+    /// declares `Range`, run over by `for`, indexed, counted by `len`. Everywhere else it is
+    /// the list of its items ([`Value::listed`]), so no list, record or mapping holds one and
+    /// no other built-in function is given one. The ends are such that its count is an Int.
+    Range(i64, i64),
     Record(Vec<(String, Value)>),
     /// `[k => v, ...]`: one key type, one value type, keys unique and in insertion order.
     Mapping(Vec<(Value, Value)>),
@@ -1777,6 +1783,15 @@ pub enum Value {
 }
 
 impl Value {
+    /// A range as the list of its items (section 3.7, "Conversions"), and any other value as
+    /// it is.
+    pub fn listed(self) -> Value {
+        match self {
+            Value::Range(from, to) => Value::List((from..=to).map(Value::Int).collect()),
+            other => other,
+        }
+    }
+
     /// The value's type with an article, for a message: `an Int`, `a Frame`.
     pub fn type_word(&self) -> String {
         let name = crate::types::type_name(self);
@@ -1803,6 +1818,7 @@ impl Value {
             Value::Frame(_) => "Frame",
             Value::Column(_) => "Column",
             Value::List(_) => "List",
+            Value::Range(..) => "Range",
             Value::Record(_) => "Record",
             Value::Mapping(_) => "Mapping",
             Value::Var(_) => "Var",

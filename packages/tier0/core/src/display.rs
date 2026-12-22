@@ -127,6 +127,9 @@ fn inline(value: &Value) -> String {
             "[{}]",
             items.iter().map(item).collect::<Vec<_>>().join(", ")
         ),
+        // A range on one line is its two ends, as it is written. It is printed as the list of
+        // its items, which is what a statement shows of it.
+        Value::Range(from, to) => format!("{from}..{to}"),
         Value::Record(fields) => {
             format!(
                 "{{{}}}",

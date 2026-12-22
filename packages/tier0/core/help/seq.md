@@ -5,7 +5,7 @@ Numeric sequence with any step
 
 ## Description
 The numbers from `from` towards `to` in steps of `step` (1 unless given). Whole-number steps are
-also written `2..5`, which is `seq(2, 5)`. With Ints throughout the values are Ints and exact.
+also written `2..5`, a range of the numbers of `seq(2, 5)`. With Ints throughout the values are Ints and exact.
 With any Float they are Floats. The count is fixed first, from the arithmetic: the number of
 values is `truncate((to - from) / step + 1e-10) + 1`. Each value is `from + i × step` computed
 afresh, never by adding the step to the previous value, so that `seq(0, 1, step: 0.1)` has 11

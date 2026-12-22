@@ -406,6 +406,10 @@ fn every_kind() -> Vec<(&'static str, Value)> {
     vec![
         ("nothing", Value::Nothing),
         ("na", Value::Na),
+        // A range is its two ends, however many items lie between them, and one whose ends
+        // are the wrong way round has none (open decision #346).
+        ("range", Value::Range(1, 4_000_000_000_000)),
+        ("range_empty", Value::Range(5, 2)),
         ("bool", Value::Bool(true)),
         ("int", Value::Int(i64::MIN)),
         ("float", Value::Float(0.1)),

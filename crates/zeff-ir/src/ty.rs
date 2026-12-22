@@ -106,6 +106,11 @@ pub enum Ty {
     /// (section 4; open decision #345). No expression has this type: a category column is a
     /// `Column` whose values the checker does not type, and `Column<Category>` accepts it.
     Category,
+    /// `a..b` held as its two ends (section 4; open decision #346). An expression has this
+    /// type only where a range stands alone: bound, given to or by a project function that
+    /// declares `Range`, or run over by `for`. Anywhere else the checker makes it the
+    /// `List<Int>` of its items (`ExprKind::Listed`), so no list, record or mapping holds one.
+    Range,
     Column(Box<Ty>),
     List(Box<Ty>),
     /// `Mapping<K, V>`: one key type and one value type (section 3.7).
@@ -310,6 +315,7 @@ impl Ty {
             "Type" => Ty::Type,
             "Code" => Ty::Code,
             "List" => Ty::List(Box::new(Ty::Any)),
+            "Range" => Ty::Range,
             "Mapping" => Ty::Mapping(Box::new(Ty::Any), Box::new(Ty::Any)),
             "Column" => Ty::Column(Box::new(Ty::Unknown)),
             "Record" => Ty::AnyRecord,
@@ -366,6 +372,9 @@ impl Ty {
             (Ty::Column(a), Ty::Column(b))
             | (Ty::List(a), Ty::List(b))
             | (Ty::TermExpr(a), Ty::TermExpr(b)) => a.accepts(b),
+            // A range is the list of its items wherever a list is expected (section 3.7,
+            // "Conversions").
+            (Ty::List(items), Ty::Range) => items.accepts(&Ty::Int),
             (Ty::Mapping(k1, v1), Ty::Mapping(k2, v2)) => k1.accepts(k2) && v1.accepts(v2),
             // A union given where a union is expected: every option given must be accepted (a
             // list of only `NA` is typed by what is expected of it).
@@ -403,6 +412,10 @@ impl Ty {
             (Ty::Int, Ty::Float) | (Ty::Float, Ty::Int) => Some(Ty::Float),
             (Ty::Result(x), Ty::Result(y)) => Some(Ty::Result(if x == y { *x } else { None })),
             (Ty::List(x), Ty::List(y)) => Ty::join(x, y).map(|t| Ty::List(Box::new(t))),
+            // A range joined with a list is a list.
+            (Ty::List(x), Ty::Range) | (Ty::Range, Ty::List(x)) => {
+                Ty::join(x, &Ty::Int).map(|t| Ty::List(Box::new(t)))
+            }
             (Ty::Column(x), Ty::Column(y)) => Ty::join(x, y).map(|t| Ty::Column(Box::new(t))),
             (Ty::Mapping(k1, v1), Ty::Mapping(k2, v2)) => Some(Ty::Mapping(
                 Box::new(Ty::join(k1, k2)?),
@@ -475,6 +488,7 @@ impl fmt::Display for Ty {
             Ty::Type => write!(f, "Type"),
             Ty::Code => write!(f, "Code"),
             Ty::Category => write!(f, "Category"),
+            Ty::Range => write!(f, "Range"),
             Ty::Column(t) if **t == Ty::Unknown => write!(f, "Column"),
             Ty::Column(t) => write!(f, "Column<{t}>"),
             Ty::List(t) if **t == Ty::Any => write!(f, "List"),

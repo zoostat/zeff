@@ -15,6 +15,8 @@ A list may hold `Failed` values from `attempt` in a loop. `len` counts the items
 and says how many failed (W0801), so that `len(fits)` is the number of fits a `report` would
 use. Like R's `length` and `nchar(type = "chars")`.
 
+A range is counted from its two ends and is never listed, so `len(1..1000000)` holds no item.
+
 ## Arguments
 - x: A list, a string, a column or a mapping.
 
@@ -76,3 +78,7 @@ note: no row kept: the result is empty (line 6)
 2
 warning[W0801]: 1 of 3 items failed (Z0801 at line 6) and was skipped (line 7)
   = help: the count is of the items that succeeded. `x.is(Failed)` tells which failed
+
+// A range, counted from its ends.
+> len(2015..2020)
+6

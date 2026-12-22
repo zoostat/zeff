@@ -4,7 +4,7 @@
 The name of a value's type
 
 ## Description
-The type of `x` as section 4 of the Language Reference writes it. Most values give their type's name, `Int`, `Float`, `Str`, `Bool`, `Frame`, `Table` or `Distribution`, and a column gives `Column<Int>` and the like. A list gives `List<Float>` when its items share a type (Int and Float joining as Float) and `List` otherwise, a mapping `Mapping<Int, Str>`, a record `Record`, and `NA` gives `NA`. The name is text, so it can be
+The type of `x` as section 4 of the Language Reference writes it. Most values give their type's name, `Int`, `Float`, `Str`, `Bool`, `Frame`, `Table` or `Distribution`, and a column gives `Column<Int>` and the like. A list gives `List<Float>` when its items share a type (Int and Float joining as Float) and `List` otherwise, a mapping `Mapping<Int, Str>`, a record `Record`, a range `Range`, and `NA` gives `NA`. The name is text, so it can be
 compared: `type_of(x) == "Int"`. R has `class`, whose names differ (`integer`, `numeric`,
 `character`, `logical`, `data.frame`).
 
@@ -43,6 +43,10 @@ Str
 // A list whose items join as Floats.
 > type_of([1, 2.5])
 List<Float>
+
+// A range, which is its two ends and no list.
+> type_of(2015..2020)
+Range
 
 // A frame of the built-in data.
 > let wages = dataset(wages)

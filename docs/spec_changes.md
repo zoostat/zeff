@@ -2464,3 +2464,11 @@ Open decision #347 (taken as recommended, A, on 13 December 2026), applied. The 
 ## 22 December 2026 — zeff_open_decisions.md: an Int joined with a Float in a list, an `if` or a `case` (#440, new)
 
 Raised at step 42b of release 0.11.0. `[3000000, 2.5][1]` is an Int though the list is a `List<Float>`, and its cube stops the script. Recommended A, the change made at the join as section 3.7 says, due at 0.12.0. No normative text changes.
+
+## 22 December 2026 — zeff_language_reference.md, sections 3.2, 3.7, 4, 5.2 and 5.3: `Range`, a type held as its two ends (#346; release 0.11.0, step 42c)
+
+Open decision #346 (taken as recommended, A, on 13 December 2026), applied. Section 3.2, the row "Ranges": an Int range is a value of type `Range`, held as its two ends, and one with more items than an Int counts is Z0211. Section 3.7, "Conversions": a new row, Range to `List<Int>`, says where the change is made (an argument of a built-in function, a parameter or a result declared a list, an item, a field or a value, beside a list in an `if` or a `case`, under an operator, where a statement prints it) and where a range stays a range (bound, given for or given back by `Range`, an `if` or a `case` of ranges, run over by `for`, indexed, looked at by `len`, `type_of` and `is`), and that inside a frame's method a range under a name is the list. Section 4, the row "Collection": what a `Range` is, and that no list, record or mapping holds one, `List<Range>` being Z0101. Section 5.2: a range is walked and never listed, however it is given. Section 5.3, the row "Types": `Range` is a parameter's type and a result's. The grammar and the rule that both ends are included do not change.
+
+## 22 December 2026 — zeff_result_schema.md, section 3: the type `Range` (#346; release 0.11.0, step 42c)
+
+A new row of the table of types: a range is written as its two ends, `from` and `to`, and its items never. Version 1 of the schema has not been released, so its number stands. Found by measuring: a run from the command line keeps what each statement gave, and a range under a name was written to the record as the list of its items, at 4 GB for twenty million.

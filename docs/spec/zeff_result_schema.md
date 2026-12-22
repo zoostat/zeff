@@ -66,6 +66,7 @@ Each value is an object with the member `type` and the members of its row.
 | `Column` | `of`, `length`, `table` | `of` is the column's type as the language names it, `Float` or `Category`. The table has the one column `value` |
 | `Table` | `title`, `before`, `columns`, `rows`, `cells`, `rules`, `after`, `more`, `behind` | A printed table (section 5) |
 | `List` | `length`, and either `items` or `of` with `table` | `items` are the values in order. A list of more than 64 items, all of one of the types Bool, Int, Float, Str, Date and DateTime or missing, is written as a table of the one column `value`, and `of` names the type. A list with a Float that is not a number is always written as `items`, since a Float column holds none |
+| `Range` | `from`, `to` | A range of whole numbers, `2..5`, as its two ends, both included. It has no item when `to` is before `from`. Its items are never written, however many |
 | `Record` | `fields` | A list of objects, each a `name` and a `value`, in the record's order |
 | `Mapping` | `entries` | A list of objects, each a `key` and a `value`, both values, in the mapping's order |
 | `Var` | `name` | The name of a variable, as `vars(wage)` gives one |

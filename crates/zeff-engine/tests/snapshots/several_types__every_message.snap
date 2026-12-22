@@ -27,7 +27,7 @@ error[Z0101]: no type is called `Join`
 2 | fn same(x: Int) -> Join {
   |                    ^^^^ not a type
   |
-  = help: the types of section 4: Bool, Int, Float, Str, Frame, List<RegFit>, Var, Formula, Record, the result types, and a column of Bool, Int, Float, Str, Date, DateTime or Category, as `Column<Float>`
+  = help: the types of section 4: Bool, Int, Float, Str, Frame, List<RegFit>, Range, Var, Formula, Record, the result types, and a column of Bool, Int, Float, Str, Date, DateTime or Category, as `Column<Float>`
 
 ## a_form_that_does_not_check
 the Zeff source of core::bad_fixture does not build:

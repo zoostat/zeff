@@ -37,6 +37,11 @@ fn vars(_ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
 /// values of a string (section 3.8, "Unit"), the rows of a column, the entries of a mapping.
 fn len(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     let n = match args.take(0) {
+        // A range is counted from its ends and never listed (open decision #346). Its count
+        // is an Int by the rule that makes it (Z0211 where `..` is evaluated).
+        Some(Value::Range(from, to)) => {
+            return Ok(Value::Int(if to < from { 0 } else { to - from + 1 }));
+        }
         Some(Value::List(items)) => {
             let failed: Vec<&crate::value::Failure> = items
                 .iter()

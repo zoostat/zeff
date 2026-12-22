@@ -265,11 +265,16 @@ pub enum ExprKind {
         lhs: Box<Expr>,
         rhs: Box<Expr>,
     },
-    /// `start..end`, both Ints, both included: a `List<Int>`.
+    /// `start..end`, both Ints, both included: a `Range`, held as its two ends.
     Range {
         start: Box<Expr>,
         end: Box<Expr>,
     },
+    /// A range made the `List<Int>` of its items, where a list is expected (section 3.7,
+    /// "Conversions"; open decision #346). The checker writes it around every expression of
+    /// type `Range` that does not stand where a range is kept, so the value under it is the
+    /// only kind the engine ever lists.
+    Listed(Box<Expr>),
     /// `xs[i]` on a list (1-based) or `m[k]` on a mapping.
     Index {
         receiver: Box<Expr>,
