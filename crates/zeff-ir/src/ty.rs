@@ -357,7 +357,9 @@ impl Ty {
                     } else {
                         have.len() == want.len()
                     })
-                    && want.iter().zip(have).all(|(w, h)| w == h)
+                    // A parameter whose wanted type is not known before the run, an item of a
+                    // `List` written alone, is met by any type (open decision #348, question 3).
+                    && want.iter().zip(have).all(|(w, h)| w == h || *w == Ty::Unknown)
             }
             // A word kept in a record, `{se: robust}`, has the type of that one word.
             (Ty::Words(allowed), Ty::Words(given)) => given.iter().all(|w| allowed.contains(w)),

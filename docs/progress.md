@@ -149,3 +149,13 @@ Step 39 was split in three. At 39 the scene of a plot says what each mark stands
 **For the owner.** #439, new, due at 0.12.0: a column whose type is known only when the script runs is not held to the parameter's declared type, so a text column passes for a `Column<Category>`. Recommended A, the check made where the function is entered.
 
 **Next.** Step 42b, `[engine]` (model 1 · high): an Int made a Float at a function's boundary.
+
+## 22 December 2026, release 0.11.0, step 42b: an Int made a Float at a function's boundary
+
+**Done.** A whole number given where a project function declares a `Float` now is a Float inside it, and a body declared `-> Float` gives one (#347). `cube(3000000)` prints `2.7e+19`, as `cube(3000000.0)` does, where it stopped for overflow; `rem0(5)` gives `NA` with its warning, as `rem0(5.0)` does. The same holds of a column of whole numbers where `Column<Float>` is declared, of the items of a `List<Float>`, a field of a record type and the values of a mapping. Section 3.7 says so, logged.
+
+**Green.** The full routine: 4043 tests in 485 programs, 10 parts of 10. Both lints and the style, grammar and message checks clean. The browser side: worker 16, browser 1, measure 10; the engine sent is 4,485,245 bytes, 2 kB more. Conformance: every digest as stored, and no stored print or message changed. The new property holds over 12,000 random cases, and seven planted faults were each caught.
+
+**For the owner.** #440, new, due at 0.12.0: the same slip where a list or an `if` joins a whole number with a decimal, `[3000000, 2.5][1]` is an Int and its cube stops the script. Recommended A, the change made at the join, as section 3.7 says.
+
+**Next.** Step 42c, `[engine]` (model 1 · high): `Range`, a type held as its ends.

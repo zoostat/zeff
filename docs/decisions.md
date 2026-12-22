@@ -11579,3 +11579,21 @@ Step 34 is done when the round trip is green on the four targets. The whole suit
 **Tests.** `crates/zeff-engine/tests/signatures_and_bodies.rs`: each entry's case first, with what was said before in its comment; the codes of the whole check, not only the first message; two snapshots of messages. Two stored messages of other tests changed as meant (the help of Z0205 and of an unknown type; a literal as a statement in a body, once Z0309).
 
 **No new dependency.**
+
+## 22 December 2026: release 0.11.0, step 42b, an Int made a Float at a function's boundary
+
+**Where.** One function of the interpreter, `as_declared`, changes a value to what a declared type says, and it is called in two places of the one function through which every project function runs (`run_user`): on each parameter as it is bound, defaults included, and on what the body gives, whether by its last expression or by `return`. So a call written in a script, a call through a function value (`map(xs, f)`), a spread record and a default all pass through it. A built-in written in Zeff does not: its form is chosen by the types of its arguments and its page says which kind of number it gives.
+
+**By the value, not by the checker.** The change looks at what the value is when the script runs, so an argument the checker could not type (a field of `Record` alone, an item of `List` alone) is changed too. The checker already typed the parameter as a Float inside the body, so nothing it says changes.
+
+**How far it reaches.** `Float`, `Column<Float>` (a column of Ints becomes the column `to(x, Float)` gives, missing values in place), the items of `List<Float>` to any depth, a field named in a record type, the values of a `Mapping`. A type that names no `Float` costs nothing: the value is handed on untouched. An optional parameter left out stays `NA`. Nothing else is converted or refused here: a value of the wrong kind altogether is the question of #439.
+
+**A column's label.** The new column has no label or other notes of the Int column, as `to(x, Float)` gives none: one rule for the two.
+
+**A named function over a list of any items.** `map(xs, kind)` with `xs: List` was refused ("`Fn(?) -> ?` is needed here"), which stood in the way of this step's own test and belongs to question 3 of #348, built at 42a: a parameter type the checker does not know is met by any type. Only what was refused is now accepted.
+
+**Not built, and why.** A list literal, an `if` and a `case` that join an Int with a Float keep the Int (`[3000000, 2.5][1]` is an Int). Section 3.7 names those joins beside arguments, but #347 is about a function's boundary and the change would reach stored prints of lists: it is #440, recommended A, due at 0.12.0.
+
+**Tests.** `crates/zeff-engine/tests/float_at_the_boundary.rs`, written first and seen to fail (8 of 9): the entry's `cube` and `rem0`; each way a function is entered and left; columns against `to(x, Float)`; lists, records and mappings; the ends of the Ints and 2^53; and a property, that a function of Floats called with whole numbers prints and says what it does called with the same numbers as Floats, run at 300 times its size (12,000 cases) before the commit. Seven faults planted in `as_declared` and at its two calls were each caught.
+
+**No new dependency.**

@@ -3238,6 +3238,14 @@ impl<'a> Interpreter<'a> {
                 let span = args[i].as_ref().map_or(callee_span, |e| e.span);
                 return Err(self.failed_used(failure, span, "as an argument"));
             }
+            // A project function's parameter holds what its type says (section 3.7,
+            // "Conversions"; open decision #347). A built-in written in Zeff takes its
+            // arguments as evaluated, by the form chosen for their types.
+            let value = if allow_columns {
+                value
+            } else {
+                as_declared(value, &param.ty)
+            };
             self.bind(param.binding, value);
         }
         // A pragma above the `fn` covers the whole body.
@@ -3245,15 +3253,21 @@ impl<'a> Interpreter<'a> {
         let result = self.eval_block(&f.body, printed, messages);
         self.silence(f.span.start, raised_from, messages);
         let result = result?;
-        match self.jump.take() {
-            Some(Jump::Return(value)) => Ok(value),
-            Some(_) => Err(fail(
+        let result = match self.jump.take() {
+            Some(Jump::Return(value)) => value,
+            Some(_) => return Err(fail(
                 Diagnostic::error("Z9001", "internal error: this is a bug in Zeff, not in your script (a jump left a function)")
                     .in_file(self.script)
                     .primary(callee_span, "the call that failed"),
             )),
-            None => Ok(result),
-        }
+            None => result,
+        };
+        // And what it gives is what its declared result says.
+        Ok(if allow_columns {
+            result
+        } else {
+            as_declared(result, &f.returns)
+        })
     }
 
     /// A built-in written in Zeff (Engine and Project Specification, section 9.1): its lowered
@@ -7012,6 +7026,64 @@ fn withdraw_notes(from: usize, messages: &mut Vec<Diagnostic>) {
 fn place_at_call(mut d: Diagnostic, script: &str, span: Span) -> Diagnostic {
     d.labels.clear();
     d.in_file(script).primary(span, "in this call")
+}
+
+/// Whether a declared type names `Float` where a value of it could hold a whole number.
+fn names_a_float(ty: &Ty) -> bool {
+    match ty {
+        Ty::Float => true,
+        Ty::Column(inner) | Ty::List(inner) => names_a_float(inner),
+        Ty::Mapping(_, values) => names_a_float(values),
+        Ty::Record(fields) => fields.iter().any(|(_, t)| names_a_float(t)),
+        _ => false,
+    }
+}
+
+/// A value as the declared type of a project function's parameter or result holds it
+/// (Language Reference, section 3.7, "Conversions": Int to Float is implicit everywhere, exact
+/// up to 2^53; open decision #347). An Int where a `Float` is declared becomes a Float, a
+/// `Column<Int>` where a `Column<Float>` is declared the column `to(x, Float)` gives, and the
+/// items of a list, the fields of a record type and the values of a mapping likewise. What the
+/// value is decides, not what the checker knew of it, so a value typed only when the script
+/// runs is changed too. Everything else is given back as it came.
+fn as_declared(value: Value, ty: &Ty) -> Value {
+    if !names_a_float(ty) {
+        return value;
+    }
+    match (ty, value) {
+        (Ty::Float, Value::Int(i)) => Value::Float(i as f64),
+        (Ty::Column(_), Value::Column(column)) => {
+            let floats: Option<Vec<Option<f64>>> = column
+                .as_ints()
+                .map(|ints| ints.map(|v| v.map(|i| i as f64)).collect());
+            match floats {
+                Some(floats) => Value::Column(zeff_columns::Column::floats(floats).0),
+                None => Value::Column(column),
+            }
+        }
+        (Ty::List(items), Value::List(values)) => {
+            Value::List(values.into_iter().map(|v| as_declared(v, items)).collect())
+        }
+        (Ty::Record(fields), Value::Record(values)) => Value::Record(
+            values
+                .into_iter()
+                .map(|(name, v)| match fields.iter().find(|(f, _)| *f == name) {
+                    Some((_, t)) => {
+                        let v = as_declared(v, t);
+                        (name, v)
+                    }
+                    None => (name, v),
+                })
+                .collect(),
+        ),
+        (Ty::Mapping(_, values), Value::Mapping(pairs)) => Value::Mapping(
+            pairs
+                .into_iter()
+                .map(|(k, v)| (k, as_declared(v, values)))
+                .collect(),
+        ),
+        (_, value) => value,
+    }
 }
 
 fn scalar_parameter(ty: &zeff_ir::Ty) -> bool {

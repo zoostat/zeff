@@ -2456,3 +2456,11 @@ Open decisions #343, #345 and #348 (each taken as recommended on 13 December 202
 ## 22 December 2026 — zeff_open_decisions.md: a value the checker could not type, at a project function's boundary (#439, new)
 
 Raised at step 42a of release 0.11.0. A column or a value whose type is known only when the script runs is not held to the parameter's declared type: a Str column is taken for a `Column<Category>` or a `Column<Float>` parameter. Recommended A, the check made where the function is entered, due at 0.12.0. No normative text changes.
+
+## 22 December 2026 — zeff_language_reference.md, section 3.7, "Conversions", the row "Int → Float": the change at a project function's boundary (#347; release 0.11.0, step 42b)
+
+Open decision #347 (taken as recommended, A, on 13 December 2026), applied. The row said that the change is implicit for arguments and did not say what the parameter then holds; the engines kept the Int. It now says that where a project function is entered and left the Int becomes a Float: a `Float` parameter, a default, a `-> Float` result, a `Column<Int>` where `Column<Float>` is declared, the items of a `List<Float>`, a field of a record type and the values of a `Mapping`; that a parameter declared `Int`, or `List`, `Column` or `Record` alone, holds what it is given; and that a built-in function's page says which kind of number it gives. No other rule changes.
+
+## 22 December 2026 — zeff_open_decisions.md: an Int joined with a Float in a list, an `if` or a `case` (#440, new)
+
+Raised at step 42b of release 0.11.0. `[3000000, 2.5][1]` is an Int though the list is a `List<Float>`, and its cube stops the script. Recommended A, the change made at the join as section 3.7 says, due at 0.12.0. No normative text changes.

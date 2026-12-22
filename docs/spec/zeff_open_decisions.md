@@ -476,6 +476,7 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 437 | Mathematics in Paper's Insert menu | Decided: Insert ▾'s one Equation item gives way to a part headed Mathematics, whose heading says whether the cursor is in the text or in an equation: inline, displayed and numbered equations (Number this equation inside one), aligned lines and cases; **Matrix ▸** by its size on a grid of up to 6 × 6 with ( ), [ ] or | |, and three of a kind; **Statistics ▸** (27 pieces), **Formulas ▸** (16), **Symbols ▸** and **Structures ▸**; **Typst and LaTeX…**; a numbered equation labelled `<eq-1>`, the paper's first writing `#set math.equation(numbering: "(1)")` once; equations listed in Cross-reference; every preview set by Typst in Zemp Lite's own faces; the same part in Zemp Studio | decided 22 December 2026 (the owner: "in paper under insert menu can we add basic math/stat notations, multiline equations, matrix etc", then, shown the mockup, "Record it"); Zemp Lite 0.6, a `[function]` step, model 2 · high; point 1 of #303 and section 5 of the Zemp Specification amended at the step |
 | 438 | A code of two values other than 0 and 1, and a short scale, read as measurements by `suggest_kinds` | Decided B: two whole values of any size other than 0 and 1 are suggested as a code of two groups, labelled with words to be typed over; 0 and 1 stay yes / no; a short scale stays a number (C not taken) | decided 22 December 2026 by the owner ("Record #438 as recommended"); raised at step 41 of 0.11.0; built at 0.12.0 |
 | 439 | A value the checker could not type is not held to a project function's parameter type when the script runs: a Str column is taken for a `Column<Category>` or a `Column<Float>` parameter | Recommended A: the value is checked against the declared type where the function is entered, and what the body gives against the declared result, Z0401 and Z0225 at the call; B: as now | open; raised 22 December 2026 at step 42a of 0.11.0; S3; deadline 0.12.0 |
+| 440 | An Int joined with a Float in a list, an `if` or a `case` stays an Int: `[3000000, 2.5][1]` is an Int, and its cube stops the script (Z0211) | Recommended A: as section 3.7 says, the Int becomes a Float where the join is made; B: section 3.7 changed, a join keeps each value as written | open; raised 22 December 2026 at step 42b of 0.11.0; S3; deadline 0.12.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -9874,3 +9875,23 @@ prints `B` and `A`, though the column is text and no category. The same holds of
 | B. As now: the checker's types are the whole check | Nothing to build | A declared type that a value can pass unseen |
 
 *Recommended: A.* *When.* 0.12.0, "Data and lists", beside #265, since the functions of that release take lists and records of many kinds. *What it changes.* Section 5.3 gains a sentence in the row "Types"; the engine gains the check where step 42b of 0.11.0 already changes an Int to a Float.
+
+### 440. An Int joined with a Float stays an Int
+
+Raised on 22 December 2026 at step 42b of release 0.11.0, while #347 was built, and tried. Section 3.7 (Conversions) makes the change from Int to Float implicit at "list and `case` joins" as at a function's boundary. The checker joins the types, and the engine keeps each value as it was written:
+
+```
+let xs = [3000000, 2.5]
+type_of(xs)
+type_of(xs[1])
+xs[1] * xs[1] * xs[1]
+```
+
+prints `List<Float>`, then `Int`, then stops with Z0211, "Int overflow: 9000000000000 * 3000000 does not fit in 64 bits"; with the first item written `3000000.0` it prints `2.7e+19`. Likewise `let k = if true { 3000000 } else { 2.5 }` binds an Int, and `k * k * k` stops. A column made of the same list, `frame(a = [3000000, 2.5])`, is a `Column<Float>`, rightly. No wrong number was found: as with #347, the difference is a stop where section 3.7 gives a value. S3 in the testing handbook (section 3).
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. **As section 3.7 says: where a list literal, a comprehension, an `if` or a `case` joins Int with Float, each Int becomes a Float, exact up to 2^53; `type_of(xs[1])` then agrees with `type_of(xs)`** | One rule at every join, the one #347 applied to functions; an item of a `List<Float>` is a Float | A list of whole numbers and one decimal prints as before, so few stored prints change, but each must be read |
+| B. Section 3.7 changed: a join keeps each value as written, and the type of a list says only what its items convert to | Nothing to build | `type_of` of a list and of its item disagree; whole-number arithmetic where the type says Float |
+
+*Recommended: A.* *When.* 0.12.0, "Data and lists", with the other changes to lists. From step 42b a `List<Float>` parameter of a project function already holds Floats, whatever was joined.

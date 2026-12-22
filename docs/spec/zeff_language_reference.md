@@ -369,7 +369,7 @@ This section fixes the rules an implementation needs beyond the grammar.
 
 | From → to | Rule |
 | --- | --- |
-| Int → Float | Implicit everywhere: arithmetic, comparisons, arguments, list and `case` joins, `Column<Int>` where `Column<Float>` is expected; exact up to 2^53 |
+| Int → Float | Implicit everywhere: arithmetic, comparisons, arguments, list and `case` joins, `Column<Int>` where `Column<Float>` is expected; exact up to 2^53. Where a project function is entered and left the Int *becomes* a Float: a parameter declared `Float` given `1` holds `1.0` (`x.is(Float)` is true), a default written `2` likewise, and a body declared `-> Float` that ends in `1` or returns it gives `1.0`, so the body's arithmetic is that of Floats whichever way the number was written. The same holds of a `Column<Int>` given or given back where `Column<Float>` is declared, of the items of a `List<Float>`, of a field of a record type and of the values of a `Mapping`. A parameter declared `Int`, or `List`, `Column` or `Record` alone, holds what it is given. A built-in function says on its page which kind of number it gives (`abs` and `sum` keep an Int) |
 | Float → Int | Only by `to`; a whole-number value converts, any other (2.5, `Inf`) becomes `NA` with warning W0202 whose help names `round`, `floor` or `truncate` |
 | Str → Int, Float | Leading and trailing spaces ignored; the text must be a whole decimal literal (`"42"`, `"-7"`) or a Float literal (`"4.2e1"`); anything else, `"1_000"` and `"1,000"` included, is `NA` with a warning; grouped digits need `thousands:` at import |
 | Str → Bool | `true` or `false` in any case; everything else `NA` with a warning |

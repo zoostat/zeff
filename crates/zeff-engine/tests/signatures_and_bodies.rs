@@ -272,6 +272,14 @@ fn a_list_and_a_column_written_alone_take_any_items() {
         )),
         "A\nA\nB\nZ\n"
     );
+    // A named function is given to `map` over a list of any items: it was refused, "`Fn(?) ->
+    // ?` is needed here".
+    assert_eq!(
+        prints(&format!(
+            "{uses}/// Each in capitals.\nfn all_loud(r: List) -> List {{\n    map(r, loud)\n}}\nall_loud([\"a\", \"b\"])\n"
+        )),
+        "A\nB\n"
+    );
     // Not a list at all is still refused.
     assert_eq!(codes(&format!("{count}count(3)\n")), ["Z0401"]);
 }
