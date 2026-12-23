@@ -123,7 +123,7 @@ pub(crate) fn scaled_deviations(values: &[f64], center: f64) -> (Vec<f64>, f64) 
 
 /// The power of two that brings a positive finite `x` into [1, 2): 2 to the minus its binary
 /// exponent, read from the bits so that no library function is involved.
-pub(crate) fn power_of_two_scale(x: f64) -> f64 {
+pub fn power_of_two_scale(x: f64) -> f64 {
     let exponent_field = ((x.to_bits() >> 52) & 0x7ff) as i64;
     // A subnormal has the exponent of the smallest normal number less one; its scale is capped at
     // the largest finite power of two, which still brings it into a safe range.

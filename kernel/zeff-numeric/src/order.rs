@@ -127,7 +127,31 @@ pub fn weighted_sum(values: &[f64], weights: &[f64], kind: WeightKind) -> f64 {
 /// The weighted sample variance. Frequency weights replicate rows: Σw(x − m)² / (Σw − 1).
 /// Analytic and sampling weights are scaled to sum to n: Σw'(x − m)² / (n − 1) with
 /// w' = w · n / Σw, as Stata's `summarize [aweight]`. `None` when the divisor is not positive.
+///
+/// The deviations are multiplied by a power of two before they are squared, as in the
+/// unweighted [`crate::variance`], which is exact and changes no bit of the variance of ordinary
+/// values (release 0.11.0, step 52a; open decision #362). A variance below the smallest number
+/// comes out as nought or with few digits: [`weighted_sd`] is right there.
 pub fn weighted_variance(values: &[f64], weights: &[f64], kind: WeightKind) -> Option<f64> {
+    scaled_weighted_variance(values, weights, kind).map(|(scaled, scale)| scaled / scale / scale)
+}
+
+/// The weighted sample standard deviation: the root of [`weighted_variance`], taken before the
+/// scale of the deviations is undone, so that it is right for values whose squares the
+/// arithmetic cannot hold. Values near 1e-300 have a standard deviation near 1e-300 and a
+/// variance of nought as a double, of which the root was 0 from 0.2.0 to 0.10.0, and values
+/// above 1e154 have a variance that is infinite.
+pub fn weighted_sd(values: &[f64], weights: &[f64], kind: WeightKind) -> Option<f64> {
+    scaled_weighted_variance(values, weights, kind).map(|(scaled, scale)| scaled.sqrt() / scale)
+}
+
+/// The weighted variance of the deviations multiplied by the second number, a power of two that
+/// puts the largest of them in [1, 2).
+fn scaled_weighted_variance(
+    values: &[f64],
+    weights: &[f64],
+    kind: WeightKind,
+) -> Option<(f64, f64)> {
     let n = values.len();
     if n == 0 {
         return None;
@@ -144,15 +168,13 @@ pub fn weighted_variance(values: &[f64], weights: &[f64], kind: WeightKind) -> O
     if divisor <= 0.0 {
         return None;
     }
-    let terms: Vec<f64> = values
+    let (deviations, power) = crate::scaled_deviations(values, mean);
+    let terms: Vec<f64> = deviations
         .iter()
         .zip(weights)
-        .map(|(x, w)| {
-            let d = x - mean;
-            w * scale * d * d
-        })
+        .map(|(d, w)| w * scale * d * d)
         .collect();
-    Some(crate::sum(&terms) / divisor)
+    Some((crate::sum(&terms) / divisor, power))
 }
 
 /// The weighted quantile by cumulative weight: the smallest value whose cumulative weight reaches
@@ -260,5 +282,73 @@ mod tests {
             weighted_variance(&[1.0], &[1.0], WeightKind::Frequency),
             None
         );
+    }
+
+    /// The weighted standard deviation follows its values to any size (release 0.11.0, step
+    /// 52a): values multiplied by a power of two have a standard deviation multiplied by it,
+    /// to the bit, down to values near 1e-301, whose variance is nought as a double, and up to
+    /// values near 1e181, whose variance is infinite. For values of ordinary size it is the
+    /// root of the variance to the bit, and the variance is what the sum of w (x - m)^2 gives
+    /// with no scaling.
+    #[test]
+    fn the_weighted_standard_deviation_follows_its_values_to_any_size() {
+        let x = [3.25, -1.5, 0.125, 7.0, 2.75, -4.5, 0.3, 11.7];
+        let w = [1.0, 2.0, 1.0, 3.0, 2.0, 1.0, 4.0, 2.0];
+        for kind in [
+            WeightKind::Frequency,
+            WeightKind::Analytic,
+            WeightKind::Sampling,
+        ] {
+            let deviation = weighted_sd(&x, &w, kind).unwrap();
+            let variance = weighted_variance(&x, &w, kind).unwrap();
+            assert_eq!(deviation.to_bits(), variance.sqrt().to_bits(), "{kind:?}");
+            // The variance with no scaling, as it was computed until this step.
+            let total = crate::sum(&w);
+            let mean = weighted_mean(&x, &w).unwrap();
+            let (scale, divisor) = match kind {
+                WeightKind::Frequency => (1.0, total - 1.0),
+                _ => (x.len() as f64 / total, x.len() as f64 - 1.0),
+            };
+            let terms: Vec<f64> = x
+                .iter()
+                .zip(&w)
+                .map(|(x, w)| {
+                    let d = x - mean;
+                    w * scale * d * d
+                })
+                .collect();
+            assert_eq!(
+                variance.to_bits(),
+                (crate::sum(&terms) / divisor).to_bits(),
+                "{kind:?}"
+            );
+            for exponent in [-1000, -600, -3, 5, 400, 600] {
+                let power = 2f64.powi(exponent);
+                let moved: Vec<f64> = x.iter().map(|x| x * power).collect();
+                assert_eq!(
+                    weighted_sd(&moved, &w, kind).unwrap().to_bits(),
+                    (deviation * power).to_bits(),
+                    "{kind:?}, 2^{exponent}"
+                );
+            }
+            let small: Vec<f64> = x.iter().map(|x| x * 2f64.powi(-1000)).collect();
+            assert_eq!(weighted_variance(&small, &w, kind), Some(0.0), "{kind:?}");
+            let large: Vec<f64> = x.iter().map(|x| x * 2f64.powi(600)).collect();
+            assert_eq!(
+                weighted_variance(&large, &w, kind),
+                Some(f64::INFINITY),
+                "{kind:?}"
+            );
+        }
+        // Values that are all equal have a standard deviation of nought at any size.
+        assert_eq!(
+            weighted_sd(
+                &[1e-200, 1e-200, 1e-200],
+                &[1.0, 2.0, 3.0],
+                WeightKind::Frequency
+            ),
+            Some(0.0)
+        );
+        assert_eq!(weighted_sd(&[1.0], &[1.0], WeightKind::Frequency), None);
     }
 }

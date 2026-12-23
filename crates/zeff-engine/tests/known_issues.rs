@@ -22,7 +22,10 @@ fn the_list_the_engine_carries_is_read() {
     let issues = read(SHIPPED).expect("the shipped list reads");
     assert_eq!(issues, shipped());
     let numbers: Vec<u64> = issues.iter().map(|issue| issue.number).collect();
-    assert_eq!(numbers, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    assert_eq!(
+        numbers,
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    );
     assert_eq!(issues[0].functions, ["mad", "skewness", "kurtosis"]);
     assert_eq!(
         (issues[0].from.as_str(), issues[0].fixed.as_deref()),
@@ -81,7 +84,7 @@ fn the_list_the_engine_carries_is_read() {
     assert_eq!(issues[11].functions, ["pdf", "cdf", "quantile", "draw"]);
     assert_eq!(issues[12].functions, ["cdf"]);
     assert_eq!(issues[12].options, ["upper"]);
-    for found in &issues[11..] {
+    for found in &issues[11..13] {
         assert_eq!(
             (found.from.as_str(), found.fixed.as_deref()),
             ("0.3.0", Some("0.11.0")),
@@ -91,8 +94,32 @@ fn the_list_the_engine_carries_is_read() {
     }
     assert!(issues[12].affects_call("cdf", &["upper".to_string()]));
     assert!(!issues[12].affects_call("cdf", &[]));
-    assert_eq!(issues.len(), 13);
-    // This engine is past all thirteen: none affects it. A build before its release carries the
+    // The three of figures lost to the arithmetic (release 0.11.0, step 52a): a standard error
+    // printed as 0 or as infinite, which affects every call of the two fits, robust and
+    // clustered standard errors of variables both very small, which affects a call that names
+    // `se:` or `cluster:`, and the weighted standard deviation.
+    assert_eq!(issues[13].functions, ["reg", "ivreg"]);
+    assert!(issues[13].options.is_empty());
+    assert_eq!(issues[14].functions, ["reg", "ivreg"]);
+    assert_eq!(issues[14].options, ["se", "cluster"]);
+    assert_eq!(issues[15].functions, ["sd", "summary"]);
+    assert_eq!(issues[15].options, ["weights"]);
+    for (found, from) in issues[13..].iter().zip(["0.4.0", "0.4.0", "0.2.0"]) {
+        assert_eq!(
+            (found.from.as_str(), found.fixed.as_deref()),
+            (from, Some("0.11.0")),
+            "{}",
+            found.number
+        );
+    }
+    assert!(issues[13].affects_call("reg", &[]));
+    assert!(issues[14].affects_call("ivreg", &["cluster".to_string()]));
+    assert!(issues[14].affects_call("reg", &["se".to_string()]));
+    assert!(!issues[14].affects_call("reg", &["weights".to_string()]));
+    assert!(issues[15].affects_call("summary", &["weights".to_string()]));
+    assert!(!issues[15].affects_call("sd", &[]));
+    assert_eq!(issues.len(), 16);
+    // This engine is past all sixteen: none affects it. A build before its release carries the
     // release's corrections and not yet its name (`0.9.0-dev` comes before `0.9.0`), so it is
     // asked as the release it will be.
     let release = zeff_engine::VERSION.split('-').next().expect("a version");

@@ -33,7 +33,9 @@ Missing values are skipped, and a warning counts the rows skipped. One value alo
 The corrected two-pass algorithm: the mean first (a compensated sum, corrected once), then the
 compensated sum of squared deviations from it, less the correction for the mean's own rounding
 error, divided by n − 1. The result is never negative, so a constant column gives exactly `0`, and
-the same bits on every target.
+the same bits on every target. The deviations are scaled by a power of two before they are
+squared, weighted or not, so values whose squares no number holds, near 1e-300 or above 1e154,
+have their true standard deviation.
 
 ## A common mistake
 Asking it of a variable that is not a number. A category or a text has no such statistic:

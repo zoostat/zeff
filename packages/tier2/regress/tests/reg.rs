@@ -713,6 +713,63 @@ proptest! {
         prop_assert!(close(base.estimates[1] / 1e6, scaled.estimates[1], 1e-10, 1e-20));
     }
 
+    /// Powers of two on the outcome and on each regressor move no t statistic under any kind
+    /// of standard error, wherever the standard errors have squares a number holds and the
+    /// scores keep their digits (release 0.11.0, step 52a; open decision #362). The sandwich
+    /// is formed in scaled units: the squares of scores near 1e-140 were lost before, and
+    /// those of scores near 1e140 infinite.
+    #[test]
+    fn powers_of_two_on_the_variables_move_no_t_statistic_under_any_standard_errors(
+        values in prop::collection::vec((-5.0f64..5.0, -3.0f64..3.0, -3.0f64..3.0), 12..40),
+        together in any::<bool>(),
+        shift in -345i32..345,
+        apart in (-100i32..100, -100i32..100, -100i32..100),
+        kind in 0usize..5,
+    ) {
+        // The three variables moved together to either end of the scale and a little apart,
+        // or each on its own and far apart. Either way a standard error, which is as the
+        // outcome over its regressor, has a square that is a number, and a score, which is as
+        // the regressor times the outcome, keeps its digits (it is above 2^-966).
+        let (py, pa, pb) = if together {
+            (shift + apart.0, shift + apart.1, shift + apart.2)
+        } else {
+            (2 * apart.0, 2 * apart.1 + shift / 23, 2 * apart.2 - shift / 23)
+        };
+        prop_assert!((py - pa).abs() < 440 && (py - pb).abs() < 440);
+        prop_assert!(py + pa > -900 && py + pb > -900);
+        let two = |p: i32| f64::from_bits(((1023 + p) as u64) << 52);
+        let framed = |py: i32, pa: i32, pb: i32| {
+            table(vec![
+                ("y", floats(&values.iter().map(|v| v.0 * two(py)).collect::<Vec<_>>())),
+                ("a", floats(&values.iter().map(|v| v.1 * two(pa)).collect::<Vec<_>>())),
+                ("b", floats(&values.iter().map(|v| v.2 * two(pb)).collect::<Vec<_>>())),
+                ("g", floats(&(0..values.len()).map(|i| (i % 5) as f64).collect::<Vec<_>>())),
+            ])
+        };
+        let options = [
+            Options::default(),
+            Options { se: Some("robust"), ..Options::default() },
+            Options { se: Some("hc2"), ..Options::default() },
+            Options { se: Some("hc3"), ..Options::default() },
+            Options { cluster: Some("g"), ..Options::default() },
+        ];
+        let base = fit_with(&framed(0, 0, 0), "y ~ a + b", &options[kind]);
+        let far = fit_with(&framed(py, pa, pb), "y ~ a + b", &options[kind]);
+        match (base, far) {
+            (Ok((base, _)), Ok((far, _))) => {
+                for (b, s) in base.statistics.iter().zip(&far.statistics) {
+                    prop_assert!(close(*b, *s, 1e-9, 1e-9), "{} against {}", b, s);
+                }
+                for ((b, s), by) in base.std_errors.iter().zip(&far.std_errors).zip([py, py - pa, py - pb]) {
+                    prop_assert!(close(*b * two(by), *s, 1e-9, 0.0), "{} against {}", b * two(by), s);
+                }
+            }
+            // A fit refused as it stands, for a leverage of one, is refused at any size.
+            (Err(_), Err(_)) => {}
+            (base, far) => prop_assert!(false, "{:?} against {:?}", base.map(|_| ()), far.map(|_| ())),
+        }
+    }
+
     /// Reordering the rows changes no printed value.
     #[test]
     fn reordering_rows_changes_no_printed_value(values in prop::collection::vec((-5.0f64..5.0, -3.0f64..3.0, -3.0f64..3.0), 6..40), seed in any::<u64>()) {

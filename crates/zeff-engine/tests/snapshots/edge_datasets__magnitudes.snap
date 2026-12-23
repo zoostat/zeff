@@ -81,9 +81,10 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. C
 ==== variance · values near 1e-301, whose variance no number holds
 m.variance(tiny)
 ---- exit 0
-0
+NA
 ---- said
 note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+warning[W0205]: the squared deviations of tiny are too small for a number (below 2.2e-308), so its variance is NA (line 2)
 
 ==== standardize · values near 1e-301
 m.add(z = standardize(tiny)).summary([z])

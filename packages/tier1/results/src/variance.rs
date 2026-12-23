@@ -97,6 +97,67 @@ pub enum VarianceError {
     /// The computed matrix differs from its transpose by more than rounding can explain: a wrong
     /// product, reported as an internal error.
     Asymmetric,
+    /// The variance of the estimate at this place among the kept columns is not nought and is
+    /// below the smallest normal number, so that it comes out as nought or keeps few of its
+    /// digits: its standard error would print as 0 and its t as infinite (release 0.11.0, step
+    /// 52a; open decision #362).
+    Vanished(usize),
+    /// The variance of the estimate at this place is above the largest number: its standard
+    /// error would print as infinite, its t as 0 and its p-value as 1 (the same step).
+    Overflowed(usize),
+    /// The scores of the column at this place, the regressor times the residuals, are below the
+    /// size at which a number keeps its digits (about 1.6e-291), so that no robust or clustered
+    /// variance can be formed from them (the same step).
+    ScoresVanished(usize),
+}
+
+/// The first estimate whose variance is lost to the arithmetic, if any. A variance is lost
+/// when it is below the smallest normal number though the model it belongs to has residuals to
+/// speak of (`residuals_count`, asked only then): they are more than the rounding of the
+/// outcome, and not so small that their own squares are lost, which the fit refuses before it
+/// comes here. An exact fit, whose residuals are nought or rounding, has variances that say
+/// nothing whatever their size, and stands. Under a sandwich the sum of the sizes of the
+/// entry's terms, `magnitudes`, must be as small too: an entry whose terms cancel is a nought
+/// that is true, and one whose terms each fall below the smallest number is lost. The caller
+/// leaves out of `residuals_count` an estimate every one of whose terms is nought exactly
+/// ([`scored`]), such as the level of a category that holds one observation.
+fn lost_square(
+    v: &Matrix,
+    magnitudes: Option<&Matrix>,
+    residuals_count: &dyn Fn(usize) -> bool,
+) -> Option<usize> {
+    (0..v.rows()).find(|&i| {
+        v.get(i, i) < f64::MIN_POSITIVE
+            && magnitudes.is_none_or(|m| m.get(i, i) < f64::MIN_POSITIVE)
+            && residuals_count(i)
+    })
+}
+
+/// The symmetric matrix of [`symmetrised`], or the place of an estimate whose variance is lost
+/// to the arithmetic at either end of its range. `divided` says that the variance was divided
+/// by residual degrees of freedom that are positive: with none, a variance that is not finite
+/// is the caller's to refuse for that reason.
+fn finished(
+    v: &Matrix,
+    condition_number: f64,
+    magnitudes: Option<&Matrix>,
+    residuals_count: &dyn Fn(usize) -> bool,
+    divided: bool,
+) -> Result<Matrix, VarianceError> {
+    // A variance above the largest number is infinite, or no number where terms of both signs
+    // are, and the entries beside it may be as well, so it is looked for before the two
+    // triangles are compared. The sandwich is formed in scaled units, so that nothing on the
+    // way to a variance is larger than the variance.
+    if divided
+        && let Some(at) = (0..v.rows()).find(|&i| !v.get(i, i).is_finite() && residuals_count(i))
+    {
+        return Err(VarianceError::Overflowed(at));
+    }
+    let symmetric = symmetrised(v, condition_number, magnitudes)?;
+    match lost_square(&symmetric, magnitudes, residuals_count) {
+        Some(at) => Err(VarianceError::Vanished(at)),
+        None => Ok(symmetric),
+    }
 }
 
 /// The matrix made symmetric from its lower triangle, after a check that the two triangles agree
@@ -180,6 +241,7 @@ pub fn variance(
             let sigma2 = fitted.residual_sum_of_squares / divisor;
             Matrix::from_fn(k, k, |i, j| sigma2 * bread.get(i, j))
         },
+        &|_| fitted.residuals_count(),
         clusters,
         absorbed,
     )
@@ -238,17 +300,27 @@ pub fn joint_variance(
                 sigma.get(i / k, j / k) * bread.get(i % k, j % k)
             })
         },
+        &|i| fits[i / k].residuals_count(),
         clusters,
         absorbed,
     )
     .map(|(v, _)| v)
+    .map_err(|e| match e {
+        // The place among one model's kept columns, whichever model it is.
+        VarianceError::Vanished(at) => VarianceError::Vanished(at % k),
+        VarianceError::Overflowed(at) => VarianceError::Overflowed(at % k),
+        VarianceError::ScoresVanished(at) => VarianceError::ScoresVanished(at % k),
+        other => other,
+    })
 }
 
 /// The variance layer's one computation. `lead` gives the leverages and the condition number
 /// (those of the design, the same for every model on it); `own` is the number of kept columns
 /// of one model, which with `absorbed` is the k of every N − k; `scores` gives the scores of a
 /// block, one column per entry of `bread`'s order; `classical` gives the classical variance
-/// from the divisor N − k.
+/// from the divisor N − k; `residuals_count` says whether the model an entry of the matrix
+/// belongs to has residuals to speak of, by which a variance that is lost is told from one
+/// that is nought.
 #[allow(clippy::too_many_arguments)]
 fn layered(
     kind: Kind,
@@ -258,6 +330,7 @@ fn layered(
     scores: &dyn Fn(&crate::design::Block) -> Matrix,
     bread: &Matrix,
     classical: &dyn Fn(f64) -> Matrix,
+    residuals_count: &dyn Fn(usize) -> bool,
     clusters: Option<&Clusters>,
     absorbed: usize,
 ) -> Result<(Matrix, usize), VarianceError> {
@@ -274,7 +347,16 @@ fn layered(
     match kind {
         Kind::Classical => {
             let vcov = classical(n - parameters);
-            Ok((symmetrised(&vcov, fitted.condition_number, None)?, df))
+            Ok((
+                finished(
+                    &vcov,
+                    fitted.condition_number,
+                    None,
+                    residuals_count,
+                    n > parameters,
+                )?,
+                df,
+            ))
         }
         Kind::Hc1 | Kind::Hc2 | Kind::Hc3 => {
             if matches!(kind, Kind::Hc2 | Kind::Hc3) {
@@ -286,21 +368,55 @@ fn layered(
                 }
             }
             // The meat, and beside it the sum of the sizes of its terms, which bounds the
-            // rounding of each entry however much the terms cancel.
-            let mut meat = Matrix::zeros(k, k);
-            let mut meat_bound = Matrix::zeros(k, k);
-            for block in design.blocks() {
-                let scores = scores(&block);
-                let scaled = Matrix::from_fn(scores.rows(), k, |r, c| {
-                    let row = block.start + r;
-                    scores.get(r, c) * row_factor(kind, design, fitted, row)
-                });
-                let part = transpose_matmul(&scaled, &scores);
-                meat = Matrix::from_fn(k, k, |i, j| meat.get(i, j) + part.get(i, j));
-                let sizes = transpose_matmul(&absolute(&scaled), &absolute(&scores));
-                meat_bound = Matrix::from_fn(k, k, |i, j| meat_bound.get(i, j) + sizes.get(i, j));
+            // rounding of each entry however much the terms cancel. `multipliers`, when given,
+            // are the powers of two the columns of the scores are multiplied by first.
+            let accumulate = |multipliers: Option<&[f64]>| {
+                let mut meat = Matrix::zeros(k, k);
+                let mut meat_bound = Matrix::zeros(k, k);
+                let mut score_sizes = vec![0.0_f64; k];
+                for block in design.blocks() {
+                    let mut scores = scores(&block);
+                    for (c, size) in score_sizes.iter_mut().enumerate() {
+                        *size =
+                            (0..scores.rows()).fold(*size, |m, r| m.max(scores.get(r, c).abs()));
+                    }
+                    if let Some(multipliers) = multipliers {
+                        scores = Matrix::from_fn(scores.rows(), k, |r, c| {
+                            scores.get(r, c) * multipliers[c]
+                        });
+                    }
+                    let scaled = Matrix::from_fn(scores.rows(), k, |r, c| {
+                        let row = block.start + r;
+                        scores.get(r, c) * row_factor(kind, design, fitted, row)
+                    });
+                    let part = transpose_matmul(&scaled, &scores);
+                    meat = Matrix::from_fn(k, k, |i, j| meat.get(i, j) + part.get(i, j));
+                    let sizes = transpose_matmul(&absolute(&scaled), &absolute(&scores));
+                    meat_bound =
+                        Matrix::from_fn(k, k, |i, j| meat_bound.get(i, j) + sizes.get(i, j));
+                }
+                (meat, meat_bound, score_sizes)
+            };
+            let (meat, meat_bound, score_sizes) = accumulate(None);
+            if let Some(at) = scores_too_small(&score_sizes, residuals_count) {
+                return Err(VarianceError::ScoresVanished(at));
             }
-            let sandwich = matmul(&matmul(bread, &meat), bread);
+            let multipliers = score_multipliers(&score_sizes);
+            // Scores of a size whose squares a number holds were squared as they are, and the
+            // meat is brought to the scaled units exactly. Scores beyond that are scaled
+            // first: their squares would have been lost or infinite.
+            let (meat, meat_bound) = if score_sizes
+                .iter()
+                .all(|&size| size == 0.0 || (SQUARED_SAFELY.0..=SQUARED_SAFELY.1).contains(&size))
+            {
+                (
+                    rescaled(&meat, &multipliers),
+                    rescaled(&meat_bound, &multipliers),
+                )
+            } else {
+                let (meat, meat_bound, _) = accumulate(Some(&multipliers));
+                (meat, meat_bound)
+            };
             // HC1 is HC0 scaled by N/(N − k); HC2 and HC3 correct by the leverage alone, as R's
             // sandwich and Stata's hc2 and hc3 options do.
             let adjustment = if kind == Kind::Hc1 {
@@ -308,10 +424,15 @@ fn layered(
             } else {
                 1.0
             };
-            let vcov = Matrix::from_fn(k, k, |i, j| adjustment * sandwich.get(i, j));
-            let magnitudes = term_magnitudes(bread, &meat_bound, adjustment);
+            let (vcov, magnitudes) = sandwich(bread, &meat, &meat_bound, &multipliers, adjustment);
             Ok((
-                symmetrised(&vcov, fitted.condition_number, Some(&magnitudes))?,
+                finished(
+                    &vcov,
+                    fitted.condition_number,
+                    Some(&magnitudes),
+                    &|i| scored(bread, &score_sizes, i) && residuals_count(i),
+                    n > parameters,
+                )?,
                 df,
             ))
         }
@@ -323,6 +444,7 @@ fn layered(
             // Each cluster's summed scores, and the sums of their sizes for the rounding bound.
             let mut sums: Vec<Vec<f64>> = vec![vec![0.0; k]; clusters.count];
             let mut sizes: Vec<Vec<f64>> = vec![vec![0.0; k]; clusters.count];
+            let mut score_sizes = vec![0.0_f64; k];
             for block in design.blocks() {
                 let scores = scores(&block);
                 for r in 0..scores.rows() {
@@ -330,43 +452,133 @@ fn layered(
                     for c in 0..k {
                         sums[cluster][c] += scores.get(r, c);
                         sizes[cluster][c] += scores.get(r, c).abs();
+                        score_sizes[c] = score_sizes[c].max(scores.get(r, c).abs());
                     }
                 }
             }
+            if let Some(at) = scores_too_small(&score_sizes, residuals_count) {
+                return Err(VarianceError::ScoresVanished(at));
+            }
+            // The sums are brought to scaled units, exactly, before their products are formed:
+            // a column's by the largest sum of its sizes over a cluster.
+            let largest_sums: Vec<f64> = (0..k)
+                .map(|c| sizes.iter().fold(0.0_f64, |m, s| m.max(s[c])))
+                .collect();
+            let multipliers = score_multipliers(&largest_sums);
             let meat = Matrix::from_fn(k, k, |i, j| {
-                let products: Vec<f64> = sums.iter().map(|s| s[i] * s[j]).collect();
+                let products: Vec<f64> = sums
+                    .iter()
+                    .map(|s| (s[i] * multipliers[i]) * (s[j] * multipliers[j]))
+                    .collect();
                 sum(&products)
             });
             let meat_bound = Matrix::from_fn(k, k, |i, j| {
-                let products: Vec<f64> = sizes.iter().map(|s| s[i] * s[j]).collect();
+                let products: Vec<f64> = sizes
+                    .iter()
+                    .map(|s| (s[i] * multipliers[i]) * (s[j] * multipliers[j]))
+                    .collect();
                 sum(&products)
             });
-            let sandwich = matmul(&matmul(bread, &meat), bread);
             let g = clusters.count as f64;
             let adjustment = g / (g - 1.0) * (n - 1.0) / (n - parameters);
-            let vcov = Matrix::from_fn(k, k, |i, j| adjustment * sandwich.get(i, j));
-            let magnitudes = term_magnitudes(bread, &meat_bound, adjustment);
+            let (vcov, magnitudes) = sandwich(bread, &meat, &meat_bound, &multipliers, adjustment);
             Ok((
-                symmetrised(&vcov, fitted.condition_number, Some(&magnitudes))?,
+                finished(
+                    &vcov,
+                    fitted.condition_number,
+                    Some(&magnitudes),
+                    &|i| scored(bread, &score_sizes, i) && residuals_count(i),
+                    n > parameters,
+                )?,
                 clusters.count - 1,
             ))
         }
     }
 }
 
+/// The sizes of a column's largest score between which the scores are squared as they are:
+/// 2 to the power −300 and 300. Within them a square, a product with a factor of the leverage
+/// and a sum over every row are numbers with all their digits.
+const SQUARED_SAFELY: (f64, f64) = (
+    f64::from_bits((1023 - 300) << 52),
+    f64::from_bits((1023 + 300) << 52),
+);
+
+/// The smallest size a column's largest score may have: 2 to the power 56 times the smallest
+/// normal number, about 1.6e-291. Below it the scores that matter beside the largest are
+/// themselves below the smallest normal number and have lost digits before any scaling.
+const SMALLEST_SCORE: f64 = f64::from_bits((1 + 56) << 52);
+
+/// The first column whose scores are not nought and are too small to have kept their digits,
+/// in a model with residuals to speak of: the products of a regressor and the residuals where
+/// both are in very small units.
+fn scores_too_small(score_sizes: &[f64], residuals_count: &dyn Fn(usize) -> bool) -> Option<usize> {
+    (0..score_sizes.len())
+        .find(|&j| score_sizes[j] > 0.0 && score_sizes[j] < SMALLEST_SCORE && residuals_count(j))
+}
+
+/// For each column of the scores the power of two that brings `sizes`' entry into [1, 2), and
+/// 1 for a column that is nought throughout or whose size is no number. Multiplying by it is
+/// exact, so a variance formed in the scaled units is to the bit the one formed without them
+/// wherever nothing overflowed or was lost.
+fn score_multipliers(sizes: &[f64]) -> Vec<f64> {
+    sizes
+        .iter()
+        .map(|&size| {
+            if size > 0.0 && size.is_finite() {
+                zeff_numeric::power_of_two_scale(size)
+            } else {
+                1.0
+            }
+        })
+        .collect()
+}
+
+/// A meat formed from the scores as they are, brought to the units of scores multiplied by
+/// `multipliers`: each entry times its row's and its column's multiplier.
+fn rescaled(meat: &Matrix, multipliers: &[f64]) -> Matrix {
+    Matrix::from_fn(meat.rows(), meat.cols(), |i, j| {
+        meat.get(i, j) * multipliers[i] * multipliers[j]
+    })
+}
+
+/// The sandwich bread × meat × bread times the adjustment, and the sum of the sizes of the
+/// terms of each of its entries, from a meat in scaled units: the bread is divided by the
+/// multipliers on the side that meets the meat, columns on the left and rows on the right, so
+/// that no product on the way is larger or smaller than the variances themselves. A robust
+/// variance of an outcome and a regressor both in very small units, whose scores' squares fall
+/// below the smallest number, or both in very large units, whose squares are infinite, is
+/// right by this where the variance itself is a number (release 0.11.0, step 52a).
+fn sandwich(
+    bread: &Matrix,
+    meat: &Matrix,
+    meat_bound: &Matrix,
+    multipliers: &[f64],
+    adjustment: f64,
+) -> (Matrix, Matrix) {
+    let k = bread.rows();
+    let left = Matrix::from_fn(k, k, |i, j| bread.get(i, j) / multipliers[j]);
+    let right = Matrix::from_fn(k, k, |i, j| bread.get(i, j) / multipliers[i]);
+    let product = matmul(&matmul(&left, meat), &right);
+    let sizes = matmul(&matmul(&absolute(&left), meat_bound), &absolute(&right));
+    (
+        Matrix::from_fn(k, k, |i, j| adjustment * product.get(i, j)),
+        Matrix::from_fn(k, k, |i, j| adjustment * sizes.get(i, j)),
+    )
+}
+
+/// Whether the variance of the estimate at `i` under a sandwich has a term that is not nought:
+/// an entry of its row of the bread beside a column with a score that is not nought,
+/// `score_sizes` being the largest score of each column in size. Without one the variance is
+/// nought exactly and not lost: the level of a category that holds one observation, whose
+/// residual is nought, in a design whose columns do not overlap.
+fn scored(bread: &Matrix, score_sizes: &[f64], i: usize) -> bool {
+    (0..bread.cols()).any(|j| bread.get(i, j) != 0.0 && score_sizes[j] > 0.0)
+}
+
 /// A matrix's entries in size.
 fn absolute(m: &Matrix) -> Matrix {
     Matrix::from_fn(m.rows(), m.cols(), |i, j| m.get(i, j).abs())
-}
-
-/// The sum of the sizes of the terms of each entry of a sandwich, |B| times the sizes of the
-/// meat's terms times |B|, times the adjustment: what the rounding of the entry is bounded by,
-/// however much its terms cancel.
-fn term_magnitudes(bread: &Matrix, meat_bound: &Matrix, adjustment: f64) -> Matrix {
-    let product = matmul(&matmul(&absolute(bread), meat_bound), &absolute(bread));
-    Matrix::from_fn(product.rows(), product.cols(), |i, j| {
-        adjustment * product.get(i, j)
-    })
 }
 
 /// The factor a row's score product takes in the meat: 1 under HC1; 1/(1 − h) and 1/(1 − h)²
@@ -419,6 +631,137 @@ mod tests {
     /// A matrix from its rows.
     fn of(rows: &[&[f64]]) -> Matrix {
         Matrix::from_rows(&rows.iter().map(|r| r.to_vec()).collect::<Vec<_>>())
+    }
+
+    /// A variance below the smallest normal number is named where the model has residuals to
+    /// speak of and stands where it has none (release 0.11.0, step 52a; open decision #362).
+    /// Under a sandwich it is lost only if the sizes of its terms are as small: a nought whose
+    /// terms cancel is true. A variance above the largest number is named in the same way, and
+    /// left to the caller where no degrees of freedom are left to divide by.
+    #[test]
+    fn a_variance_no_number_holds_is_named_where_the_residuals_count() {
+        let small = of(&[&[1.0, 0.0], &[0.0, 1e-320]]);
+        let nought = of(&[&[1.0, 0.0], &[0.0, 0.0]]);
+        for v in [&small, &nought] {
+            assert_eq!(
+                finished(v, 1.0, None, &|_| true, true),
+                Err(VarianceError::Vanished(1))
+            );
+            assert_eq!(finished(v, 1.0, None, &|_| false, true).as_ref(), Ok(v));
+            // The estimate asked about is the one whose variance is lost.
+            assert_eq!(finished(v, 1.0, None, &|i| i == 0, true).as_ref(), Ok(v));
+        }
+        let edge = of(&[&[1.0, 0.0], &[0.0, f64::MIN_POSITIVE]]);
+        assert_eq!(
+            finished(&edge, 1.0, None, &|_| true, true).as_ref(),
+            Ok(&edge)
+        );
+        let terms_that_cancel = of(&[&[1.0, 0.0], &[0.0, 1e-300]]);
+        assert_eq!(
+            finished(&nought, 1.0, Some(&terms_that_cancel), &|_| true, true).as_ref(),
+            Ok(&nought)
+        );
+        let terms_too_small = of(&[&[1.0, 0.0], &[0.0, 1e-320]]);
+        assert_eq!(
+            finished(&nought, 1.0, Some(&terms_too_small), &|_| true, true),
+            Err(VarianceError::Vanished(1))
+        );
+        let infinite = of(&[&[1.0, 1.0], &[1.0, f64::INFINITY]]);
+        assert_eq!(
+            finished(&infinite, 1.0, None, &|_| true, true),
+            Err(VarianceError::Overflowed(1))
+        );
+        assert!(finished(&infinite, 1.0, None, &|_| false, true).is_ok());
+        assert!(finished(&infinite, 1.0, None, &|_| true, false).is_ok());
+        // Terms of both signs that are each too large leave no number: the same refusal.
+        let no_number = of(&[&[1.0, 0.0], &[0.0, f64::NAN]]);
+        assert_eq!(
+            finished(&no_number, 1.0, None, &|_| true, true),
+            Err(VarianceError::Overflowed(1))
+        );
+    }
+
+    /// The sandwich in scaled units is the sandwich formed without them, to the bit, where
+    /// nothing is lost on either way, and it is formed where the other cannot be: a score
+    /// near 1e-280 has a square no number holds, and its variance is an ordinary number.
+    #[test]
+    fn the_sandwich_in_scaled_units_is_the_sandwich_to_the_bit() {
+        let bread = of(&[
+            &[2.3, -0.31, 0.017],
+            &[-0.31, 0.71, 0.23],
+            &[0.017, 0.23, 31.9],
+        ]);
+        let meat = of(&[&[4.1, 1.7, -2.9], &[1.7, 9.3, 0.31], &[-2.9, 0.31, 0.127]]);
+        let bound = of(&[&[4.3, 1.9, 3.1], &[1.9, 9.7, 0.37], &[3.1, 0.37, 0.129]]);
+        let two = |p: u64| f64::from_bits(p << 52);
+        let plain = sandwich(&bread, &meat, &bound, &[1.0, 1.0, 1.0], 1.3);
+        for multipliers in [
+            [two(1023 - 40), two(1023 + 7), two(1023 + 300)],
+            [two(1023 + 450), two(1023 + 450), two(1023 - 450)],
+        ] {
+            let scaled = sandwich(
+                &bread,
+                &rescaled(&meat, &multipliers),
+                &rescaled(&bound, &multipliers),
+                &multipliers,
+                1.3,
+            );
+            for i in 0..3 {
+                for j in 0..3 {
+                    assert_eq!(scaled.0.get(i, j).to_bits(), plain.0.get(i, j).to_bits());
+                    assert_eq!(scaled.1.get(i, j).to_bits(), plain.1.get(i, j).to_bits());
+                }
+            }
+        }
+        // One estimate whose scores are near 2^-930, about 1e-280, and whose bread is near
+        // 2^930 squared: the meat of the scores as they are would be 3 × 2^-1860, which is
+        // nought, and the variance is 1.5 × 3 × 1.5.
+        let multiplier = [two(1023 + 930)];
+        assert_eq!(score_multipliers(&[1.5 * two(1023 - 930)]), multiplier);
+        let far = sandwich(
+            &of(&[&[1.5 * two(1023 + 930)]]),
+            &of(&[&[3.0]]),
+            &of(&[&[3.0]]),
+            &multiplier,
+            1.0,
+        );
+        assert_eq!((far.0.get(0, 0), far.1.get(0, 0)), (6.75, 6.75));
+    }
+
+    /// The multiplier of a column of scores brings its largest into [1, 2), and is 1 for a
+    /// column of noughts or of no number; scores that are not nought and below about 1.6e-291
+    /// have lost their digits, which is said only of a model with residuals to speak of.
+    #[test]
+    fn the_multipliers_of_the_scores_and_the_scores_too_small() {
+        let sizes = [0.0, 3.0, f64::NAN, f64::INFINITY, 1e-300, 1e300];
+        let multipliers = score_multipliers(&sizes);
+        assert_eq!((multipliers[0], multipliers[1]), (1.0, 0.5));
+        assert_eq!((multipliers[2], multipliers[3]), (1.0, 1.0));
+        for at in [4, 5] {
+            assert!((1.0..2.0).contains(&(sizes[at] * multipliers[at])));
+        }
+        assert_eq!(scores_too_small(&[0.0, 1e-295, 1e-280], &|_| true), Some(1));
+        assert_eq!(scores_too_small(&[0.0, 1e-295, 1e-280], &|_| false), None);
+        assert_eq!(
+            scores_too_small(&[0.0, 1e-295, 1e-296], &|j| j == 2),
+            Some(2)
+        );
+        assert_eq!(scores_too_small(&[0.0, 1.7e-291, 1.0], &|_| true), None);
+        assert_eq!(scores_too_small(&[0.0, 1.5e-291, 1.0], &|_| true), Some(1));
+        assert_eq!(SQUARED_SAFELY, (2f64.powi(-300), 2f64.powi(300)));
+    }
+
+    /// A variance under a sandwich has a term that is not nought when its row of the bread
+    /// meets a column whose scores are not all nought.
+    #[test]
+    fn a_sandwich_variance_is_scored_through_its_row_of_the_bread() {
+        let apart = of(&[&[1.0, 0.0], &[0.0, 2.0]]);
+        assert!(!scored(&apart, &[0.0, 3.0], 0));
+        assert!(scored(&apart, &[0.0, 3.0], 1));
+        assert!(!scored(&apart, &[0.0, 0.0], 1));
+        let together = of(&[&[1.0, 0.5], &[0.5, 2.0]]);
+        assert!(scored(&together, &[0.0, 3.0], 0));
+        assert!(!scored(&together, &[0.0, 0.0], 0));
     }
 
     /// The two triangles must agree to within rounding at the entry's scale: a difference of a

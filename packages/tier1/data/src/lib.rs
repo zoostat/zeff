@@ -636,7 +636,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "W0205",
-                        "fewer than two values, an infinite value, or squared deviations that overflow",
+                        "fewer than two values, an infinite value, or squared deviations that overflow or are too small for a number",
                     ),
                 ],
                 help: zeff_registry::help_page!("../help/variance.md"),

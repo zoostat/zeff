@@ -61,9 +61,34 @@ pub trait Estimator {
 /// residual sum of squares of nought though it does not fit exactly; an exact fit, whose
 /// residuals are nought or the last bits of its rounding, is no such case.
 pub fn squares_vanish(values: &[f64], sum: f64, outcome: f64) -> bool {
-    sum < f64::MIN_POSITIVE
+    sum < f64::MIN_POSITIVE && beyond_rounding(values, outcome)
+}
+
+/// Whether some residual of `values` is more than the rounding of an outcome whose largest
+/// value is `outcome` in size leaves, one part in a thousand million of it: the fit is then not
+/// an exact one.
+pub fn beyond_rounding(values: &[f64], outcome: f64) -> bool {
+    outcome != 0.0
         && values
             .iter()
             .any(|value| value.is_finite() && value.abs() > 1e-9 * outcome.abs())
-        && outcome != 0.0
+}
+
+impl Fitted {
+    /// Whether the fit has residuals to speak of: their sum of squares is a normal number, and
+    /// some residual is more than the rounding of the outcome, which is the fitted value and
+    /// the residual together. A variance formed from such residuals is not nought, so that one
+    /// below the smallest normal number is lost to the arithmetic (release 0.11.0, step 52a).
+    pub fn residuals_count(&self) -> bool {
+        self.residual_sum_of_squares >= f64::MIN_POSITIVE && {
+            let outcome = self
+                .fitted
+                .iter()
+                .zip(&self.residuals)
+                .map(|(fitted, residual)| (fitted + residual).abs())
+                .filter(|size| size.is_finite())
+                .fold(0.0_f64, f64::max);
+            beyond_rounding(&self.residuals, outcome)
+        }
+    }
 }

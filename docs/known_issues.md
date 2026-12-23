@@ -108,12 +108,6 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   rounding and are printed without a word of their own. R gives `NaN` where its residuals come out
   exactly nought and figures of the same kind as Zeff's where they do not. `NA` in each, with the
   note naming them, at 0.11.0 (open decision #375). (Since 0.4.0; found at 0.10.0.)
-- **Values too small to square: what is left.** A variable whose every value is below 1e-150 in size
-  is refused by the tests and the fits, with the advice to change its unit, and its correlation,
-  skewness and kurtosis are right (see "Resolved at 0.10.0"). `variance` of such values prints the
-  nearest number, 0, without a note, and a standard error whose own square is lost while the
-  residuals can still be squared is not caught (open decision #362, for 0.11.0). (Since 0.3.0; found
-  at 0.10.0.)
 - **Frequency weights that stand for very many rows are refused in three places.** A total above
   2^53 (9,007,199,254,740,992), the largest count that is exact, is refused by every function that
   takes weights. `wilcoxon_test` and `kruskal_test` write every row out and refuse weights that
@@ -761,6 +755,47 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.11.0
 
+- **A wrong result, corrected.** From 0.4.0 to 0.10.0, `reg` printed a standard error of 0 and an
+  infinite t for an estimate whose standard error had a square below 2.2e-308, the smallest normal
+  number, though the residuals could be squared, and an infinite standard error with a t of 0 and a
+  p-value of 1 for one whose square was above 1.8e308, the largest number. `ivreg`, from 0.8.0, did
+  the same. An outcome near 1e-140 on a regressor near 1e100 has a slope near 4.3e-242 whose
+  standard error is 8.5e-243 and whose t is 5.01, and it was printed with 0 and Inf, as `lm` of R
+  4.6.0 prints it. An analysis is affected only if the outcome and a regressor were more than about
+  150 orders of magnitude apart in size. Such a fit is now refused (Z0803) with the estimate named
+  and the advice to change the unit of one variable. A fit that is exact stands, and so does a
+  variance that is nought exactly, as that of a level of a category with one observation under
+  robust errors. Left open at step 48a of 0.10.0 and corrected at step 52a of 0.11.0 (open decision
+  #362).
+- **A wrong result, corrected.** From 0.4.0 to 0.10.0, `reg` with `se: robust`, `se: hc2`, `se: hc3`
+  or `cluster:` gave wrong standard errors, with no message, where the outcome and a regressor were
+  both in very small units. `ivreg`, from 0.8.0, did the same. These standard errors square the
+  scores, a regressor times the residuals, and a square below 2.2e-308 was lost. With both variables
+  near 1e-140 the robust standard error of a slope came as 0.0023 where 0.0119 is right, and its t
+  as 18.8 where 3.59 is right. `vcovHC` of R's sandwich 3.1.1 gives 0 there. With both near 1e140
+  the squares were infinite and the fit stopped with an internal error (Z9001), where R gives no
+  number. An analysis is affected only if the size of a regressor times the size of the residuals
+  was below about 1e-154, as with both below about 1e-77. The estimates, the classical standard
+  errors and R² were right. The sandwich is now formed in scaled units: it is right wherever the
+  standard errors are numbers, and to the bit what it was for variables of ordinary size. Where the
+  scores themselves are below about 1.6e-291 and have lost their digits, the fit is refused (Z0803)
+  with the advice to change a unit. Found and corrected at step 52a of 0.11.0.
+- **A wrong result, corrected.** From 0.2.0 to 0.10.0, `sd` with `weights:` gave 0 for a variable
+  whose values were all below about 1e-154 in size though they varied, and `summary` with `weights:`
+  gave the same in its column of standard deviations. On the test file the frequency-weighted
+  standard deviation of the values near 1e-301 came as 0 where 2.799e-301 is right. Above about
+  1e154 in size the two gave `NA` with a warning of a value too large. The weighted variance was
+  formed first and its root taken, and no number holds that variance. The unweighted `sd` scales its
+  deviations and was right. An analysis is affected only if it weighted a variable in a unit that
+  made every deviation smaller than about 1e-154. The weighted standard deviation is now the root of
+  the variance of the scaled deviations, and the weighted variance of values of ordinary size is to
+  the bit what it was. Found and corrected at step 52a of 0.11.0.
+- **`variance` of values too small to square gave 0.** (From 0.2.0 to 0.10.0; open decision #362.)
+  The variance of values near 1e-301 is near 1e-602, which no number holds, and 0, the nearest
+  number, was printed without a note. It is now `NA` with the warning W0205, as the variance of
+  values above about 1e154 has been since 0.2.0, weighted or not. Values that are all equal have a
+  variance of 0, printed as before. `sd` of such values is right, and so is their variance once the
+  unit is changed.
 - **A wrong result, corrected.** From 0.3.0 to 0.10.0, `pdf`, `cdf`, `quantile` and `draw` of a
   negative binomial distribution given by its mean, `dist.negbinomial(size:, mu:)`, were wrong
   where the size was far above the mean. The probability of a success, size / (size + mu), was

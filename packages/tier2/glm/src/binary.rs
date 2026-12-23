@@ -597,6 +597,7 @@ pub fn glm_with(ctx: &mut CallContext<'_>, args: Args, control: &Control) -> Res
             kind,
             cluster.as_deref(),
             CLUSTER,
+            &|at| design.names[fitted.kept[at]].clone(),
         )?
         .0
     };

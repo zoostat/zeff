@@ -27,17 +27,64 @@ pub const EXTREME_WEIGHTS_SHARE: f64 = 0.25;
 /// a script reads (Z0802: an observation with leverage one under `hc2` or `hc3`, one cluster, no
 /// residual degrees of freedom), and the self-check of section 11.1: a symmetric matrix with no
 /// negative variance. `cluster` is the cluster variable and `cluster_at` its argument's place.
+/// `term` names the estimate at a place among the kept columns, for the refusal of a variance
+/// that is lost to the arithmetic (Z0803; release 0.11.0, step 52a; open decision #362).
 pub fn checked_variance(
     ctx: &mut CallContext<'_>,
     computed: Result<(Matrix, usize), VarianceError>,
     kind: Kind,
     cluster: Option<&str>,
     cluster_at: usize,
+    term: &dyn Fn(usize) -> String,
 ) -> Result<(Matrix, usize), Fail> {
     let (vcov, df) = match computed {
         Ok(pair) => pair,
         Err(VarianceError::Asymmetric) => {
             return Err(internal(ctx, "an asymmetric variance matrix"));
+        }
+        Err(lost @ (VarianceError::Vanished(at) | VarianceError::Overflowed(at))) => {
+            let (which, change) = if matches!(lost, VarianceError::Vanished(_)) {
+                (
+                    "too small to compute with (below 2.2e-308)",
+                    "`add(y_u = y * 1e100)`",
+                )
+            } else {
+                (
+                    "too large to compute with (above 1.8e308)",
+                    "`add(y_m = y / 1e100)`",
+                )
+            };
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0803",
+                    format!(
+                        "the standard error of `{}` has a square {which}",
+                        term(at)
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.callee_span, "a standard error whose square is lost")
+                .help(format!("the outcome and its regressors are too far apart in size. Change the unit of one first, as in {change}, and read the estimates in those units")),
+            ));
+        }
+        Err(VarianceError::ScoresVanished(at)) => {
+            let name = term(at);
+            let word = if kind == Kind::Cluster {
+                "clustered"
+            } else {
+                "robust"
+            };
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0803",
+                    format!(
+                        "`{name}` times the residuals is too small to compute with (below 1.6e-291 in size), so no {word} standard error can be formed"
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.callee_span, "products too small to square")
+                .help(format!("the outcome and `{name}` are both in units that make their values very small. Change the unit of one first, as in `add(y_u = y * 1e100)`, and read the estimates in those units")),
+            ));
         }
         Err(VarianceError::LeverageOne(rows_at_one)) => {
             let word = match kind {

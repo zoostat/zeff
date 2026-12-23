@@ -255,6 +255,7 @@ pub fn ivreg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         kind,
         cluster.as_deref(),
         CLUSTER,
+        &|at| designs.structural.names[fit.fitted.kept[at]].clone(),
     )?;
     cluster_and_weight_warnings(
         ctx,
@@ -627,6 +628,7 @@ fn stage_tables(
             shared.kind,
             shared.cluster,
             CLUSTER,
+            &|at| stage.design.names[stage.fitted.kept[at]].clone(),
         )?;
         let outcome = designs.structural.names[designs.endogenous[q]].clone();
         let regressors: Vec<&str> = stage

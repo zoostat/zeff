@@ -21,7 +21,7 @@ use zeff_regress::ols::Ols;
 use zeff_results::absorb::EffectGroups;
 use zeff_results::design::Design;
 use zeff_results::estimator::Estimator;
-use zeff_results::variance::{Clusters, Kind};
+use zeff_results::variance::{Clusters, Kind, VarianceError};
 use zeff_testkit::{formula, root, terms};
 
 struct NoFiles;
@@ -2136,6 +2136,149 @@ fn interactions_and_categories_are_instrumented_by_their_terms() {
     assert_eq!(partly.designs.endogenous, vec![2]);
 }
 
+/// Two first stages on one design, the second of a regressor so far from its instruments in
+/// size that its coefficients have variances no number holds: the variance of the two stages
+/// together names the place among one stage's columns, as that stage's own variance does, at
+/// either end and under every kind (release 0.11.0, step 52a; open decision #362).
+#[test]
+fn the_joint_variance_names_a_lost_square_by_its_place_in_one_stage() {
+    let t = small();
+    let column = |name: &str| -> Vec<f64> {
+        t.column(name)
+            .unwrap()
+            .as_floats()
+            .unwrap()
+            .flatten()
+            .collect()
+    };
+    for (by, instruments_by, small_end) in [(1e-140, 1e120, true), (1e140, 1e-120, false)] {
+        let scaled =
+            |name: &str, by: f64| -> Vec<f64> { column(name).iter().map(|v| v * by).collect() };
+        let q: Vec<f64> = column("x")
+            .iter()
+            .zip(column("z2"))
+            .map(|(x, z)| x * z * by)
+            .collect();
+        let u = table(vec![
+            ("y", column("y")),
+            ("x", column("x")),
+            ("q", q),
+            ("w", column("w")),
+            ("z1", scaled("z1", instruments_by)),
+            ("z2", scaled("z2", instruments_by)),
+        ]);
+        in_context(
+            &u,
+            &model("y ~ w + x + q", "x + q", "z1 + z2"),
+            |ctx, fit, _| {
+                let stages = fit.first_stages(ctx)?;
+                assert_eq!(stages.len(), 2);
+                let fits: Vec<&zeff_results::estimator::Fitted> =
+                    stages.iter().map(|s| &s.fitted).collect();
+                let bread = Ols.bread(&stages[0].fitted);
+                let k = stages[0].fitted.kept.len();
+                for kind in [Kind::Classical, Kind::Hc1, Kind::Hc2, Kind::Hc3] {
+                    let own = |stage: usize| {
+                        zeff_results::variance::variance(
+                            kind,
+                            &Ols,
+                            &stages[stage].design,
+                            &stages[stage].fitted,
+                            &bread,
+                            None,
+                            0,
+                        )
+                        .map(|_| ())
+                    };
+                    assert_eq!(own(0), Ok(()), "{kind:?}");
+                    let lost = own(1).expect_err("a variance no number holds");
+                    let at = match lost {
+                        VarianceError::Vanished(at) if small_end => at,
+                        VarianceError::Overflowed(at) if !small_end => at,
+                        other => panic!("{kind:?}: {other:?}"),
+                    };
+                    assert!(at < k, "{kind:?}: {at}");
+                    let joint = zeff_results::variance::joint_variance(
+                        kind,
+                        &Ols,
+                        &stages[0].design,
+                        &fits,
+                        &bread,
+                        None,
+                        0,
+                    )
+                    .map(|_| ());
+                    assert_eq!(joint.as_ref(), Err(&lost), "{kind:?}");
+                    // The stages the other way round: the place is the same.
+                    let turned = zeff_results::variance::joint_variance(
+                        kind,
+                        &Ols,
+                        &stages[0].design,
+                        &[fits[1], fits[0]],
+                        &bread,
+                        None,
+                        0,
+                    )
+                    .map(|_| ());
+                    assert_eq!(turned, Err(lost), "{kind:?}");
+                }
+                Ok(())
+            },
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+    }
+    // A first stage that is exact stands beside one that is not, as it stands alone: each
+    // estimate is asked about the residuals of its own stage. Here the second regressor is a
+    // sum of the instruments and the exogenous regressor, far smaller than they are, so that
+    // its stage has variances below the smallest number and residuals that are rounding.
+    let scaled =
+        |name: &str, by: f64| -> Vec<f64> { column(name).iter().map(|v| v * by).collect() };
+    let q: Vec<f64> = (0..column("w").len())
+        .map(|i| (2.0 * column("z1")[i] + 3.0 * column("z2")[i] + column("w")[i]) * 1e-140)
+        .collect();
+    let u = table(vec![
+        ("y", column("y")),
+        ("x", column("x")),
+        ("q", q),
+        ("w", column("w")),
+        ("z1", scaled("z1", 1e120)),
+        ("z2", scaled("z2", 1e120)),
+    ]);
+    in_context(
+        &u,
+        &model("y ~ w + x + q", "x + q", "z1 + z2"),
+        |ctx, fit, _| {
+            let stages = fit.first_stages(ctx)?;
+            let fits: Vec<&zeff_results::estimator::Fitted> =
+                stages.iter().map(|s| &s.fitted).collect();
+            assert!(fits[0].residuals_count() && !fits[1].residuals_count());
+            let bread = Ols.bread(&stages[0].fitted);
+            let k = stages[0].fitted.kept.len();
+            for kind in [Kind::Classical, Kind::Hc1, Kind::Hc2, Kind::Hc3] {
+                for order in [[0, 1], [1, 0]] {
+                    let joint = zeff_results::variance::joint_variance(
+                        kind,
+                        &Ols,
+                        &stages[0].design,
+                        &[fits[order[0]], fits[order[1]]],
+                        &bread,
+                        None,
+                        0,
+                    )
+                    .unwrap_or_else(|e| panic!("{kind:?}, {order:?}: {e:?}"));
+                    // The exact stage's variances are below the smallest number, and stand.
+                    let exact = order.iter().position(|&stage| stage == 1).unwrap();
+                    assert!(
+                        (0..k).any(|i| joint.get(exact * k + i, exact * k + i) < f64::MIN_POSITIVE)
+                    );
+                }
+            }
+            Ok(())
+        },
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+}
+
 fn super_fit(table: &Table, asked: &Model<'_>) -> (TwoStage, Vec<String>) {
     fit(table, asked).unwrap_or_else(|e| panic!("{e}"))
 }
@@ -2214,16 +2357,37 @@ fn sizes_far_from_one_pass_the_self_checks() {
             );
         }
         // A standard error is the root of a variance, which a double holds only when the
-        // error's square is within its range (as for `reg`).
-        let se = std_errors(&u, &fit, Kind::Hc1, None);
+        // error's square is within its range (as for `reg`). Outside it the variance layer
+        // names the estimate whose square is lost, at either end, under every kind (release
+        // 0.11.0, step 52a; open decision #362): until then the standard error came out as 0
+        // or as infinite.
         let base_se = std_errors(&t, &base, Kind::Hc1, None);
         let expected = base_se[2] * sy / sx;
         if (1e-150..1e150).contains(&expected) {
+            let se = std_errors(&u, &fit, Kind::Hc1, None);
             assert!(
                 close(se[2], expected, 1e-8, 0.0),
                 "{sy:e}, {sx:e}, {sz:e}: {} against {expected}",
                 se[2]
             );
+        } else {
+            for kind in [Kind::Classical, Kind::Hc1, Kind::Hc2, Kind::Hc3] {
+                let lost = fit.variance(kind, None, 0).map(|_| ());
+                let wanted = if expected < 1.0 {
+                    VarianceError::Vanished(2)
+                } else {
+                    VarianceError::Overflowed(2)
+                };
+                assert_eq!(lost, Err(wanted), "{sy:e}, {sx:e}, {sz:e}, {kind:?}");
+            }
+            edge(
+                "ivreg",
+                &format!(
+                    "the outcome times {sy:e} and the instrumented regressor times {sx:e}, whose standard error has a square no number holds"
+                ),
+                "refused, Z0803: a unit is to be changed first",
+            );
+            continue;
         }
         edge(
             "ivreg",

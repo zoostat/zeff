@@ -111,7 +111,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "Z0803",
-                        "an outcome with values too large to compute with (above 1e150 in size) or too small (an estimate below 2.2e-308 in size, or residuals whose squares are lost)",
+                        "an outcome with values too large to compute with (above 1e150 in size) or too small (an estimate below 2.2e-308 in size, or residuals whose squares are lost), or a standard error whose square is lost (below 2.2e-308 or above 1.8e308), or, under robust or clustered standard errors, a regressor whose products with the residuals are too small to square",
                     ),
                 ],
                 help: zeff_registry::help_page!("../help/reg.md"),
@@ -190,7 +190,7 @@ pub fn functions() -> Vec<Function> {
                     ),
                     DiagnosticDecl::new(
                         "Z0803",
-                        "an outcome with values too large to compute with (above 1e150 in size) or too small (an estimate below 2.2e-308 in size, or residuals whose squares are lost)",
+                        "an outcome with values too large to compute with (above 1e150 in size) or too small (an estimate below 2.2e-308 in size, or residuals whose squares are lost), or a standard error whose square is lost (below 2.2e-308 or above 1.8e308), or, under robust or clustered standard errors, a regressor whose products with the residuals are too small to square",
                     ),
                     DiagnosticDecl::new(
                         "Z0804",

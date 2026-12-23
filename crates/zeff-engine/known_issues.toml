@@ -134,3 +134,33 @@ from = "0.3.0"
 fixed = "0.11.0"
 affected_when = "the upper tail of a binomial distribution was asked with a `p` below about 1e-4: the error was about 1e-16 / p of the tail, in the sixth digit below a `p` of about 1e-10; the lower tail, the probabilities, the quantiles and every other distribution were not affected"
 document = "From 0.3.0 to 0.10.0, `cdf` of a binomial distribution with"
+
+[[issue]]
+number = 14
+summary = "`reg` and `ivreg` printed a standard error of 0, or an infinite one, for an estimate whose standard error has a square no number holds"
+functions = ["reg", "ivreg"]
+options = []
+from = "0.4.0"
+fixed = "0.11.0"
+affected_when = "the outcome and a regressor were more than about 150 orders of magnitude apart in size, so that the square of a standard error was below 2.2e-308 or above 1.8e308: that standard error was printed as 0 with an infinite t, or as infinite with a t of 0 and a p-value of 1; the estimates and the other standard errors were right"
+document = "From 0.4.0 to 0.10.0, `reg` printed a standard error of 0 and an"
+
+[[issue]]
+number = 15
+summary = "`reg` and `ivreg` gave wrong robust and clustered standard errors where the outcome and a regressor were both in very small units"
+functions = ["reg", "ivreg"]
+options = ["se", "cluster"]
+from = "0.4.0"
+fixed = "0.11.0"
+affected_when = "robust or clustered standard errors were asked (`se: robust`, `se: hc2`, `se: hc3` or `cluster:`) and the size of a regressor times the size of the residuals was below about 1e-154, as with an outcome and a regressor both below about 1e-77 in size; the estimates, the classical standard errors and R² were right"
+document = "From 0.4.0 to 0.10.0, `reg` with `se: robust`, `se: hc2`, `se: hc3`"
+
+[[issue]]
+number = 16
+summary = "`sd` and `summary` with `weights:` gave a standard deviation of 0 for a variable whose values were all below about 1e-154 in size"
+functions = ["sd", "summary"]
+options = ["weights"]
+from = "0.2.0"
+fixed = "0.11.0"
+affected_when = "a standard deviation was asked with `weights:` of a variable in a unit that made every deviation from its mean smaller than about 1e-154; the unweighted standard deviation, and the weighted one of values of ordinary size, were right"
+document = "From 0.2.0 to 0.10.0, `sd` with `weights:` gave 0 for a variable"

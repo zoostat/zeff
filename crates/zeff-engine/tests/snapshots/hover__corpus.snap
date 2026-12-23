@@ -47,7 +47,7 @@ expression: all
     
     IN BRIEF
         - `d.reg(y ~ x1 + x2)`: a linear regression by least squares, printed as a table of estimates.
-    (and 270 lines more)
+    (and 272 lines more)
 ----
 > let x = sq|rt(2.0)
 0:8-0:12, a function
@@ -72,7 +72,7 @@ expression: all
     
     IN BRIEF
         - `d.sd(wage)`: the standard deviation of a variable, one value.
-    (and 117 lines more)
+    (and 119 lines more)
 ----
 > let d = import("data/small.csv")
 > d.histo|gram(a)

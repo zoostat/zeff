@@ -29,7 +29,10 @@ Missing values are skipped, and a warning counts the rows skipped. A variable wi
 
 ## Details
 The corrected two-pass algorithm on deviations scaled by a power of two, so the result is within a
-rounding of the exact variance whatever the magnitude of the values, the same on every target.
+rounding of the exact variance wherever a number holds it, the same on every target. A weighted
+variance scales its deviations in the same way. A variance that no number holds is `NA` with a
+warning (W0205): one above 1.8e308, and one below 2.2e-308 of values that are not all equal, such
+as values near 1e-300, whose variance is near 1e-600. `sd` of such values is right.
 
 ## A common mistake
 Writing the variable's name in quotation marks, as R's `d[["wage"]]` does. A variable is named bare:

@@ -424,6 +424,7 @@ pub fn reg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         kind,
         cluster.as_deref(),
         CLUSTER,
+        &|at| design.names[fitted.kept[at]].clone(),
     )?;
     // The statistical warnings: few clusters (W1002), extreme weights (W1003), an observation
     // that drives a coefficient (W1006).

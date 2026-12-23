@@ -19,8 +19,8 @@ use zeff_core::value::{Align, Frame, Table, Value};
 use zeff_diagnostics::messages::{no_variable, wrong_column_type};
 use zeff_diagnostics::{Diagnostic, count};
 use zeff_numeric::order::{
-    WeightKind, quantile as quantile_of, weighted_mean, weighted_quantile, weighted_sum,
-    weighted_variance,
+    WeightKind, quantile as quantile_of, weighted_mean, weighted_quantile, weighted_sd,
+    weighted_sum, weighted_variance,
 };
 
 /// The frame and the numeric column a reducer works on, with the messages of section 3.6 when the
@@ -390,16 +390,35 @@ fn compute(
                 ));
                 return Ok(Outcome::Na);
             }
-            // Unweighted, the kernel's scaled algorithms keep tiny deviations from underflowing.
+            // The kernel scales the deviations before it squares them, so the standard
+            // deviation is right at any size of value, weighted or not.
+            let deviation = || match &sample.weights {
+                Some(w) => weighted_sd(values, w, sample.kind),
+                None => zeff_numeric::sd(values),
+            };
             let v = match (&sample.weights, statistic) {
-                (Some(w), Statistic::Sd) => {
-                    weighted_variance(values, w, sample.kind).map(f64::sqrt)
-                }
+                (_, Statistic::Sd) => deviation(),
                 (Some(w), _) => weighted_variance(values, w, sample.kind),
-                (None, Statistic::Sd) => zeff_numeric::sd(values),
                 (None, _) => zeff_numeric::variance(values),
             };
             match v {
+                // A variance below the smallest normal number, of values that are not all
+                // equal, is nought or a few digits of itself: values near 1e-300 have a
+                // variance near 1e-600, which no number holds (release 0.11.0, step 52a; open
+                // decision #362). It is `NA` with the warning, as one too large is, and never 0.
+                Some(v)
+                    if statistic == Statistic::Variance
+                        && v < f64::MIN_POSITIVE
+                        && deviation().is_some_and(|s| s > 0.0) =>
+                {
+                    messages.push(Diagnostic::warning(
+                        "W0205",
+                        format!(
+                            "the squared deviations of {var} are too small for a number (below 2.2e-308), so its {name} is NA"
+                        ),
+                    ));
+                    Ok(Outcome::Na)
+                }
                 Some(v) if v.is_finite() => Ok(Outcome::Float(v)),
                 _ => {
                     messages.push(Diagnostic::warning(

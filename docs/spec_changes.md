@@ -2577,3 +2577,9 @@ The owner asked that Zemp Desktop have all the example projects, and chose to ca
 #443 is amended: Zemp Desktop 0.1 holds all eight studies of #433, carried inside the app (about 6 MB), listed in full in the start window and opened as a copy in a new folder; each passes `zeff verify` on the carried Zeff 0.11.0. One step is added, 31 in all. #433's row notes that Desktop carries them, while Zeff and Zemp Lite still fetch each only when asked.
 
 No normative text changes now.
+
+## 23 December 2026 — zeff_language_reference.md, section 11 (Z0803); zeff_open_decisions.md, #362 (release 0.11.0, step 52a)
+
+The row of Z0803 gains two cases, as #362 left for 0.11.0: an estimate whose standard error has a square no number holds though the residuals can be squared, and, under robust or clustered standard errors, a regressor whose products with the residuals have lost their digits. Before, the first was printed as a standard error of 0 or of infinity. The second is the one corner left once the sandwich is formed in scaled units, which corrects robust standard errors that were wrong where the outcome and a regressor were both in very small units.
+
+#362's row and entry say that its last part is built: the refusal above, and `variance` of values too small to square giving `NA` with W0205, the mirror of the large end, taken under the standing instruction and the owner's to overturn.

@@ -62,6 +62,55 @@ proptest! {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(property_cases_maths(300)))]
 
+    /// The standard deviation follows its values to any size, weighted or not (release 0.11.0,
+    /// step 52a; open decision #362): values multiplied by a power of two, from 2^-900 to 2^900,
+    /// have a standard deviation multiplied by it, to the bit. Nothing is squared before it is
+    /// brought to an ordinary size, so no square is lost to the smallest number or passes the
+    /// largest. And the weighted variance of values of ordinary size is, to the bit, what the
+    /// sum of w (x - m)^2 gives with no scaling.
+    #[test]
+    fn the_standard_deviation_follows_its_values_to_any_size(
+        pairs in prop::collection::vec((-1.0e6..1.0e6_f64, 0.01..100.0_f64), 2..60),
+        exponent in -900i32..=900,
+        kind in prop::sample::select(vec![
+            zeff_numeric::order::WeightKind::Frequency,
+            zeff_numeric::order::WeightKind::Analytic,
+            zeff_numeric::order::WeightKind::Sampling,
+        ]),
+    ) {
+        use zeff_numeric::order::{WeightKind, weighted_mean, weighted_sd, weighted_variance};
+        let values: Vec<f64> = pairs.iter().map(|p| p.0).collect();
+        let weights: Vec<f64> = pairs.iter().map(|p| p.1).collect();
+        let power = 2f64.powi(exponent);
+        let moved: Vec<f64> = values.iter().map(|v| v * power).collect();
+        // Values whose deviations are nothing but the rounding of their mean keep no digit
+        // to follow, and a divisor that is not positive gives no variance.
+        let total = sum(&weights);
+        let frequency = kind == WeightKind::Frequency;
+        prop_assume!(!frequency || total > 1.0);
+        let plain = sd(&values).unwrap();
+        prop_assert_eq!(sd(&moved).unwrap().to_bits(), (plain * power).to_bits());
+        let weighted = weighted_sd(&values, &weights, kind).unwrap();
+        prop_assert_eq!(
+            weighted_sd(&moved, &weights, kind).unwrap().to_bits(),
+            (weighted * power).to_bits()
+        );
+        let variance = weighted_variance(&values, &weights, kind).unwrap();
+        prop_assert_eq!(weighted.to_bits(), variance.sqrt().to_bits());
+        let mean = weighted_mean(&values, &weights).unwrap();
+        let n = values.len() as f64;
+        let (scale, divisor) = if frequency { (1.0, total - 1.0) } else { (n / total, n - 1.0) };
+        let terms: Vec<f64> = values
+            .iter()
+            .zip(&weights)
+            .map(|(x, w)| {
+                let d = x - mean;
+                w * scale * d * d
+            })
+            .collect();
+        prop_assert_eq!(variance.to_bits(), (sum(&terms) / divisor).to_bits());
+    }
+
     #[test]
     fn log_undoes_exp_and_the_circle_closes(x in -700.0f64..700.0) {
         let back = zeff_numeric::maths::log(zeff_numeric::maths::exp(x));
