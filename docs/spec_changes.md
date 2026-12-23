@@ -2552,3 +2552,16 @@ No normative text changes now. Sections 2, 3, 10, 15 and 16 of the Zemp Specific
 ## 23 December 2026 — zeff_open_decisions.md: the incomplete beta function built in part, and its small tail at a minute parameter (#317 built in part; #444, new; release 0.11.0, step 50a)
 
 #317 gains a "Built in part" paragraph and its row says so: the function itself is within its class to a parameter of a million million, by an exact deviation from the mean, a continued fraction written with it and one expansion about the mean, each derived for the engine; the families' own arguments follow at step 50b. #444 is new and open, recommended A, due 0.12.0: with a parameter below about 0.004 the small tail just beside the mean is a complement and loses digits. No normative text changes.
+
+## 23 December 2026 — zeff_open_decisions.md: Zemp Desktop, and three products (#443 amended again; #148, #125, #320, #366, #39 and #423 amended)
+
+The owner renamed the preview of #443 Zemp Desktop, a desktop app only, kept Zemp Lite in the browser, and set out three products. Shown the plan, the owner recorded it with the recommended answers.
+
+#443 is amended:
+
+- Zemp Desktop 0.1 is what #443 decided for Studio 0.1, as an app for macOS, Windows and Linux with no web version: Zeff's native engine inside it, projects as folders on disk, and installers on the releases page of `zemp-desktop`, the repository `zemp-studio` renamed. It is open to anyone as a preview, unsigned at 0.1, under a seventh rule: the same results as the browser and the command line.
+- Zemp Lite is a web app only. Lite 0.8 becomes a web release, and its desktop beta and Lite 0.9's signed installers pass to Desktop (#366, #39).
+- Zemp Studio is the later paid product, in a private repository and built on Desktop, its start at the review at the close of Zeff 1.5 (#125, #320), where #320's point (c) becomes the line between Desktop and Studio. #148's Studio part is restored for it.
+- #423's window and look are read as Desktop's.
+
+No normative text changes now. When Desktop's work opens, sections 2, 3, 9, 10, 15 and 16 of the Zemp Specification are amended, and section 2.1 of the Engine Specification at the opening of Zeff 0.14.0, each logged.
