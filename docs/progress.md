@@ -173,3 +173,13 @@ At 40 `scatter` takes `alpha:` (#301). At 41 `data.suggest_kinds()` suggests eac
 **For the owner.** Nothing to decide. To know: after `let df = 3`, the call `df(t)` still gives the function's answer and not an error, as it always did; the warning now says so at that line. Still open: #439, #440 and #441 (each recommended A, due 0.12.0).
 
 **Next.** Step 50, `[engine]` (model 1 · xhigh): the incomplete beta function at large parameters (#317). Steps 46 to 49 are ticked, moved to later releases.
+
+## 23 December 2026, release 0.11.0, step 50a: the incomplete beta function at large parameters
+
+**Done.** Step 50 is split into 50a, 50b and 50c. Here the function itself (#317): measured against values of seventy digits it had lost up to 8.7e-9 at a hundred million against 2 and 8.6e-5 at a million million against one half, far more than the known issues said. The cause was one rounded number, the distance of x from the mean. It is now formed exactly, the continued fraction is written with it, and an expansion about the mean serves where both parameters are large; each formula derived for the engine, none taken from R's code (GPL). One method at every size. References to a parameter of a million million by integration in 130 digits; the density too. The stated limit of four functions has left the validation record.
+
+**Green.** The routine: 4,132 tests in 492 programs, both lints, the grammar (319 scripts), house style, messages, tiers. The validation record: 286 functions, none with a gap, one stated limit left (`glm`); the function's largest deviation at its 302 reference points is 5.6e-14. Conformance: 18 of 1,058 lines moved, each read (largest change 1.4e-13 of a value), and stored, with six sample projects' result hashes and four stored outputs. 29 of 31 planted faults caught, two that change no value. The browser side: 16, 1 and 10 tests, the readers' part with no imports.
+
+**For the owner.** One new entry to decide, #444 (recommended A, due 0.12.0): with a parameter below about 0.004 the function loses its small tail just beside the mean, as it has since 0.3.0 and as R does not. To know: every p-value of a t or F test may differ in its fourteenth digit or beyond, as #317 said; and a negative binomial whose mean is beyond the largest number now gives `Inf` for a quantile where it gave `NA`. Found and set down as step 50c: the quantile of Student's t near 10,000 degrees of freedom is up to 3.6e-12 out, against 1e-12. Still open: #439, #440 and #441.
+
+**Next.** Step 50b, `[engine]` (model 1 · xhigh): the families' own arguments at large parameters, so that `dist.f`, `dist.binomial` and `dist.negbinomial` are within their class to a million million.

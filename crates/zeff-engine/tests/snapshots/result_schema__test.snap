@@ -48,7 +48,7 @@ expression: written.description
     "estimate": {
       "label": "difference (male − female)",
       "value": 4.749669418166068,
-      "ci": [3.7063778978071706, 5.792960938524965],
+      "ci": [3.7063778978072177, 5.792960938524918],
       "decimals": 3,
       "std_error": 0.5320957273252889,
       "reached": null
@@ -58,7 +58,7 @@ expression: written.description
       "value": 8.926343840499264,
       "df": [3132.9322632462154]
     },
-    "p_value": 7.337582038060446e-19,
+    "p_value": 7.337582038059755e-19,
     "terms": [],
     "effect": {
       "label": "Hedges' g",

@@ -671,16 +671,24 @@ fn a_quantile_where_the_distribution_function_is_na_answers_instead_of_searching
     // sent the bracket search round a loop that never moved (size 13,827, p 1.2e-321); another
     // (size 4.3e232, p 2.3e-322) took eight seconds a draw, a thousand evaluations of a function
     // that is NA; a Poisson near 1e300 needed a thousand doublings. Now the first NA ends the
-    // search with NA, and a draw beyond the Ints is NA too.
+    // search with NA, and a draw beyond the Ints is NA too. Since release 0.11.0 (step 50a) the
+    // incomplete beta function answers at such parameters, so the negative binomial's distribution
+    // function is nought at every Float and its quantile is beyond the Floats, `Inf` (R's
+    // `qnbinom` gives NaN there with a warning); the Poisson's, by the gamma function, is still NA.
     let (code, out, stderr) = go(
-        "let a = dist.negbinomial(size: 13827.029, p: 1.2e-321)\nprint(a.quantile(0.9))\nprint(a.draw(2, seed: 1))\nprint(dist.negbinomial(size: 4.291379375431708e232, p: 2.3e-322).draw(2, seed: 0))\nprint(dist.poisson(lambda: 1e300).draw(2, seed: 1))\n",
+        "let a = dist.negbinomial(size: 13827.029, p: 1.2e-321)\nprint(a.quantile(0.9))\nprint(dist.poisson(lambda: 1e300).quantile(0.9))\nprint(a.draw(2, seed: 1))\nprint(dist.negbinomial(size: 4.291379375431708e232, p: 2.3e-322).draw(2, seed: 0))\nprint(dist.poisson(lambda: 1e300).draw(2, seed: 1))\n",
     );
     assert_eq!(code, 0, "{stderr}");
     let na_draws = "Column<Int>: 2 values\nNA\nNA\n";
-    assert_eq!(out, format!("NA\n{na_draws}{na_draws}{na_draws}"));
+    assert_eq!(out, format!("Inf\nNA\n{na_draws}{na_draws}{na_draws}"));
     edge(
         &["dist.negbinomial", "quantile of values"],
         "dist.negbinomial(size: 13827.029, p: 1.2e-321).quantile(0.9): a mean beyond the largest Float",
+        "Inf",
+    );
+    edge(
+        &["dist.poisson", "quantile of values"],
+        "dist.poisson(lambda: 1e300).quantile(0.9): a distribution function that cannot be evaluated",
         "NA",
     );
     edge(

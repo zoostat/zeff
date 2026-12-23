@@ -5,6 +5,22 @@ each release (testing handbook, section 2.4) and copied into the release notes. 
 release that introduced it and, where one is planned, the release that removes it. A wrong result
 is never listed here as accepted: it is fixed or the function is withdrawn.
 
+## As of 0.11.0
+
+- **The incomplete beta function loses its small tail beside the mean at a minute parameter.** With
+  a parameter below about 0.004, and x within a quarter of a count of the mean, the small tail is
+  one minus the large one: 1.7e-12 at a parameter of 0.001, 2.7e-10 at 0.00001 and 2.8e-5 at 1e-10,
+  against the 1e-12 of the class. `cdf(dist.beta(a: 1.1, b: 1e-10), 0.8)` gives 1.4769874e-10 where
+  1.4769626e-10 is right. A beta distribution, a negative binomial (its `size`) or an F distribution
+  with such a parameter meets it; at every parameter of 0.01 or more the function is within its
+  class. A direct method is proposed for 0.12.0 (open decision #444). (Since 0.3.0; found at
+  0.11.0.)
+- **The quantile of Student's t is a little beyond its class near 10,000 degrees of freedom.** From
+  about 3,000 to 10,000 degrees of freedom and at probabilities near 0.1 and 0.2 it reaches 3.6e-12
+  of the true figure, against 1e-12: `quantile(dist.t(df: 10000), 0.2)` gives -0.8416571791447 where
+  -0.8416571791417 is right. Above 10,000 the expansion of 0.10.0 is used and is right. Step 50c of
+  0.11.0 takes it. (Since 0.3.0; found at 0.11.0.)
+
 ## As of 0.10.0
 
 - **Causal graphs are held to their definitions, not to another program.** dagitty, the R package
@@ -98,8 +114,10 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   each (60 comparisons, bound 1e-7). The incomplete gamma function is within 3.9e-13 up to a shape
   of a thousand million and was never beyond its class, and Student's t no longer reads the beta
   function above 10,000 degrees of freedom. This entry takes the place of the first of 0.3.0, below.
-  The expansions for large parameters close it at 0.11.0 (open decision #317). (Since 0.3.0;
-  measured at 0.10.0.)
+  The expansions for large parameters close it at 0.11.0 (open decision #317). At step 50a of 0.11.0
+  the function itself is within its class to a parameter of a million million (5.6e-14 at most), and
+  the limit has left the validation record; `dist.f`, `dist.binomial` and `dist.negbinomial` still
+  round the argument they give it, which step 50b takes. (Since 0.3.0; measured at 0.10.0.)
 - **A fit that is essentially perfect prints figures that are rounding.** Where the residual
   variance of a regression is nothing but rounding, `reg` says in a note that the standard errors
   and t values say nothing. The measures of `influence` (for `y = [2, 2, 2, 2]` on a constant, four

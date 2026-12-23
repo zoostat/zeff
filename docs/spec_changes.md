@@ -2548,3 +2548,7 @@ The owner asked for Studio's repository to be public, so that its checks run on 
 #148's private repository and proprietary licence for Studio are withdrawn. Studio and Lite stay two editions in two repositories, and Lite never depends on Studio.
 
 No normative text changes now. Sections 2, 3, 10, 15 and 16 of the Zemp Specification are amended when Studio's work opens, and logged.
+
+## 23 December 2026 — zeff_open_decisions.md: the incomplete beta function built in part, and its small tail at a minute parameter (#317 built in part; #444, new; release 0.11.0, step 50a)
+
+#317 gains a "Built in part" paragraph and its row says so: the function itself is within its class to a parameter of a million million, by an exact deviation from the mean, a continued fraction written with it and one expansion about the mean, each derived for the engine; the families' own arguments follow at step 50b. #444 is new and open, recommended A, due 0.12.0: with a parameter below about 0.004 the small tail just beside the mean is a complement and loses digits. No normative text changes.

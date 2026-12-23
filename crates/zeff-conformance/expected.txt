@@ -97,12 +97,12 @@ special/erf e4a3d148af097cc3
 special/normal_quantile a65a9dcd6e8e94ed
 special/incomplete_gamma 178181e6ffc44efd
 special/incomplete_gamma_inverse d898c98019df6cb4
-special/incomplete_beta 948805e8d32d7820
-special/incomplete_beta_inverse 9fe4374eecbb402e
+special/incomplete_beta 5877fe156221a579
+special/incomplete_beta_inverse 2bc3bf5842287c7a
 random/philox bfcc0e89d2e2c989
 random/uniform 2be774397b461029
-dist/values d872a105b97cd1bf
-dist/draws 62047c794f36902a
+dist/values 39b2d5db85554324
+dist/draws 6c69f72efd19ac1f
 dist/tukey 9fbedd1d79e23c46
 dist/weibull_logistic ad70b5980d8bb6dc
 dist/hypergeometric 2fd8df3931a77edb
@@ -445,7 +445,7 @@ results/print_14/table-0.arrow 6bb7f1110ddc0582
 results/print_15/result.json 67187017503aabed
 results/print_15/table-0.arrow fec0372cc39997cb
 results/print_16/result.json 3b8c2b86e2171b81
-results/print_16/table-0.arrow 468c07767dad3195
+results/print_16/table-0.arrow 3de5f6e672b2e876
 results/print_16/table-1.arrow c8e1c2badf369133
 results/print_16/state.json cd6af77334b8986f
 results/print_16/state-0.arrow 1427e79a7129a795
@@ -457,7 +457,7 @@ results/print_16/state-5.arrow fbf6bfe3a7575d60
 results/print_16/state-6.arrow 475502fa28f54eb5
 results/print_16/state-7.arrow 89041b75700a4961
 results/print_17/result.json 41f204d480a18b99
-results/print_17/table-0.arrow 4339838fa0b31219
+results/print_17/table-0.arrow 38979e706f8a108d
 results/print_17/table-1.arrow 4fafe4422ad5c925
 results/print_17/state.json b112d5a58e631743
 results/print_17/state-0.arrow 11e42caafc0ed0fc
@@ -468,7 +468,7 @@ results/print_17/state-4.arrow bd3cde81f186f390
 results/print_17/state-5.arrow fbf6bfe3a7575d60
 results/print_17/state-6.arrow 1832a905275f02ba
 results/print_18/result.json bf679f4f6d49eb2f
-results/print_18/table-0.arrow 65467487cc99417f
+results/print_18/table-0.arrow 202659f59e1fd788
 results/print_18/table-1.arrow b10c563cd4cf3099
 results/print_18/state.json a01af9b461da38e6
 results/print_18/state-0.arrow bf8d0aa7d16073b6
@@ -491,12 +491,12 @@ results/print_19/state-6.arrow 08daa997837e88eb
 results/print_19/state-7.arrow 6e4c5866ffebadc0
 results/print_19/state-8.arrow 1cb14cd30879cffd
 results/print_19/state-9.arrow e5ac9579ed8a405a
-results/print_20/result.json c5ad467a3ad9d6dd
+results/print_20/result.json 79202e8ca2752dc3
 results/print_20/table-0.arrow 047e50f3f63e2fdd
-results/print_21/result.json a1dbd03dce070932
+results/print_21/result.json 4f175a7f0494825e
 results/print_21/table-0.arrow ea1b92d13e1298df
 results/print_21/state.json 0a3ee42958faf39b
-results/print_22/result.json a43a7064bb26a47a
+results/print_22/result.json 0c7d636fcd324460
 results/print_22/table-0.arrow d8420ea61210cd58
 results/print_22/state.json ebcf6ebb27fd4e82
 results/print_22/state-0.arrow af2a596feb031dc2
@@ -578,7 +578,7 @@ regressions/likelihood_flat_in_one_direction/stdout 8f03c4c17a98b35a
 regressions/likelihood_flat_in_one_direction/stderr cbf29ce484222325
 regressions/quantile_far_in_a_lower_tail/stdout 6cabb287035efdd9
 regressions/quantile_far_in_a_lower_tail/stderr cbf29ce484222325
-regressions/students_t_at_many_degrees_of_freedom/stdout 1a30d9257daea5d9
+regressions/students_t_at_many_degrees_of_freedom/stdout 9bce9ded875531c8
 regressions/students_t_at_many_degrees_of_freedom/stderr cbf29ce484222325
 regressions/to_long_of_a_frame_with_no_rows/stdout 1e16d4e6442ee5b0
 regressions/to_long_of_a_frame_with_no_rows/stderr c3c27f82d055dbea
@@ -917,7 +917,7 @@ regression/stdout 36f0c95bce07954a
 regression/stderr 808c2f789507082a
 regression/exit_code a8c7f832281a39c5
 # regression/exit_code bits 0000000000000000
-regression/results f82295ba7c0d42e7
+regression/results 90f57a382c374ffa
 regression/output/model5.tex aea927aa4ccfeeb7
 regression/output/table1.docx 11f869de63d45d80
 regression/output/table1.tex 846128cf7eaa3da6
@@ -925,18 +925,18 @@ user_functions/stdout e13828377e20a482
 user_functions/stderr da23624f3fce3dc2
 user_functions/exit_code a8c7f832281a39c5
 # user_functions/exit_code bits 0000000000000000
-user_functions/results 4fc69422829ca3b0
+user_functions/results 109522da8d9177e3
 panel/stdout 1423032b098d5fa2
 panel/stderr 6feabcdcdf04d301
 panel/exit_code a8c7f832281a39c5
 # panel/exit_code bits 0000000000000000
-panel/results b248236f4515a708
+panel/results d3b5e765f41db609
 panel/output/industry_year.csv 4a627b56e0a02c82
 plots/stdout 397a98eab06aad0e
 plots/stderr 2938742938bd87f3
 plots/exit_code a8c7f832281a39c5
 # plots/exit_code bits 0000000000000000
-plots/results 13e2f758935ad2d0
+plots/results ea94f2ec6863e176
 plots/output/fig10_boxes.svg 0d6d397263d3fb1b
 plots/output/fig11_stacked.svg a36de8d8767ab69a
 plots/output/fig12_grid.pdf a34491e4af194736
@@ -972,12 +972,12 @@ tests/stdout 5c4959ff167c74ff
 tests/stderr 4dd3ea97c22e1d4c
 tests/exit_code a8c7f832281a39c5
 # tests/exit_code bits 0000000000000000
-tests/results 6451ddc51ff005b7
+tests/results 7de6a1209f39d001
 instruments/stdout 369c00425c97b338
 instruments/stderr 0bc3fdbda90b341a
 instruments/exit_code a8c7f832281a39c5
 # instruments/exit_code bits 0000000000000000
-instruments/results 350a750f59c8590e
+instruments/results a173a8f7f2db33e1
 instruments/output/table_iv.tex 63b49f63950010d9
 binary/stdout 03f4b06f2c7cdf94
 binary/stderr 0ebbb3ee296121a6
@@ -990,7 +990,7 @@ causal_graph/stdout f790306a6334b8f3
 causal_graph/stderr 459e3da2aa1cfd4d
 causal_graph/exit_code a8c7f832281a39c5
 # causal_graph/exit_code bits 0000000000000000
-causal_graph/results e82469477fe425c2
+causal_graph/results 7d323a3d44c279d8
 causal_graph/output/fig_dag.svg 1ae80995dd43e3a8
 help/examples cbf29ce484222325
 nist/lls/Norris/stdout 33354fb215beecb1

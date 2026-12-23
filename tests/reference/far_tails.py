@@ -11,7 +11,11 @@ routines of `special.py` beside this file, and rounded once to the nearest doubl
 - Student's t from 100 to 1e20 degrees of freedom, where R's file has no set between 30
   and a million;
 - the incomplete gamma and beta functions themselves at a parameter from 100,000 to a
-  thousand million, at points up to eight standard deviations from the mean.
+  thousand million, at points up to eight standard deviations from the mean;
+- the incomplete beta function to a parameter of a million million, by quadrature where the
+  continued fraction of `special.py` would take too long, and at the points near the mean
+  where the engine changes its method, with the density of the beta distribution at the
+  same parameters (release 0.11.0, step 50).
 
 The second set, in more words:
 
@@ -35,6 +39,7 @@ Run with `python3 -I tests/reference/far_tails.py`; continuous integration re-ru
 fails if anything committed differs.
 """
 
+import decimal
 import importlib.util
 import json
 import os
@@ -137,6 +142,30 @@ LARGE_PAIRS = [("500000", "0.5"), ("0.5", "500000"), ("3", "1000000"), ("1000000
                ("500000", "500000"), ("5000000", "5000000"), ("100000000", "100000000"),
                ("100000000", "2"), ("30000", "70000"), ("300000", "700000")]
 
+# The incomplete beta function to a parameter of a million million (release 0.11.0, step 50),
+# at the same steps from the mean.
+LARGEST_PAIRS = [("1000000000000", "1000000000000"), ("10000000000", "1000000000000"),
+                 ("1000000000000", "1000000"), ("1000", "1000000000000"),
+                 ("1000000000000", "41"), ("3.3", "10000000000"),
+                 ("1000000000000", "0.5"), ("0.5", "1000000000000"),
+                 ("10000000000", "10000000000"), ("1000000000", "3000000000")]
+# The same function where its method changes: at deviations a - (a + b) x of x from the mean,
+# in units of 1 / (a + b), around a quarter (where the fraction gives way to the mirrored one
+# when the larger parameter is first) and around three parts in a hundred of the smaller
+# parameter (where the expansion about the mean gives way to the fraction, from a smaller
+# parameter of 100).
+NEAR_PAIRS = [("300", "0.2"), ("0.2", "300"), ("100000", "0.05"), ("1000", "1"), ("101", "99"),
+              ("99", "3000"), ("100", "3000"), ("3000", "100"), ("10000", "1000000"),
+              ("1000000", "10000"), ("2000000", "2000000")]
+NEAR_DEVIATIONS = ["-1", "-0.26", "-0.24", "-0.1", "0", "0.1", "0.24", "0.26", "1"]
+NEAR_PARTS = ["-0.45", "-0.2", "-0.031", "-0.029", "0.029", "0.031", "0.2", "0.45"]
+# A minute second parameter just below the mean, where the lower tail is itself minute and
+# only the fraction with the larger parameter first gives it directly (the mirrored one gives
+# its complement): each pair with its own deviations, all of a quarter or more.
+DIRECT_POINTS = [("100000", "0.000001", ["0.26", "0.5", "0.9"]),
+                 ("1000000000000", "0.001", ["0.3", "0.7"]),
+                 ("0.000001", "5000", ["-0.26", "-0.8"])]
+
 
 def to_argument(x):
     """A point as the double the engine is given, and that double exactly."""
@@ -169,6 +198,112 @@ def beta_inverse(a, b, p):
     # The lower tail begins as x^a / (a B(a, b)).
     leading = ((p.ln() + a.ln() + special.lbeta(a, b)) / a).exp()
     return deep_root(special.incomplete_beta_inverse(a, b, p, False), leading)
+
+
+# ----- the incomplete beta function by quadrature, where its fraction would take too long -----
+#
+# With t = x e^(-w), the integral of t^(a-1) (1-t)^(b-1) from 0 to x is
+# x^a y^(b-1) times the integral over w from 0 of exp(-a w + (b-1) ln(1 + (x/y)(1 - e^(-w)))),
+# y = 1 - x: an integrand that is smooth, falls steadily when x is at or below the mean
+# a / (a + b), and is integrated by the tanh-sinh rule in 130 digits at two step sizes, 1/64 and 1/128. The two
+# must agree to 40 digits (they do to more), and at a pair where the continued fraction of
+# special.py is also practicable, the two methods agree to 60 (checked in `main`).
+
+WORK = 130
+
+
+def _tanh_sinh_nodes(h):
+    """The nodes of the tanh-sinh rule with step h: (index, distance from an end as a part
+    of the interval, weight), until the weight is below the working precision."""
+    half_pi = special.PI / 2
+    limit = Decimal(10) ** -(WORK - 10)
+    out = []
+    k = 0
+    while True:
+        e = (h * k).exp()
+        sinh = (e - 1 / e) / 2
+        cosh = (e + 1 / e) / 2
+        e2u = (2 * half_pi * sinh).exp()
+        weight = half_pi * cosh * 2 * e2u / ((1 + e2u) ** 2)
+        if weight < limit:
+            return out
+        out.append((k, 1 / (1 + e2u), weight))
+        k += 1
+
+
+_NODES = {}
+
+
+def _node_sum(f, width, h, odd_only):
+    """The weighted sum of f over the nodes of the tanh-sinh rule with step h on [0, width]:
+    all of them, or those of odd index alone (the ones the rule of step 2h does not have)."""
+    if h not in _NODES:
+        _NODES[h] = _tanh_sinh_nodes(h)
+    total = Decimal(0)
+    for k, part, weight in _NODES[h]:
+        if k == 0:
+            if not odd_only:
+                total += weight * f(width / 2)
+        elif k % 2 == 1 or not odd_only:
+            total += weight * (f(width - width * part) + f(width * part))
+    return total
+
+
+def _below_the_mean(a, b, x, y):
+    """I_x(a, b) for x at or below the mean, and the agreement of the two step sizes."""
+    ratio = x / y
+
+    def exponent(w):
+        return -a * w + (b - 1) * (1 + ratio * (1 - (-w).exp())).ln()
+
+    # The integrand is below the working precision beyond `width`.
+    floor = -Decimal(WORK - 15) * Decimal(10).ln()
+    width = 1 / (a + b)
+    while exponent(width) > floor:
+        width *= 2
+    lo, hi = width / 2, width
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if exponent(mid) > floor:
+            lo = mid
+        else:
+            hi = mid
+
+    def integrand(w):
+        return exponent(w).exp()
+
+    # The rule at step 1/64, then at 1/128 from the same values and the new nodes between.
+    step = Decimal(1) / 64
+    at_coarse = _node_sum(integrand, hi, step, False)
+    between = _node_sum(integrand, hi, step / 2, True)
+    coarse = at_coarse * step * hi
+    fine = (at_coarse + between) * (step / 2) * hi
+    factor = (a * x.ln() + (b - 1) * y.ln() - special.lbeta(a, b)).exp()
+    return factor * fine, abs(coarse / fine - 1)
+
+
+def beta_by_quadrature(a, b, x):
+    """(I_x(a, b), its complement), the smaller side computed directly."""
+    with decimal.localcontext() as context:
+        context.prec = WORK
+        y = 1 - x
+        if x * (a + b) <= a:
+            lower, agreement = _below_the_mean(a, b, x, y)
+            upper = 1 - lower
+        else:
+            upper, agreement = _below_the_mean(b, a, y, x)
+            lower = 1 - upper
+        assert agreement < Decimal("1e-40"), (a, b, x, agreement)
+    return +lower, +upper
+
+
+def beta_tails(a, b, x):
+    """The incomplete beta function by the fraction of special.py where that is practicable
+    (it needs about the square root of the larger parameter in terms when both are large),
+    and by quadrature beyond."""
+    if max(a, b) <= Decimal("1e8") or min(a, b) <= 1:
+        return special.incomplete_beta(a, b, x)
+    return beta_by_quadrature(a, b, x)
 
 
 def value(family, params, quantity, at):
@@ -264,6 +399,73 @@ def main():
             upper.append(special.to_double(up))
         out["incomplete_beta_large"].append(
             {"a": a_text, "b": b_text, "x": xs, "lower": lower, "upper": upper})
+    out["incomplete_beta_largest"] = []
+    # The two methods at a pair where both are practicable.
+    check_a, check_b = exact("300000"), exact("700000")
+    _, check_x = to_argument(Decimal("0.3004"))
+    by_fraction = special.incomplete_beta(check_a, check_b, check_x)
+    by_quadrature = beta_by_quadrature(check_a, check_b, check_x)
+    for one, other in zip(by_fraction, by_quadrature):
+        assert abs(one / other - 1) < Decimal("1e-60"), (one, other)
+    for a_text, b_text in LARGEST_PAIRS:
+        a, b = exact(a_text), exact(b_text)
+        mean = a / (a + b)
+        sd = (a * b / ((a + b) ** 2 * (a + b + 1))).sqrt()
+        xs, lower, upper = [], [], []
+        for z in STEPS:
+            point = mean + Decimal(z) * sd
+            if not 0 < point < 1:
+                continue
+            written, x = to_argument(point)
+            if not 0 < x < 1:
+                continue
+            low, up = beta_tails(a, b, x)
+            xs.append(written)
+            lower.append(special.to_double(low))
+            upper.append(special.to_double(up))
+        out["incomplete_beta_largest"].append(
+            {"a": a_text, "b": b_text, "x": xs, "lower": lower, "upper": upper})
+    out["incomplete_beta_near_the_mean"] = []
+    near = [(a_text, b_text, None) for a_text, b_text in NEAR_PAIRS] + DIRECT_POINTS
+    for a_text, b_text, own in near:
+        a, b = exact(a_text), exact(b_text)
+        smaller = min(a, b)
+        if own is None:
+            deviations = ([Decimal(d) for d in NEAR_DEVIATIONS]
+                          + [Decimal(p) * smaller for p in NEAR_PARTS])
+        else:
+            deviations = [Decimal(d) for d in own]
+        xs, lower, upper = [], [], []
+        for deviation in sorted(deviations):
+            point = (a - deviation) / (a + b)
+            if not 0 < point < 1:
+                continue
+            written, x = to_argument(point)
+            if not 0 < x < 1 or written in xs:
+                continue
+            low, up = beta_tails(a, b, x)
+            xs.append(written)
+            lower.append(special.to_double(low))
+            upper.append(special.to_double(up))
+        out["incomplete_beta_near_the_mean"].append(
+            {"a": a_text, "b": b_text, "x": xs, "lower": lower, "upper": upper})
+    # The density at the same pairs and steps: x^(a-1) (1-x)^(b-1) / B(a, b).
+    out["beta_density_large"] = []
+    for a_text, b_text in LARGE_PAIRS + LARGEST_PAIRS:
+        a, b = exact(a_text), exact(b_text)
+        mean = a / (a + b)
+        sd = (a * b / ((a + b) ** 2 * (a + b + 1))).sqrt()
+        xs, density = [], []
+        for z in STEPS:
+            point = mean + Decimal(z) * sd
+            if not 0 < point < 1:
+                continue
+            written, x = to_argument(point)
+            if not 0 < x < 1:
+                continue
+            xs.append(written)
+            density.append(special.to_double(special.beta_density(a, b, x)))
+        out["beta_density_large"].append({"a": a_text, "b": b_text, "x": xs, "density": density})
     path = os.path.join(here, "far_tails.json")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1)

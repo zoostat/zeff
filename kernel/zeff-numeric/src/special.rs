@@ -10,6 +10,7 @@ use crate::maths;
 
 const LN_SQRT_2PI: f64 = 0.918_938_533_204_672_8; // ln(sqrt(2 pi))
 const SQRT_2: f64 = std::f64::consts::SQRT_2;
+const SQRT_PI: f64 = 1.772_453_850_905_516; // sqrt(pi)
 const EPSILON: f64 = 1e-16;
 const TINY: f64 = 1e-300;
 const MAX_ITERATIONS: usize = 2_000_000;
@@ -488,87 +489,276 @@ pub fn incomplete_gamma_inverse(a: f64, p: f64, upper: bool) -> f64 {
 }
 
 // ----- the regularised incomplete beta function -----
+//
+// The function is computed from three numbers that are each known to full precision: x, its
+// complement y = 1 - x, and the deviation λ = a y - b x = a - (a + b) x, the distance of x from
+// the mean a / (a + b) counted in units of 1 / (a + b). Rounding the deviation loses the function
+// at a large parameter (a relative error of the larger parameter times 1e-16, open decision 317),
+// so it is formed exactly, and every later quantity is written with it:
+//
+// - the factor x^a y^b / B(a, b) is sqrt(ab / (2π(a + b))) exp(a L(-λ/a) + b L(λ/b) - ΔS), with
+//   L(u) = ln(1 + u) - u by a series that does not cancel and ΔS of the Stirling remainders;
+// - the continued fraction is the classical one contracted to its even part, with λ + 1 where
+//   the classical form subtracts two nearly equal numbers;
+// - where both parameters are large and x is near the mean, the fraction would need many terms,
+//   and an expansion about the mean in the complementary error function is summed instead.
+//
+// The side of the mean on which x lies is computed directly, the other as its complement.
 
-/// exp(a ln x + b ln(1 - x) - ln B(a, b)) in the form that keeps its digits for large `a` and
-/// `b`: with s = a + b and one rounded deviation d = x s - a, the two data terms are
-/// a log1p(d / a) + b log1p(-d / b), whose first-order errors in d cancel; the rest is
-/// ln sqrt(ab / s) - ln sqrt(2 pi) - ΔS with the Stirling remainders. Far from the mean, where
-/// log1p would meet an argument at -1, the plain logarithm of the ratio serves: the result is then
-/// deep in a tail, and the exponent's own size, not the digits of d, bounds the error.
-fn beta_prefix(a: f64, b: f64, x: f64) -> f64 {
+/// From this size of the smaller parameter the expansion about the mean is used near the mean.
+const BETA_EXPANSION_FROM: f64 = 100.0;
+/// The expansion serves while the deviation is at most this part of the smaller parameter: its
+/// terms then fall by that ratio, and twenty of them reach the precision. The bound is a wide
+/// margin (measured against values of seventy digits, the expansion holds its digits to half
+/// the smaller parameter), kept narrow because the fraction is quick beyond it.
+const BETA_EXPANSION_WITHIN: f64 = 0.03;
+const BETA_EXPANSION_TERMS: usize = 20;
+/// Just below the mean with the larger parameter first, the fraction needs about 85 / (b + λ)
+/// terms: it is used from this value of b + λ, and the mirrored fraction's complement below it.
+const BETA_FRACTION_FROM: f64 = 0.25;
+/// Below this exponent the factor is under the smallest Float and the tail is nought.
+const BETA_EXPONENT_FLOOR: f64 = -745.5;
+
+/// a + b as a rounded sum and its exact error.
+fn two_sum(a: f64, b: f64) -> (f64, f64) {
     let sum = a + b;
-    let mean = a / sum;
-    let d = (x - mean) * sum;
-    let term_a = if d / a > -0.5 {
-        a * maths::log1p(d / a)
-    } else {
-        a * maths::log(x * sum / a)
-    };
-    let term_b = if -d / b > -0.5 {
-        b * maths::log1p(-d / b)
-    } else {
-        b * maths::log((1.0 - x) * sum / b)
-    };
-    let exponent = term_a + term_b + 0.5 * maths::log(a * b / sum)
-        - LN_SQRT_2PI
-        - (stirling_remainder(a) + stirling_remainder(b) - stirling_remainder(sum));
-    maths::exp(exponent)
+    let shadow = sum - a;
+    (sum, (a - (sum - shadow)) + (b - shadow))
 }
 
-/// The continued fraction of the regularised incomplete beta function (modified Lentz).
-fn beta_fraction(a: f64, b: f64, x: f64) -> f64 {
-    let qab = a + b;
-    let qap = a + 1.0;
-    let qam = a - 1.0;
-    let mut c = 1.0;
-    let mut d = 1.0 - qab * x / qap;
-    if d.abs() < TINY {
-        d = TINY;
+/// The upper and lower halves of a double, each of at most 26 bits (Dekker).
+fn split(a: f64) -> (f64, f64) {
+    let scaled = 134_217_729.0 * a; // 2^27 + 1
+    let high = scaled - (scaled - a);
+    (high, a - high)
+}
+
+/// a b as a rounded product and its exact error, without a fused operation.
+fn two_product(a: f64, b: f64) -> (f64, f64) {
+    let product = a * b;
+    let (a_high, a_low) = split(a);
+    let (b_high, b_low) = split(b);
+    (
+        product,
+        ((a_high * b_high - product) + a_high * b_low + a_low * b_high) + a_low * b_low,
+    )
+}
+
+/// The deviation a - (a + b) x of the double x, rounded once: both products and both
+/// differences keep their errors, which are added at the end.
+pub fn beta_deviation(a: f64, b: f64, x: f64) -> f64 {
+    if a.max(b) >= 1e290 {
+        // The halves of so large a number cannot be formed; nothing is computed accurately there.
+        return a - (a + b) * x;
     }
-    d = 1.0 / d;
-    let mut h = d;
+    let (ax, ax_error) = two_product(a, x);
+    let (bx, bx_error) = two_product(b, x);
+    let (first, first_error) = two_sum(a, -ax);
+    let (second, second_error) = two_sum(first, -bx);
+    second + (first_error + second_error - ax_error - bx_error)
+}
+
+/// L(u) = ln(1 + u) - u for u > -1. Between -0.4 and 0.6, with v = u / (2 + u), it is
+/// v (-u + 2 v² (1/3 + v²/5 + v⁴/7 + …)), in which nothing cancels for u < 0 and little for u > 0;
+/// |v| < 1/4 there, so eighteen terms reach the precision. Outside, the two terms differ enough.
+fn log_excess(u: f64) -> f64 {
+    if u > -0.4 && u < 0.6 {
+        let v = u / (2.0 + u);
+        let v2 = v * v;
+        let mut total = 0.0;
+        let mut k = 17.0;
+        while k >= 0.0 {
+            total = total * v2 + 1.0 / (2.0 * k + 3.0);
+            k -= 1.0;
+        }
+        return v * (-u + 2.0 * v2 * total);
+    }
+    maths::log1p(u) - u
+}
+
+/// ln(x ratio), without forming the product where x is too small to be scaled exactly.
+fn log_scaled(x: f64, ratio: f64) -> f64 {
+    if x < 1e-290 {
+        maths::log(x) + maths::log(ratio)
+    } else {
+        maths::log(x * ratio)
+    }
+}
+
+/// a ln(x (a + b) / a) + b ln(y (a + b) / b) = a L(-λ/a) + b L(λ/b): never positive, nought at
+/// the mean. Far from the mean, where the argument of L nears -1, the logarithm of the ratio
+/// itself serves.
+fn beta_exponent(a: f64, b: f64, x: f64, y: f64, deviation: f64) -> f64 {
+    let sum = a + b;
+    let u_a = -deviation / a;
+    let u_b = deviation / b;
+    let term_a = if u_a > -0.4 {
+        a * log_excess(u_a)
+    } else {
+        a * (log_scaled(x, sum / a) - u_a)
+    };
+    let term_b = if u_b > -0.4 {
+        b * log_excess(u_b)
+    } else {
+        b * (log_scaled(y, sum / b) - u_b)
+    };
+    term_a + term_b
+}
+
+/// S(a) + S(b) - S(a + b) of the Stirling remainders.
+fn beta_stirling(a: f64, b: f64) -> f64 {
+    stirling_remainder(a) + stirling_remainder(b) - stirling_remainder(a + b)
+}
+
+/// x^a y^b / B(a, b) from the exponent of [`beta_exponent`]; the same for (b, a, y, x).
+fn beta_factor(a: f64, b: f64, exponent: f64) -> f64 {
+    maths::exp(exponent + 0.5 * maths::log(a * b / (a + b)) - LN_SQRT_2PI - beta_stirling(a, b))
+}
+
+/// The continued fraction F with I_x(a, b) = x^a y^b / (B(a, b) F), for x at or below the mean
+/// (λ ≥ 0) or a little above it:
+///
+/// F = β₀ + α₁ / (β₁ + α₂ / (β₂ + …)), β₀ = a (λ + 1) / (a + 1),
+/// α_m = (a + m - 1)(a + b + m - 1) m (b - m) x² / (a + 2m - 1)²,
+/// β_m = m + m (b - m) x / (a + 2m - 1) + (a + m)(λ + 1 + m (1 + y)) / (a + 2m + 1),
+///
+/// by the forward recurrence of its numerators and denominators, rescaled at every step so that
+/// the denominator is one. Not-a-number past the limit of terms.
+fn beta_fraction(a: f64, b: f64, x: f64, y: f64, deviation: f64) -> f64 {
+    let sum = a + b;
+    let mut ratio = a * (deviation + 1.0) / (a + 1.0);
+    let mut numerator_before = 1.0;
+    let mut denominator_before = 0.0;
     let mut m = 0.0;
-    let mut converged = false;
     for _ in 0..MAX_ITERATIONS {
         m += 1.0;
-        let m2 = 2.0 * m;
-        let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
-        d = 1.0 + aa * d;
-        if d.abs() < TINY {
-            d = TINY;
-        }
-        c = 1.0 + aa / c;
-        if c.abs() < TINY {
-            c = TINY;
-        }
-        d = 1.0 / d;
-        h *= d * c;
-        let aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
-        d = 1.0 + aa * d;
-        if d.abs() < TINY {
-            d = TINY;
-        }
-        c = 1.0 + aa / c;
-        if c.abs() < TINY {
-            c = TINY;
-        }
-        d = 1.0 / d;
-        let delta = d * c;
-        h *= delta;
-        if (delta - 1.0).abs() < EPSILON {
-            converged = true;
-            break;
+        let middle = a + (2.0 * m - 1.0);
+        let alpha = (a + (m - 1.0)) * (sum + (m - 1.0)) * m * (b - m) * x * x / (middle * middle);
+        let beta = m
+            + m * (b - m) * x / middle
+            + (a + m) * (deviation + 1.0 + m * (1.0 + y)) / (a + (2.0 * m + 1.0));
+        let numerator = beta * ratio + alpha * numerator_before;
+        let denominator = beta + alpha * denominator_before;
+        let before = ratio;
+        numerator_before = ratio / denominator;
+        denominator_before = 1.0 / denominator;
+        ratio = numerator / denominator;
+        if (ratio - before).abs() <= EPSILON * ratio.abs() {
+            return ratio;
         }
     }
-    // Past the limit the fraction would be a wrong number; not-a-number is the honest answer.
-    if converged { h } else { f64::NAN }
+    f64::NAN
 }
 
-/// I_x(a, b) and 1 - I_x(a, b), the regularised incomplete beta function and its complement, for
-/// a, b > 0 and 0 ≤ x ≤ 1; whichever side the continued fraction converges on is computed
-/// directly, the other as the complement.
-pub fn incomplete_beta(a: f64, b: f64, x: f64) -> Tails {
-    if !(a > 0.0 && b > 0.0) || !(0.0..=1.0).contains(&x) {
+/// The tail on the near side of the mean for two large parameters and x near the mean (λ ≥ 0,
+/// I_x(a, b)): with f = -exponent, z = sqrt(f), h the smaller parameter over the larger and
+/// κ = ±sqrt(2 large / (small (a + b))), positive when a is the smaller,
+///
+/// I = exp(-ΔS) [ ½ erfc(z) Σ_even d_n κⁿ c_n + exp(-f) / sqrt(π) Σ d_n κⁿ P_n ],
+///
+/// where c_0 = 1, c_n = (n - 1) c_{n-2} / 2, P_0 = 0, P_1 = ½, P_n = ½ zⁿ⁻¹ + (n - 1) P_{n-2} / 2
+/// are the moments of the normal curve beyond z, and the d_n come from reverting the exponent's
+/// own series about the mean: with g_j = 2 (1 + (-1)^j h^{j+1}) / ((j + 2)(1 + h)), d_0 = 1,
+/// d_1 = g_1 / 2 and d_n = -[ξⁿ] (1 + g_1 ξ + g_2 ξ² + …)^{-(n-1)/2} / (n - 1). The terms fall by
+/// κ z ≈ λ / small.
+fn beta_expansion(a: f64, b: f64, exponent: f64) -> f64 {
+    const N: usize = BETA_EXPANSION_TERMS;
+    let f = -exponent;
+    let z = f.sqrt();
+    let (small, large) = if a <= b { (a, b) } else { (b, a) };
+    let h = small / large;
+    let magnitude = (2.0 * large / (small * (a + b))).sqrt();
+    let kappa = if a <= b { magnitude } else { -magnitude };
+
+    // g_j; for odd j the numerator 1 - h^{j+1} is (1 - h)(1 + h)(1 + h² + … + h^{j-1}), which
+    // keeps its digits when h is near one.
+    let mut g = [0.0; N + 1];
+    let mut odd_sum = 1.0;
+    let mut power = 1.0; // h^(j - 1)
+    for (j, slot) in g.iter_mut().enumerate().skip(1) {
+        let scale = 2.0 / (j as f64 + 2.0);
+        if j % 2 == 1 {
+            if j > 1 {
+                odd_sum += power;
+            }
+            *slot = scale * (1.0 - h) * odd_sum;
+        } else {
+            *slot = scale * (1.0 + power * h * h) / (1.0 + h);
+        }
+        power *= h;
+    }
+
+    // d_n, each from the coefficients of a power of the series (the recurrence of J. C. P.
+    // Miller: m c_m = Σ_j (j (r + 1) - m) g_j c_{m-j} for the r-th power).
+    let mut d = [0.0; N + 1];
+    d[0] = 1.0;
+    d[1] = g[1] / 2.0;
+    for n in 2..=N {
+        let r = -(n as f64 - 1.0) / 2.0;
+        let mut c = [0.0; N + 1];
+        c[0] = 1.0;
+        for m in 1..=n {
+            let mut total = 0.0;
+            for j in 1..=m {
+                total += (j as f64 * (r + 1.0) - m as f64) * g[j] * c[m - j];
+            }
+            c[m] = total / m as f64;
+        }
+        d[n] = -c[n] / (n as f64 - 1.0);
+    }
+
+    let mut with_erfc = 1.0;
+    let mut with_density = d[1] * kappa * 0.5;
+    let mut moment_two_before = 0.0; // P_0
+    let mut moment_before = 0.5; // P_1
+    let mut even_before = 1.0; // c_0
+    let mut z_power = 1.0;
+    let mut kappa_power = kappa;
+    for (n, coefficient) in d.iter().enumerate().skip(2) {
+        let half = (n as f64 - 1.0) / 2.0;
+        z_power *= z;
+        kappa_power *= kappa;
+        let moment = 0.5 * z_power + half * moment_two_before;
+        with_density += coefficient * kappa_power * moment;
+        if n % 2 == 0 {
+            let even = half * even_before;
+            with_erfc += coefficient * kappa_power * even;
+            even_before = even;
+        }
+        moment_two_before = moment_before;
+        moment_before = moment;
+    }
+    maths::exp(-beta_stirling(a, b))
+        * (0.5 * erfc(z) * with_erfc + maths::exp(-f) / SQRT_PI * with_density)
+}
+
+/// I_x(a, b) for x at or below the mean (λ ≥ 0), or, where that would take too many terms, its
+/// complement: the value and whether it is the function itself.
+fn beta_below_the_mean(a: f64, b: f64, x: f64, y: f64, deviation: f64) -> (f64, bool) {
+    let exponent = beta_exponent(a, b, x, y, deviation);
+    if exponent < BETA_EXPONENT_FLOOR {
+        return (0.0, true);
+    }
+    let smaller = a.min(b);
+    if smaller >= BETA_EXPANSION_FROM && deviation <= BETA_EXPANSION_WITHIN * smaller {
+        return (beta_expansion(a, b, exponent), true);
+    }
+    let factor = beta_factor(a, b, exponent);
+    // The fraction is quick once x is below (a + 1) / (a + b + 2), which is λ above the first
+    // bound here; in the band between that and the mean it is still used while b + λ allows.
+    if deviation * (a + b + 2.0) >= a - b || b + deviation >= BETA_FRACTION_FROM {
+        (factor / beta_fraction(a, b, x, y, deviation), true)
+    } else {
+        (factor / beta_fraction(b, a, y, x, -deviation), false)
+    }
+}
+
+/// I_x(a, b) and its complement from x, y = 1 - x and the deviation λ = a y - b x, for a caller
+/// that knows the three more closely than one rounded x allows (a ratio of two numbers gives x
+/// and y each to full precision, and λ from the numbers themselves). The side of the mean on
+/// which x lies is computed directly.
+pub fn incomplete_beta_at(a: f64, b: f64, x: f64, y: f64, deviation: f64) -> Tails {
+    if !(a > 0.0 && b > 0.0) || !(0.0..=1.0).contains(&x) || !(0.0..=1.0).contains(&y) {
         return Tails::nan();
     }
     if x == 0.0 {
@@ -577,17 +767,41 @@ pub fn incomplete_beta(a: f64, b: f64, x: f64) -> Tails {
             upper: 1.0,
         };
     }
+    if y == 0.0 {
+        return Tails {
+            lower: 1.0,
+            upper: 0.0,
+        };
+    }
+    if deviation.is_nan() {
+        return Tails::nan();
+    }
+    let (value, lower) = if deviation >= 0.0 {
+        beta_below_the_mean(a, b, x, y, deviation)
+    } else {
+        let (value, direct) = beta_below_the_mean(b, a, y, x, -deviation);
+        (value, !direct)
+    };
+    if lower {
+        Tails::direct_lower(value)
+    } else {
+        Tails::direct_upper(value)
+    }
+}
+
+/// I_x(a, b) and 1 - I_x(a, b), the regularised incomplete beta function and its complement, for
+/// a, b > 0 and 0 ≤ x ≤ 1.
+pub fn incomplete_beta(a: f64, b: f64, x: f64) -> Tails {
+    if !(a > 0.0 && b > 0.0) || !(0.0..=1.0).contains(&x) {
+        return Tails::nan();
+    }
     if x == 1.0 {
         return Tails {
             lower: 1.0,
             upper: 0.0,
         };
     }
-    if x < (a + 1.0) / (a + b + 2.0) {
-        Tails::direct_lower(beta_prefix(a, b, x) * beta_fraction(a, b, x) / a)
-    } else {
-        Tails::direct_upper(beta_prefix(b, a, 1.0 - x) * beta_fraction(b, a, 1.0 - x) / b)
-    }
+    incomplete_beta_at(a, b, x, 1.0 - x, beta_deviation(a, b, x))
 }
 
 /// The density of the beta distribution at `x`: I'_x(a, b).
@@ -605,7 +819,12 @@ pub fn beta_density(a: f64, b: f64, x: f64) -> f64 {
         }
         return 0.0;
     }
-    beta_prefix(a, b, x) / (x * (1.0 - x))
+    beta_density_at(a, b, x, 1.0 - x, beta_deviation(a, b, x))
+}
+
+/// The density from x, y = 1 - x and the deviation, strictly inside the interval.
+pub fn beta_density_at(a: f64, b: f64, x: f64, y: f64, deviation: f64) -> f64 {
+    beta_factor(a, b, beta_exponent(a, b, x, y, deviation)) / (x * y)
 }
 
 /// The `x` with I_x(a, b) = p (or 1 - I_x(a, b) = p for `upper`), by safeguarded Newton steps
@@ -1204,6 +1423,140 @@ mod tests {
         assert_eq!(beta_density(2.0, 1.0, 1.0), 2.0);
         assert_eq!(beta_density(2.0, 0.5, 0.0), 0.0);
         assert_eq!(beta_density(0.5, 2.0, 1.0), 0.0);
+    }
+
+    /// The deviation a - (a + b) x is the exact one, rounded once: at a million million the
+    /// plain form is wrong by thousands of its own last place. The values are exact rationals
+    /// (x is a sum of two powers of two), worked by hand.
+    #[test]
+    fn the_deviation_from_the_mean_is_formed_exactly() {
+        // x = 1/2 + 2^-40: a - 2a x = -a 2^-39.
+        let x = 0.5 + 2f64.powi(-40);
+        assert_eq!(beta_deviation(1e12, 1e12, x), -1e12 * 2f64.powi(-39));
+        // x = 1/4 + 2^-50, a = 3, b = 9: 3 - 12 x = -12 2^-50.
+        assert_eq!(
+            beta_deviation(3.0, 9.0, 0.25 + 2f64.powi(-50)),
+            -12.0 * 2f64.powi(-50)
+        );
+        // a = 2^40 + 1, b = 3 2^40 + 1, x = 1/4: the deviation is 1 - 2/4 = 1/2, which the
+        // rounded sum a + b cannot give.
+        let (a, b) = (2f64.powi(40) + 1.0, 3.0 * 2f64.powi(40) + 1.0);
+        assert_eq!(beta_deviation(a, b, 0.25), 0.5);
+        // At the mean of a distribution whose mean is a double.
+        assert_eq!(beta_deviation(1e12, 3e12, 0.25), 0.0);
+        // Beyond the range of the halves the plain form answers, finitely.
+        assert_eq!(beta_deviation(1e304, 1e304, 0.25), 5e303);
+        // The two error-free pieces by themselves.
+        assert_eq!(two_sum(1.0, 2f64.powi(-60)), (1.0, 2f64.powi(-60)));
+        let third = 1.0 / 3.0;
+        let (product, error) = two_product(third, 3.0);
+        assert_eq!(product, 1.0);
+        assert_eq!(error, -2f64.powi(-54));
+    }
+
+    /// L(u) = ln(1 + u) - u, by its series and outside it, against values at 30 digits (Python's
+    /// `decimal`); the two forms meet at -0.4 and 0.6 without a step.
+    #[test]
+    fn the_excess_of_the_logarithm_keeps_its_digits() {
+        for (u, want) in [
+            (1e-8, -4.999_999_966_666_667e-17),
+            (-1e-8, -5.000_000_033_333_334e-17),
+            (0.01, -4.966_914_683_191_715e-5),
+            (-0.3, -0.056_674_943_938_732_375),
+            (-0.399_999, -0.110_824_957_100_712_9),
+            (-0.4, -0.110_825_623_765_990_7),
+            (0.599_999, -0.129_995_995_754_459_75),
+            (0.6, -0.129_996_370_754_264_43),
+            (3.0, -1.613_705_638_880_109_4),
+            (-0.9, -1.402_585_092_994_046),
+        ] {
+            let got = log_excess(u);
+            assert!(
+                (got - want).abs() <= 4e-16 * want.abs(),
+                "L({u}) = {got:e} against {want:e}"
+            );
+        }
+        assert_eq!(log_excess(0.0), 0.0);
+    }
+
+    /// The function from x, y and the deviation is its own mirror image, to the last bit: the
+    /// lower tail of (a, b) at x is the upper tail of (b, a) at y. Either side of the mean, in
+    /// the expansion, the fraction and the mirrored fraction.
+    #[test]
+    fn the_two_sides_of_the_beta_function_mirror_each_other_exactly() {
+        for (a, b, x) in [
+            (3.0, 7.0, 0.2),
+            (3.0, 7.0, 0.9),
+            (1e12, 1e12, 0.500_000_1),
+            (5e5, 2e3, 0.996),
+            (300.0, 0.2, 0.9996),
+            (300.0, 0.2, 0.99),
+            (0.2, 300.0, 1e-9),
+        ] {
+            let y = 1.0 - x;
+            let deviation = beta_deviation(a, b, x);
+            let direct = incomplete_beta_at(a, b, x, y, deviation);
+            let mirrored = incomplete_beta_at(b, a, y, x, -deviation);
+            assert_eq!(direct.lower, mirrored.upper, "a = {a}, b = {b}, x = {x}");
+            assert_eq!(direct.upper, mirrored.lower, "a = {a}, b = {b}, x = {x}");
+            assert_eq!(incomplete_beta(a, b, x), direct);
+        }
+    }
+
+    /// The edges of the function given its three numbers: the ends of the interval, a number
+    /// outside it, a deviation that is not a number, and a tail below the smallest Float.
+    #[test]
+    fn the_beta_function_from_its_deviation_answers_its_edges() {
+        let at_zero = incomplete_beta_at(2.0, 3.0, 0.0, 1.0, 2.0);
+        assert_eq!((at_zero.lower, at_zero.upper), (0.0, 1.0));
+        let at_one = incomplete_beta_at(2.0, 3.0, 1.0, 0.0, -3.0);
+        assert_eq!((at_one.lower, at_one.upper), (1.0, 0.0));
+        assert!(incomplete_beta_at(2.0, 3.0, 0.5, 1.5, 0.0).lower.is_nan());
+        assert!(incomplete_beta_at(2.0, 3.0, -0.5, 0.5, 0.0).lower.is_nan());
+        assert!(
+            incomplete_beta_at(2.0, 3.0, 0.5, 0.5, f64::NAN)
+                .lower
+                .is_nan()
+        );
+        assert!(incomplete_beta_at(0.0, 3.0, 0.5, 0.5, 0.0).lower.is_nan());
+        // Forty standard deviations below the mean at a million million: nought, and one.
+        let far = incomplete_beta(1e12, 1e12, 0.499_98);
+        assert_eq!((far.lower, far.upper), (0.0, 1.0));
+        let far = incomplete_beta(1e12, 1e12, 0.500_02);
+        assert_eq!((far.lower, far.upper), (1.0, 0.0));
+        // The smallest x there is: the lower tail is x^a / (a B(a, b)) to every digit. The ratio
+        // (a + b) / a is not a whole number here, so that x times it, the smallest double times
+        // 1.714, would round to twice x.
+        let least = incomplete_beta(0.7, 0.5, 5e-324).lower;
+        let want = 2.764_429_899_705_967e-227;
+        assert!((least - want).abs() <= 1e-13 * want, "{least:e}");
+    }
+
+    /// Where the expansion about the mean hands over to the continued fraction (a deviation of
+    /// three parts in a hundred of the smaller parameter, from a smaller parameter of 100), the
+    /// two agree to a few units in the last place, so the function has no step there.
+    #[test]
+    fn the_expansion_and_the_fraction_of_the_beta_function_meet() {
+        for (a, b) in [
+            (100.0, 100.0),
+            (100.0, 1e6),
+            (1e6, 100.0),
+            (1e9, 3e9),
+            (4e3, 150.0),
+        ] {
+            let smaller = f64::min(a, b);
+            for deviation in [0.0, 0.5, 0.01 * smaller, BETA_EXPANSION_WITHIN * smaller] {
+                let x = (a - deviation) / (a + b);
+                let y = (b + deviation) / (a + b);
+                let exponent = beta_exponent(a, b, x, y, deviation);
+                let expansion = beta_expansion(a, b, exponent);
+                let fraction = beta_factor(a, b, exponent) / beta_fraction(a, b, x, y, deviation);
+                assert!(
+                    (expansion - fraction).abs() <= 2e-14 * fraction,
+                    "a = {a}, b = {b}, deviation = {deviation}: {expansion:e} against {fraction:e}"
+                );
+            }
+        }
     }
 
     /// The smallest probability a double holds has a finite quantile: the Halley step stops

@@ -156,6 +156,52 @@ proptest! {
             "symmetry: {} against {}", direct.lower, mirrored.upper);
     }
 
+    /// The incomplete beta function at any size, to a million million and up to nine standard
+    /// deviations from the mean: both tails lie in [0, 1] and sum to one, the lower tail does not
+    /// fall as x rises (within the class, for two points computed by different methods), the two
+    /// sides mirror each other exactly, and the density is the slope of the function: over a
+    /// short step of a thousandth of a standard deviation the lower tail rises by the density at
+    /// the middle times the step, to the third order of the step.
+    #[test]
+    fn the_incomplete_beta_function_is_a_probability_at_any_size(
+        log_a in -1.0..12.0_f64, log_b in -1.0..12.0_f64, z in -9.0..9.0_f64, w in -9.0..9.0_f64
+    ) {
+        use zeff_numeric::special::{beta_density, beta_deviation, incomplete_beta, incomplete_beta_at};
+        let (a, b) = (10f64.powf(log_a), 10f64.powf(log_b));
+        let sum = a + b;
+        let mean = a / sum;
+        let sd = (a * b / (sum * sum * (sum + 1.0))).sqrt();
+        // A point that would fall outside (0, 1), beside a small parameter, is brought to a
+        // thousandth of the way from the mean to that end.
+        let inside = |x: f64| x.max(mean * 1e-3).min(1.0 - (1.0 - mean) * 1e-3);
+        let (x1, x2) = (inside(mean + z.min(w) * sd), inside(mean + z.max(w) * sd));
+        let (t1, t2) = (incomplete_beta(a, b, x1), incomplete_beta(a, b, x2));
+        for t in [t1, t2] {
+            prop_assert!((0.0..=1.0).contains(&t.lower) && (0.0..=1.0).contains(&t.upper), "{t:?}");
+            prop_assert!((t.lower + t.upper - 1.0).abs() <= 1e-15, "{t:?}");
+        }
+        prop_assert!(t1.lower <= t2.lower * (1.0 + 1e-12), "I falls: {} then {}", t1.lower, t2.lower);
+        prop_assert!(t2.upper <= t1.upper * (1.0 + 1e-12), "the upper tail rises: {} then {}", t1.upper, t2.upper);
+        let (y1, deviation) = (1.0 - x1, beta_deviation(a, b, x1));
+        let mirrored = incomplete_beta_at(b, a, y1, x1, -deviation);
+        prop_assert_eq!((t1.lower, t1.upper), (mirrored.upper, mirrored.lower));
+        // The slope, where the function is neither minute nor within rounding of its ends, where
+        // a thousandth of a standard deviation is many doubles wide, and where the density bends
+        // little over it: the rise over a step h differs from the slope by h² f'' / (24 f) of
+        // itself, and f'' / f = ((a - 1) / x - (b - 1) / y)² - (a - 1) / x² - (b - 1) / y².
+        let step = 0.001 * sd;
+        let (below, above) = (x1 - step / 2.0, x1 + step / 2.0);
+        let slope_of_log = (a - 1.0) / x1 - (b - 1.0) / y1;
+        let bend = slope_of_log * slope_of_log - (a - 1.0) / (x1 * x1) - (b - 1.0) / (y1 * y1);
+        let steady = step * step / 24.0 * bend.abs() < 1e-4;
+        if t1.lower > 1e-200 && t1.upper > 1e-200 && step > 1e-6 * x1.min(y1) && steady && below > 0.0 && above < 1.0 {
+            let (low, high) = (incomplete_beta(a, b, below), incomplete_beta(a, b, above));
+            let rise = if t1.lower <= t1.upper { high.lower - low.lower } else { low.upper - high.upper };
+            let slope = beta_density(a, b, x1) * (above - below);
+            prop_assert!((rise - slope).abs() <= 1e-3 * slope, "a = {a}, b = {b}, x = {x1}: a rise of {rise:e} against {slope:e}");
+        }
+    }
+
     /// Every inverse undoes its function: the probability comes back within the class tolerance,
     /// or, where the function is so steep that the doubles around the quantile straddle p (a beta
     /// tail within 1e-13 of one, with a small shape), the returned double lies within the

@@ -134,65 +134,90 @@ fn the_incomplete_gamma_function_at_a_large_shape_is_within_its_class() {
     assert_eq!(compared, 5 * 7);
 }
 
-/// The reason the validation record gives for the limit below.
-const LARGE_PARAMETER: &str =
-    "a parameter above 100,000 (a known issue since 0.3.0: docs/known_issues.md)";
-
-/// The incomplete beta function at a parameter from 30,000 to a hundred million. With both
-/// parameters large and neither above five million it is within the 1e-12 of the class. Beyond
-/// that it is not, and has not been since 0.3.0: its continued fraction and the deviation of
-/// x from the mean each lose about the size of the larger parameter times 1e-16. What it
-/// loses is measured here and bounded: 1e-10 while the larger parameter is a million or less,
-/// and with both large to a hundred million; 1e-7 at a hundred million against a small one.
-/// It is the function `dist.beta`, `dist.f`, `dist.binomial` and `dist.negbinomial` read, and
-/// the limit stands in the validation record under each (`dist.t` reads it only up to 10,000
-/// degrees of freedom since release 0.10.0).
+/// The incomplete beta function at a parameter from 30,000 to a million million, at points up
+/// to eight standard deviations from the mean, and at the points near the mean where its method
+/// changes (the expansion about the mean, the continued fraction, and the mirrored fraction),
+/// with a minute second parameter just below the mean, where the tail is minute too: within
+/// the 1e-12 of the class throughout. Until release 0.11.0 it was not, beyond a parameter
+/// of a few million: the deviation of x from the mean was rounded, which lost the size of the
+/// larger parameter times 1e-16 (open decision 317). It is the function `dist.beta`, `dist.f`,
+/// `dist.binomial` and `dist.negbinomial` read, and enters the validation record under each
+/// (`dist.t` reads it only up to 10,000 degrees of freedom since release 0.10.0).
 #[test]
-fn the_incomplete_beta_function_at_a_large_parameter_within_its_stated_limit() {
+fn the_incomplete_beta_function_at_a_large_parameter_is_within_its_class() {
     use zeff_numeric::special::incomplete_beta;
     let r = reference();
-    let mut within_class = 0;
-    let mut limited = 0;
-    for set in r["incomplete_beta_large"].as_array().unwrap() {
+    let mut compared = [0; 3];
+    for (which, key) in [
+        "incomplete_beta_large",
+        "incomplete_beta_largest",
+        "incomplete_beta_near_the_mean",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        for set in r[key].as_array().unwrap() {
+            let (a, b) = (number(&set["a"]), number(&set["b"]));
+            let name = format!(
+                "a = {}, b = {}",
+                set["a"].as_str().unwrap(),
+                set["b"].as_str().unwrap()
+            );
+            for (i, x) in set["x"].as_array().unwrap().iter().enumerate() {
+                let tails = incomplete_beta(a, b, number(x));
+                let at = x.as_str().unwrap();
+                for (tail, got, want) in [
+                    ("lower", tails.lower, number(&set["lower"][i])),
+                    ("upper", tails.upper, number(&set["upper"][i])),
+                ] {
+                    let what = format!("{tail} tail at {at}");
+                    for function in ["dist.beta", "dist.f", "dist.binomial", "dist.negbinomial"] {
+                        zeff_validation::check(function, "far_tails.json", &name)
+                            .close(&what, got, want, 1e-12, 0.0);
+                    }
+                }
+                compared[which] += 1;
+            }
+        }
+    }
+    // Ten sets of seven steps each to a hundred million and ten beyond, less the steps that
+    // fall outside (0, 1) beside a small parameter; eleven sets of deviations near the mean
+    // and three of a minute second parameter.
+    assert_eq!(
+        compared,
+        [4 + 4 + 5 + 5 + 5 + 7 * 5, 7 * 6 + 6 + 5 + 4 + 4, 176 + 7]
+    );
+}
+
+/// The density of the beta distribution at the same parameters, to a million million: within
+/// the class. It is the factor x^a (1-x)^b / B(a, b) of the function above, over x (1-x), and
+/// the density `dist.beta` and `dist.f` read.
+#[test]
+fn the_beta_density_at_a_large_parameter_is_within_its_class() {
+    use zeff_numeric::special::beta_density;
+    let r = reference();
+    let mut compared = 0;
+    for set in r["beta_density_large"].as_array().unwrap() {
         let (a, b) = (number(&set["a"]), number(&set["b"]));
-        let (smaller, larger) = (a.min(b), a.max(b));
         let name = format!(
             "a = {}, b = {}",
             set["a"].as_str().unwrap(),
             set["b"].as_str().unwrap()
         );
-        let in_class = smaller >= 1e4 && larger <= 5e6;
-        let bound = if larger <= 1e6 || smaller >= 1e4 {
-            1e-10
-        } else {
-            1e-7
-        };
         for (i, x) in set["x"].as_array().unwrap().iter().enumerate() {
-            let tails = incomplete_beta(a, b, number(x));
-            let at = x.as_str().unwrap();
-            for (tail, got, want) in [
-                ("lower", tails.lower, number(&set["lower"][i])),
-                ("upper", tails.upper, number(&set["upper"][i])),
-            ] {
-                let what = format!("{tail} tail at {at}");
-                for function in ["dist.beta", "dist.f", "dist.binomial", "dist.negbinomial"] {
-                    let record = zeff_validation::check(function, "far_tails.json", &name);
-                    if in_class {
-                        record.close(&what, got, want, 1e-12, 0.0);
-                    } else {
-                        record.limit(&what, got, want, bound, LARGE_PARAMETER);
-                    }
-                }
+            let got = beta_density(a, b, number(x));
+            let what = format!("density at {}", x.as_str().unwrap());
+            for function in ["dist.beta", "dist.f"] {
+                zeff_validation::check(function, "far_tails.json", &name).close(
+                    &what,
+                    got,
+                    number(&set["density"][i]),
+                    1e-12,
+                    0.0,
+                );
             }
-            if in_class {
-                within_class += 1;
-            } else {
-                limited += 1;
-            }
+            compared += 1;
         }
     }
-    // Four sets of seven points within the class; six sets beyond it, of which the four with a
-    // small parameter have the points that lie inside (0, 1) alone.
-    assert_eq!(within_class, 4 * 7);
-    assert_eq!(limited, 4 + 4 + 5 + 5 + 7 + 5);
+    assert_eq!(compared, 58 + 61);
 }
