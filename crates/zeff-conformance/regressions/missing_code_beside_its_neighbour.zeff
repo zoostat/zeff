@@ -1,0 +1,22 @@
+// Corrected at release 0.11.0 (step 55a4); wrong since 0.1.0. A missing-value code was compared
+// with a cell as a Float, of about sixteen digits, so that a code that is a long whole number
+// also read as missing every cell that holds another whole number of the same Float:
+// `na_values: [9007199254740993]` read the cells that hold 9007199254740992 as missing too, and
+// its note counted both. A code and a cell that are both written as whole numbers are now
+// compared by their digits: row 2 alone is missing in `x`, and rows 1 and 3 alone in `account`,
+// whose code has twenty digits and is given as text. The file is written here.
+let d = frame(
+    id = [1, 2, 3, 4],
+    x = [9007199254740992, 9007199254740993, 9007199254740994, -9007199254740993],
+    account = [
+        "12345678901234567890", "12345678901234567891", "12345678901234567890",
+        "12345678901234567168",
+    ],
+)
+d.save("output/long_codes.csv")
+let back = import(
+    "output/long_codes.csv",
+    types: {account: Str},
+    na_values: ["9007199254740993", "12345678901234567890"],
+)
+back.add(x_missing = is_missing(x), account_missing = is_missing(account))

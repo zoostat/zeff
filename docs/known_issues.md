@@ -780,6 +780,22 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.11.0
 
+- **A wrong result, corrected.** From 0.1.0 to 0.10.0, `import` compared a missing-value code
+  of `na_values:` with a cell as two Floats, and a Float holds about sixteen digits. A code that
+  is a long whole number therefore also read as missing every cell that holds another whole
+  number of the same Float. `na_values: [9007199254740993]` read the cells that hold
+  9007199254740992 as missing too, and an identifier of nineteen digits given as a code took
+  with it the hundreds of identifiers nearest to it, in a column of any type, text included. The
+  note that counts the values read as missing counted the neighbours with the rest, which was
+  the one sign of it. An analysis is affected only if a code was a whole number beyond
+  9007199254740992 in size, of sixteen digits or more, and the file held another whole number
+  that rounds to the same Float: a code such as `-99` or `999999999`, and a file with no such
+  neighbour, were read as they should be. A code and a cell that are both written as whole
+  numbers are now compared by their digits, however many, in a CSV file, in tab-separated and
+  fixed-width text and in a JSON file. A code or a cell written with a decimal point or an
+  exponent is compared as a Float, as before, so that `-99` still names a cell of `-99.0`. A
+  cell of a workbook holds a Float and no digits, and is compared as one. Found while step 55a3
+  of 0.11.0 read the long whole numbers of a JSON file, and corrected at step 55a4.
 - **A wrong result, corrected.** From 0.1.0 to 0.10.0, `import` matched a missing-value code
   given in `na_values:` as a number by the text the number prints as, of six significant digits,
   where the code was no whole number. `na_values: [-9999.9999]` read every cell that holds -10000

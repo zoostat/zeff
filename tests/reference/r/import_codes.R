@@ -5,6 +5,9 @@
 # the shape and names of a file with row names, whose first name is empty; the shape of a file separated by spaces; and the
 # rows that hold the replacement character U+FFFD. Every value is a count or a name, so the
 # comparison is exact. Run with `Rscript tests/reference/r/import_codes.R`.
+#
+# From step 55a4 of the same release it also records which cells read.csv reads as missing
+# under codes that are long whole numbers, beside whole numbers of the same double.
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
 
 dir <- file.path(here(), "import_codes")
@@ -64,11 +67,37 @@ write_lines(c(
 replaced <- read.csv(path("replacement.csv"), encoding = "UTF-8", check.names = FALSE)
 holds <- grepl("�", replaced$country, fixed = TRUE)
 
+# 5. Codes that are long whole numbers, beside whole numbers that round to the same double,
+# and the code -99 beside the same number written with a point and with an exponent.
+# read.csv compares a code with a cell as text, so a cell is missing where it is the code to
+# the letter, whether the column is read as text or as numbers.
+write_lines(c(
+  "id,account,score",
+  "9007199254740992,12345678901234567890,-99",
+  "9007199254740993,12345678901234567891,-99.0",
+  "9007199254740994,12345678901234567890,5",
+  "-9007199254740993,12345678901234567168,-9.9e1"
+), "long_codes.csv")
+long_codes <- c("9007199254740993", "12345678901234567890", "-99")
+long_cells <- read.csv(path("long_codes.csv"), colClasses = "character",
+                       na.strings = character(0))
+long_text <- read.csv(path("long_codes.csv"), colClasses = "character", na.strings = long_codes)
+long_guessed <- read.csv(path("long_codes.csv"), na.strings = long_codes)
+long_columns <- lapply(names(long_cells), function(name) list(
+  name = name,
+  class_guessed = class(long_guessed[[name]])[1],
+  cells = as.list(long_cells[[name]]),
+  missing_as_text = as.list(is.na(long_text[[name]])),
+  missing_as_guessed = as.list(is.na(long_guessed[[name]]))
+))
+
 write_json(list(
   reference = reference_block(),
   codes = list(file = "codes.csv", columns = columns),
   row_names = list(file = "row_names.csv", names = as.list(names(row_names)),
                    rows = nrow(row_names), columns = ncol(row_names)),
   spaced = list(file = "spaced.txt", rows = nrow(spaced_read), columns = ncol(spaced_read)),
-  replacement = list(file = "replacement.csv", rows = sum(holds), first = which(holds)[1])
+  replacement = list(file = "replacement.csv", rows = sum(holds), first = which(holds)[1]),
+  long_codes = list(file = "long_codes.csv", codes = as.list(long_codes),
+                    columns = long_columns)
 ), file.path(here(), "import_codes.json"))

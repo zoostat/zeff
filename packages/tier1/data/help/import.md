@@ -239,8 +239,12 @@ but the time of the next import.
   this is omitted, and the option names another encoding for it.
 - na_values: Values read as missing besides the empty cell, `NA` and `.`, as numbers or text:
   `na_values: [-99, -98]`. A code given as a number is matched as that number, to its last
-  digit. In a workbook a cell of text that is one of them, and a cell of a number equal to one
-  of them, is missing, and `NA` and `.` are text like any other.
+  digit, and `-99` also names a cell written `-99.0`. A code and a cell that are both written
+  as whole numbers are compared by their digits, so a long identifier names its own cells and
+  none beside it. A code too long for an Int is given as text, `"12345678901234567890"`. In a
+  workbook a cell of text that is one of them, and a cell of a number equal to one of them, is
+  missing, and `NA` and `.` are text like any other. A number of a workbook is a Float and is
+  compared as one.
 - types: A record declaring a column's type when the guess is wrong: `types: {hours: Str}`, or a
   date format, `types: {sold: Date("%d/%m/%Y")}`. A column may be named as the file writes it or
   by the name `names: snake` gives it. In a workbook a column is converted from the type its

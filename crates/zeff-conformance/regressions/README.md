@@ -64,3 +64,11 @@ is `lag`, `lead` and `diff` of `NA`.
 The last of 0.10.0 came from the edge-case dataset of extreme weights (step 46h): frequency
 weights that stand for more observations than a test can take, which gave a two-sample t test
 "p = 1.000" and left Fisher's test and the rank tests without an end.
+
+Three of 0.11.0 are wrong results and no error, each a number compared as something it is not.
+Two were found when the printed form of a Float went to seven digits (step 55a2): a
+missing-value code given as a number, matched by the text it prints as, and two values of a
+variable counted as one category by the test of fit where the two print alike. The third was
+found while the long whole numbers of a JSON file were read (step 55a3) and had been in the
+reader of CSV files since 0.1.0: a missing-value code that is a long whole number, compared
+with a cell as a Float, which took the cells of its neighbours with it (step 55a4).

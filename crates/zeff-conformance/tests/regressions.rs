@@ -68,6 +68,15 @@ fn every_regression_gives_what_the_corrected_engine_gives() {
         piece("regressions/chain_from_the_lone_dot/formatted"),
         ". .coord(type: flip)\n    .labels(x: \"\")\n"
     );
+    // A long whole number as a missing-value code: the cells of its digits are missing, one
+    // of `x` and two of `account`, and no cell of a neighbour with them.
+    let codes = piece("regressions/missing_code_beside_its_neighbour/stderr");
+    for said in [
+        "note: 1 value of x read as NA from na_values 9007199254740993 ",
+        "note: 2 values of account read as NA from na_values 12345678901234567890 ",
+    ] {
+        assert!(codes.contains(said), "{codes}");
+    }
 }
 
 #[test]

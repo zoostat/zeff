@@ -421,10 +421,12 @@ fn detect_delimiter(body: &[u8], quote: Option<u8>) -> Option<u8> {
 
 // ----- values -----
 
-/// One of the `na_values:`: its text, and the number it is when it is one.
+/// One of the `na_values:`: its text, the number it is when it is one, and the whole number
+/// it is written as when it is written as one.
 struct NaValue {
     text: String,
     number: Option<f64>,
+    whole: Option<(bool, String)>,
 }
 
 /// The `na_values:` of a call.
@@ -433,6 +435,48 @@ pub(crate) struct NaValues {
     /// Whether one of them is a number, so that a cell must be read as a number to be compared
     /// with it: `-99` is then also `-99.0`.
     any_number: bool,
+    /// Whether one of them is written as a whole number, so that a cell written as one is
+    /// compared with it digit by digit.
+    any_whole: bool,
+}
+
+/// A text written as a whole number, digits with or without a sign before them and grouped
+/// where `fmt` has a separator: whether it is below zero, and its digits without the zeros in
+/// front. Zero has no digits left and no sign, so that `0`, `-0`, `+0` and `000` are one
+/// number. The digits may be more than an Int or a Float holds. A plus sign is read here as
+/// it is in a Float, though a column of whole numbers written with one is no column of Int.
+///
+/// A missing-value code and a cell that are both written so are compared by these, and not
+/// as Floats (release 0.11.0, step 55a4): 9007199254740993 and 9007199254740992 are one
+/// Float and two whole numbers, and until then the code made both cells missing.
+#[inline]
+fn whole_number<'a>(
+    text: &'a str,
+    fmt: &NumberFormat,
+) -> Option<(bool, std::borrow::Cow<'a, str>)> {
+    fn parts(text: &str) -> Option<(bool, &str)> {
+        let (negative, digits) = match text.as_bytes().first() {
+            Some(b'-') => (true, &text[1..]),
+            Some(b'+') => (false, &text[1..]),
+            _ => (false, text),
+        };
+        if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        let digits = digits.trim_start_matches('0');
+        Some((negative && !digits.is_empty(), digits))
+    }
+    if fmt.digits_stand()
+        && let Some((negative, digits)) = parts(text)
+    {
+        return Some((negative, std::borrow::Cow::Borrowed(digits)));
+    }
+    if fmt.is_plain() {
+        return None;
+    }
+    let normalised = fmt.normalise(text)?;
+    let (negative, digits) = parts(&normalised)?;
+    Some((negative, std::borrow::Cow::Owned(digits.to_string())))
 }
 
 impl NaValues {
@@ -447,10 +491,13 @@ impl NaValues {
             .map(|t| NaValue {
                 text: t.trim().to_string(),
                 number: parse_float(t.trim(), &options.numbers),
+                whole: whole_number(t.trim(), &options.numbers)
+                    .map(|(negative, digits)| (negative, digits.into_owned())),
             })
             .collect();
         NaValues {
             any_number: values.iter().any(|v| v.number.is_some()),
+            any_whole: values.iter().any(|v| v.whole.is_some()),
             values,
         }
     }
@@ -494,8 +541,21 @@ fn classify<'a>(raw: &'a str, na: &NaValues, fmt: &NumberFormat) -> Cell<'a> {
         return Cell::Value(trimmed, None);
     }
     let number = na.any_number.then(|| parse_float(trimmed, fmt));
+    let whole = if na.any_whole {
+        whole_number(trimmed, fmt)
+    } else {
+        None
+    };
     for (i, value) in na.values.iter().enumerate() {
-        if value.text == trimmed || (value.number.is_some() && value.number == number.flatten()) {
+        // Two whole numbers are the same by their digits, and any other two numbers as
+        // Floats: `-99` is also `-99.0`, and 9007199254740993 is not 9007199254740992.
+        let same_number = match (&value.whole, &whole) {
+            (Some((code_negative, code)), Some((negative, digits))) => {
+                code_negative == negative && code.as_str() == digits.as_ref()
+            }
+            _ => value.number.is_some() && value.number == number.flatten(),
+        };
+        if value.text == trimmed || same_number {
             return Cell::NaValue(i);
         }
     }

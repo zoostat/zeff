@@ -593,6 +593,9 @@ regressions/missing_code_of_many_digits/stderr 1b601dfd2561b391
 regressions/missing_code_of_many_digits/output/codes.csv 5972e29a39464ce7
 regressions/values_that_print_alike_in_a_test_of_fit/stdout 2e6cf23addae25e0
 regressions/values_that_print_alike_in_a_test_of_fit/stderr f8a941d235e8554f
+regressions/missing_code_beside_its_neighbour/stdout 253df2dba95eef9e
+regressions/missing_code_beside_its_neighbour/stderr 04c9be2b5988d5c5
+regressions/missing_code_beside_its_neighbour/output/long_codes.csv 147049299279272b
 plot/lines/stdout 30e44db10be31b8d
 plot/lines/stderr 645db37e428b9165
 plot/lines/scene a6f24ad949319a8f
@@ -1060,4 +1063,4 @@ nist/anova/SmLs08/stdout 4ef9956b07938556
 nist/anova/SmLs08/lre 6b01a8a79d919439
 nist/anova/SmLs09/stdout 957d00d2b0ddb02d
 nist/anova/SmLs09/lre 4bfbcaef68356c98
-results/suite 5e49c57d2caf2ab1
+results/suite 331e0347c01506c1

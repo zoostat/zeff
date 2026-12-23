@@ -204,3 +204,13 @@ from = "0.9.0"
 fixed = "0.11.0"
 affected_when = "the variable fitted to `p:` was a Float holding two values that differ beyond the sixth significant digit, such as 1000000.1 and 1000000.2; text, categories, whole numbers and true and false were counted right, and so was the test of independence of two variables; the printed table showed two rows of one name, the second with a count of 0"
 document = "From 0.9.0 to 0.10.0, `chi2_test` with `p:` placed each value"
+
+[[issue]]
+number = 21
+summary = "`import` compared a missing-value code of `na_values:` with a cell as Floats, of about sixteen digits, so that a code that is a long whole number also read as missing the cells holding another whole number of the same Float, as `na_values: [9007199254740993]` did the cells holding 9007199254740992"
+functions = ["import"]
+options = ["na_values"]
+from = "0.1.0"
+fixed = "0.11.0"
+affected_when = "a code of `na_values:` was a whole number beyond 9007199254740992 in size, of sixteen digits or more, and the file held another whole number that rounds to the same Float, as long identifiers that differ in their last digits do; a code such as -99 or 999999999, and a file with no such neighbour, were read right; the note of the import counted the neighbours among the values read as missing"
+document = "From 0.1.0 to 0.10.0, `import` compared a missing-value code"

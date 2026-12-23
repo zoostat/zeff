@@ -772,17 +772,40 @@ fn double(text: &str) -> f64 {
     text.parse::<f64>().expect("a number the parser accepted")
 }
 
+/// A text written as a whole number, digits with or without a sign before them: whether it
+/// is below zero, and its digits without the zeros in front. Zero has no digits left and no
+/// sign, so that `0`, `-0` and `000` are one number. The digits may be more than an Int or a
+/// Float holds. A number of JSON has no plus sign, and a code given as text may.
+fn whole_digits(text: &str) -> Option<(bool, &str)> {
+    let (negative, digits) = match text.as_bytes().first() {
+        Some(b'-') => (true, &text[1..]),
+        Some(b'+') => (false, &text[1..]),
+        _ => (false, text),
+    };
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let digits = digits.trim_start_matches('0');
+    Some((negative && !digits.is_empty(), digits))
+}
+
 /// Whether a value is one `na_values:` names: text equal to a code, or a number equal to a
-/// code that is a number.
+/// code that is a number. A code and a number both written as whole numbers are equal by
+/// their digits, and any other two as Floats, so that `-99` is also `-99.0` (release
+/// 0.11.0, step 55a4). As Floats 9007199254740993 and 9007199254740992 are one number, and
+/// the code made both missing.
 fn is_na_code(value: &J<'_>, na: &[String]) -> bool {
     match value {
         J::Str(s) => na.iter().any(|code| code == s),
         J::Num(text) => na.iter().any(|code| {
             code == text
-                || code
-                    .trim()
-                    .parse::<f64>()
-                    .is_ok_and(|c| c.is_finite() && c == double(text))
+                || match (whole_digits(code.trim()), whole_digits(text)) {
+                    (Some(code), Some(number)) => code == number,
+                    _ => code
+                        .trim()
+                        .parse::<f64>()
+                        .is_ok_and(|c| c.is_finite() && c == double(text)),
+                }
         }),
         _ => false,
     }

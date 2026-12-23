@@ -63,5 +63,81 @@
   "file": "replacement.csv",
   "rows": 3,
   "first": 2
+ },
+ "long_codes": {
+  "file": "long_codes.csv",
+  "codes": [
+   "9007199254740993",
+   "12345678901234567890",
+   "-99"
+  ],
+  "columns": [
+   {
+    "name": "id",
+    "class_guessed": "numeric",
+    "cells": [
+     "9007199254740992",
+     "9007199254740993",
+     "9007199254740994",
+     "-9007199254740993"
+    ],
+    "missing_as_text": [
+     false,
+     true,
+     false,
+     false
+    ],
+    "missing_as_guessed": [
+     false,
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "name": "account",
+    "class_guessed": "numeric",
+    "cells": [
+     "12345678901234567890",
+     "12345678901234567891",
+     "12345678901234567890",
+     "12345678901234567168"
+    ],
+    "missing_as_text": [
+     true,
+     false,
+     true,
+     false
+    ],
+    "missing_as_guessed": [
+     true,
+     false,
+     true,
+     false
+    ]
+   },
+   {
+    "name": "score",
+    "class_guessed": "numeric",
+    "cells": [
+     "-99",
+     "-99.0",
+     "5",
+     "-9.9e1"
+    ],
+    "missing_as_text": [
+     true,
+     false,
+     false,
+     false
+    ],
+    "missing_as_guessed": [
+     true,
+     false,
+     false,
+     false
+    ]
+   }
+  ]
  }
 }

@@ -25,7 +25,7 @@ fn the_list_the_engine_carries_is_read() {
     assert_eq!(
         numbers,
         [
-            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
         ]
     );
     assert_eq!(issues[0].functions, ["mad", "skewness", "kurtosis"]);
@@ -151,7 +151,7 @@ fn the_list_the_engine_carries_is_read() {
     assert_eq!(issues[18].options, ["na_values"]);
     assert_eq!(issues[19].functions, ["chi2_test"]);
     assert_eq!(issues[19].options, ["p"]);
-    for (found, from) in issues[18..].iter().zip(["0.1.0", "0.9.0"]) {
+    for (found, from) in issues[18..20].iter().zip(["0.1.0", "0.9.0"]) {
         assert_eq!(
             (found.from.as_str(), found.fixed.as_deref()),
             (from, Some("0.11.0")),
@@ -166,8 +166,21 @@ fn the_list_the_engine_carries_is_read() {
     assert!(!issues[19].affects_call("chi2_test", &["correct".to_string()]));
     assert!(!issues[19].affects_version("0.8.0"));
     assert!(issues[19].affects_version("0.9.0") && issues[19].affects_version("0.10.0"));
-    assert_eq!(issues.len(), 20);
-    // This engine is past all twenty: none affects it. A build before its release carries the
+    // A missing-value code that is a long whole number, compared with a cell as a Float and
+    // so taking the cells of its neighbours (release 0.11.0, step 55a4): a call of `import`
+    // that names `na_values:`, in every release before this one.
+    assert_eq!(issues[20].functions, ["import"]);
+    assert_eq!(issues[20].options, ["na_values"]);
+    assert_eq!(
+        (issues[20].from.as_str(), issues[20].fixed.as_deref()),
+        ("0.1.0", Some("0.11.0"))
+    );
+    assert!(issues[20].affects_call("import", &["types".to_string(), "na_values".to_string()]));
+    assert!(!issues[20].affects_call("import", &["types".to_string()]));
+    assert!(!issues[20].affects_call("export", &["na_values".to_string()]));
+    assert!(issues[20].affects_version("0.1.0") && issues[20].affects_version("0.10.0"));
+    assert_eq!(issues.len(), 21);
+    // This engine is past all twenty-one: none affects it. A build before its release carries the
     // release's corrections and not yet its name (`0.9.0-dev` comes before `0.9.0`), so it is
     // asked as the release it will be.
     let release = zeff_engine::VERSION.split('-').next().expect("a version");

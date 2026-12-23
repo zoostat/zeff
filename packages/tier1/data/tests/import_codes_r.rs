@@ -5,6 +5,9 @@
 //! is empty, which R's `write.csv` writes from row names; the shape of a file separated by
 //! spaces, read with `delim: " "` as the warning says; and the rows that hold the replacement
 //! character. Every value is a count, so the comparison is exact.
+//!
+//! From step 55a4 it also holds the cells read as missing under codes that are long whole
+//! numbers, beside whole numbers of the same Float, to what `read.csv` reads as missing.
 
 use serde_json::Value as Json;
 use zeff_testkit::{root, run_with};
@@ -174,4 +177,126 @@ fn the_rows_with_the_replacement_character_are_counted_as_r_counts_them() {
     assert!(stderr.contains(&expected), "{expected}\n{stderr}");
     zeff_validation::check("import", REFERENCE, "replacement")
         .agreed("the rows holding U+FFFD and the first of them", 2);
+}
+
+/// Where Zeff and `read.csv` part on a missing-value code, on purpose.
+#[derive(Debug, PartialEq, Clone, Copy)]
+enum Departure {
+    /// `read.csv` compares a code with a cell as text, and keeps as a value a cell that
+    /// writes the code's number another way: beside the code `-99` it reads `-99.0` and
+    /// `-9.9e1` as the number -99. Zeff reads each as the code, since 0.1.0.
+    WrittenAnotherWay,
+}
+
+/// The departure a cell is, if it is one: no code to the letter, and the number of a code.
+fn departs(cell: &str, codes: &[&str]) -> Option<Departure> {
+    let number = |text: &str| text.parse::<f64>().ok();
+    let another_way = !codes.contains(&cell)
+        && codes
+            .iter()
+            .any(|code| number(code).is_some() && number(code) == number(cell))
+        && cell.contains(['.', 'e']);
+    another_way.then_some(Departure::WrittenAnotherWay)
+}
+
+#[test]
+fn a_long_whole_code_takes_the_cells_read_csv_takes() {
+    let reference = r_reference();
+    assert!(
+        reference["reference"]["software"]
+            .as_str()
+            .unwrap()
+            .starts_with("R version 4.6.0")
+    );
+    let case = &reference["long_codes"];
+    let name = case["file"].as_str().unwrap();
+    let codes: Vec<&str> = case["codes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|code| code.as_str().unwrap())
+        .collect();
+    let quoted: Vec<String> = codes.iter().map(|code| format!("\"{code}\"")).collect();
+    let columns = case["columns"].as_array().unwrap();
+    let names: Vec<&str> = columns
+        .iter()
+        .map(|column| column["name"].as_str().unwrap())
+        .collect();
+    let record = zeff_validation::check("import", REFERENCE, "long_codes.csv");
+    let mut met = 0;
+    // The columns as their values make them, as `read.csv` guesses them, and every column
+    // read as text, as `colClasses = "character"` reads them.
+    let declared: Vec<String> = names.iter().map(|name| format!("{name}: Str")).collect();
+    for (types, theirs, how) in [
+        (String::new(), "missing_as_guessed", "types guessed"),
+        (
+            format!("types: {{{}}}, ", declared.join(", ")),
+            "missing_as_text",
+            "read as text",
+        ),
+    ] {
+        for column in columns {
+            let variable = column["name"].as_str().unwrap();
+            let (stdout, _) = read(
+                name,
+                &format!(
+                    "import(\"data/{name}\", {types}na_values: [{}])",
+                    quoted.join(", ")
+                ),
+                &format!("d.add(m = is_missing({variable}))[\"m\"]\n"),
+            );
+            let ours: Vec<bool> = stdout
+                .lines()
+                .skip(1)
+                .map(|line| line.parse().unwrap())
+                .collect();
+            let cells = column["cells"].as_array().unwrap();
+            let theirs = column[theirs].as_array().unwrap();
+            assert_eq!(ours.len(), theirs.len(), "{variable}");
+            for (row, ((ours, theirs), cell)) in ours.iter().zip(theirs).zip(cells).enumerate() {
+                let (theirs, cell) = (theirs.as_bool().unwrap(), cell.as_str().unwrap());
+                let what = format!("{variable}, row {}, {how}", row + 1);
+                match departs(cell, &codes) {
+                    None => record.same(&what, ours, &theirs),
+                    Some(Departure::WrittenAnotherWay) => {
+                        met += 1;
+                        assert!(*ours && !theirs, "{what}: {cell}");
+                    }
+                }
+            }
+        }
+    }
+    // The two cells that write -99 another way, in each of the two readings.
+    assert_eq!(met, 4, "every departure is met");
+    // The file's own cells, so that the test does not lean on R alone: the neighbours of
+    // each long code keep their digits.
+    let (stdout, _) = read(
+        name,
+        &format!(
+            "import(\"data/{name}\", types: {{account: Str}}, na_values: [{}])",
+            quoted.join(", ")
+        ),
+        "d[\"id\"]\nd[\"account\"]\n",
+    );
+    let lines: Vec<&str> = stdout
+        .lines()
+        .filter(|l| !l.starts_with("Column<"))
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "9007199254740992",
+            "NA",
+            "9007199254740994",
+            "-9007199254740993",
+            "NA",
+            "12345678901234567891",
+            "NA",
+            "12345678901234567168",
+        ]
+    );
+    record.edge(
+        "the code -99 beside cells written -99.0 and -9.9e1, which read.csv keeps as the number -99",
+        "each is NA in Zeff, which compares a code with a cell as numbers, and a value in R, which compares them as text",
+    );
 }

@@ -297,6 +297,166 @@ fn the_codes_of_na_values_are_taken_out_before_a_declaration() {
     assert_eq!(read.facts.na_cells, [(0, 3)]);
 }
 
+/// Which values of a file of one key are missing under the codes given: the same with the
+/// variable read as its values make it and declared text. No value of these files is `null`,
+/// so each missing value is a code's, and the facts count as many.
+fn missing_under(values: &[&str], codes: &[&str]) -> Vec<bool> {
+    let text = records(values);
+    let ask = Ask {
+        records: None,
+        na: codes.iter().map(|c| (*c).to_owned()).collect(),
+    };
+    let found = |how: &[(usize, Declared)]| -> Vec<bool> {
+        let read = parse(&text, &ask).unwrap().table(how);
+        let missing: Vec<bool> = cells(read.table.column("v").unwrap())
+            .iter()
+            .map(|c| c == "NA")
+            .collect();
+        let counted: usize = read.facts.na_cells.iter().map(|(_, n)| *n).sum();
+        assert_eq!(counted, missing.iter().filter(|m| **m).count(), "{text}");
+        missing
+    };
+    let plain = found(&[]);
+    assert_eq!(
+        found(&[(0, Declared::Text)]),
+        plain,
+        "declared text: {text}"
+    );
+    plain
+}
+
+#[test]
+fn a_whole_code_takes_the_numbers_of_its_digits_and_no_neighbour() {
+    // Release 0.11.0, step 55a4. 2^53 + 1 is the first whole number no Float holds, and its
+    // Float is 2^53: compared as Floats, the code took the cell that holds 2^53 with it.
+    assert_eq!(
+        missing_under(
+            &[
+                "9007199254740992",
+                "9007199254740993",
+                "9007199254740994",
+                "-9007199254740993",
+                "7",
+            ],
+            &["9007199254740993"],
+        ),
+        [false, true, false, false, false]
+    );
+    assert_eq!(
+        missing_under(
+            &["-9007199254740992", "-9007199254740993", "9007199254740993"],
+            &["-9007199254740993"],
+        ),
+        [false, true, false]
+    );
+    // An identifier of twenty digits, which no Int holds, beside others of its Float.
+    assert_eq!(
+        missing_under(
+            &[
+                "12345678901234567890",
+                "12345678901234567891",
+                "12345678901234567000",
+                "-12345678901234567890",
+            ],
+            &["12345678901234567890"],
+        ),
+        [true, false, false, false]
+    );
+    // Of several codes, each takes its own.
+    assert_eq!(
+        missing_under(
+            &[
+                "9007199254740992",
+                "9007199254740993",
+                "9007199254740994",
+                "9007199254740995"
+            ],
+            &["9007199254740993", "x", "9007199254740994"],
+        ),
+        [false, true, true, false]
+    );
+}
+
+#[test]
+fn a_whole_code_still_takes_its_number_written_another_way() {
+    // A number written with a point or an exponent is compared as a Float, as before.
+    assert_eq!(
+        missing_under(
+            &["-99", "-99.0", "-9.9e1", "-990e-1", "99", "-990", "-99.5"],
+            &["-99"]
+        ),
+        [true, true, true, true, false, false, false]
+    );
+    // Zero has no sign, and a code is trimmed of the spaces at its ends.
+    for code in ["0", "-0", " 0 ", "000", "-00"] {
+        assert_eq!(
+            missing_under(&["0", "-0", "0.0", "-0.0", "0e5", "1", "-1"], &[code]),
+            [true, true, true, true, true, false, false],
+            "{code}"
+        );
+    }
+    // Zeros in front of a code change no number, and neither does a plus sign.
+    assert_eq!(
+        missing_under(&["7", "7.0", "70", "-7"], &["007"]),
+        [true, true, false, false]
+    );
+    for code in ["+9007199254740993", " +009007199254740993 "] {
+        assert_eq!(
+            missing_under(
+                &["9007199254740992", "9007199254740993", "-9007199254740993"],
+                &[code]
+            ),
+            [false, true, false],
+            "{code}"
+        );
+    }
+    // A sign alone and digits after two signs are no number and no code of one.
+    assert_eq!(
+        missing_under(&["0", "7"], &["-", "+", "--7", "+-7", "7a", ""]),
+        [false, false]
+    );
+    // A long whole number written with a point or an exponent is a Float, and is the code
+    // where it reads as the Float the code reads as.
+    assert_eq!(
+        missing_under(
+            &[
+                "9007199254740993.0",
+                "9007199254740992.0",
+                "9.007199254740993e15",
+                "9007199254740994.0",
+            ],
+            &["9007199254740993"],
+        ),
+        [true, true, true, false]
+    );
+    // A code that is no whole number as written is a Float, and takes each whole number that
+    // reads as it.
+    assert_eq!(
+        missing_under(
+            &[
+                "10000000000000000",
+                "10000000000000001",
+                "10000000000000002",
+                "1e16"
+            ],
+            &["1e16"],
+        ),
+        [true, true, false, true]
+    );
+    assert_eq!(
+        missing_under(
+            &["9007199254740992", "9007199254740993"],
+            &["9007199254740993.0"]
+        ),
+        [true, true]
+    );
+    // A code that is no number takes no number, and a text is taken by the code it equals.
+    assert_eq!(
+        missing_under(&["7", "\"7\"", "\"seven\"", "\"007\""], &["seven", "007"]),
+        [true, false, true, true]
+    );
+}
+
 #[test]
 fn a_declaration_of_one_variable_leaves_the_others_as_they_were() {
     let text = "[{\"a\": 12345678901234567890, \"b\": 12345678901234567890, \"c\": 1e400, \"d\": 1, \"e\": \"x\"}, \
@@ -526,6 +686,45 @@ proptest! {
 
     /// A variable of Ints written plainly is the same under a declaration of whole as with
     /// none, and declared text it is their digits.
+    /// A code written as a whole number takes a number written as a whole number where the
+    /// two are equal, and no other, however near: both are held here as integers of 128
+    /// bits, which hold thirty digits exactly, and the reader compares their digits.
+    #[test]
+    fn a_whole_code_takes_a_whole_number_only_where_the_two_are_equal(
+        digits in prop_oneof!["[1-9][0-9]{0,29}", "9007199254740[0-9]{3}", "1[0-9]{19}", Just("0".to_owned())],
+        negative in any::<bool>(),
+        steps in prop::collection::vec(
+            prop_oneof![Just(0i128), Just(1i128), Just(-1i128), Just(2i128), -300i128..300, any::<i64>().prop_map(i128::from)],
+            1..6,
+        ),
+        flips in prop::collection::vec(any::<bool>(), 6),
+        zeros in 0usize..3,
+        spaces in 0usize..2,
+        plus in any::<bool>(),
+    ) {
+        let code: i128 = digits.parse().unwrap();
+        let code = if negative { -code } else { code };
+        let numbers: Vec<i128> = steps
+            .iter()
+            .zip(&flips)
+            .map(|(step, flip)| if *flip { -(code + step) } else { code + step })
+            .collect();
+        let texts: Vec<String> = numbers.iter().map(i128::to_string).collect();
+        let values: Vec<&str> = texts.iter().map(String::as_str).collect();
+        // The code as a script may give it: a plus sign, zeros in front and spaces at its
+        // ends.
+        let written = format!(
+            "{}{}{}{}{}",
+            " ".repeat(spaces),
+            if code < 0 { "-" } else if plus { "+" } else { "" },
+            "0".repeat(zeros),
+            code.unsigned_abs(),
+            " ".repeat(spaces)
+        );
+        let want: Vec<bool> = numbers.iter().map(|n| *n == code).collect();
+        prop_assert_eq!(missing_under(&values, &[&written]), want, "code {} numbers {:?}", written, texts);
+    }
+
     #[test]
     fn plain_whole_numbers_are_the_same_declared_or_not(values in prop::collection::vec(any::<i64>(), 1..8)) {
         let texts: Vec<String> = values.iter().map(i64::to_string).collect();

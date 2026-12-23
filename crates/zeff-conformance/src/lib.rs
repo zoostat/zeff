@@ -3060,7 +3060,7 @@ pub struct Regression {
 /// Every regression, oldest first. The first three are the faults the pre-release routine of
 /// 0.7.0 found and corrected before its tag (release notes of 0.7.0, "Validation"); the next
 /// two, the internal errors of step 20g of 0.8.0.
-pub const REGRESSIONS: [Regression; 17] = [
+pub const REGRESSIONS: [Regression; 18] = [
     Regression {
         name: "values_above_1e150",
         corrected: "0.7.0",
@@ -3183,6 +3183,15 @@ pub const REGRESSIONS: [Regression; 17] = [
         corrected: "0.11.0",
         held: Held::Run,
         script: include_str!("../regressions/values_that_print_alike_in_a_test_of_fit.zeff"),
+    },
+    // A missing-value code that is a long whole number, compared with a cell as a Float and
+    // so taking the cells of its neighbours with it (release 0.11.0, step 55a4; wrong since
+    // 0.1.0).
+    Regression {
+        name: "missing_code_beside_its_neighbour",
+        corrected: "0.11.0",
+        held: Held::Run,
+        script: include_str!("../regressions/missing_code_beside_its_neighbour.zeff"),
     },
 ];
 

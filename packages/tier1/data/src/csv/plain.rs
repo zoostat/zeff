@@ -137,6 +137,24 @@ fn split_records(
 struct NaValue {
     text: String,
     number: Option<f64>,
+    /// The whole number the code is written as, where it is written as one (step 55a4).
+    whole: Option<(bool, String)>,
+}
+
+/// A text written as a whole number, the plain way: the text as Zeff writes numbers, a
+/// sign or none, and digits alone. It gives whether the number is below zero and its digits
+/// without the zeros in front. Zero has no digits left and no sign.
+fn whole_number(text: &str, fmt: &NumberFormat) -> Option<(bool, String)> {
+    let text = fmt.normalise(text)?;
+    let digits = text.strip_prefix(['-', '+']).unwrap_or(&text);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let digits = digits.trim_start_matches('0');
+    Some((
+        text.starts_with('-') && !digits.is_empty(),
+        digits.to_string(),
+    ))
 }
 
 enum Cell<'a> {
@@ -154,8 +172,14 @@ fn classify<'a>(raw: &'a str, na_values: &[NaValue], fmt: &NumberFormat) -> Cell
         return Cell::Missing(code);
     }
     let number = parse_float(trimmed, fmt);
+    let whole = whole_number(trimmed, fmt);
     for (i, na) in na_values.iter().enumerate() {
-        if na.text == trimmed || (na.number.is_some() && na.number == number) {
+        // Two whole numbers are the same by their digits, any other two numbers as Floats.
+        let same_number = match (&na.whole, &whole) {
+            (Some(code), Some(cell)) => code == cell,
+            _ => na.number.is_some() && na.number == number,
+        };
+        if na.text == trimmed || same_number {
             return Cell::NaValue(i);
         }
     }
@@ -347,6 +371,7 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
         .map(|t| NaValue {
             text: t.trim().to_string(),
             number: parse_float(t.trim(), &options.numbers),
+            whole: whole_number(t.trim(), &options.numbers),
         })
         .collect();
 
@@ -1323,7 +1348,7 @@ mod held {
     }
 
     /// Cells that are something other than their column's kind.
-    const ODD: [&str; 40] = [
+    const ODD: [&str; 52] = [
         "",
         "NA",
         ".",
@@ -1364,6 +1389,20 @@ mod held {
         "1.234,5",
         "a b",
         "it's",
+        // Whole numbers that share a Float with a neighbour, which a missing-value code
+        // tells apart by its digits (step 55a4).
+        "9007199254740992",
+        "9007199254740993",
+        "-9007199254740993",
+        "9007199254740993.0",
+        "12345678901234567890",
+        "12345678901234567891",
+        "9,007,199,254,740,993",
+        "9.007.199.254.740.992",
+        "00",
+        "+9007199254740992",
+        "+9007199254740993",
+        "+12345678901234567891",
     ];
 
     /// One cell of a column of the given kind. `odd` is how rarely the cell is something
@@ -1525,6 +1564,16 @@ mod held {
             1 => vec!["x".to_string(), "-99".to_string(), "0".to_string()],
             2 => vec!["NaN".to_string()],
             3 => vec![" 7 ".to_string(), "north".to_string(), "1e3".to_string()],
+            4 => vec![
+                "9007199254740993".to_string(),
+                "12345678901234567890".to_string(),
+                "-0".to_string(),
+            ],
+            5 => vec![
+                "9,007,199,254,740,993".to_string(),
+                "007".to_string(),
+                " +12345678901234567891 ".to_string(),
+            ],
             _ => Vec::new(),
         };
         let names = if draw.below(5) == 0 {
@@ -1656,6 +1705,17 @@ mod held {
                 super::super::parse_float(&text, fmt).map(f64::to_bits),
                 super::parse_float(&text, fmt).map(f64::to_bits)
             );
+            // The digits of a whole number, by which a missing-value code is compared.
+            prop_assert_eq!(
+                super::super::whole_number(&text, fmt).map(|(negative, digits)| (negative, digits.into_owned())),
+                super::whole_number(&text, fmt)
+            );
+            // A text that is an Int is written as a whole number, and its digits are its own.
+            if let Some(k) = super::parse_int(&text, fmt) {
+                let (negative, digits) = super::whole_number(&text, fmt).expect("an Int is a whole number");
+                prop_assert_eq!(negative, k < 0);
+                prop_assert_eq!(digits.parse::<u64>().unwrap_or(0), k.unsigned_abs());
+            }
         }
 
         /// The short ways taken for the commonest cells give what the general rules give: a
@@ -1684,6 +1744,7 @@ mod held {
                 .map(|t| super::NaValue {
                     text: t.trim().to_string(),
                     number: super::parse_float(t.trim(), fmt),
+                    whole: super::whole_number(t.trim(), fmt),
                 })
                 .collect();
             let mut guess = Guess::new();
