@@ -19,8 +19,8 @@ use zeff_core::value::{
     ColumnExpr, Fit, FitSource, FixedEffect, Formula, Term, TermKind, Value, terms_text,
 };
 use zeff_diagnostics::{Diagnostic, count};
+use zeff_kernels::Matrix;
 use zeff_kernels::demean::Options;
-use zeff_kernels::{Matrix, sum};
 use zeff_numeric::order::WeightKind;
 use zeff_results::absorb::{Absorbed, EffectGroups, effect_values};
 use zeff_results::design::Design;
@@ -426,47 +426,9 @@ pub fn reg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         CLUSTER,
         &|at| design.names[fitted.kept[at]].clone(),
     )?;
-    // The statistical warnings: few clusters (W1002), extreme weights (W1003), an observation
-    // that drives a coefficient (W1006).
+    // The statistical warnings: few clusters (W1002) and extreme weights (W1003) here, an
+    // observation that drives a coefficient (W1006) once the fit is made.
     cluster_and_weight_warnings(ctx, &mut notes, &mut warnings, clusters.as_ref(), &design);
-    // An observation's leverage in the full design is available without absorbed effects and
-    // with one (step 17 of release 0.8.0); with several it is not, and W1006 is not judged.
-    let driving = if design.leverage_available() {
-        driving_observations(&design, &fitted, &bread, absorbed_parameters_of(&fe))
-    } else {
-        Vec::new()
-    };
-    if !driving.is_empty() {
-        let listed = driving
-            .iter()
-            .take(5)
-            .map(|r| count(*r as u64))
-            .collect::<Vec<_>>()
-            .join(", ");
-        let more = if driving.len() > 5 {
-            format!(" and {} more", count((driving.len() - 5) as u64))
-        } else {
-            String::new()
-        };
-        let (observations, verb, which, plural) = if driving.len() == 1 {
-            ("1 observation".to_string(), "drives", "it", "")
-        } else {
-            (
-                format!("{} observations", count(driving.len() as u64)),
-                "drive",
-                "one",
-                "s",
-            )
-        };
-        let text = format!(
-            "{observations} {verb} a coefficient: removing {which} moves an estimate by more than its standard error (row{plural} {listed}{more})"
-        );
-        warnings.push(format!("warning[W1006]: {text}"));
-        ctx.message(
-            Diagnostic::warning("W1006", text)
-                .help("check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row"),
-        );
-    }
     // The summary.
     let se_line = se_line(kind, clusters.as_ref(), cluster.as_deref());
     let (n_obs, note) = observations(&design, fe.as_ref().map(|w| w.absorbed.singletons));
@@ -516,6 +478,47 @@ pub fn reg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
             fit.fitted[i] = y - fit.residuals[i];
         }
     }
+    // An observation's leverage in the full design is available without absorbed effects and
+    // with one (step 17 of release 0.8.0); with several it is not, and W1006 is not judged.
+    // Nor is it judged of a fit that is essentially perfect (open decision #375): the
+    // residuals are rounding, and so is every measure of what a row moves.
+    let perfect = summary::essentially_perfect(&fit);
+    let driving = if design.leverage_available() && !perfect {
+        driving_observations(&design, &fitted, &bread, absorbed_parameters_of(&fe))
+    } else {
+        Vec::new()
+    };
+    if !driving.is_empty() {
+        let listed = driving
+            .iter()
+            .take(5)
+            .map(|r| count(*r as u64))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let more = if driving.len() > 5 {
+            format!(" and {} more", count((driving.len() - 5) as u64))
+        } else {
+            String::new()
+        };
+        let (observations, verb, which, plural) = if driving.len() == 1 {
+            ("1 observation".to_string(), "drives", "it", "")
+        } else {
+            (
+                format!("{} observations", count(driving.len() as u64)),
+                "drive",
+                "one",
+                "s",
+            )
+        };
+        let text = format!(
+            "{observations} {verb} a coefficient: removing {which} moves an estimate by more than its standard error (row{plural} {listed}{more})"
+        );
+        fit.warnings.push(format!("warning[W1006]: {text}"));
+        ctx.message(
+            Diagnostic::warning("W1006", text)
+                .help("check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row"),
+        );
+    }
     if fit.r_squared.is_none() {
         let outcome = formula
             .outcome
@@ -525,11 +528,9 @@ pub fn reg(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         fit.notes.push(text.clone());
         ctx.message(Diagnostic::plain_note(text));
     }
-    if df > 0 && essentially_perfect(fit.sigma, &fit.fitted) {
-        let text =
-            "the fit is essentially perfect, so the standard errors and t values say nothing";
-        fit.notes.push(text.to_string());
-        ctx.message(Diagnostic::plain_note(text));
+    if perfect {
+        fit.notes.push(summary::ESSENTIALLY_PERFECT.to_string());
+        ctx.message(Diagnostic::plain_note(summary::ESSENTIALLY_PERFECT));
     }
     Ok(Value::Fit(Rc::new(fit)))
 }
@@ -859,24 +860,6 @@ fn driving_observations(
     driving
 }
 
-/// R's rule for an essentially perfect fit (`summary.lm`): the residual variance below 1e-30 of
-/// the fitted values' scale, their squared mean plus their variance, when the standard errors
-/// are rounding and nothing more. No fitted value is no fit.
-fn essentially_perfect(sigma: f64, fitted: &[f64]) -> bool {
-    if fitted.is_empty() {
-        return false;
-    }
-    let n = fitted.len() as f64;
-    let mean = sum(fitted) / n;
-    let squares: Vec<f64> = fitted.iter().map(|f| (f - mean) * (f - mean)).collect();
-    let variance = if n > 1.0 {
-        sum(&squares) / (n - 1.0)
-    } else {
-        0.0
-    };
-    sigma * sigma < (mean * mean + variance) * 1e-30
-}
-
 fn internal(ctx: &CallContext<'_>, what: &str) -> Fail {
     fail(
         Diagnostic::error(
@@ -886,43 +869,4 @@ fn internal(ctx: &CallContext<'_>, what: &str) -> Fail {
         .in_file(ctx.script)
         .primary(ctx.callee_span, "the call that failed"),
     )
-}
-
-#[cfg(test)]
-mod tests {
-    use super::essentially_perfect;
-
-    /// Fitted values −1, 0, 1 have mean zero and variance one, so the threshold is 1e-30 of the
-    /// residual variance: a divisor of the variance other than n − 1 (n + 1, n, or a product)
-    /// moves it to 0.5, 0.667 or 4 times that.
-    #[test]
-    fn the_threshold_is_the_squared_mean_plus_the_variance_over_n_minus_one() {
-        let fitted = [-1.0, 0.0, 1.0];
-        assert!(essentially_perfect((0.9e-30_f64).sqrt(), &fitted));
-        assert!(!essentially_perfect((1.1e-30_f64).sqrt(), &fitted));
-        // The mean's share: constant fitted values of 10 have no variance and a squared mean of
-        // a hundred.
-        let constant = [10.0, 10.0, 10.0];
-        assert!(essentially_perfect((99e-30_f64).sqrt(), &constant));
-        assert!(!essentially_perfect((101e-30_f64).sqrt(), &constant));
-    }
-
-    /// One fitted value has no variance, not a division of zero by zero, and no fitted value
-    /// is no fit.
-    #[test]
-    fn one_fitted_value_has_a_variance_of_zero() {
-        assert!(essentially_perfect((3e-30_f64).sqrt(), &[2.0]));
-        assert!(!essentially_perfect((5e-30_f64).sqrt(), &[2.0]));
-        assert!(!essentially_perfect(0.0, &[]));
-    }
-
-    /// An outcome of zeros fits with fitted values of zero and a residual variance of zero:
-    /// its scale is zero, and R's comparison is strict, so `summary.lm` gives no warning for
-    /// it and nor does the rule here; the note that the outcome has no variation covers it.
-    /// Constant fitted values that are not zero, with a residual variance of zero, are perfect.
-    #[test]
-    fn an_outcome_of_zeros_is_not_called_perfect() {
-        assert!(!essentially_perfect(0.0, &[0.0, 0.0, 0.0]));
-        assert!(essentially_perfect(0.0, &[5.0, 5.0, 5.0]));
-    }
 }

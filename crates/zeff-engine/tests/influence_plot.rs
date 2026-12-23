@@ -472,7 +472,8 @@ fn every_refusal_says_what_to_write() {
 
 #[test]
 fn the_edge_case_datasets_draw_or_say_why_not() {
-    // An exact fit, whose residuals are rounding error; an outcome without variation;
+    // An exact fit, whose residuals are rounding error, so that no row has a studentized
+    // residual and the plot says so (open decision #375); an outcome without variation;
     // regressors of extreme values, with fitted probabilities at 0 and 1; magnitudes of a
     // thousand million; one fixed effect; frequency weights; and as many regressors as rows,
     // which `reg` refuses before there is anything to plot.
@@ -495,6 +496,19 @@ fn the_edge_case_datasets_draw_or_say_why_not() {
         assert!(!all.contains("Z9001"), "{all}");
     }
     insta::assert_snapshot!("influence_plot_edge_cases", all);
+    let outcome = run(scripts[0]);
+    assert_eq!(outcome.exit_code, 1, "{}", outcome.output.stderr);
+    assert!(
+        outcome.output.stderr.contains(
+            "error[Z0401]: no row of this fit has a studentized residual: the fit is essentially perfect, so its residuals are rounding and nothing more"
+        ) && outcome.output.stderr.contains("`fit.influence()` gives the leverages"),
+        "{}",
+        outcome.output.stderr
+    );
+    zeff_validation::check("influence_plot", REFERENCE, "edge cases").edge(
+        "y = 1 + 2 x fitted on x, a fit that is essentially perfect",
+        "refused, Z0401: its residuals are rounding and nothing more, so no row has a studentized residual",
+    );
 }
 
 #[test]

@@ -108,20 +108,23 @@ DETAILS
     weights). That is the leverage with the indicators written out, so `se: hc2`, `se: hc3`, `influence()`
     and the warning W1006 are as without `fe:`. With several effects they wait for release 1.1 (Z0410,
     Z0304). A fit whose residual variance is below 1e-30 of the fitted values' scale is noted as essentially
-    perfect, which is R's rule, since its standard errors are then rounding alone. After every fit the
-    residuals are checked to be orthogonal to the regressors and the variance matrix to be symmetric with no
-    negative variance, and the demeaning to have converged, a failure being an internal error rather than a
-    result. The built-in `wages` recovers its generating model: the return to schooling of 0.074 lies inside
-    the interval of the pooled regression with errors clustered by worker, which the test suite checks. The
-    textbook regressions on Wooldridge's `wage1` and `wage2` agree with R to ten decimal places. The
-    fixed-effects fits on `wages` and on Wooldridge's `wagepan` agree with fixest within 1e-7 on the
-    estimates, standard errors and both R² forms.
+    perfect, which is R's rule, since its standard errors are then rounding alone. So is every figure made
+    of its residuals, and those are `NA`. They are the distances and studentized residuals of `influence()`,
+    the standardized residuals of `residual_plot`, and the log-likelihood, AIC and BIC. The warning W1006 is
+    not judged of such a fit. After every fit the residuals are checked to be orthogonal to the regressors
+    and the variance matrix to be symmetric with no negative variance, and the demeaning to have converged,
+    a failure being an internal error rather than a result. The built-in `wages` recovers its generating
+    model: the return to schooling of 0.074 lies inside the interval of the pooled regression with errors
+    clustered by worker, which the test suite checks. The textbook regressions on Wooldridge's `wage1` and
+    `wage2` agree with R to ten decimal places. The fixed-effects fits on `wages` and on Wooldridge's
+    `wagepan` agree with fixest within 1e-7 on the estimates, standard errors and both R² forms.
 
 WARNINGS AND NOTES
     Note    a term written twice kept once; a collinear column, a level with no observations, a zero column
             or one too small to scale dropped; a regressor absorbed by the fixed effects; a category of one
             level; rows with a zero weight left out; clusters of one observation; an outcome without
-            variation; an essentially perfect fit
+            variation; an essentially perfect fit, whose standard errors, t values, measures of influence
+            and likelihood say nothing
     W1001   near-singular regressors, with the condition number
     W1002   fewer than 30 clusters
     W1003   extreme weights, with the effective sample size
@@ -178,7 +181,7 @@ RELATED TASKS
 
 ACCURACY
     Closed form: held within a relative 1e-6 of its reference. Compared with Python 3.14.8 and R 4.6.0
-    (fixest 0.14.2) on 24 datasets in 13,307 comparisons, the largest deviation 8.6e-8. 152 edge cases are
+    (fixest 0.14.2) on 24 datasets in 13,307 comparisons, the largest deviation 8.6e-8. 159 edge cases are
     stored with what the function does on each. The 6 examples of this page give the same output on every
     target. Not run: Stata (regress, reghdfe; its script is written).
 

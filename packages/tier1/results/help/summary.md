@@ -16,7 +16,8 @@ measures. For a test's result its title, its table if it has one, and its statis
 `standardized: true` adds a column `beta` after the estimates, each estimate times the standard
 deviation of its regressor over that of the outcome, blank for the intercept and for an omitted
 term. `fit_measures: true` adds a line with the log-likelihood, AIC and BIC under the fit
-measures, which count the variance as a parameter as R's `AIC` and `BIC` do. Like R's `summary`
+measures, which count the variance as a parameter as R's `AIC` and `BIC` do. The three are
+`NA` for a fit that `reg` notes as essentially perfect. Like R's `summary`
 on a fit and Stata's `regress, beta`.
 
 The summary of a `glm` fit gives its log-likelihood and AIC already, so `fit_measures: true`

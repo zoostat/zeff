@@ -861,13 +861,15 @@ fn every_refusal_says_what_to_write() {
 #[test]
 fn the_edge_case_datasets_draw_or_say_why_not() {
     // The testing handbook's edge-case datasets on which a model can be fitted, and fits at
-    // the edge: an exact fit, whose residuals are rounding error and are drawn with the
-    // fit's own note; residuals that are exactly nought, drawn as they are; an outcome
+    // the edge: an exact fit, whose residuals are rounding error, so that it has no
+    // standardized residual and the plots of them say so (open decision #375), while the
+    // residuals themselves are drawn; residuals that are exactly nought, drawn as they are; an outcome
     // without variation; a regressor of extreme values, with fitted probabilities at 0 and
     // 1; magnitudes of a thousand million; and a fit with as many regressors as rows, which
     // `reg` refuses before there is anything to plot.
     let scripts = [
         "let d = frame(x = [1.0, 2.0, 3.0, 4.0, 5.0], y = [3.0, 5.0, 7.0, 9.0, 11.0])\nd.reg(y ~ x).residual_plot()\n",
+        "let d = frame(x = [1.0, 2.0, 3.0, 4.0, 5.0], y = [3.0, 5.0, 7.0, 9.0, 11.0])\nd.reg(y ~ x).residual_plot(kind: fitted)\nd.reg(y ~ x).residual_plot(kind: histogram)\n",
         "let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])\nd.reg(y ~ x).residual_plot(kind: fitted)\nd.reg(y ~ x).residual_plot(kind: histogram)\n",
         "import(\"data/zero_variance.csv\").reg(constant ~ big_constant).residual_plot(kind: fitted)\n",
         "let e = import(\"data/extreme_regressor.csv\").glm(y ~ x + z, family: binomial)\ne.residual_plot(kind: binned)\ne.residual_plot(kind: qq)\ne.residual_plot(type: working)\n",
@@ -886,6 +888,42 @@ fn the_edge_case_datasets_draw_or_say_why_not() {
         assert!(!all.contains("Z9001"), "{all}");
     }
     insta::assert_snapshot!("residual_plot_edge_cases", all);
+    // The fit that is essentially perfect, kind by kind: the three plots of standardized
+    // residuals are refused with the reason, and the two of the residuals are drawn.
+    let exact = "let d = frame(x = [1.0, 2.0, 3.0, 4.0, 5.0], y = [3.0, 5.0, 7.0, 9.0, 11.0])\nd.reg(y ~ x).residual_plot";
+    for kind in ["()", "(kind: all)", "(kind: qq)", "(kind: scale_location)"] {
+        let outcome = run(&format!("{exact}{kind}\n"));
+        assert_eq!(outcome.exit_code, 1, "{kind}: {}", outcome.output.stderr);
+        assert!(
+            outcome.output.stderr.contains(
+                "error[Z0401]: no row of this fit has a standardized residual: the fit is essentially perfect, so its residuals are rounding and nothing more"
+            ),
+            "{kind}: {}",
+            outcome.output.stderr
+        );
+        assert!(
+            outcome
+                .output
+                .stderr
+                .contains("`kind: fitted` draws the residuals as they are"),
+            "{kind}: {}",
+            outcome.output.stderr
+        );
+    }
+    for kind in ["(kind: fitted)", "(kind: histogram)"] {
+        let outcome = run(&format!("{exact}{kind}\n"));
+        assert_eq!(outcome.exit_code, 0, "{kind}: {}", outcome.output.stderr);
+        assert!(outcome.output.stdout.starts_with("plot: "), "{kind}");
+    }
+    let edges = zeff_validation::check("residual_plot", REFERENCE, "edge cases");
+    edges.edge(
+        "y = 1 + 2 x fitted on x, a fit that is essentially perfect: `residual_plot()`, `kind: qq` and `kind: scale_location`",
+        "refused, Z0401: its residuals are rounding and nothing more, so no row has a standardized residual",
+    );
+    edges.edge(
+        "the same fit, `kind: fitted` and `kind: histogram`",
+        "drawn, the residuals as they are",
+    );
 }
 
 #[test]

@@ -70,7 +70,7 @@ pub fn functions() -> Vec<Function> {
                 returns: "RegFit",
                 diagnostics: vec![
                     DiagnosticDecl::note(
-                        "a term written twice kept once; a collinear column, a level with no observations, a zero column or one too small to scale dropped; a regressor absorbed by the fixed effects; a category of one level; rows with a zero weight left out; clusters of one observation; an outcome without variation; an essentially perfect fit",
+                        "a term written twice kept once; a collinear column, a level with no observations, a zero column or one too small to scale dropped; a regressor absorbed by the fixed effects; a category of one level; rows with a zero weight left out; clusters of one observation; an outcome without variation; an essentially perfect fit, whose standard errors, t values, measures of influence and likelihood say nothing",
                     ),
                     DiagnosticDecl::new(
                         "W1001",

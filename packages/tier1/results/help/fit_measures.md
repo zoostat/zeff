@@ -11,7 +11,9 @@ Fit statistics of a model
 ## Description
 Gives the fit measures of a fitted model as a record, so that a figure is one `.name` away. They are the Gaussian
 log-likelihood, AIC and BIC (which count the variance as a parameter, as R's `AIC` and `BIC` do),
-and R² and adjusted R² (`NA` when the outcome has no variation). A test's result has
+and R² and adjusted R² (`NA` when the outcome has no variation). The log-likelihood, AIC and
+BIC of a fit that `reg` notes as essentially perfect are `NA`, since they are built on the
+logarithm of a residual sum of squares that is rounding and nothing more. A test's result has
 none and gives `NA`. Like `logLik`, `AIC` and `BIC` in R and `estat ic` in Stata.
 
 For a `glm` fit the log-likelihood is the model's own, and AIC and BIC count the coefficients alone. The record gives the deviance, the null deviance and McFadden's R² in the place of R² and
@@ -26,7 +28,7 @@ A `Record`. For a regression, the fields `log_likelihood`, `aic`, `bic`, `r_squa
 `r_squared_mcfadden`.
 
 ## Missing values
-A measure a model does not have is `NA`: R² where the outcome does not vary. Under sampling weights the likelihood measures are given, but the likelihood is a pseudo-likelihood and they compare no models.
+A measure a model does not have is `NA`: R² where the outcome does not vary, and the log-likelihood, AIC and BIC of a fit that is essentially perfect. Under sampling weights the likelihood measures are given, but the likelihood is a pseudo-likelihood and they compare no models.
 
 ## Details
 The log-likelihood is the Gaussian one at the least-squares estimates, −(N/2)(log 2π + 1 + log(RSS/N)),
@@ -57,7 +59,9 @@ R² is `m.fit_measures().r_squared`. The fields of a regression's record are `lo
 
 R counts the error variance among the parameters of an `lm` in its AIC and BIC, and Stata
 does not, so the two differ by a constant for one model. The differences between models,
-which are what the criteria are for, agree.
+which are what the criteria are for, agree. Of a fit it warns of as essentially perfect, R
+gives an infinite log-likelihood where the residuals are exactly nought and one made of their
+rounding where they are not. Here it is `NA`.
 
 ## Related tasks
 - To compare two nested models by a test, use `compare`.

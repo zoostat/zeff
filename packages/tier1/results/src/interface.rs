@@ -536,17 +536,22 @@ pub fn standardized(fit: &Fit) -> Vec<Option<f64>> {
         .collect()
 }
 
-/// Akaike's and Schwarz's criteria, counting the variance as a parameter as R's `AIC` and `BIC`
-/// do: −2ℓ + 2(k + 1) and −2ℓ + ln(N)(k + 1), with k the terms with an estimate and, with
-/// fixed effects, the effects' parameters, as fixest counts them.
-pub fn information_criteria(fit: &Fit) -> (f64, f64) {
+/// The log-likelihood of a fit with Akaike's and Schwarz's criteria, counting the variance as
+/// a parameter as R's `AIC` and `BIC` do: −2ℓ + 2(k + 1) and −2ℓ + ln(N)(k + 1), with k the
+/// terms with an estimate and, with fixed effects, the effects' parameters, as fixest counts
+/// them. None of the three for a fit that is essentially perfect (open decision #375): its
+/// likelihood is the logarithm of a residual sum of squares that is rounding.
+pub fn likelihood_measures(fit: &Fit) -> Option<(f64, f64, f64)> {
+    if crate::summary::essentially_perfect(fit) {
+        return None;
+    }
     // A least-squares fit estimates its error variance beside its coefficients; a fit by
     // maximum likelihood of a family without one (the binomial) has its coefficients alone.
     let variance = if fit.likelihood.is_some() { 0.0 } else { 1.0 };
     let parameters = (fit.terms.len() + fit.absorbed_parameters) as f64 + variance;
     let aic = -2.0 * fit.log_likelihood + 2.0 * parameters;
     let bic = -2.0 * fit.log_likelihood + zeff_numeric::maths::log(fit.n as f64) * parameters;
-    (aic, bic)
+    Some((fit.log_likelihood, aic, bic))
 }
 
 /// The column `beta` after `estimate` (question 3 (d)), blank for the intercept and for an
@@ -574,9 +579,12 @@ fn insert_betas(fit: &Fit, table: &mut Table) {
     }
 }
 
-/// The line of question 3 (d): `log-likelihood -12,034.2, AIC 24,078.4, BIC 24,117.5`.
+/// The line of question 3 (d): `log-likelihood -12,034.2, AIC 24,078.4, BIC 24,117.5`, and
+/// `NA` for each of a fit that is essentially perfect, as its R² is written where it has none.
 fn fit_measures_line(fit: &Fit) -> String {
-    let (aic, bic) = information_criteria(fit);
+    let Some((log_likelihood, aic, bic)) = likelihood_measures(fit) else {
+        return "log-likelihood NA, AIC NA, BIC NA".to_string();
+    };
     // The summary of a fit by maximum likelihood gives its log-likelihood and AIC already: the
     // line adds what it lacks.
     if fit.likelihood.is_some() {
@@ -584,7 +592,7 @@ fn fit_measures_line(fit: &Fit) -> String {
     }
     format!(
         "log-likelihood {}, AIC {}, BIC {}",
-        fixed_grouped(fit.log_likelihood, 1),
+        fixed_grouped(log_likelihood, 1),
         fixed_grouped(aic, 1),
         fixed_grouped(bic, 1)
     )
@@ -790,16 +798,23 @@ pub fn vcov(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
 pub fn fit_measures(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     match receiver(ctx, &args, "fit_measures")? {
         Receiver::Fit(fit) => {
-            let (aic, bic) = information_criteria(&fit);
             let measure =
                 |x: Option<f64>| x.filter(|v| !v.is_nan()).map_or(Value::Na, Value::Float);
+            // `NA` in the three of a fit that is essentially perfect (open decision #375).
+            let likelihood = likelihood_measures(&fit);
             let mut fields = vec![
                 (
                     "log_likelihood".to_string(),
-                    Value::Float(fit.log_likelihood),
+                    likelihood.map_or(Value::Na, |l| Value::Float(l.0)),
                 ),
-                ("aic".to_string(), Value::Float(aic)),
-                ("bic".to_string(), Value::Float(bic)),
+                (
+                    "aic".to_string(),
+                    likelihood.map_or(Value::Na, |l| Value::Float(l.1)),
+                ),
+                (
+                    "bic".to_string(),
+                    likelihood.map_or(Value::Na, |l| Value::Float(l.2)),
+                ),
             ];
             match fit.likelihood.as_deref() {
                 None => {

@@ -64,7 +64,7 @@ standard errors: classical
   x        0.0000      0.0000        NA        NA   [0.0000, 0.0000]
 
 R² within NA, R² overall 1.000
-note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)
+note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 2)
 ----
 reg: y ~ x, fe: `my var`
 N = 6 (no singletons)

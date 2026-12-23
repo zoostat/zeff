@@ -30,7 +30,7 @@ frame it draws from holds, for each row the fit used, its `leverage`, its `stude
 residual, its `cooks_distance` and its `row`, the number of the row in the fitted frame.
 
 ## Missing values
-The rows the fit dropped for `NA` have no influence and are not drawn. A row whose leverage is one is fitted exactly, has no studentized residual and no distance, and is left out.
+The rows the fit dropped for `NA` have no influence and are not drawn. A row whose leverage is one is fitted exactly, has no studentized residual and no distance, and is left out. A fit that is essentially perfect has neither in any row, and the plot says so (Z0401).
 
 ## Details
 The leverage h is the diagonal of the hat matrix. For a regression by least squares the

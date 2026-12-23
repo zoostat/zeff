@@ -768,7 +768,7 @@ fn the_information_criteria_count_the_absorbed_parameters() {
     .unwrap();
     assert!(fit.absorbed_parameters > 0, "{}", fit.absorbed_parameters);
     let parameters = (fit.terms.len() + fit.absorbed_parameters) as f64 + 1.0;
-    let (aic, bic) = zeff_results::interface::information_criteria(&fit);
+    let (_, aic, bic) = zeff_results::interface::likelihood_measures(&fit).unwrap();
     assert!(
         close(
             aic,

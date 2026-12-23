@@ -128,9 +128,7 @@ expression: record()
   least: estimates 11.7, standard deviations 12.7, all 11.7
 
 ## lls · Wampler1
-  | warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 21) (line 2)
-  |   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
-  | note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)
+  | note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 2)
   certified value                                       NIST                      Zeff   LRE
   B0 estimate                                            1e0      9.999999992236666e-1   9.1
   B0 standard deviation                                  0e0      2.78788206868419e-10   9.6
@@ -154,7 +152,7 @@ expression: record()
   least: estimates 9.1, standard deviations 9.5, all 9.1
 
 ## lls · Wampler2
-  | note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)
+  | note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 2)
   certified value                                       NIST                      Zeff   LRE
   B0 estimate                                            1e0      9.999999999999867e-1  13.9
   B0 standard deviation                                  0e0     4.817740772623598e-15  14.3

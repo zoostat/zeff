@@ -249,12 +249,18 @@ pub fn influence_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fa
     };
     let found = influence_of(&fit).map_err(|why| internal(ctx, &why))?;
     if found.row.is_empty() {
-        // Two ways to have nothing to draw: too few rows to estimate the error without one,
-        // and residuals that are all nought.
+        // Three ways to have nothing to draw: too few rows to estimate the error without one,
+        // a fit that is essentially perfect, whose residuals are rounding (open decision
+        // #375), and residuals that are all nought.
         let (message, help) = if fit.df_residual <= 1 {
             (
                 "no row of this fit has a studentized residual: the fit leaves no residual degrees of freedom to estimate the error without a row",
                 "the plot needs at least two more rows than the model has coefficients",
+            )
+        } else if zeff_results::summary::essentially_perfect(&fit) {
+            (
+                "no row of this fit has a studentized residual: the fit is essentially perfect, so its residuals are rounding and nothing more",
+                "a fit that passes through every row has no row that moves it. `fit.influence()` gives the leverages",
             )
         } else {
             (

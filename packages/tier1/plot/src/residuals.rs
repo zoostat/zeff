@@ -116,6 +116,10 @@ impl Parts {
 /// Pearson and deviance residuals of a `glm`. Under frequency weights a row stands for `w`
 /// observations, each with the leverage `h / w` and the residual of one observation, as the
 /// influence measures have them and as R computes them on the rows written out.
+///
+/// A fit that is essentially perfect has no standardized residual in any row (open decision
+/// #375): its residuals and its residual standard error are rounding, and so is their ratio.
+/// Its residuals stand as they are.
 pub fn parts(fit: &Fit, kind: Option<ResidualKind>) -> Result<Parts, String> {
     let n = fit.residuals.len();
     let frequency = matches!(
@@ -155,8 +159,15 @@ pub fn parts(fit: &Fit, kind: Option<ResidualKind>) -> Result<Parts, String> {
                 (Some(w), false) => w.get(row).copied().unwrap_or(1.0),
                 _ => 1.0,
             };
+            let perfect = zeff_results::summary::essentially_perfect(fit);
             let standardized = (0..n)
-                .map(|row| over(fit.residuals[row] * weight(row).sqrt() / fit.sigma, row))
+                .map(|row| {
+                    if perfect {
+                        f64::NAN
+                    } else {
+                        over(fit.residuals[row] * weight(row).sqrt() / fit.sigma, row)
+                    }
+                })
                 .collect();
             Ok(Parts {
                 fitted: fit.fitted.clone(),
@@ -560,6 +571,17 @@ pub fn residual_plot(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fai
                 .in_file(ctx.script)
                 .primary(ctx.span_of(FIT), "a fit with several effects in `fe:`")
                 .help("`kind: fitted` and `kind: histogram` draw its residuals as they are. With one effect in `fe:` every kind is drawn. Under several effects the leverage, and with it the standardized residuals, arrive with release 1.1"),
+            );
+        }
+        if zeff_results::summary::essentially_perfect(&fit) {
+            return fail(
+                Diagnostic::error(
+                    "Z0401",
+                    "no row of this fit has a standardized residual: the fit is essentially perfect, so its residuals are rounding and nothing more",
+                )
+                .in_file(ctx.script)
+                .primary(ctx.span_of(FIT), "a fit that leaves nothing to standardize")
+                .help("`kind: fitted` draws the residuals as they are, against the fitted values"),
             );
         }
         fail(

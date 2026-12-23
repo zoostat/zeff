@@ -15,6 +15,12 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   with such a parameter meets it; at every parameter of 0.01 or more the function is within its
   class. A direct method is proposed for 0.12.0 (open decision #444). (Since 0.3.0; found at
   0.11.0.)
+- **An exact fit by `ivreg` has no note and prints figures that are rounding.** `reg` notes a fit
+  whose residual variance is rounding as essentially perfect and gives `NA` for the figures made
+  of its residuals (open decision #375). `ivreg` does neither: a structural equation that fits
+  exactly prints standard errors of 0.0000, t values near 1e15 and a log-likelihood made of the
+  rounding, as `feols` of fixest 0.14.2 does. The same rule and note for `ivreg` and its first
+  stages are proposed for 0.12.0 (open decision #445). (Since 0.8.0; found at 0.11.0.)
 ## As of 0.10.0
 
 - **Causal graphs are held to their definitions, not to another program.** dagitty, the R package
@@ -100,14 +106,6 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   the inch, as the themes of print are. A causal graph under `screen` takes the ground and the inks
   and keeps its own colours of nodes (#365). An upright bar too short for a pixel shows as a fringe
   at the baseline (#374). (Since 0.10.0.)
-- **A fit that is essentially perfect prints figures that are rounding.** Where the residual
-  variance of a regression is nothing but rounding, `reg` says in a note that the standard errors
-  and t values say nothing. The measures of `influence` (for `y = [2, 2, 2, 2]` on a constant, four
-  studentized residuals of -1 and Cook's distances of 0.333), the standardized residuals that
-  `residual_plot` draws, and the log-likelihood, AIC and BIC of such a fit are made of the same
-  rounding and are printed without a word of their own. R gives `NaN` where its residuals come out
-  exactly nought and figures of the same kind as Zeff's where they do not. `NA` in each, with the
-  note naming them, at 0.11.0 (open decision #375). (Since 0.4.0; found at 0.10.0.)
 - **Frequency weights that stand for very many rows are refused in three places.** A total above
   2^53 (9,007,199,254,740,992), the largest count that is exact, is refused by every function that
   takes weights. `wilcoxon_test` and `kruskal_test` write every row out and refuse weights that
@@ -661,9 +659,12 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 - **An exactly perfect fit prints `Inf` t values.** When every residual is exactly zero (a
   constant outcome on an intercept, or data on an exact line in dyadic numbers) the standard
   errors are zero and the t values print as `Inf` with p < 0.001, under the note that the fit is
-  essentially perfect; an outcome whose squared mean underflows (values below about 1e-154) gets
-  the `Inf` without the note, since the rule's threshold is then zero. R prints the same
-  quantities. (Since 0.4.0.)
+  essentially perfect. R prints the same quantities. Until 0.10.0 an outcome of very small values
+  (fitted values below about 1e-139) got the `Inf` without the note, since the rule's threshold
+  was then nought; from 0.11.0 the rule follows the units and the note is given. An exact fit of an
+  outcome below about 1e-162 in size is still said in a second note to have no variation, with
+  `NA` for its R², because the total sum of squares is formed in the units of the data. (Since
+  0.4.0.)
 - **The Edgeworth series of Spearman's exact tail is pinned only by the stats package's
   comparison with R**, not by the kernel's own tests, so a mutation run against the kernel alone
   reports its lines as missed. (Since 0.4.0, step 22d; a gap in the kernel's tests to close.)
@@ -754,6 +755,18 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   0.1.0.)
 
 ## Resolved at 0.11.0
+
+- **A fit that is essentially perfect printed figures that were rounding.** Where the residual
+  variance of a regression is nothing but rounding, `reg` said in a note that the standard errors
+  and t values say nothing, and the measures of `influence` (for `y = [2, 2, 2, 2]` on a constant,
+  four studentized residuals of -1 and Cook's distances of 0.333), the standardized residuals that
+  `residual_plot` draws, and the log-likelihood, AIC and BIC of such a fit were made of the same
+  rounding and printed without a word of their own. Each is now `NA`, the plots of such residuals
+  say why they draw nothing, the warning W1006 is not judged of such a fit, and the note names
+  them all. R gives no number where its residuals come out exactly nought and figures of rounding
+  where they do not. The rule that finds such a fit lost its threshold for fitted values below
+  about 1e-139, so an exact fit of a very small outcome had no note: it is now applied in units
+  that follow the data. (From 0.4.0 to 0.10.0; open decision #375.)
 
 - **A wrong result, corrected.** From 0.4.0 to 0.10.0, `reg` printed a standard error of 0 and an
   infinite t for an estimate whose standard error had a square below 2.2e-308, the smallest normal

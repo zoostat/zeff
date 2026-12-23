@@ -1,6 +1,5 @@
 ---
 source: packages/tier2/regress/tests/reg.rs
-assertion_line: 658
 expression: all
 ---
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + exper^2 + female)
@@ -154,7 +153,7 @@ standard errors: classical
 R² NA, adjusted R² NA
 --- messages ---
 note: `c` has no variation, so R² is undefined (line 1)
-note: the fit is essentially perfect, so the standard errors and t values say nothing (line 1)
+note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 1)
 [exit 0]
 
 > dataset(wages).where(wage > 1e9).reg(wage ~ educ)
@@ -668,7 +667,7 @@ standard errors: classical
 R² 1.000, adjusted R² 1.000
 --- messages ---
 note: data/awkward_names.csv read as CSV: 3 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
-note: the fit is essentially perfect, so the standard errors and t values say nothing (line 3)
+note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 3)
 [exit 0]
 
 > let z = import("data/zero_variance.csv")
@@ -697,10 +696,10 @@ note: data/zero_variance.csv read as CSV: 4 rows × 3 variables, types guessed. 
 note: 1 value of constant_with_na read as NA: 1 empty cell (line 1)
 note: `big_constant` is collinear with the columns before it and was dropped (line 2)
 note: `constant` has no variation, so R² is undefined (line 2)
-note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)
+note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 2)
 note: `constant` is collinear with the columns before it and was dropped (line 3)
 note: `constant_with_na` has no variation, so R² is undefined (line 3)
-note: the fit is essentially perfect, so the standard errors and t values say nothing (line 3)
+note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 3)
 [exit 0]
 
 > import("data/level_symbols.csv").reg(y ~ category(grp))
@@ -797,7 +796,7 @@ standard errors: classical
 
 R² 1.000, adjusted R² 1.000
 --- messages ---
-note: the fit is essentially perfect, so the standard errors and t values say nothing (line 1)
+note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 1)
 [exit 0]
 
 > dataset(wages).add(zero = 0).reg(wage ~ educ + zero)

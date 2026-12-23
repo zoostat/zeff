@@ -66,7 +66,8 @@ though they may change the rows, which is then said.
 When any fit absorbs fixed effects, a `Fixed effects` row names each fit's effects, `none` for
 a fit without. The `R²` row then prints such a fit's R² within marked `(within)`, as section 10.2 of the Language Reference shows. When `r_squared_within` is asked for, `R²` is the
 overall form for every fit and `R² within` has its own row, empty for a fit without effects.
-AIC and BIC count the effects' parameters, as fixest does.
+AIC and BIC count the effects' parameters, as fixest does. Both are `NA` for a fit that `reg`
+notes as essentially perfect, as `fit_measures` gives them.
 
 A `glm` fit takes a column as a regression does, its stars from its z table. Its `R²` is
 McFadden's, marked `(McFadden)`, and its AIC and BIC count its coefficients alone. Regressions

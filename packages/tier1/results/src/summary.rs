@@ -253,6 +253,47 @@ pub fn linear_fit(design: &Design, fitted: &Fitted, vcov: &Matrix, setting: &Set
     }
 }
 
+/// What `reg` notes of a fit that is essentially perfect, and what its readers go by (open
+/// decision #375).
+pub const ESSENTIALLY_PERFECT: &str = "the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing";
+
+/// Whether `fit` is a regression by `reg` that is essentially perfect: its residual variance is
+/// rounding and nothing more. Every figure made of the residuals is then rounding too, so the
+/// readers of the fit ask here and give `NA` (open decision #375): the standardized and
+/// studentized residuals, Cook's distances, the log-likelihood and the criteria built on it.
+/// The question is asked of what the fit keeps, so a fit read back from a cache answers as
+/// the fit first made did.
+pub fn essentially_perfect(fit: &Fit) -> bool {
+    fit.method == "reg" && fit.df_residual > 0 && rounding_alone(fit.sigma, &fit.fitted)
+}
+
+/// R's rule for an essentially perfect fit (`summary.lm`): the residual variance below 1e-30 of
+/// the fitted values' scale, their squared mean plus their variance. No fitted value is no fit,
+/// and fitted values that are all nought have a scale of nought, which nothing is below.
+///
+/// The comparison is made in units that bring the largest fitted value into [1, 2), a power of
+/// two: every step of it follows the units exactly, so a fit of ordinary size is judged as it
+/// was, to the bit, and fitted values too small to square (below about 1e-139, where 1e-30 of
+/// their square is no number) are judged as the same values in any other unit.
+fn rounding_alone(sigma: f64, fitted: &[f64]) -> bool {
+    let largest = fitted.iter().fold(0.0_f64, |most, f| most.max(f.abs()));
+    if largest == 0.0 || !largest.is_finite() {
+        return false;
+    }
+    let unit = zeff_numeric::power_of_two_scale(largest);
+    let fitted: Vec<f64> = fitted.iter().map(|f| f * unit).collect();
+    let sigma = sigma * unit;
+    let n = fitted.len() as f64;
+    let mean = zeff_kernels::sum(&fitted) / n;
+    let squares: Vec<f64> = fitted.iter().map(|f| (f - mean) * (f - mean)).collect();
+    let variance = if n > 1.0 {
+        zeff_kernels::sum(&squares) / (n - 1.0)
+    } else {
+        0.0
+    };
+    sigma * sigma < (mean * mean + variance) * 1e-30
+}
+
 /// The fit value of a model fitted by maximum likelihood (release 0.9.0, step 5a): the z table
 /// of the estimates under the variance `vcov`, normal p-values and intervals, and under the
 /// table the log-likelihood, AIC and McFadden's R², then the deviance against the null
@@ -776,4 +817,127 @@ pub fn rows(n: usize) -> String {
         count(n as u64),
         if n == 1 { "row" } else { "rows" }
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::rounding_alone;
+
+    /// Two to the power `exponent`, from its bits.
+    fn two_to(exponent: i64) -> f64 {
+        f64::from_bits(((1023 + exponent) as u64) << 52)
+    }
+
+    /// The rule as R writes it, in the units of the fit.
+    fn plain(sigma: f64, fitted: &[f64]) -> bool {
+        let n = fitted.len() as f64;
+        let mean = zeff_kernels::sum(fitted) / n;
+        let squares: Vec<f64> = fitted.iter().map(|f| (f - mean) * (f - mean)).collect();
+        let variance = if n > 1.0 {
+            zeff_kernels::sum(&squares) / (n - 1.0)
+        } else {
+            0.0
+        };
+        sigma * sigma < (mean * mean + variance) * 1e-30
+    }
+
+    /// Fitted values −1, 0, 1 have mean zero and variance one, so the threshold is 1e-30 of the
+    /// residual variance: a divisor of the variance other than n − 1 (n + 1, n, or a product)
+    /// moves it to 0.5, 0.667 or 4 times that.
+    #[test]
+    fn the_threshold_is_the_squared_mean_plus_the_variance_over_n_minus_one() {
+        let fitted = [-1.0, 0.0, 1.0];
+        assert!(rounding_alone((0.9e-30_f64).sqrt(), &fitted));
+        assert!(!rounding_alone((1.1e-30_f64).sqrt(), &fitted));
+        // The mean's share: constant fitted values of 10 have no variance and a squared mean of
+        // a hundred.
+        let constant = [10.0, 10.0, 10.0];
+        assert!(rounding_alone((99e-30_f64).sqrt(), &constant));
+        assert!(!rounding_alone((101e-30_f64).sqrt(), &constant));
+    }
+
+    /// One fitted value has no variance, not a division of zero by zero, and no fitted value
+    /// is no fit.
+    #[test]
+    fn one_fitted_value_has_a_variance_of_zero() {
+        assert!(rounding_alone((3e-30_f64).sqrt(), &[2.0]));
+        assert!(!rounding_alone((5e-30_f64).sqrt(), &[2.0]));
+        assert!(!rounding_alone(0.0, &[]));
+    }
+
+    /// An outcome of zeros fits with fitted values of zero and a residual variance of zero:
+    /// its scale is zero, and R's comparison is strict, so `summary.lm` gives no warning for
+    /// it and nor does the rule here; the note that the outcome has no variation covers it.
+    /// Constant fitted values that are not zero, with a residual variance of zero, are perfect.
+    /// Fitted values that are no numbers are no fit to judge.
+    #[test]
+    fn an_outcome_of_zeros_is_not_called_perfect() {
+        assert!(!rounding_alone(0.0, &[0.0, 0.0, 0.0]));
+        assert!(rounding_alone(0.0, &[5.0, 5.0, 5.0]));
+        assert!(!rounding_alone(0.0, &[f64::INFINITY, 1.0]));
+        assert!(!rounding_alone(0.0, &[f64::NAN, 1.0]));
+    }
+
+    /// The rule follows the units. In units of a power of two from 2^-960 to 2^960 the fits on
+    /// either side of the line stay on their side, where the plain comparison loses the
+    /// threshold below about 1e-139 and has an infinite one above about 1e154. Fitted values
+    /// of 1e-200 with no residual at all are perfect, and with residuals of their own size
+    /// are not.
+    #[test]
+    fn the_rule_is_the_same_in_any_units() {
+        for exponent in [-960, -500, -470, -463, -300, -1, 0, 1, 300, 470, 512, 960] {
+            let unit = two_to(exponent);
+            let spread = [-unit, 0.0, unit];
+            assert!(
+                rounding_alone((0.9e-30_f64).sqrt() * unit, &spread),
+                "2^{exponent}"
+            );
+            assert!(
+                !rounding_alone((1.1e-30_f64).sqrt() * unit, &spread),
+                "2^{exponent}"
+            );
+            let constant = [10.0 * unit, 10.0 * unit, 10.0 * unit];
+            assert!(
+                rounding_alone((99e-30_f64).sqrt() * unit, &constant),
+                "2^{exponent}"
+            );
+            assert!(
+                !rounding_alone((101e-30_f64).sqrt() * unit, &constant),
+                "2^{exponent}"
+            );
+        }
+        assert!(rounding_alone(0.0, &[1e-200, 2e-200, 3e-200]));
+        assert!(!plain(0.0, &[1e-200, 2e-200, 3e-200]));
+        assert!(!rounding_alone(1e-200, &[1e-200, 2e-200, 3e-200]));
+        assert!(rounding_alone(1e-216, &[1e-200, 2e-200, 3e-200]));
+        assert!(!rounding_alone(1e-214, &[1e-200, 2e-200, 3e-200]));
+    }
+
+    /// For fits of ordinary size the rule is the plain comparison, to the answer, on both
+    /// sides of the line and at it: residual scales from far below the threshold to far above,
+    /// about fitted values of many sizes and spreads.
+    #[test]
+    fn a_fit_of_ordinary_size_is_judged_as_the_plain_comparison_judges_it() {
+        let sets: [&[f64]; 7] = [
+            &[-1.0, 0.0, 1.0],
+            &[10.0, 10.0, 10.0],
+            &[0.1, 0.4, 0.7, 1.6],
+            &[1250.0, -3.5e-7, 88.25, 0.0, 17.0],
+            &[2.0],
+            &[1e-40, 3e-40, -2e-40],
+            &[1e60, 1e60, 1.5e60, 9e59],
+        ];
+        let mut both = [0usize; 2];
+        for fitted in sets {
+            let largest = fitted.iter().fold(0.0_f64, |m, f| m.max(f.abs()));
+            for step in 0..400 {
+                // From 1e-20 to 1e-10 of the largest fitted value, through the line near 1e-15.
+                let sigma = largest * 1e-20 * 1.059_253_725_177_289_f64.powi(step);
+                let judged = rounding_alone(sigma, fitted);
+                assert_eq!(judged, plain(sigma, fitted), "{fitted:?} at {sigma:e}");
+                both[usize::from(judged)] += 1;
+            }
+        }
+        assert!(both[0] > 500 && both[1] > 500, "{both:?}");
+    }
 }

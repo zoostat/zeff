@@ -11,7 +11,7 @@ use zeff_core::value::{Align, Fit, FollowUp, Table, TestResult, Value};
 use zeff_diagnostics::{Diagnostic, count};
 
 use zeff_results::comparable::{apart, labelled, labels};
-use zeff_results::interface::information_criteria;
+use zeff_results::interface::likelihood_measures;
 
 const FITS: usize = 0;
 const STATS: usize = 1;
@@ -357,18 +357,19 @@ pub fn report(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 }
                 f.r_squared_within.map_or(String::new(), |r| fixed(r, 3))
             }),
-            // Nor a likelihood: its residuals are not those of a least-squares fit.
+            // Nor a likelihood: its residuals are not those of a least-squares fit. A fit
+            // that is essentially perfect has `NA` in both, as it has where it has no R².
             "aic" => statistic_row("AIC", &|f| {
                 if f.instrumented.is_some() {
                     return String::new();
                 }
-                fixed(information_criteria(f).0, 1)
+                likelihood_measures(f).map_or("NA".to_string(), |l| fixed(l.1, 1))
             }),
             "bic" => statistic_row("BIC", &|f| {
                 if f.instrumented.is_some() {
                     return String::new();
                 }
-                fixed(information_criteria(f).1, 1)
+                likelihood_measures(f).map_or("NA".to_string(), |l| fixed(l.2, 1))
             }),
             _ => {}
         }

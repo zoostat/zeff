@@ -83,7 +83,9 @@ without weights). That is the leverage with the indicators written out, so `se: 
 `influence()` and the warning W1006 are as without `fe:`. With several effects they wait for
 release 1.1 (Z0410, Z0304). A fit whose residual variance is below 1e-30 of the fitted values' scale
 is noted as essentially perfect, which is R's rule, since its standard errors are then rounding
-alone. After every fit the residuals are checked to be orthogonal to the regressors and the
+alone. So is every figure made of its residuals, and those are `NA`. They are the distances and
+studentized residuals of `influence()`, the standardized residuals of `residual_plot`, and the
+log-likelihood, AIC and BIC. The warning W1006 is not judged of such a fit. After every fit the residuals are checked to be orthogonal to the regressors and the
 variance matrix to be symmetric with no negative variance, and the demeaning to have converged,
 a failure being an internal error rather than a result. The built-in `wages` recovers its generating model: the return to schooling
 of 0.074 lies inside the interval of the pooled regression with errors clustered by worker, which the test suite checks. The textbook regressions on Wooldridge's `wage1` and `wage2` agree

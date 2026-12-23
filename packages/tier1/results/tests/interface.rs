@@ -13,7 +13,7 @@ use zeff_core::value::{Fit, Frame, Value};
 use zeff_data::csv::{CsvOptions, read_csv};
 use zeff_diagnostics::{Diagnostic, Source, Sources, Span};
 use zeff_results::interface::{
-    ci, estimates, information_criteria, n_obs, p_values, standardized, std_errors,
+    ci, estimates, likelihood_measures, n_obs, p_values, standardized, std_errors,
 };
 use zeff_testkit::{formula, root, run};
 
@@ -417,7 +417,9 @@ fn the_interface_agrees_with_r_on_every_reference_fit() {
             }
         }
         {
-            let (aic, bic) = information_criteria(&fit);
+            let (log_likelihood, aic, bic) =
+                likelihood_measures(&fit).expect("a fit that is not perfect");
+            assert_eq!(log_likelihood.to_bits(), fit.log_likelihood.to_bits());
             let (aic_r, bic_r) = (number(&case["aic"]), number(&case["bic"]));
             held(
                 &of_summary,
@@ -996,16 +998,56 @@ fn the_boundaries_of_fit_measures() {
         outcome.output.stdout
     );
     assert!(
-        outcome
-            .output
-            .stderr
-            .contains("note: the fit is essentially perfect"),
+        outcome.output.stderr.contains(
+            "note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing"
+        ),
         "{}",
         outcome.output.stderr
     );
+    // Its likelihood is the logarithm of a residual sum of squares that is rounding, and it
+    // and the criteria built on it are `NA` (open decision #375), each as a number that can
+    // be asked for.
+    assert!(
+        outcome
+            .output
+            .stdout
+            .starts_with("log_likelihood: NA\naic: NA\nbic: NA\nr_squared: 1\nadjusted: 1\n"),
+        "{}",
+        outcome.output.stdout
+    );
     record.edge(
         script,
-        "R-squared is 1, with a note that the fit is essentially perfect",
+        "R-squared is 1 and the log-likelihood, AIC and BIC are NA, with a note that the fit is essentially perfect",
+    );
+    let asked = "let m = frame(y = [1, 2, 3, 4, 5], x = [2, 4, 6, 8, 10]).reg(y ~ x)\nprint(is_missing(m.fit_measures().aic))\nprint(is_missing(m.fit_measures().bic))\nprint(is_missing(m.fit_measures().log_likelihood))\nprint(m.summary(fit_measures: true))\n";
+    let outcome = run(asked);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert!(
+        outcome.output.stdout.starts_with("true\ntrue\ntrue\n"),
+        "{}",
+        outcome.output.stdout
+    );
+    assert!(
+        outcome
+            .output
+            .stdout
+            .contains("\nR² 1.000, adjusted R² 1.000\nlog-likelihood NA, AIC NA, BIC NA\n"),
+        "{}",
+        outcome.output.stdout
+    );
+    zeff_validation::check("summary of a result", "r/regression.json", "edge cases").edge(
+        "frame(y = [1, 2, 3, 4, 5], x = [2, 4, 6, 8, 10]).reg(y ~ x).summary(fit_measures: true)",
+        "the line of fit measures reads NA for the log-likelihood, AIC and BIC of a fit that is essentially perfect",
+    );
+    // The same line with one value moved is no perfect fit, and has all three.
+    let script = "frame(y = [1, 2, 3, 4, 5.5], x = [2, 4, 6, 8, 10]).reg(y ~ x).fit_measures()";
+    let outcome = run(&format!("{script}\n"));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert!(
+        !outcome.output.stdout.contains("NA") && !outcome.output.stderr.contains("perfect"),
+        "{}{}",
+        outcome.output.stdout,
+        outcome.output.stderr
     );
 
     let script = "frame(x = [1, 2, 3, 5, 8]).t_test(x, mu: 2).fit_measures()";

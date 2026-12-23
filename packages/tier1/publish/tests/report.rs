@@ -459,3 +459,34 @@ fn the_lines_reach_every_export_of_the_table() {
         edge.edge(case, outcome);
     }
 }
+
+/// A fit that `reg` notes as essentially perfect has no log-likelihood to speak of, since its
+/// residual sum of squares is rounding, and the rows `AIC` and `BIC` read `NA` in its column
+/// as `fit_measures` gives them (open decision #375). The fit beside it keeps its figures, and
+/// the fit's note stands under the table.
+#[test]
+fn a_fit_that_is_essentially_perfect_has_na_for_its_criteria() {
+    let out = printed(
+        "let d = frame(x = [1.0, 2.0, 3.0, 5.0], noisy = [0.4, 0.71, 0.98, 1.62]).add(z = 0.1 + 0.3 * x)\nreport([d.reg(z ~ x), d.reg(noisy ~ x)], stats: [n_obs, r_squared, aic, bic])\n",
+        &[],
+    );
+    let row = |name: &str| -> Vec<String> {
+        out.lines()
+            .find(|line| line.trim_start().starts_with(name))
+            .unwrap_or_else(|| panic!("no row {name}: {out}"))
+            .split_whitespace()
+            .map(str::to_string)
+            .collect()
+    };
+    assert_eq!(row("AIC"), ["AIC", "NA", "-17.0"], "{out}");
+    assert_eq!(row("BIC"), ["BIC", "NA", "-18.8"], "{out}");
+    assert_eq!(row("R²"), ["R²", "1.000", "0.999"], "{out}");
+    assert!(
+        out.contains("(1) note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing\n"),
+        "{out}"
+    );
+    zeff_validation::check("report", zeff_validation::STORED, "edge cases").edge(
+        "a fit that is essentially perfect beside one that is not, with `stats: [n_obs, r_squared, aic, bic]`",
+        "the rows AIC and BIC read NA in its column, and its note stands under the table",
+    );
+}

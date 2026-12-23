@@ -4,26 +4,15 @@ expression: all
 ---
 > let d = frame(x = [1.0, 2.0, 3.0, 4.0, 5.0], y = [3.0, 5.0, 7.0, 9.0, 11.0])
 d.reg(y ~ x).influence_plot()
-plot: studentized against leverage
-
-  axis   title                   scale    limits                breaks
-  x      leverage                linear   0.184 to 0.648        0.2, 0.3, 0.4, 0.5, 0.6
-  y      studentized residuals   linear   -2.49023 to 2.50833   -2, -1, 0, 1, 2
-
-  aesthetic   title             scale   values          shown as
-  size        Cook's distance   sqrt    0 to 0.459184   by area, up to 18 across
-
-  layer   mark     data            marks   settings
-      1   hline    the frame           1   at 0, width 0.5, style dashed
-      2   hline    the frame           1   at -2, width 0.5, style dashed
-      3   hline    the frame           1   at 2, width 0.5, style dashed
-      4   points   the frame           4   size by cooks_distance, alpha 0.5
-      5   text     its own frame       3   label row, size 8, nudge 0, 10
-warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 2) (line 2)
-  = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
-note: the fit is essentially perfect, so the standard errors and t values say nothing (line 2)
-note: 3 rows with cooks_distance of 0 are drawn with no size (line 2)
-[exit 0]
+note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 2)
+error[Z0401]: no row of this fit has a studentized residual: the fit is essentially perfect, so its residuals are rounding and nothing more
+ --> scripts/main.zeff:2:1
+  |
+2 | d.reg(y ~ x).influence_plot()
+  | ^^^^^^^^^^^^ a fit with nothing to weigh
+  |
+  = help: a fit that passes through every row has no row that moves it. `fit.influence()` gives the leverages
+[exit 1]
 
 > let d = frame(x = [1.0, 2.0, 3.0, 4.0], y = [0.0, 0.0, 0.0, 0.0])
 d.reg(y ~ x).influence_plot()

@@ -72,18 +72,20 @@ r_squared: NA
 adjusted: NA
 --- messages ---
 note: `c` has no variation, so R² is undefined (line 1)
-note: the fit is essentially perfect, so the standard errors and t values say nothing (line 1)
+note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 1)
 [exit 0]
 
 > dataset(wages).add(y2 = 3 * educ + 1).reg(y2 ~ educ).influence().summary([leverage, cooks_distance, studentized])
 summary: frame
 
-  variable              N   missing     mean      sd      min     max
-  leverage         18,412         0    0.000   0.000    0.000   0.000
-  cooks_distance   18,412         0    0.000   0.000    0.000   0.000
-  studentized      18,412         0   -0.941   0.338   -1.063   0.000
+  variable              N   missing    mean      sd     min     max
+  leverage         18,412         0   0.000   0.000   0.000   0.000
+  cooks_distance        0    18,412      NA      NA      NA      NA
+  studentized           0    18,412      NA      NA      NA      NA
 --- messages ---
-note: the fit is essentially perfect, so the standard errors and t values say nothing (line 1)
+note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 1)
+warning[W0201]: all 18,412 rows have NA in cooks_distance: its statistics are NA (line 1)
+warning[W0201]: all 18,412 rows have NA in studentized: its statistics are NA (line 1)
 [exit 0]
 
 > dataset(wages).r_squared()

@@ -578,3 +578,37 @@ fn a_standard_error_whose_square_is_lost_is_refused() {
     assert_eq!(code, 0, "{err}");
     assert!(out.contains("d=0") && out.contains("Inf"), "{out}");
 }
+
+/// The rule of an essentially perfect fit follows the units (release 0.11.0, step 52b; open
+/// decision #375). It compares the residual variance with 1e-30 of the fitted values' scale,
+/// their squared mean plus their variance, and until this step it formed those squares in the
+/// units of the data: for fitted values below about 1e-139 the threshold was no number, and an
+/// exact fit of such an outcome was printed with t values of `Inf` and without the note. The
+/// comparison is now made in units that bring the largest fitted value near one, so the same
+/// line is noted as perfect at any size, with `NA` for the figures made of its residuals.
+#[test]
+fn an_exact_fit_is_noted_as_perfect_whatever_its_units() {
+    let note = "note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing";
+    for unit in ["1e-300", "1e-200", "1e-150", "1e-100", "1", "1e100"] {
+        let (code, out, err) = said(&format!(
+            "let d = frame(x = [1.0, 2.0, 3.0, 5.0]).add(z = (0.1 + 0.3 * x) * {unit})\nlet k = d.reg(z ~ x)\nprint(is_missing(k.fit_measures().log_likelihood))\nprint(is_missing(k.fit_measures().aic))\nprint(n_missing(k.influence()[\"studentized\"]))\nprint(n_missing(k.influence()[\"cooks_distance\"]))\nprint(n_missing(k.influence()[\"leverage\"]))\n"
+        ));
+        assert_eq!(code, 0, "{unit}: {err}");
+        assert_eq!(err.matches(note).count(), 1, "{unit}: {err}");
+        assert!(!err.contains("W1006"), "{unit}: {err}");
+        assert_eq!(out, "true\ntrue\n4\n4\n0\n", "{unit}");
+        zeff_validation::check("reg", zeff_validation::STORED, "edge cases").edge(
+            &format!("z = (0.1 + 0.3 x) × {unit} fitted on x, an exact line"),
+            "fitted, with the note of an essentially perfect fit, and NA for its log-likelihood, AIC, Cook's distances and studentized residuals",
+        );
+    }
+    // A line that is not exact has no note at any of these sizes that it can be fitted at.
+    for unit in ["1e-100", "1", "1e100"] {
+        let (code, out, err) = said(&format!(
+            "let d = frame(x = [1.0, 2.0, 3.0, 5.0], e = [0.0, 0.01, -0.02, 0.02]).add(z = (0.1 + 0.3 * x + e) * {unit})\nlet k = d.reg(z ~ x)\nprint(is_missing(k.fit_measures().aic))\nprint(n_missing(k.influence()[\"studentized\"]))\n"
+        ));
+        assert_eq!(code, 0, "{unit}: {err}");
+        assert!(!err.contains("essentially perfect"), "{unit}: {err}");
+        assert_eq!(out, "false\n0\n", "{unit}");
+    }
+}

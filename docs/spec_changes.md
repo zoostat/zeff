@@ -2583,3 +2583,9 @@ No normative text changes now.
 The row of Z0803 gains two cases, as #362 left for 0.11.0: an estimate whose standard error has a square no number holds though the residuals can be squared, and, under robust or clustered standard errors, a regressor whose products with the residuals have lost their digits. Before, the first was printed as a standard error of 0 or of infinity. The second is the one corner left once the sandwich is formed in scaled units, which corrects robust standard errors that were wrong where the outcome and a regressor were both in very small units.
 
 #362's row and entry say that its last part is built: the refusal above, and `variance` of values too small to square giving `NA` with W0205, the mirror of the large end, taken under the standing instruction and the owner's to overturn.
+
+## 23 December 2026 — zeff_open_decisions.md, #375 built and #445, new (release 0.11.0, step 52b)
+
+No normative text changes. #375's row and entry say that it is built as recommended (option A): `NA` for Cook's distances, studentized and standardized residuals, the log-likelihood, AIC and BIC of a fit that `reg` notes as essentially perfect, the note naming them, the warning W1006 not judged of such a fit, and the rule made to follow the units of the data.
+
+#445 is new and open: an exact fit by `ivreg` gets no such note and prints figures of rounding, as fixest does. Recommended A, the rule and note of `reg` for `ivreg` and its first stages at 0.12.0.

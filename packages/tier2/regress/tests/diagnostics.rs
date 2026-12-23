@@ -409,3 +409,142 @@ fn a_row_whose_removal_leaves_a_perfect_fit_has_no_studentized_residual() {
         "that row has leverage 0.25 and Cook's distance 1, and NA for its studentized residual; the other rows' measures are finite",
     );
 }
+
+/// A fit that `reg` notes as essentially perfect has residuals that are rounding and nothing
+/// more, and so are its Cook's distances and studentized residuals: every row has `NA` in both
+/// and its leverage, which is the design's (open decision #375). R gives no number where its
+/// residuals come out exactly nought (a constant on an intercept) and figures made of the
+/// rounding where they do not (an exact line: studentized residuals of 0.48, 0.26, -13.57 and
+/// 2.24 in R 4.6.0). The warning W1006, a measure of the same kind, is not judged of such a
+/// fit. The same regressor with an outcome that is no exact line has every measure and its
+/// warning.
+#[test]
+fn an_essentially_perfect_fit_has_its_leverages_and_no_other_measure() {
+    let perfect = |fit: &Fit| {
+        fit.notes
+            .iter()
+            .any(|note| note == zeff_results::summary::ESSENTIALLY_PERFECT)
+    };
+    let constant = small(&[("y", &[2.0, 2.0, 2.0, 2.0])]);
+    let fit = fit_with(&constant, "y ~ 1", &Options::default());
+    assert!(perfect(&fit), "{:?}", fit.notes);
+    for (h, cooks, studentized) in measures(&fit) {
+        assert!(same(h, 0.25, 1e-12, 0.0), "{h}");
+        assert!(
+            cooks.is_nan() && studentized.is_nan(),
+            "{cooks} {studentized}"
+        );
+    }
+    let x = [1.0, 2.0, 3.0, 5.0];
+    let z: Vec<f64> = x.iter().map(|x| 0.1 + 0.3 * x).collect();
+    let line = small(&[
+        ("z", &z),
+        ("x", &x),
+        ("w", &[1.0, 2.0, 1.0, 3.0]),
+        ("noisy", &[0.4, 0.71, 0.98, 1.62]),
+    ]);
+    let fit = fit_with(&line, "z ~ x", &Options::default());
+    assert!(perfect(&fit), "{:?}", fit.notes);
+    assert!(
+        fit.residuals.iter().any(|e| *e != 0.0),
+        "the residuals keep their rounding: {:?}",
+        fit.residuals
+    );
+    assert!(fit.warnings.is_empty(), "{:?}", fit.warnings);
+    // 1/n + (x − x̄)² / Sxx, which are R's `hatvalues`.
+    let leverage = [0.6, 11.0 / 35.0, 9.0 / 35.0, 29.0 / 35.0];
+    for ((h, cooks, studentized), expected) in measures(&fit).into_iter().zip(leverage) {
+        assert!(same(h, expected, 1e-12, 0.0), "{h} {expected}");
+        assert!(
+            cooks.is_nan() && studentized.is_nan(),
+            "{cooks} {studentized}"
+        );
+    }
+    // Under analytic weights the leverage is w (1/W + (x − x̄)² / Sxx), with the weighted mean
+    // and sum of squares; under frequency weights each observation of a row has that over w.
+    let weighted = [
+        1.0 / 7.0 + 256.0 / 854.0,
+        2.0 * (1.0 / 7.0 + 81.0 / 854.0),
+        1.0 / 7.0 + 4.0 / 854.0,
+        3.0 * (1.0 / 7.0 + 144.0 / 854.0),
+    ];
+    for (kind, copies) in [("analytic", [1.0; 4]), ("frequency", [1.0, 2.0, 1.0, 3.0])] {
+        let fit = fit_with(
+            &line,
+            "z ~ x",
+            &Options {
+                weights: Some("w"),
+                weight_type: Some(kind),
+                ..Options::default()
+            },
+        );
+        assert!(perfect(&fit), "{kind}: {:?}", fit.notes);
+        assert!(fit.warnings.is_empty(), "{kind}: {:?}", fit.warnings);
+        for (row, (h, cooks, studentized)) in measures(&fit).into_iter().enumerate() {
+            assert!(
+                same(h, weighted[row] / copies[row], 1e-12, 0.0),
+                "{kind}: {h}"
+            );
+            assert!(
+                cooks.is_nan() && studentized.is_nan(),
+                "{kind}: {cooks} {studentized}"
+            );
+        }
+    }
+    // The frame of `influence`: the leverages, and `NA` in the other two.
+    let Value::Frame(frame) = call(influence, &fit_with(&line, "z ~ x", &Options::default()))
+    else {
+        panic!("not a frame")
+    };
+    for (name, missing) in [("leverage", 0), ("cooks_distance", 4), ("studentized", 4)] {
+        let column = frame.table.column(name).unwrap();
+        let found = (0..4).filter(|row| column.is_na(*row)).count();
+        assert_eq!(found, missing, "{name}");
+    }
+    // No exact line: every measure is a number, and the rows that drive a coefficient are
+    // named.
+    let fit = fit_with(&line, "noisy ~ x", &Options::default());
+    assert!(!perfect(&fit), "{:?}", fit.notes);
+    for ((h, cooks, studentized), expected) in measures(&fit).into_iter().zip(leverage) {
+        assert!(same(h, expected, 1e-12, 0.0), "{h} {expected}");
+        assert!(
+            cooks.is_finite() && studentized.is_finite(),
+            "{cooks} {studentized}"
+        );
+    }
+    assert!(
+        fit.warnings.iter().any(|w| w.contains("W1006")),
+        "{:?}",
+        fit.warnings
+    );
+    let record = zeff_validation::check("influence", REFERENCE, "edge cases");
+    record.edge(
+        "a constant of 2 on an intercept alone, a fit that is essentially perfect",
+        "every row has leverage 0.25 and NA for Cook's distance and the studentized residual, as R gives no number",
+    );
+    record.edge(
+        "z = 0.1 + 0.3 x fitted on x, a fit that is essentially perfect whose residuals keep their rounding, without weights and under analytic and frequency weights",
+        "every row has its leverage, R's hatvalues, and NA for Cook's distance and the studentized residual, where R prints figures made of the rounding",
+    );
+    zeff_validation::check("reg", REFERENCE, "edge cases").edge(
+        "z = 0.1 + 0.3 x fitted on x, a fit that is essentially perfect",
+        "fitted, with the note that its standard errors, t values, measures of influence and likelihood say nothing, and with no warning of an observation that drives a coefficient",
+    );
+}
+
+/// The rule of an essentially perfect fit is `reg`'s. A structural equation that `ivreg` fits
+/// exactly gets no note and keeps its measures of fit, as it has since 0.8.0 and as `feols` of
+/// fixest 0.14.2 prints such a fit; whether it takes the rule is open decision #445.
+#[test]
+fn an_exact_fit_by_instrumental_variables_is_not_judged_by_the_rule() {
+    let outcome = run(
+        "let d = frame(x = [1.0, 2.0, 3.0, 5.0, 4.0, 7.0], v = [1.5, 1.0, 3.5, 4.0, 4.5, 8.0]).add(z = 0.1 + 0.3 * x)\nlet k = d.ivreg(z ~ x, instruments: x ~ v)\nprint(is_missing(k.fit_measures().log_likelihood))\nprint(is_missing(k.fit_measures().aic))\nprint(k.fit_measures().r_squared)\n",
+    );
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout, "false\nfalse\n1\n");
+    assert!(
+        !outcome.output.stderr.contains("essentially perfect"),
+        "{}",
+        outcome.output.stderr
+    );
+}

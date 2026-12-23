@@ -14,7 +14,9 @@ Gives three measures for each row of the frame a regression was fitted on. They 
 left out, scaled) and its externally studentized residual. That residual is scaled by the error
 variance estimated without the row. The result is a frame of the fitted frame's full length with `NA` in the rows the fit dropped, so
 that `wages.add(h = m.influence()["leverage"])` lines up. A row of leverage one has no distance
-and no studentized residual. Like `influence.measures` in R and `predict, cooksd` and
+and no studentized residual. Nor has any row of a fit that `reg` notes as essentially perfect.
+Its residuals are rounding and nothing more, so a ratio of two of them measures nothing. Its
+leverages are given. Like `influence.measures` in R and `predict, cooksd` and
 `predict, rstudent` in Stata. The warning W1006 names the rows whose removal moves an estimate by
 more than its standard error. With one effect in `fe:` the measures are those of the fit with the
 effect's indicators written out, the levels counted among the parameters. A fit with several
@@ -27,7 +29,7 @@ effects is refused (Z0304), its leverage in the full design waiting for release 
 A `Frame` with the variables `leverage`, `cooks_distance` and `studentized`.
 
 ## Missing values
-A row the fit dropped for `NA` has `NA` in the three measures. A row whose leverage is one, which the fit passes through, has no distance and no studentized residual.
+A row the fit dropped for `NA` has `NA` in the three measures. A row whose leverage is one, which the fit passes through, has no distance and no studentized residual. In a fit that is essentially perfect every row has its leverage and `NA` in the other two.
 
 ## Details
 The leverage comes from the fit's R factor in one pass over the rows, h = x′(XᵀX)⁻¹x. Cook's
@@ -53,7 +55,9 @@ With one effect in `fe:` the measures are given.
 ## Coming from R or Stata
 | m.influence() | hatvalues(m), cooks.distance(m), rstudent(m) | predict h, leverage; predict d, cooksd; predict t, rstudent |
 
-R's `influence.measures(m)` gives these with others in one table.
+R's `influence.measures(m)` gives these with others in one table. Of a fit it warns of as
+essentially perfect R gives no number where its residuals are exactly nought, and figures made
+of their rounding where they are not. Here both are `NA`.
 
 ## Related tasks
 - To draw the measures, with the rows that stand out named, use `influence_plot`.
