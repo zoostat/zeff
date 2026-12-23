@@ -2516,3 +2516,22 @@ The register's entries #239, #273 and #275 each gain a paragraph saying what was
 Decided A for both entries at the opening of 0.11.0, built at step 45b. Section 3.6, the "Built-in names" row: a binding with the name of a function of another package draws no warning where it is made; the first call of that name while the binding is in force warns that it is to the function and not the binding (W0101), and inside a frame's method nothing is said. The row of section 3.7's table of names and the row of W0101 in section 11 are amended to match. The page of W0101 is rewritten.
 
 The register's entries #277 and #290 each gain a paragraph saying what was built, with one finding: a call is never hidden by a binding, since a name in call position is a function, so the warning says which of the two the call reads.
+
+## 23 December 2026 — zeff_open_decisions.md: Zemp Studio brought forward as a free web preview, 0.1 (#443, new; #125, #320 and #39 amended)
+
+The owner asked whether Zemp Studio could be brought forward and released as 0.1 from where things stand and, shown a plan, recorded it.
+
+#443 starts Studio's work now. First comes Zemp Lite 0.4.2, with the openings Studio needs. Then comes Zemp Studio 0.1 preview:
+
+- web only, free and with no account;
+- at an address of its own that nothing links to;
+- in a private repository built on Lite's released versions, carrying Zeff 0.11.0;
+- the window of #423 in its first form;
+- for every method with a code, a box generated from the arguments given as data (#388), each passing parity with typed code.
+
+The amendments:
+
+- #125 and #320: the start is no longer held for the review at the close of Zeff 1.5, and points a, d and e of #320 are answered now;
+- #39: Lite and Studio web stand at two addresses, and a project moves between them by a zip.
+
+No normative text changes now. Sections 2, 10 and 15 of the Zemp Specification are amended when Studio's work opens, logged.
