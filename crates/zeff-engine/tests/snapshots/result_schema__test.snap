@@ -48,7 +48,7 @@ expression: written.description
     "estimate": {
       "label": "difference (male − female)",
       "value": 4.749669418166068,
-      "ci": [3.7063778978072177, 5.792960938524918],
+      "ci": [3.7063778978071964, 5.792960938524939],
       "decimals": 3,
       "std_error": 0.5320957273252889,
       "reached": null

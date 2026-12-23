@@ -237,6 +237,47 @@ proptest! {
         let back = normal_tails(z).tail(upper);
         prop_assert!((back - p).abs() <= 1e-13 * p, "normal: p {p} -> z {z} -> {back}");
     }
+
+    /// The inverse of the incomplete beta function undoes it deep in either tail, from a
+    /// probability of 1e-12 to 1e-300 and parameters from a tenth to a hundred thousand (release
+    /// 0.11.0, step 50c: in the upper tail the search crept below about 1e-150 and gave the place
+    /// it had reached). The probability comes back within 1e-11 of itself, or the doubles on
+    /// either side of the root straddle it; a root below every double is nought, and one within
+    /// half a unit in the last place of one is one. A root of the upper tail a few units in the
+    /// last place below one is held as a number, to 1e-13 of one minus the root of the mirrored
+    /// lower tail: the tail there changes by many times itself from one double to the next, and
+    /// a caller that needs 1 - x asks for the mirrored root.
+    #[test]
+    fn the_inverse_of_the_beta_function_round_trips_deep_in_either_tail(
+        log_a in -1.0..5.0_f64, log_b in -1.0..5.0_f64, digits in 12.0..300.0_f64, upper in any::<bool>()
+    ) {
+        use zeff_numeric::special::{incomplete_beta, incomplete_beta_inverse};
+        let (a, b, p) = (10f64.powf(log_a), 10f64.powf(log_b), 10f64.powf(-digits));
+        let x = incomplete_beta_inverse(a, b, p, upper);
+        let tail = |x: f64| incomplete_beta(a, b, x).tail(upper);
+        prop_assert!((0.0..=1.0).contains(&x), "a {a}, b {b}, p {p:e}, upper {upper}: {x}");
+        if x == 0.0 {
+            prop_assert!(!upper && tail(5e-324) >= p, "at nought: a {a}, b {b}, p {p:e}, upper {upper}");
+        } else if x == 1.0 {
+            let inside = tail(1.0 - f64::EPSILON / 2.0);
+            prop_assert!(upper && inside >= p, "at one: a {a}, b {b}, p {p:e}, upper {upper}: {inside:e}");
+        } else {
+            let back = tail(x);
+            // The search stops when a step is within 4ε of x, so the root is within about twice
+            // that; among the smallest doubles the next one is 5e-324 away, however small x is.
+            let width = (8.0 * f64::EPSILON * x).max(1e-323);
+            let (below, above) = (tail((x - width).max(0.0)), tail((x + width).min(1.0)));
+            let straddled = below.min(above) <= p && p <= below.max(above);
+            let mirrored = upper && {
+                let y = incomplete_beta_inverse(b, a, p, false);
+                (x - (1.0 - y)).abs() <= 1e-13 * x
+            };
+            prop_assert!(
+                (back - p).abs() <= 1e-11 * p || straddled || mirrored,
+                "a {a}, b {b}, p {p:e}, upper {upper}: x {x:e} gives {back:e}"
+            );
+        }
+    }
 }
 
 // ----- the random stream (release 0.3.0, step 4) -----

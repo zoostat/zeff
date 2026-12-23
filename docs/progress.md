@@ -151,3 +151,13 @@ At 45a a value that begins with a minus sign is allowed directly after `{` (#273
 **For the owner.** Nothing new to decide; #444 stands (recommended A, due 0.12.0), with #439, #440 and #441. To know: where R and Zeff now differ at a parameter of a million million, in `pf`, `df` and `dbinom`, it is R that is out, from its tenth digit.
 
 **Next.** Step 50c, `[engine]` (model 1 · xhigh): the quantile of Student's t near 10,000 degrees of freedom, and the inverse deep in an upper tail.
+
+## 23 December 2026, release 0.11.0, step 50c: the inverse deep in an upper tail and the quantile of Student's t
+
+**Done.** The two faults found at step 50a, both there since 0.3.0. The quantile of Student's t between its tails and its centre, up to 10,000 degrees of freedom, was found from a number near one, less one: 3.6e-12 out at 10,000 degrees of freedom and a probability of 0.2, beyond the 1e-12 of its class. It is found from the small number itself and is right to 2.4e-15. And the inverse of the beta function, which did not arrive below a probability of about 1e-150 in an upper tail, arrives there. Step 50 is complete in its three parts.
+
+**Green.** Format, both lints, the full routine (4,137 tests in 492 programs, the validation record rebuilt, 286 functions and no gap), the house style, the browser side. The new property at 600,000 cases. Nine planted faults, each caught. Fifteen conformance lines and three stored outputs moved in their last digits, each read: the stored quantile of t at 10,000 degrees of freedom and 0.025 is now -1.960201239890627, as `qt` of R 4.6.0 and the reference at 70 digits give.
+
+**For the owner.** Nothing new to decide. To know: the limits of confidence intervals may differ in their fifteenth digit, since each comes from a quantile of t. Still open: #444 (recommended A, due 0.12.0), with #439, #440 and #441.
+
+**Next.** Step 52, `[engine]` (model 1 · high): the figures that are rounding.

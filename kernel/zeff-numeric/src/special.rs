@@ -900,6 +900,39 @@ pub fn incomplete_beta_inverse(a: f64, b: f64, p: f64, upper: bool) -> f64 {
             target,
         );
     }
+    if !arrived && target_upper {
+        // Deep in the upper tail the steps on the tail itself creep as they do in the lower
+        // one. The upper tail of (a, b) at x is the lower tail of (b, a) at y = 1 - x, which the
+        // search in logarithms finds from its leading term.
+        let start = maths::exp((maths::log(target) + maths::log(b) + log_beta(a, b)) / b);
+        let y = lower_tail_root_in_logs(
+            start,
+            1.0,
+            |y| incomplete_beta(b, a, y).lower,
+            |y| beta_density(b, a, y),
+            target,
+        );
+        x = 1.0 - y;
+        // Where x is small, 1 - y holds it to few digits: the last come from steps on the
+        // logarithm of the upper tail in x itself, whose slope is minus the density over the
+        // tail.
+        let ln_target = maths::log(target);
+        for _ in 0..4 {
+            let tail = incomplete_beta(a, b, x).upper;
+            let density = beta_density(a, b, x);
+            if !(tail > 0.0 && density > 0.0) {
+                break;
+            }
+            let step = (maths::log(tail) - ln_target) * tail / density;
+            if !(step.is_finite() && step.abs() < 1e-6 * x) {
+                break;
+            }
+            x += step;
+            if step.abs() <= 2.0 * f64::EPSILON * x {
+                break;
+            }
+        }
+    }
     x
 }
 

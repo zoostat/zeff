@@ -775,12 +775,16 @@ fn t_quantile(df: f64, p: f64) -> f64 {
         let magnitude = df.sqrt() * maths::exp(-ln_x / 2.0);
         return if negative { -magnitude } else { magnitude };
     }
-    // I_x(ν/2, ½) = 2q, with x = ν / (ν + t²); for 2q near one, solve for 1 − x instead.
-    let magnitude = if 2.0 * q < 0.5 {
+    // I_x(ν/2, ½) = 2q with x = ν / (ν + t²), and 1 − I_y(½, ν/2) = 2q with y = 1 − x =
+    // t² / (ν + t²): the smaller of x and y is solved for, since t² is ν y / x and one minus a
+    // number near one holds few of its digits (at 10,000 degrees of freedom and q = 0.2, x is
+    // within 1e-4 of one). The two are equal at t² = ν, where the two-sided tail is I_½(ν/2, ½).
+    let at_equal = special::incomplete_beta(df / 2.0, 0.5, 0.5).lower;
+    let magnitude = if 2.0 * q < at_equal {
         let x = special::incomplete_beta_inverse(df / 2.0, 0.5, 2.0 * q, false);
         (df * (1.0 - x) / x).sqrt()
     } else {
-        let y = special::incomplete_beta_inverse(0.5, df / 2.0, 1.0 - 2.0 * q, false);
+        let y = special::incomplete_beta_inverse(0.5, df / 2.0, 2.0 * q, true);
         (df * y / (1.0 - y)).sqrt()
     };
     if negative { -magnitude } else { magnitude }

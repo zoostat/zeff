@@ -221,6 +221,45 @@ fn students_t_at_many_degrees_of_freedom_agrees_with_the_values_computed_at_seve
     assert_eq!(compared, 15 * 12 + 14 * 9);
 }
 
+/// The quantile of Student's t between the tails and the centre, up to 10,000 degrees of freedom
+/// (release 0.11.0, step 50c). There the quantile is small beside the square root of the degrees
+/// of freedom, and x = ν / (ν + t²) is near one: found from x, the quantile at 10,000 degrees of
+/// freedom and a probability of 0.2 was 3.6e-12 from its value, beyond the class. It is found
+/// from 1 − x.
+#[test]
+fn students_t_between_its_tails_and_its_centre_agrees_with_the_values_computed_at_seventy_digits() {
+    let independent = file("far_tails.json");
+    let mut compared = 0;
+    for set in independent["t_quantile_middle"].as_array().unwrap() {
+        let df = set["df"].as_str().unwrap();
+        let d = Distribution::Family {
+            name: "t",
+            params: vec![("df", number(&set["df"]))],
+        };
+        let name = format!("df = {df}");
+        for (p, want) in set["p"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip(set["quantile"].as_array().unwrap())
+        {
+            let got = families::quantile(&d, number(p));
+            for record in records("far_tails.json", "t", &name, "quantile of values") {
+                record.close(
+                    &format!("{name}: quantile at {}", p.as_str().unwrap()),
+                    got,
+                    number(want),
+                    1e-12,
+                    0.0,
+                );
+            }
+            compared += 1;
+        }
+    }
+    // Ten sets of ten probabilities.
+    assert_eq!(compared, 10 * 10);
+}
+
 /// F, the binomial and the negative binomial to a parameter of a million million (release
 /// 0.11.0, step 50b): the distribution function, its complement and the density or probability
 /// at up to eight standard deviations from the mean. Each family hands the beta function its

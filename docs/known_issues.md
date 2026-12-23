@@ -15,12 +15,6 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   with such a parameter meets it; at every parameter of 0.01 or more the function is within its
   class. A direct method is proposed for 0.12.0 (open decision #444). (Since 0.3.0; found at
   0.11.0.)
-- **The quantile of Student's t is a little beyond its class near 10,000 degrees of freedom.** From
-  about 3,000 to 10,000 degrees of freedom and at probabilities near 0.1 and 0.2 it reaches 3.6e-12
-  of the true figure, against 1e-12: `quantile(dist.t(df: 10000), 0.2)` gives -0.8416571791447 where
-  -0.8416571791417 is right. Above 10,000 the expansion of 0.10.0 is used and is right. Step 50c of
-  0.11.0 takes it. (Since 0.3.0; found at 0.11.0.)
-
 ## As of 0.10.0
 
 - **Causal graphs are held to their definitions, not to another program.** dagitty, the R package
@@ -796,6 +790,16 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   twelfth digit there. From 0.11.0 the function, the four families' distribution functions and
   their densities and probabilities are within 1e-12 to a parameter of a million million (steps
   50a and 50b), and the limit has left the record.
+- **The quantile of Student's t was a little beyond its class near 10,000 degrees of freedom.**
+  (From 0.3.0 to 0.10.0; found at step 50a of 0.11.0.) From about 3,000 to 10,000 degrees of
+  freedom and at probabilities near 0.1 and 0.2 it was up to 3.6e-12 from its value, against
+  1e-12: `quantile(dist.t(df: 10000), 0.2)` gave -0.8416571791447 where -0.8416571791417 is
+  right, as `qt` of R 4.6.0 gives. It was found from a number within 1e-4 of one, less one. It is
+  now within 2.4e-15 from 5 degrees of freedom upwards (step 50c).
+- **The inverse of the incomplete beta function did not arrive deep in an upper tail.** (From
+  0.3.0 to 0.10.0; found at step 50a of 0.11.0.) Below a probability of about 1e-150 the search
+  gave the place it had reached. No function of the engine asked for it there, so no result was
+  affected. It arrives now, by the search in logarithms on the mirrored tail (step 50c).
 
 ## Resolved at 0.10.0
 

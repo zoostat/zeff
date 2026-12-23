@@ -96,6 +96,43 @@ fn the_inverse_of_the_incomplete_beta_function_deep_in_its_lower_tail() {
     );
 }
 
+/// The same inverse deep in its upper tail (release 0.11.0, step 50c): the x with
+/// 1 - I_x(a, b) = p, from 1e-30 to 1e-300. Until then the search on the tail itself crept and
+/// gave the place it had reached, `incomplete_beta_inverse(500, 500, 1e-300, true)` 0.855 for
+/// 0.932; it is now made in logarithms on the mirrored lower tail, as the lower one is. Where
+/// the root is within half a unit in the last place of one, it is one.
+#[test]
+fn the_inverse_of_the_incomplete_beta_function_deep_in_its_upper_tail() {
+    let r = reference();
+    let mut failures = Vec::new();
+    let mut compared = 0;
+    for set in r["incomplete_beta_inverse_upper"].as_array().unwrap() {
+        let (a, b) = (number(&set["a"]), number(&set["b"]));
+        for (p, want) in set["p"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip(set["x"].as_array().unwrap())
+        {
+            let (p, want) = (number(p), number(want));
+            let got = incomplete_beta_inverse(a, b, p, true);
+            compared += 1;
+            if let Some(error) = disagreement(got, want) {
+                failures.push(format!(
+                    "a = {a}, b = {b}, p = {p:e}: {got:e} against {want:e} ({error:e})"
+                ));
+            }
+        }
+    }
+    assert_eq!(compared, 8 * 7);
+    assert!(
+        failures.is_empty(),
+        "{} of {compared}:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}
+
 /// The incomplete gamma function at a shape from 100,000 to a thousand million, at points up to
 /// eight standard deviations from the mean: within the 1e-12 of the class throughout (the
 /// largest deviation is 4e-13, at the largest shape). It is the function `dist.gamma`,

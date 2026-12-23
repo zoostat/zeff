@@ -300,7 +300,7 @@ format(quantile(dist.t(df: 1e20), 1e-300), digits: 15)
 0.02275283152215
 -37.059820872774395
 -1.959969915220944
--1.960201239891666
+-1.960201239890627
 -37.047096299361201
 ---- regressions/students_t_at_many_degrees_of_freedom/stderr
 ==== to_long_of_a_frame_with_no_rows (corrected at 0.10.0)

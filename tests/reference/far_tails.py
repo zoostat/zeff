@@ -19,7 +19,10 @@ routines of `special.py` beside this file, and rounded once to the nearest doubl
 - the F, binomial and negative binomial distributions themselves to a parameter of a million
   million, the distribution function, its complement and the density or probability, from
   each family's own parameters: the argument the beta function is given is formed here at
-  full precision, where a double holds it to sixteen digits (release 0.11.0, step 50b).
+  full precision, where a double holds it to sixteen digits (release 0.11.0, step 50b);
+- the inverse of the incomplete beta function deep in its upper tail, and the quantile of
+  Student's t up to 10,000 degrees of freedom at probabilities between the tails and the
+  centre (release 0.11.0, step 50c).
 
 The second set, in more words:
 
@@ -171,6 +174,15 @@ DIRECT_POINTS = [("100000", "0.000001", ["0.26", "0.5", "0.9"]),
                  ("0.000001", "5000", ["-0.26", "-0.8"])]
 
 
+# The inverse deep in an upper tail: the x with 1 - I_x(a, b) = p. And Student's t between the
+# tails and the centre, where the quantile is small beside the square root of the degrees of
+# freedom and comes from 1 - x = t^2 / (df + t^2).
+UPPER_PAIRS = [("500", "500"), ("50", "500"), ("0.5", "5000"), ("3", "1000000"),
+               ("2", "50000000"), ("50", "1000000"), ("0.5", "1000000"), ("500", "0.5")]
+MIDDLE_DF = ["1", "2.5", "5", "30", "300", "1000", "3000", "5000", "9999", "10000"]
+MIDDLE_P = ["0.05", "0.1", "0.15", "0.2", "0.3", "0.35", "0.45", "0.49", "0.8", "0.9"]
+
+
 def to_argument(x):
     """A point as the double the engine is given, and that double exactly."""
     y = float(x)
@@ -202,6 +214,22 @@ def beta_inverse(a, b, p):
     # The lower tail begins as x^a / (a B(a, b)).
     leading = ((p.ln() + a.ln() + special.lbeta(a, b)) / a).exp()
     return deep_root(special.incomplete_beta_inverse(a, b, p, False), leading)
+
+
+def beta_inverse_upper(a, b, p):
+    """The x with 1 - I_x(a, b) = p, as one minus the root of the mirrored lower tail, which
+    is the one special.py finds deep in a tail. The root is checked against the tail it was
+    found from."""
+    y = special.incomplete_beta_inverse(b, a, p, False)
+    if y < Decimal("2e-320"):
+        # The mirrored root lies below every double: x is one to every digit.
+        leading = ((p.ln() + b.ln() + special.lbeta(a, b)) / b).exp()
+        assert leading < Decimal("1e-330"), (a, b, p, leading)
+        return "1.0"
+    x = 1 - y
+    if y > Decimal("1e-60"):
+        assert abs(special.incomplete_beta(a, b, x)[1] / p - 1) < Decimal("1e-20"), (a, b, p)
+    return special.to_double(x)
 
 
 # ----- the incomplete beta function by quadrature, where its fraction would take too long -----
@@ -564,6 +592,21 @@ def main():
             xs.append(written)
             density.append(special.to_double(special.beta_density(a, b, x)))
         out["beta_density_large"].append({"a": a_text, "b": b_text, "x": xs, "density": density})
+    out["incomplete_beta_inverse_upper"] = []
+    for a, b in UPPER_PAIRS:
+        out["incomplete_beta_inverse_upper"].append({
+            "a": a,
+            "b": b,
+            "p": DEEP_P,
+            "x": [beta_inverse_upper(exact(a), exact(b), exact(p)) for p in DEEP_P],
+        })
+    out["t_quantile_middle"] = []
+    for df in MIDDLE_DF:
+        out["t_quantile_middle"].append({
+            "df": df,
+            "p": MIDDLE_P,
+            "quantile": [special.to_double(t_quantile(exact(df), exact(p))) for p in MIDDLE_P],
+        })
     out["families_large"] = (
         [f_set(df1, df2) for df1, df2 in LARGE_F]
         + [binomial_set(n, p) for n, p in LARGE_BINOMIAL]
