@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: list
 ---
-173 codes are explained. `zeff explain <code>` prints a code's page.
+174 codes are explained. `zeff explain <code>` prints a code's page.
 
 Z00xx  Errors a script raises itself
     Z0001  the script stopped itself with error()
@@ -173,6 +173,7 @@ W0xxx  Warnings, numbered by the same areas
     W0510  a regressor takes away part of the effect
     W0511  a path that is no effect is open
     W0512  an instrument fails the exclusion restriction in the graph
+    W0513  a labelled variable enters a type 3 model as a number
     W0601  text values differ only in their Unicode normalisation form
     W0602  a category with more than 10,000 levels
     W0603  a file read as one column of spaced values

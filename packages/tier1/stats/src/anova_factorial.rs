@@ -442,6 +442,28 @@ fn listed(names: &[String]) -> String {
     }
 }
 
+/// The terms whose test under type 3 depends on how the variable `number` stands in the model
+/// (open decision #332): those that do not contain it and lie inside a term that does. As a
+/// number the variable makes every column of a term that contains it nought where it is
+/// nought, so a term inside such a term is tested where the variable is 0. As a category coded
+/// by deviations from the mean it leaves that term tested on the average of its levels. The
+/// test of every other term of a model that holds the lower terms of its interactions is the
+/// same either way. The labels are in the order of the table.
+pub fn tested_at_zero(terms: &[DesignTerm], number: &str) -> Vec<String> {
+    let mut ordered: Vec<&DesignTerm> = terms.iter().collect();
+    ordered.sort_by_key(|t| t.parts.len());
+    ordered
+        .iter()
+        .filter(|t| {
+            !t.parts.contains(number)
+                && terms
+                    .iter()
+                    .any(|other| other.parts.contains(number) && t.parts.is_subset(&other.parts))
+        })
+        .map(|t| t.label.clone())
+        .collect()
+}
+
 /// `data.anova(y ~ a * b, type:, effect:, weights:, weight_type:)`, the factorial form.
 pub fn anova(
     ctx: &mut CallContext<'_>,
@@ -680,6 +702,40 @@ pub fn anova(
         };
         fail(diagnostic.in_file(ctx.script))
     })?;
+    // A variable with value labels that enters the model as a number (open decision #332).
+    // Every table prints its codes as their labels, so it is taken for a category, and under
+    // type 3 a number and a category give different tests of the terms it interacts with. A
+    // category of two levels is tested midway between them, so the two agree when 0 lies
+    // midway between the two values, as for the codes -1 and 1, and nothing is said then.
+    if kind == Kind::Partial {
+        for (name, values) in design.labelled_numbers() {
+            let [low, high] = values[..] else {
+                continue;
+            };
+            let tested: Vec<String> = tested_at_zero(&terms, &name)
+                .iter()
+                .map(|term| format!("`{term}`"))
+                .collect();
+            if tested.is_empty() || low.checked_add(high) == Some(0) {
+                continue;
+            }
+            let one = tested.len() == 1;
+            ctx.message(
+                Diagnostic::warning(
+                    "W0513",
+                    format!(
+                        "`{name}` has value labels and enters the model as a number. Under `type: 3` the {} of {} {} taken where `{name}` is 0, not averaged over its two values, {low} and {high}",
+                        if one { "test" } else { "tests" },
+                        listed(&tested),
+                        if one { "is" } else { "are" }
+                    ),
+                )
+                .help(format!(
+                    "for the average over the two values, write `category({name})` in the formula"
+                )),
+            );
+        }
+    }
     if table.rank < table.columns {
         let aliased = table.columns - table.rank;
         ctx.message(Diagnostic::plain_note(format!(

@@ -227,6 +227,126 @@ add(factorial(weighted, "y ~ a * c + x", c("a", "c"), weights = "w", weight_type
 weighted$v <- round(0.5 + (seq_len(40) %% 7) / 3, 4)
 add(factorial(weighted, "y ~ a * c + x", c("a", "c"), weights = "v", weight_type = "analytic"))
 
+# A variable of two values that carries value labels (release 0.11.0, step 54c; open decision
+# #332). A model takes such a variable as the number it stands for, and a reader of the table
+# takes it for a category, since every table prints its labels. Each case is fitted twice, with
+# the variable as a number and with it as a factor under contr.sum, and the three tables are
+# read both ways. Under type 3 the two fits differ in the rows of the terms that do not contain
+# the variable and lie inside an interaction with it, and in no other row; under types 1 and 2
+# no row differs. R lists the rows that differ here (a relative difference above 1e-6 in F,
+# every other row agreeing within 1e-9, which the script checks; the smallest difference that
+# is one is 8e-4, the row of `region` in the three-way model on `staff`), and the warning W0513
+# must name the same rows. The outcome depends on the variables and on their interactions, so
+# that no F of the generated cases is a small difference of large sums of squares. The codes
+# are 0 and 1, or 1 and 2 (`s`), or -1 and 1 (`m`), where 0 lies midway and no row differs; one
+# variable has a third value in a row that NA drops (`k`); two cases have NA and analytic
+# weights; and the last cases are the shipped `staff` and `wages`, read from their files and
+# not written out here.
+flagged <- function(n) {
+  i <- seq_len(n)
+  d <- layout(n)
+  d$t <- c(0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1)[1 + (i - 1) %% 13]
+  d$u <- c(1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0)[1 + (i - 1) %% 17]
+  d$s <- d$t + 1
+  d$m <- 2 * d$t - 1
+  n_c <- as.numeric(d$c == "n")
+  d$y <- round(d$y + c(p = 0, q = 1.5, r = -1)[d$a] + 2 * d$t + c(p = 0, q = 2.5, r = 1)[d$a] * d$t +
+                 0.6 * d$x * d$t + c(p = 0, q = 0.9, r = -0.7)[d$a] * d$x +
+                 c(p = 0, q = -0.8, r = 0.6)[d$a] * d$x * d$t - 3 * d$u + 2.6 * d$t * d$u +
+                 1.4 * n_c - 2.2 * n_c * d$t + c(p = 0, q = 1.8, r = -1.6)[d$a] * n_c +
+                 c(p = 0, q = -2.4, r = 2)[d$a] * n_c * d$t, 4)
+  d
+}
+
+both_ways <- function(d, text, factors, labelled, data, category_text, weights = NULL, weight_type = NULL,
+                      columns = TRUE) {
+  number <- factorial(d, text, factors, weights = weights, weight_type = weight_type)
+  used <- d[complete.cases(d[, c(all.vars(as.formula(text)), weights)]), ]
+  stopifnot(nrow(used) == number$n)
+  terms <- vapply(number$type3, function(row) row$term, "")
+  f_of <- function(rows) vapply(rows, function(row) as.numeric(row$f), 0)
+  by_variable <- lapply(seq_along(labelled), function(k) {
+    v <- labelled[k]
+    category <- factorial(d, text, c(factors, v), weights = weights, weight_type = weight_type)
+    stopifnot(identical(terms, vapply(category$type3, function(row) row$term, "")))
+    apart <- abs(f_of(number$type3) / f_of(category$type3) - 1)
+    stopifnot(all(apart > 1e-6 | apart < 1e-9))
+    same <- function(key) max(abs(f_of(number[[key]]) / f_of(category[[key]]) - 1)) < 1e-9
+    list(variable = v,
+         formula = category_text[k],
+         values = as.list(as.integer(sort(unique(used[[v]])))),
+         differ = as.list(terms[apart > 1e-6]),
+         type3 = category$type3,
+         same_type1 = same("type1"),
+         same_type2 = same("type2"))
+  })
+  list(data = data,
+       formula = text,
+       factors = as.list(factors),
+       labelled = as.list(labelled),
+       columns = if (columns) number$columns else "NA",
+       weights = number$weights,
+       weight_type = number$weight_type,
+       type3 = number$type3,
+       residual_df = number$residual_df,
+       residual_ss = number$residual_ss,
+       n = number$n,
+       by_variable = by_variable)
+}
+
+labelled_cases <- list()
+put <- function(case) labelled_cases[[length(labelled_cases) + 1]] <<- case
+flags <- flagged(120)
+generated <- "generated layout with 0/1 variables, 120 rows"
+# One factor and the variable, with and without a covariate beside them.
+put(both_ways(flags, "y ~ a * t", "a", "t", generated, "y ~ a * category(t)"))
+put(both_ways(flags, "y ~ a * t + x", "a", "t", generated, "y ~ a * category(t) + x"))
+# No interaction: no row differs.
+put(both_ways(flags, "y ~ a + t", "a", "t", generated, "y ~ a + category(t)"))
+# The variable and a covariate, no factor at all.
+put(both_ways(flags, "y ~ t * x", character(0), "t", generated, "y ~ category(t) * x"))
+# The codes 1 and 2: as a number the other term is tested where the variable is 0, a value no
+# row has.
+put(both_ways(flags, "y ~ a * s", "a", "s", generated, "y ~ a * category(s)"))
+# The codes -1 and 1: 0 lies midway between them, where a factor of two levels is tested, so
+# no row differs.
+put(both_ways(flags, "y ~ a * m", "a", "m", generated, "y ~ a * category(m)"))
+put(both_ways(flags, "y ~ a * m * c", c("a", "c"), "m", generated, "y ~ a * category(m) * c"))
+# Three-way models: every term inside an interaction with the variable differs.
+put(both_ways(flags, "y ~ a * t * c", c("a", "c"), "t", generated, "y ~ a * category(t) * c"))
+put(both_ways(flags, "y ~ a * t * x", "a", "t", generated, "y ~ a * category(t) * x"))
+# Two such variables that interact: each changes the row of the other.
+put(both_ways(flags, "y ~ t * u + a", "a", c("t", "u"), generated,
+              c("y ~ category(t) * u + a", "y ~ t * category(u) + a")))
+# Analytic weights.
+weighed <- flags
+weighed$v <- round(0.5 + (seq_len(120) %% 7) / 3, 4)
+put(both_ways(weighed, "y ~ a * t + x", "a", "t", "generated layout with 0/1 variables and weights",
+              "y ~ a * category(t) + x", weights = "v", weight_type = "analytic"))
+# NA in the outcome, the factor and the variable; and a variable whose third value stands only
+# in rows that NA drops, so that it has two values among the rows used.
+gaps <- flags
+gaps$y[c(4, 17, 60)] <- NA; gaps$a[c(9, 17)] <- NA; gaps$t[c(31, 77)] <- NA
+gaps$k <- gaps$u
+gaps$k[c(4, 60)] <- 2
+put(both_ways(gaps, "y ~ a * t", "a", "t", "generated layout with 0/1 variables and NA", "y ~ a * category(t)"))
+put(both_ways(gaps, "y ~ a * k", "a", "k", "generated layout with 0/1 variables and NA", "y ~ a * category(k)"))
+# The shipped data, whose labelled 0/1 variables are `training` and `offer` of `staff`, and
+# `union` and `female` of `wages`.
+shipped <- function(name) read_dataset(file.path(here(), "..", "..", "..", "packages", "tier1", "datasets", "data", name))
+staff <- shipped("staff.csv")
+put(both_ways(staff, "productivity ~ region * training", "region", "training", "shipped staff",
+              "productivity ~ region * category(training)", columns = FALSE))
+put(both_ways(staff, "productivity ~ region * training * offer", "region", c("training", "offer"), "shipped staff",
+              c("productivity ~ region * category(training) * offer", "productivity ~ region * training * category(offer)"),
+              columns = FALSE))
+wages_2018 <- shipped("wages.csv")
+wages_2018 <- wages_2018[wages_2018$year == 2018, ]
+put(both_ways(wages_2018, "wage ~ industry * union + female * educ", "industry", c("union", "female"),
+              "shipped wages, 2018",
+              c("wage ~ industry * category(union) + female * educ", "wage ~ industry * union + category(female) * educ"),
+              columns = FALSE))
+
 write_json(list(reference = c(reference_block(), list(car = as.character(packageVersion("car")))),
-                anova = anova_cases, factorial = factorial_cases),
+                anova = anova_cases, factorial = factorial_cases, labelled = labelled_cases),
            file.path(here(), "anova.json"))

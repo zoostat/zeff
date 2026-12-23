@@ -123,6 +123,17 @@ together. R's `car::Anova(type = 3)` gives the same figures only after
 `options(contrasts = c("contr.sum", "contr.poly"))`, and prints a row for the intercept, which
 `anova` leaves out.
 
+A code with value labels. A variable with value labels, such as a 0/1 code that prints as no
+and yes, enters the model as the number it stands for, like any other number. Under types 1 and
+2 that changes no row of a model that has the lower terms of its interactions. Under type 3 it
+changes the rows of the terms the variable interacts with. Such a term is tested where the
+variable is 0, and not on the average of its two values as beside a category. For a 0/1 code
+that is the effect in the group coded 0 alone. `anova` then warns (W0513), names those rows and
+leaves the table as it is. Written `category(training)` in the formula, the variable gives the
+rows averaged over its two groups, which is the table of Stata's `anova` and of `car::Anova`
+with a factor. Nothing is said of a code of −1 and 1, where 0 lies midway between the two and
+the two tables are one.
+
 Effect sizes, factorial. With SS and df the sum of squares and the degrees of freedom of a
 term, and N the number of observations, the partial measures are those of Olejnik and Algina (2003). Partial eta squared is SS / (SS + SS residual), and partial omega squared is (SS − df × MS residual) / (SS + (N − df) × MS residual). Partial epsilon squared is (SS − df × MS residual) / (SS + SS residual). On the row
 of the model they are R², (SS model − df × MS residual) / (SS total + MS residual) and the
@@ -176,8 +187,9 @@ Write `anova(y ~ category(g))`, or make the variable a category once with `add(g
 Stata's `oneway` gives the classical F, and its `anova` gives type 3 sums of squares unless
 `sequential` is written. R's own `anova()` of a model is sequential, so its table changes with
 the order of the terms. In Stata's `anova` a variable is a category unless written `c.x`. Here,
-as in R, a number is a covariate unless written `category(x)`. With no interaction, as in the
-last line, types 2 and 3 are the same table.
+as in R, a number is a covariate unless written `category(x)`. A 0/1 code with value labels is
+such a number, and under `type: 3` a warning (W0513) names the rows that it changes. With no
+interaction, as in the last line, types 2 and 3 are the same table.
 
 ## Related tasks
 - To compare the groups pair by pair after it, use `posthoc`.
@@ -467,3 +479,39 @@ F(1, 71.8) = 3.34   p = 0.072
 eta squared = 0.044
 decision at α = 0.05: fail to reject H0 (p = 0.072)
 Welch's F over 2 groups, the variances not assumed equal. Eta squared = SS between / SS total
+
+// A 0/1 code with value labels is a number to the model. Under type 3 the row of `region` is then its effect among the staff coded 0, and a warning says so.
+> dataset(staff).anova(productivity ~ region * training, type: 3)
+anova: factorial, type 3, productivity ~ region * training
+each row tests H0: the population effect of the term is zero, against H1: it is not
+
+  source               df           SS          MS        F   p value   partial eta squared
+  model                 7    26147.423    3735.346   119.39    <0.001                 0.259
+  region                3     3401.339    1133.780    36.24    <0.001                 0.043
+  training              1    19827.550   19827.550   633.72    <0.001                 0.209
+  region:training       3       84.156      28.052     0.90     0.442                 0.001
+  residual          2,392    74840.287      31.288
+  ─────────────────────────────────────────────────────────────────────────────────────────
+  total             2,399   100987.710
+
+type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
+partial eta squared = SS / (SS + SS residual), N = 2,400
+warning[W0513]: `training` has value labels and enters the model as a number. Under `type: 3` the test of `region` is taken where `training` is 0, not averaged over its two values, 0 and 1 (line 50)
+  = help: for the average over the two values, write `category(training)` in the formula
+
+// Written as a category, the code gives the effect of `region` averaged over its two groups.
+> dataset(staff).anova(productivity ~ region * category(training), type: 3)
+anova: factorial, type 3, productivity ~ region * category(training)
+each row tests H0: the population effect of the term is zero, against H1: it is not
+
+  source               df           SS          MS        F   p value   partial eta squared
+  model                 7    26147.423    3735.346   119.39    <0.001                 0.259
+  region                3     8118.594    2706.198    86.49    <0.001                 0.098
+  training              1    19827.550   19827.550   633.72    <0.001                 0.209
+  region:training       3       84.156      28.052     0.90     0.442                 0.001
+  residual          2,392    74840.287      31.288
+  ─────────────────────────────────────────────────────────────────────────────────────────
+  total             2,399   100987.710
+
+type 3 sums of squares: each term adjusted for every other term, the categories coded by deviations from the mean
+partial eta squared = SS / (SS + SS residual), N = 2,400

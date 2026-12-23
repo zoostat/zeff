@@ -159,3 +159,13 @@ At 52a the rest of #362: a standard error whose square no number holds is refuse
 **For the owner.** A breaking change for the notes: a script that kept a total across the units of a panel writes `let total = running(p["x"], stat: sum)` and adds it, and a script that numbered rows by a running sum of ones on a panel (the shipped `wages` is one) writes `row_number()`. The three points above are yours to overturn. Still open: #446, #445, #444, #439, #440, #441.
 
 **Next.** Step 54c, `[engine]` (model 1 · high): a labelled 0/1 variable in a type-3 analysis of variance (#332).
+
+## 23 December 2026, release 0.11.0, step 54c: a labelled variable in a type 3 analysis of variance
+
+**Done.** Open decision #332, option A. A variable with value labels, such as a 0/1 code that prints as no and yes, enters a model as the number it stands for, and a reader takes it for a category. Under `type: 3` the two give different tests of the terms the variable interacts with: as a number the other term is tested where the variable is 0, as a category on the average of its two values. `anova` now gives the warning W0513, which names the variable and the rows of the table that would differ, with `category()` as the way to the average; the table is not changed. Three points the decision left open are settled: any two values and not 0 and 1 alone, nothing said where 0 lies midway between the two values (the two tests are then one), and nothing under types 1 and 2, where the tables are the same either way. The code has its row in section 11, its explained page, and two examples on the help page of `anova`.
+
+**Green.** Format, both lints, the full routine (4,178 tests in 493 programs, the validation record rebuilt: 286 functions, no gap), the 1,058 conformance lines and the sample projects' hashes unchanged, the house style, the browser side. car's `Anova` with the variable as a number and as a factor in sixteen cases, on generated layouts and on the shipped `staff` and `wages`: both tables to a relative 1e-9, and the rows the warning names are the rows R finds different in all nineteen comparisons. On `staff`, F of `region` is 36.24 as a number and 86.49 as a category, in car and in Zeff. The property of the rule at 14,400 data sets. Twenty planted faults, all caught.
+
+**For the owner.** New and open, #447: a Bool, and a labelled code of three or more values, enter the formula of `anova` as numbers without a word (recommended A for each, the same warning in its own words, at 0.12.0). The three points above are yours to overturn. Still open: #446, #445, #444, #439, #440, #441.
+
+**Next.** Step 55, `[function]` (model 2 · high): the layouts of numbers (#307, #319, #334 items 1 to 3).

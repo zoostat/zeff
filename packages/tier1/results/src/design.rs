@@ -518,6 +518,37 @@ impl Design {
         out
     }
 
+    /// The variables of the frame that the design reads as numbers, under their own names, while
+    /// they carry value labels: `training` in `y ~ region * training`, an Int whose codes every
+    /// table prints as their labels and which a model takes as the number it holds. With each,
+    /// the values it takes over the rows used, in ascending order. The name is the part by
+    /// which `terms` names the variable where it stands in a term; the outcome is among them
+    /// when it is such a variable. None for a transformed design, whose frame is no longer at
+    /// hand.
+    pub fn labelled_numbers(&self) -> Vec<(String, Vec<i64>)> {
+        let Some(table) = &self.table else {
+            return Vec::new();
+        };
+        let mut found = Vec::new();
+        for (s, source) in self.sources.iter().enumerate() {
+            let (Source::Numeric { values, .. }, Some(Origin::Variable(name))) =
+                (source, self.origins.get(s))
+            else {
+                continue;
+            };
+            let labelled = table
+                .column(name)
+                .is_some_and(|column| column.metadata().value_labels().is_some());
+            if labelled {
+                // Value labels stand on an Int alone, so each value is a whole number.
+                let taken: BTreeSet<i64> =
+                    self.rows.iter().map(|&row| values[row] as i64).collect();
+                found.push((name.clone(), taken.into_iter().collect()));
+            }
+        }
+        found
+    }
+
     /// The terms of the model in the order of their columns, the intercept apart: none for a
     /// transformed design, whose terms are no longer at hand.
     pub fn terms(&self) -> Vec<DesignTerm> {
