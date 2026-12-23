@@ -34,6 +34,7 @@ pub mod workbook_write;
 
 pub use column::{
     CategoryInfo, Column, ColumnError, ColumnType, Contrast, Missing, NumericValues, Value,
+    float_text,
 };
 pub use declaration::{Frequency, Opaque, Relations, TypeDeclaration};
 pub use foreign::{Change, ForeignError};

@@ -184,3 +184,23 @@ from = "0.2.0"
 fixed = "0.11.0"
 affected_when = "the variable had equal values, as data rounded to a decimal place have, and a quantile's place fell between two of them at a share other than a quarter, a half or three quarters: the median, quartiles and groups by halves or quarters were right; of samples of rounded data about 3 in 100 had rows in another group in five groups and 7 in 100 in ten; `quantile` itself was off in its last digit only"
 document = "From 0.2.0 to 0.10.0, `quantile` between two equal values could"
+
+[[issue]]
+number = 19
+summary = "`import` matched a missing-value code given in `na_values:` as a number that is no whole number by the six digits it prints as, so that `na_values: [-9999.9999]` read the cells holding -10000 as missing and kept those holding -9999.9999"
+functions = ["import"]
+options = ["na_values"]
+from = "0.1.0"
+fixed = "0.11.0"
+affected_when = "a code of `na_values:` was given as a number with more than six significant digits and a decimal part, or with more than six and a size of 1e15 or more; whole numbers such as -99, codes of six digits or fewer such as -999.99, and codes given as text were matched right; the note of the import named the code as it was matched"
+document = "From 0.1.0 to 0.10.0, `import` matched a missing-value code"
+
+[[issue]]
+number = 20
+summary = "`chi2_test` with `p:` counted two values of a variable as one category where the two print alike, the first taking the rows of both and the second counting 0"
+functions = ["chi2_test"]
+options = ["p"]
+from = "0.9.0"
+fixed = "0.11.0"
+affected_when = "the variable fitted to `p:` was a Float holding two values that differ beyond the sixth significant digit, such as 1000000.1 and 1000000.2; text, categories, whole numbers and true and false were counted right, and so was the test of independence of two variables; the printed table showed two rows of one name, the second with a count of 0"
+document = "From 0.9.0 to 0.10.0, `chi2_test` with `p:` placed each value"

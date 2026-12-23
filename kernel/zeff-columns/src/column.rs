@@ -1343,6 +1343,23 @@ impl Column {
     }
 }
 
+/// A Float as text that is a value and not a display: the shortest text that reads back to the
+/// same number (Language Reference, section 3.7), `0` for a zero of either sign, and the words
+/// for the infinities. It is what `to(x, Str)` gives, the name of a level made from a number,
+/// the text of a number in a workbook column read as text, and the text a missing-value code
+/// given as a number is matched by. The printed form of section 3.8 rounds to seven digits
+/// and is for a reader's eye alone.
+pub fn float_text(x: f64) -> String {
+    if x == 0.0 {
+        return "0".to_string();
+    }
+    if x.is_infinite() {
+        return if x > 0.0 { "Inf" } else { "-Inf" }.to_string();
+    }
+    let text = format!("{x:?}");
+    text.strip_suffix(".0").map_or(text.clone(), str::to_string)
+}
+
 /// The printed summary of one opaque value (section 4.3's table).
 fn opaque_summary(kind: Opaque, array: &ArrayRef, row: usize) -> String {
     match kind {

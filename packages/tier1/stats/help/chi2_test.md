@@ -20,8 +20,9 @@ No Yates correction is applied unless `correct: true`, and then on a 2 × 2 tabl
 `chisq.test` applies it (R corrects 2 × 2 tables by default; Stata's `tabulate, chi2` never
 does). When an expected count falls below 5 the chi-squared approximation may be poor, and a
 warning (W0211) says so and points to `fisher_test`, which is exact. Values are listed in the
-order of section 3.7 of the Language Reference. Rows with `NA` in a tested variable are dropped
-and counted in a note.
+order of section 3.7 of the Language Reference. Each different value is a category of its own,
+as `tabulate` counts them, also where two numbers print alike. Rows with `NA` in a tested
+variable are dropped and counted in a note.
 
 A fit to proportions is over categories, and the data may not hold every one: a party no
 respondent chose, a grade nobody was given. The values of the variable are then fewer than the
@@ -40,7 +41,8 @@ and in the degrees of freedom.
   refused, since the test counts rows, and sampling weights by the shared rule (Z0411).
 - levels: In the goodness-of-fit form, the categories the proportions are for, in the order of
   `p:`: the values the variable holds and those it could hold. Every value the rows hold must
-  be among them. Left out, the categories are the values the rows hold.
+  be among them. Left out, the categories are the values the rows hold. A level given as a
+  number names the rows that hold exactly that number, as the `levels:` of `category` does.
 
 ## Value
 A `TestResult`, with the result interface (`summary`, `estimates`, `p_values`, `ci`, `n_obs`,

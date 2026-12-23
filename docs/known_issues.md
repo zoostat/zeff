@@ -7,6 +7,13 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## As of 0.11.0
 
+- **An item of `interact` that is an expression names its terms without its brackets.** In
+  `interact([w, ((x + z) * 2)], order: 2)` the terms are named `x + z * 2` and `w:x + z * 2`,
+  where the same model with its terms written out names them `((x + z) * 2)` and
+  `w:((x + z) * 2)`. The estimates are those of the model written out, and an item that is a
+  variable or a function of one, such as `log(x)`, is named as it is written. A name reads as
+  other arithmetic than was done only where the brackets matter. An item that keeps its written
+  form is proposed for 0.12.0 (open decision #449). (Since 0.4.0; found at 0.11.0.)
 - **The incomplete beta function loses its small tail beside the mean at a minute parameter.** With
   a parameter below about 0.004, and x within a quarter of a count of the mean, the small tail is
   one minus the large one: 1.7e-12 at a parameter of 0.001, 2.7e-10 at 0.00001 and 2.8e-5 at 1e-10,
@@ -773,6 +780,33 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.11.0
 
+- **A wrong result, corrected.** From 0.1.0 to 0.10.0, `import` matched a missing-value code
+  given in `na_values:` as a number by the text the number prints as, of six significant digits,
+  where the code was no whole number. `na_values: [-9999.9999]` read every cell that holds -10000
+  as missing and kept the cells that hold -9999.9999, and `na_values: [0.12345678]` matched no
+  cell at all. The note that counts the values read as missing named the code as it prints,
+  `-10000`, which was the one sign of it. An analysis is affected only if a code was given as a
+  number with more than six significant digits and a decimal part, or with more than six and a
+  size of 1e15 or more: a whole number such as `-99` or `-9999`, a code of six digits or fewer
+  such as `-999.99`, and a code given as text, `"-9999.9999"`, were matched as they should be. A
+  code is now matched as the number it is, to its last digit, by every reader that takes the
+  option. Found when the printed form went to seven digits at step 55a of 0.11.0, and corrected
+  at step 55a2.
+- **A wrong result, corrected.** From 0.9.0 to 0.10.0, `chi2_test` with `p:` placed each value
+  of the variable by the text it prints as, so that two numbers that differ beyond the sixth
+  significant digit were counted as one category. The first took the rows of both and the second
+  counted 0, each against its own expected count. Of four rows of 7.5, three of 1000000.1 and
+  five of 1000000.2, fitted to shares of 0.4, 0.3 and 0.3, the table had 4, 8 and 0 and
+  chi-squared was 9.11 with p = 0.011, where the counts are 4, 3 and 5 and chi-squared is 0.78
+  with p = 0.678, as `chisq.test` of R 4.6.0 gives. An analysis is affected only if the variable
+  fitted was a Float holding two such values: text, a category, whole numbers, true and false
+  were counted right, and so was the test of independence of two variables. The printed table
+  showed two rows of one name, the second with a count of 0. Each value is now a category of its
+  own, as `tabulate` has always counted them. With it, a level given as a number in `levels:`
+  names the rows that hold exactly that number, as the `levels:` of `category` does, where it
+  had named the rows that print as it prints: a level of 0.3 no longer names a value computed as
+  0.1 + 0.2, which is refused with the value written in full. Found and corrected at step 55a2
+  of 0.11.0.
 - **A wrong result, corrected.** From 0.2.0 to 0.10.0, `quantile` between two equal values could
   give a number one rounding unit from that value. The quantile was formed as two shares of its two
   neighbours, and two shares of one number need not sum to it: of two values of 5.8, `quantile`

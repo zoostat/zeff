@@ -940,3 +940,52 @@ fn the_plain_boundaries_of_margins() {
         "NA in every column of its row, and the line that it is not estimable; the other effects as they are",
     );
 }
+
+/// A category made from a number names each level by the text `to(x, Str)` gives, with every
+/// digit of the number, and `at:` takes the level as that number (release 0.11.0, step 55a2).
+/// Until then the number was matched as it prints, to seven digits, so that a level of more
+/// digits could be given as text alone.
+#[test]
+fn a_level_made_from_a_number_is_given_as_that_number() {
+    const D: &str = "let d = frame(\n    y = [1.0, 2.5, 2.0, 4.5, 3.0, 6.5, 4.0, 8.0, 5.5, 9.0, 6.0, 11.5],\n    x = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5],\n    dose = [0.1234567891, 2.5, 0.1234567891, 2.5, 0.1234567891, 2.5, 0.1234567891, 2.5, 0.1234567891, 2.5, 0.1234567891, 2.5]\n).add(g = category(dose))\nlet m = d.reg(y ~ x + g)\n";
+    for (as_number, as_text) in [("0.1234567891", "\"0.1234567891\""), ("2.5", "\"2.5\"")] {
+        let by_number = run(&format!("{D}m.margins(at: {{g: {as_number}}})\n"));
+        let by_text = run(&format!("{D}m.margins(at: {{g: {as_text}}})\n"));
+        assert_eq!(by_number.exit_code, 0, "{}", by_number.output.stderr);
+        assert_eq!(by_text.exit_code, 0, "{}", by_text.output.stderr);
+        assert_eq!(by_number.output.stdout, by_text.output.stdout);
+        assert!(
+            by_number
+                .output
+                .stdout
+                .contains(&format!("at: g = {as_number}\n")),
+            "{}",
+            by_number.output.stdout
+        );
+    }
+    // The number the level prints as, to seven digits, is another number and no level.
+    let near = run(&format!("{D}m.margins(at: {{g: 0.1234568}})\n"));
+    assert_ne!(near.exit_code, 0);
+    assert!(
+        near.output
+            .stderr
+            .contains("error[Z0401]: `0.1234568` is not a level of `g` in this model"),
+        "{}",
+        near.output.stderr
+    );
+    assert!(
+        near.output
+            .stderr
+            .contains("did you mean `0.1234567891`? its levels are `0.1234567891`, `2.5`"),
+        "{}",
+        near.output.stderr
+    );
+    edge(
+        "m.margins(at: {g: 0.1234567891}), where g is category(dose) and dose holds 0.1234567891 and 2.5",
+        "the adjusted prediction at that level, the same as with the level given as text",
+    );
+    edge(
+        "m.margins(at: {g: 0.1234568}), the number that level prints as",
+        "refused, Z0401: `0.1234568` is not a level of `g` in this model",
+    );
+}

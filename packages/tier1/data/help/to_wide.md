@@ -9,7 +9,7 @@ Turn rows into repeated columns
 
 ## Description
 The inverse of `to_long`: one row per value of the `id:` variables, in order of first
-appearance, and one new column per value of `names_from:`, named `<values_from>_<value>` (`sales_2010`), in the order the values sort. Each holds the value of `values_from:` for that id
+appearance, and one new column per value of `names_from:`, named `<values_from>_<value>` (`sales_2010`), in the order the values sort. A number is written in the name as it prints. Each holds the value of `values_from:` for that id
 and name. A combination that no row holds is `NA`, and two rows with one id and one name are
 refused (Z0611), since one cell cannot hold both. A column that is neither an id, the names nor
 the values is left out, and the note says so. Name it in `id:` to keep it. A new column whose

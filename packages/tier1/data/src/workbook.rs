@@ -519,14 +519,16 @@ pub(crate) fn what_fits(ty: ColumnType) -> &'static str {
     }
 }
 
-/// A value as a cell's text: numbers in their shortest form, dates in ISO form, true and
-/// false as the spreadsheet shows them.
+/// A value as a cell's text: a number as the shortest text that reads back to it, as
+/// `to(x, Str)` gives it, dates in ISO form, true and false as the spreadsheet shows them.
+/// The text is a value: a message that quotes it tells the reader what to add to
+/// `na_values:`, and the printed form of seven digits would name another number.
 fn text_of(value: &Value<'_>) -> Option<String> {
     Some(match value {
         Value::Na => return None,
         Value::Bool(b) => if *b { "TRUE" } else { "FALSE" }.to_owned(),
         Value::Int(i) => i.to_string(),
-        Value::Float(x) => zeff_core::display::format_float(*x),
+        Value::Float(x) => zeff_core::types::float_text(*x),
         Value::Str(s) | Value::Category(s) => (*s).to_owned(),
         Value::Date(days) => zeff_dates::format_iso_date(*days),
         Value::DateTime(micros) => zeff_dates::format_iso_datetime(*micros),

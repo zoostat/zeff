@@ -232,8 +232,9 @@ but the time of the next import.
   import naming the row (Z0608). A Stata file before version 118 is read as Windows-1252 when
   this is omitted, and the option names another encoding for it.
 - na_values: Values read as missing besides the empty cell, `NA` and `.`, as numbers or text:
-  `na_values: [-99, -98]`. In a workbook a cell of text that is one of them, and a cell of a
-  number equal to one of them, is missing, and `NA` and `.` are text like any other.
+  `na_values: [-99, -98]`. A code given as a number is matched as that number, to its last
+  digit. In a workbook a cell of text that is one of them, and a cell of a number equal to one
+  of them, is missing, and `NA` and `.` are text like any other.
 - types: A record declaring a column's type when the guess is wrong: `types: {hours: Str}`, or a
   date format, `types: {sold: Date("%d/%m/%Y")}`. A column may be named as the file writes it or
   by the name `names: snake` gives it. In a workbook a column is converted from the type its

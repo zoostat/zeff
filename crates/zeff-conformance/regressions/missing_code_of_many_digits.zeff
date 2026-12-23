@@ -1,0 +1,10 @@
+// Corrected at release 0.11.0 (step 55a2); wrong since 0.1.0. A missing-value code given as a
+// number that is no whole number was matched by its printed form, of six significant digits
+// until 0.11.0: `na_values: [-9999.9999]` read the cells that hold -10000 as missing and kept
+// the cells that hold -9999.9999, and its note named -10000. A code is now matched as the
+// number it is: rows 1 and 3 are missing and rows 2 and 4 keep their values. The file is
+// written here.
+let d = frame(id = [1, 2, 3, 4, 5], x = [-9999.9999, -10000.0, 0.12345678, 0.1234568, 7.5])
+d.save("output/codes.csv")
+let back = import("output/codes.csv", na_values: [-9999.9999, 0.12345678])
+back.add(missing = is_missing(x), as_text = to(x, Str))

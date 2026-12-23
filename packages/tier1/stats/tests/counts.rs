@@ -332,6 +332,8 @@ fn chi_squared_agrees_with_chisq_test() {
                 "small_empty_cell" => "small, one empty cell",
                 "votes_unobserved" => "votes",
                 "industry_without_mining" => "wages without Mining",
+                "print_alike" | "print_alike_named" => "values that print alike",
+                "doses_named" => "doses of many digits",
                 _ => "wages",
             },
         );
@@ -424,6 +426,30 @@ fn chi_squared_agrees_with_chisq_test() {
                     (7, Value::List(vec![Value::Int(1), Value::Int(0)])),
                 ],
             ),
+            // Two values that differ beyond the seventh significant digit and print alike
+            // (release 0.11.0, step 55a2): each is a category of its own, as in R's table.
+            "print_alike" => (
+                frame_of(vec![("x", print_alike())]),
+                vec![(1, var("x")), (4, floats(&[0.4, 0.3, 0.3]))],
+            ),
+            // The same, each named as the number it is, in another order than the values'.
+            "print_alike_named" => (
+                frame_of(vec![("x", print_alike())]),
+                vec![
+                    (1, var("x")),
+                    (4, floats(&[0.5, 0.3, 0.2])),
+                    (7, floats(&[1_000_000.2, 7.5, 1_000_000.1])),
+                ],
+            ),
+            // Doses of many digits named as numbers, one of them held by no row.
+            "doses_named" => (
+                frame_of(vec![("dose", Column::floats(DOSES.map(Some)).0)]),
+                vec![
+                    (1, var("dose")),
+                    (4, floats(&[0.4, 0.3, 0.2, 0.1])),
+                    (7, floats(&DOSE_LEVELS)),
+                ],
+            ),
             other => panic!("unknown case {other}"),
         };
         let (result, messages) = call(chi2_test, &frame, slots).unwrap();
@@ -451,6 +477,229 @@ fn chi_squared_agrees_with_chisq_test() {
             &(low > 0),
         );
     }
+}
+
+/// Twelve doses of many digits, and the levels a test names: the three the rows hold and one
+/// that no row holds.
+const DOSES: [f64; 12] = [
+    0.1234567891,
+    2.5,
+    0.1234567891,
+    2.5,
+    0.1234567891,
+    2.5,
+    0.1234567891,
+    2.5,
+    0.1234567891,
+    0.1234567891,
+    7.25,
+    7.25,
+];
+const DOSE_LEVELS: [f64; 4] = [0.1234567891, 2.5, 7.25, 9.123456789];
+
+/// Twelve values of which 1000000.1 and 1000000.2 print alike, as 1000000.
+fn print_alike() -> Column {
+    let mut values = vec![1_000_000.1; 3];
+    values.extend([1_000_000.2; 5]);
+    values.extend([7.5; 4]);
+    Column::floats(values.into_iter().map(Some)).0
+}
+
+fn floats(values: &[f64]) -> Value {
+    Value::List(values.iter().map(|x| Value::Float(*x)).collect())
+}
+
+/// The cell of the `observed` column in the row of a printed table that starts with `label`.
+fn observed(table: &str, label: &str) -> Vec<String> {
+    table
+        .lines()
+        .filter_map(|line| {
+            let mut cells = line.split_whitespace();
+            (cells.next() == Some(label)).then(|| cells.next().unwrap_or_default().to_owned())
+        })
+        .collect()
+}
+
+/// A value is a category by the number it is and never by the text it prints as (release
+/// 0.11.0, step 55a2). From 0.9.0 to 0.10.0 the test of fit placed each value by its printed
+/// text, so that two values printing alike were counted as one and the second counted 0.
+#[test]
+fn values_that_print_alike_are_counted_apart() {
+    let r = reference();
+    let case = |name: &str| {
+        r["chi2"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|case| case["name"] == name)
+            .unwrap_or_else(|| panic!("no case {name}"))
+            .clone()
+    };
+    const X: &str = "let d = frame(x = [1000000.1, 1000000.1, 1000000.1, 1000000.2, 1000000.2, 1000000.2, 1000000.2, 1000000.2, 7.5, 7.5, 7.5, 7.5])\n";
+    // Through the engine: the two values are two rows of the table, with their own counts.
+    let (exit, stdout, stderr) = go(&format!("{X}d.chi2_test(x, p: [0.4, 0.3, 0.3])\n"));
+    assert_eq!(exit, 0, "{stderr}");
+    assert_eq!(observed(&stdout, "7.5"), ["4"], "{stdout}");
+    assert_eq!(observed(&stdout, "1000000"), ["3", "5"], "{stdout}");
+    assert!(stdout.contains("chi2(2) = 0.78   p = 0.678"), "{stdout}");
+    // As `tabulate` has always counted them.
+    let (_, tabulated, _) = go(&format!("{X}d.tabulate(x)\n"));
+    assert_eq!(observed(&tabulated, "1000000"), ["3", "5"], "{tabulated}");
+    // Named as numbers in another order: each number names its own rows.
+    let (exit, stdout, stderr) = go(&format!(
+        "{X}d.chi2_test(x, p: [0.5, 0.3, 0.2], levels: [1000000.2, 7.5, 1000000.1])\n"
+    ));
+    assert_eq!(exit, 0, "{stderr}");
+    assert_eq!(observed(&stdout, "1000000"), ["5", "3"], "{stdout}");
+    assert!(stdout.contains("chi2(2) = 0.36   p = 0.835"), "{stdout}");
+    // One of the two left out: refused, and the value is told with every digit.
+    let (exit, _, stderr) = go(&format!(
+        "{X}d.chi2_test(x, p: [0.4, 0.6], levels: [7.5, 1000000.1])\n"
+    ));
+    assert_eq!(exit, 1, "{stderr}");
+    assert!(
+        stderr.contains(
+            "error[Z0401]: `x` holds the value 1000000.2, which `levels:` of `chi2_test` does not name"
+        ),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("The rows hold: 7.5, 1000000.1, 1000000.2"),
+        "{stderr}"
+    );
+    // The text the two print as names neither: a level is a value, with every digit.
+    let (exit, _, stderr) = go(&format!(
+        "{X}d.chi2_test(x, p: [0.4, 0.6], levels: [\"7.5\", \"1000000\"])\n"
+    ));
+    assert_eq!(exit, 1, "{stderr}");
+    assert!(
+        stderr.contains(
+            "`x` holds the value 1000000.1, which `levels:` of `chi2_test` does not name"
+        ),
+        "{stderr}"
+    );
+    // A number computed as 0.1 + 0.2 is not 0.3, here as in `category(x, levels: [0.3])`.
+    let (exit, _, stderr) = go(
+        "frame(y = [0.1 + 0.2, 0.5, 0.3, 0.5]).chi2_test(y, p: [0.5, 0.5], levels: [0.3, 0.5])\n",
+    );
+    assert_eq!(exit, 1, "{stderr}");
+    assert!(
+        stderr.contains(
+            "`y` holds the value 0.30000000000000004, which `levels:` of `chi2_test` does not name"
+        ),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("The rows hold: 0.3, 0.30000000000000004, 0.5"),
+        "{stderr}"
+    );
+    // A departure from R, which the reference file has as R gives it: R makes the levels of
+    // a factor from fifteen significant digits, so that its table has the two as one level,
+    // though it too counts three different values. Zeff's table has three rows.
+    let merged = &r["merged_at_fifteen_digits"];
+    assert_eq!(merged["levels"], serde_json::json!(["0.3", "0.5"]));
+    assert_eq!(merged["counts"], serde_json::json!([2, 2]));
+    assert_eq!(merged["distinct"], serde_json::json!(3));
+    let (exit, stdout, stderr) =
+        go("frame(y = [0.1 + 0.2, 0.5, 0.3, 0.5]).chi2_test(y, p: [0.25, 0.25, 0.5])\n");
+    assert_eq!(exit, 0, "{stderr}");
+    assert_eq!(observed(&stdout, "0.3"), ["1", "1"], "{stdout}");
+    assert_eq!(observed(&stdout, "0.5"), ["2"], "{stdout}");
+    // A number named twice is named twice, and two numbers that print alike are two.
+    let (exit, _, stderr) =
+        go("frame(y = [0.3, 0.5]).chi2_test(y, p: [0.5, 0.25, 0.25], levels: [0.3, 0.5, 0.3])\n");
+    assert_eq!(exit, 1, "{stderr}");
+    assert!(
+        stderr.contains("`levels:` of `chi2_test` names 0.3 twice"),
+        "{stderr}"
+    );
+    let edges = zeff_validation::check("chi2_test", REFERENCE, "edge cases");
+    edges.edge(
+        "a fit to `p:` of a variable holding 1000000.1 three times and 1000000.2 five times, which print alike",
+        "two categories, observed 3 and 5, as `tabulate` counts them and as R's table has them",
+    );
+    edges.edge(
+        "`levels: [7.5, 1000000.1]` where the rows hold 1000000.2 as well",
+        "refused, Z0401: `x` holds the value 1000000.2, which `levels:` of `chi2_test` does not name",
+    );
+    edges.edge(
+        "`levels: [0.3, 0.5]` where a row holds 0.1 + 0.2",
+        "refused, Z0401: `y` holds the value 0.30000000000000004, which `levels:` does not name",
+    );
+    edges.edge(
+        "a fit to `p:` of a variable holding 0.3 and a number computed as 0.1 + 0.2",
+        "two categories of one row each, where R's table has them as one level of two rows, its levels being written with fifteen digits",
+    );
+
+    // A category made from the doses names its levels with every digit, and `levels:` takes
+    // them as the numbers: the figures of the variable itself, which are R's.
+    const D: &str = "let d = frame(dose = [0.1234567891, 2.5, 0.1234567891, 2.5, 0.1234567891, 2.5, 0.1234567891, 2.5, 0.1234567891, 0.1234567891, 7.25, 7.25]).add(g = category(dose))\n";
+    const NAMED: &str = "p: [0.4, 0.3, 0.2, 0.1], levels: [0.1234567891, 2.5, 7.25, 9.123456789]";
+    let (exit, of_category, stderr) = go(&format!("{D}d.chi2_test(g, {NAMED})\n"));
+    assert_eq!(exit, 0, "{stderr}");
+    let (exit, of_variable, stderr) = go(&format!("{D}d.chi2_test(dose, {NAMED})\n"));
+    assert_eq!(exit, 0, "{stderr}");
+    let want = case("doses_named");
+    let shown = format!(
+        "chi2(3) = {:.2}   p = {:.3}",
+        number(&want["statistic"]),
+        number(&want["p_value"])
+    );
+    assert_eq!(shown, "chi2(3) = 1.61   p = 0.657");
+    for (table, levels) in [
+        (&of_category, ["0.1234567891", "2.5", "7.25", "9.123456789"]),
+        (&of_variable, ["0.1234568", "2.5", "7.25", "9.123457"]),
+    ] {
+        for (level, count) in levels.iter().zip(["6", "4", "2", "0"]) {
+            assert_eq!(observed(table, level), [count], "{table}");
+        }
+        assert!(table.contains(&shown), "{table}");
+    }
+    // A level that no row holds is shown as a value of the variable would be: a number as it
+    // prints where the variable is a number, whole or not, and as it is written where the
+    // variable is text.
+    let (exit, of_text, stderr) = go(
+        "frame(s = [\"2.5\", \"2.5\", \"7.25\"]).chi2_test(s, p: [0.5, 0.25, 0.25], levels: [2.5, 7.25, 9.123456789])\n",
+    );
+    assert_eq!(exit, 0, "{stderr}");
+    assert_eq!(observed(&of_text, "9.123456789"), ["0"], "{of_text}");
+    let (exit, of_whole, stderr) = go(
+        "frame(n = [1, 1, 2]).chi2_test(n, p: [0.5, 0.25, 0.25], levels: [1.0, 2.0, 9.123456789])\n",
+    );
+    assert_eq!(exit, 0, "{stderr}");
+    assert_eq!(observed(&of_whole, "1"), ["2"], "{of_whole}");
+    assert_eq!(observed(&of_whole, "9.123457"), ["0"], "{of_whole}");
+    // A decimal variable with value labels, as a Stata file can bring one: its values are
+    // named by their labels, as they print.
+    let mut labels = zeff_columns::Metadata::new();
+    labels.set(
+        zeff_columns::MetadataKey::ValueLabels,
+        zeff_columns::format_value_labels(&[("1", "low"), ("2", "high")]),
+    );
+    let labelled = frame_of(vec![(
+        "x",
+        Column::floats([1.0, 2.0, 2.0, 1.0, 2.0].map(Some))
+            .0
+            .with_metadata(labels),
+    )]);
+    let by_label = Value::List(
+        ["high", "low"]
+            .iter()
+            .map(|l| Value::Str((*l).to_string()))
+            .collect(),
+    );
+    let (result, _) = call(
+        chi2_test,
+        &labelled,
+        vec![(1, var("x")), (4, floats(&[0.5, 0.5])), (7, by_label)],
+    )
+    .unwrap();
+    // Three rows of `high` and two of `low` against two and a half each.
+    assert!((result.statistic.value - 0.2).abs() <= 1e-12);
+    edges.edge(
+        "the levels of a category made from numbers of many digits, named in `levels:` as the numbers, one of them held by no row",
+        "each number names the level `category` made of it, the figures those of the variable itself, and the level no row holds counts 0",
+    );
 }
 
 // ----- the edge cases -----
@@ -685,6 +934,47 @@ proptest! {
         let weighted = frame_of(vec![("y", table.table.column("y").unwrap().clone()), ("g", table.table.column("g").unwrap().clone()), ("w", weights)]);
         let (scaled, _) = call(chi2_test, &weighted, vec![(1, var("y")), (2, var("g")), (5, var("w")), (6, word("frequency"))]).unwrap();
         prop_assert!((scaled.statistic.value - k as f64 * ab.statistic.value).abs() <= 1e-9 * (k as f64 * ab.statistic.value).abs().max(1.0), "{} against {} × {}", scaled.statistic.value, k, ab.statistic.value);
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(property_cases(60)))]
+    /// The test of fit counts each value the rows hold as a category of its own, however near
+    /// two values lie and whatever they print as, and a list of `levels:` that names the same
+    /// values as numbers, in the other order, gives the same statistic.
+    #[test]
+    fn a_fit_counts_each_value_apart_however_alike_two_print(
+        picks in prop::collection::vec((0usize..4, 0u64..3), 6..40),
+    ) {
+        // Four values far apart, each with neighbours one and two units in the last place away:
+        // the neighbours print as it does.
+        const BASES: [f64; 4] = [0.1, 7.5, 1_000_000.1, 123_456.789];
+        let values: Vec<f64> = picks
+            .iter()
+            .map(|(base, steps)| f64::from_bits(BASES[*base].to_bits() + steps))
+            .collect();
+        let mut distinct = values.clone();
+        distinct.sort_by(f64::total_cmp);
+        distinct.dedup();
+        let k = distinct.len();
+        prop_assume!(k >= 2);
+        let n = values.len() as f64;
+        let expected = n / k as f64;
+        let statistic: f64 = distinct
+            .iter()
+            .map(|d| {
+                let observed = values.iter().filter(|v| *v == d).count() as f64;
+                (observed - expected) * (observed - expected) / expected
+            })
+            .sum();
+        let frame = frame_of(vec![("x", Column::floats(values.iter().map(|v| Some(*v))).0)]);
+        let shares = floats(&vec![1.0 / k as f64; k]);
+        let (unnamed, _) = call(chi2_test, &frame, vec![(1, var("x")), (4, shares.clone())]).unwrap();
+        prop_assert!((unnamed.statistic.value - statistic).abs() <= 1e-9 * statistic.max(1.0), "{} against {}", unnamed.statistic.value, statistic);
+        prop_assert_eq!(unnamed.statistic.df[0], (k - 1) as f64);
+        let reversed: Vec<f64> = distinct.iter().rev().copied().collect();
+        let (named, _) = call(chi2_test, &frame, vec![(1, var("x")), (4, shares), (7, floats(&reversed))]).unwrap();
+        prop_assert!((named.statistic.value - statistic).abs() <= 1e-9 * statistic.max(1.0), "{} against {}", named.statistic.value, statistic);
     }
 }
 

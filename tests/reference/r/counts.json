@@ -396,6 +396,40 @@
     "8285.4",
     "10126.6"
    ]
+  },
+  {
+   "name": "print_alike",
+   "statistic": "0.777777777777778",
+   "df": 2,
+   "p_value": "0.67780957800545",
+   "expected": [
+    "4.8",
+    "3.6",
+    "3.6"
+   ]
+  },
+  {
+   "name": "print_alike_named",
+   "statistic": "0.361111111111111",
+   "df": 2,
+   "p_value": "0.834806301280789",
+   "expected": [
+    "6",
+    "3.6",
+    "2.4"
+   ]
+  },
+  {
+   "name": "doses_named",
+   "statistic": "1.61111111111111",
+   "df": 3,
+   "p_value": "0.656873082258375",
+   "expected": [
+    "4.8",
+    "3.6",
+    "2.4",
+    "1.2"
+   ]
   }
  ],
  "industry_levels": [
@@ -411,5 +445,16 @@
   "Services",
   "Transport",
   "Utilities"
- ]
+ ],
+ "merged_at_fifteen_digits": {
+  "levels": [
+   "0.3",
+   "0.5"
+  ],
+  "counts": [
+   2,
+   2
+  ],
+  "distinct": 3
+ }
 }

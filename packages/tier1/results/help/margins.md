@@ -84,7 +84,8 @@ row, and the average is over the rows as they are.
 ### Held values
 A variable named in `at:` is set to the value given in every row before anything is computed.
 Every other variable keeps what the row has. A number is fixed at a number, and a category at
-one of the levels it has in the model, written as text. The slope in a variable may be asked
+one of the levels it has in the model, written as text. A level that `category` made from a
+number may be written as that number. The slope in a variable may be asked
 where the variable itself is fixed, `m.margins(exper, at: {exper: 10})`, the slope at ten years.
 A 0/1 variable or a category cannot be both asked for and fixed, since its effect is the
 difference between its values (Z0401).

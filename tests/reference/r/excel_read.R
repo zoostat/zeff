@@ -151,6 +151,21 @@ cases <- list(
   list(file = "type-me.xls", sheet = "date_coercion")
 )
 
+# ---- A number read as text ----
+# `col_types = "text"` gives each number of `made.xlsx` as `readxl` writes it when its column is
+# read as text: with fifteen significant digits, so that a third is 0.333333333333333, which
+# reads back as another number, and with R's exponent, 1e+300. Zeff writes the shortest text
+# that reads back to the cell's number (Language Reference, section 3.7; release 0.11.0, step
+# 55a2), and the test holds the two against each other cell by cell: the same text wherever
+# fifteen digits and no exponent say the number.
+as_text <- local({
+  read <- suppressWarnings(read_excel(path("made.xlsx"), sheet = "kinds", col_types = "text",
+                                      trim_ws = FALSE, .name_repair = "minimal"))
+  lapply(as.list(read[c("whole", "decimal", "mixed")]), function(column) {
+    lapply(column, function(cell) if (is.na(cell)) NULL else cell)
+  })
+})
+
 write_json(list(
   reference = list(software = R.version.string, readxl = as.character(packageVersion("readxl")),
                    openxlsx = as.character(packageVersion("openxlsx")),
@@ -158,5 +173,6 @@ write_json(list(
   sheets = sapply(c("made.xlsx", "made_1904.xlsx", "cached.xlsx", "ods_twin.xlsx", "datasets.xlsx",
                     "datasets.xls", "deaths.xlsx", "deaths.xls", "type-me.xlsx", "type-me.xls"),
                   function(name) as.list(excel_sheets(path(name))), simplify = FALSE),
-  cases = lapply(cases, describe_case)
+  cases = lapply(cases, describe_case),
+  as_text = as_text
 ), file.path(here(), "excel_read.json"))

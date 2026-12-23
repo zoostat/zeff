@@ -75,6 +75,11 @@ two_sample <- list(
   two("union_by_female_less", x2, n2, alternative = "less"),
   two("small_corrected_greater", c(7, 3), c(10, 12), correct = TRUE, alternative = "greater"))
 
+# Twelve values of which two differ beyond the seventh significant digit and so print alike,
+# and twelve doses of many digits, for the cases of release 0.11.0, step 55a2.
+print_alike <- c(rep(1000000.1, 3), rep(1000000.2, 5), rep(7.5, 4))
+doses <- c(0.1234567891, 2.5, 0.1234567891, 2.5, 0.1234567891, 2.5, 0.1234567891, 2.5, 0.1234567891, 0.1234567891, 7.25, 7.25)
+
 industry_female <- table(wages$industry, wages$female)
 union_female <- table(wages$union, wages$female)
 small <- matrix(c(1, 1, 1, 1, 1, 0), nrow = 3, byrow = TRUE)
@@ -93,9 +98,26 @@ chi_cases <- list(
       p = c(0.5, 0.3, 0.2)),
   chi("industry_without_mining", table(factor(wages$industry[wages$industry != "Mining"], levels = sort(unique(wages$industry)))),
       p = rep(1 / 12, 12)),
-  chi("female_reordered", table(factor(wages$female, levels = c(1, 0))), p = c(0.45, 0.55)))
+  chi("female_reordered", table(factor(wages$female, levels = c(1, 0))), p = c(0.45, 0.55)),
+  # Each value is a category of its own, whatever it prints as (release 0.11.0, step 55a2):
+  # R's table has 1000000.1 and 1000000.2 apart. From 0.9.0 to 0.10.0 Zeff placed a value by
+  # its printed text and counted two such values as one. Then the same values named as numbers
+  # in another order, and doses of many digits named as numbers with one that no row holds,
+  # which Zeff runs on the variable and on a category made from it.
+  chi("print_alike", table(print_alike), p = c(0.4, 0.3, 0.3)),
+  chi("print_alike_named", table(factor(print_alike, levels = c(1000000.2, 7.5, 1000000.1))), p = c(0.5, 0.3, 0.2)),
+  chi("doses_named", table(factor(doses, levels = c(0.1234567891, 2.5, 7.25, 9.123456789))), p = c(0.4, 0.3, 0.2, 0.1)))
 industry_levels <- as.list(sort(unique(wages$industry)))
 
+# A departure, held here as R gives it (release 0.11.0, step 55a2). R makes the levels of a
+# factor from its values written with fifteen significant digits, so a number computed as
+# 0.1 + 0.2 and the number 0.3 are one level of R's table. Zeff keeps every value apart, here
+# as in `tabulate`, and a level given as 0.3 names 0.3 alone.
+computed <- c(0.1 + 0.2, 0.5, 0.3, 0.5)
+merged_at_fifteen_digits <- list(levels = as.list(names(table(computed))), counts = as.list(as.integer(table(computed))),
+                                 distinct = length(unique(computed)))
+
 out <- list(reference = reference_block(), one_sample = one_sample, two_sample = two_sample,
-            chi2 = chi_cases, industry_levels = industry_levels)
+            chi2 = chi_cases, industry_levels = industry_levels,
+            merged_at_fifteen_digits = merged_at_fifteen_digits)
 write_json(out, file.path(here(), "counts.json"))

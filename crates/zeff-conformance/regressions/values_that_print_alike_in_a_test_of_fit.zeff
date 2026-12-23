@@ -1,0 +1,14 @@
+// Corrected at release 0.11.0 (step 55a2); wrong in 0.9.0 and 0.10.0. The test of fit to `p:`
+// placed each value of the variable by the text it prints as, so that two numbers that differ
+// beyond the digits printed were counted as one: of three rows of 1000000.1 and five rows of
+// 1000000.2 the first category had 8 and the second 0, and the statistic was 9.11 where 0.78
+// is right. Each value is now a category of its own, as `tabulate` counts them, and a level
+// given as a number in `levels:` names that number.
+let d = frame(
+    x = [
+        1000000.1, 1000000.1, 1000000.1, 1000000.2, 1000000.2, 1000000.2, 1000000.2, 1000000.2, 7.5,
+        7.5, 7.5, 7.5,
+    ],
+)
+d.chi2_test(x, p: [0.4, 0.3, 0.3])
+d.chi2_test(x, p: [0.5, 0.3, 0.2], levels: [1000000.2, 7.5, 1000000.1])

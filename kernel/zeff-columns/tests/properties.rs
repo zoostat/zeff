@@ -32,6 +32,22 @@ proptest! {
         prop_assert_eq!(back, values);
     }
 
+    /// The text of a number as a value reads back to that number, whatever its bits, is never
+    /// longer than a double's seventeen digits need, and writes a whole number without a point.
+    #[test]
+    fn the_text_of_a_number_reads_back_to_it(bits in any::<u64>()) {
+        let x = f64::from_bits(bits);
+        prop_assume!(x.is_finite());
+        let text = zeff_columns::float_text(x);
+        let back: f64 = text.parse().unwrap();
+        prop_assert_eq!(back, x, "{}", text);
+        prop_assert!(text.len() <= 24, "{}", text);
+        prop_assert!(!text.ends_with(".0"), "{}", text);
+        if x == 0.0 {
+            prop_assert_eq!(text.as_str(), "0");
+        }
+    }
+
     #[test]
     fn dates_and_datetimes_come_back(
         days in prop::collection::vec(opt(any::<i32>()), 0..100),

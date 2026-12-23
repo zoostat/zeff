@@ -889,7 +889,8 @@ fn read_at(
                     let wanted = match value {
                         Value::Str(text) | Value::Word(text) => text.clone(),
                         Value::Int(i) => i.to_string(),
-                        Value::Float(x) => format_float(*x),
+                        // As `category` names the level of a number: every digit of it.
+                        Value::Float(x) => zeff_core::types::float_text(*x),
                         Value::Bool(b) => b.to_string(),
                         other => {
                             return Err(refuse(

@@ -7,7 +7,6 @@ use crate::reader::{
     format_named, import_params, not_taken,
 };
 use zeff_columns::workbook::Sheet;
-use zeff_core::display::format_float;
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{Frame, Value};
 use zeff_dates::DateFormat;
@@ -106,7 +105,8 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         for value in values {
             options.na_values.push(match value {
                 Value::Int(i) => i.to_string(),
-                Value::Float(x) => shortest(*x),
+                // The code as text is what a reader parses to match a cell: every digit of it.
+                Value::Float(x) => zeff_core::types::float_text(*x),
                 Value::Str(s) => s.clone(),
                 Value::Na => continue,
                 other => {
@@ -732,15 +732,6 @@ pub fn format_note(path: &str, rows: usize, cols: usize, delim: u8) -> String {
             })
         }
     )
-}
-
-/// The shortest text that reads back to the same number, for a code given as a Float.
-fn shortest(x: f64) -> String {
-    if x.fract() == 0.0 && x.abs() < 1e15 {
-        format!("{x:.0}")
-    } else {
-        format_float(x)
-    }
 }
 
 fn article(type_name: &str) -> String {

@@ -2454,7 +2454,9 @@ fn column_expr_text(expr: &ColumnExpr) -> String {
     match expr {
         ColumnExpr::Var(name) => name.clone(),
         ColumnExpr::Int(i) => i.to_string(),
-        ColumnExpr::Float(x) => zeff_core::display::format_float(*x),
+        // The text names a term, so the number has every digit: the printed form would give
+        // two constants that differ past the seventh digit one name.
+        ColumnExpr::Float(x) => zeff_core::types::float_text(*x),
         ColumnExpr::Str(s) => format!("\"{s}\""),
         ColumnExpr::Bool(b) => b.to_string(),
         ColumnExpr::Na => "NA".to_string(),

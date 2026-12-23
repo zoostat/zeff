@@ -128,17 +128,9 @@ fn float_to_int(x: f64) -> Converted {
 }
 
 /// A Float as text: the shortest text that reads back to the same number (section 3.7), `0` for
-/// a zero of either sign, and the words for the infinities.
-pub fn float_text(x: f64) -> String {
-    if x == 0.0 {
-        return "0".to_string();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "Inf" } else { "-Inf" }.to_string();
-    }
-    let text = format!("{x:?}");
-    text.strip_suffix(".0").map_or(text.clone(), str::to_string)
-}
+/// a zero of either sign, and the words for the infinities. The column kernel has the function,
+/// so that its readers write a number as `to(x, Str)` does.
+pub use zeff_columns::float_text;
 
 /// The scalar type of a cell, for messages and for the conversions it declares.
 fn cell_type(cell: &Cell<'_>) -> Option<ColumnType> {
@@ -834,7 +826,7 @@ fn texts_and_levels(column: &Column) -> Option<(Vec<Option<String>>, Vec<String>
     }
 }
 
-/// The text of a level given in `levels:`: text as it is, a number as it prints.
+/// The text of a level given in `levels:`: text as it is, a number as `to(x, Str)` writes it.
 fn level_text(ctx: &CallContext<'_>, value: &Value) -> Result<String, Fail> {
     match value {
         Value::Str(s) => Ok(s.clone()),

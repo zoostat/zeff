@@ -4231,15 +4231,15 @@ fn audit_reads_the_recorded_runs_against_the_known_issues() {
         // Likewise for the six that 0.10.0 corrects (steps 48a and 49c).
         "has 8 known wrong results: issue 4 (`reg`, `ivreg`), fixed in 0.10.0; issue 5 (`correlation`), fixed in 0.10.0; issue 6 (`quantile`), fixed in 0.10.0; issue 7 (`reg`, `ivreg`, `glm`), fixed in 0.10.0; issue 8 (`influence`), fixed in 0.10.0; issue 9 (`t_test` with `weights:`, `anova` with `weights:`, `chi2_test` with `weights:`), fixed in 0.10.0; issue 10 (`cdf`), fixed in 0.10.0; issue 11 (`quantile`), fixed in 0.10.0\n  the pin does not move by itself: `zeff engine use 0.10.0` runs the project on both engines, says what differs, and moves it"
     } else if VERSION.starts_with("0.11.0-") {
-        // Likewise for the seven that 0.11.0 corrects (steps 50b, 52a and 52c).
-        "has 7 known wrong results: issue 12 (`pdf`, `cdf`, `quantile`, `draw`), fixed in 0.11.0; issue 13 (`cdf` with `upper:`), fixed in 0.11.0; issue 14 (`reg`, `ivreg`), fixed in 0.11.0; issue 15 (`reg` with `se:` or `cluster:`, `ivreg` with `se:` or `cluster:`), fixed in 0.11.0; issue 16 (`sd` with `weights:`, `summary` with `weights:`), fixed in 0.11.0; issue 17 (`calibration`), fixed in 0.11.0; issue 18 (`quantile`, `bin`, `winsorize`, `quantile_group`), fixed in 0.11.0\n  the pin does not move by itself: `zeff engine use 0.11.0` runs the project on both engines, says what differs, and moves it"
+        // Likewise for the nine that 0.11.0 corrects (steps 50b, 52a, 52c and 55a2).
+        "has 9 known wrong results: issue 12 (`pdf`, `cdf`, `quantile`, `draw`), fixed in 0.11.0; issue 13 (`cdf` with `upper:`), fixed in 0.11.0; issue 14 (`reg`, `ivreg`), fixed in 0.11.0; issue 15 (`reg` with `se:` or `cluster:`, `ivreg` with `se:` or `cluster:`), fixed in 0.11.0; issue 16 (`sd` with `weights:`, `summary` with `weights:`), fixed in 0.11.0; issue 17 (`calibration`), fixed in 0.11.0; issue 18 (`quantile`, `bin`, `winsorize`, `quantile_group`), fixed in 0.11.0; issue 19 (`import` with `na_values:`), fixed in 0.11.0; issue 20 (`chi2_test` with `p:`), fixed in 0.11.0\n  the pin does not move by itself: `zeff engine use 0.11.0` runs the project on both engines, says what differs, and moves it"
     } else {
         "has no known wrong result"
     };
     assert_eq!(
         out(&o),
         format!(
-            "no recorded run of this project is affected by a known issue\nZeff {VERSION}, which this project pins, {pin}\n1 run read against the 18 issues known to Zeff {VERSION}\n"
+            "no recorded run of this project is affected by a known issue\nZeff {VERSION}, which this project pins, {pin}\n1 run read against the 20 issues known to Zeff {VERSION}\n"
         )
     );
     // A run made long ago on an engine that issue 1 affects, as its record would say.
@@ -4258,7 +4258,7 @@ fn audit_reads_the_recorded_runs_against_the_known_issues() {
         out(&o)
     );
     assert!(
-        out(&o).contains("\n2 runs read against the 18 issues known to Zeff "),
+        out(&o).contains("\n2 runs read against the 20 issues known to Zeff "),
         "{}",
         out(&o)
     );
@@ -4266,7 +4266,7 @@ fn audit_reads_the_recorded_runs_against_the_known_issues() {
     let o = zeff(&project, &["audit", "--format", "json"]);
     assert_eq!(code(&o), 1);
     assert!(
-        out(&o).contains("\"runs\": 2, \"issues\": 18, \"affected\": [{\"issue\": 1, \"fixed\": \"0.7.0\", \"script\": \"scripts/main.zeff\", \"engine\": \"0.6.0\", \"function\": \"mad\""),
+        out(&o).contains("\"runs\": 2, \"issues\": 20, \"affected\": [{\"issue\": 1, \"fixed\": \"0.7.0\", \"script\": \"scripts/main.zeff\", \"engine\": \"0.6.0\", \"function\": \"mad\""),
         "{}",
         out(&o)
     );

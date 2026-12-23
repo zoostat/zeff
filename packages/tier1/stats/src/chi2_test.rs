@@ -8,9 +8,10 @@
 //! as for `proportion_test`; sampling weights by the shared rule (Z0411).
 
 use std::rc::Rc;
-use zeff_columns::{Column, Groups, WeightType};
+use zeff_columns::{Column, ColumnType, Groups, WeightType};
 use zeff_core::display::{fixed, fixed_grouped, format_float, labelled_cell};
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
+use zeff_core::types::float_text;
 use zeff_core::value::{
     Align, Alternative, Distribution, Frame, Hypotheses, Statistic, Table, TestResult, Value,
 };
@@ -28,6 +29,17 @@ const WEIGHTS: usize = 5;
 const WEIGHT_TYPE: usize = 6;
 // After the options there were (open decision #170; release 0.9.0, step 33c).
 const LEVELS: usize = 7;
+
+/// A category named in `levels:`, which is a text or a number.
+struct Named {
+    /// The level as a value: a number with every digit, as `to(x, Str)` writes it (Language
+    /// Reference, section 3.7), which is how `category` names a level made from a number. A
+    /// level names the rows whose value, written the same way, is this text.
+    exact: String,
+    /// The level as it prints (section 3.8): what the table shows for a number that no row
+    /// holds.
+    printed: String,
+}
 
 fn variable<'a>(
     ctx: &CallContext<'_>,
@@ -195,15 +207,22 @@ pub fn chi2_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let weights = frequency_weights(ctx, &frame, &args)?;
     // `levels:` names the categories of the fit to `p:`, in the order of the proportions,
     // so that a category no row holds has its place and counts 0 (open decision #170).
-    let named: Option<Vec<String>> = match args.get(LEVELS) {
+    let named: Option<Vec<Named>> = match args.get(LEVELS) {
         Some(Value::List(items)) => {
-            let mut labels: Vec<String> = Vec::with_capacity(items.len());
+            let mut levels: Vec<Named> = Vec::with_capacity(items.len());
             for item in items {
-                let label = match item {
-                    Value::Str(s) => s.clone(),
-                    Value::Int(i) => i.to_string(),
-                    Value::Float(x) => format_float(*x),
-                    Value::Bool(b) => b.to_string(),
+                let same = |text: String| Named {
+                    exact: text.clone(),
+                    printed: text,
+                };
+                let level = match item {
+                    Value::Str(s) => same(s.clone()),
+                    Value::Int(i) => same(i.to_string()),
+                    Value::Float(x) => Named {
+                        exact: float_text(*x),
+                        printed: format_float(*x),
+                    },
+                    Value::Bool(b) => same(b.to_string()),
                     other => {
                         return Err(fail(
                             Diagnostic::error(
@@ -219,20 +238,20 @@ pub fn chi2_test(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                         ));
                     }
                 };
-                if labels.contains(&label) {
+                if levels.iter().any(|known| known.exact == level.exact) {
                     return Err(fail(
                         Diagnostic::error(
                             "Z0401",
-                            format!("`levels:` of `chi2_test` names {label} twice"),
+                            format!("`levels:` of `chi2_test` names {} twice", level.exact),
                         )
                         .in_file(ctx.script)
                         .primary(ctx.span_of(LEVELS), "a value repeated")
                         .help("each value once, in the order of the proportions of `p:`"),
                     ));
                 }
-                labels.push(label);
+                levels.push(level);
             }
-            Some(labels)
+            Some(levels)
         }
         _ => None,
     };
@@ -437,7 +456,7 @@ fn goodness_of_fit(
     frame: &Frame,
     (var, column): (&str, &Column),
     proportions: &[f64],
-    named: Option<&[String]>,
+    named: Option<&[Named]>,
     weights: Option<&TestWeights>,
 ) -> Result<Value, Fail> {
     let (rows, dropped) = testing::complete_rows(ctx, frame, &[(var, column)], weights);
@@ -446,34 +465,67 @@ fn goodness_of_fit(
         .column(var)
         .ok_or_else(|| internal(ctx, "a column vanished"))?;
     let (groups, observed_labels) = levels(ctx, kept_column, A)?;
-    // The categories: those `levels:` names, in its order, or the values the rows hold. Each
-    // value observed has its place among them; a category named and never observed counts 0.
-    let labels: Vec<String> = match named {
-        Some(named) => named.to_vec(),
-        None => observed_labels.clone(),
-    };
-    let mut place: Vec<usize> = Vec::with_capacity(observed_labels.len());
-    for label in &observed_labels {
-        match labels.iter().position(|l| l == label) {
-            Some(at) => place.push(at),
-            None => {
-                return Err(fail(
-                    Diagnostic::error(
-                        "Z0401",
-                        format!(
-                            "`{var}` holds the value {label}, which `levels:` of `chi2_test` does not name"
-                        ),
-                    )
-                    .in_file(ctx.script)
-                    .primary(ctx.span_of(LEVELS), "a value of the variable left out")
-                    .help(format!(
-                        "name every value the variable holds, and those it could hold, in the order of `p:`. The rows hold: {}",
-                        observed_labels.join(", ")
-                    )),
-                ));
+    // The categories: those `levels:` names, in its order, or the values the rows hold, each
+    // value a category of its own. A value is never placed by the text it prints as, which two
+    // numbers that differ beyond the seventh digit share (release 0.11.0, step 55a2): from
+    // 0.9.0 to 0.10.0 two such values were counted as one, and the second counted 0.
+    let (labels, place): (Vec<String>, Vec<usize>) = match named {
+        None => (
+            observed_labels.clone(),
+            (0..observed_labels.len()).collect(),
+        ),
+        Some(named) => {
+            // Each value the rows hold as `levels:` would name it: a Float with every digit,
+            // anything else as it prints, a value label included.
+            let observed: Vec<String> = (0..groups.len())
+                .map(|g| match kept_column.get(groups.rows(g)[0]) {
+                    Some(zeff_columns::Value::Float(x))
+                        if observed_labels[g] == format_float(x) =>
+                    {
+                        float_text(x)
+                    }
+                    _ => observed_labels[g].clone(),
+                })
+                .collect();
+            let mut place: Vec<usize> = Vec::with_capacity(observed.len());
+            for value in &observed {
+                match named.iter().position(|level| level.exact == *value) {
+                    Some(at) => place.push(at),
+                    None => {
+                        return Err(fail(
+                            Diagnostic::error(
+                                "Z0401",
+                                format!(
+                                    "`{var}` holds the value {value}, which `levels:` of `chi2_test` does not name"
+                                ),
+                            )
+                            .in_file(ctx.script)
+                            .primary(ctx.span_of(LEVELS), "a value of the variable left out")
+                            .help(format!(
+                                "name every value the variable holds, and those it could hold, in the order of `p:`. The rows hold: {}",
+                                observed.join(", ")
+                            )),
+                        ));
+                    }
+                }
             }
+            // A level is shown as the value it names prints. A level that no row holds is
+            // shown as a value of the variable would be: a number as it prints where the
+            // variable is one, and with every digit where it is a category or text.
+            let numbers = kept_column.levels().is_none()
+                && matches!(kept_column.ty(), ColumnType::Int | ColumnType::Float);
+            let labels = named
+                .iter()
+                .enumerate()
+                .map(|(at, level)| match place.iter().position(|p| *p == at) {
+                    Some(g) => observed_labels[g].clone(),
+                    None if numbers => level.printed.clone(),
+                    None => level.exact.clone(),
+                })
+                .collect();
+            (labels, place)
         }
-    }
+    };
     let k = labels.len();
     if proportions.len() != k {
         return Err(fail(match named {

@@ -25,7 +25,7 @@ fn the_list_the_engine_carries_is_read() {
     assert_eq!(
         numbers,
         [
-            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
         ]
     );
     assert_eq!(issues[0].functions, ["mad", "skewness", "kurtosis"]);
@@ -129,7 +129,7 @@ fn the_list_the_engine_carries_is_read() {
         issues[17].functions,
         ["quantile", "bin", "winsorize", "quantile_group"]
     );
-    for (found, from) in issues[16..].iter().zip(["0.10.0", "0.2.0"]) {
+    for (found, from) in issues[16..18].iter().zip(["0.10.0", "0.2.0"]) {
         assert!(found.options.is_empty());
         assert_eq!(
             (found.from.as_str(), found.fixed.as_deref()),
@@ -144,8 +144,30 @@ fn the_list_the_engine_carries_is_read() {
     assert!(issues[17].affects_call("quantile_group", &[]));
     assert!(issues[17].affects_call("bin", &["n".to_string()]));
     assert!(issues[17].affects_version("0.2.0"));
-    assert_eq!(issues.len(), 18);
-    // This engine is past all eighteen: none affects it. A build before its release carries the
+    // The two of a number matched by the text it prints as (release 0.11.0, step 55a2): a
+    // missing-value code of `import`, which affects a call that names `na_values:`, and the
+    // values of a variable in the test of fit, which affects a call that names `p:`.
+    assert_eq!(issues[18].functions, ["import"]);
+    assert_eq!(issues[18].options, ["na_values"]);
+    assert_eq!(issues[19].functions, ["chi2_test"]);
+    assert_eq!(issues[19].options, ["p"]);
+    for (found, from) in issues[18..].iter().zip(["0.1.0", "0.9.0"]) {
+        assert_eq!(
+            (found.from.as_str(), found.fixed.as_deref()),
+            (from, Some("0.11.0")),
+            "{}",
+            found.number
+        );
+    }
+    assert!(issues[18].affects_call("import", &["na_values".to_string()]));
+    assert!(!issues[18].affects_call("import", &["types".to_string()]));
+    assert!(issues[18].affects_version("0.1.0") && issues[18].affects_version("0.10.0"));
+    assert!(issues[19].affects_call("chi2_test", &["p".to_string(), "levels".to_string()]));
+    assert!(!issues[19].affects_call("chi2_test", &["correct".to_string()]));
+    assert!(!issues[19].affects_version("0.8.0"));
+    assert!(issues[19].affects_version("0.9.0") && issues[19].affects_version("0.10.0"));
+    assert_eq!(issues.len(), 20);
+    // This engine is past all twenty: none affects it. A build before its release carries the
     // release's corrections and not yet its name (`0.9.0-dev` comes before `0.9.0`), so it is
     // asked as the release it will be.
     let release = zeff_engine::VERSION.split('-').next().expect("a version");

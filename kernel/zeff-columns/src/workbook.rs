@@ -225,15 +225,6 @@ fn of(cell: &Got) -> Of {
     }
 }
 
-/// A number as text, the shortest that reads back to it: `3`, `2.5`, `1e300`.
-fn number_text(x: f64) -> String {
-    if x == x.trunc() && x.abs() < 1e15 {
-        format!("{}", x as i64)
-    } else {
-        format!("{x}")
-    }
-}
-
 /// The milliseconds of an OpenDocument date or datetime.
 fn iso_millis(text: &str) -> Option<i64> {
     if let Some(days) = zeff_dates::parse_iso_date(text) {
@@ -284,13 +275,14 @@ struct Built {
     errors: usize,
 }
 
-/// A cell written as text in a mixed column: a number as its shortest text, true and false
-/// as `TRUE` and `FALSE` as Excel shows them, a date in ISO form.
+/// A cell written as text in a mixed column: a number as the shortest text that reads back to
+/// it, which is what `to(x, Str)` gives (`3`, `2.5`, `1e300`), true and false as `TRUE` and
+/// `FALSE` as Excel shows them, a date in ISO form.
 fn as_text(cell: &Got, impossible: &mut usize) -> Option<String> {
     match cell {
         Got::Empty | Got::Error => None,
         Got::Bool(b) => Some(if *b { "TRUE" } else { "FALSE" }.to_owned()),
-        Got::Number(x) => Some(number_text(*x)),
+        Got::Number(x) => Some(crate::float_text(*x)),
         Got::Text(t) => Some(t.clone()),
         Got::Serial(serial, from_1904) => match serial_millis(*serial, *from_1904) {
             Some(millis) => Some(moment_text(millis)),
@@ -300,7 +292,7 @@ fn as_text(cell: &Got, impossible: &mut usize) -> Option<String> {
             }
         },
         Got::Iso(text) | Got::IsoDuration(text) => Some(text.clone()),
-        Got::Days(days) => Some(number_text(*days)),
+        Got::Days(days) => Some(crate::float_text(*days)),
     }
 }
 
@@ -835,6 +827,52 @@ mod tests {
             Got::Iso("2026-02-01".into()),
         ]);
         assert_eq!(iso.column.ty(), ColumnType::Date);
+    }
+
+    #[test]
+    fn a_number_among_other_kinds_is_the_text_that_reads_back_to_it() {
+        // The text of a number in a column of more than one kind is a value and no display:
+        // what `to(x, Str)` gives. A very large number is short and not three hundred digits,
+        // and a number of many digits keeps them all (release 0.11.0, step 55a2).
+        let numbers = [
+            1e300,
+            1.5e-7,
+            1.0 / 3.0,
+            1e15,
+            -0.0,
+            -9999.9999,
+            123_456_789.125,
+            1e16,
+        ];
+        let mut cells = vec![Got::Text("n/a".into())];
+        cells.extend(numbers.iter().map(|x| Got::Number(*x)));
+        cells.push(Got::Days(2.0));
+        let mixed = build(&cells);
+        assert!(mixed.mixed);
+        let texts: Vec<&str> = (0..cells.len())
+            .map(|r| match mixed.column.get(r) {
+                Some(Value::Str(s)) => s,
+                other => panic!("row {r} holds {other:?}"),
+            })
+            .collect();
+        assert_eq!(
+            texts,
+            [
+                "n/a",
+                "1e300",
+                "1.5e-7",
+                "0.3333333333333333",
+                "1000000000000000",
+                "0",
+                "-9999.9999",
+                "123456789.125",
+                "1e16",
+                "2",
+            ]
+        );
+        for (text, x) in texts[1..=numbers.len()].iter().zip(numbers) {
+            assert_eq!(text.parse::<f64>().unwrap(), x, "{text}");
+        }
     }
 
     #[test]
