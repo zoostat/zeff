@@ -2535,3 +2535,16 @@ The amendments:
 - #39: Lite and Studio web stand at two addresses, and a project moves between them by a zip.
 
 No normative text changes now. Sections 2, 10 and 15 of the Zemp Specification are amended when Studio's work opens, logged.
+
+## 23 December 2026 — zeff_open_decisions.md: Zemp Studio free, with its code public (#443 and #148 amended)
+
+The owner asked for Studio's repository to be public, so that its checks run on GitHub free of the limit on private repositories, and then for Zemp Studio to be free.
+
+#443 is amended:
+
+- Studio is free of charge in every release, with no paid edition.
+- Its code is in the public repository `zemp-studio` under Apache 2.0, as Zeff and Lite.
+
+#148's private repository and proprietary licence for Studio are withdrawn. Studio and Lite stay two editions in two repositories, and Lite never depends on Studio.
+
+No normative text changes now. Sections 2, 3, 10, 15 and 16 of the Zemp Specification are amended when Studio's work opens, and logged.
