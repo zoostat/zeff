@@ -12,7 +12,10 @@
 //! Every figure here depends on the covariances of the items alone, so an item is reversed by
 //! taking its negative: neither end of its scale is needed, and none is guessed from the
 //! answers seen. An item that runs against the rest of its scale and is not named in
-//! `reverse:` is warned of by name (W0213) and never reversed for the caller.
+//! `reverse:` is warned of by name (W0213) and never reversed for the caller. An item runs
+//! against the rest when its loading on the first principal component of the items is
+//! negative, the component turned as `psych` turns it (open decision #329; release 0.11.0,
+//! step 54a): see [`first_component`].
 
 use std::rc::Rc;
 use zeff_columns::ColumnType;
@@ -23,6 +26,8 @@ use zeff_core::value::{
 };
 use zeff_diagnostics::messages::no_variable;
 use zeff_diagnostics::{Diagnostic, count};
+use zeff_kernels::eigen::symmetric_eigen;
+use zeff_kernels::matrix::Matrix;
 use zeff_numeric::maths::sqrt;
 use zeff_numeric::special::normal_quantile;
 use zeff_stats::testing;
@@ -221,6 +226,85 @@ pub fn scale(matrix: &[Vec<f64>], n: usize, level: f64) -> Scale {
     }
 }
 
+/// A loading, or a sum of loadings, nearer nought than this is rounding and nothing more. A
+/// loading is a correlation, at most 1 in size, and is computed to some sixteen digits.
+pub const NOUGHT: f64 = 1e-12;
+
+/// The loadings of the items on the first principal component of their correlations: the
+/// eigenvector of the largest eigenvalue, each entry times the square root of that
+/// eigenvalue, which makes it the item's correlation with the component.
+///
+/// A component has no direction of its own, and the signs of the loadings rest on how it is
+/// turned. It is turned here as `psych` turns it, which was found by trying `psych` 2.6.5 on
+/// scales made for the purpose and not read from its code: so that the loadings sum to a
+/// positive number. That is the way the sum of the standardized items points, since its
+/// covariance with the component is the sum of the loadings times a positive number. It is
+/// not a count of signs: two strong items one way and three weak ones the other leave the
+/// three with the negative loadings.
+///
+/// Where the loadings sum to nought the rule says nothing. Two items that run against each
+/// other are always so, their loadings equal and opposite, and which of the two `psych` names
+/// is then a matter of rounding. Here the component is then turned so that the first item
+/// with a loading has a positive one: the scale is read the way its first item runs.
+pub fn first_component(correlation: &[Vec<f64>]) -> Vec<f64> {
+    let k = correlation.len();
+    if k == 0 {
+        return Vec::new();
+    }
+    let eigen = symmetric_eigen(&Matrix::from_fn(k, k, |i, j| correlation[i][j]));
+    // The eigenvalues are in ascending order, so the largest is the last.
+    let size = sqrt(eigen.values[k - 1].max(0.0));
+    let mut loadings: Vec<f64> = (0..k).map(|i| size * eigen.vectors.get(i, k - 1)).collect();
+    let sum: f64 = loadings.iter().sum();
+    let turned = if sum.abs() > NOUGHT {
+        sum < 0.0
+    } else {
+        loadings
+            .iter()
+            .find(|loading| loading.abs() > NOUGHT)
+            .is_some_and(|loading| *loading < 0.0)
+    };
+    if turned {
+        for loading in &mut loadings {
+            *loading = -*loading;
+        }
+    }
+    loadings
+}
+
+/// For each item, its loading on the first principal component of the items that vary, from
+/// their covariances; `None` for an item that does not vary, which has no correlation with
+/// anything, and for every item when fewer than two vary.
+pub fn loadings_of(covariance: &[Vec<f64>]) -> Vec<Option<f64>> {
+    let k = covariance.len();
+    let varying: Vec<usize> = (0..k).filter(|&i| covariance[i][i] > 0.0).collect();
+    let mut loadings = vec![None; k];
+    if varying.len() < 2 {
+        return loadings;
+    }
+    let among: Vec<Vec<f64>> = varying
+        .iter()
+        .map(|&i| varying.iter().map(|&j| covariance[i][j]).collect())
+        .collect();
+    if let Some(correlation) = correlations(&among) {
+        for (&item, loading) in varying.iter().zip(first_component(&correlation)) {
+            loadings[item] = Some(loading);
+        }
+    }
+    loadings
+}
+
+/// The items that run against the rest of their scale: those whose loading on the first
+/// principal component is negative, by more than rounding.
+pub fn against_the_scale(covariance: &[Vec<f64>]) -> Vec<usize> {
+    loadings_of(covariance)
+        .iter()
+        .enumerate()
+        .filter(|(_, loading)| loading.is_some_and(|l| l < -NOUGHT))
+        .map(|(item, _)| item)
+        .collect()
+}
+
 /// Names in a message: "eng4", "a and b", "a, b and c".
 fn listed(names: &[&str]) -> String {
     match names {
@@ -411,33 +495,35 @@ pub fn reliability(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
     };
     let raw = alpha_of(&covariance);
 
-    // W0213: an item that runs against the rest of its scale, or that does not vary.
-    let against: Vec<&str> = (0..k)
-        .filter(|&i| figures.item_rest[i] < 0.0 && !reversed.contains(&names[i]))
+    // W0213: an item that runs against the rest of its scale, or that does not vary. The
+    // items are taken as they are scored here, those of `reverse:` reversed already, so that
+    // an item named there is the right way round by the caller's word and is not named again.
+    let against: Vec<&str> = against_the_scale(&covariance)
+        .into_iter()
+        .filter(|&i| !reversed.contains(&names[i]))
         .map(|i| names[i].as_str())
         .collect();
     if !against.is_empty() {
         let one = against.len() == 1;
-        // The item that runs most against the rest is the one to read first.
-        let worst = against
+        // What `reverse:` would read with these items in it: the ones named there already and
+        // the ones named here, in the order of the items. Reversing them all leaves no
+        // loading negative, so the advice does not have to be followed twice.
+        let wanted: Vec<&str> = names
             .iter()
-            .copied()
-            .min_by(|a, b| {
-                let at = |name: &str| names.iter().position(|n| n == name).unwrap_or(0);
-                figures.item_rest[at(a)].total_cmp(&figures.item_rest[at(b)])
-            })
-            .unwrap_or(against[0]);
+            .map(String::as_str)
+            .filter(|name| reversed.iter().any(|r| r == name) || against.contains(name))
+            .collect();
         ctx.message(
             Diagnostic::warning(
                 "W0213",
                 format!(
-                    "{} against the rest of the scale: {} with the sum of the other items {} negative{}",
+                    "{} against the rest of the scale: {} on the first principal component of the items {} negative{}",
                     if one {
                         format!("{} runs", listed(&against))
                     } else {
                         format!("{} run", listed(&against))
                     },
-                    if one { "its correlation" } else { "their correlations" },
+                    if one { "its loading" } else { "their loadings" },
                     if one { "is" } else { "are" },
                     if figures.alpha < 0.0 {
                         ", and alpha is below 0"
@@ -447,7 +533,8 @@ pub fn reliability(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
                 ),
             )
             .help(format!(
-                "an item worded the other way round is named in `reverse:`, as `reverse: [{worst}]`. The items are left as they are here"
+                "an item worded the other way round is named in `reverse:`, as `reverse: [{}]`. The items are left as they are here",
+                wanted.join(", ")
             )),
         );
     }

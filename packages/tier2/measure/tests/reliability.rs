@@ -5,12 +5,17 @@
 //! scripts; the edge cases (two items, an item that does not vary, items that run against one
 //! another, rows with missing items); the properties (the items in another order, an item
 //! reversed twice, a change of an item's units under `standardize:`); and snapshots of every
-//! form and every message.
+//! form and every message. From release 0.11.0, step 54a (open decision #329): the items that
+//! run against a scale are the ones `psych::alpha` names, on the block `keys` of the reference
+//! file, with the cases that rule cannot settle worked by hand and its properties.
 
 use proptest::prelude::*;
 use serde_json::Value as Json;
+use zeff_kernels::eigen::symmetric_eigen;
+use zeff_kernels::matrix::Matrix;
 use zeff_measure::reliability::{
-    Scale, alpha_of, average_correlation, correlations, covariances, scale,
+    NOUGHT, Scale, against_the_scale, alpha_of, average_correlation, correlations, covariances,
+    first_component, loadings_of, scale,
 };
 use zeff_testkit::{root, run};
 
@@ -633,18 +638,20 @@ fn the_boundaries_are_refused_or_warned_of_with_their_reasons() {
         "computed, with W0213: `s` and `t` have the same value in every row kept",
     );
     // Items that run against one another, none named in `reverse:`: alpha is below 0 and the
-    // warning says so.
+    // warning says so. The item named is `v`, as `psych` names it: `u` and `w` go together
+    // and `v` against both. (Until release 0.11.0 `u` was named too, its correlation with
+    // the sum of the other two being negative.)
     let script = "frame(u = [1, 2, 3, 4, 5, 2, 4, 3, 5, 1], v = [5, 4, 3, 2, 1, 4, 3, 3, 1, 4], w = [2, 3, 3, 5, 4, 1, 4, 2, 5, 2]).reliability([u, v, w])";
     let (exit, _, stderr) = go(&format!("{script}\n"));
     assert_eq!(exit, 0, "{stderr}");
     assert!(
-        stderr.contains("warning[W0213]: `u` and `v` run against the rest of the scale")
+        stderr.contains("warning[W0213]: `v` runs against the rest of the scale")
             && stderr.contains("alpha is below 0"),
         "{stderr}"
     );
     edge.edge(
         script,
-        "computed, with W0213: `u` and `v` run against the rest of the scale, and alpha is below 0",
+        "computed, with W0213: `v` runs against the rest of the scale, and alpha is below 0",
     );
 }
 
@@ -696,6 +703,460 @@ fn two_rows_a_correlation_of_exactly_zero_and_two_reversed_items() {
         "dataset(engagement).reliability([eng1..eng6], reverse: [eng4, eng2])",
         "two reversed items give what the two items negated by hand give, to the bit",
     );
+}
+
+/// The items a warning names as running against the scale, in the order it writes them.
+fn named_against(stderr: &str) -> Vec<String> {
+    stderr
+        .lines()
+        .find(|line| {
+            line.starts_with("warning[W0213]: ") && line.contains(" against the rest of the scale")
+        })
+        .map(|line| {
+            let names = line.split(" against the rest of the scale").next().unwrap();
+            names
+                .split('`')
+                .skip(1)
+                .step_by(2)
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The list a warning proposes for `reverse:`, as it is written.
+fn proposed(stderr: &str) -> Option<String> {
+    let at = stderr.find("as `reverse: [")?;
+    let rest = &stderr[at + "as `reverse: [".len()..];
+    Some(rest[..rest.find(']')?].to_string())
+}
+
+/// Open decision #329 (release 0.11.0, step 54a): the items W0213 names are the ones
+/// `psych::alpha` would score the other way, on seven scales of the reference file's block
+/// `keys`: those whose loading on the first principal component of the items is negative, the
+/// component turned so that the loadings sum to a positive number. Through scripts, and the
+/// loadings themselves through the package's own function.
+#[test]
+fn the_items_that_run_against_a_scale_are_the_ones_psych_names() {
+    let reference = reference();
+    let cases = reference["keys"].as_array().unwrap();
+    assert_eq!(cases.len(), 7);
+    let (mut with_names, mut the_old_rule_differed) = (0, 0);
+    for case in cases {
+        let name = case["name"].as_str().unwrap();
+        let items = names(case);
+        let reversed: Vec<&str> = case["reversed"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        let wanted: Vec<&str> = case["against"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        // The answers: the shipped survey's, or the ones the file has.
+        let answers: Vec<Vec<f64>> = match case["dataset"].as_str() {
+            Some(shipped) => {
+                assert_eq!(shipped, "engagement");
+                survey().into_iter().map(|(_, values)| values).collect()
+            }
+            None => case["answers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(numbers)
+                .collect(),
+        };
+        assert_eq!(answers.len(), items.len(), "{name}");
+        assert_eq!(
+            answers[0].len() as u64,
+            case["n"].as_u64().unwrap(),
+            "{name}"
+        );
+        let record = zeff_validation::check(
+            "reliability",
+            REFERENCE,
+            case["dataset"].as_str().unwrap_or(name),
+        );
+
+        // The loadings, from the package's function on the items as scored.
+        let scored: Vec<Vec<f64>> = items
+            .iter()
+            .zip(&answers)
+            .map(|(item, values)| {
+                let sign = if reversed.contains(item) { -1.0 } else { 1.0 };
+                values.iter().map(|v| sign * v).collect()
+            })
+            .collect();
+        let covariance = covariances(&scored);
+        let loadings: Vec<f64> = loadings_of(&covariance)
+            .into_iter()
+            .map(|loading| loading.expect("every item of these scales varies"))
+            .collect();
+        each(
+            &record,
+            &format!("{name}: loading on the first principal component"),
+            &items,
+            &loadings,
+            &numbers(&case["loadings"]),
+            1e-10,
+        );
+        // psych's own loadings are in the file beside the formula's, and say the same.
+        each(
+            &record,
+            &format!(
+                "{name}: loading on the first principal component, as psych::principal has it"
+            ),
+            &items,
+            &loadings,
+            &numbers(&case["psych_loadings"]),
+            1e-9,
+        );
+        let by_function: Vec<&str> = against_the_scale(&covariance)
+            .into_iter()
+            .map(|i| items[i])
+            .collect();
+        assert_eq!(by_function, wanted, "{name}");
+
+        // Through a script.
+        let data = match case["dataset"].as_str() {
+            Some(shipped) => format!("dataset({shipped})"),
+            None => format!(
+                "frame({})",
+                items
+                    .iter()
+                    .zip(&answers)
+                    .map(|(item, values)| format!(
+                        "{item} = [{}]",
+                        values
+                            .iter()
+                            .map(|v| format!("{v}"))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        };
+        let options = if reversed.is_empty() {
+            String::new()
+        } else {
+            format!(", reverse: [{}]", reversed.join(", "))
+        };
+        let script = format!("{data}.reliability([{}]{options})\n", items.join(", "));
+        let (exit, _, stderr) = go(&script);
+        assert_eq!(exit, 0, "{name}\n{stderr}");
+        let got = named_against(&stderr);
+        let got: Vec<&str> = got.iter().map(String::as_str).collect();
+        record.same(
+            &format!("{name}, through a script: the items named as running against the scale"),
+            &got,
+            &wanted,
+        );
+        if wanted.is_empty() {
+            assert!(!stderr.contains("W0213"), "{name}\n{stderr}");
+        } else {
+            with_names += 1;
+            // What is proposed for `reverse:` is the whole list: the items there already and
+            // the ones named, in the order of the items.
+            let whole: Vec<&str> = items
+                .iter()
+                .copied()
+                .filter(|item| reversed.contains(item) || wanted.contains(item))
+                .collect();
+            assert_eq!(
+                proposed(&stderr),
+                Some(whole.join(", ")),
+                "{name}\n{stderr}"
+            );
+            // Following the advice leaves nothing to warn of.
+            let followed = format!(
+                "{data}.reliability([{}], reverse: [{}])\n",
+                items.join(", "),
+                whole.join(", ")
+            );
+            let (exit, _, stderr) = go(&followed);
+            assert_eq!(exit, 0, "{name}\n{stderr}");
+            assert!(!stderr.contains("W0213"), "{name}\n{stderr}");
+        }
+        // The rule this one took the place of named every item whose correlation with the
+        // sum of the others is negative. On a scale with several items worded the other way
+        // that names items that are worded the right way.
+        let rest = scale(&covariance, answers[0].len(), 0.95).item_rest;
+        each(
+            &record,
+            &format!("{name}: correlation with the rest"),
+            &items,
+            &rest,
+            &numbers(&case["item_rest"]),
+            1e-10,
+        );
+        let by_the_old_rule: Vec<&str> = (0..items.len())
+            .filter(|&i| rest[i] < 0.0 && !reversed.contains(&items[i]))
+            .map(|i| items[i])
+            .collect();
+        if by_the_old_rule != wanted {
+            the_old_rule_differed += 1;
+        }
+        match name {
+            // The strong item is worded the right way, and its correlation with the rest is
+            // negative: with three items against it, the sum of the others runs the other way.
+            "a_strong_item_and_three_worded_the_other_way" => {
+                assert_eq!(wanted, ["v3", "v5", "v7"]);
+                assert_eq!(by_the_old_rule, ["v1", "v3", "v5", "v7"]);
+            }
+            // The component points the way its loadings sum, not the way most of them point.
+            "two_strong_items_and_three_weak_ones_the_other_way" => {
+                assert_eq!(wanted, ["v3", "v4", "v5"]);
+                assert_eq!(by_the_old_rule, ["v1", "v2", "v3", "v4", "v5"]);
+                assert!(loadings[0] > 0.0 && loadings[1] > 0.0);
+            }
+            "three_items_typed_in" => {
+                assert_eq!(wanted, ["v"]);
+                assert_eq!(by_the_old_rule, ["u", "v"]);
+            }
+            _ => {}
+        }
+    }
+    assert_eq!((with_names, the_old_rule_differed), (5, 3));
+}
+
+/// The first principal component by hand. Two items with the correlation r have the
+/// eigenvalues 1 + r and 1 − r. For r above 0 the first component is their sum, and each
+/// loading is √((1 + r) / 2). Three items that all have the correlation r with one another
+/// have the first eigenvalue 1 + 2r and each the loading √((1 + 2r) / 3).
+#[test]
+fn the_first_component_by_hand() {
+    let pair = |r: f64| vec![vec![1.0, r], vec![r, 1.0]];
+    let loadings = first_component(&pair(0.6));
+    assert!(close(loadings[0], 0.8_f64.sqrt(), 1e-15), "{loadings:?}");
+    assert!(close(loadings[1], 0.8_f64.sqrt(), 1e-15), "{loadings:?}");
+    let r = 0.25;
+    let three = vec![vec![1.0, r, r], vec![r, 1.0, r], vec![r, r, 1.0]];
+    for loading in first_component(&three) {
+        assert!(close(loading, (1.5_f64 / 3.0).sqrt(), 1e-14), "{loading}");
+    }
+    // Two blocks that have nothing to do with each other: the first component is that of
+    // the block with the larger eigenvalue, 1.9 against 1.3, and the items of the other
+    // block have no loading at all.
+    let blocks = vec![
+        vec![1.0, 0.3, 0.0, 0.0],
+        vec![0.3, 1.0, 0.0, 0.0],
+        vec![0.0, 0.0, 1.0, 0.9],
+        vec![0.0, 0.0, 0.9, 1.0],
+    ];
+    let loadings = first_component(&blocks);
+    assert_eq!(&loadings[..2], [0.0, 0.0]);
+    assert!(close(loadings[2], 0.95_f64.sqrt(), 1e-15), "{loadings:?}");
+    assert!(close(loadings[3], 0.95_f64.sqrt(), 1e-15), "{loadings:?}");
+    // No item at all, and one item, which is its own component.
+    assert!(first_component(&[]).is_empty());
+    assert_eq!(first_component(&[vec![1.0]]), [1.0]);
+}
+
+/// Where the loadings sum to nought the sum says nothing of the way the scale runs, and the
+/// scale is read the way its first item runs. Two items that run against each other are
+/// always so. (`psych` names one of the two by the chance of rounding: with these answers
+/// 2.6.5 names the second, and with the two columns the other way about it names the second
+/// again, which is the other item.)
+#[test]
+fn two_items_against_each_other_are_read_the_way_the_first_runs() {
+    let edge = zeff_validation::check("reliability", REFERENCE, "edge cases");
+    let loadings = first_component(&[vec![1.0, -0.6], vec![-0.6, 1.0]]);
+    assert!(close(loadings[0], 0.8_f64.sqrt(), 1e-15), "{loadings:?}");
+    assert_eq!(loadings[1], -loadings[0]);
+    let frame = "frame(a = [1, 2, 3, 4, 5, 2], b = [5, 4, 3, 2, 1, 5])";
+    for (items, second) in [("[a, b]", "b"), ("[b, a]", "a")] {
+        let script = format!("{frame}.reliability({items})");
+        let (exit, _, stderr) = go(&format!("{script}\n"));
+        assert_eq!(exit, 0, "{stderr}");
+        assert_eq!(named_against(&stderr), [second], "{stderr}");
+        assert_eq!(proposed(&stderr).as_deref(), Some(second), "{stderr}");
+        assert!(stderr.contains("alpha is below 0"), "{stderr}");
+        edge.edge(
+            &script,
+            &format!(
+                "computed, with W0213: of two items that run against each other the second, `{second}`, is named"
+            ),
+        );
+    }
+    // Four items in two pairs that mirror each other: the loadings sum to nought again.
+    let mirrored = vec![
+        vec![1.0, 0.5, -0.5, -0.5],
+        vec![0.5, 1.0, -0.5, -0.5],
+        vec![-0.5, -0.5, 1.0, 0.5],
+        vec![-0.5, -0.5, 0.5, 1.0],
+    ];
+    let loadings = first_component(&mirrored);
+    assert!(loadings[0] > 0.7 && loadings[1] > 0.7, "{loadings:?}");
+    assert!(loadings[2] < -0.7 && loadings[3] < -0.7, "{loadings:?}");
+}
+
+/// An item that does not vary has no correlation with anything: it has no loading, the
+/// component is that of the items that do vary, and they are named as they would be without
+/// it. With fewer than two items that vary there is no component and nothing is named.
+#[test]
+fn an_item_that_does_not_vary_is_left_out_of_the_component() {
+    let edge = zeff_validation::check("reliability", REFERENCE, "edge cases");
+    let u = vec![1., 2., 3., 4., 5., 2., 4., 3., 5., 1.];
+    let v = vec![5., 4., 3., 2., 1., 4., 3., 3., 1., 4.];
+    let w = vec![2., 3., 3., 5., 4., 1., 4., 2., 5., 2.];
+    let same = vec![3.0; 10];
+    let without = loadings_of(&covariances(&[u.clone(), v.clone(), w.clone()]));
+    let with = loadings_of(&covariances(&[u.clone(), same.clone(), v, w]));
+    assert_eq!(with[1], None);
+    assert_eq!(vec![with[0], with[2], with[3]], without);
+    assert_eq!(
+        against_the_scale(&covariances(&[u.clone(), same.clone()])),
+        Vec::<usize>::new()
+    );
+    assert_eq!(
+        loadings_of(&covariances(&[u, same.clone(), same])),
+        [None, None, None]
+    );
+    let script = "frame(u = [1, 2, 3, 4, 5, 2, 4, 3, 5, 1], same = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3], v = [5, 4, 3, 2, 1, 4, 3, 3, 1, 4], w = [2, 3, 3, 5, 4, 1, 4, 2, 5, 2]).reliability([u, same, v, w])";
+    let (exit, _, stderr) = go(&format!("{script}\n"));
+    assert_eq!(exit, 0, "{stderr}");
+    assert_eq!(named_against(&stderr), ["v"], "{stderr}");
+    assert!(
+        stderr.contains("warning[W0213]: `same` has the same value in every row kept"),
+        "{stderr}"
+    );
+    edge.edge(
+        script,
+        "computed, with W0213 twice: `v` runs against the rest of the scale, as it does without `same`, and `same` has the same value in every row kept",
+    );
+}
+
+/// An item named in `reverse:` is the right way round by the caller's word: it is not named
+/// again, whatever its loading, and it stays in the list that is proposed.
+#[test]
+fn an_item_named_in_reverse_is_not_named_again() {
+    let edge = zeff_validation::check("reliability", REFERENCE, "edge cases");
+    // The first statement of the survey is worded the right way. Reversed, it runs against
+    // the rest, and so does the fourth, which is worded the other way and is not named.
+    let script = "dataset(engagement).reliability([eng1..eng6], reverse: [eng1])";
+    let (exit, _, stderr) = go(&format!("{script}\n"));
+    assert_eq!(exit, 0, "{stderr}");
+    assert_eq!(named_against(&stderr), ["eng4"], "{stderr}");
+    assert_eq!(proposed(&stderr).as_deref(), Some("eng1, eng4"), "{stderr}");
+    edge.edge(
+        script,
+        "computed, with W0213: `eng4` is named and `eng1`, which `reverse:` names, is not, though it now runs against the rest",
+    );
+}
+
+/// The cases of a property of the rule: `ZEFF_PROPERTY_MULTIPLIER` times as many when the
+/// nightly job sets it (testing handbook, section 2.2).
+fn rule_cases() -> u32 {
+    std::env::var("ZEFF_PROPERTY_MULTIPLIER")
+        .ok()
+        .and_then(|s| s.parse::<u32>().ok())
+        .unwrap_or(1)
+        * 200
+}
+
+/// Two to seven items of six to thirty answers from 1 to 5.
+fn scales() -> impl Strategy<Value = Vec<Vec<f64>>> {
+    (2usize..=7, 6usize..=30).prop_flat_map(|(k, n)| {
+        prop::collection::vec(prop::collection::vec((1u8..=5).prop_map(f64::from), n), k)
+    })
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(rule_cases()))]
+
+    /// What the rule promises of any scale. Reversing the items it names leaves nothing to
+    /// name, so its advice is followed once. Every item reversed at once is the same scale
+    /// read the other way, and the same items are named. An item in other units is the same
+    /// item: to the bit when it is four times as large, which is exact, and to rounding when
+    /// eight is added to it, which moves the last digit of a mean. A loading is a
+    /// correlation, and the loadings sum to no less than nought.
+    #[test]
+    fn the_advice_is_followed_once_and_units_do_not_matter(
+        items in scales(), which in 0usize..7,
+    ) {
+        let covariance = covariances(&items);
+        let loadings = loadings_of(&covariance);
+        let named = against_the_scale(&covariance);
+        let k = items.len();
+        let varying = (0..k).filter(|&i| covariance[i][i] > 0.0).count();
+
+        // Reversed as advised.
+        let followed: Vec<Vec<f64>> = items
+            .iter()
+            .enumerate()
+            .map(|(i, item)| {
+                if named.contains(&i) {
+                    item.iter().map(|x| -x).collect()
+                } else {
+                    item.clone()
+                }
+            })
+            .collect();
+        prop_assert_eq!(against_the_scale(&covariances(&followed)), Vec::<usize>::new());
+
+        // The whole scale read the other way.
+        let other_way: Vec<Vec<f64>> = items
+            .iter()
+            .map(|item| item.iter().map(|x| -x).collect())
+            .collect();
+        prop_assert_eq!(loadings_of(&covariances(&other_way)), loadings.clone());
+
+        // One item in other units: four times as large, which is exact.
+        let which = which % k;
+        let mut scaled = items.clone();
+        scaled[which] = scaled[which].iter().map(|x| 4.0 * x).collect();
+        prop_assert_eq!(loadings_of(&covariances(&scaled)), loadings.clone());
+        // And eight more. The last digit of its mean may move, and with it the last digits
+        // of the correlations. The loadings follow them smoothly where the first component
+        // stands apart from the second. (Where two components share the largest eigenvalue,
+        // as two items with no correlation do, any mixture of them is a first component.)
+        let among: Vec<usize> = (0..k).filter(|&i| covariance[i][i] > 0.0).collect();
+        let correlation = correlations(
+            &among
+                .iter()
+                .map(|&i| among.iter().map(|&j| covariance[i][j]).collect())
+                .collect::<Vec<Vec<f64>>>(),
+        );
+        if let Some(correlation) = correlation.filter(|c| c.len() >= 2) {
+            let m = correlation.len();
+            let values = symmetric_eigen(&Matrix::from_fn(m, m, |i, j| correlation[i][j])).values;
+            if values[m - 1] - values[m - 2] > 1e-3 {
+                let mut shifted = items.clone();
+                shifted[which] = shifted[which].iter().map(|x| x + 8.0).collect();
+                let moved = loadings_of(&covariances(&shifted));
+                for (a, b) in moved.iter().zip(&loadings) {
+                    match (a, b) {
+                        (Some(a), Some(b)) => prop_assert!((a - b).abs() < 1e-9, "{} {}", a, b),
+                        (a, b) => prop_assert_eq!(a, b),
+                    }
+                }
+            }
+        }
+
+        // What a loading is.
+        if varying < 2 {
+            prop_assert!(loadings.iter().all(Option::is_none));
+            prop_assert!(named.is_empty());
+        } else {
+            let present: Vec<f64> = loadings.iter().flatten().copied().collect();
+            prop_assert_eq!(present.len(), varying);
+            prop_assert!(present.iter().all(|l| l.abs() <= 1.0 + 1e-12), "{:?}", present);
+            // The squares of the loadings sum to the first eigenvalue, which is at least 1
+            // for correlations and at most the number of items.
+            let squares: f64 = present.iter().map(|l| l * l).sum();
+            prop_assert!(squares >= 1.0 - 1e-12 && squares <= varying as f64 + 1e-12, "{}", squares);
+            prop_assert!(present.iter().sum::<f64>() >= -NOUGHT, "{:?}", present);
+            // An item is named when its loading is negative, and only then.
+            for (i, loading) in loadings.iter().enumerate() {
+                prop_assert_eq!(named.contains(&i), loading.is_some_and(|l| l < -NOUGHT));
+            }
+        }
+    }
 }
 
 fn property_cases() -> u32 {

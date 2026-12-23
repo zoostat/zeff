@@ -15,6 +15,7 @@ zeff-diagnostics.workspace = true
 zeff-registry.workspace = true
 zeff-columns.workspace = true
 zeff-numeric.workspace = true
+zeff-kernels.workspace = true
 zeff-dist.workspace = true
 zeff-stats.workspace = true
 

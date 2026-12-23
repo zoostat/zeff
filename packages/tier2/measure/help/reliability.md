@@ -56,6 +56,15 @@ Every figure depends on the covariances of the items alone, so a reversed item i
 negative, and neither end of its scale is needed. The score of a respondent, which does need
 them, is another matter: write it yourself, as `6 - q` for an item from 1 to 5.
 
+An item is warned of as running against the scale when its loading on the first principal
+component of the items' correlations is negative. The component is turned so that its loadings
+sum to a positive number, which is the way the sum of the standardized items points. The items
+named are the ones to reverse together. With them in `reverse:`, no loading is negative and
+nothing is left to warn of. The correlation of an item with the rest is no such guide. On a
+scale with several items worded the other way round it can be negative for an item that is
+worded the right way. Of two items that run against each other the second is named, the scale
+being read the way its first item runs.
+
 Feldt's interval takes (1 − alpha) / (1 − the true alpha) to have the F distribution on n − 1
 and (n − 1)(k − 1) degrees of freedom, n being the number of rows. Duhachek and Iacobucci's
 takes alpha to be nearly normal, with the standard error of van Zyl, Neudecker and Nel, which
@@ -71,7 +80,7 @@ fourth statement is "I often think of leaving":
 
 > let e = dataset(engagement).reliability([eng1..eng6])
 note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 14)
-warning[W0213]: `eng4` runs against the rest of the scale: its correlation with the sum of the other items is negative (line 14)
+warning[W0213]: `eng4` runs against the rest of the scale: its loading on the first principal component of the items is negative (line 14)
   = help: an item worded the other way round is named in `reverse:`, as `reverse: [eng4]`. The items are left as they are here
 
 Alpha comes out as 0.508 where it should be 0.851. Name the item in `reverse:`.
@@ -84,7 +93,7 @@ Alpha comes out as 0.508 where it should be 0.851. Name the item in `reverse:`.
 `psych::alpha` prints both intervals. Here `ci:` chooses one. Stata's `alpha` gives no
 interval, and reverses an item that runs against the scale by itself unless told `asis`.
 `psych::alpha` does so when asked with `check.keys = TRUE`. Here an item is reversed only when
-you name it.
+you name it. The items the warning names are the ones `psych::alpha` would reverse.
 
 ## Related tasks
 - For the correlations between the items, use `correlation`.

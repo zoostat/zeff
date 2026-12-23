@@ -259,7 +259,7 @@ tests/fisher/stderr 343d7cbe670930db
 tests/mcnemar/stdout 810d90ccc24f45b6
 tests/mcnemar/stderr 502da2f1787c49b1
 measure/reliability/stdout f6a232930cf7c47a
-measure/reliability/stderr f136f312306f3db2
+measure/reliability/stderr 161ff43189673bee
 identify/dag/stdout 0fc50280fd577ac4
 identify/dag/stderr afa555e1787721d3
 identify/dag_refused/stderr b20b76f4f4c1cd5c

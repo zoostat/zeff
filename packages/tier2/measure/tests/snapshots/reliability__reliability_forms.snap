@@ -120,11 +120,11 @@ alpha of the standardized items = 0.964   average correlation between items = 0.
 ---
 note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 2)
 note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 3)
-warning[W0213]: `eng4` runs against the rest of the scale: its correlation with the sum of the other items is negative (line 3)
+warning[W0213]: `eng4` runs against the rest of the scale: its loading on the first principal component of the items is negative (line 3)
   = help: an item worded the other way round is named in `reverse:`, as `reverse: [eng4]`. The items are left as they are here
 note: 214 rows with NA in eng1, eng2, eng3, eng4, eng5 or eng6 dropped (line 4)
 note: 109 rows with NA in eng1, eng2 or eng3 dropped (line 9)
-warning[W0213]: `u` and `v` run against the rest of the scale: their correlations with the sum of the other items are negative, and alpha is below 0 (line 14)
+warning[W0213]: `v` runs against the rest of the scale: its loading on the first principal component of the items is negative, and alpha is below 0 (line 14)
   = help: an item worded the other way round is named in `reverse:`, as `reverse: [v]`. The items are left as they are here
 warning[W0213]: `same` has the same value in every row kept, so it has no correlation with the rest of the scale (line 16)
   = help: an item that does not vary adds nothing to a scale: consider leaving it out
