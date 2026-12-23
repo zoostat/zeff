@@ -164,3 +164,23 @@ from = "0.2.0"
 fixed = "0.11.0"
 affected_when = "a standard deviation was asked with `weights:` of a variable in a unit that made every deviation from its mean smaller than about 1e-154; the unweighted standard deviation, and the weighted one of values of ordinary size, were right"
 document = "From 0.2.0 to 0.10.0, `sd` with `weights:` gave 0 for a variable"
+
+[[issue]]
+number = 17
+summary = "`calibration` put a row in another group than R where the end of a group fell within rounding of a row"
+functions = ["calibration"]
+options = []
+from = "0.10.0"
+fixed = "0.11.0"
+affected_when = "the table was asked in 6, 7, 9, 11, 12, 14, 17, 18 or 19 groups, or in more than twenty, and the number of rows (the sum of the weights under frequency weights) was one of the few at which the place of an end is a whole number but for rounding, as 8, 15 or 22 rows in 7 groups: with twenty groups or fewer all such numbers are below a hundred; a table in ten groups, the default, was not affected"
+document = "From 0.10.0 to 0.10.0, the one release that had it, `calibration`"
+
+[[issue]]
+number = 18
+summary = "`quantile` between two equal values could give a number one rounding unit from that value, so that `bin` with `n:` put every row of that value in another group than R and `winsorize` capped at that number"
+functions = ["quantile", "bin", "winsorize", "quantile_group"]
+options = []
+from = "0.2.0"
+fixed = "0.11.0"
+affected_when = "the variable had equal values, as data rounded to a decimal place have, and a quantile's place fell between two of them at a share other than a quarter, a half or three quarters: the median, quartiles and groups by halves or quarters were right; of samples of rounded data about 3 in 100 had rows in another group in five groups and 7 in 100 in ten; `quantile` itself was off in its last digit only"
+document = "From 0.2.0 to 0.10.0, `quantile` between two equal values could"

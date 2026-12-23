@@ -155,3 +155,13 @@ At 50a the function itself (#317): against values of seventy digits it had lost 
 **For the owner.** Taken by the recommended option, his to overturn: #375 as built, and within it that W1006 is not judged of such a fit. New and open: #445, an exact fit by `ivreg` has no such note and prints figures of rounding, as fixest does (recommended A, the rule of `reg` for `ivreg` at 0.12.0). Found while reading for 52c, and taken up there: `quantile` between two equal values can give a figure one rounding unit off the value (5.799999999999999 for two values of 5.8, type 4). Still open: #444, #439, #440, #441.
 
 **Next.** Step 52c, `[engine]` (model 1 · high): the quantile behind the groups of `calibration`, by R's rule.
+
+## 23 December 2026, release 0.11.0, step 52c: the place of a sample quantile, and the quantile between equal values
+
+**Done.** The default sample quantile is one function of the kernel with R 4.6.0's arithmetic to the bit: the place taken as it is computed, with no allowance for rounding, and between two equal values that value. `calibration` uses it for the ends of its groups, so a row is on the side of an end where R has it. Found here: under every type the kernel summed two shares even of equal values, and the sum can be one rounding unit below the value, which put every row of that value in the next group under `bin` with `n:`. Thirty values to one decimal place in five groups came as 6, 5, 7, 6 and 6 where R has 6, 7, 5, 6 and 6, confirmed on an earlier build. Both are in the engine's list of wrong results (issues 17 and 18, which `zeff audit` reads). The help page of `quantile` now says what agrees with R and what does not.
+
+**Green.** Format, both lints, the full routine (4,164 tests in 493 programs, and the validation record rebuilt from it: 286 functions, no gap), the house style, the browser side. No conformance line and no result hash of the sample projects moved. R 4.6.0 run for every case: 55 quantiles to the bit, fifteen calibration tables, three sets of rounded values under the nine types and six numbers of groups. Fifteen planted faults, all caught. The new properties run at 300 times their usual cases.
+
+**For the owner.** New and open: #446, the allowance for rounding under the eight other types of `quantile`, where R changed at its version 4.5.0 and is itself one-sided (recommended A, one rule at 0.12.0). Still open: #445, #444, #439, #440, #441.
+
+**Next.** Step 54, `[engine]` (model 1 · high): three definitions (#329, #330, #332).

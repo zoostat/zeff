@@ -3,10 +3,47 @@
 //! Hyndman and Fan (1996) as R's `quantile(type=)` computes them, the median, and the weighted
 //! mean, variance, sum and quantile under frequency, analytic and sampling weights.
 
+/// The default sample quantile, the seventh definition of Hyndman and Fan, of `n` values in
+/// rising order at the probability `p`, where `at(j)` is the `j`-th of them counted from one:
+/// the place is `1 + (n − 1) p`, and the quantile lies between the values either side of it, a
+/// share of the way that is the place's fraction.
+///
+/// The arithmetic is that of R 4.6.0's default to the bit, in two things that are easy to get
+/// nearly right. The place is taken as it is computed, with no allowance for rounding: a place
+/// that is a whole number but for the rounding of `p` (17 times `3.0 * (1.0 / 17.0)` is
+/// 2.9999999999999996) lies between two values, and the quantile is a hair below the upper one,
+/// so that a row with that value is above the quantile and not at it. Until 0.11.0 such a place
+/// was taken for the whole number, which put the row in another group than R's (step 52c). And
+/// between two equal values the quantile is that value, with no arithmetic: two shares of one
+/// number need not sum to it, and nine tenths of 0.3 and one tenth of it sum to
+/// 0.30000000000000004.
+///
+/// `n` need not be whole: the rows of a table under weights are counted by them. A place below
+/// the first value or beyond the last is for `at` to answer.
+pub fn default_quantile(n: f64, p: f64, at: impl Fn(f64) -> f64) -> f64 {
+    let place = 1.0 + (n - 1.0).max(0.0) * p;
+    let lower = place.floor();
+    let share = place - lower;
+    let below = at(lower);
+    if share > 0.0 {
+        let above = at(lower + 1.0);
+        if above != below {
+            return (1.0 - share) * below + share * above;
+        }
+    }
+    below
+}
+
 /// R's `quantile(x, probs = p, type = kind)` on `sorted`, which must be sorted ascending and
-/// hold no not-a-number; `None` for no values or a type outside 1..=9. The arithmetic is R's own
-/// (`stats:::quantile.default`), including its fuzz against rounding in the index, so that the
-/// results agree to the bit.
+/// hold no not-a-number; `None` for no values or a type outside 1..=9.
+///
+/// Type 7, the default, is R 4.6.0's to the bit ([`default_quantile`]). The other eight keep
+/// the arithmetic R had until its version 4.5.0, with an allowance of four rounding units of
+/// one for a place that is nearly whole. R now lets that allowance grow with the place, so that
+/// the two differ where a place is whole but for rounding: in the last digit under the types
+/// that interpolate, and by as much as the step between two values under types 2 and 3
+/// (`docs/known_issues.md`; open decision #446).
+/// Under every type the quantile between two equal values is that value.
 pub fn quantile(sorted: &[f64], p: f64, kind: u8) -> Option<f64> {
     let n = sorted.len();
     if n == 0 || !(1..=9).contains(&kind) || !(0.0..=1.0).contains(&p) {
@@ -16,6 +53,23 @@ pub fn quantile(sorted: &[f64], p: f64, kind: u8) -> Option<f64> {
     let nf = n as f64;
     // x[j] with R's 1-based index, clamped to the ends.
     let x = |j: i64| -> f64 { sorted[j.clamp(1, n as i64) as usize - 1] };
+    if kind == 7 {
+        return Some(default_quantile(nf, p, |j| x(j as i64)));
+    }
+    // The value a share `h` of the way from the `j`-th value to the next. Between two equal
+    // values it is that value.
+    let between = |j: i64, h: f64| -> f64 {
+        let (below, above) = (x(j), x(j + 1));
+        if h == 0.0 {
+            below
+        } else if h == 1.0 {
+            above
+        } else if below == above {
+            below
+        } else {
+            (1.0 - h) * below + h * above
+        }
+    };
     if kind <= 3 {
         let nppm = if kind == 3 { nf * p - 0.5 } else { nf * p };
         let j = (nppm + fuzz).floor();
@@ -42,20 +96,12 @@ pub fn quantile(sorted: &[f64], p: f64, kind: u8) -> Option<f64> {
                 }
             }
         };
-        let j = j as i64;
-        return Some(if h == 0.0 {
-            x(j)
-        } else if h == 1.0 {
-            x(j + 1)
-        } else {
-            (1.0 - h) * x(j) + h * x(j + 1)
-        });
+        return Some(between(j as i64, h));
     }
     let (a, b) = match kind {
         4 => (0.0, 1.0),
         5 => (0.5, 0.5),
         6 => (0.0, 0.0),
-        7 => (1.0, 1.0),
         8 => (1.0 / 3.0, 1.0 / 3.0),
         _ => (3.0 / 8.0, 3.0 / 8.0),
     };
@@ -65,14 +111,7 @@ pub fn quantile(sorted: &[f64], p: f64, kind: u8) -> Option<f64> {
     if h.abs() < fuzz {
         h = 0.0;
     }
-    let j = j as i64;
-    Some(if h == 0.0 {
-        x(j)
-    } else if h == 1.0 {
-        x(j + 1)
-    } else {
-        (1.0 - h) * x(j) + h * x(j + 1)
-    })
+    Some(between(j as i64, h))
 }
 
 /// The median: `quantile` of type 7 at one half, the mean of the two middle values.

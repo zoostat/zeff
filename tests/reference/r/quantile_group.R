@@ -25,7 +25,17 @@ vectors <- list(
   c(4, 4, 4, 4),
   c(5),
   sample(1:6, 40, replace = TRUE),
-  c(NA, 3, 1, NA, 2)
+  c(NA, 3, 1, NA, 2),
+  # Values to one decimal place, many of them equal (release 0.11.0, step 52c): whole numbers
+  # over ten, the same numbers on every machine. A cut point that falls between two equal
+  # values is that value. An engine that sums two shares of it can come out one rounding unit
+  # below, and then every row of that value is in the next group: until release 0.11.0 Zeff
+  # had the first of these in groups of 6, 5, 7, 6 and 6 where R has 6, 7, 5, 6 and 6, the
+  # second with rows in another group under `closed: left` and other capped values, and the
+  # third with thirty-one rows in another group under `closed: left`.
+  ((1:30) * 13) %% 23 / 10,
+  ((1:365) * 7) %% 97 / 10,
+  ((1:365) * 7) %% 23 / 10
 )
 
 groups_of <- function(x, n, type) {
@@ -76,4 +86,53 @@ winsor_case <- function(x) {
 }
 
 cases <- lapply(vectors, function(x) list(items = as.list(dec(x)), groups = group_case(x), winsorized = winsor_case(x)))
-write_json(list(reference = reference_block(), cases = cases), file.path(here(), "quantile_group.json"))
+
+# A cut point whose place is a whole number but for rounding (release 0.11.0, step 52c). Under
+# the default definition the place of the quantile at p among n values is 1 + (n - 1) p, and
+# R takes it as it is computed: 55 * (3 / 11) is 14.999999999999998, so the third of eleven
+# cut points of 56 values lies between the fifteenth and the sixteenth, a hair below the
+# sixteenth. Whether the sixteenth value is then at the cut point or above it rests on the
+# two steps either side of it, so the values here come in close pairs, a wide step up to each
+# pair and a narrow one inside it, all powers of two and their sums: with the pairs set one
+# way the quantile is below the sixteenth value, which goes to the next group, and set the
+# other way it rounds to the sixteenth value, which stays. An engine that takes such a place
+# for the whole number gets both wrong, in opposite directions.
+close_pairs <- function(n, shift) {
+  i <- (1:n) + shift
+  j <- ceiling(i / 2)
+  x <- 4^(j - ceiling((n + shift) / 2) - 1) * (1 + (i %% 2 == 0) * 2^-10)
+  stopifnot(!is.unsorted(x, strictly = TRUE), all(x > 0 & x < 1))
+  x
+}
+places <- lapply(0:1, function(shift) {
+  x <- close_pairs(56L, shift)
+  list(items = as.list(dec(x)), n = 11L, groups = as.list(int_or_na(groups_of(x, 11L, 7L))),
+       left = as.list(int_or_na(groups_left_of(x, 11L, 7L))))
+})
+
+# The quantile itself at such places, and between equal values. The probability is written
+# with 17 significant digits, which gives the engine the same number. Three tenths of ten
+# steps on is 3.0000000000000004, and one more is 4 exactly, so that quantile is the fourth
+# value; three seventeenths of seventeen steps on is 2.9999999999999996, and that quantile is
+# a hair below the fourth. Between two equal values every definition gives that value, where
+# two shares of it need not sum to it: 0.9 * 0.3 + 0.1 * 0.3 is 0.30000000000000004.
+quantile_at <- function(x, p, type) {
+  list(items = as.list(dec(x)), p = dec(p), type = as.integer(type),
+       value = dec(quantile(x, p, type = type, names = FALSE)))
+}
+stopifnot(0.9 * 0.3 + 0.1 * 0.3 != 0.3)
+quantiles <- c(
+  list(quantile_at(2^(0:10), 3 * (1 / 10), 7), quantile_at(2^(0:5), 3 * (1 / 5), 7),
+       quantile_at(2^(0:17), 3 * (1 / 17), 7), quantile_at(close_pairs(56L, 0), 3 / 11, 7),
+       quantile_at(close_pairs(56L, 1), 3 / 11, 7), quantile_at(close_pairs(56L, 0), 6 / 11, 7)),
+  list(quantile_at(c(0.3, 0.3), 0.1, 7), quantile_at(c(0.1, 0.1, 0.1), 0.1, 7),
+       quantile_at(c(0.1, 0.1, 0.1), 0.15, 7), quantile_at(c(5.8, 5.8), 0.8, 7)),
+  lapply(1:9, function(type) quantile_at(c(5.8, 5.8), 0.4, type)),
+  lapply(1:9, function(type) quantile_at(c(5.8, 5.8), 0.3, type)),
+  lapply(1:9, function(type) quantile_at(c(5.8, 5.8), 0.01, type)),
+  lapply(1:9, function(type) quantile_at(c(4.7, 4.7, 4.7), 1 / 7, type)),
+  lapply(1:9, function(type) quantile_at(c(0.1, 0.3, 0.3, 0.3, 0.3, 0.9), 0.45, type))
+)
+
+write_json(list(reference = reference_block(), cases = cases, places = places, quantiles = quantiles),
+           file.path(here(), "quantile_group.json"))

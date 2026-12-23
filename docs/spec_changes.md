@@ -2589,3 +2589,7 @@ The row of Z0803 gains two cases, as #362 left for 0.11.0: an estimate whose sta
 No normative text changes. #375's row and entry say that it is built as recommended (option A): `NA` for Cook's distances, studentized and standardized residuals, the log-likelihood, AIC and BIC of a fit that `reg` notes as essentially perfect, the note naming them, the warning W1006 not judged of such a fit, and the rule made to follow the units of the data.
 
 #445 is new and open: an exact fit by `ivreg` gets no such note and prints figures of rounding, as fixest does. Recommended A, the rule and note of `reg` for `ivreg` and its first stages at 0.12.0.
+
+## 23 December 2026 — zeff_open_decisions.md, #446, new (release 0.11.0, step 52c)
+
+No normative text changes. #446 is new and open: the allowance for rounding in the place of a sample quantile under the eight definitions other than the default. Zeff has the fixed allowance R had until its version 4.5.0, R 4.6.0 has one that grows with the place and works from below only, and the two differ where a place is a whole number but for rounding. Recommended A, one rule for the eight at 0.12.0, with each departure from R held in the reference file. The default definition has R's place to the bit from this step.

@@ -195,6 +195,87 @@ fn winsorized_values_agree_with_r() {
     }
 }
 
+/// A cut point whose place is a whole number but for rounding (release 0.11.0, step 52c):
+/// fifty-six values in eleven groups, where 55 * (3 / 11) is 14.999999999999998 and the third
+/// cut point is a hair below the sixteenth value. With the values in close pairs set one way
+/// the cut point rounds to that value, which stays in the third group. Set the other way it
+/// is below it, and the value goes to the fourth. Until this step the place was taken for the
+/// whole number, and both came out the other way round.
+#[test]
+fn a_cut_point_a_hair_from_a_value_groups_as_r_does() {
+    let json = reference();
+    let places = json["places"].as_array().unwrap();
+    assert_eq!(places.len(), 2);
+    let mut sixteenth = Vec::new();
+    for (at, case) in places.iter().enumerate() {
+        let n = case["n"].as_u64().unwrap();
+        let dataset = format!("fifty-six values in close pairs, set {at}");
+        let mut script = String::new();
+        for (closed, key) in [("", "groups"), (", closed: left", "left")] {
+            script.push_str(&format!(
+                "frame(x = {}, r = {}).add(g = to(bin(x, n: {n}{closed}), Int)).where(!{}).n_rows()\n",
+                numbers(&case["items"]),
+                numbers(&case[key]),
+                same("g", "r")
+            ));
+            let call = format!("to(bin(x, n: {n}{closed}), Int)");
+            record_column(
+                "bin",
+                &dataset,
+                &call,
+                &format!(
+                    "let q = frame(x = {}).add(v = {call})\n",
+                    numbers(&case["items"])
+                ),
+                &case[key],
+            );
+        }
+        zero_rows_differ(&script);
+        sixteenth.push(case["groups"][15].as_str().unwrap().to_string());
+    }
+    // The two settings part the sixteenth value differently, which is what the cases are for.
+    assert_eq!(sixteenth, ["3", "4"]);
+}
+
+/// The quantile itself at such places and between equal values, through the engine: each
+/// value printed in full and held to R's exactly.
+#[test]
+fn quantiles_at_places_nearly_whole_and_between_equal_values_agree_with_r() {
+    let json = reference();
+    let cases = json["quantiles"].as_array().unwrap();
+    let mut script = String::new();
+    for case in cases {
+        script.push_str(&format!(
+            "print(to(frame(x = {}).quantile(x, {}, type: {}), Str))\n",
+            numbers(&case["items"]),
+            case["p"].as_str().unwrap(),
+            case["type"]
+        ));
+    }
+    let (code, lines, stderr) = printed(&script);
+    assert_eq!((code, stderr.as_str()), (0, ""), "{script}");
+    assert_eq!(lines.len(), cases.len());
+    let check = zeff_validation::check(
+        "quantile of a frame",
+        REFERENCE,
+        "places nearly whole, and equal values",
+    );
+    for (line, case) in lines.iter().zip(cases) {
+        let (got, want): (f64, f64) = (
+            line.parse().unwrap(),
+            case["value"].as_str().unwrap().parse().unwrap(),
+        );
+        let what = format!(
+            "{} values, type {} at {}, through the engine",
+            case["items"].as_array().unwrap().len(),
+            case["type"],
+            case["p"].as_str().unwrap()
+        );
+        check.close(&what, got, want, 0.0, 0.0);
+        assert_eq!(got.to_bits(), want.to_bits(), "{what}: {line}");
+    }
+}
+
 /// The values a script prints, one to a line, with its exit code and its messages.
 fn printed(script: &str) -> (i32, Vec<String>, String) {
     let (code, stdout, stderr) = go(script);

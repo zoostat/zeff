@@ -24,7 +24,9 @@ fn the_list_the_engine_carries_is_read() {
     let numbers: Vec<u64> = issues.iter().map(|issue| issue.number).collect();
     assert_eq!(
         numbers,
-        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        [
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
+        ]
     );
     assert_eq!(issues[0].functions, ["mad", "skewness", "kurtosis"]);
     assert_eq!(
@@ -104,7 +106,7 @@ fn the_list_the_engine_carries_is_read() {
     assert_eq!(issues[14].options, ["se", "cluster"]);
     assert_eq!(issues[15].functions, ["sd", "summary"]);
     assert_eq!(issues[15].options, ["weights"]);
-    for (found, from) in issues[13..].iter().zip(["0.4.0", "0.4.0", "0.2.0"]) {
+    for (found, from) in issues[13..16].iter().zip(["0.4.0", "0.4.0", "0.2.0"]) {
         assert_eq!(
             (found.from.as_str(), found.fixed.as_deref()),
             (from, Some("0.11.0")),
@@ -118,8 +120,32 @@ fn the_list_the_engine_carries_is_read() {
     assert!(!issues[14].affects_call("reg", &["weights".to_string()]));
     assert!(issues[15].affects_call("summary", &["weights".to_string()]));
     assert!(!issues[15].affects_call("sd", &[]));
-    assert_eq!(issues.len(), 16);
-    // This engine is past all sixteen: none affects it. A build before its release carries the
+    // The two of a sample quantile's place (release 0.11.0, step 52c): the groups of
+    // `calibration` where an end fell within rounding of a row, and a quantile between two
+    // equal values, which `bin` and `winsorize` cut at. `bin` was `quantile_group` until
+    // 0.8.0, and a run recorded then names it so.
+    assert_eq!(issues[16].functions, ["calibration"]);
+    assert_eq!(
+        issues[17].functions,
+        ["quantile", "bin", "winsorize", "quantile_group"]
+    );
+    for (found, from) in issues[16..].iter().zip(["0.10.0", "0.2.0"]) {
+        assert!(found.options.is_empty());
+        assert_eq!(
+            (found.from.as_str(), found.fixed.as_deref()),
+            (from, Some("0.11.0")),
+            "{}",
+            found.number
+        );
+    }
+    assert!(issues[16].affects_call("calibration", &["bins".to_string()]));
+    assert!(!issues[16].affects_version("0.9.0"));
+    assert!(issues[16].affects_version("0.10.0"));
+    assert!(issues[17].affects_call("quantile_group", &[]));
+    assert!(issues[17].affects_call("bin", &["n".to_string()]));
+    assert!(issues[17].affects_version("0.2.0"));
+    assert_eq!(issues.len(), 18);
+    // This engine is past all eighteen: none affects it. A build before its release carries the
     // release's corrections and not yet its name (`0.9.0-dev` comes before `0.9.0`), so it is
     // asked as the release it will be.
     let release = zeff_engine::VERSION.split('-').next().expect("a version");

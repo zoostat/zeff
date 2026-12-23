@@ -66,7 +66,8 @@ year gives each worker's quartile among the workers of that year.
 ### Exactness
 With `breaks:` the result is exact: the breaks are sorted and compared as doubles. With `n:`
 the cut points carry the rounding of the quantile's interpolation, exactly as `quantile` gives
-them, and the comparison with them is exact.
+them, and the comparison with them is exact. A cut point that falls between two equal values is
+that value, so every row of a value is on the side of the cut point where R puts it.
 
 ## A common mistake
 Computing with the groups as if they were numbers. `bin` gives a category, whose levels are

@@ -30,8 +30,13 @@ A `Float`, or a `List<Float>` for a list of probabilities. A `Table` with `by:`.
 Missing values are skipped, and a warning counts the rows skipped. A variable with no value left gives `NA`, with a warning.
 
 ## Details
-R's own arithmetic for each type, including its guard against rounding in the index, so the values
-agree with R to the last bit. Compared with R on every type at nine probabilities in the test suite.
+Type 7 is computed with R's own arithmetic, and its values agree with R to the last bit. The place
+of the quantile at `p` among n values is 1 + (n − 1) p, taken as it is computed with no allowance
+for rounding. Between two equal values the quantile is that value, under every type. The other
+types have an allowance for a place that is a whole number but for rounding, as R had until its
+version 4.5.0. At such a place they can differ from R 4.6.0, in the last digit under the types that
+interpolate, and by as much as the step to the next value under types 2 and 3. Compared with R on
+every type at nine probabilities in the test suite.
 
 ## A common mistake
 Writing the probability as a percentage. `p:` is a share between 0 and 1:

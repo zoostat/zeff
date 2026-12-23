@@ -68,30 +68,18 @@ pub struct Calibration {
 }
 
 /// R's default quantile (type 7) of values given in rising order with how many rows each
-/// counts, at the probability `p`: the value at the place `(N − 1) p` among the rows written
-/// out, between its two neighbours where the place is no whole number.
+/// counts, at the probability `p`: the value at the place `1 + (N − 1) p` among the rows
+/// written out, between its two neighbours where the place is no whole number. The rule and
+/// its arithmetic are the kernel's, which are R 4.6.0's to the bit: a place is taken as it is
+/// computed, so that a row is on the side of a group's end where R has it, and between two
+/// rows of one value the quantile is that value.
 fn quantile(values: &[f64], through: &[f64], total: f64, p: f64) -> f64 {
-    // The value at place `j`, counted from nought, among the rows written out.
+    // The value at place `j`, counted from one, among the rows written out.
     let at = |j: f64| {
-        let i = through.partition_point(|c| *c <= j);
+        let i = through.partition_point(|c| *c <= j - 1.0);
         values[i.min(values.len() - 1)]
     };
-    let fuzz = 4.0 * f64::EPSILON;
-    let index = (total - 1.0) * p;
-    let lo = (index + fuzz).floor();
-    let mut h = index - lo;
-    if h.abs() < fuzz {
-        h = 0.0;
-    }
-    // Between two rows of one value the quantile is that value, to the last bit, as in R,
-    // which interpolates only where the neighbours differ: a sum of two shares of one number
-    // need not be the number, and a row must not fall on the wrong side of its own value.
-    let (below, above) = (at(lo), at(lo + 1.0));
-    if h == 0.0 || below == above {
-        below
-    } else {
-        (1.0 - h) * below + h * above
-    }
+    zeff_numeric::order::default_quantile(total, p, at)
 }
 
 /// The calibration table of `scores` against `outcomes` (1 for a one, anything else a
@@ -367,18 +355,49 @@ mod tests {
         // The highest quantile is the highest value: quantile(c(1, 2, 4, 8, 16), 1) is 16. Its
         // place is the last, and the place after it, which the rule looks at, is the last too.
         assert_eq!(quantile(&values, &through, 5.0, 1.0), 16.0);
-        // A place that is a whole number but for the rounding of the probability is that
-        // place: three tenths of ten rows on is 3.0000000000000004, and the quantile is the
-        // fourth value to the last bit, with no share of the fifth. In R,
+        // The place is taken as it is computed, counted from one. Three tenths of ten rows on
+        // is 3.0000000000000004, and one more is 4 exactly, so the quantile is the fourth
+        // value to the last bit, with no share of the fifth. In R,
         // quantile(2^(0:10), 3 * (1 / 10)) and quantile(2^(0:5), 3 * (1 / 5)) are 8.
-        let powers: Vec<f64> = (0..11).map(|k| f64::from(1u32 << k)).collect();
-        let places: Vec<f64> = (1..=11).map(f64::from).collect();
+        let powers: Vec<f64> = (0..18).map(|k| f64::from(1u32 << k)).collect();
+        let places: Vec<f64> = (1..=18).map(f64::from).collect();
         let three_tenths = 3.0 * (1.0 / 10.0);
         assert!(10.0 * three_tenths > 3.0);
-        assert_eq!(quantile(&powers, &places, 11.0, three_tenths), 8.0);
+        assert_eq!(
+            quantile(&powers[..11], &places[..11], 11.0, three_tenths),
+            8.0
+        );
         let three_fifths = 3.0 * (1.0 / 5.0);
         assert!(5.0 * three_fifths > 3.0);
         assert_eq!(quantile(&powers[..6], &places[..6], 6.0, three_fifths), 8.0);
+        // Three seventeenths of seventeen rows on is 2.9999999999999996: the place is a hair
+        // below the fourth row, and so is the quantile, with no allowance for the rounding.
+        // In R, quantile(2^(0:17), 3 * (1 / 17)) is 7.9999999999999982, and the fourth row
+        // is above that end, in the next group.
+        let three_seventeenths = 3.0 * (1.0 / 17.0);
+        assert!(17.0 * three_seventeenths < 3.0);
+        let end = quantile(&powers, &places, 18.0, three_seventeenths);
+        assert_eq!(end.to_bits(), 7.999_999_999_999_998_f64.to_bits());
+        assert!(end < 8.0);
+        // Rows that count twice have the place of the rows written out: thirty-six rows, of
+        // which the place 1 + 35 p is looked up among the counts through each value.
+        let twice: Vec<f64> = places.iter().map(|k| 2.0 * k).collect();
+        let written: Vec<f64> = powers.iter().flat_map(|v| [*v, *v]).collect();
+        let one_by_one: Vec<f64> = (1..=36).map(f64::from).collect();
+        for p in [0.0, 0.1, three_seventeenths, 0.5, 0.77, 1.0] {
+            assert_eq!(
+                quantile(&powers, &twice, 36.0, p).to_bits(),
+                zeff_numeric::order::quantile(&written, p, 7)
+                    .unwrap()
+                    .to_bits(),
+                "{p}"
+            );
+            assert_eq!(
+                quantile(&powers, &twice, 36.0, p).to_bits(),
+                quantile(&written, &one_by_one, 36.0, p).to_bits(),
+                "{p}"
+            );
+        }
     }
 
     #[test]

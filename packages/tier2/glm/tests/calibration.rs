@@ -217,6 +217,88 @@ fn the_table_and_the_statistic_agree_with_r() {
     println!("the largest relative difference from R is {worst:e}");
 }
 
+/// The end of a group whose place is a whole number but for rounding (release 0.11.0, step
+/// 52c): scores given as they are, in close pairs, so that the row next to such an end is at
+/// it under one setting and above it under the other. R takes the place as it is computed.
+/// Until this step Zeff took it for the whole number, and in every case here at least one row
+/// was in another group than R's. The file holds R's groups, which are exact.
+#[test]
+fn the_groups_are_r_s_where_an_end_is_a_hair_from_a_row() {
+    let file = root().join("tests/reference/r/calibration.json");
+    let reference: Json = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
+    let places = reference["places"].as_object().unwrap();
+    assert_eq!(places.len(), 15);
+    let record = zeff_validation::check("calibration", REFERENCE, "scores given in close pairs");
+    let (mut weighted, mut fewer) = (0, 0);
+    for (key, case) in places {
+        let scores: Vec<f64> = case["scores"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| s.as_str().unwrap().parse().unwrap())
+            .collect();
+        let whole = |list: &Json| -> Vec<f64> {
+            list.as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_u64().unwrap() as f64)
+                .collect()
+        };
+        let outcomes = whole(&case["outcomes"]);
+        let weights = whole(&case["weights"]);
+        let weights = (!weights.is_empty()).then_some(weights);
+        weighted += usize::from(weights.is_some());
+        let asked = case["asked"].as_u64().unwrap() as usize;
+        let found = zeff_glm::calibration::calibrate(&scores, &outcomes, weights.as_deref(), asked);
+        record.same(
+            &format!("{key}: the groups"),
+            &(found.groups.len() as u64),
+            &case["groups"].as_u64().unwrap(),
+        );
+        fewer += usize::from(found.groups.len() < asked);
+        let (n, ones, expected) = (
+            numbers(&case["n"]),
+            numbers(&case["ones"]),
+            numbers(&case["expected"]),
+        );
+        let (low, high) = (numbers(&case["low"]), numbers(&case["high"]));
+        for (k, group) in found.groups.iter().enumerate() {
+            record.same(
+                &format!("{key}, group {}: the rows and the ones", k + 1),
+                &(group.n, group.ones),
+                &(n[k], ones[k]),
+            );
+            for (what, ours, theirs) in [
+                ("expected", group.expected, expected[k]),
+                ("lowest", group.low, low[k]),
+                ("highest", group.high, high[k]),
+            ] {
+                record.close(
+                    &format!("{key}, group {}: {what}", k + 1),
+                    ours,
+                    theirs,
+                    1e-12,
+                    0.0,
+                );
+            }
+        }
+        // The statistic is the sum of what the groups add, each from its rows, its ones and
+        // its expected ones, which R's table has just held. (R's own statistic of these
+        // tables is not in the file: see the script.)
+        let sum: f64 = found.groups.iter().map(|group| group.contribution()).sum();
+        assert!(
+            (found.statistic - sum).abs() <= 1e-12 * sum.abs(),
+            "{key}: {} against {sum}",
+            found.statistic
+        );
+        assert_eq!(found.df + 2, found.groups.len(), "{key}");
+    }
+    // The file holds what the test was written for: rows counted once and rows counted by
+    // their weights, and ends that fall together.
+    assert_eq!(weighted, 3);
+    assert!(fewer >= 6, "{fewer}");
+}
+
 /// The fitted probabilities of a binary fit, in the order of its rows.
 fn fitted_probabilities(fit: &Fit) -> Vec<f64> {
     fit.fitted.clone()

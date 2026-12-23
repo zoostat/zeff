@@ -38,8 +38,7 @@ iterated <- function(formula, data, link) {
   m
 }
 
-table_of <- function(p, y, g) {
-  key <- signif(p, 12)
+table_of <- function(p, y, g, key = signif(p, 12)) {
   ends <- unname(quantile(key, probs = seq(0, 1, 1 / g)))
   bin <- cut(key, unique(ends), include.lowest = TRUE)
   n <- as.numeric(table(bin))
@@ -93,5 +92,57 @@ cases <- list(
                frame = "staff")
 )
 
+# The end of a group whose place is a whole number but for rounding (release 0.11.0, step
+# 52c). The ends are R's default quantiles at k * (1 / g), and the place of one among N rows
+# is 1 + (N - 1) p, which R takes as it is computed: 17 * (3 * (1 / 17)) is
+# 2.9999999999999996, so the third of seventeen ends of eighteen rows lies between the third
+# row and the fourth, a hair below the fourth. Whether the fourth row is then at the end or
+# above it rests on the two steps either side of it, so the scores here are given, not
+# fitted, and come in close pairs (a wide step up to each pair, a narrow one inside it), all
+# of them powers of two and their sums, so that they are the same numbers on every machine
+# and are cut as they are, with no rounding to twelve digits. With the pairs set one way the
+# end falls below the upper row, which goes to the next group. Set the other way it rounds to
+# the upper row, which stays. An engine that takes such a place for the whole number gets
+# both wrong, in opposite directions: until release 0.11.0 Zeff did. Each case names the rows
+# and the groups asked for, and in every one of them at least one end is such a place. Under
+# frequency weights the scores are powers of two, each row counted once or twice in turn,
+# and the table is that of the rows written out. The ones are every other row from the first
+# score of a sixteenth or more. The scores are written with 17 significant digits, which give
+# the engine the same numbers. What is kept of each table is its groups: the rows, the ones,
+# the expected ones and the lowest and highest score of each, all of them sums of a few powers
+# of two and so exact on every machine. The statistic is left out: it is a sum of quotients,
+# whose last digit a machine with longer numbers may round another way, and the six cases
+# above hold it.
+close_pairs <- function(n, shift) {
+  i <- (1:n) + shift
+  j <- ceiling(i / 2)
+  x <- 4^(j - ceiling((n + shift) / 2) - 1) * (1 + (i %% 2 == 0) * 2^-10)
+  stopifnot(!is.unsorted(x, strictly = TRUE), all(x > 0 & x < 1))
+  x
+}
+given <- function(scores, g, weights = NULL) {
+  y <- as.integer(scores >= 1 / 16 & seq_along(scores) %% 2 == 1)
+  times <- if (is.null(weights)) rep(1L, length(scores)) else as.integer(weights)
+  c(list(scores = as.list(sprintf("%.17g", scores)), outcomes = as.list(y),
+         weights = if (is.null(weights)) list() else as.list(times)),
+    table_of(rep(scores, times), rep(y, times), g, key = rep(scores, times))[
+      c("asked", "groups", "n", "ones", "expected", "low", "high")])
+}
+places <- list()
+for (rows_and_groups in list(c(8, 7), c(13, 12), c(15, 7), c(19, 18), c(56, 11), c(86, 17))) {
+  for (shift in 0:1) {
+    n <- rows_and_groups[1]
+    g <- rows_and_groups[2]
+    places[[sprintf("%d rows in %d groups, pairs set %s", n, g, c("one way", "the other way")[shift + 1])]] <-
+      given(close_pairs(n, shift), g)
+  }
+}
+for (scores_and_groups in list(c(7, 9), c(10, 14), c(13, 18))) {
+  m <- scores_and_groups[1]
+  g <- scores_and_groups[2]
+  places[[sprintf("%d scores counted once and twice in turn, in %d groups", m, g)]] <-
+    given(2^((1:m) - m - 1), g, weights = rep(c(1, 2), length.out = m))
+}
+
 reference <- reference_block()
-write_json(list(reference = reference, cases = cases), file.path(here(), "calibration.json"))
+write_json(list(reference = reference, cases = cases, places = places), file.path(here(), "calibration.json"))

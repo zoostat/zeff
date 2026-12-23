@@ -21,6 +21,23 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   exactly prints standard errors of 0.0000, t values near 1e15 and a log-likelihood made of the
   rounding, as `feols` of fixest 0.14.2 does. The same rule and note for `ivreg` and its first
   stages are proposed for 0.12.0 (open decision #445). (Since 0.8.0; found at 0.11.0.)
+- **`quantile` under a type other than 7 can differ from R 4.6.0 where its place is a whole number
+  but for rounding.** R allows for rounding in the place of a quantile under the eight types other
+  than its default, and from its version 4.5.0 that allowance grows with the place. Zeff has the
+  fixed allowance R had before, four rounding units of one, which does nothing from a place of
+  about eight upward. Where a place such as 50 × 0.58 computes as 28.999999999999996, type 2 gives
+  the 29th value here and the mean of the 29th and the 30th in R, and type 3 can differ by one
+  value likewise. The types that interpolate (4, 5, 6, 8 and 9) differ in the last digit. In 69,600
+  comparisons with R for each type (samples of 1 to 600 values, half of them with equal values, at
+  58 probabilities), type 2 differed 59 times, type 3 16 times, type 4 31, type 5 9, type 6 35 and
+  type 8 285, and types 1, 7 and 9 never. Type 9 does differ at probabilities that make its own
+  place whole: at 47 of 4,005 such places in a second trial. R's own answer is not always the
+  definition's, since it allows for rounding from below only: 85 × 3/17 computes as
+  15.000000000000002, and R's type 1 then gives the 16th value where the 15th is meant. `bin` with
+  `type:` cuts at these quantiles. The quantile under `weights:` compares exactly, with no
+  allowance. Type 7, the default, is R's to the bit. One rule for the eight types is proposed for
+  0.12.0 (open decision #446). (Since 0.2.0; found at 0.11.0.)
+
 ## As of 0.10.0
 
 - **Causal graphs are held to their definitions, not to another program.** dagitty, the R package
@@ -756,6 +773,35 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.11.0
 
+- **A wrong result, corrected.** From 0.2.0 to 0.10.0, `quantile` between two equal values could
+  give a number one rounding unit from that value. The quantile was formed as two shares of its two
+  neighbours, and two shares of one number need not sum to it: of two values of 5.8, `quantile`
+  with `p: 0.8` gave 5.799999999999999. In `quantile` itself that is the last digit. But `bin` with
+  `n:` (`quantile_group` until 0.8.0) cuts at these quantiles, and a cut point one unit below a
+  value puts every row of that value in the next group. Thirty values to one decimal place in five
+  groups came in groups of 6, 5, 7, 6 and 6 where R 4.6.0 has 6, 7, 5, 6 and 6: the two rows of 0.9
+  were above a cut point of 0.8999999999999999. `winsorize` capped at the same numbers. An analysis
+  is affected only if the variable had equal values, as data rounded to a decimal place have, and a
+  quantile's place fell between two of them at a share other than a quarter, a half or three
+  quarters: the median, the quartiles and groups by halves or quarters were right. In a trial of
+  the old arithmetic on 2,000 samples of rounded data, 66 had rows in another group than R's in
+  five groups, 137 in ten and none in four. Between two equal values the quantile is now that
+  value under each of the nine types, as in R. Found and corrected at step 52c of 0.11.0.
+- **A wrong result, corrected.** From 0.10.0 to 0.10.0, the one release that had it, `calibration`
+  could put a row in another group than R's `hoslem.test` rule does, where the end of a group fell
+  within rounding of a row. The ends are the default quantiles of the fitted probabilities at k/g,
+  and the place of one among N rows, 1 + (N − 1) k/g, can be a whole number but for the rounding of
+  k/g: with 18 rows in 17 groups the third end has the place 3.9999999999999996. R takes the place
+  as it is computed, so that end is a hair below the fourth row, which is in the next group. Zeff
+  allowed four rounding units and took such a place for the whole number, and the row was on the
+  other side of the end. The table then had a row more in one group and a row fewer in the next,
+  and the statistic followed. With twenty groups or fewer it could happen only with 6, 7, 9, 11,
+  12, 14, 17, 18 or 19 groups, at twenty-four pairs of a number of rows and a number of groups, all
+  of 86 rows or fewer (8, 15 or 22 rows in 7 groups, 56 rows in 11, 13, 19, 25 or 37 rows in 12).
+  With more groups there are more such pairs. A table in ten groups, the default, was not affected
+  at any number of rows up to a million. Under frequency weights the rows are counted by their
+  weights. Noticed at the close of 0.10.0 and corrected at step 52c of 0.11.0, with the default
+  `quantile`, which had the same allowance and now has R's place to the bit.
 - **A fit that is essentially perfect printed figures that were rounding.** Where the residual
   variance of a regression is nothing but rounding, `reg` said in a note that the standard errors
   and t values say nothing, and the measures of `influence` (for `y = [2, 2, 2, 2]` on a constant,
