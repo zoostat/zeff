@@ -2569,3 +2569,11 @@ The owner renamed the preview of #443 Zemp Desktop, a desktop app only, kept Zem
 - #423's window and look are read as Desktop's.
 
 No normative text changes now. When Desktop's work opens, sections 2, 3, 9, 10, 15 and 16 of the Zemp Specification are amended, and section 2.1 of the Engine Specification at the opening of Zeff 0.14.0, each logged.
+
+## 23 December 2026 — zeff_open_decisions.md: the example projects in Zemp Desktop (#443 amended a third time; #433 amended)
+
+The owner asked that Zemp Desktop have all the example projects, and chose to carry them inside the app.
+
+#443 is amended: Zemp Desktop 0.1 holds all eight studies of #433, carried inside the app (about 6 MB), listed in full in the start window and opened as a copy in a new folder; each passes `zeff verify` on the carried Zeff 0.11.0. One step is added, 31 in all. #433's row notes that Desktop carries them, while Zeff and Zemp Lite still fetch each only when asked.
+
+No normative text changes now.
