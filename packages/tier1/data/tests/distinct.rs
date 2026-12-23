@@ -58,7 +58,7 @@ fn check_case(dataset: &str, frame_script: &str, case: &Json) {
     // A printed column stops at twenty values, so the kept positions are checked as a set and a
     // count: none outside R's, and as many as R's.
     let script = format!(
-        "{frame_script}let numbered = d.add(one = 1).add(position = running(one, stat: sum)).distinct({vars})\nnumbered.where(!is_in(position, [{}])).n_rows()\nnumbered.n_rows()\nd.duplicates({vars})\n",
+        "{frame_script}let numbered = d.add(position = row_number()).distinct({vars})\nnumbered.where(!is_in(position, [{}])).n_rows()\nnumbered.n_rows()\nd.duplicates({vars})\n",
         kept.join(", ")
     );
     let (code, stdout, stderr) = go(&script);
@@ -180,7 +180,7 @@ fn one_seed_gives_the_same_rows_twice_and_another_seed_gives_others() {
         // The positions of the rows drawn, at most twenty so that all of them are printed.
         let drawn = |options: &str| -> String {
             let (code, stdout, stderr) = go(&format!(
-                "let d = {frame}.add(one = 1).add(position = running(one, stat: sum))\nd.sample({options})[\"position\"]\n"
+                "let d = {frame}.add(position = row_number())\nd.sample({options})[\"position\"]\n"
             ));
             assert_eq!(code, 0, "{options}: {stderr}");
             assert!(stdout.starts_with("Column<Int>: 1"), "{options}: {stdout}");

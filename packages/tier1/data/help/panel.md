@@ -10,7 +10,7 @@ Declare unit and time variables
 ## Description
 Declares the frame a panel: `unit:` names the variable that identifies a unit (a worker, a firm,
 a county) and `time:` the variable that orders its observations, an Int or a `Date`. After it,
-`lag`, `lead`, `diff` and `fill_missing` with `method:` follow each unit's time order and `did` takes its unit and
+`lag`, `lead`, `diff`, `fill_missing` with `method:` and `running` follow each unit's time order and `did` takes its unit and
 time from the panel, so none of them repeats `unit:` and `time:`. The declaration prints in the
 frame's header, `panel worker × year`, and is kept in Parquet and Arrow files under the Zeff
 Parquet profile. The frame is checked as Stata's `xtset` checks it: a unit observed twice at one
@@ -19,8 +19,8 @@ would be ambiguous. The rows keep their order. The sorted index the panel functi
 once and kept with the frame. The declaration survives a verb that keeps both variables unchanged
 (`where`, `sort`, `add`, `select` with both among them, `rename` of either, which renames the declaration too). It is dropped with a note by one that does not (`aggregate`, `to_wide`, a `drop`
 or `select` that leaves one out, an `add`, `update` or `recode` that changes either). A gap in
-time gives `NA` from the panel functions: consecutive integers for an Int, consecutive days for a
-`Date`. A monthly or quarterly panel uses an Int index such as `year * 12 + month` until the
+time gives `NA` from `lag`, `lead` and `diff`: consecutive integers for an Int, consecutive days for a
+`Date`. `running` passes over a gap. A monthly or quarterly panel uses an Int index such as `year * 12 + month` until the
 `Period` type arrives (section 6 of the Language Reference). `unit:` takes one variable in 1.0.
 
 ## Arguments
@@ -60,6 +60,7 @@ Here the unit may be text or a category.
 - For the change from the period before, use `diff`.
 - To see which pairs of unit and time repeat, use `duplicates`.
 - To fill a missing value from the period before, use `fill_missing`.
+- For a total so far within each unit, use `running`.
 
 ## See also
 describe, sort, where

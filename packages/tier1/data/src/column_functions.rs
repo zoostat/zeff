@@ -1,7 +1,10 @@
 //! The column functions `running` (`running_sum` and `running_product` until release 0.8.0,
 //! step 8k), `rank` and `bin` (catalogue rows 128, 130 and 132; Language Reference, sections 3.7, "Numbers", 4.1 and 4.2; release 0.6.0,
 //! step 9). Each reads one column in its current row order, within `by:` groups when the
-//! enclosing verb splits the frame, so none needs the frame itself: a running sum keeps an Int
+//! enclosing verb splits the frame. `rank` and `bin` need nothing of the frame itself. `running`
+//! asks it one thing from release 0.11.0, step 54b (open decision #330): in a declared panel it
+//! starts again in each unit and follows the unit's time order, as `lag` does, and elsewhere it
+//! follows the rows as they stand. A running sum keeps an Int
 //! column Int (Z0211 on overflow) and an `NA` makes the rest `NA`, as R's `cumsum`;
 //! a running product is Float, as R's `cumprod`; `rank` keeps `NA` as R's `na.last = "keep"`;
 //! and `bin` is R's `cut`: an ordered category whose levels are the intervals, labelled as R
@@ -69,6 +72,41 @@ fn numeric_column(ctx: &CallContext<'_>, name: &str, args: &Args) -> Result<Colu
     }
 }
 
+/// The rows in the order a running value takes them, each with whether a run begins at it
+/// (open decision #330; release 0.11.0, step 54b). In a declared panel each unit is one run,
+/// in its time order: a gap in time is a period that was not observed and does not end the
+/// run, as under dplyr's `group_by` with `cumsum` and Stata's `by id (year)`. Elsewhere the
+/// rows as they stand are one run.
+fn runs(ctx: &CallContext<'_>, len: usize) -> Result<Vec<(usize, bool)>, Fail> {
+    Ok(
+        match crate::panel_functions::units_in_time_order(ctx, len)? {
+            Some(panel) => {
+                let mut unit = None;
+                panel
+                    .index
+                    .iter()
+                    .map(|&row| {
+                        let begins = unit != Some(panel.unit_of_row[row]);
+                        unit = Some(panel.unit_of_row[row]);
+                        (row, begins)
+                    })
+                    .collect()
+            }
+            None => (0..len).map(|row| (row, row == 0)).collect(),
+        },
+    )
+}
+
+/// The row to name for item `k`, counted from 0, of a column of `len` items: its row of the
+/// enclosing frame where the column is one of that frame's length (under `by:` the frame's row
+/// and not the group's), and its place in the column otherwise.
+fn row_named(ctx: &CallContext<'_>, len: usize, k: usize) -> usize {
+    match &ctx.frame {
+        Some(frame) if frame.table.rows() == len => ctx.frame_row(k),
+        _ => k + 1,
+    }
+}
+
 /// Z0211: an Int running sum beyond 64 bits, naming the row (1-based).
 fn overflow(ctx: &CallContext<'_>, row: usize) -> Fail {
     fail(
@@ -127,7 +165,9 @@ pub fn row_number(ctx: &mut CallContext<'_>, _args: Args) -> Result<Value, Fail>
 
 /// `running(x, stat: sum | product)` (open decision #99, question 4; release 0.8.0, step 8k,
 /// where it took the place of `running_sum` and `running_product`): the sum or the product of
-/// the values so far, in the current row order. `stat:` has no default: the call says which.
+/// the values so far, in the current row order, or within each unit of a declared panel in its
+/// time order (open decision #330; release 0.11.0, step 54b). `stat:` has no default: the call
+/// says which.
 pub fn running(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     match args.get(1) {
         Some(Value::Word(w)) if w == "sum" => running_sum(ctx, args),
@@ -141,38 +181,43 @@ pub fn running(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     }
 }
 
-/// `running(x, stat: sum)`: the sum of the values so far, in the current row order; Int stays
-/// Int (Z0211 on overflow), and an `NA` makes the rest `NA`, as R's `cumsum`.
+/// `running(x, stat: sum)`: the sum of the values so far, in the order of [`runs`]; Int stays
+/// Int (Z0211 on overflow), and an `NA` makes the rest of its run `NA`, as R's `cumsum`.
 fn running_sum(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let x = numeric_column(ctx, "running", &args)?;
+    let order = runs(ctx, x.len())?;
     if x.ty() == ColumnType::Int {
         let values: Vec<Option<i64>> = x.as_ints().expect("an Int column").collect();
-        let mut out = Vec::with_capacity(values.len());
+        let mut out = vec![None; values.len()];
         let mut total: Option<i64> = Some(0);
-        for (row, v) in values.into_iter().enumerate() {
-            total = match (total, v) {
+        for (row, begins) in order {
+            if begins {
+                total = Some(0);
+            }
+            total = match (total, values[row]) {
                 (Some(t), Some(v)) => match t.checked_add(v) {
                     Some(s) => Some(s),
-                    None => return Err(overflow(ctx, row + 1)),
+                    None => return Err(overflow(ctx, row_named(ctx, values.len(), row))),
                 },
                 _ => None,
             };
-            out.push(total);
+            out[row] = total;
         }
         return Ok(Value::Column(Column::ints(out)));
     }
+    let values: Vec<Option<f64>> = x.as_floats().expect("a Float column").collect();
+    let mut out = vec![None; values.len()];
     let mut total: Option<f64> = Some(0.0);
-    let out: Vec<Option<f64>> = x
-        .as_floats()
-        .expect("a Float column")
-        .map(|v| {
-            total = match (total, v) {
-                (Some(t), Some(v)) => Some(t + v),
-                _ => None,
-            };
-            total
-        })
-        .collect();
+    for (row, begins) in order {
+        if begins {
+            total = Some(0.0);
+        }
+        total = match (total, values[row]) {
+            (Some(t), Some(v)) => Some(t + v),
+            _ => None,
+        };
+        out[row] = total;
+    }
     Ok(Value::Column(float_column(
         ctx,
         "running",
@@ -181,10 +226,11 @@ fn running_sum(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     )))
 }
 
-/// `running(x, stat: product)`: the product of the values so far, a Float as R's `cumprod`; an
-/// `NA` makes the rest `NA`.
+/// `running(x, stat: product)`: the product of the values so far, in the order of [`runs`], a
+/// Float as R's `cumprod`; an `NA` makes the rest of its run `NA`.
 fn running_product(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let x = numeric_column(ctx, "running", &args)?;
+    let order = runs(ctx, x.len())?;
     let values: Vec<Option<f64>> = match x.ty() {
         ColumnType::Int => x
             .as_ints()
@@ -193,17 +239,18 @@ fn running_product(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail>
             .collect(),
         _ => x.as_floats().expect("a Float column").collect(),
     };
+    let mut out = vec![None; values.len()];
     let mut total: Option<f64> = Some(1.0);
-    let out: Vec<Option<f64>> = values
-        .into_iter()
-        .map(|v| {
-            total = match (total, v) {
-                (Some(t), Some(v)) => Some(t * v),
-                _ => None,
-            };
-            total
-        })
-        .collect();
+    for (row, begins) in order {
+        if begins {
+            total = Some(1.0);
+        }
+        total = match (total, values[row]) {
+            (Some(t), Some(v)) => Some(t * v),
+            _ => None,
+        };
+        out[row] = total;
+    }
     Ok(Value::Column(float_column(
         ctx,
         "running",

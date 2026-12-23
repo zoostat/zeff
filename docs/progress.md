@@ -149,3 +149,13 @@ At 52a the rest of #362: a standard error whose square no number holds is refuse
 **For the owner.** To know: the rule follows `psych` where the register's wording and `psych` part (two strong items one way and three weak ones the other: the three are named). Noticed for step 66: thirteen test files read a setting the nightly job does not set, so their properties are not multiplied at night. Still open: #446, #445, #444, #439, #440, #441.
 
 **Next.** Step 54b, `[engine]` (model 1 · high): `running` in a panel (#330).
+
+## 23 December 2026, release 0.11.0, step 54b: `running` in a panel
+
+**Done.** Open decision #330, option A. Inside `add`, `update` and `where` on a declared panel, `running` starts again in each unit and follows the unit's time order, wherever the rows stand; before, it followed the rows and ran from one unit into the next. Three points the decision left open are settled as dplyr and Stata have them: a gap in time is passed over, an `NA` ends the running value of its own unit alone, and under `by:` each unit is taken within each group. A frame with no declaration, and a column taken out of its frame, behave as before. The overflow error names the frame's row, which under `by:` it had not since 0.6.0. The help pages of `running` and `panel`, section 6 of the Language Reference and row 128 of the catalogue say the rule.
+
+**Green.** Format, both lints, the full routine (4,174 tests in 493 programs, the validation record rebuilt: 286 functions, no gap), the 1,058 conformance lines and the sample projects' hashes unchanged, the house style, the browser side. R's `cumsum` and `cumprod` by unit on a generated panel and on 300 workers of the shipped wages: every one of 7,270 values the same. The property of the rule at 14,400 panels. Nineteen planted faults, all caught. The first routine failed on four tests of `merge`, `distinct` and `sample` that numbered the rows of the shipped wages by a running sum of ones; they now use `row_number()`.
+
+**For the owner.** A breaking change for the notes: a script that kept a total across the units of a panel writes `let total = running(p["x"], stat: sum)` and adds it, and a script that numbered rows by a running sum of ones on a panel (the shipped `wages` is one) writes `row_number()`. The three points above are yours to overturn. Still open: #446, #445, #444, #439, #440, #441.
+
+**Next.** Step 54c, `[engine]` (model 1 · high): a labelled 0/1 variable in a type-3 analysis of variance (#332).

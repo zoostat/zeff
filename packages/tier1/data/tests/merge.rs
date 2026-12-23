@@ -74,7 +74,7 @@ fn check_pairs(
         }
     };
     let script = format!(
-        "{setup}let l = {left}.add(one = 1).add(li = running(one, stat: sum)).drop(one)\nlet r = {right}.add(one = 1).add(ri = running(one, stat: sum)).drop(one)\nlet m = l.merge(r, on: {keys}, join: {join})\nm.n_rows()\n{}{}",
+        "{setup}let l = {left}.add(li = row_number())\nlet r = {right}.add(ri = row_number())\nlet m = l.merge(r, on: {keys}, join: {join})\nm.n_rows()\n{}{}",
         check("li", &case["li"]),
         check("ri", &case["ri"])
     );
@@ -259,7 +259,7 @@ fn check_kept(dataset: &str, left: &str, right: &str, keys: &str, case: &Json) {
         )
     };
     let script = format!(
-        "let l = {left}.add(one = 1).add(li = running(one, stat: sum)).drop(one)\nlet m = l.merge({right}, on: {keys}, join: {join})\nm.n_rows()\nequal(m.variables(), l.variables())\n{compared}"
+        "let l = {left}.add(li = row_number())\nlet m = l.merge({right}, on: {keys}, join: {join})\nm.n_rows()\nequal(m.variables(), l.variables())\n{compared}"
     );
     let (code, stdout, stderr) = go(&script);
     assert_eq!(code, 0, "{join} on {keys}: {stderr}");

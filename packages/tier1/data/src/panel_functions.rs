@@ -81,6 +81,44 @@ fn panel_order(ctx: &CallContext<'_>, frame: &Frame, name: &str) -> Result<Panel
     })
 }
 
+/// A panel's rows in its order, each unit's in its time order, with the unit of every row of
+/// the frame as a group number.
+pub(crate) struct UnitsInTime {
+    pub(crate) index: Arc<Vec<usize>>,
+    pub(crate) unit_of_row: Vec<usize>,
+}
+
+/// The rows as a function that runs down a column takes them in a declared panel (open
+/// decision #330; release 0.11.0, step 54b): the panel's index, each unit's rows in its time
+/// order, with the unit of every row as a group number. `None` where the call stands outside a
+/// frame method, where the frame has no declaration that orders its rows, or where the column
+/// is not of the frame's length and so is not one of its variables: the rows are then taken as
+/// they stand. Under `by:` the frame is the group, which keeps the declaration, so each of
+/// its units is taken in its own time order.
+pub(crate) fn units_in_time_order(
+    ctx: &CallContext<'_>,
+    len: usize,
+) -> Result<Option<UnitsInTime>, Fail> {
+    let Some(frame) = ctx.frame.as_ref() else {
+        return Ok(None);
+    };
+    if frame.table.rows() != len {
+        return Ok(None);
+    }
+    let Some((unit, _)) = frame.table.metadata().panel.as_ref() else {
+        return Ok(None);
+    };
+    let (Some(unit_column), Some(index)) = (frame.table.column(unit), frame.table.panel_index())
+    else {
+        return Ok(None);
+    };
+    let groups = Groups::by(&[unit_column]).map_err(|e| internal(ctx, &format!("{e:?}")))?;
+    Ok(Some(UnitsInTime {
+        index,
+        unit_of_row: groups.group_of_row().to_vec(),
+    }))
+}
+
 fn internal(ctx: &CallContext<'_>, what: &str) -> Fail {
     fail(
         Diagnostic::error(
