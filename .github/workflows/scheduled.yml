@@ -731,7 +731,7 @@ jobs:
           # tests, which run in seconds, so the floor is the whole budget of each pass.
           # Pass one: the package's own tests, with a floor of two minutes, which covers a slow
           # failure under them and is what a hang by nature costs.
-          (cargo mutants --package ${{ matrix.package }} ${{ matrix.files }} --shard ${{ matrix.shard }}/${{ matrix.of }} --sharding round-robin --test-workspace false --timeout-multiplier 5 --minimum-test-timeout 120 --output mutants -- -- --skip draws_recover_their_distribution --skip every_family_agrees_with_r_at_six_digits || true) 2>&1 | tail -40
+          (cargo mutants --package ${{ matrix.package }} ${{ matrix.files }} --shard ${{ matrix.shard }}/${{ matrix.of }} --sharding round-robin --test-workspace false --timeout-multiplier 5 --minimum-test-timeout 120 --output mutants -- -- --skip draws_recover_their_distribution --skip every_family_agrees_with_r_as_printed || true) 2>&1 | tail -40
           mkdir -p pass1 && cp mutants/mutants.out/*.txt pass1/ || true
           echo "Pass one, against the package's own tests: caught $(wc -l < pass1/caught.txt | tr -d ' '), missed $(wc -l < pass1/missed.txt | tr -d ' '), timed out $(wc -l < pass1/timeout.txt | tr -d ' '), unviable $(wc -l < pass1/unviable.txt | tr -d ' ')"
           # Pass two: what pass one missed, against the tests of the packages that use this one,
@@ -762,7 +762,7 @@ jobs:
           # test that compares it with the committed one, and the test of the formatter, which
           # no mutant of these packages reaches. The report, the sample projects, the help
           # pages' examples and the regressions stay.
-          SKIPS="--skip draws_recover_their_distribution --skip every_family_agrees_with_r_at_six_digits --skip the_report_is_the_same_twice --skip every_case_has_its_own_name --skip every_script_of_the_suite_is_formatted_and_stays_so"
+          SKIPS="--skip draws_recover_their_distribution --skip every_family_agrees_with_r_as_printed --skip the_report_is_the_same_twice --skip every_case_has_its_own_name --skip every_script_of_the_suite_is_formatted_and_stays_so"
           MEMORY_CAUGHT=0
           if [ -s left.txt ]; then
             # The conformance suite asks for two thirds of a gigabyte in one piece, and several

@@ -6,8 +6,8 @@ expression: file.unwrap()
 // then #name where the value is wanted. Written anew at every run.
 #let whole = 42
 #let negative = -3
-#let mean = 2.66667
-#let third = 0.333333
+#let mean = 2.666667
+#let third = 0.3333333
 #let small = 1.5e-07
 #let large = 12345679
 #let text = "a \"quoted\" word and a back\\slash"

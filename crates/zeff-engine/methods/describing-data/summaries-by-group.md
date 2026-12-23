@@ -20,11 +20,11 @@ values, and a warning counts them.
 > wages.aggregate(mean = mean(wage), median = median(wage), workers = n(), by: industry).head(4)
 frame: 4 rows × 4 variables
 
-      industry          mean   median   workers
-  1   Agriculture    22.3559   20.365       535
-  2   Mining         26.4211    23.97       200
-  3   Utilities      28.0823   24.755       370
-  4   Construction   28.6735    25.42      1477
+      industry           mean   median   workers
+  1   Agriculture    22.35593   20.365       535
+  2   Mining         26.42111    23.97       200
+  3   Utilities      28.08232   24.755       370
+  4   Construction   28.67351    25.42      1477
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
 

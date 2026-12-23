@@ -61,17 +61,17 @@ exponential distribution: rate = 2
 
 // The density at one unit.
 > waiting.pdf(1)
-0.270671
+0.2706706
 
 // The probability of waiting no longer than one unit, and of waiting longer.
 > waiting.cdf(1)
 > waiting.cdf(1, upper: true)
-0.864665
-0.135335
+0.8646647
+0.1353353
 
 // The median waiting time, below the mean of one half.
 > waiting.quantile(0.5)
-0.346574
+0.3465736
 
 // A rate of one, when none is given.
 > dist.exponential()

@@ -409,8 +409,8 @@ wages.share_missing(wage)
 fn the_examples_of_the_help_document_that_this_release_runs() {
     let text = both(HELP_EXAMPLES);
     // The far tail keeps its digits, as the page promises.
-    assert!(text.contains("4.90671e-198"), "{text}");
-    assert!(text.contains("0.975002\n1.95996\n"), "{text}");
+    assert!(text.contains("4.906714e-198"), "{text}");
+    assert!(text.contains("0.9750021\n1.959964\n"), "{text}");
     insta::assert_snapshot!("help_examples", text);
 }
 

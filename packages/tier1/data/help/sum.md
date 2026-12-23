@@ -64,7 +64,7 @@ mean, n, summary
 // The sum of the wages. The warning counts the rows with no wage.
 > let wages = dataset(wages)
 > wages.sum(wage)
-498153
+498152.9
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // One row for each group with `by:`.
@@ -93,8 +93,8 @@ warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 >     .head(3)
 frame: 3 rows × 4 variables, panel worker × year
 
-      worker   year   hours         share
-  1        1   2015    45.1   0.000543856
-  2        1   2016    41.4   0.000510445
-  3        1   2017    54.3   0.000704362
+      worker   year   hours          share
+  1        1   2015    45.1   0.0005438558
+  2        1   2016    41.4    0.000510445
+  3        1   2017    54.3   0.0007043624
 warning[W0201]: 35 rows with NA in hours were skipped (line 6)

@@ -45,8 +45,8 @@ d.aggregate(by: g, sd_spend = sd(spend), spend = mean(spend))
 frame: 2 rows × 3 variables
 
       g   sd_spend   spend
-  1   a    7.07107      15
-  2   b    14.1421      40
+  1   a   7.071068      15
+  2   b   14.14214      40
 
 ====
 let d = frame(g = ["a", "a", "b", "b"], spend = [10.0, 20.0, 30.0, 50.0], n = [1, 2, 3, 4])

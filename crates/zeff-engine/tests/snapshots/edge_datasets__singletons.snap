@@ -573,10 +573,10 @@ s.aggregate(m = mean(y), s = sd(y), n = n(), by: arm)
 ---- exit 0
 frame: 3 rows × 4 variables
 
-      arm         m         s    n
-  1   a       11.33   4.01184   20
-  2   b     11.6421   3.74126   19
-  3   c         6.8        NA    1
+      arm          m          s    n
+  1   a        11.33   4.011838   20
+  2   b     11.64211   3.741259   19
+  3   c          6.8         NA    1
 ---- said
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W0205]: sd needs at least two values, but y has one: the result is NA (line 2)

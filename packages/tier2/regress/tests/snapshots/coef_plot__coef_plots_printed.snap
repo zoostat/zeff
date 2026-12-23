@@ -4,9 +4,9 @@ expression: "format!(\"{text}---\\n{}\", outcome.output.stderr)"
 ---
 plot: m, estimate against term
 
-  axis   title      scale      limits                    breaks
-  x                 category   0.4 to 3.6                union, exper, educ
-  y      estimate   linear     -0.00506249 to 0.106312   0, 0.02, 0.04, 0.06, 0.08, 0.1
+  axis   title      scale      limits                      breaks
+  x                 category   0.4 to 3.6                  union, exper, educ
+  y      estimate   linear     -0.005062486 to 0.1063122   0, 0.02, 0.04, 0.06, 0.08, 0.1
 
   layer   mark        data   marks   settings
       1   hline       m          1   at 0, width 0.5, style dashed
@@ -17,9 +17,9 @@ caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
 plot: m, estimate against term
 
-  axis   title      scale      limits                    breaks
-  x                 category   0.4 to 3.6                union, exper, educ
-  y      estimate   linear     -0.00506249 to 0.106312   0, 0.02, 0.04, 0.06, 0.08, 0.1
+  axis   title      scale      limits                      breaks
+  x                 category   0.4 to 3.6                  union, exper, educ
+  y      estimate   linear     -0.005062486 to 0.1063122   0, 0.02, 0.04, 0.06, 0.08, 0.1
 
   layer   mark        data   marks   settings
       1   hline       m          1   at 0, width 0.5, style dashed
@@ -33,7 +33,7 @@ plot: estimate against term
 
   axis   title      scale      limits
   x                 category   0.4 to 12.6
-  y      estimate   linear     -0.0170839 to 0.358761
+  y      estimate   linear     -0.01708387 to 0.3587613
 
   breaks
   industry=Public administration, industry=Health, industry=Education, industry=Services, industry=Finance and 7 more

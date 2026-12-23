@@ -174,7 +174,7 @@ fn a_range_of_covariates_is_held_at_its_means_like_the_covariates_written_out() 
         "{data}d.anova(y ~ category(a) + x1 + x2).posthoc(term: a)\n"
     ));
     assert!(
-        ranged.contains("with the numeric variables at their means (x1 = 4.33333, x2 = 6.5)\n"),
+        ranged.contains("with the numeric variables at their means (x1 = 4.333333, x2 = 6.5)\n"),
         "{ranged}"
     );
     assert!(

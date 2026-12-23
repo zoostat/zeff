@@ -117,9 +117,9 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
 plot: t, mean against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      mean            linear   20.8152 to 34.383    22, 24, 26, 28, 30, 32, 34
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      mean            linear   20.81517 to 34.38296   22, 24, 26, 28, 30, 32, 34
 
   layer   mark     data   marks   settings
       1   ribbon   t         12   low mean - 1.96 * se, high mean + 1.96 * se, alpha 0.3, 1 band
@@ -132,9 +132,9 @@ plot: t, mean against year
 >     .points()
 plot: t, mean against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      mean            linear   21.3559 to 33.6782   22, 24, 26, 28, 30, 32
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      mean            linear   21.35589 to 33.67825   22, 24, 26, 28, 30, 32
 
   layer   mark     data   marks   settings
       1   ribbon   t         12   low mean - se, high mean + se, fill steelblue, alpha 0.5, 1 band
@@ -154,9 +154,9 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 11)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 11)
 plot: tu, mean against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      mean            linear   19.7358 to 39.8623   20, 25, 30, 35
+  axis   title           scale    limits                breaks
+  x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
+  y      mean            linear   19.7358 to 39.86228   20, 25, 30, 35
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -173,9 +173,9 @@ plot: tu, mean against year
 >     .lines(group: union)
 plot: tu, mean against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      mean            linear   19.7358 to 39.8623   20, 25, 30, 35
+  axis   title           scale    limits                breaks
+  x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
+  y      mean            linear   19.7358 to 39.86228   20, 25, 30, 35
 
   layer   mark     data   marks   settings
       1   ribbon   tu        24   low mean - 1.96 * se, high mean + 1.96 * se, alpha 0.3, group by union, 2 bands
@@ -189,9 +189,9 @@ plot: tu, mean against year
 >     .ribbon(data: members, x: year, low: mean - se, high: mean + se)
 plot: t, mean against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      mean            linear   21.6565 to 38.4601   25, 30, 35
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      mean            linear   21.65648 to 38.46015   25, 30, 35
 
   layer   mark     data      marks   settings
       1   lines    t            12   width 1, 1 line

@@ -64,7 +64,7 @@ pdf, quantile, draw
 ## Examples
 // The probability below 1.96 under the standard normal.
 > dist.normal().cdf(1.96)
-0.975002
+0.9750021
 
 // The upper tail beyond it.
 > dist.normal().cdf(1.96, upper: true)
@@ -73,12 +73,12 @@ pdf, quantile, draw
 // Far in the tail the upper probability keeps its digits, where one minus the lower would be 0.
 > dist.normal().cdf(10, upper: true)
 > 1 - dist.normal().cdf(10)
-7.61985e-24
+7.619853e-24
 0
 
 // A two-sided p-value of a t statistic of 2.3 on 24 degrees of freedom.
 > 2 * dist.t(df: 24).cdf(2.3, upper: true)
-0.0304496
+0.03044959
 
 // Row by row on a column.
 > frame(z = [-1.96, 0, 1.96]).add(below = dist.normal().cdf(z))
@@ -87,4 +87,4 @@ frame: 3 rows × 2 variables
           z       below
   1   -1.96   0.0249979
   2       0         0.5
-  3    1.96    0.975002
+  3    1.96   0.9750021

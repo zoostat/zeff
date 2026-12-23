@@ -59,22 +59,22 @@ cdf, quantile, draw
 ## Examples
 // The height of the standard normal curve at its centre.
 > dist.normal().pdf(0)
-0.398942
+0.3989423
 
 // Of any distribution: the method is the same.
 > dist.exponential(rate: 2).pdf(1)
-0.270671
+0.2706706
 
 // For a count it is a probability: exactly three successes in ten trials.
 > dist.binomial(n: 10, p: 0.3).pdf(3)
-0.266828
+0.2668279
 
 // Row by row on a column. A row with `NA` stays `NA`.
 > frame(z = [-1.96, 0, NA, 1.96]).add(density = dist.normal().pdf(z))
 frame: 4 rows × 2 variables
 
-          z     density
-  1   -1.96   0.0584409
-  2       0    0.398942
-  3      NA          NA
-  4    1.96   0.0584409
+          z      density
+  1   -1.96   0.05844094
+  2       0    0.3989423
+  3      NA           NA
+  4    1.96   0.05844094

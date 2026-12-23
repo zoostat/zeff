@@ -94,4 +94,4 @@ note: 6 rows with NA in lwage dropped (line 4)
 
 // The statistic alone, for a variable of whole numbers.
 > wages.shapiro_test(educ).statistic()
-0.981607
+0.9816066

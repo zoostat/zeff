@@ -56,7 +56,7 @@ gamma, factorial, beta
 ## Examples
 // The logarithm of 99!.
 > log_gamma(100)
-359.134
+359.1342
 
 // Finite where `gamma` overflows.
 > log_gamma(1000)
@@ -64,15 +64,15 @@ gamma, factorial, beta
 
 // The logarithm of a large binomial coefficient, 1100 choose 550.
 > log_gamma(1101) - 2 * log_gamma(551)
-758.734
+758.7343
 
 // Row by row.
 > frame(x = [0.5, 1, 10, 100, NA]).add(lg = log_gamma(x))
 frame: 5 rows × 2 variables
 
-        x         lg
-  1   0.5   0.572365
-  2     1          0
-  3    10    12.8018
-  4   100    359.134
-  5    NA         NA
+        x          lg
+  1   0.5   0.5723649
+  2     1           0
+  3    10    12.80183
+  4   100    359.1342
+  5    NA          NA

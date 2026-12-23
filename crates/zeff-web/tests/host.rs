@@ -101,7 +101,7 @@ fn the_files_of_the_project_are_put_in_by_their_paths() {
         never,
     );
     assert!(done.contains(r#""exit_code": 0"#), "{done}");
-    assert!(done.contains(r#""stdout": "24.5833\n1\n""#), "{done}");
+    assert!(done.contains(r#""stdout": "24.58333\n1\n""#), "{done}");
     // A file put in again replaces the one before.
     host.add_file("data/more.csv", b"id\n7\n8\n");
     let (_, done) = run(

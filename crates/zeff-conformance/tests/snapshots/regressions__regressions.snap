@@ -120,11 +120,11 @@ dist.truncated(dist.exponential(rate: 2), lower: 30, upper: 31).cdf(30.5)
 dist.truncated(dist.poisson(lambda: 3), lower: 40).pdf(40)
 ---- regressions/truncation_near_its_bound/stdout
 1e-12
-1.19629e-12
-1.13129e-10
-9.07579
-0.731059
-0.926966
+1.196288e-12
+1.131294e-10
+9.075787
+0.7310586
+0.9269658
 ---- regressions/truncation_near_its_bound/stderr
 ==== truncation_beside_a_whole_number (corrected at 0.8.0)
 // Corrected at release 0.8.0 (step 20n). A count distribution truncated to an interval whose
@@ -159,7 +159,7 @@ Column<Int>: 2 values
 0
 3
 10
-0.123967
+0.1239669
 ---- regressions/truncation_beside_a_whole_number/stderr
 ==== test_result_as_typst (corrected at 0.8.0)
 // Corrected at release 0.8.0 (step 20m). A test's result written as Typst had its notes as
@@ -249,7 +249,7 @@ standard errors: classical
 log-likelihood -3.37, AIC 10.73, McFadden R² 0.191
 deviance 6.73 on 4 df, null deviance 8.32 on 5 df
 converged in 29 iterations of Fisher scoring
-6.73012
+6.730117
 test: g, a == 0
 chi2(1) = 0.00   p = 1.000
 ---- regressions/likelihood_flat_in_one_direction/stderr
@@ -270,13 +270,13 @@ quantile(dist.beta(500, 0.5), 1e-300)
 quantile(dist.gamma(500, rate: 2), 1e-200)
 quantile(dist.f(df1: 1000, df2: 1000), 1e-200)
 ---- regressions/quantile_far_in_a_lower_tail/stdout
--54.2914
--10810.6
-134.06
-234.973
-0.252971
-43.9949
-0.127591
+-54.29139
+-10810.65
+134.0601
+234.9733
+0.2529706
+43.99487
+0.1275907
 ---- regressions/quantile_far_in_a_lower_tail/stderr
 ==== students_t_at_many_degrees_of_freedom (corrected at 0.10.0)
 // Corrected at release 0.10.0 (step 46a2); in releases 0.3.0 to 0.9.0 Student's t lost digits

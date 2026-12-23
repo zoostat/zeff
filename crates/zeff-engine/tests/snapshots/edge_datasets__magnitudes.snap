@@ -60,7 +60,7 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. C
 ==== skewness · values near 1e-301
 m.skewness(tiny)
 ---- exit 0
--0.0216207
+-0.02162068
 ---- said
 note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 
@@ -74,7 +74,7 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. C
 ==== sd · values near 1e-301
 m.sd(tiny)
 ---- exit 0
-2.81017e-301
+2.810169e-301
 ---- said
 note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 

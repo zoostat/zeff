@@ -112,7 +112,7 @@ fn the_specification_s_model_on_card_s_data() {
         ),
     ];
     let all = all_of(&scripts, true);
-    assert!(all.contains("0.225208\n0.0425616\n"), "{all}");
+    assert!(all.contains("0.2252076\n0.04256162\n"), "{all}");
     insta::assert_snapshot!("ivreg_card", all);
 }
 
@@ -231,7 +231,7 @@ fn the_fit_is_read_as_any_fit() {
         iv.test(training == 4.5)\n\
         type_of(iv)\n";
     let out = printed(script);
-    assert!(out.starts_with("4.58159\n0.423103\n"), "{out}");
+    assert!(out.starts_with("4.581589\n0.4231034\n"), "{out}");
     insta::assert_snapshot!("ivreg_read", out);
     let refused = printed(
         "let staff = dataset(staff)\nlet iv = staff.ivreg(productivity ~ training, instruments: training ~ offer)\niv.r_squared()\n",
@@ -858,7 +858,7 @@ fn weights_and_missing_instruments_give_what_the_rows_written_out_give() {
         .collect();
     assert_eq!(
         lines,
-        ["2", "8767", "2", "8767", "true", "108.978"],
+        ["2", "8767", "2", "8767", "true", "108.9777"],
         "{frequency}"
     );
 

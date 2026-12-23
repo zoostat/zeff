@@ -43,7 +43,7 @@ educ
 > for v in vars(wage, hours) {
 >     print(name_of(v), w.mean(v))
 > }
-wage 27.3695
-hours 37.9446
+wage 27.36954
+hours 37.94464
 warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 warning[W0201]: 35 rows with NA in hours were skipped (line 3)

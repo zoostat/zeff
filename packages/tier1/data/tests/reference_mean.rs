@@ -42,7 +42,7 @@ fn mean_matches_the_reference_on_every_numeric_column_of_every_dataset() {
                 &stats.mean,
                 Accuracy::ClosedForm,
             );
-            // The validation record: the printed figure is the reference's at six digits.
+            // The validation record: the printed figure is the reference's at seven digits.
             zeff_validation::check("mean", "functions.json", name).same(
                 &format!("mean of {column}, as printed"),
                 printed.trim(),

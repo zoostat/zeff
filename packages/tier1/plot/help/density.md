@@ -118,9 +118,9 @@ plot, histogram, lines, facet
 > w.plot(x: wage).density()
 plot: w, wage
 
-  axis   title         scale    limits                     breaks
-  x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
-  y      density       linear   -0.00169557 to 0.0356315   0, 0.01, 0.02, 0.03
+  axis   title         scale    limits                       breaks
+  x      Hourly wage   linear   -8.335574 to 118.3456        0, 20, 40, 60, 80, 100
+  y      density       linear   -0.001695572 to 0.03563152   0, 0.01, 0.02, 0.03
 
   layer   mark      data   marks   settings
       1   density   w        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
@@ -130,9 +130,9 @@ note: 26 rows with NA in wage dropped (line 2)
 > w.plot(x: wage, color: union).density()
 plot: w, wage
 
-  axis   title         scale    limits                     breaks
-  x      Hourly wage   linear   -9.21002 to 119.22         0, 20, 40, 60, 80, 100
-  y      density       linear   -0.00185286 to 0.0389426   0, 0.01, 0.02, 0.03
+  axis   title         scale    limits                       breaks
+  x      Hourly wage   linear   -9.210019 to 119.22          0, 20, 40, 60, 80, 100
+  y      density       linear   -0.001852861 to 0.03894263   0, 0.01, 0.02, 0.03
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -148,9 +148,9 @@ note: 26 rows with NA in wage dropped (line 3)
 >     .density(adjust: 2)
 plot: w, wage
 
-  axis   title         scale    limits                     breaks
-  x      Hourly wage   linear   -17.1326 to 127.143        0, 20, 40, 60, 80, 100, 120
-  y      density       linear   -0.00178502 to 0.0374976   0, 0.01, 0.02, 0.03
+  axis   title         scale    limits                       breaks
+  x      Hourly wage   linear   -17.13265 to 127.1426        0, 20, 40, 60, 80, 100, 120
+  y      density       linear   -0.001785018 to 0.03749765   0, 0.01, 0.02, 0.03
 
   layer   mark      data   marks   settings
       1   density   w        512   gaussian kernel, Silverman's bandwidth times 0.5, width 1, 1 line
@@ -161,9 +161,9 @@ note: 26 rows with NA in wage dropped (line 4)
 > w.plot(x: wage).density(bandwidth: 2, kernel: epanechnikov)
 plot: w, wage
 
-  axis   title         scale    limits                     breaks
-  x      Hourly wage   linear   -6.1385 to 116.148         0, 20, 40, 60, 80, 100
-  y      density       linear   -0.00173339 to 0.0364012   0, 0.01, 0.02, 0.03
+  axis   title         scale    limits                       breaks
+  x      Hourly wage   linear   -6.1385 to 116.1485          0, 20, 40, 60, 80, 100
+  y      density       linear   -0.001733391 to 0.03640122   0, 0.01, 0.02, 0.03
 
   layer   mark      data   marks   settings
       1   density   w        512   epanechnikov kernel, bandwidth 2, width 1, 1 line
@@ -176,12 +176,12 @@ note: 26 rows with NA in wage dropped (line 8)
 >     .density(bandwidth: 3)
 plot: w, wage
 
-  axis   title         scale    limits                     breaks
-  x      Hourly wage   linear   -9.4385 to 119.449         0, 20, 40, 60, 80, 100
-  y      density       linear   -0.00178087 to 0.0373982   0, 0.01, 0.02, 0.03
+  axis   title         scale    limits                       breaks
+  x      Hourly wage   linear   -9.4385 to 119.4485          0, 20, 40, 60, 80, 100
+  y      density       linear   -0.001780867 to 0.03739821   0, 0.01, 0.02, 0.03
 
   layer   mark        data   marks   settings
-      1   histogram   w         34   34 bins of 2.91676 from 5.42
+      1   histogram   w         34   34 bins of 2.916765 from 5.42
       2   density     w        512   gaussian kernel, bandwidth 3, width 1, 1 line
 note: 26 rows with NA in wage dropped (line 9)
 
@@ -190,9 +190,9 @@ note: 26 rows with NA in wage dropped (line 9)
 > w.plot(x: wage).density(data: earlier)
 plot: w, wage
 
-  axis   title         scale    limits                    breaks
-  x      Hourly wage   linear   -6.97186 to 95.9019       0, 20, 40, 60, 80
-  y      density       linear   -0.0022534 to 0.0473597   0, 0.01, 0.02, 0.03, 0.04
+  axis   title         scale    limits                       breaks
+  x      Hourly wage   linear   -6.971865 to 95.90186        0, 20, 40, 60, 80
+  y      density       linear   -0.002253401 to 0.04735969   0, 0.01, 0.02, 0.03, 0.04
 
   layer   mark      data      marks   settings
       1   density   earlier     512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
@@ -202,9 +202,9 @@ note: 5 rows with NA in wage dropped (line 14)
 > w.plot(x: wage).density(adjust: 1, kernel: gaussian)
 plot: w, wage
 
-  axis   title         scale    limits                     breaks
-  x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
-  y      density       linear   -0.00169557 to 0.0356315   0, 0.01, 0.02, 0.03
+  axis   title         scale    limits                       breaks
+  x      Hourly wage   linear   -8.335574 to 118.3456        0, 20, 40, 60, 80, 100
+  y      density       linear   -0.001695572 to 0.03563152   0, 0.01, 0.02, 0.03
 
   layer   mark      data   marks   settings
       1   density   w        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line

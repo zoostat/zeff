@@ -391,7 +391,7 @@ fn select_drop_and_rename_choose_and_name_variables() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "hours\nid\nwage\nwage\nhours\nid\nwage\nid\nwage\nname\nwage\nname\n1\nworker\npay\nhours\nname\n24.5333\nframe: 1 row × 1 variable\n\n      hours\n  1      40\n"
+        "hours\nid\nwage\nwage\nhours\nid\nwage\nid\nwage\nname\nwage\nname\n1\nworker\npay\nhours\nname\n24.53333\nframe: 1 row × 1 variable\n\n      hours\n  1      40\n"
     );
     let mut all = String::new();
     for script in [

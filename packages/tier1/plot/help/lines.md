@@ -122,9 +122,9 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
 plot: m, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   21.9191 to 32.9442   22, 24, 26, 28, 30, 32
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.91915 to 32.94417   22, 24, 26, 28, 30, 32
 
   layer   mark    data   marks   settings
       1   lines   m         12   width 1, 1 line
@@ -137,9 +137,9 @@ warning[W0201]: 35 rows with NA in hours were skipped (line 4)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 4)
 plot: u, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   21.131 to 37.1199    25, 30, 35
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.13096 to 37.11989   25, 30, 35
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -154,9 +154,9 @@ plot: u, wage against year
 >     .lines(linetype: union)
 plot: u, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   21.131 to 37.1199    25, 30, 35
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.13096 to 37.11989   25, 30, 35
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -170,9 +170,9 @@ plot: u, wage against year
 > u.plot(x: year, y: wage).lines(group: union, linetype: "dashed", width: 1.5)
 plot: u, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   21.131 to 37.1199    25, 30, 35
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.13096 to 37.11989   25, 30, 35
 
   layer   mark    data   marks   settings
       1   lines   u         24   width 1.5, linetype dashed, group by union, 2 lines
@@ -199,9 +199,9 @@ plot: few, wage against year
 >     .lines(data: u, color: union)
 plot: m, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   21.131 to 37.1199    25, 30, 35
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.13096 to 37.11989   25, 30, 35
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -225,9 +225,9 @@ plot: u, hours against year
 > m.plot(y: wage).lines(x: year - 2000)
 plot: m, wage against year - 2000
 
-  axis   title         scale    limits               breaks
-  x      year - 2000   linear   9.45 to 21.55        10, 12, 14, 16, 18, 20
-  y      wage          linear   21.9191 to 32.9442   22, 24, 26, 28, 30, 32
+  axis   title         scale    limits                 breaks
+  x      year - 2000   linear   9.45 to 21.55          10, 12, 14, 16, 18, 20
+  y      wage          linear   21.91915 to 32.94417   22, 24, 26, 28, 30, 32
 
   layer   mark    data   marks   settings
       1   lines   m         12   x year - 2000, width 1, 1 line

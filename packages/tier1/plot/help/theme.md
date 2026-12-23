@@ -153,9 +153,9 @@ plot, labels, legend, export
 note: 26 rows with NA in wage dropped (line 2)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -169,9 +169,9 @@ theme: minimal
 > p.theme(slide)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -187,9 +187,9 @@ theme: slide
 note: 26 rows with NA in wage dropped (line 5)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.4
@@ -200,9 +200,9 @@ theme: screen
 > q.theme(screen, mode: dark)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.4
@@ -213,9 +213,9 @@ theme: screen, dark
 > p.theme(slide, base_size: 24)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -229,9 +229,9 @@ theme: slide, base size 24
 > p.theme(name: journal, base_size: 11)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -245,9 +245,9 @@ theme: journal, base size 11
 > p.theme(base_size: 12)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue

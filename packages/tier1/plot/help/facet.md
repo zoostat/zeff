@@ -142,9 +142,9 @@ plot, coord, scale_x, scale_y, legend, export
 >     .facet(by: union)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
@@ -159,9 +159,9 @@ note: 26 rows with NA in wage dropped (line 2)
 >     .facet(by: [female, union])
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
@@ -176,9 +176,9 @@ note: 26 rows with NA in wage dropped (line 6)
 >     .facet(rows: female, cols: union)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
@@ -193,9 +193,9 @@ note: 26 rows with NA in wage dropped (line 10)
 >     .facet(cols: union, scales: fixed)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
@@ -210,12 +210,12 @@ note: 26 rows with NA in wage dropped (line 14)
 >     .facet(rows: female, scales: free_y)
 plot: w, wage
 
-  axis   title         scale    limits              breaks
-  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
-  y      count         linear   -4.1 to 86.1        0, 20, 40, 60, 80
+  axis   title         scale    limits               breaks
+  x      Hourly wage   linear   0.4615 to 109.5485   20, 40, 60, 80, 100
+  y      count         linear   -4.1 to 86.1         0, 20, 40, 60, 80
 
   layer   mark        data   marks   settings
-      1   histogram   w         68   34 bins of 2.91676 from 5.42
+      1   histogram   w         68   34 bins of 2.916765 from 5.42
 
 panels: 2, 2 rows by female (male, female), each row with its own `y` axis
 note: 26 rows with NA in wage dropped (line 18)
@@ -227,9 +227,9 @@ note: 26 rows with NA in wage dropped (line 18)
 >     .facet(by: union, scales: free_x)
 plot: w, wage
 
-  axis   title         scale    limits                     breaks
-  x      Hourly wage   linear   -9.21002 to 119.22         0, 20, 40, 60, 80, 100
-  y      density       linear   -0.00185286 to 0.0389426   0, 0.01, 0.02, 0.03
+  axis   title         scale    limits                       breaks
+  x      Hourly wage   linear   -9.210019 to 119.22          0, 20, 40, 60, 80, 100
+  y      density       linear   -0.001852861 to 0.03894263   0, 0.01, 0.02, 0.03
 
   layer   mark      data   marks   settings
       1   density   w      1,024   gaussian kernel, Silverman's bandwidth, width 1, 2 lines
@@ -244,9 +244,9 @@ note: 26 rows with NA in wage dropped (line 22)
 >     .facet(by: industry, scales: free)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3

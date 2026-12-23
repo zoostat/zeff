@@ -69,7 +69,7 @@ poisson distribution: lambda = 2
 
 // Of more than three.
 > arrivals.cdf(3, upper: true)
-0.142877
+0.1428765
 
 // The count that nine tenths of the periods stay at or below.
 > arrivals.quantile(0.9)

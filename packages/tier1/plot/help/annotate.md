@@ -98,9 +98,9 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 1)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 1)
 plot: u, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   21.131 to 37.1199    25, 30, 35
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.13096 to 37.11989   25, 30, 35
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -120,9 +120,9 @@ legend: not drawn
 >     .annotate(text: "union members", x: 2012, y: 29, size: 11)
 plot: u, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   21.131 to 37.1199    25, 30, 35
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.13096 to 37.11989   25, 30, 35
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue

@@ -244,8 +244,8 @@ standard errors: classical, by the delta method
 > c.margins(educ).estimates()
 frame: 1 row × 9 variables
 
-      term    estimate    std_error   statistic      df   df2   p_value    ci_lower   ci_upper
-  1   educ   0.0545994   0.00136249     40.0731   18186    NA         0   0.0519288    0.05727
+      term     estimate     std_error   statistic      df   df2   p_value     ci_lower   ci_upper
+  1   educ   0.05459938   0.001362494    40.07312   18186    NA         0   0.05192876    0.05727
 
 // The slope in exper at ten years of experience, the other variables as they are.
 > m.margins(exper, at: {exper: 10})

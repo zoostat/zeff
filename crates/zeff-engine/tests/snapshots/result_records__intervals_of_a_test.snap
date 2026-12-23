@@ -61,5 +61,5 @@ ci: 95%
 
 ==== t.estimates()["ci_lower"]
 Column<Float>: 2 values
-3.34947
-0.240686
+3.349472
+0.2406855

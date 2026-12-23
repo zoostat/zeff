@@ -24,8 +24,8 @@ applies the same methods to the comparisons after an analysis of variance.
 0.09
 0.2
 0.048
-0.0546667
-0.0546667
+0.05466667
+0.05466667
 0.2
 
 ## What it uses

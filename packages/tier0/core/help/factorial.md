@@ -58,11 +58,11 @@ choose, gamma, log_gamma
 
 // Beyond what an Int holds, as a Float.
 > factorial(25)
-1.55112e+25
+1.551121e+25
 
 // The largest that is finite.
 > factorial(170)
-7.25742e+306
+7.257416e+306
 
 // Row by row. Nothing to order is one order.
 > frame(n = [0, 1, 5, 10, NA]).add(orders = factorial(n))

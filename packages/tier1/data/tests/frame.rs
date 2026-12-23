@@ -197,7 +197,7 @@ fn a_frame_from_lists_prints_and_computes() {
     );
     assert_eq!(
         out,
-        "d: 3 rows × 2 variables\n\n      wage   female\n  1   23.4   true\n  2     19   false\n  3   31.2   true\n24.5333\n0.666667\n1.75\n"
+        "d: 3 rows × 2 variables\n\n      wage   female\n  1   23.4   true\n  2     19   false\n  3   31.2   true\n24.53333\n0.6666667\n1.75\n"
     );
     assert_eq!(
         stdout("frame(x = [1])\n"),

@@ -66,11 +66,11 @@ uniform distribution: min = 2, max = 5
 
 // The density is one over the width.
 > u.pdf(3)
-0.333333
+0.3333333
 
 // A third of the interval lies below 3.
 > u.cdf(3)
-0.333333
+0.3333333
 
 // The first quartile.
 > u.quantile(0.25)
@@ -79,9 +79,9 @@ uniform distribution: min = 2, max = 5
 // Three draws.
 > u.draw(3, seed: 7)
 Column<Float>: 3 values
-4.86379
-2.34253
-3.22088
+4.863791
+2.342532
+3.220881
 
 // The standard uniform on 0 to 1, when no end is given.
 > dist.uniform()

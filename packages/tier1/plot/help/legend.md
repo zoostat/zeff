@@ -113,9 +113,9 @@ scale, plot, points, lines, export
 note: 26 rows with NA in wage dropped (line 2)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -129,9 +129,9 @@ legend: above the panel
 > p.legend(position: bottom)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -145,9 +145,9 @@ legend: under the panel
 > p.legend(none)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -161,9 +161,9 @@ legend: not drawn
 > p.legend(right)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -181,9 +181,9 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 7)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 7)
 plot: u, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   21.131 to 37.1199    25, 30, 35
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.13096 to 37.11989   25, 30, 35
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -197,9 +197,9 @@ legend: the name of each line at its end
 > p.legend(direct)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue

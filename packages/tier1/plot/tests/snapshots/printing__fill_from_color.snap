@@ -6,7 +6,7 @@ plot: means, mean_wage against industry
 
   axis   title       scale      limits
   x      Industry    category   0.4 to 12.6
-  y      mean_wage   linear     -1.56691 to 32.9052
+  y      mean_wage   linear     -1.566915 to 32.90521
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -20,9 +20,9 @@ plot: means, mean_wage against industry
       1   bars   means      24   width 0.9, position dodge, alpha 1
 plot: u, wage against year
 
-  axis   title           scale    limits                breaks
-  x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   -1.81966 to 38.2128   0, 10, 20, 30
+  axis   title           scale    limits                  breaks
+  x      Calendar year   linear   2009.45 to 2021.55      2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   -1.819656 to 38.21278   0, 10, 20, 30
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -33,9 +33,9 @@ plot: u, wage against year
       2   lines   u         24   width 1, 2 lines
 plot: u, wage against year
 
-  axis   title           scale    limits                breaks
-  x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   -1.81966 to 38.2128   0, 10, 20, 30
+  axis   title           scale    limits                  breaks
+  x      Calendar year   linear   2009.45 to 2021.55      2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   -1.819656 to 38.21278   0, 10, 20, 30
 
   aesthetic   title   scale      values       shown as
   color               constant   every mark   firebrick
@@ -45,9 +45,9 @@ plot: u, wage against year
       2   lines   u         24   width 1, 1 line
 plot: u, wage against year
 
-  axis   title           scale    limits                breaks
-  x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   -1.81966 to 38.2128   0, 10, 20, 30
+  axis   title           scale    limits                  breaks
+  x      Calendar year   linear   2009.45 to 2021.55      2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   -1.819656 to 38.21278   0, 10, 20, 30
 
   aesthetic   title          scale      values       shown as
   color       Union member   category   no, yes      orange, sky blue
@@ -58,9 +58,9 @@ plot: u, wage against year
       2   lines   u         24   width 1, 2 lines
 plot: u, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   20.031 to 38.2199    25, 30, 35
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   20.03096 to 38.21989   25, 30, 35
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue

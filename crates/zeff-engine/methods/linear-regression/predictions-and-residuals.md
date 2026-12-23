@@ -25,14 +25,14 @@ predictions are logarithms too.
 >     .select([wage, educ, fit, res])
 >     .head(3)
 Column<Float>: 2 values
-2.8992
+2.899197
 3.20323
 frame: 3 rows × 4 variables
 
-       wage   educ       fit         res
-  1   18.08     17   3.39014   -0.495336
-  2   17.28     17   3.41216   -0.562612
-  3   20.93     17   3.43418   -0.392998
+       wage   educ        fit          res
+  1   18.08     17   3.390142   -0.4953356
+  2   17.28     17   3.412162   -0.5626122
+  3   20.93     17   3.434182   -0.3929984
 note: the panel declaration `worker × year` dropped: `select` left out `worker` (line 4)
 
 ## What it uses

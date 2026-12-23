@@ -33,7 +33,7 @@ plot: d, score
   y      density   linear   -0.01125 to 0.23625   0, 0.05, 0.1, 0.15, 0.2
 
   layer   mark        data   marks   settings
-      1   histogram   d          3   3 bins of 2.66667 from 1
+      1   histogram   d          3   3 bins of 2.666667 from 1
 plot: d, score
 
   axis   title   scale    limits          breaks

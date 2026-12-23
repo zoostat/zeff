@@ -157,22 +157,22 @@ Games–Howell over 66 comparisons of 12 groups: p-values and intervals from the
 each pair on its two groups' own variances and Welch's degrees of freedom, N = 18,377
 frame: 3 rows × 9 variables
 
-      term              estimate   std_error   statistic        df   df2    p_value   ci_lower   ci_upper
-  1   site=1 − site=2     -0.385    0.417003   -0.923254   3.63626    NA     0.6589    -1.9424     1.1724
-  2   site=1 − site=3       0.02    0.353553   0.0565685   5.19702    NA   0.998238   -1.11501    1.15501
-  3   site=2 − site=3      0.405    0.515453    0.785717   6.31158    NA   0.724148   -1.15416    1.96416
+      term              estimate   std_error    statistic         df   df2     p_value    ci_lower   ci_upper
+  1   site=1 − site=2     -0.385   0.4170032   -0.9232543   3.636257    NA   0.6589002   -1.942402   1.172402
+  2   site=1 − site=3       0.02   0.3535534   0.05656854   5.197021    NA   0.9982379   -1.115005   1.155005
+  3   site=2 − site=3      0.405   0.5154529    0.7857168   6.311581    NA   0.7241484   -1.154164   1.964164
 ci: 95%
 
   term               lower   upper
   site=1 − site=2   -1.942   1.172
   site=1 − site=3   -1.115   1.155
   site=2 − site=3   -1.154   1.964
-0.391905
+0.3919055
 2
-5.5187
-0.693185
-0.6589
-3.63626
+5.518702
+0.6931855
+0.6589002
+3.636257
 posthoc: Games–Howell, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 

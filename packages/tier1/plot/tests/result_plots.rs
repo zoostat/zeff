@@ -75,7 +75,7 @@ fn a_term_named_twice_is_drawn_once() {
     let twice = printed("coef_plot([m, m2], terms: [\"x\", \"x\"])");
     assert_eq!(twice, once);
     assert!(
-        twice.contains("  x                 linear   0.4 to 1.6              x\n"),
+        twice.contains("  x                 linear   0.4 to 1.6                x\n"),
         "{twice}"
     );
     assert!(
@@ -105,7 +105,7 @@ fn a_label_that_is_not_text_is_refused() {
     );
     let named = printed("m.coef_plot(labels: {x: \"Dose (mg)\"})");
     assert!(
-        named.contains("  x                 category   0.4 to 1.6              Dose (mg)\n"),
+        named.contains("  x                 category   0.4 to 1.6                Dose (mg)\n"),
         "{named}"
     );
 }

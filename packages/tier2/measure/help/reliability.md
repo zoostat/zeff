@@ -167,10 +167,10 @@ every item is 0 or 1: this alpha is Kuder and Richardson's coefficient KR-20
 > let r = quiz.reliability([q1, q2, q3, q4])
 > print(r.statistic(), r.n_obs())
 > r.estimates()
-0.747795 16
+0.7477954 16
 frame: 3 rows × 9 variables
 
-      term                  estimate   std_error   statistic   df   df2   p_value   ci_lower   ci_upper
-  1   alpha                 0.747795          NA    0.747795   NA    NA        NA   0.459978   0.901674
-  2   standardized alpha    0.749626          NA    0.749626   NA    NA        NA         NA         NA
-  3   average correlation   0.428083          NA    0.428083   NA    NA        NA         NA         NA
+      term                   estimate   std_error   statistic   df   df2   p_value   ci_lower    ci_upper
+  1   alpha                 0.7477954          NA   0.7477954   NA    NA        NA   0.459978   0.9016741
+  2   standardized alpha    0.7496255          NA   0.7496255   NA    NA        NA         NA          NA
+  3   average correlation   0.4280826          NA   0.4280826   NA    NA        NA         NA          NA

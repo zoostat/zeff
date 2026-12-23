@@ -82,8 +82,8 @@ N = 537
 D = 0.3443   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
 asymptotic p-value from the limiting Kolmogorov distribution, with ties present
-0.029581
-0.741529
+0.02958101
+0.7415286
 ---
 warning[W0212]: 2 of the 5 values of `x` tie with another. The Kolmogorov–Smirnov test assumes a continuous distribution, so its p-value is approximate (line 4)
   = help: the asymptotic distribution is used. For a discrete variable, `chi2_test` with `p:` compares the frequencies instead

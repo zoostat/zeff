@@ -36,7 +36,7 @@ fn plain_values_of_every_type_share_one_line() {
     // Numbers keep the printing rules of section 3.8; `format` shapes them when asked.
     assert_eq!(
         printed("print(1 / 3, 1e15, 123456789, format(1 / 3, digits: 2))\n"),
-        "0.333333 1e+15 123456789 0.33\n"
+        "0.3333333 1e+15 123456789 0.33\n"
     );
     // A value from a binding or a call is plain when its type is.
     assert_eq!(

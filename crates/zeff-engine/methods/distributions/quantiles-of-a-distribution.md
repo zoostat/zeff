@@ -18,8 +18,8 @@ reaches `p`.
 ## Example
 > dist.t(df: 20).quantile(0.975)
 > dist.normal().quantile(0.975)
-2.08596
-1.95996
+2.085963
+1.959964
 
 ## What it uses
 quantile of values

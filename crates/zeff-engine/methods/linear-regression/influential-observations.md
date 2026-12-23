@@ -26,10 +26,10 @@ stands out is a row to look at, not a row to delete.
 >     .head(3)
 frame: 3 rows × 3 variables
 
-        leverage   cooks_distance   studentized
-  1   0.00507137        0.0124735      -3.13795
-  2   0.00458567         0.011267      -3.13706
-  3   0.00458186       0.00977968      -2.92263
+         leverage   cooks_distance   studentized
+  1   0.005071373       0.01247351     -3.137953
+  2   0.004585671         0.011267      -3.13706
+  3    0.00458186      0.009779678     -2.922627
 
 ## What it uses
 influence

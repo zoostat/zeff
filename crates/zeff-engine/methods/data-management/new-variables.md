@@ -24,10 +24,10 @@ all the rows or for those that meet a condition.
 >     .head(3)
 frame: 3 rows × 6 variables, panel worker × year
 
-      worker   year    wage     lwage   full_time      share
-  1        1   2015   18.08   2.89481   true        0.669342
-  2        1   2016   17.28   2.84955   true         0.62057
-  3        1   2017   20.93   3.04118   true        0.735872
+      worker   year    wage      lwage   full_time       share
+  1        1   2015   18.08   2.894806   true        0.6693422
+  2        1   2016   17.28    2.84955   true          0.62057
+  3        1   2017   20.93   3.041184   true        0.7358716
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 ## What it uses

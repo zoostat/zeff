@@ -85,8 +85,8 @@ note: 211 rows with NA in wage dropped (line 10)
 
 // The group left out, so the mean of every row.
 > pay.mean_in(wage)
-27.3695
+27.36954
 
 // With the group named, the mean of its rows.
 > pay.mean_in(wage, group: female)
-25.437
+25.43698

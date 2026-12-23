@@ -175,7 +175,7 @@ each row tests H0: the two population means are equal, against H1: they differ
 
 Tukey's HSD over 6 comparisons of 4 groups: p-values and intervals from the studentized range, family-wise
 pooled within-group variance on 7,502 degrees of freedom, N = 7,506
-Finance against Education, p: 1.18303e-05
+Finance against Education, p: 1.183027e-05
 posthoc: Holm, lwage by industry
 each row tests H0: the two population means are equal, against H1: they differ
 
@@ -204,8 +204,8 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 2 sums of squares: each term adjusted for every other term that does not contain it
 partial omega squared from F = (F − 1) / (F + (df residual + 1) / df), N = 18,201
-interaction, F: 3.1262 p: 0.00031527
-schooling, partial omega squared from F: 0.0802642
+interaction, F: 3.126201 p: 0.0003152701
+schooling, partial omega squared from F: 0.08026418
 posthoc: unadjusted, female, lwage ~ industry * category(female) + educ
 each row tests H0: the two marginal means of the population are equal, against H1: they differ
 
@@ -215,18 +215,18 @@ each row tests H0: the two marginal means of the population are equal, against H
 1 comparison of 2 marginal means, each on its own: p-values and intervals not adjusted for the number of comparisons
 each mean is the model's prediction for a level of female, averaged with equal weight over the levels of industry, with the numeric variables at their means (educ = 13.4875)
 residual variance of the model on 18,176 degrees of freedom, N = 18,201
-1.50026e-82
-5.33046e-129
-0.238892
+1.500259e-82
+5.330456e-129
+0.2388915
 0.000338155
-4.50078e-82
-2.13218e-128
-0.238892
-0.00067631
-3.00052e-82
-2.13218e-128
-0.238892
-0.000450873
+4.500777e-82
+2.132182e-128
+0.2388915
+0.0006763099
+3.000518e-82
+2.132182e-128
+0.2388915
+0.0004508733
 correlation: wages, pearson
 
           lwage     educ    exper    hours

@@ -160,7 +160,7 @@ fn mad_counts_the_missing_rows_once_under_the_name_the_script_gave() {
         go("dataset(wages).mad(wage)\ndataset(wages).mad(wage, constant: 1)\n");
     assert_eq!(code, 0, "{stderr}");
     // The values are what they were.
-    assert_eq!(stdout, "11.4753\n7.74\n");
+    assert_eq!(stdout, "11.47532\n7.74\n");
     assert_eq!(
         stderr,
         "warning[W0201]: 211 rows with NA in wage were skipped (line 1)\nwarning[W0201]: 211 rows with NA in wage were skipped (line 2)\n"

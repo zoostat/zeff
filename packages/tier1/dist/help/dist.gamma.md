@@ -64,10 +64,10 @@ gamma distribution: shape = 2, rate = 3
 > g.pdf(0.5)
 > g.cdf(0.5)
 > g.quantile(0.5)
-1.00409
-0.442175
+1.004086
+0.4421746
 0.559449
 
 // A rate of one, when none is given.
 > dist.gamma(shape: 9).quantile(0.99)
-17.4027
+17.40265

@@ -22,7 +22,7 @@ belongs.
 > export(numbers, "numbers.typ")
 > numbers
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
-mean_wage: 27.3695
+mean_wage: 27.36954
 workers: 18412
 
 ## What it uses

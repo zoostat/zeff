@@ -92,22 +92,22 @@ influence, residual_plot, coef_plot, vif
 plot: studentized against leverage
 
   axis   title                   scale    limits
-  x      leverage                linear   3.34186e-05 to 0.000727372
-  y      studentized residuals   linear   -5.23348 to 4.53092
+  x      leverage                linear   3.341864e-05 to 0.0007273721
+  y      studentized residuals   linear   -5.233476 to 4.53092
 
   breaks
   0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007
   -4, -2, 0, 2, 4
 
-  aesthetic   title             scale   values            shown as
-  size        Cook's distance   sqrt    0 to 0.00194065   by area, up to 9 across
+  aesthetic   title             scale   values             shown as
+  size        Cook's distance   sqrt    0 to 0.001940649   by area, up to 9 across
 
   layer   mark     data             marks   settings
       1   hline    the frame            1   at 0, width 0.5, style dashed
       2   hline    the frame            1   at -2, width 0.5, style dashed
       3   hline    the frame            1   at 2, width 0.5, style dashed
-      4   vline    the frame            1   at 0.000330051, width 0.5, style dashed
-      5   vline    the frame            1   at 0.000495077, width 0.5, style dashed
+      4   vline    the frame            1   at 0.0003300512, width 0.5, style dashed
+      5   vline    the frame            1   at 0.0004950767, width 0.5, style dashed
       6   points   the frame       18,179   size by cooks_distance, alpha 0.2
       7   text     its own frame        5   label row, size 8, nudge 0, 10
 
@@ -116,19 +116,19 @@ plot: studentized against leverage
 > g.influence_plot()
 plot: studentized against leverage
 
-  axis   title                            scale    limits                       breaks
-  x      leverage                         linear   3.15365e-05 to 0.000767598   0.0002, 0.0004, 0.0006
-  y      standardized Pearson residuals   linear   -2.24 to 2.48                -2, -1, 0, 1, 2
+  axis   title                            scale    limits                         breaks
+  x      leverage                         linear   3.153648e-05 to 0.0007675982   0.0002, 0.0004, 0.0006
+  y      standardized Pearson residuals   linear   -2.24 to 2.48                  -2, -1, 0, 1, 2
 
-  aesthetic   title             scale   values             shown as
-  size        Cook's distance   sqrt    0 to 0.000479689   by area, up to 9 across
+  aesthetic   title             scale   values              shown as
+  size        Cook's distance   sqrt    0 to 0.0004796885   by area, up to 9 across
 
   layer   mark     data             marks   settings
       1   hline    the frame            1   at 0, width 0.5, style dashed
       2   hline    the frame            1   at -2, width 0.5, style dashed
       3   hline    the frame            1   at 2, width 0.5, style dashed
-      4   vline    the frame            1   at 0.000326264, width 0.5, style dashed
-      5   vline    the frame            1   at 0.000489396, width 0.5, style dashed
+      4   vline    the frame            1   at 0.0003262643, width 0.5, style dashed
+      5   vline    the frame            1   at 0.0004893964, width 0.5, style dashed
       6   points   the frame       18,390   size by cooks_distance, alpha 0.2
       7   text     its own frame        4   label row, size 8, nudge 0, 10
 
@@ -137,22 +137,22 @@ plot: studentized against leverage
 plot: studentized against leverage
 
   axis   title                   scale    limits
-  x      leverage                linear   3.34186e-05 to 0.000727372
-  y      studentized residuals   linear   -5.23348 to 4.53092
+  x      leverage                linear   3.341864e-05 to 0.0007273721
+  y      studentized residuals   linear   -5.233476 to 4.53092
 
   breaks
   0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007
   -4, -2, 0, 2, 4
 
-  aesthetic   title             scale   values            shown as
-  size        Cook's distance   sqrt    0 to 0.00194065   by area, up to 9 across
+  aesthetic   title             scale   values             shown as
+  size        Cook's distance   sqrt    0 to 0.001940649   by area, up to 9 across
 
   layer   mark     data             marks   settings
       1   hline    the frame            1   at 0, width 0.5, style dashed
       2   hline    the frame            1   at -2, width 0.5, style dashed
       3   hline    the frame            1   at 2, width 0.5, style dashed
-      4   vline    the frame            1   at 0.000330051, width 0.5, style dashed
-      5   vline    the frame            1   at 0.000495077, width 0.5, style dashed
+      4   vline    the frame            1   at 0.0003300512, width 0.5, style dashed
+      5   vline    the frame            1   at 0.0004950767, width 0.5, style dashed
       6   points   the frame       18,179   size by cooks_distance, alpha 0.2
       7   text     its own frame        5   label row, size 8, nudge 0, 10
 

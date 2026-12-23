@@ -68,7 +68,7 @@ t distribution: df = 24
 
 // The two-sided critical value at five per cent, beside the normal's 1.96.
 > t24.quantile(0.975)
-2.0639
+2.063899
 
 // The upper tail beyond it.
 > t24.cdf(2.064, upper: true)
@@ -80,4 +80,4 @@ t distribution: df = 24
 
 // Degrees of freedom need not be whole, as Welch's are not.
 > dist.t(df: 17.4).quantile(0.975)
-2.10613
+2.106127

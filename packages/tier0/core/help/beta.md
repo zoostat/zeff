@@ -56,22 +56,22 @@ gamma, log_gamma, choose, dist.beta
 ## Examples
 // A small case: 1 / 12.
 > beta(2, 3)
-0.0833333
+0.08333333
 
 // At one half and one half, pi.
 > beta(0.5, 0.5)
-3.14159
+3.141593
 
 // The order of the arguments does not matter.
 > beta(3, 2)
-0.0833333
+0.08333333
 
 // Row by row.
 > frame(a = [0.5, 1, 2, NA], b = [0.5, 1, 3, 2]).add(value = beta(a, b))
 frame: 4 rows × 3 variables
 
-        a     b       value
-  1   0.5   0.5     3.14159
-  2     1     1           1
-  3     2     3   0.0833333
-  4    NA     2          NA
+        a     b        value
+  1   0.5   0.5     3.141593
+  2     1     1            1
+  3     2     3   0.08333333
+  4    NA     2           NA

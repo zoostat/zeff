@@ -596,7 +596,7 @@ fn zeff_run_prints_the_mean_of_a_csv_column() {
     .unwrap();
     let o = zeff(&project, &["run"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
-    assert_eq!(out(&o), "24.5333\n");
+    assert_eq!(out(&o), "24.53333\n");
     assert_eq!(
         err(&o),
         "note: data/wages.csv read as CSV: 3 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 1)\nnote: 1 value of hours read as NA: 1 empty cell (line 1)\n"
@@ -2192,7 +2192,7 @@ fn zeff_check_and_run_read_the_project_s_modules() {
     assert_eq!(err(&o), "checked scripts/main.zeff: no problems\n");
     let o = zeff(&project, &["run"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
-    assert_eq!(out(&o), "0.0114599\n");
+    assert_eq!(out(&o), "0.01145992\n");
     // A module whose function lacks its page fails the check, under the module's file.
     std::fs::write(
         project.join("functions/bare.zeff"),

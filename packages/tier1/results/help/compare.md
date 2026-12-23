@@ -98,4 +98,4 @@ chi2(1) = 3.05   p = 0.081
 
 // The p-value of the F test of the first example, as a number.
 > m2.compare(m1).p_values()
-4.86824e-94
+4.868236e-94

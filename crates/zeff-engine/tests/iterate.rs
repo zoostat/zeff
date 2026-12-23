@@ -42,8 +42,8 @@ fn iterate_converges_and_notes_the_passes() {
         "{NEWTON}let r = iterate(start: {{x: 1.0}}, step: newton, args: {{a: 2.0}}, done: close)\nabs(r.x - sqrt(2)) < 1e-12\nr\n"
     ));
     assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
-    // Printed numbers carry six significant digits, so the closeness is tested in the script.
-    assert_eq!(out.output.stdout, "true\nx: 1.41421\n");
+    // Printed numbers carry seven significant digits, so the closeness is tested in the script.
+    assert_eq!(out.output.stdout, "true\nx: 1.414214\n");
     assert!(
         out.output.stderr.contains("passes until done (line 5)"),
         "{}",
@@ -144,7 +144,7 @@ fn without_done_the_passes_are_exactly_max() {
         x = x / 2.0 + 1.0;
     }
     assert_eq!(x, 1.998046875);
-    assert_eq!(out.output.stdout, "10\n1.99805\n");
+    assert_eq!(out.output.stdout, "10\n1.998047\n");
     let out = run(&format!(
         "{HALVE}iterate(start: {{t: 0, x: 0.0}}, step: period, max: 10).x == 1.998046875\n"
     ));

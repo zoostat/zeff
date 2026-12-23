@@ -54,11 +54,11 @@ false
 > w.add(lexper = log(exper), usable = is_finite(lexper))
 frame: 5 rows × 7 variables, panel worker × year
 
-      worker   year    wage   hours   exper     lexper   usable
-  1       19   2012   12.64    29.2       0       -Inf   false
-  2       19   2013   25.18    31.4       0       -Inf   false
-  3       19   2014   35.49    33.5       1          0   true
-  4       19   2015   26.07    58.2       2   0.693147   true
-  5       19   2016      NA      30       3    1.09861   true
+      worker   year    wage   hours   exper      lexper   usable
+  1       19   2012   12.64    29.2       0        -Inf   false
+  2       19   2013   25.18    31.4       0        -Inf   false
+  3       19   2014   35.49    33.5       1           0   true
+  4       19   2015   26.07    58.2       2   0.6931472   true
+  5       19   2016      NA      30       3    1.098612   true
 warning[W0204]: log of zero gave -Inf in 2 rows (line 5)
   = help: `log1p(x)` is log(1 + x) and is finite at zero, and `where(x > 0)` keeps the rows that have a logarithm

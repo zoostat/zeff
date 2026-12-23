@@ -109,9 +109,9 @@ residuals, qq_plot, histogram, coef_plot, influence
 > m.residual_plot()
 plot: y against x
 
-  axis   title   scale    limits                breaks
-  x              linear   -4.43659 to 4.43659   -4, -2, 0, 2, 4
-  y              linear   -5.20377 to 5.12703   -4, -2, 0, 2, 4
+  axis   title   scale    limits                  breaks
+  x              linear   -4.436585 to 4.436585   -4, -2, 0, 2, 4
+  y              linear   -5.203772 to 5.127025   -4, -2, 0, 2, 4
 
   layer   mark     data             marks   settings
       1   ribbon   its own frame   18,179   low low, high high, alpha 0.3, 1 band
@@ -124,9 +124,9 @@ panels: 3 by panel: residuals against fitted, normal Q–Q, scale–location, ea
 > m.residual_plot(kind: qq)
 plot: standardized against theoretical
 
-  axis   title                              scale    limits                breaks
-  x      quantiles of the standard normal   linear   -4.43659 to 4.43659   -4, -2, 0, 2, 4
-  y      standardized residuals             linear   -5.20377 to 5.12703   -4, -2, 0, 2, 4
+  axis   title                              scale    limits                  breaks
+  x      quantiles of the standard normal   linear   -4.436585 to 4.436585   -4, -2, 0, 2, 4
+  y      standardized residuals             linear   -5.203772 to 5.127025   -4, -2, 0, 2, 4
 
   layer   mark     data             marks   settings
       1   ribbon   its own frame   18,179   low low, high high, alpha 0.3, 1 band
@@ -137,21 +137,21 @@ plot: standardized against theoretical
 > m.residual_plot(kind: histogram, bins: 40)
 plot: residual
 
-  axis   title       scale    limits                breaks
-  x      residuals   linear   -2.25312 to 1.72915   -2, -1, 0, 1
-  y      count       linear   -75.4 to 1583.4       0, 500, 1000, 1500
+  axis   title       scale    limits                  breaks
+  x      residuals   linear   -2.253116 to 1.729146   -2, -1, 0, 1
+  y      count       linear   -75.4 to 1583.4         0, 500, 1000, 1500
 
   layer   mark        data        marks   settings
-      1   histogram   the frame      40   40 bins of 0.0905059 from -2.0721
+      1   histogram   the frame      40   40 bins of 0.09050595 from -2.072104
 
 // The binned residuals of a model of union membership.
 > let g = dataset(wages).glm(union ~ educ + exper, family: binomial)
 > g.residual_plot(kind: binned)
 plot: residual against fitted
 
-  axis   title                                scale    limits                  breaks
-  x      mean fitted probability of the bin   linear   0.224411 to 0.439348    0.25, 0.3, 0.35, 0.4
-  y      mean residual of the bin             linear   -0.132925 to 0.132925   -0.1, -0.05, 0, 0.05, 0.1
+  axis   title                                scale    limits                    breaks
+  x      mean fitted probability of the bin   linear   0.2244109 to 0.4393481    0.25, 0.3, 0.35, 0.4
+  y      mean residual of the bin             linear   -0.1329253 to 0.1329253   -0.1, -0.05, 0, 0.05, 0.1
 
   layer   mark     data        marks   settings
       1   ribbon   the frame     135   low low, high high, alpha 0.3, 1 band
@@ -162,9 +162,9 @@ plot: residual against fitted
 > g.residual_plot(kind: fitted, type: pearson)
 plot: residual against fitted
 
-  axis   title               scale    limits                  breaks
-  x      linear predictor    linear   -1.23731 to -0.147392   -1.2, -1, -0.8, -0.6, -0.4, -0.2
-  y      Pearson residuals   linear   -1.04205 to 1.946       -1, -0.5, 0, 0.5, 1, 1.5
+  axis   title               scale    limits                    breaks
+  x      linear predictor    linear   -1.237308 to -0.1473919   -1.2, -1, -0.8, -0.6, -0.4, -0.2
+  y      Pearson residuals   linear   -1.042046 to 1.946003     -1, -0.5, 0, 0.5, 1, 1.5
 
   layer   mark     data         marks   settings
       1   points   the frame   18,390   size 2, alpha 0.2

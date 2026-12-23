@@ -1,12 +1,11 @@
 ---
 source: crates/zeff-engine/tests/edge_datasets.rs
-assertion_line: 713
 expression: text
 ---
 ==== mean · weights over eighteen powers of ten
 e.mean(y, weights: w_wide)
 ---- exit 0
-9.80491
+9.804907
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 value of w_missing read as NA: 1 empty cell (line 1)
@@ -48,7 +47,7 @@ note: 1 value of w_missing read as NA: 1 empty cell (line 1)
 ==== mean · a row of a million copies
 e.mean(y, weights: w_count, weight_type: frequency)
 ---- exit 0
-6.9001
+6.900096
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 value of w_missing read as NA: 1 empty cell (line 1)
@@ -70,7 +69,7 @@ error[Z0401]: `weights:` has 1 negative value in row: 9
 ==== mean · a missing weight
 e.mean(y, weights: w_missing)
 ---- exit 0
-7.94138
+7.941379
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 value of w_missing read as NA: 1 empty cell (line 1)
@@ -79,7 +78,7 @@ warning[W0201]: 1 row with NA in w_missing was dropped (line 2)
 ==== sd · weights over eighteen powers of ten
 e.sd(y, weights: w_wide)
 ---- exit 0
-1.03577
+1.035765
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 value of w_missing read as NA: 1 empty cell (line 1)
@@ -97,7 +96,7 @@ warning[W0205]: sd needs at least two values, but y has one: the result is NA (l
 ==== sd · every weight 1e-300
 e.sd(y, weights: w_tiny)
 ---- exit 0
-2.36987
+2.369868
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 value of w_missing read as NA: 1 empty cell (line 1)
@@ -105,7 +104,7 @@ note: 1 value of w_missing read as NA: 1 empty cell (line 1)
 ==== sd · every weight 1e300
 e.sd(y, weights: w_huge)
 ---- exit 0
-2.36987
+2.369868
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 value of w_missing read as NA: 1 empty cell (line 1)
@@ -113,7 +112,7 @@ note: 1 value of w_missing read as NA: 1 empty cell (line 1)
 ==== sd · a row of a million copies
 e.sd(y, weights: w_count, weight_type: frequency)
 ---- exit 0
-0.0224206
+0.02242063
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 value of w_missing read as NA: 1 empty cell (line 1)
@@ -163,7 +162,7 @@ error[Z0401]: `w_huge` holds frequency weights that sum to 3e+301, more observat
 ==== variance · a row of a million copies
 e.variance(y, weights: w_count, weight_type: frequency)
 ---- exit 0
-0.000502685
+0.0005026845
 ---- said
 note: data/extreme_weights.csv read as CSV: 30 rows × 13 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 1 value of w_missing read as NA: 1 empty cell (line 1)

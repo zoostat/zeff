@@ -19,21 +19,21 @@ d.reg(y ~ x).residual_plot(kind: fitted)
 d.reg(y ~ x).residual_plot(kind: histogram)
 plot: residual against fitted
 
-  axis   title           scale    limits                        breaks
-  x      fitted values   linear   2.6 to 11.4                   4, 6, 8, 10
-  y      residuals       linear   -9.32587e-16 to 4.44089e-17   -8e-16, -6e-16, -4e-16, -2e-16, 0
+  axis   title           scale    limits                          breaks
+  x      fitted values   linear   2.6 to 11.4                     4, 6, 8, 10
+  y      residuals       linear   -9.325873e-16 to 4.440892e-17   -8e-16, -6e-16, -4e-16, -2e-16, 0
 
   layer   mark     data        marks   settings
       1   points   the frame       5   size 4.5, alpha 1
       2   hline    the frame       1   at 0, width 0.5, style dashed
 plot: residual
 
-  axis   title       scale    limits                        breaks
-  x      residuals   linear   -9.32587e-16 to 4.44089e-17   -8e-16, -6e-16, -4e-16, -2e-16, 0
-  y      count       linear   -0.25 to 5.25                 0, 1, 2, 3, 4, 5
+  axis   title       scale    limits                          breaks
+  x      residuals   linear   -9.325873e-16 to 4.440892e-17   -8e-16, -6e-16, -4e-16, -2e-16, 0
+  y      count       linear   -0.25 to 5.25                   0, 1, 2, 3, 4, 5
 
   layer   mark        data        marks   settings
-      1   histogram   the frame       1   1 bin of 8.88178e-16 from -8.88178e-16
+      1   histogram   the frame       1   1 bin of 8.881784e-16 from -8.881784e-16
 note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 2)
 note: the fit is essentially perfect, so the standard errors, the t values, the measures of influence and the likelihood say nothing (line 3)
 [exit 0]
@@ -65,9 +65,9 @@ note: `y` has no variation, so R² is undefined (line 3)
 > import("data/zero_variance.csv").reg(constant ~ big_constant).residual_plot(kind: fitted)
 plot: residual against fitted
 
-  axis   title           scale    limits                        breaks
-  x      fitted values   linear   2.75 to 3.75                  2.8, 3, 3.2, 3.4, 3.6
-  y      residuals       linear   -1.39888e-15 to 6.66134e-17   -1.2e-15, -1e-15, -8e-16, -6e-16, -4e-16, -2e-16, 0
+  axis   title           scale    limits                          breaks
+  x      fitted values   linear   2.75 to 3.75                    2.8, 3, 3.2, 3.4, 3.6
+  y      residuals       linear   -1.398881e-15 to 6.661338e-17   -1.2e-15, -1e-15, -8e-16, -6e-16, -4e-16, -2e-16, 0
 
   layer   mark     data        marks   settings
       1   points   the frame       4   size 4.5, alpha 1
@@ -85,9 +85,9 @@ e.residual_plot(kind: qq)
 e.residual_plot(type: working)
 plot: residual against fitted
 
-  axis   title                                scale    limits                  breaks
-  x      mean fitted probability of the bin   linear   0.159705 to 0.773689    0.2, 0.3, 0.4, 0.5, 0.6, 0.7
-  y      mean residual of the bin             linear   -0.282443 to 0.282443   -0.2, -0.1, 0, 0.1, 0.2
+  axis   title                                scale    limits                    breaks
+  x      mean fitted probability of the bin   linear   0.159705 to 0.7736891     0.2, 0.3, 0.4, 0.5, 0.6, 0.7
+  y      mean residual of the bin             linear   -0.2824434 to 0.2824434   -0.2, -0.1, 0, 0.1, 0.2
 
   layer   mark     data        marks   settings
       1   ribbon   the frame      15   low low, high high, alpha 0.3, 1 band
@@ -95,9 +95,9 @@ plot: residual against fitted
       3   points   the frame      15   size 4.5, alpha 1
 plot: standardized against theoretical
 
-  axis   title                              scale    limits                breaks
-  x      quantiles of the standard normal   linear   -3.15611 to 3.15611   -3, -2, -1, 0, 1, 2, 3
-  y      standardized deviance residuals    linear   -6.2618 to 6.30827    -6, -4, -2, 0, 2, 4, 6
+  axis   title                              scale    limits                  breaks
+  x      quantiles of the standard normal   linear   -3.156111 to 3.156111   -3, -2, -1, 0, 1, 2, 3
+  y      standardized deviance residuals    linear   -6.261804 to 6.308267   -6, -4, -2, 0, 2, 4, 6
 
   layer   mark     data            marks   settings
       1   ribbon   its own frame     243   low low, high high, alpha 0.3, 1 band
@@ -105,9 +105,9 @@ plot: standardized against theoretical
       3   lines    its own frame       2   width 1, 1 line
 plot: y against x
 
-  axis   title   scale    limits                breaks
-  x              linear   -42.2895 to 47.6551   -40, -20, 0, 20, 40
-  y              linear   -10.3329 to 10.413    -10, -5, 0, 5, 10
+  axis   title   scale    limits                  breaks
+  x              linear   -42.28947 to 47.65506   -40, -20, 0, 20, 40
+  y              linear   -10.33292 to 10.41299   -10, -5, 0, 5, 10
 
   layer   mark     data            marks   settings
       1   ribbon   its own frame     243   low low, high high, alpha 0.3, 1 band
@@ -125,7 +125,7 @@ plot: root against fitted
 
   axis   title                       scale    limits
   x      fitted values               linear   1000000000 to 1000000001
-  y      √|standardized residuals|   linear   -0.00138464 to 1.40265
+  y      √|standardized residuals|   linear   -0.001384645 to 1.402651
 
   breaks
   1000000000.46, 1000000000.48, 1000000000.5, 1000000000.52, 1000000000.54
@@ -141,21 +141,21 @@ a.residual_plot(kind: fitted)
 a.residual_plot(kind: histogram, bins: 30)
 plot: residual against fitted
 
-  axis   title           scale    limits               breaks
-  x      fitted values   linear   2.44779 to 3.86097   2.6, 2.8, 3, 3.2, 3.4, 3.6, 3.8
-  y      residuals       linear   -2.21679 to 1.8234   -2, -1, 0, 1
+  axis   title           scale    limits                  breaks
+  x      fitted values   linear   2.447794 to 3.860968    2.6, 2.8, 3, 3.2, 3.4, 3.6, 3.8
+  y      residuals       linear   -2.216792 to 1.823399   -2, -1, 0, 1
 
   layer   mark     data         marks   settings
       1   points   the frame   18,201   size 2, alpha 0.2
       2   hline    the frame        1   at 0, width 0.5, style dashed
 plot: residual
 
-  axis   title       scale    limits               breaks
-  x      residuals   linear   -2.21679 to 1.8234   -2, -1, 0, 1
-  y      count       linear   -95.4 to 2003.4      0, 500, 1000, 1500, 2000
+  axis   title       scale    limits                  breaks
+  x      residuals   linear   -2.216792 to 1.823399   -2, -1, 0, 1
+  y      count       linear   -95.4 to 2003.4         0, 500, 1000, 1500, 2000
 
   layer   mark        data        marks   settings
-      1   histogram   the frame      30   30 bins of 0.12243 from -2.03315
+      1   histogram   the frame      30   30 bins of 0.12243 from -2.033147
 [exit 0]
 
 > frame(x = [1.0, 2.0], y = [1.0, 3.0]).reg(y ~ x).residual_plot()

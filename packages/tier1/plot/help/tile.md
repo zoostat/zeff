@@ -109,8 +109,8 @@ plot: c, industry against year
   2010, 2012, 2014, 2016, 2018, 2020, 2022
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
 
-  aesthetic   title   scale    values               shown as
-  fill        wage    linear   19.1973 to 39.4162   viridis, dark purple to yellow
+  aesthetic   title   scale    values                 shown as
+  fill        wage    linear   19.19727 to 39.41615   viridis, dark purple to yellow
 
   layer   mark   data   marks   settings
       1   tile   c        144   alpha 1
@@ -127,8 +127,8 @@ plot: c, industry against year
   2010, 2012, 2014, 2016, 2018, 2020, 2022
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
 
-  aesthetic   title   scale    values               shown as
-  fill        wage    linear   19.1973 to 39.4162   viridis, dark purple to yellow
+  aesthetic   title   scale    values                 shown as
+  fill        wage    linear   19.19727 to 39.41615   viridis, dark purple to yellow
 
   layer   mark   data   marks   settings
       1   tile   c        144   fill by wage, alpha 0.8
@@ -165,8 +165,8 @@ plot: c, industry against year
   2016, 2018, 2020
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
 
-  aesthetic   title   scale    values               shown as
-  fill        wage    linear   21.2586 to 39.4162   viridis, dark purple to yellow
+  aesthetic   title   scale    values                 shown as
+  fill        wage    linear   21.25857 to 39.41615   viridis, dark purple to yellow
 
   layer   mark   data   marks   settings
       1   tile   late      84   x year, y industry, fill by wage, alpha 1

@@ -58,7 +58,7 @@ compare: m1 against m2
   m2      18,179   3402.75   0.203
 
 F(1, 18,175) = 428.19   p < 0.001
-4.86824e-94
+4.868236e-94
 compare: m2 against m1
 
   model        N       RSS      R²

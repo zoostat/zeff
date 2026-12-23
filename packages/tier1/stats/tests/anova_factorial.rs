@@ -1890,7 +1890,7 @@ fn the_rows_whose_estimate_is_negative_are_named_in_one_note() {
     );
     assert_eq!(exit, 0, "{stderr}");
     assert!(stdout.contains("frame: 1 row × 9 variables"), "{stdout}");
-    assert!(stdout.contains("-0.121451"), "{stdout}");
+    assert!(stdout.contains("-0.1214506"), "{stdout}");
 }
 
 #[test]

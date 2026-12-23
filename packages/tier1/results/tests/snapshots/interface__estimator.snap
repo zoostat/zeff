@@ -10,26 +10,26 @@ m.vcov()
 m.fit_measures()
 m.fit_measures().aic
 m.fit_measures().r_squared
-(intercept) => 1.89982
-educ => 0.0760082
-exper => 0.02202
+(intercept) => 1.899822
+educ => 0.07600825
+exper => 0.02202001
 female => -0.132924
-0.0760082
+0.07600825
 -0.132924
 vcov: classical
 
-  term           (intercept)           educ          exper         female
-  (intercept)    0.000487427   -2.81326e-05   -5.80141e-06   -2.11689e-05
-  educ          -2.81326e-05    1.86261e-06    1.99764e-07    6.01044e-10
-  exper         -5.80141e-06    1.99764e-07    2.03748e-07    7.60086e-08
-  female        -2.11689e-05    6.01044e-10    7.60086e-08    4.12635e-05
-log_likelihood: -10563.8
+  term            (intercept)            educ           exper          female
+  (intercept)    0.0004874274   -2.813259e-05   -5.801407e-06   -2.116893e-05
+  educ          -2.813259e-05     1.86261e-06    1.997638e-07    6.010444e-10
+  exper         -5.801407e-06    1.997638e-07    2.037478e-07    7.600859e-08
+  female        -2.116893e-05    6.010444e-10    7.600859e-08    4.126349e-05
+log_likelihood: -10563.75
 aic: 21137.5
-bic: 21176.5
-r_squared: 0.202792
+bic: 21176.54
+r_squared: 0.2027916
 adjusted: 0.20266
 21137.5
-0.202792
+0.2027916
 --- messages ---
 [exit 0]
 
@@ -57,10 +57,10 @@ m.predict(newdata: frame(educ = [12, 16], exper = [5, 10], female = [0, 1], indu
 m.predict(newdata: frame(educ = [12, 16, NA], exper = [5, 10, 2], female = [0, 1, 1], industry = ["Retail", "Space", "Health"]))
 Column<Float>: 5 values
 3.3513
-3.37324
-3.39518
-3.41713
-3.43907
+3.373242
+3.395184
+3.417127
+3.439069
 Column<Float>: 2 values
 2.88428
 3.286
@@ -79,13 +79,13 @@ m.predict(newdata: wages.head(3))
 let b = wages.reg(log(wage) ~ educ + base(industry, "Retail"))
 b.predict(newdata: wages.head(3))
 Column<Float>: 3 values
-3.33326
-3.33326
-3.33326
+3.333262
+3.333262
+3.333262
 Column<Float>: 3 values
-3.33326
-3.33326
-3.33326
+3.333262
+3.333262
+3.333262
 --- messages ---
 [exit 0]
 
@@ -95,16 +95,16 @@ m.coef()
 m.coef(twice)
 m.vcov()
 m.predict(newdata: frame(educ = [12], twice = [99]))
-(intercept) => 2.46017
-educ => 0.0542589
+(intercept) => 2.460166
+educ => 0.05425888
 NA
 vcov: classical
 
-  term           (intercept)           educ
-  (intercept)    0.000362647   -2.60042e-05
-  educ          -2.60042e-05    1.92802e-06
+  term            (intercept)            educ
+  (intercept)    0.0003626469   -2.600421e-05
+  educ          -2.600421e-05    1.928023e-06
 Column<Float>: 1 value
-3.11127
+3.111273
 --- messages ---
 note: `twice` is collinear with the columns before it and was dropped (line 2)
 [exit 0]

@@ -106,9 +106,9 @@ reg, glm, report, estimates, ci, errorbars, plot, test
 > m1.coef_plot()
 plot: m1, estimate against term
 
-  axis   title      scale      limits                     breaks
-  x                 category   0.4 to 2.6                 exper, educ
-  y      estimate   linear     -0.00393583 to 0.0826524   0, 0.02, 0.04, 0.06, 0.08
+  axis   title      scale      limits                       breaks
+  x                 category   0.4 to 2.6                   exper, educ
+  y      estimate   linear     -0.003935826 to 0.08265235   0, 0.02, 0.04, 0.06, 0.08
 
   layer   mark        data   marks   settings
       1   hline       m1         1   at 0, width 0.5, style dashed
@@ -124,9 +124,9 @@ coordinates: flipped, `x` up the side and `y` along the foot
 > coef_plot([m1, m2, m3])
 plot: m1, m2, m3, estimate against place
 
-  axis   title      scale    limits                  breaks
-  x                 linear   0.4 to 4.6              union, female, exper, educ
-  y      estimate   linear   -0.159114 to 0.115608   -0.15, -0.1, -0.05, 0, 0.05, 0.1
+  axis   title      scale    limits                    breaks
+  x                 linear   0.4 to 4.6                union, female, exper, educ
+  y      estimate   linear   -0.1591142 to 0.1156075   -0.15, -0.1, -0.05, 0, 0.05, 0.1
 
   aesthetic   title   scale      values       shown as
   shape       fit     category   m1, m2, m3   circle, triangle, square
@@ -143,9 +143,9 @@ coordinates: flipped, `x` up the side and `y` along the foot
 > coef_plot([m1, m2, m3], terms: ["union", "educ"], labels: {educ: "Years of schooling"})
 plot: m1, m2, m3, estimate against place
 
-  axis   title      scale    limits                    breaks
-  x                 linear   0.4 to 2.6                Years of schooling, union
-  y      estimate   linear   -0.00515601 to 0.108276   0, 0.02, 0.04, 0.06, 0.08, 0.1
+  axis   title      scale    limits                      breaks
+  x                 linear   0.4 to 2.6                  Years of schooling, union
+  y      estimate   linear   -0.005156009 to 0.1082762   0, 0.02, 0.04, 0.06, 0.08, 0.1
 
   aesthetic   title   scale      values       shown as
   shape       fit     category   m1, m2, m3   circle, triangle, square
@@ -163,9 +163,9 @@ coordinates: flipped, `x` up the side and `y` along the foot
 > g.coef_plot(exponentiate: true)
 plot: g, estimate against term
 
-  axis   title        scale      limits                breaks
-  x                   category   0.4 to 3.6            female, exper, educ
-  y      odds ratio   log        0.981316 to 1.13257   1, 1.02, 1.04, 1.06, 1.08, 1.1, 1.12
+  axis   title        scale      limits                  breaks
+  x                   category   0.4 to 3.6              female, exper, educ
+  y      odds ratio   log        0.9813157 to 1.132565   1, 1.02, 1.04, 1.06, 1.08, 1.1, 1.12
 
   layer   mark        data   marks   settings
       1   hline       g          1   at 1, width 0.5, style dashed

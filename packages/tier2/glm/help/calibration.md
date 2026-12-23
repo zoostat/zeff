@@ -121,15 +121,15 @@ decision at α = 0.05: fail to reject H0 (p = 0.146)
 
 // The p-value as a number.
 > c.p_values()
-0.145551
+0.1455509
 
 // Five groups, and what each adds to the statistic.
 > g.calibration(bins: 5).estimates()
 frame: 5 rows × 9 variables
 
-      term      estimate   std_error   statistic   df   df2   p_value   ci_lower   ci_upper
-  1   group 1    7.75038          NA    0.115876   NA    NA        NA         NA         NA
-  2   group 2   -20.7996          NA    0.661132   NA    NA        NA         NA         NA
-  3   group 3    40.9946          NA     2.12916   NA    NA        NA         NA         NA
-  4   group 4   -48.0755          NA     2.63772   NA    NA        NA         NA         NA
-  5   group 5    20.1302          NA    0.441068   NA    NA        NA         NA         NA
+      term       estimate   std_error   statistic   df   df2   p_value   ci_lower   ci_upper
+  1   group 1    7.750375          NA   0.1158759   NA    NA        NA         NA         NA
+  2   group 2    -20.7996          NA   0.6611319   NA    NA        NA         NA         NA
+  3   group 3    40.99458          NA    2.129158   NA    NA        NA         NA         NA
+  4   group 4   -48.07552          NA    2.637722   NA    NA        NA         NA         NA
+  5   group 5    20.13016          NA    0.441068   NA    NA        NA         NA         NA

@@ -567,10 +567,10 @@ fn one_degree_of_freedom_within_is_computed_and_an_effect_of_zero_has_no_note() 
         "let d = frame(x = [1.0, 2, 5], k = [1, 1, 2])\nlet a = d.anova(x, group: k, equal_var: true)\na.statistic()\na.df()\na.p_values()\n",
     );
     assert_eq!(exit, 0, "{stderr}");
-    assert_eq!(stdout, "16.3333\n1\n1\n0.154421\n");
+    assert_eq!(stdout, "16.33333\n1\n1\n0.154421\n");
     edge(
         "frame(x = [1.0, 2, 5], k = [1, 1, 2]).anova(x, group: k, equal_var: true)",
-        "computed: F = 16.3333 on 1 and 1 degrees of freedom, p = 0.154421",
+        "computed: F = 16.33333 on 1 and 1 degrees of freedom, p = 0.154421",
     );
     // Group means equal to the last bit: nothing between the groups, so every measure is 0.
     for word in ["eta", "omega", "omega_f", "epsilon"] {

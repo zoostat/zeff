@@ -67,11 +67,11 @@ lognormal distribution: meanlog = 3, sdlog = 0.5
 
 // The median is exp(meanlog).
 > w.quantile(0.5)
-20.0855
+20.08554
 
 // The share below 20.
 > w.cdf(20)
-0.496595
+0.4965949
 
 // There is no density below zero.
 > w.pdf(-1)
@@ -81,7 +81,7 @@ lognormal distribution: meanlog = 3, sdlog = 0.5
 > w.draw(5, seed: 3)
 Column<Float>: 5 values
 31.5428
-24.5535
-14.745
-13.7531
-28.9814
+24.55349
+14.74499
+13.75311
+28.98142

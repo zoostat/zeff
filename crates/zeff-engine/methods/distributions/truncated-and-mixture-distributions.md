@@ -23,8 +23,8 @@ and its draws, so a truncated normal is as easy to simulate from as a normal.
 >     probs: [0.7, 0.3],
 > )
 > two.cdf(2)
-1.79374
-0.6909
+1.793742
+0.6908999
 
 ## What it uses
 dist.truncated lower: upper:

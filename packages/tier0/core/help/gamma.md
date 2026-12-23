@@ -59,19 +59,19 @@ log_gamma, factorial, beta, dist.gamma
 
 // At one half, the square root of pi.
 > gamma(0.5)
-1.77245
+1.772454
 
 // Between the poles of the negative numbers it is finite.
 > gamma(-1.5)
-2.36327
+2.363272
 
 // Row by row.
 > frame(x = [0.5, 1, 2.5, 5, NA]).add(g = gamma(x))
 frame: 5 rows × 2 variables
 
-        x         g
-  1   0.5   1.77245
-  2     1         1
-  3   2.5   1.32934
-  4     5        24
-  5    NA        NA
+        x          g
+  1   0.5   1.772454
+  2     1          1
+  3   2.5    1.32934
+  4     5         24
+  5    NA         NA

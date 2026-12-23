@@ -20,9 +20,9 @@ checked the same way, with `residual_plot(kind: qq)`.
 > w.qq_plot(log(wage))
 plot: w, log(wage) against theoretical
 
-  axis   title                                 scale    limits                breaks
-  x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.74162 to 3.74162   -2, 0, 2
-  y      log(wage)                             linear   1.53162 to 5.01798    2, 2.5, 3, 3.5, 4, 4.5, 5
+  axis   title                                 scale    limits                  breaks
+  x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.741619 to 3.741619   -2, 0, 2
+  y      log(wage)                             linear   1.531625 to 5.017983    2, 2.5, 3, 3.5, 4, 4.5, 5
 
   layer   mark     data            marks   settings
       1   points   w               1,492   size 4.5, alpha 1

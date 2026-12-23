@@ -119,7 +119,7 @@ plot: s, mean against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
-  y      mean       linear     21.6681 to 40.4443
+  y      mean       linear     21.66807 to 40.44427
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -138,7 +138,7 @@ plot: s, mean against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
-  y      mean       linear     21.6681 to 40.4443
+  y      mean       linear     21.66807 to 40.44427
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -159,7 +159,7 @@ plot: s, mean against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
-  y      mean       linear     21.6681 to 40.4443
+  y      mean       linear     21.66807 to 40.44427
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -186,9 +186,9 @@ warning[W0201]: 26 rows with NA in wage were skipped (line 17)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 17)
 plot: g, mean against female
 
-  axis   title   scale    limits               breaks
-  x      Sex     linear   -0.545 to 1.545      male, female
-  y      mean    linear   -1.7729 to 37.2308   0, 10, 20, 30
+  axis   title   scale    limits                  breaks
+  x      Sex     linear   -0.545 to 1.545         male, female
+  y      mean    linear   -1.772896 to 37.23081   0, 10, 20, 30
 
   aesthetic   title          scale      values    shown as
   fill        Union member   category   no, yes   orange, sky blue
@@ -207,7 +207,7 @@ plot: s, mean against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
-  y      mean       linear     25.2026 to 40.276
+  y      mean       linear     25.20257 to 40.27596
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more

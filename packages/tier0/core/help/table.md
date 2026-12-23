@@ -7,7 +7,7 @@ A table from named lists or columns
 Builds a `Table` value, the kind every statistic and `summary` return, from a record whose
 fields are its columns: each field a list of values or a column of a frame, all of one length,
 in the order written. Numbers are right-aligned and printed by the display rules of section 3.8
-(a Float to six significant digits). Text, Bools and dates are left-aligned, and a frame's column
+(a Float to seven significant digits). Text, Bools and dates are left-aligned, and a frame's column
 with value labels shows its labels. To print numbers with a chosen number of decimals, format
 them first with `format` and pass the texts. The table prints with its title, exports as Word or
 LaTeX with `export`, and gives a function written in Zeff a table of its own. `aggregate` gives a

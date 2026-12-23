@@ -465,10 +465,10 @@ c.add(p = c.reg(y ~ x1 + x2 + x3).predict(newdata: c)).head(3)
 ---- exit 0
 frame: 3 rows × 15 variables
 
-      id      y   x1   x2   x3   x4   one   shift     d_day   d_evening   d_night   z1   z2   high          p
-  1    1   16.1    8    7   15   16     1   evening       0           1         0   11   33      0    16.1471
-  2    2   -4.8    2   12   14    4     1   night         0           0         1    8   24      0   -3.47591
-  3    3   14.8    9    6   15   18     1   day           1           0         0   11   33      0     19.711
+      id      y   x1   x2   x3   x4   one   shift     d_day   d_evening   d_night   z1   z2   high           p
+  1    1   16.1    8    7   15   16     1   evening       0           1         0   11   33      0    16.14713
+  2    2   -4.8    2   12   14    4     1   night         0           0         1    8   24      0   -3.475909
+  3    3   14.8    9    6   15   18     1   day           1           0         0   11   33      0      19.711
 ---- said
 note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
@@ -494,9 +494,9 @@ error[Z0416]: the two regressions have the same terms, so neither is nested in t
 ==== coef · a regressor dropped as collinear
 c.reg(y ~ x1 + x2 + x3).coef()
 ---- exit 0
-(intercept) => 14.0392
-x1 => 1.80367
-x2 => -1.7602
+(intercept) => 14.03916
+x1 => 1.803672
+x2 => -1.760201
 ---- said
 note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
@@ -508,10 +508,10 @@ c.reg(y ~ x1 + x2 + x3).vcov()
 ---- exit 0
 vcov: classical
 
-  term          (intercept)         x1         x2
-  (intercept)       27.6653   -1.71983   -2.11325
-  x1               -1.71983   0.125081   0.119626
-  x2               -2.11325   0.119626    0.17887
+  term          (intercept)          x1          x2
+  (intercept)      27.66535   -1.719831   -2.113246
+  x1              -1.719831   0.1250807    0.119626
+  x2              -2.113246    0.119626   0.1788701
 ---- said
 note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
@@ -523,10 +523,10 @@ c.reg(y ~ x1 + x2 + x3).influence().head(3)
 ---- exit 0
 frame: 3 rows × 3 variables
 
-       leverage   cooks_distance   studentized
-  1   0.0396433      1.72684e-06    -0.0109932
-  2    0.112213       0.00451523     -0.321885
-  3   0.0455795        0.0218297      -1.17949
+        leverage   cooks_distance   studentized
+  1   0.03964329     1.726842e-06    -0.0109932
+  2    0.1122133      0.004515234    -0.3218854
+  3   0.04557946       0.02182967     -1.179487
 ---- said
 note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)

@@ -40,15 +40,15 @@ alpha of the items as scored = 0.851   average correlation between items = 0.487
   eng6              3.055   1.032                   0.607                    0.831
 frame: 3 rows × 9 variables
 
-      term                  estimate    std_error   statistic   df   df2   p_value   ci_lower   ci_upper
-  1   alpha                 0.850752           NA    0.850752   NA    NA        NA         NA         NA
-  2   standardized alpha    0.850752   0.00736346    0.850752   NA    NA        NA    0.83864   0.862863
-  3   average correlation    0.48719           NA     0.48719   NA    NA        NA         NA         NA
+      term                   estimate     std_error   statistic   df   df2   p_value    ci_lower    ci_upper
+  1   alpha                 0.8507517            NA   0.8507517   NA    NA        NA          NA          NA
+  2   standardized alpha    0.8507515   0.007363463   0.8507515   NA    NA        NA   0.8386397   0.8628633
+  3   average correlation   0.4871898            NA   0.4871898   NA    NA        NA          NA          NA
 ci: 90%
 
   term                 lower   upper
   standardized alpha   0.839   0.863
-0.850752 0.850752 986
+0.8507515 0.8507515 986
 reliability: Cronbach's alpha, 3 items
 N = 1,091 rows with every item
 alpha = 0.781   95% CI [0.758, 0.803] (Duhachek)

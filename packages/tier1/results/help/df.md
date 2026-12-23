@@ -55,7 +55,7 @@ statistic, p_values, estimates, anova, posthoc
 // The degrees of freedom of a two-group t test.
 > let t = dataset(wages).t_test(educ, group: female)
 > t.df()
-18304
+18304.04
 
 // The two of an F test of a restriction.
 > let m = dataset(wages).reg(educ ~ female + age)

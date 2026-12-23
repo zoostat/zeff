@@ -2,81 +2,102 @@
 source: crates/zeff-engine/tests/script_tests.rs
 expression: text
 ---
-0.0760102
+0.07601018
 frame: 4 rows × 9 variables
 
-      term             estimate     std_error   statistic      df   df2        p_value      ci_lower      ci_upper
-  1   (intercept)       1.85849     0.0554803     33.4981   18141    NA   9.16709e-239       1.74974       1.96723
-  2   educ            0.0728969    0.00139625     52.2089   18141    NA              0     0.0701602     0.0756337
-  3   exper^2       0.000620617   1.46521e-05     42.3569   18141    NA              0   0.000591897   0.000649336
-  4   log(hours)      0.0483227     0.0142475     3.39167   18141    NA    0.000696165     0.0203963     0.0762491
+      term              estimate      std_error   statistic      df   df2         p_value       ci_lower
+  1   (intercept)       1.858487     0.05548032    33.49814   18141    NA   9.167089e-239       1.749741
+  2   educ            0.07289695    0.001396254    52.20894   18141    NA               0     0.07016016
+  3   exper^2       0.0006206169   1.465209e-05    42.35689   18141    NA               0   0.0005918974
+  4   log(hours)      0.04832269     0.01424747    3.391669   18141    NA    0.0006961653     0.02039631
+
+          ci_upper
+  1       1.967234
+  2     0.07563374
+  3   0.0006493364
+  4     0.07624907
 frame: 3 rows × 9 variables
 
-      term           estimate    std_error   statistic      df   df2        p_value    ci_lower    ci_upper
-  1   (intercept)     3.25876   0.00486683     669.586   18198    NA              0     3.24922      3.2683
-  2   educ:female   0.0521746   0.00200268     26.0524   18198    NA   6.19264e-147   0.0482492   0.0561001
-  3   female         -0.84262    0.0279456    -30.1522   18198    NA    6.1082e-195   -0.897396   -0.787844
+      term            estimate     std_error   statistic      df   df2         p_value     ci_lower     ci_upper
+  1   (intercept)     3.258759   0.004866828    669.5859   18198    NA               0      3.24922     3.268299
+  2   educ:female   0.05217462   0.002002682    26.05237   18198    NA   6.192644e-147   0.04824918   0.05610007
+  3   female        -0.8426196    0.02794559   -30.15215   18198    NA   6.108203e-195   -0.8973956   -0.7878436
 frame: 4 rows × 9 variables
 
-      term                    estimate   std_error   statistic      df   df2       p_value   ci_lower   ci_upper
-  1   (intercept)              2.27069   0.0273704     82.9613   18188    NA             0    2.21704    2.32433
-  2   industry=Mining         0.217915     0.03837     5.67932   18188    NA   1.37298e-08   0.142707   0.293124
-  3   industry=Utilities      0.245784   0.0313724      7.8344   18188    NA   4.96886e-15   0.184291   0.307276
-  4   industry=Construction   0.245585   0.0234269     10.4831   18188    NA   1.22298e-25   0.199666   0.291504
+      term                     estimate    std_error   statistic      df   df2        p_value    ci_lower    ci_upper
+  1   (intercept)              2.270686   0.02737044    82.96126   18188    NA              0    2.217037    2.324335
+  2   industry=Mining         0.2179155      0.03837    5.679319   18188    NA   1.372977e-08   0.1427066   0.2931243
+  3   industry=Utilities      0.2457837   0.03137236    7.834403   18188    NA   4.968858e-15   0.1842909   0.3072765
+  4   industry=Construction   0.2455853   0.02342688    10.48305   18188    NA   1.222984e-25   0.1996664   0.2915042
 frame: 4 rows × 9 variables
 
-      term                    estimate   std_error   statistic      df   df2       p_value    ci_lower     ci_upper
-  1   (intercept)              2.41016   0.0207093     116.381   18188    NA             0     2.36957      2.45075
-  2   industry=Agriculture   -0.139476     0.02186    -6.38043   18188    NA   1.80853e-10   -0.182324   -0.0966284
-  3   industry=Mining        0.0784394   0.0338349      2.3183   18188    NA     0.0204439   0.0121199     0.144759
-  4   industry=Utilities      0.106308   0.0256253     4.14854   18188    NA    3.3612e-05   0.0560796     0.156536
+      term                     estimate    std_error   statistic      df   df2        p_value     ci_lower
+  1   (intercept)              2.410162    0.0207093    116.3807   18188    NA              0      2.36957
+  2   industry=Agriculture    -0.139476   0.02185997   -6.380431   18188    NA   1.808526e-10   -0.1823236
+  3   industry=Mining        0.07843944   0.03383485    2.318303   18188    NA     0.02044389   0.01211993
+  4   industry=Utilities      0.1063077   0.02562531    4.148541   18188    NA   3.361205e-05   0.05607963
+
+         ci_upper
+  1      2.450754
+  2   -0.09662843
+  3     0.1447589
+  4     0.1565357
 frame: 7 rows × 9 variables
 
-      term              estimate     std_error   statistic      df   df2       p_value      ci_lower      ci_upper
-  1   (intercept)        1.45853     0.0865863     16.8449   18138    NA   3.45808e-63       1.28882       1.62825
-  2   x1                0.004027     0.0136505    0.295007   18138    NA      0.767992    -0.0227293     0.0307833
-  3   x2              -0.0514923     0.0137724    -3.73881   18138    NA   0.000185458    -0.0784874    -0.0244972
-  4   x3               0.0725745      0.013696     5.29894   18138    NA   1.17836e-07      0.045729       0.09942
-  5   z1            -0.000369297   0.000398711   -0.926228   18138    NA       0.35434   -0.00115081   0.000412215
-  6   z2               0.0905223    0.00690849     13.1031   18138    NA   4.75737e-39     0.0769811      0.104064
-  7   z3               -0.135657    0.00650227     -20.863   18138    NA   1.53722e-95     -0.148402     -0.122912
+      term               estimate      std_error    statistic      df   df2        p_value      ci_lower
+  1   (intercept)        1.458535     0.08658628     16.84487   18138    NA   3.458084e-63      1.288818
+  2   x1              0.004027003     0.01365053    0.2950071   18138    NA      0.7679919   -0.02272933
+  3   x2              -0.05149229     0.01377235    -3.738815   18138    NA   0.0001854579   -0.07848741
+  4   x3               0.07257447     0.01369603     5.298944   18138    NA   1.178356e-07    0.04572896
+  5   z1            -0.0003692974   0.0003987114   -0.9262275   18138    NA      0.3543401   -0.00115081
+  6   z2               0.09052235    0.006908485     13.10307   18138    NA   4.757374e-39    0.07698106
+  7   z3               -0.1356567    0.006502272    -20.86296   18138    NA   1.537223e-95    -0.1484017
+
+          ci_upper
+  1       1.628252
+  2     0.03078333
+  3    -0.02449717
+  4     0.09941998
+  5   0.0004122146
+  6      0.1040636
+  7     -0.1229116
 frame: 4 rows × 9 variables
 
-      term             estimate     std_error   statistic      df   df2      p_value    ci_lower     ci_upper
-  1   (intercept)       1.83489     0.0218341     84.0382   18175    NA            0      1.7921      1.87769
-  2   educ            0.0807362    0.00138417     58.3281   18175    NA            0   0.0780231    0.0834493
-  3   exper           0.0220079   0.000451465     48.7476   18175    NA            0   0.0211229    0.0228928
-  4   educ:female   -0.00963385   0.000468422    -20.5666   18175    NA   6.2385e-93   -0.010552   -0.0087157
+      term              estimate      std_error   statistic      df   df2        p_value     ci_lower       ci_upper
+  1   (intercept)       1.834894     0.02183406    84.03815   18175    NA              0     1.792097       1.877691
+  2   educ            0.08073622    0.001384173    58.32812   18175    NA              0   0.07802311     0.08344933
+  3   exper           0.02200786   0.0004514653    48.74761   18175    NA              0   0.02112294     0.02289277
+  4   educ:female   -0.009633849   0.0004684217   -20.56662   18175    NA   6.238497e-93    -0.010552   -0.008715698
 frame: 1 row × 9 variables
 
-      term   estimate     std_error   statistic      df   df2   p_value   ci_lower   ci_upper
-  1   educ   0.230669   0.000348473     661.944   18200    NA         0   0.229986   0.231352
+      term    estimate      std_error   statistic      df   df2   p_value    ci_lower    ci_upper
+  1   educ   0.2306693   0.0003484727    661.9435   18200    NA         0   0.2299862   0.2313523
 frame: 1 row × 9 variables
 
-      term          estimate    std_error   statistic      df   df2   p_value   ci_lower   ci_upper
-  1   (intercept)    3.19198   0.00359362     888.236   18200    NA         0    3.18494    3.19903
+      term          estimate     std_error   statistic      df   df2   p_value   ci_lower   ci_upper
+  1   (intercept)   3.191983   0.003593621    888.2357   18200    NA         0   3.184939   3.199027
 frame: 2 rows × 9 variables
 
-      term           estimate    std_error   statistic      df   df2        p_value    ci_lower    ci_upper
-  1   (intercept)     2.46017    0.0190433     129.188   18199    NA              0     2.42284     2.49749
-  2   educ          0.0542589   0.00138853     39.0764   18199    NA   8.48805e-321   0.0515372   0.0569805
+      term            estimate     std_error   statistic      df   df2         p_value     ci_lower     ci_upper
+  1   (intercept)     2.460166    0.01904329    129.1881   18199    NA               0      2.42284     2.497493
+  2   educ          0.05425888   0.001388533    39.07642   18199    NA   8.488048e-321   0.05153722   0.05698053
 frame: 2 rows × 9 variables
 
-      term     estimate     std_error   statistic      df   df2        p_value    ci_lower    ci_upper
-  1   educ    0.0747629    0.00142166     52.5885   17769    NA              0   0.0719763   0.0775495
-  2   exper   0.0198265   0.000507422     39.0729   17769    NA   1.93081e-320   0.0188319   0.0208211
+      term      estimate      std_error   statistic      df   df2         p_value     ci_lower     ci_upper
+  1   educ    0.07476287    0.001421659    52.58847   17769    NA               0   0.07197628   0.07754947
+  2   exper   0.01982646   0.0005074221    39.07292   17769    NA   1.930809e-320   0.01883186   0.02082106
 frame: 2 rows × 9 variables
 
-      term     estimate     std_error   statistic      df   df2   p_value    ci_lower    ci_upper
-  1   educ    0.0736966    0.00138098     53.3654   18033    NA         0   0.0709897   0.0764034
-  2   exper   0.0199785   0.000493149     40.5121   18033    NA         0   0.0190119   0.0209451
+      term      estimate      std_error   statistic      df   df2   p_value     ci_lower     ci_upper
+  1   educ    0.07369659    0.001380981    53.36537   18033    NA         0   0.07098973   0.07640345
+  2   exper   0.01997849   0.0004931493    40.51205   18033    NA         0   0.01901187   0.02094511
 frame: 4 rows × 9 variables
 
-      term            estimate   std_error   statistic    df   df2       p_value   ci_lower   ci_upper
-  1   (intercept)      48.9472     1.28707       38.03   156    NA   8.33206e-81    46.4049    51.4895
-  2   treated        -0.398155     1.79785   -0.221461   156    NA      0.825023   -3.94943    3.15312
-  3   post             2.01359     1.82019     1.10625   156    NA       0.27032   -1.58181    5.60899
-  4   treated:post     1.48812     2.54255    0.585285   156    NA      0.559201   -3.53415    6.51039
+      term             estimate   std_error    statistic    df   df2       p_value    ci_lower   ci_upper
+  1   (intercept)      48.94718    1.287068     38.02999   156    NA   8.33206e-81    46.40485   51.48951
+  2   treated        -0.3981551    1.797855   -0.2214612   156    NA     0.8250229   -3.949435   3.153125
+  3   post              2.01359    1.820189     1.106253   156    NA       0.27032   -1.581807   5.608986
+  4   treated:post     1.488118     2.54255    0.5852854   156    NA     0.5592015    -3.53415   6.510385
                       (1)              (2)
   (intercept)      1.718***
                   (0.023)

@@ -137,9 +137,9 @@ scale_x, scale_y, plot, points, bars
 >     .scale(color: ["grey", "firebrick"])
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   grey, firebrick
@@ -155,9 +155,9 @@ note: 26 rows with NA in wage dropped (line 2)
 >     .scale(color: ["white", "steelblue"])
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale    values      shown as
   color       Hours worked   linear   7 to 62.6   a ramp through white, steelblue
@@ -173,9 +173,9 @@ note: 29 rows with NA in wage or hours dropped (line 6)
 >     .scale(color: viridis)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title      scale      values
   color       Industry   category   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -194,9 +194,9 @@ note: 26 rows with NA in wage dropped (line 10)
 >     .scale(color: okabe_ito)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -229,9 +229,9 @@ plot: w, industry
 >     .scale(size: [1, 8])
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale   values      shown as
   size        Hours worked   sqrt    7 to 62.6   from 1 to 8 across
@@ -247,9 +247,9 @@ note: 29 rows with NA in wage or hours dropped (line 22)
 >     .scale(size: [10])
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale   values      shown as
   size        Hours worked   sqrt    0 to 62.6   by area, up to 10 across
@@ -265,9 +265,9 @@ note: 29 rows with NA in wage or hours dropped (line 26)
 >     .scale(color: ["black", "firebrick"], shape: ["circle_open", "cross"])
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   black, firebrick

@@ -64,7 +64,7 @@ fn ok(script: &str) -> String {
 fn the_first_milestone_prints_the_mean_of_a_csv_column() {
     let outcome = run("let wages = import(\"data/wages.csv\")\nwages.mean(wage)\n");
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-    assert_eq!(outcome.output.stdout, "24.5333\n");
+    assert_eq!(outcome.output.stdout, "24.53333\n");
     assert_eq!(
         outcome.output.stderr,
         "note: data/wages.csv read as CSV: 3 rows × 4 variables, types guessed. CSV carries no labels, value labels or categories (line 1)\nnote: 1 value of hours read as NA: 1 empty cell (line 1)\n",
@@ -129,7 +129,7 @@ fn mean_of_a_bool_column_is_the_share_and_of_all_missing_is_na() {
         "let f = import(\"data/flags.csv\", types: {empty: Float})\nf.mean(treated)\nf.mean(empty)\n",
     );
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-    assert_eq!(outcome.output.stdout, "0.666667\nNA\n");
+    assert_eq!(outcome.output.stdout, "0.6666667\nNA\n");
     assert_eq!(
         without_format_notes(&outcome.output.stderr),
         "warning[W0201]: all 3 rows have NA in empty: the result is NA (line 3)\n"

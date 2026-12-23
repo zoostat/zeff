@@ -334,9 +334,9 @@ no layer yet: a mark such as `.points()` adds one
 > w.plot(x: educ, y: log(wage)).points()
 plot: w, log(wage) against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      log(wage)            linear   1.07304 to 5.2147   2, 3, 4, 5
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      log(wage)            linear   1.073041 to 5.2147   2, 3, 4, 5
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1

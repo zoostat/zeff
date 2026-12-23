@@ -5,13 +5,13 @@ expression: "shown(&files, &cases)"
 === read_with_its_notes (exit 0) ===
 frame: 6 rows × 8 variables
 
-                 whole    decimal   flag    text         gap   day          at                           mixed
-  1                  1        1.5   true    plain        NA    1900-03-01   2026-01-31T09:30:00.250000   1
-  2                 -3         NA   false   n/a          NA    1900-03-02   1970-01-01T00:00:00          n/a
-  3                 NA        0.1   NA       padded      NA    1969-12-31   NA                           2.5
-  4   1000000000000000      -2.25   true    naïve café   NA    2023-03-15   1900-03-01T12:00:00          TRUE
-  5                -99     1e+300   true    NA           NA    NA           2000-02-29T23:59:59          2023-03-15
-  6                 42   0.333333   false   two
+                 whole     decimal   flag    text         gap   day          at                           mixed
+  1                  1         1.5   true    plain        NA    1900-03-01   2026-01-31T09:30:00.250000   1
+  2                 -3          NA   false   n/a          NA    1900-03-02   1970-01-01T00:00:00          n/a
+  3                 NA         0.1   NA       padded      NA    1969-12-31   NA                           2.5
+  4   1000000000000000       -2.25   true    naïve café   NA    2023-03-15   1900-03-01T12:00:00          TRUE
+  5                -99      1e+300   true    NA           NA    NA           2000-02-29T23:59:59          2023-03-15
+  6                 42   0.3333333   false   two
 lines    NA    9999-12-31   2023-03-15T02:57:46.667000   -99
 --- stderr ---
 note: data/made.xlsx read as Excel: 6 rows × 8 variables from sheet `kinds`, 1 of 3, cells A1:H7. A workbook carries no labels, value labels or categories (line 1)

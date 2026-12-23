@@ -309,7 +309,7 @@ fn the_default_plot_of_a_regression_is_its_coefficient_plot() {
     // regression to these lines, and not to `coef_plot`, which is the engine again.
     assert_eq!(
         printed[1].trim_end(),
-        "\n\n  axis   title      scale      limits                    breaks\n  x                 category   0.4 to 3.6                union, exper, educ\n  y      estimate   linear     -0.00506249 to 0.106312   0, 0.02, 0.04, 0.06, 0.08, 0.1\n\n  layer   mark        data   marks   settings\n      1   hline       m          1   at 0, width 0.5, style dashed\n      2   errorbars   m          3   low ci_lower, high ci_upper, interval ci 0.95, width 0\n      3   points      m          3   size 4.5, alpha 1\n\ncaption: Bars: 95% confidence intervals\ncoordinates: flipped, `x` up the side and `y` along the foot"
+        "\n\n  axis   title      scale      limits                      breaks\n  x                 category   0.4 to 3.6                  union, exper, educ\n  y      estimate   linear     -0.005062486 to 0.1063122   0, 0.02, 0.04, 0.06, 0.08, 0.1\n\n  layer   mark        data   marks   settings\n      1   hline       m          1   at 0, width 0.5, style dashed\n      2   errorbars   m          3   low ci_lower, high ci_upper, interval ci 0.95, width 0\n      3   points      m          3   size 4.5, alpha 1\n\ncaption: Bars: 95% confidence intervals\ncoordinates: flipped, `x` up the side and `y` along the foot"
     );
     zeff_validation::check(
         "plot of a result",
@@ -328,7 +328,7 @@ fn the_default_plot_of_an_event_study_is_the_estimates_by_period() {
     // The periods along the foot, each with its break, the base period among them; the
     // estimates up the side; the intervals said to be what they are.
     assert!(
-        text.contains("  x      period relative to the event   linear   -3.25 to 2.25          -3, -2, -1, 0, 1, 2"),
+        text.contains("  x      period relative to the event   linear   -3.25 to 2.25            -3, -2, -1, 0, 1, 2"),
         "{text}"
     );
     assert!(

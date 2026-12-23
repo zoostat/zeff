@@ -41,14 +41,14 @@ frame: 7 rows × 4 variables
 > t.add(p_by = p_adjust(p, method: by), by: outcome)
 frame: 7 rows × 4 variables
 
-      outcome   arm       p        p_by
-  1   wage        1    0.01       0.055
-  2   wage        2    0.04   0.0733333
-  3   wage        3    0.03   0.0733333
-  4   hours       1     0.2    0.366667
-  5   hours       2      NA          NA
-  6   hours       3   0.001      0.0055
-  7   hours       4    0.02       0.055
+      outcome   arm       p         p_by
+  1   wage        1    0.01        0.055
+  2   wage        2    0.04   0.07333333
+  3   wage        3    0.03   0.07333333
+  4   hours       1     0.2    0.3666667
+  5   hours       2      NA           NA
+  6   hours       3   0.001       0.0055
+  7   hours       4    0.02        0.055
 
 > frame(g = [1, 2, 2, 3, 3, NA, NA], p = [0.03, 0.2, 0.004, NA, NA, 0.04, 0.3]).add(h = p_adjust(p), by: g)
 frame: 7 rows × 3 variables

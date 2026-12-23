@@ -105,7 +105,7 @@ test("the files of the project are given by messages", async () => {
   });
   const done = await next("done");
   assert.equal(done.exit_code, 0, done.stderr);
-  assert.equal(done.stdout, "3\n49.1667\n");
+  assert.equal(done.stdout, "3\n49.16667\n");
   await worker.terminate();
 });
 
@@ -155,7 +155,7 @@ test("the last output of a script is shown again in a project put back from its 
   const local = (date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   const days = [local(before), local(new Date())];
-  assert.ok(days.some((day) => done.stdout === `24.5833\n${day}\n`), done.stdout);
+  assert.ok(days.some((day) => done.stdout === `24.58333\n${day}\n`), done.stdout);
   assert.ok(done.statements.every((statement) => /^blake3:[0-9a-f]{64}$/.test(statement.key)));
   said.length = 0;
   // The last output, with no run: nothing is started, and every statement is as the run
@@ -175,7 +175,7 @@ test("the last output of a script is shown again in a project put back from its 
     assert.ok(days.some((day) => shown.began.startsWith(`${day}T`)), shown.began);
     assert.equal(shown.cached, false);
   });
-  assert.equal(last.statements[1].stdout, "24.5833\n");
+  assert.equal(last.statements[1].stdout, "24.58333\n");
   // What the engine keeps of the project: the record of the run, its output, the caches.
   worker.postMessage({ type: "files", folder: ".zeff" });
   const kept = await next("files");

@@ -73,8 +73,8 @@ normal distribution: mean = 0, sd = 1
 > let iq = dist.normal(mean: 100, sd: 15)
 > iq.quantile(0.9)
 > iq.cdf(130)
-119.223
-0.97725
+119.2233
+0.9772499
 
 // An upper tail, computed as a tail and not as one minus the rest.
 > dist.normal().cdf(1.96, upper: true)
@@ -82,11 +82,11 @@ normal distribution: mean = 0, sd = 1
 
 // The two-sided critical value at five per cent.
 > dist.normal().quantile(0.975)
-1.95996
+1.959964
 
 // Three draws, the same under the same seed.
 > dist.normal().draw(3, seed: 1)
 Column<Float>: 3 values
-1.22791
-0.216564
-0.445438
+1.227908
+0.2165641
+0.4454377

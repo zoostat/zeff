@@ -55,15 +55,15 @@ p_values, ci, estimates, summary
 // The standard errors of a regression, by term.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.std_errors()
-(intercept) => 0.0220778
-educ => 0.00136477
-exper => 0.000451384
-female => 0.00642367
+(intercept) => 0.02207776
+educ => 0.001364775
+exper => 0.0004513843
+female => 0.006423666
 
 // One of them, as a number.
 > m.std_errors(educ)
-0.00136477
+0.001364775
 
 // The same term with robust errors: the fit decides, not this function.
 > dataset(wages).reg(log(wage) ~ educ + exper + female, se: robust).std_errors(term: educ)
-0.00135551
+0.001355507

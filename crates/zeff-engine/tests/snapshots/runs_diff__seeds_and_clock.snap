@@ -18,7 +18,7 @@ clock
 statements
   The result of `a` (line 2) differs: Column of 3 (blake3:bc8979633714), then Column of 3 (blake3:b7ea232bc2c9).
   The result of `d` (line 3) differs: Date (blake3:8fff695630a9), then Date (blake3:aff844823178).
-  What the statement at line 4 printed differs: blake3:fd6e27a64cfe, then blake3:296024e2ab25.
+  What the statement at line 4 printed differs: blake3:80888ba684dc, then blake3:321b5b149c20.
 
 messages
   The first run alone said note[W0703] at line 3: today() read the clock: 2026-11-22

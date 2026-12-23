@@ -47,20 +47,20 @@ log, expm1, E
 
 // e itself.
 > exp(1)
-2.71828
+2.718282
 
 // A coefficient of 0.08 on a log wage is a wage ratio of about 1.083.
 > exp(0.08)
-1.08329
+1.083287
 
 // Row by row on the built-in wages: the logarithm undone, so `back` equals `wage`.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(lwage = log(wage), back = exp(lwage))
 frame: 5 rows × 7 variables, panel worker × year
 
-      worker   year    wage   hours   exper     lwage    back
-  1       19   2012   12.64    29.2       0   2.53687   12.64
-  2       19   2013   25.18    31.4       0   3.22605   25.18
-  3       19   2014   35.49    33.5       1   3.56925   35.49
-  4       19   2015   26.07    58.2       2   3.26079   26.07
-  5       19   2016      NA      30       3        NA      NA
+      worker   year    wage   hours   exper      lwage    back
+  1       19   2012   12.64    29.2       0   2.536866   12.64
+  2       19   2013   25.18    31.4       0    3.22605   25.18
+  3       19   2014   35.49    33.5       1   3.569251   35.49
+  4       19   2015   26.07    58.2       2   3.260785   26.07
+  5       19   2016      NA      30       3         NA      NA

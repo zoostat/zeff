@@ -25,9 +25,9 @@ plot: w2010, wage against exper
       1   points   w2010     529   size by hours, shape by female, alpha 0.5
 plot: yearly, mean against year
 
-  axis   title              scale    limits               breaks
-  x      Year               linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      Mean hourly wage   linear   18.9925 to 37.4434   20, 25, 30, 35
+  axis   title              scale    limits                 breaks
+  x      Year               linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      Mean hourly wage   linear   18.99248 to 37.44342   20, 25, 30, 35
 
   aesthetic   title   scale      values         shown as
   color       Sex     category   male, female   orange, sky blue
@@ -44,7 +44,7 @@ plot: industry_means, mean against industry
 
   axis   title              scale      limits
   x                         category   0.4 to 12.6
-  y      Mean hourly wage   linear     -1.54647 to 32.4759
+  y      Mean hourly wage   linear     -1.54647 to 32.47587
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more

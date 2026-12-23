@@ -102,9 +102,9 @@ plot: w, industry
       1   bars   w         24   width 0.9, alpha 1
 plot: wage against union
 
-  axis   title          scale    limits                breaks
-  x      Union member   linear   -0.545 to 1.545       no, yes
-  y      wage           linear   -1.46569 to 30.7795   0, 5, 10, 15, 20, 25, 30
+  axis   title          scale    limits                  breaks
+  x      Union member   linear   -0.545 to 1.545         no, yes
+  y      wage           linear   -1.465689 to 30.77946   0, 5, 10, 15, 20, 25, 30
 
   layer   mark   data        marks   settings
       1   bars   the frame       2   width 0.9, alpha 1

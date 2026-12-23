@@ -20,9 +20,9 @@ means tails like the normal's. Both are adjusted for the size of the sample unle
 > let wages = dataset(wages)
 > wages.skewness(wage)
 > wages.kurtosis(wage)
-1.57162
+1.571621
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
-4.18959
+4.189594
 warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 
 ## What it uses

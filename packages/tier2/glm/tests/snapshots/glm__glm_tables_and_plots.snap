@@ -146,9 +146,9 @@ lg.coef_plot()
 ---
 plot: lg, estimate against term
 
-  axis   title      scale      limits                breaks
-  x                 category   0.4 to 3.6            female, exper, educ
-  y      estimate   linear     -0.11611 to 0.22725   -0.1, -0.05, 0, 0.05, 0.1, 0.15, 0.2
+  axis   title      scale      limits                    breaks
+  x                 category   0.4 to 3.6                female, exper, educ
+  y      estimate   linear     -0.1161102 to 0.2272504   -0.1, -0.05, 0, 0.05, 0.1, 0.15, 0.2
 
   layer   mark        data   marks   settings
       1   hline       lg         1   at 0, width 0.5, style dashed

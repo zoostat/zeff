@@ -63,9 +63,9 @@ cos, tan, asin
 > frame(degrees = [0, 30, 90, 180, NA]).add(sine = sin(degrees * PI / 180))
 frame: 5 rows × 2 variables
 
-      degrees          sine
-  1         0             0
-  2        30           0.5
-  3        90             1
-  4       180   1.22465e-16
-  5        NA            NA
+      degrees           sine
+  1         0              0
+  2        30            0.5
+  3        90              1
+  4       180   1.224647e-16
+  5        NA             NA

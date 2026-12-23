@@ -1,6 +1,5 @@
 ---
 source: crates/zeff-engine/tests/edge_datasets.rs
-assertion_line: 912
 expression: text
 ---
 ==== mean · a group with no value and a group of one
@@ -253,11 +252,11 @@ g.aggregate(m = mean(y), s = sd(y), n = n(), by: place)
 ---- exit 0
 frame: 4 rows × 4 variables
 
-      place         m         s   n
-  1   a       4.48889   1.48698   9
-  2   b       5.57778   1.16381   9
-  3   c           3.4        NA   6
-  4   d            NA        NA   6
+      place          m          s   n
+  1   a       4.488889   1.486981   9
+  2   b       5.577778   1.163806   9
+  3   c            3.4         NA   6
+  4   d             NA         NA   6
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 11 values of y read as NA: 11 empty cells (line 1)
@@ -270,9 +269,9 @@ k.aggregate(m = mean(y), n = n(), by: place)
 ---- exit 0
 frame: 2 rows × 3 variables
 
-      place         m   n
-  1   a       4.48889   9
-  2   b       5.57778   9
+      place          m   n
+  1   a       4.488889   9
+  2   b       5.577778   9
 ---- said
 note: data/empty_groups.csv read as CSV: 30 rows × 8 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 11 values of y read as NA: 11 empty cells (line 1)
@@ -795,7 +794,7 @@ plot: g, y
   y      count   linear   -0.25 to 5.25   0, 1, 2, 3, 4, 5
 
   layer   mark        data   marks   settings
-      1   histogram   g          9   3 bins of 1.53333 from 2.2
+      1   histogram   g          9   3 bins of 1.533333 from 2.2
 
 panels: 4 by place: a, b, c, d
 ---- said

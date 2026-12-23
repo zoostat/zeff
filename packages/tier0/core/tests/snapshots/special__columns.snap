@@ -3,7 +3,7 @@ source: packages/tier0/core/tests/special.rs
 expression: "format!(\"{stdout}---\\n{}\", without_format_notes(&stderr))"
 ---
 Column<Float>: 5 values
-1.77245
+1.772454
 NA
 24
 NA
@@ -12,7 +12,7 @@ Column<Float>: 5 values
 6
 NA
 Inf
-2.4329e+18
+2.432902e+18
 NA
 Column<Float>: 5 values
 3
@@ -21,15 +21,15 @@ NA
 190
 NA
 Column<Float>: 5 values
-1.33333
+1.333333
 NA
-0.0333333
+0.03333333
 NA
 NA
 Column<Float>: 5 values
-0.572365
+0.5723649
 Inf
-3.17805
+3.178054
 Inf
 NA
 ---

@@ -73,14 +73,14 @@ weibull distribution: shape = 1.5, scale = 2
 > w.pdf(1)
 > w.cdf(1)
 > w.quantile(0.5)
-0.372392
-0.297811
+0.3723917
+0.2978115
 1.56644
 
 // The share still running at the scale is e^(−1), whatever the shape.
 > w.cdf(2, upper: true)
-0.367879
+0.3678794
 
 // A scale of one, when none is given.
 > dist.weibull(shape: 0.5).quantile(0.9)
-5.3019
+5.301898

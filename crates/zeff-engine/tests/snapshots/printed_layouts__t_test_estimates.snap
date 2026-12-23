@@ -4,24 +4,28 @@ expression: stdout
 ---
 frame: 2 rows × 9 variables
 
-      term                         estimate   std_error   statistic        df   df2       p_value   ci_lower
-  1   difference (male − female)    3.75194    0.205332     18.2726   18093.9    NA   6.32626e-74    3.34947
-  2   Hedges' g                    0.269885    0.014898          NA        NA    NA            NA   0.240686
+      term                          estimate    std_error   statistic         df   df2        p_value    ci_lower
+  1   difference (male − female)    3.751942    0.2053321    18.27256   18093.93    NA   6.326262e-74    3.349472
+  2   Hedges' g                    0.2698851   0.01489802          NA         NA    NA             NA   0.2406855
 
-      ci_upper
-  1    4.15441
-  2   0.299085
+       ci_upper
+  1    4.154413
+  2   0.2990847
 true
 frame: 1 row × 9 variables
 
       term                     estimate   std_error   statistic      df   df2   p_value   ci_lower   ci_upper
-  1   difference (mean − 20)    7.36954    0.103972     70.8802   18200    NA         0    7.16574    7.57333
+  1   difference (mean − 20)   7.369537   0.1039718    70.88016   18200    NA         0   7.165742   7.573331
 frame: 2 rows × 9 variables
 
-      term                         estimate   std_error   statistic      df   df2       p_value   ci_lower   ci_upper
-  1   difference (male − female)    3.75194    0.206177     18.1977   18199    NA   2.40529e-73    3.34782    4.15607
-  2   Hedges' g                    0.269885    0.014898          NA      NA    NA            NA   0.240686   0.299085
+      term                          estimate    std_error   statistic      df   df2        p_value    ci_lower
+  1   difference (male − female)    3.751942    0.2061766    18.19771   18199    NA   2.405287e-73    3.347817
+  2   Hedges' g                    0.2698851   0.01489802          NA      NA    NA             NA   0.2406855
+
+       ci_upper
+  1    4.156068
+  2   0.2990847
 frame: 1 row × 9 variables
 
-      term                          estimate   std_error   statistic   df   df2     p_value    ci_lower    ci_upper
-  1   difference (before − after)      -0.46    0.191311    -2.40446    4    NA   0.0739977   -0.991165   0.0711652
+      term                          estimate   std_error   statistic   df   df2      p_value     ci_lower     ci_upper
+  1   difference (before − after)      -0.46   0.1913113   -2.404459    4    NA   0.07399775   -0.9911652   0.07116522

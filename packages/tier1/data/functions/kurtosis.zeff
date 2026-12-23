@@ -33,15 +33,15 @@
 /// example: The kurtosis of the wages, as excess over the normal distribution: positive, for tails heavier than the normal. The warning counts the rows with no wage.
 /// > let wages = dataset(wages)
 /// > wages.kurtosis(wage)
-/// 4.18959
+/// 4.189594
 /// warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 /// example: The plain form with the 3 left in, as Stata reports it.
 /// > wages.kurtosis(wage, excess: false, adjusted: false)
-/// 7.18811
+/// 7.188113
 /// warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 /// example: The logarithm of a wage is near the normal: an excess near 0.
 /// > wages.add(lwage = log(wage)).kurtosis(lwage)
-/// -0.0532942
+/// -0.05329424
 /// warning[W0201]: 211 rows with NA in lwage were skipped (line 4)
 fn kurtosis(data: Frame, var: Var, excess: Bool = true, adjusted: Bool = true) -> Float {
     let centre = data.mean(var)

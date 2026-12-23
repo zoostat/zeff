@@ -4,9 +4,9 @@ expression: text
 ---
 plot: u, wage against year
 
-  axis   title           scale    limits                breaks
-  x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   -3.35374 to 70.4286   0, 20, 40, 60
+  axis   title           scale    limits                  breaks
+  x      Calendar year   linear   2009.45 to 2021.55      2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   -3.353745 to 70.42864   0, 20, 40, 60
 
   aesthetic   title          scale      values    shown as
   fill        Union member   category   no, yes   orange, sky blue
@@ -26,9 +26,9 @@ plot: u, wage against year
       1   area   u         24   alpha 1, position fill, 2 areas
 plot: u, wage against year
 
-  axis   title           scale    limits                breaks
-  x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   -3.35374 to 70.4286   0, 20, 40, 60
+  axis   title           scale    limits                  breaks
+  x      Calendar year   linear   2009.45 to 2021.55      2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   -3.353745 to 70.42864   0, 20, 40, 60
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -38,9 +38,9 @@ plot: u, wage against year
       2   lines   u         24   color by union, width 1, 2 lines
 plot: wage against year
 
-  axis   title           scale    limits                breaks
-  x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   -3.35374 to 70.4286   0, 20, 40, 60
+  axis   title           scale    limits                  breaks
+  x      Calendar year   linear   2009.45 to 2021.55      2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   -3.353745 to 70.42864   0, 20, 40, 60
 
   aesthetic   title          scale      values    shown as
   fill        Union member   category   no, yes   orange, sky blue
@@ -49,9 +49,9 @@ plot: wage against year
       1   area   the frame      22   alpha 0.6, position stack, 4 areas
 plot: m, wage against year
 
-  axis   title           scale    limits                breaks
-  x      Calendar year   linear   2009.45 to 2021.55    2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   -1.62215 to 34.0652   0, 10, 20, 30
+  axis   title           scale    limits                  breaks
+  x      Calendar year   linear   2009.45 to 2021.55      2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   -1.622152 to 34.06518   0, 10, 20, 30
 
   layer   mark   data   marks   settings
       1   area   m         12   alpha 0.6, position stack, 1 area

@@ -185,23 +185,23 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 
 type 1 sums of squares: each term adjusted for the terms above it, so the order of the terms matters
 partial eta squared = SS / (SS + SS residual), N = 530
-0.723769
+0.7237688
 6
 5
-0.651082
+0.6510819
 12
 NA
 frame: 8 rows × 9 variables
 
-      term                        estimate   std_error   statistic   df   df2    p_value   ci_lower   ci_upper
-  1   a                                 NA          NA     0.28427    2     5   0.763962         NA         NA
-  2   b                                 NA          NA     1.19493    1     5   0.324183         NA         NA
-  3   x                                 NA          NA    0.234325    1     5   0.648793         NA         NA
-  4   a:b                               NA          NA     1.00953    2     5   0.428279         NA         NA
-  5   partial eta squared (a)     0.102099          NA          NA   NA    NA         NA         NA         NA
-  6   partial eta squared (b)     0.192889          NA          NA   NA    NA         NA         NA         NA
-  7   partial eta squared (x)     0.044767          NA          NA   NA    NA         NA         NA         NA
-  8   partial eta squared (a:b)   0.287654          NA          NA   NA    NA         NA         NA         NA
+      term                          estimate   std_error   statistic   df   df2     p_value   ci_lower   ci_upper
+  1   a                                   NA          NA   0.2842703    2     5   0.7639616         NA         NA
+  2   b                                   NA          NA    1.194934    1     5   0.3241831         NA         NA
+  3   x                                   NA          NA   0.2343252    1     5   0.6487926         NA         NA
+  4   a:b                                 NA          NA    1.009532    2     5   0.4282791         NA         NA
+  5   partial eta squared (a)      0.1020987          NA          NA   NA    NA          NA         NA         NA
+  6   partial eta squared (b)      0.1928889          NA          NA   NA    NA          NA         NA         NA
+  7   partial eta squared (x)     0.04476703          NA          NA   NA    NA          NA         NA         NA
+  8   partial eta squared (a:b)    0.2876544          NA          NA   NA    NA          NA         NA         NA
 NA
 anova: factorial, type 2, y ~ a * b + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
@@ -318,15 +318,15 @@ type 3 sums of squares: each term adjusted for every other term, the categories 
 partial epsilon squared = (SS − df × MS residual) / (SS + SS residual), N = 18,201
 frame: 8 rows × 9 variables
 
-      term                              estimate   std_error   statistic   df   df2    p_value   ci_lower   ci_upper
-  1   a                                       NA          NA     0.28427    2     5   0.763962         NA         NA
-  2   b                                       NA          NA     1.19493    1     5   0.324183         NA         NA
-  3   x                                       NA          NA    0.234325    1     5   0.648793         NA         NA
-  4   a:b                                     NA          NA     1.00953    2     5   0.428279         NA         NA
-  5   partial epsilon squared (a)      -0.257062          NA          NA   NA    NA         NA         NA         NA
-  6   partial epsilon squared (b)      0.0314667          NA          NA   NA    NA         NA         NA         NA
-  7   partial epsilon squared (x)       -0.14628          NA          NA   NA    NA         NA         NA         NA
-  8   partial epsilon squared (a:b)   0.00271611          NA          NA   NA    NA         NA         NA         NA
+      term                               estimate   std_error   statistic   df   df2     p_value   ci_lower   ci_upper
+  1   a                                        NA          NA   0.2842703    2     5   0.7639616         NA         NA
+  2   b                                        NA          NA    1.194934    1     5   0.3241831         NA         NA
+  3   x                                        NA          NA   0.2343252    1     5   0.6487926         NA         NA
+  4   a:b                                      NA          NA    1.009532    2     5   0.4282791         NA         NA
+  5   partial epsilon squared (a)      -0.2570619          NA          NA   NA    NA          NA         NA         NA
+  6   partial epsilon squared (b)      0.03146667          NA          NA   NA    NA          NA         NA         NA
+  7   partial epsilon squared (x)      -0.1462796          NA          NA   NA    NA          NA         NA         NA
+  8   partial epsilon squared (a:b)   0.002716108          NA          NA   NA    NA          NA         NA         NA
 anova: factorial, type 2, y ~ a * b + x
 each row tests H0: the population effect of the term is zero, against H1: it is not
 

@@ -65,7 +65,7 @@ plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
-  y      Hourly wage   linear     -3.91095 to 159.831
+  y      Hourly wage   linear     -3.910954 to 159.831
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -77,7 +77,7 @@ plot: wage against industry
 
   axis   title      scale      limits
   x      Industry   category   0.4 to 12.6
-  y      wage       linear     21.9672 to 30.52
+  y      wage       linear     21.96716 to 30.52003
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more

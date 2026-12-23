@@ -463,9 +463,9 @@ fn the_factors_of_vif_are_computed_in_zeff_from_the_design() {
             "{call}: {found:?} against {kept:?}"
         );
         for (value, (term, wanted)) in found.iter().zip(&kept) {
-            // The script prints six significant digits.
+            // The script prints seven significant digits.
             assert!(
-                (value - wanted).abs() <= 1e-5 * wanted.abs(),
+                (value - wanted).abs() <= 1e-6 * wanted.abs(),
                 "{call} / {term}: {value} in Zeff against {wanted}"
             );
         }

@@ -27,22 +27,22 @@ word, `"educ:female"`.
 > m.n_obs()
 > m.vcov()
 > m.fit_measures()
-2.08141
-0.0405032
-2.00202
-2.1608
+2.081409
+0.04050316
+2.002019
+2.160799
 18179
 vcov: classical
 
-  term          (intercept)          educ         exper
-  (intercept)       0.41974    -0.0247777   -0.00507528
-  educ           -0.0247777    0.00164051   0.000175942
-  exper         -0.00507528   0.000175942   0.000179329
-log_likelihood: -72198.2
-aic: 144404
-bic: 144436
-r_squared: 0.161905
-adjusted: 0.161813
+  term           (intercept)           educ          exper
+  (intercept)      0.4197398    -0.02477769   -0.005075284
+  educ           -0.02477769    0.001640506   0.0001759423
+  exper         -0.005075284   0.0001759423   0.0001793289
+log_likelihood: -72198.16
+aic: 144404.3
+bic: 144435.6
+r_squared: 0.1619054
+adjusted: 0.1618131
 
 ## What it uses
 coef

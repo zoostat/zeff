@@ -85,7 +85,7 @@ warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 > wages.aggregate(median = median(wage), mean = mean(wage))
 frame: 1 row × 2 variables
 
-      median      mean
-  1    24.35   27.3695
+      median       mean
+  1    24.35   27.36954
 warning[W0201]: 211 rows with NA in wage were skipped (line 5)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)

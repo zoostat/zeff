@@ -63,14 +63,14 @@ std_errors, ci, estimates, vcov
 // The coefficients of a regression, by term.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.coef()
-(intercept) => 1.89982
-educ => 0.0760082
-exper => 0.02202
+(intercept) => 1.899822
+educ => 0.07600825
+exper => 0.02202001
 female => -0.132924
 
 // One of them in a computation: the wage gain, in per cent, of a year of schooling.
 > 100 * (exp(m.coef(educ)) - 1)
-7.89715
+7.897147
 
 // A level of a category, named as the table prints it.
 > dataset(wages).reg(log(wage) ~ educ + industry).coef(term: "industry=Retail")

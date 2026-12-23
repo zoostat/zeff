@@ -83,9 +83,9 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 > wages.aggregate(mean = mean(wage), se = sd(wage) / sqrt(n() - n_missing(wage)), by: female)
 frame: 2 rows × 3 variables
 
-      female      mean         se
-  1   male     29.1889   0.152716
-  2   female    25.437   0.137255
+      female       mean          se
+  1   male     29.18892   0.1527162
+  2   female   25.43698   0.1372553
 warning[W0201]: 211 rows with NA in wage were skipped (line 7)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 7)
 

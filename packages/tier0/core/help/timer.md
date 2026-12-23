@@ -65,5 +65,5 @@ note: elapsed time 0.000 s (line 2)
 
 // The value comes back unchanged, so the call can stand wherever the expression could.
 > timer(sqrt(2))
-1.41421
+1.414214
 note: elapsed time 0.000 s (line 3)

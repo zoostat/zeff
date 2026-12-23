@@ -480,7 +480,7 @@ The rules of this section settle what language specifications usually settle and
 
 | Value | Printed as |
 | --- | --- |
-| `Int`, `Float` | An Int in full; a Float to six significant digits with trailing zeros dropped, in exponent form below 1e-4 and from 1e15 (`0.975002`, `4.90671e-198`), as R and Stata print; `to(x, Str)` and CSV writing keep the shortest text that reads back to the same value; `-0.0` prints as `0`; `NA`, `Inf` and `-Inf` as written; no locale, no thousands separator unless `format(x, big_mark:)` asks |
+| `Int`, `Float` | An Int in full; a Float to seven significant digits with trailing zeros dropped, in exponent form below 1e-4 and from 1e15 (`0.9750021`, `4.906714e-198`), as R prints at its default, and from ten million as the nearest whole number with every digit before the point (zeff_open_decisions.md, #334); `to(x, Str)` and CSV writing keep the shortest text that reads back to the same value; `-0.0` prints as `0`; `NA`, `Inf` and `-Inf` as written; no locale, no thousands separator unless `format(x, big_mark:)` asks |
 | `Str`, `Bool`, `Date`, `DateTime` | The value itself; dates in ISO 8601 |
 | Frame | Its `describe` header and first ten rows (section 3.1) |
 | `Column<T>` | Its type and length on one line (`Column<Float>: 5 values`), then its values as a list prints them: one per line, up to 20, then the count of the rest; the values of an opaque column print as the opaque row below says |

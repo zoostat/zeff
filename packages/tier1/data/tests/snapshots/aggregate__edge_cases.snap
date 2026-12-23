@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/data/tests/aggregate.rs
-assertion_line: 162
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
 frame: 2 rows × 4 variables
@@ -10,11 +9,11 @@ frame: 2 rows × 4 variables
   2   2021    26.5       4      4
 frame: 4 rows × 4 variables
 
-      firm     avg    spread        se
-  1      1       9         1   0.57735
-  2      2   11.75   1.06066      0.75
-  3      3      NA        NA        NA
-  4     NA       4        NA        NA
+      firm     avg    spread          se
+  1      1       9         1   0.5773503
+  2      2   11.75   1.06066        0.75
+  3      3      NA        NA          NA
+  4     NA       4        NA          NA
 frame: 6 rows × 4 variables
 
       firm   year    avg   rows
@@ -71,27 +70,27 @@ frame: 3 rows × 3 variables
   3   NA       3          3
 frame: 2 rows × 3 variables
 
-      g    spread       half
-  1   1   1.41421   0.707107
-  2   2   2.82843    1.41421
+      g     spread        half
+  1   1   1.414214   0.7071068
+  2   2   2.828427    1.414214
 frame: 11 rows × 4 variables
 
-       industry              m         s   rows
-   1   Agriculture       38.42   7.16645     51
-   2   Utilities       39.7929   8.92373     14
-   3   Construction    36.8712   6.92159     74
-   4   Manufacturing   38.1421   8.11706    107
-   5   Retail          36.5264   8.48623    125
-   6   Transport       37.3793   9.66667     29
-   7   Finance         38.9408   6.76761     98
-   8   Services        37.8627   8.69408    126
-   9   Education       38.2133   7.98809     75
-  10   Health          38.1856   7.73291    139
+       industry               m          s   rows
+   1   Agriculture        38.42   7.166447     51
+   2   Utilities       39.79286   8.923734     14
+   3   Construction    36.87123   6.921594     74
+   4   Manufacturing   38.14206   8.117057    107
+   5   Retail           36.5264   8.486233    125
+   6   Transport       37.37931   9.666672     29
+   7   Finance         38.94082   6.767613     98
+   8   Services         37.8627   8.694078    126
+   9   Education       38.21333   7.988088     75
+  10   Health          38.18561   7.732911    139
   … and 1 more row
 frame: 1 row × 4 variables
 
-            m         s   rows         se
-  1   37.7723   7.94349    898   0.265078
+             m          s   rows          se
+  1   37.77232   7.943489    898   0.2650776
 ---
 warning[W0201]: 1 row with NA in revenue was skipped (line 2)
 warning[W0201]: all 1 rows have NA in revenue: the result is NA (line 3)

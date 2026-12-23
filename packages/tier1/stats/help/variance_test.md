@@ -187,4 +187,4 @@ note: 26 rows with NA in wage dropped (line 6)
 
 // And the p-value.
 > t.p_values()
-0.00196106
+0.001961065

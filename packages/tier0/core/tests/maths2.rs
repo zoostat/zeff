@@ -76,7 +76,7 @@ const PYTHON: &str = "maths.json";
 const R: &str = "r/maths.json";
 
 /// What the record says of a comparison of printed figures, which agree or do not.
-const PRINTED: &str = "the values printed, at their six digits";
+const PRINTED: &str = "the values printed, at their seven digits";
 
 const FUNCTIONS: [&str; 13] = [
     "exp", "log", "log2", "log10", "log1p", "expm1", "sin", "cos", "tan", "asin", "acos", "atan",
@@ -126,7 +126,9 @@ fn every_function_prints_the_exact_reference_on_the_whole_grid() {
             assert_eq!(lines[i], shown(expected[i]), "log({x}, base: {base})");
         }
         zeff_validation::check("log", PYTHON, "Python's grid").agreed(
-            &format!("log(x, base: {base}) printed, at its six digits, against the file's {name}"),
+            &format!(
+                "log(x, base: {base}) printed, at its seven digits, against the file's {name}"
+            ),
             grid.len(),
         );
     }
@@ -150,7 +152,7 @@ fn every_function_prints_the_exact_reference_on_the_whole_grid() {
 }
 
 #[test]
-fn every_function_agrees_with_r_at_six_digits() {
+fn every_function_agrees_with_r_as_printed() {
     let r = reference("tests/reference/r/maths.json");
     let grid: Vec<&str> = r["grid"]
         .as_array()
@@ -171,18 +173,18 @@ fn every_function_agrees_with_r_at_six_digits() {
             .collect();
         let lines = printed(&expressions);
         for (i, x) in grid.iter().enumerate() {
-            // R's values are stored with 15 digits and Zeff prints 6: a display tie could differ
+            // R's values are stored with 15 digits and Zeff prints 7: a display tie could differ
             // in the last digit, so the comparison is numeric.
             let (a, b) = (parse(&lines[i]), parse(&shown(expected[i])));
             let close = match (a, b) {
                 (None, None) => true,
-                (Some(a), Some(b)) => a == b || (a - b).abs() <= 2e-5 * a.abs().max(b.abs()),
+                (Some(a), Some(b)) => a == b || (a - b).abs() <= 2e-6 * a.abs().max(b.abs()),
                 _ => false,
             };
             assert!(close, "{name}({x}): Zeff {} R {}", lines[i], expected[i]);
         }
         zeff_validation::check(name, R, "R's grid").agreed(
-            "the values printed, at their six digits, a display tie apart at most",
+            "the values printed, at their seven digits, a display tie apart at most",
             grid.len(),
         );
     }
@@ -207,9 +209,9 @@ fn scalars_and_the_edges_of_section_4_1() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "1\n2.71828\nNA\n0\n1\n3\n3\n4\nNA\nNA\n\
+        "1\n2.718282\nNA\n0\n1\n3\n3\n4\nNA\nNA\n\
          3\n-2\n0\n1e-10\n0\n1e-10\n\
-         0\n1\n0\n1.5708\n0\n0.785398\n0.785398\n3.14159\n0\nNA\n1.5708\n"
+         0\n1\n0\n1.570796\n0\n0.7853982\n0.7853982\n3.141593\n0\nNA\n1.570796\n"
     );
     assert_eq!(stderr, "");
     // The warnings of section 4.1 on scalars.
@@ -220,7 +222,7 @@ fn scalars_and_the_edges_of_section_4_1() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "-Inf\nNA\nInf\nNA\nNA\n-Inf\nNA\n-Inf\nNA\nNA\nNA\nNA\nNA\nNA\nInf\n0\n1.5708\n"
+        "-Inf\nNA\nInf\nNA\nNA\n-Inf\nNA\n-Inf\nNA\nNA\nNA\nNA\nNA\nNA\nInf\n0\n1.570796\n"
     );
     insta::assert_snapshot!("scalar_warnings", stderr);
 }
@@ -233,12 +235,12 @@ fn columns_apply_row_by_row_and_count_their_warnings() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Float>: 3 values\n3.68888\n3.55535\nNA\n\
-         Column<Float>: 3 values\n1\n2.71828\n7.38906\n\
-         Column<Float>: 3 values\n0.529317\n0.497343\nNA\n\
-         Column<Float>: 3 values\n1.60944\n-Inf\nNA\n\
-         Column<Float>: 3 values\n-Inf\nNA\n0.892095\n\
-         Column<Float>: 3 values\n-1.5708\n0\n1.5708\n"
+        "Column<Float>: 3 values\n3.688879\n3.555348\nNA\n\
+         Column<Float>: 3 values\n1\n2.718282\n7.389056\n\
+         Column<Float>: 3 values\n0.5293171\n0.4973427\nNA\n\
+         Column<Float>: 3 values\n1.609438\n-Inf\nNA\n\
+         Column<Float>: 3 values\n-Inf\nNA\n0.8920946\n\
+         Column<Float>: 3 values\n-1.570796\n0\n1.570796\n"
     );
     insta::assert_snapshot!("column_warnings", without_format_notes(&stderr));
     let (code, stdout, stderr) = go(
@@ -249,10 +251,10 @@ fn columns_apply_row_by_row_and_count_their_warnings() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Float>: 3 values\n0.841471\nNA\n0.909297\n\
-         Column<Float>: 3 values\n2.71828\n0\n7.38906\n\
-         Column<Float>: 3 values\n0.785398\n1.5708\n-1.5708\n\
-         Column<Float>: 3 values\n0.405465\nNA\nNA\n\
+        "Column<Float>: 3 values\n0.841471\nNA\n0.9092974\n\
+         Column<Float>: 3 values\n2.718282\n0\n7.389056\n\
+         Column<Float>: 3 values\n0.7853982\n1.570796\n-1.570796\n\
+         Column<Float>: 3 values\n0.4054651\nNA\nNA\n\
          Column<Float>: 0 values\n[]\n\
          Column<Float>: 0 values\n[]\n\
          Column<Float>: 3 values\nNA\nNA\nNA\n"
@@ -465,17 +467,17 @@ fn the_edge_cases_one_by_one() {
             "atan",
             "infinity",
             "atan(Inf)",
-            "1.5708",
+            "1.570796",
             QUIET,
-            "a quarter turn, 1.5708, and no message",
+            "a quarter turn, 1.570796, and no message",
         ),
         (
             "atan",
             "minus infinity",
             "atan(-Inf)",
-            "-1.5708",
+            "-1.570796",
             QUIET,
-            "a quarter turn back, -1.5708, and no message",
+            "a quarter turn back, -1.570796, and no message",
         ),
         ("atan2", "a missing value", "atan2(NA, 1)", "NA", QUIET, NA),
         (
@@ -490,9 +492,9 @@ fn the_edge_cases_one_by_one() {
             "atan2",
             "both arguments infinite",
             "atan2(Inf, Inf)",
-            "0.785398",
+            "0.7853982",
             QUIET,
-            "an eighth of a turn, 0.785398, and no message",
+            "an eighth of a turn, 0.7853982, and no message",
         ),
     ];
     for (function, case, expression, prints, message, outcome) in cases {

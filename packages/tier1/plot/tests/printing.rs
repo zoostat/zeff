@@ -228,10 +228,10 @@ fn a_position_mapped_from_an_expression_reads_sensibly_as_text() {
     // rows and exper^2 18,390; the 26 wages above 100 are all complete.
     for line in [
         "plot: w, log(wage) against educ\n",
-        "  y      log(wage)            linear   1.07304 to 5.2147   2, 3, 4, 5\n",
+        "  y      log(wage)            linear   1.073041 to 5.2147   2, 3, 4, 5\n",
         "      1   points   w      18,201   size 4.5, alpha 1\n",
         "note: 211 rows with NA in log(wage) dropped (line 2)\n",
-        "  y      wage / hours         linear   -0.169223 to 5.72676   0, 1, 2, 3, 4, 5\n",
+        "  y      wage / hours         linear   -0.1692228 to 5.726756   0, 1, 2, 3, 4, 5\n",
         "      1   points   w      18,167   size 4.5, alpha 1\n",
         "note: 245 rows with NA in wage / hours dropped (line 3)\n",
         "  y      exper^2              linear   -64.8 to 1360.8   0, 200, 400, 600, 800, 1000, 1200\n",
@@ -300,7 +300,7 @@ fn a_constant_of_core_in_an_expression_is_its_value() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(stderr, "");
     assert!(
-        stdout.contains("  y      r * PI   linear   2.82743 to 9.73894   3, 4, 5, 6, 7, 8, 9\n"),
+        stdout.contains("  y      r * PI   linear   2.827433 to 9.738937   3, 4, 5, 6, 7, 8, 9\n"),
         "{stdout}"
     );
     assert!(
@@ -1189,9 +1189,9 @@ fn lines_read_sensibly_as_text() {
     // a wage, in six lines, with limits 11.4635 and 65.5065.
     for line in [
         "  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020\n",
-        "  y      wage            linear   21.9191 to 32.9442   22, 24, 26, 28, 30, 32\n",
+        "  y      wage            linear   21.91915 to 32.94417   22, 24, 26, 28, 30, 32\n",
         "      1   lines   m         12   width 1, 1 line\n",
-        "  y      wage            linear   21.131 to 37.1199    25, 30, 35\n",
+        "  y      wage            linear   21.13096 to 37.11989   25, 30, 35\n",
         "  color       Union member   category   no, yes   orange, sky blue\n",
         "  linetype    Union member   category   no, yes   solid, dashed\n",
         "      2   lines    u         24   width 1, linetype by union, 2 lines\n",
@@ -1480,11 +1480,11 @@ fn areas_and_bands_read_sensibly_as_text() {
     // -1.622151515 and 34.065181818, and on the 24 means by union membership, in two
     // groups of twelve, -1.819656069 and 38.212777457.
     for line in [
-        "  y      wage            linear   20.7926 to 34.4123   22, 24, 26, 28, 30, 32, 34\n",
+        "  y      wage            linear   20.79264 to 34.41232   22, 24, 26, 28, 30, 32, 34\n",
         "      1   ribbon   m         12   low wage - 2 * se, high wage + 2 * se, alpha 0.3, 1 band\n",
-        "  y      wage            linear   -1.62215 to 34.0652   0, 10, 20, 30\n",
+        "  y      wage            linear   -1.622152 to 34.06518   0, 10, 20, 30\n",
         "      1   area   m         12   alpha 0.6, 1 area\n",
-        "  y      wage            linear   -1.81966 to 38.2128   0, 10, 20, 30\n",
+        "  y      wage            linear   -1.819656 to 38.21278   0, 10, 20, 30\n",
         "  fill        Union member   category   no, yes   orange, sky blue\n",
         "      1   area    u         24   alpha 0.6, 2 areas\n",
         "      1   area    u         24   fill grey, alpha 0.2, 2 areas\n",
@@ -1596,7 +1596,7 @@ fn stacked_areas_read_sensibly_as_text() {
     // union membership, which stacks them, has limits -3.353744987 and 70.428644725, and
     // `position = "fill"` has -0.05 and 1.05.
     for line in [
-        "  y      wage            linear   -3.35374 to 70.4286   0, 20, 40, 60\n",
+        "  y      wage            linear   -3.353745 to 70.42864   0, 20, 40, 60\n",
         "      1   area   u         24   alpha 0.6, position stack, 2 areas\n",
         "  y      wage            linear   -0.05 to 1.05        0, 0.2, 0.4, 0.6, 0.8, 1\n",
         "      1   area   u         24   alpha 1, position fill, 2 areas\n",
@@ -2082,7 +2082,7 @@ fn tiles_read_sensibly_as_text() {
         "  fill        kind    category   a, b, NA   orange, sky blue, grey\n",
         "      1   tile   g          6   fill steelblue, alpha 1\n",
         "  x      Calendar year   linear     2008.9 to 2022.1\n",
-        "  fill        wage    linear   19.1973 to 39.4162   viridis, dark purple to yellow\n",
+        "  fill        wage    linear   19.19727 to 39.41615   viridis, dark purple to yellow\n",
         "      1   tile   m        144   alpha 1\n",
     ] {
         assert!(text.contains(line), "{line}\n{text}");
@@ -2241,15 +2241,15 @@ fn the_scales_of_the_axes_read_sensibly_as_text() {
     // 165.5834864437. The breaks of the log axis are the engine's own, 5, 10, 20, 50 and
     // 100, where ggplot2 writes 3, 10, 30 and 100.
     for line in [
-        "  y      sales   log      2.09351 to 5732.01   10, 100, 1000\n",
+        "  y      sales   log      2.093507 to 5732.01   10, 100, 1000\n",
         "  y      sales   sqrt     0 to 4410    0, 1000, 2000, 3000, 4000\n",
         "  x      year    linear   0 to 6     1, 3, 5\n",
         "  y      sales   linear   0 to 300   0, 50, 100, 150, 200, 250, 300\n",
         "note: 1 mark beyond the limits of the `y` axis is cut off at the edge of the panel (line 6)\n",
         "  y      loss    linear   -2.35 to 4   none, two, four\n",
         "  y      sales   linear   1 to 10000     2000, 4000, 6000, 8000, 10000\n",
-        "  y      Hourly wage          log      2.92426 to 183.957   5, 10, 20, 50, 100\n",
-        "  y      Hourly wage          sqrt    1.83749 to 165.583   50, 100, 150\n",
+        "  y      Hourly wage          log      2.924258 to 183.9567   5, 10, 20, 50, 100\n",
+        "  y      Hourly wage          sqrt    1.837486 to 165.5835   50, 100, 150\n",
         "  x      Union member   linear   -0.05 to 1.05       no, yes\n",
     ] {
         assert!(text.contains(line), "{line}\n{text}");
@@ -2805,7 +2805,7 @@ fn a_mapping_computes_the_functions_written_in_zeff_as_add_does() {
     );
     let text = printed(&script);
     for line in [
-        "  y      logit(share)   linear   -2.41695 to 2.41695   -2, -1, 0, 1, 2\n",
+        "  y      logit(share)   linear   -2.416947 to 2.416947   -2, -1, 0, 1, 2\n",
         "  y      fill_missing(s, \"none\")   category   0.4 to 3.6      a, b, none\n",
         "warning[W0204]: log of zero gave -Inf in 1 row (line 2)\n",
     ] {
@@ -2885,7 +2885,7 @@ fn a_mapping_computes_a_case_as_add_does() {
     );
     let text = printed(&script);
     for line in [
-        "  y      case { … }           linear   -1.2935 to 104.823   0, 20, 40, 60, 80, 100\n",
+        "  y      case { … }           linear   -1.2935 to 104.8235   0, 20, 40, 60, 80, 100\n",
         "  x      case { … }    category   0.4 to 3.6          less, more, school\n",
         "warning[W0208]: 6,451 rows matched no arm of the `case` and are NA (line 4)\n",
     ] {

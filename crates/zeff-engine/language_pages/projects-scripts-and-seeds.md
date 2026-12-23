@@ -17,13 +17,13 @@ script. The same seed and the same script give the same draws on every machine.
 > draw(dist.normal(), 3)
 > draw(dist.normal(), 3)
 Column<Float>: 3 values
--2.32415
--0.732059
--1.13161
+-2.324146
+-0.7320594
+-1.131608
 Column<Float>: 3 values
--0.257455
--0.197758
-0.156306
+-0.2574552
+-0.1977576
+0.1563063
 
 ## Rules worth knowing
 - `zeff run` runs `scripts/main.zeff`, or the script named. Each script is a program of its own, and scripts do not include one another.

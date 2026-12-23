@@ -16,8 +16,8 @@ F(1, 2,387) = 90.24   p < 0.001
 decision at α = 0.05: reject H0 (p < 0.001)
 95% confidence set for the coefficient of training: from 3.7492 to 5.4380
 Anderson–Rubin test on the instrument offer, valid however weak the instruments
-3.76049
-5.44481
+3.760492
+5.444812
 
 ## a fit by reg has no such test
 let staff = dataset(staff)

@@ -21,9 +21,9 @@ axes, its mappings and its layers.
 >     .labels(title: "Pay and schooling, 2019", y: "Hourly wage, log scale")
 plot: w, wage against educ
 
-  axis   title                    scale    limits               breaks
-  x      Years of schooling       linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage, log scale   log      4.67439 to 121.273   5, 10, 20, 50, 100
+  axis   title                    scale    limits                 breaks
+  x      Years of schooling       linear   7.4 to 20.6            8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage, log scale   log      4.674388 to 121.2732   5, 10, 20, 50, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue

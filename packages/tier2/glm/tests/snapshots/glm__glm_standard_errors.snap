@@ -84,8 +84,8 @@ log-likelihood -10,930.42, AIC 21,890.84, McFadden R² 0.050
 deviance 21,860.84 on 18,375 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 0.081758
--0.0835924
-0.236893
+-0.08359239
+0.2368931
 note: 3 of the 3,911 clusters hold one observation (line 2)
 
 ====

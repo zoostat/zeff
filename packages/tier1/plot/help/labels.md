@@ -118,9 +118,9 @@ plot, legend, scale, export
 note: 26 rows with NA in wage dropped (line 2)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -136,9 +136,9 @@ caption: Source: the wages data built into Zeff.
 > p.labels(x: "Years of schooling completed", y: "Wage for an hour", color: "Member of a union")
 plot: w, wage against educ
 
-  axis   title                          scale    limits              breaks
-  x      Years of schooling completed   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Wage for an hour               linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                          scale    limits               breaks
+  x      Years of schooling completed   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Wage for an hour               linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title               scale      values    shown as
   color       Member of a union   category   no, yes   orange, sky blue
@@ -150,9 +150,9 @@ plot: w, wage against educ
 > p.labels(x: "", y: "")
 plot: w, wage against educ
 
-  axis   title   scale    limits              breaks
-  x              linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y              linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title   scale    limits               breaks
+  x              linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y              linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -167,9 +167,9 @@ plot: w, wage against educ
 >     .labels(size: "Hours in a week", shape: "Sex of the worker")
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title               scale      values         shown as
   size        Hours in a week     sqrt       0 to 62.6      by area, up to 18 across

@@ -26,7 +26,7 @@ A term omitted as collinear has neither row nor column.
 ## Details
 The matrix is the one the fit's standard errors are the square roots of: σ²(XᵀX)⁻¹ under
 classical errors, the sandwich of the scores and the bread under robust, HC2, HC3 and clustered
-errors, as `reg` describes. It is symmetric by construction and printed with six significant
+errors, as `reg` describes. It is symmetric by construction and printed with seven significant
 digits.
 
 ## A common mistake
@@ -60,18 +60,18 @@ std_errors, coef, export
 > m.vcov()
 vcov: classical
 
-  term           (intercept)           educ          exper         female
-  (intercept)    0.000487427   -2.81326e-05   -5.80141e-06   -2.11689e-05
-  educ          -2.81326e-05    1.86261e-06    1.99764e-07    6.01044e-10
-  exper         -5.80141e-06    1.99764e-07    2.03748e-07    7.60086e-08
-  female        -2.11689e-05    6.01044e-10    7.60086e-08    4.12635e-05
+  term            (intercept)            educ           exper          female
+  (intercept)    0.0004874274   -2.813259e-05   -5.801407e-06   -2.116893e-05
+  educ          -2.813259e-05     1.86261e-06    1.997638e-07    6.010444e-10
+  exper         -5.801407e-06    1.997638e-07    2.037478e-07    7.600859e-08
+  female        -2.116893e-05    6.010444e-10    7.600859e-08    4.126349e-05
 
 // The same model with robust errors has another matrix.
 > dataset(wages).reg(log(wage) ~ educ + exper + female, se: robust).vcov()
 vcov: robust (HC1)
 
-  term           (intercept)           educ          exper         female
-  (intercept)    0.000484403   -2.78593e-05   -5.75392e-06   -2.18671e-05
-  educ          -2.78593e-05     1.8374e-06    1.96794e-07    6.25402e-08
-  exper         -5.75392e-06    1.96794e-07     2.0393e-07    6.52698e-08
-  female        -2.18671e-05    6.25402e-08    6.52698e-08    4.12442e-05
+  term            (intercept)            educ           exper          female
+  (intercept)    0.0004844035   -2.785927e-05   -5.753916e-06   -2.186711e-05
+  educ          -2.785927e-05      1.8374e-06    1.967943e-07    6.254022e-08
+  exper         -5.753916e-06    1.967943e-07    2.039302e-07    6.526978e-08
+  female        -2.186711e-05    6.254022e-08    6.526978e-08    4.124422e-05

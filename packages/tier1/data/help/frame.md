@@ -81,4 +81,4 @@ frame: 2 rows × 1 variable
 > m.predict(newdata: frame(educ = [12, 16], exper = [10, 10]))
 Column<Float>: 2 values
 2.9664
-3.27044
+3.270441

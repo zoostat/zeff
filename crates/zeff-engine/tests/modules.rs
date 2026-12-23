@@ -61,7 +61,7 @@ fn use_brings_a_module_s_public_functions_into_the_script() {
         prints(
             "use functions::clean\nlet w = dataset(wages)\nw.share_missing(wage)\nquadruple(3)\nshare_missing(w, hours)\n"
         ),
-        "0.0114599\n12\n0.00190093\n"
+        "0.01145992\n12\n0.001900934\n"
     );
     // One function, and the full forms.
     assert_eq!(
@@ -98,7 +98,7 @@ fn a_function_of_the_script_sees_what_use_brought_in() {
         prints(
             "use functions::clean\n/// The share, in per cent.\nfn per_cent(d: Frame) -> Float { d.share_missing(wage) * 100 }\n/// Each, four times.\nfn fourfold(xs: List<Float>) -> List<Float> { map(xs, quadruple) }\ndataset(wages).per_cent()\nfourfold([1.0, 2])\n"
         ),
-        "1.14599\n4\n8\n"
+        "1.145992\n4\n8\n"
     );
     // The full forms, with and without `use`.
     assert_eq!(
@@ -141,7 +141,7 @@ fn a_function_of_the_script_sees_what_use_brought_in() {
         "use functions::tidy::share_missing\n/// The share.\nfn share(d: Frame) -> Float { share_missing(d) }\n/// The other.\nfn other(d: Frame) -> Float { clean::share_missing(d, wage) }\nlet w = dataset(wages)\nshare(w)\nother(w)\n",
     );
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-    assert_eq!(outcome.output.stdout, "0.5\n0.0114599\n");
+    assert_eq!(outcome.output.stdout, "0.5\n0.01145992\n");
     assert_eq!(
         error_code_with(
             &both,
@@ -282,7 +282,7 @@ fn names_that_clash_need_the_full_form() {
         "clean::share_missing(dataset(wages), wage)\ntidy::share_missing(dataset(wages))\n",
     );
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-    assert_eq!(outcome.output.stdout, "0.0114599\n0.5\n");
+    assert_eq!(outcome.output.stdout, "0.01145992\n0.5\n");
     // A function of the script and an imported one, whichever comes first (`use` may follow a
     // definition, which is not a statement).
     assert_eq!(
@@ -309,7 +309,7 @@ fn names_that_clash_need_the_full_form() {
         "use functions::mine\nlet w = dataset(wages)\nmine::mean(w, wage)\ndata::mean(w, educ)\n",
     );
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-    assert_eq!(outcome.output.stdout, "1\n13.4914\n");
+    assert_eq!(outcome.output.stdout, "1\n13.49136\n");
 }
 
 #[test]

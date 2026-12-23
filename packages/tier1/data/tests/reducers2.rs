@@ -49,7 +49,7 @@ fn number(json: &Json) -> f64 {
     }
 }
 
-/// A printed Float compared with a reference at the six digits printed.
+/// A printed Float compared with a reference at the seven digits printed.
 fn assert_printed(what: &str, printed: &str, expected: f64) {
     let want = format_float(expected);
     if printed == want {
@@ -57,7 +57,7 @@ fn assert_printed(what: &str, printed: &str, expected: f64) {
     }
     let got: f64 = printed.parse().unwrap_or(f64::NAN);
     assert!(
-        (got - expected).abs() <= 2e-5 * expected.abs().max(1e-300),
+        (got - expected).abs() <= 2e-6 * expected.abs().max(1e-300),
         "{what}: printed {printed}, reference {expected}"
     );
 }
@@ -88,7 +88,7 @@ fn record_printed(reference: &str, dataset: &str, expected: &[(String, f64)]) {
     }
     for (function, count) in figures {
         zeff_validation::check(&function, reference, dataset)
-            .agreed("the figures printed, at their six digits", count);
+            .agreed("the figures printed, at their seven digits", count);
     }
 }
 
@@ -299,13 +299,13 @@ fn the_exact_python_reference_on_the_descriptive_datasets() {
                 assert_printed(&format!("{name}: {key}"), line, want.parse().unwrap());
             }
             zeff_validation::check(key, "descriptive.json", name)
-                .agreed("the figure printed, at its six digits", 1);
+                .agreed("the figure printed, at its seven digits", 1);
         }
     }
 }
 
 /// The statistics in full against both references (release 0.10.0, step 45). The tests above
-/// hold what a script prints, six digits, which agrees or does not and measures nothing. Here
+/// hold what a script prints, seven digits, which agrees or does not and measures nothing. Here
 /// each value is printed in full with `to(x, Str)` and held to the reference within a relative
 /// 1e-12, so that the validation record has a deviation for every statistic: R's file on its
 /// six datasets (the nine quantile types and the weighted statistics among them), where the
@@ -550,7 +550,7 @@ fn reducers_inside_add_work_per_group() {
     assert_eq!(
         outcome.output.stdout,
         "Column<Float>: 5 values\n-1\n-5\n1\n5\n0\n\
-         frame: 5 rows × 5 variables\n\n      g    x      share   rows   kinds\n  1   a    1   0.166667      3       1\n  2   b   10   0.333333      2       1\n  3   a    3        0.5      3       1\n  4   b   20   0.666667      2       1\n  5   a    2   0.333333      3       1\n\
+         frame: 5 rows × 5 variables\n\n      g    x       share   rows   kinds\n  1   a    1   0.1666667      3       1\n  2   b   10   0.3333333      2       1\n  3   a    3         0.5      3       1\n  4   b   20   0.6666667      2       1\n  5   a    2   0.3333333      3       1\n\
          Column<Bool>: 5 values\nfalse\ntrue\nfalse\ntrue\nfalse\n\
          Column<Float>: 5 values\n-1\n-5\n1\n5\n0\n\
          Column<Int>: 5 values\n3\n20\n3\n20\n3\n"

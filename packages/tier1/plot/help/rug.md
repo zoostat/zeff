@@ -106,9 +106,9 @@ points, hline, vline, plot
 >     .rug(alpha: 0.2)
 plot: w, wage
 
-  axis   title         scale    limits                     breaks
-  x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
-  y      density       linear   -0.00169557 to 0.0356315   0, 0.01, 0.02, 0.03
+  axis   title         scale    limits                       breaks
+  x      Hourly wage   linear   -8.335574 to 118.3456        0, 20, 40, 60, 80, 100
+  y      density       linear   -0.001695572 to 0.03563152   0, 0.01, 0.02, 0.03
 
   layer   mark      data   marks   settings
       1   density   w        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
@@ -119,8 +119,8 @@ note: 26 rows with NA in wage dropped (line 2)
 > w.plot(x: wage).rug(alpha: 0.2)
 plot: w, wage
 
-  axis   title         scale    limits              breaks
-  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title         scale    limits               breaks
+  x      Hourly wage   linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark   data   marks   settings
       1   rug    w      1,492   sides x, alpha 0.2
@@ -133,9 +133,9 @@ note: 26 rows with NA in wage dropped (line 6)
 >     .rug(sides: both, alpha: 0.2)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
@@ -149,9 +149,9 @@ note: 26 rows with NA in wage dropped (line 7)
 >     .rug(sides: y, color: union)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -168,9 +168,9 @@ note: 26 rows with NA in wage dropped (line 11)
 >     .rug(sides: x, color: "firebrick")
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
@@ -186,9 +186,9 @@ note: 26 rows with NA in wage dropped (line 15)
 note: 26 rows dropped where `wage > 80` was NA. `w.where(is_missing(wage))` lists them (line 19)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.2

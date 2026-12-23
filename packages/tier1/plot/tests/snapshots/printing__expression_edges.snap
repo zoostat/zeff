@@ -1,6 +1,5 @@
 ---
 source: packages/tier1/plot/tests/printing.rs
-assertion_line: 421
 expression: all
 ---
 let d = frame(a = [1, 2, 3], b = [0.5, NA, 2.5])
@@ -88,16 +87,16 @@ d.plot(x: a / (a - 2), y: b).points()
 exit code 0
 plot: d, log(b) against a
 
-  axis   title    scale    limits               breaks
-  x      a        linear   0.85 to 4.15         1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      log(b)   linear   1.10944 to 2.10944   1.2, 1.4, 1.6, 1.8, 2
+  axis   title    scale    limits                 breaks
+  x      a        linear   0.85 to 4.15           1, 1.5, 2, 2.5, 3, 3.5, 4
+  y      log(b)   linear   1.109438 to 2.109438   1.2, 1.4, 1.6, 1.8, 2
 
 no layer yet: a mark such as `.points()` adds one
 plot: d, log(b) against a
 
-  axis   title    scale    limits               breaks
-  x      a        linear   2.5 to 3.5           2.6, 2.8, 3, 3.2, 3.4
-  y      log(b)   linear   1.10944 to 2.10944   1.2, 1.4, 1.6, 1.8, 2
+  axis   title    scale    limits                 breaks
+  x      a        linear   2.5 to 3.5             2.6, 2.8, 3, 3.2, 3.4
+  y      log(b)   linear   1.109438 to 2.109438   1.2, 1.4, 1.6, 1.8, 2
 
   layer   mark     data   marks   settings
       1   points   d          1   size 4.5, alpha 1
@@ -196,9 +195,9 @@ plot: d, big_constant * 2 against constant - constant
       1   points   d          4   size 4.5, alpha 1
 plot: d, constant against constant_with_na / constant
 
-  axis   title                         scale    limits               breaks
-  x      constant_with_na / constant   linear   1.99997 to 2.28919   2, 2.05, 2.1, 2.15, 2.2, 2.25
-  y      constant                      linear   3.11794 to 3.39824   3.15, 3.2, 3.25, 3.3, 3.35
+  axis   title                         scale    limits                 breaks
+  x      constant_with_na / constant   linear   1.99997 to 2.289189    2, 2.05, 2.1, 2.15, 2.2, 2.25
+  y      constant                      linear   3.117935 to 3.398242   3.15, 3.2, 3.25, 3.3, 3.35
 
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1, jitter 0.3
@@ -240,17 +239,17 @@ d.plot(x: tiny * tiny, y: wide * wide).points()
 exit code 0
 plot: d, log10(wide) against offset - 1e9
 
-  axis   title          scale    limits                  breaks
-  x      offset - 1e9   linear   -0.0454458 to 1.04966   0, 0.2, 0.4, 0.6, 0.8, 1
-  y      log10(wide)    linear   -9.52341 to 8.77353     -5, 0, 5
+  axis   title          scale    limits                    breaks
+  x      offset - 1e9   linear   -0.04544576 to 1.049664   0, 0.2, 0.4, 0.6, 0.8, 1
+  y      log10(wide)    linear   -9.523412 to 8.77353      -5, 0, 5
 
   layer   mark     data   marks   settings
       1   points   d        251   size 4.5, alpha 1
 plot: d, wide * wide against tiny * tiny
 
-  axis   title         scale    limits                           breaks
-  x      tiny * tiny   linear   -0.5 to 0.5                      -0.4, -0.2, 0, 0.2, 0.4
-  y      wide * wide   linear   -486426558512872 to 1.0215e+16   0, 2e+15, 4e+15, 6e+15, 8e+15, 1e+16
+  axis   title         scale    limits                             breaks
+  x      tiny * tiny   linear   -0.5 to 0.5                        -0.4, -0.2, 0, 0.2, 0.4
+  y      wide * wide   linear   -486426558512872 to 1.021496e+16   0, 2e+15, 4e+15, 6e+15, 8e+15, 1e+16
 
   layer   mark     data   marks   settings
       1   points   d        500   size 4.5, alpha 1
@@ -310,9 +309,9 @@ d.plot(x: `Gross Sales (total)` / 1000, y: sqrt(`日本語`)).points()
 exit code 0
 plot: d, sqrt(`日本語`) against `Gross Sales (total)` / 1000
 
-  axis   title                          scale    limits                breaks
-  x      `Gross Sales (total)` / 1000   linear   0.954262 to 1.52599   1, 1.1, 1.2, 1.3, 1.4, 1.5
-  y      sqrt(`日本語`)                    linear   1.70685 to 2.26127    1.8, 1.9, 2, 2.1, 2.2
+  axis   title                          scale    limits                  breaks
+  x      `Gross Sales (total)` / 1000   linear   0.9542625 to 1.525988   1, 1.1, 1.2, 1.3, 1.4, 1.5
+  y      sqrt(`日本語`)                    linear   1.70685 to 2.261269     1.8, 1.9, 2, 2.1, 2.2
 
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1
@@ -324,9 +323,9 @@ d.plot(x: educ + hours / 10, y: log(wage)).points()
 exit code 0
 plot: d, log(wage) against educ + hours / 10
 
-  axis   title               scale    limits               breaks
-  x      educ + hours / 10   linear   9.2 to 26.8          10, 15, 20, 25
-  y      log(wage)           linear   1.39911 to 4.75847   1.5, 2, 2.5, 3, 3.5, 4, 4.5
+  axis   title               scale    limits                 breaks
+  x      educ + hours / 10   linear   9.2 to 26.8            10, 15, 20, 25
+  y      log(wage)           linear   1.399111 to 4.758468   1.5, 2, 2.5, 3, 3.5, 4, 4.5
 
   layer   mark     data   marks   settings
       1   points   d      1,139   size 4.5, alpha 1

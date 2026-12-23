@@ -94,7 +94,7 @@ tukey distribution: groups = 3, df = 20
 
 // The critical value at five per cent, which Tukey's honest significant difference uses.
 > q.quantile(0.95)
-3.57793
+3.577935
 
 // The p-value of a range of 3.2: the upper tail.
 > q.cdf(3.2, upper: true)
@@ -102,4 +102,4 @@ tukey distribution: groups = 3, df = 20
 
 // Far in the tail it keeps its digits.
 > dist.tukey(groups: 10, df: 5).cdf(50, upper: true)
-4.71352e-06
+4.713523e-06

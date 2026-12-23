@@ -82,9 +82,9 @@ plot: d, change against dose
 legend: above the panel
 plot: d, change against dose
 
-  axis   title    scale    limits                breaks
-  x      dose     linear   0.85 to 4.15          1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      change   log      0.362279 to 3.20195   0.5, 1, 1.5, 2, 2.5, 3
+  axis   title    scale    limits                  breaks
+  x      dose     linear   0.85 to 4.15            1, 1.5, 2, 2.5, 3, 3.5, 4
+  y      change   log      0.3622789 to 3.201953   0.5, 1, 1.5, 2, 2.5, 3
 
   layer   mark    data         marks   settings
       1   lines   d                4   width 1, 1 line

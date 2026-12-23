@@ -15,7 +15,7 @@ Stata has `_pi`.
 A Float, 3.141592653589793.
 
 ## Details
-The Float nearest to pi. It prints to six significant digits as `3.14159`.
+The Float nearest to pi. It prints to seven significant digits as `3.141593`.
 
 ## Coming from R or Stata
 | PI | pi | _pi or c(pi) |
@@ -31,12 +31,12 @@ E, sin
 ## Examples
 // The constant.
 > PI
-3.14159
+3.141593
 
 // The circumference of a circle of radius one.
 > 2 * PI
-6.28319
+6.283185
 
 // Ninety degrees in radians.
 > 90 * PI / 180
-1.5708
+1.570796

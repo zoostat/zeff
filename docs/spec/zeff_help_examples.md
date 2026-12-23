@@ -382,11 +382,11 @@ SEE ALSO
 
 EXAMPLES
     > dist.normal().cdf(1.96)
-    0.975002
+    0.9750021
     > dist.normal().quantile(0.975)
-    1.95996
+    1.959964
     > dist.normal().cdf(30, upper: true)
-    4.90671e-198
+    4.906714e-198
     > dist.normal(mean: 100, sd: 15).draw(5, seed: 42)
     Column<Float>: 5 values
     107.4

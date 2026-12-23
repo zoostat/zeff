@@ -10,7 +10,7 @@ Number or date to text
 
 ## Description
 Writes `x` as text. A number without options prints as section 3.8 of the Language Reference
-prints it: an Int in full, a Float to six significant digits with trailing zeros dropped. With
+prints it: an Int in full, a Float to seven significant digits with trailing zeros dropped. With
 `digits:` it is written to that many decimal places, a value exactly halfway between two
 candidates going to the even one as `round` rounds. The tie is decided on the number as the machine holds it, so `2.675` to two
 places is `2.67`. Trailing zeros are kept and the plain form

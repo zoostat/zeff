@@ -32,22 +32,22 @@ N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 
 chi2(8) = 12.13   p = 0.146
 decision at α = 0.05: fail to reject H0 (p = 0.146)
-12.1288
+12.12876
 8
-0.145551
+0.1455509
 frame: 10 rows × 9 variables
 
-       term       estimate   std_error    statistic   df   df2   p_value   ci_lower   ci_upper
-   1   group 1    -2.33139          NA    0.0228029   NA    NA        NA         NA         NA
-   2   group 2     10.0818          NA     0.364342   NA    NA        NA         NA         NA
-   3   group 3    -8.68639          NA     0.243004   NA    NA        NA         NA         NA
-   4   group 4    -12.1132          NA     0.427954   NA    NA        NA         NA         NA
-   5   group 5     31.6277          NA      2.62824   NA    NA        NA         NA         NA
-   6   group 6     9.36684          NA     0.215461   NA    NA        NA         NA         NA
-   7   group 7     1.56743          NA   0.00570739   NA    NA        NA         NA         NA
-   8   group 8     -49.643          NA      5.54288   NA    NA        NA         NA         NA
-   9   group 9    -12.5435          NA     0.345001   NA    NA        NA         NA         NA
-  10   group 10    32.6737          NA      2.33337   NA    NA        NA         NA         NA
+       term        estimate   std_error     statistic   df   df2   p_value   ci_lower   ci_upper
+   1   group 1    -2.331389          NA    0.02280292   NA    NA        NA         NA         NA
+   2   group 2     10.08176          NA     0.3643417   NA    NA        NA         NA         NA
+   3   group 3    -8.686386          NA     0.2430037   NA    NA        NA         NA         NA
+   4   group 4    -12.11321          NA      0.427954   NA    NA        NA         NA         NA
+   5   group 5     31.62774          NA      2.628235   NA    NA        NA         NA         NA
+   6   group 6     9.366837          NA     0.2154615   NA    NA        NA         NA         NA
+   7   group 7     1.567428          NA   0.005707391   NA    NA        NA         NA         NA
+   8   group 8    -49.64295          NA      5.542878   NA    NA        NA         NA         NA
+   9   group 9    -12.54355          NA     0.3450008   NA    NA        NA         NA         NA
+  10   group 10    32.67371          NA      2.333371   NA    NA        NA         NA         NA
 18390
 --- messages ---
 [exit 0]

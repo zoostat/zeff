@@ -194,8 +194,8 @@ R² within 0.211, R² overall 0.288
 // One coefficient and its standard error, as numbers.
 > m.coef(educ)
 > m.std_errors(educ)
-0.0768816
-0.00235105
+0.07688158
+0.002351046
 
 // Sampling weights, and intervals at the 90% level.
 > wages.reg(log(wage) ~ educ + exper, weights: hours, weight_type: sampling, level: 0.9)

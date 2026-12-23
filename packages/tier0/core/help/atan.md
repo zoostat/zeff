@@ -39,7 +39,7 @@ atan2, tan, asin
 ## Examples
 // A slope of one is an eighth of a turn.
 > atan(1)
-0.785398
+0.7853982
 
 // In degrees.
 > atan(1) * 180 / PI
@@ -49,9 +49,9 @@ atan2, tan, asin
 > frame(slope = [-1, 0, 0.5, 1, NA]).add(angle = atan(slope) * 180 / PI)
 frame: 5 rows × 2 variables
 
-      slope     angle
-  1      -1       -45
-  2       0         0
-  3     0.5   26.5651
-  4       1        45
-  5      NA        NA
+      slope      angle
+  1      -1        -45
+  2       0          0
+  3     0.5   26.56505
+  4       1         45
+  5      NA         NA

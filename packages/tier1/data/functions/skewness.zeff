@@ -29,15 +29,15 @@
 /// example: The skewness of the wages: positive, for a long right tail. The warning counts the rows with no wage.
 /// > let wages = dataset(wages)
 /// > wages.skewness(wage)
-/// 1.57162
+/// 1.571621
 /// warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 /// example: The plain form, as Stata reports it.
 /// > wages.skewness(wage, adjusted: false)
-/// 1.57149
+/// 1.571492
 /// warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 /// example: The logarithm of a wage is nearly symmetric.
 /// > wages.add(lwage = log(wage)).skewness(lwage)
-/// 0.00353816
+/// 0.003538164
 /// warning[W0201]: 211 rows with NA in lwage were skipped (line 4)
 fn skewness(data: Frame, var: Var, adjusted: Bool = true) -> Float {
     let centre = data.mean(var)

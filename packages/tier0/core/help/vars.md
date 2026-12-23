@@ -60,8 +60,8 @@ wage, hours
 > for y in vars(wage, hours) {
 >     print(w.mean(y))
 > }
-27.3695
-37.9446
+27.36954
+37.94464
 warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 warning[W0201]: 35 rows with NA in hours were skipped (line 3)
 
@@ -72,7 +72,7 @@ warning[W0201]: 35 rows with NA in hours were skipped (line 3)
 // A set of controls, named once and used as terms of a formula.
 > let controls = vars(age, tenure)
 > dataset(staff).reg(productivity ~ training + controls).coef()
-(intercept) => 48.5709
-training => 4.88983
+(intercept) => 48.57087
+training => 4.889835
 age => 0.00410386
-tenure => 0.573521
+tenure => 0.5735212

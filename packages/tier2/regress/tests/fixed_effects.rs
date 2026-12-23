@@ -564,7 +564,7 @@ fn effects_that_leave_no_residual_freedom_are_refused() {
         "{frame}let e = d.reg(y ~ x1, fe: g + h).estimates()\nprint(e)\nprint(e.where(abs(std_error - 0.2886751346) < 1e-9).n_rows())\n"
     ));
     assert!(
-        one.contains("x1          0.5    0.288675     1.73205    1    NA   0.333333"),
+        one.contains("x1          0.5   0.2886751    1.732051    1    NA   0.3333333"),
         "{one}"
     );
     assert!(one.ends_with("\n1\n"), "{one}");

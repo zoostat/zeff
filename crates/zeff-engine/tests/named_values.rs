@@ -81,7 +81,7 @@ export({whole: 42, negative: -3, mean: d.mean(x), third: 1 / 3, small: 0.0000001
     insta::assert_snapshot!("values_typ", file.unwrap());
     let method = written(script, "output/method.typ").0.unwrap();
     assert!(
-        method.ends_with("#let whole = 42\n#let mean = 2.66667\n"),
+        method.ends_with("#let whole = 42\n#let mean = 2.666667\n"),
         "{method}"
     );
 }

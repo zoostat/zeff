@@ -215,6 +215,6 @@ decision at α = 0.05: fail to reject H0 (p = 0.072)
 > t.statistic()
 > t.df()
 > t.p_values()
-1.82643
-71.7642
-0.0719441
+1.826434
+71.76419
+0.07194409

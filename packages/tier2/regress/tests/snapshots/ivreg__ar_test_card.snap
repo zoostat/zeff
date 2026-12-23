@@ -1,6 +1,5 @@
 ---
 source: packages/tier2/regress/tests/ivreg.rs
-assertion_line: 460
 expression: out
 ---
 ## an interval
@@ -169,10 +168,10 @@ t.p_values()
 type_of(t)
 
 ---
-7.15502
+7.155019
 2
 3002
-0.000794324
+0.0007943238
 TestResult
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 690 values of fatheduc read as NA: 690 empty cells (line 1)

@@ -118,13 +118,13 @@ vline, lines, plot
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
-      2   hline    w          1   at 30.5521, width 0.5, style dashed
+      2   hline    w          1   at 30.55212, width 0.5, style dashed
 note: 26 rows with NA in wage dropped (line 3)
 
 // A place written as a number, in a colour, solid and wider.
@@ -134,9 +134,9 @@ note: 26 rows with NA in wage dropped (line 3)
 >     .hline(at: 30, color: "firebrick", style: solid, width: 1.5)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
@@ -151,9 +151,9 @@ note: 26 rows with NA in wage dropped (line 7)
 >     .hline(data: limits, at: level, color: kind, style: dotted)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title   scale      values         shown as
   color       kind    category   lower, upper   orange, sky blue
@@ -170,11 +170,11 @@ note: 26 rows with NA in wage dropped (line 12)
 >     .hline(at: typical, style: dashed)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
-      2   hline    w          1   at 30.5521, width 0.5, style dashed
+      2   hline    w          1   at 30.55212, width 0.5, style dashed
 note: 26 rows with NA in wage dropped (line 16)

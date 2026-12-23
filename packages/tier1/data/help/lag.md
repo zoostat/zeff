@@ -74,11 +74,11 @@ frame: 11 rows × 4 variables, panel worker × year
 > w.add(two = lag(wage, n: 2), growth = wage / lag(wage) - 1).head(4)
 frame: 4 rows × 5 variables, panel worker × year
 
-      worker   year    wage     two       growth
-  1        1   2015   18.08      NA           NA
-  2        1   2016   17.28      NA   -0.0442478
-  3        1   2017   20.93   18.08     0.211227
-  4        1   2018   15.68   17.28    -0.250836
+      worker   year    wage     two        growth
+  1        1   2015   18.08      NA            NA
+  2        1   2016   17.28      NA   -0.04424779
+  3        1   2017   20.93   18.08     0.2112269
+  4        1   2018   15.68   17.28    -0.2508361
 
 // A gap in time gives `NA`: without its row of 2017, the worker has no lag in 2018.
 > w

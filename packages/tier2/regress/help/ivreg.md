@@ -263,12 +263,12 @@ warning[W1007]: weak instruments: the effective F is 12.05, under its critical v
 
 // The estimate of the course's effect, whose true value in these data is 4.5.
 > iv.coef(training)
-4.60265
+4.602652
 
 // And its confidence interval.
 > iv.ci(training)
-3.76049
-5.44481
+3.760492
+5.444812
 
 // Beside least squares in one table: the row of instruments marks the instrumented model, which has no R².
 > report([staff.reg(productivity ~ training, fe: site), iv])

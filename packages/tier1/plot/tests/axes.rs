@@ -346,13 +346,13 @@ fn has_line(printed: &str, wanted: &str) -> bool {
 fn a_script_sets_the_scales_of_the_wages_and_is_told_what_has_no_place() {
     const WAGES: &str = "let w = dataset(wages)\nlet p = w.plot(x: educ, y: wage).points()\n";
     // A log scale. The limits are ggplot2's of the first test, 2.92425753208 and
-    // 183.95667758324, to the six digits a plot prints.
+    // 183.95667758324, to the seven digits a plot prints.
     let (code, stdout, stderr) = ran(&format!("{WAGES}p.scale_y(log)\n"));
     assert_eq!(code, 0, "{stderr}");
     assert!(
         has_line(
             &stdout,
-            "y Hourly wage log 2.92426 to 183.957 5, 10, 20, 50, 100"
+            "y Hourly wage log 2.924258 to 183.9567 5, 10, 20, 50, 100"
         ),
         "{stdout}"
     );

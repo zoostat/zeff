@@ -29,12 +29,12 @@ error[Z0401]: no row of this fit has a studentized residual: its residuals are a
 > import("data/extreme_regressor.csv").glm(y ~ x + z, family: binomial).influence_plot()
 plot: studentized against leverage
 
-  axis   title                            scale    limits                      breaks
-  x      leverage                         linear   -0.000964731 to 0.0270125   0, 0.005, 0.01, 0.015, 0.02, 0.025
-  y      standardized Pearson residuals   linear   -2.25255 to 2.71434         -2, -1, 0, 1, 2
+  axis   title                            scale    limits                        breaks
+  x      leverage                         linear   -0.0009647306 to 0.02701246   0, 0.005, 0.01, 0.015, 0.02, 0.025
+  y      standardized Pearson residuals   linear   -2.252554 to 2.714335         -2, -1, 0, 1, 2
 
-  aesthetic   title             scale   values          shown as
-  size        Cook's distance   sqrt    0 to 0.033299   by area, up to 18 across
+  aesthetic   title             scale   values            shown as
+  size        Cook's distance   sqrt    0 to 0.03329897   by area, up to 18 across
 
   layer   mark     data            marks   settings
       1   hline    the frame           1   at 0, width 0.5, style dashed
@@ -50,12 +50,12 @@ warning[W1008]: 3 fitted probabilities are numerically 0 or 1 (line 1)
 > import("data/magnitudes.csv").reg(offset ~ wide).influence_plot()
 plot: studentized against leverage
 
-  axis   title                   scale    limits                    breaks
-  x      leverage                linear   -0.00172317 to 0.106253   0, 0.02, 0.04, 0.06, 0.08, 0.1
-  y      studentized residuals   linear   -2.24 to 2.48             -2, -1, 0, 1, 2
+  axis   title                   scale    limits                      breaks
+  x      leverage                linear   -0.001723174 to 0.1062529   0, 0.02, 0.04, 0.06, 0.08, 0.1
+  y      studentized residuals   linear   -2.24 to 2.48               -2, -1, 0, 1, 2
 
-  aesthetic   title             scale   values           shown as
-  size        Cook's distance   sqrt    0 to 0.0714127   by area, up to 12 across
+  aesthetic   title             scale   values            shown as
+  size        Cook's distance   sqrt    0 to 0.07141269   by area, up to 12 across
 
   layer   mark     data            marks   settings
       1   hline    the frame           1   at 0, width 0.5, style dashed
@@ -71,19 +71,19 @@ note: data/magnitudes.csv read as CSV: 500 rows × 3 variables, types guessed. C
 > dataset(wages).reg(log(wage) ~ educ, fe: industry).influence_plot()
 plot: studentized against leverage
 
-  axis   title                   scale    limits                     breaks
-  x      leverage                linear   0.000148946 to 0.0060872   0.001, 0.002, 0.003, 0.004, 0.005, 0.006
-  y      studentized residuals   linear   -5.10425 to 4.53269        -4, -2, 0, 2, 4
+  axis   title                   scale    limits                        breaks
+  x      leverage                linear   0.0001489458 to 0.006087201   0.001, 0.002, 0.003, 0.004, 0.005, 0.006
+  y      studentized residuals   linear   -5.104247 to 4.532692         -4, -2, 0, 2, 4
 
-  aesthetic   title             scale   values            shown as
-  size        Cook's distance   sqrt    0 to 0.00207749   by area, up to 9 across
+  aesthetic   title             scale   values             shown as
+  size        Cook's distance   sqrt    0 to 0.002077487   by area, up to 9 across
 
   layer   mark     data             marks   settings
       1   hline    the frame            1   at 0, width 0.5, style dashed
       2   hline    the frame            1   at -2, width 0.5, style dashed
       3   hline    the frame            1   at 2, width 0.5, style dashed
-      4   vline    the frame            1   at 0.00142849, width 0.5, style dashed
-      5   vline    the frame            1   at 0.00214274, width 0.5, style dashed
+      4   vline    the frame            1   at 0.001428493, width 0.5, style dashed
+      5   vline    the frame            1   at 0.002142739, width 0.5, style dashed
       6   points   the frame       18,201   size by cooks_distance, alpha 0.2
       7   text     its own frame        6   label row, size 8, nudge 0, 10
 [exit 0]
@@ -91,19 +91,19 @@ plot: studentized against leverage
 > dataset(wages).reg(log(wage) ~ exper, weights: educ, weight_type: frequency).influence_plot()
 plot: studentized against leverage
 
-  axis   title                   scale    limits                       breaks
-  x      leverage                linear   2.75998e-06 to 4.13015e-05   1e-05, 2e-05, 3e-05, 4e-05
-  y      studentized residuals   linear   -4.31661 to 4.35947          -4, -2, 0, 2, 4
+  axis   title                   scale    limits                         breaks
+  x      leverage                linear   2.759979e-06 to 4.130155e-05   1e-05, 2e-05, 3e-05, 4e-05
+  y      studentized residuals   linear   -4.31661 to 4.359472           -4, -2, 0, 2, 4
 
-  aesthetic   title             scale   values             shown as
-  size        Cook's distance   sqrt    0 to 0.000136746   by area, up to 9 across
+  aesthetic   title             scale   values              shown as
+  size        Cook's distance   sqrt    0 to 0.0001367459   by area, up to 9 across
 
   layer   mark     data             marks   settings
       1   hline    the frame            1   at 0, width 0.5, style dashed
       2   hline    the frame            1   at -2, width 0.5, style dashed
       3   hline    the frame            1   at 2, width 0.5, style dashed
-      4   vline    the frame            1   at 1.63138e-05, width 0.5, style dashed
-      5   vline    the frame            1   at 2.44707e-05, width 0.5, style dashed
+      4   vline    the frame            1   at 1.631381e-05, width 0.5, style dashed
+      5   vline    the frame            1   at 2.447072e-05, width 0.5, style dashed
       6   points   the frame       18,179   size by cooks_distance, alpha 0.2
       7   text     its own frame        6   label row, size 8, nudge 0, 10
 [exit 0]

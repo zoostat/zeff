@@ -111,8 +111,8 @@ standard errors: robust (HC1), by the delta method
   prediction     3.4201      0.0053    641.26    <0.001   [3.4097, 3.4306]
 frame: 1 row × 9 variables
 
-      term         estimate   std_error   statistic      df   df2   p_value   ci_lower   ci_upper
-  1   prediction    3.38206   0.0045735      739.49   18151    NA         0    3.37309    3.39102
+      term         estimate     std_error   statistic      df   df2   p_value   ci_lower   ci_upper
+  1   prediction   3.382059   0.004573502    739.4899   18151    NA         0   3.373094   3.391023
 ci: 95%
 
   term          lower    upper
@@ -376,9 +376,9 @@ standard errors: robust (HC1), by the delta method
 the slope of `educ` is taken through `educ` and `educ:female`
 frame: 2 rows × 9 variables
 
-      term                    estimate    std_error   statistic      df   df2   p_value   ci_lower   ci_upper
-  1   prediction @ exper=5     2.93859   0.00583357     503.738   18151    NA         0    2.92716    2.95003
-  2   prediction @ exper=20    3.32269   0.00416772     797.244   18151    NA         0    3.31452    3.33086
+      term                    estimate     std_error   statistic      df   df2   p_value   ci_lower   ci_upper
+  1   prediction @ exper=5    2.938594   0.005833573    503.7383   18151    NA         0    2.92716   2.950029
+  2   prediction @ exper=20    3.32269   0.004167722    797.2438   18151    NA         0   3.314521    3.33086
 0
 ci: 95%
 

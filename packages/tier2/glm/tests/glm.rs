@@ -1778,7 +1778,10 @@ fn the_forms_the_coverage_report_showed_unprinted() {
 /// A model without a constant against R 4.6.0 (`glm(y ~ a - 1, family = binomial)` on the same
 /// eight rows): the estimate and its standard error, the log-likelihood and the deviance, and
 /// the null deviance, which is that of a linear predictor of nought and has all eight degrees
-/// of freedom.
+/// of freedom. The figures are R's to the seven digits printed, but for the last digit of the
+/// standard error: R's `glm` stops by default once the deviance moves by less than 1e-8 of
+/// itself and gives 0.2010695137; asked to go on (`epsilon = 1e-14`) it gives 0.2010695633,
+/// which is the figure here.
 #[test]
 fn a_model_without_a_constant_agrees_with_r() {
     let script = format!(
@@ -1786,11 +1789,11 @@ fn a_model_without_a_constant_agrees_with_r() {
     );
     let out = printed(&script);
     for wanted in [
-        "a => 0.160489",
-        "a => 0.20107",
-        "log_likelihood: -5.20409",
-        "deviance: 10.4082",
-        "null_deviance: 11.0904",
+        "a => 0.1604895",
+        "a => 0.2010696",
+        "log_likelihood: -5.204092",
+        "deviance: 10.40818",
+        "null_deviance: 11.09035",
     ] {
         assert!(out.contains(wanted), "wanted `{wanted}` in\n{out}");
     }

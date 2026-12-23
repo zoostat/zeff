@@ -168,9 +168,9 @@ note: 211 rows with NA in wage dropped (line 2)
 > w.plot(x: educ, y: wage).points(alpha: 0.3, jitter: 0.4)
 plot: w, wage against educ
 
-  axis   title                scale    limits                breaks
-  x      Years of schooling   linear   6.9615 to 21.0396     8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -3.91305 to 159.833   0, 50, 100, 150
+  axis   title                scale    limits                 breaks
+  x      Years of schooling   linear   6.961499 to 21.03957   8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -3.913055 to 159.833   0, 50, 100, 150
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3, jitter 0.4
@@ -214,9 +214,9 @@ note: 1 row with NA in dose dropped (line 11)
 >     .points(data: top, size: 8)
 plot: w, log(wage) against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      log(wage)            linear   1.07304 to 5.2147   2, 3, 4, 5
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      log(wage)            linear   1.073041 to 5.2147   2, 3, 4, 5
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3

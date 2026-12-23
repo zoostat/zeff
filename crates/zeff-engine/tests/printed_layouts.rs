@@ -156,5 +156,5 @@ fn the_estimates_of_a_t_test_give_the_standard_error_of_the_difference() {
             after.split_whitespace().nth(1).unwrap_or_default()
         })
         .collect();
-    assert_eq!(errors, ["0.205332", "0.103972", "0.206177", "0.191311"]);
+    assert_eq!(errors, ["0.2053321", "0.1039718", "0.2061766", "0.1913113"]);
 }

@@ -24,11 +24,11 @@ hypergeometric.
 > cdf(dist.poisson(4), 2)
 > cdf(dist.exponential(rate: 0.5), 3, upper: true)
 > quantile(dist.tukey(groups: 3, df: 20), 0.95)
-7.81473
+7.814728
 3.31583
-0.238103
-0.22313
-3.57793
+0.2381033
+0.2231302
+3.577935
 
 ## What it uses
 quantile of values

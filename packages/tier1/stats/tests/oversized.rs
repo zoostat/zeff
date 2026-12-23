@@ -72,7 +72,7 @@ fn at_1e150_the_tests_give_what_the_data_give_at_their_ordinary_size() {
     assert_eq!(exit, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "true\ntrue\ntrue\ntrue\ntrue\n2.1693\n0.225494\n0.736264\n1.46824\n"
+        "true\ntrue\ntrue\ntrue\ntrue\n2.169305\n0.2254938\n0.7362637\n1.468238\n"
     );
     // Pearson's coefficient at the limit is the coefficient of the small values.
     let (exit, stdout, stderr) = go(&format!(

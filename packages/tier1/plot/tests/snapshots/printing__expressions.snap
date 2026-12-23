@@ -4,17 +4,17 @@ expression: text
 ---
 plot: w, log(wage) against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      log(wage)            linear   1.07304 to 5.2147   2, 3, 4, 5
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      log(wage)            linear   1.073041 to 5.2147   2, 3, 4, 5
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1
 plot: w, wage / hours against educ
 
-  axis   title                scale    limits                 breaks
-  x      Years of schooling   linear   7.4 to 20.6            8, 10, 12, 14, 16, 18, 20
-  y      wage / hours         linear   -0.169223 to 5.72676   0, 1, 2, 3, 4, 5
+  axis   title                scale    limits                   breaks
+  x      Years of schooling   linear   7.4 to 20.6              8, 10, 12, 14, 16, 18, 20
+  y      wage / hours         linear   -0.1692228 to 5.726756   0, 1, 2, 3, 4, 5
 
   layer   mark     data    marks   settings
       1   points   w      18,167   size 4.5, alpha 1
@@ -28,18 +28,18 @@ plot: w, exper^2 against educ
       1   points   w      18,390   size 4.5, alpha 1
 plot: w, log(wage) against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      log(wage)            linear   1.07304 to 5.2147   2, 3, 4, 5
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      log(wage)            linear   1.073041 to 5.2147   2, 3, 4, 5
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.3
       2   points   top        26   size 8, alpha 1
 plot: w, log(wage, base: 10) against log(wage)
 
-  axis   title                 scale    limits                breaks
-  x      log(wage)             linear   1.07304 to 5.2147     2, 3, 4, 5
-  y      log(wage, base: 10)   linear   0.466016 to 2.26472   0.5, 1, 1.5, 2
+  axis   title                 scale    limits                  breaks
+  x      log(wage)             linear   1.073041 to 5.2147      2, 3, 4, 5
+  y      log(wage, base: 10)   linear   0.4660156 to 2.264716   0.5, 1, 1.5, 2
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 1

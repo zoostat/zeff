@@ -80,7 +80,7 @@ fn one_row_zero_variance_and_a_large_constant() {
     );
     check.on("zero_variance").edge(
         "no variation",
-        "the constant, 3.25, and 1000000000 at six digits for 1000000000.5",
+        "the constant, 3.25, and 1000000000 at seven digits for 1000000000.5",
     );
 }
 
@@ -196,7 +196,7 @@ proptest! {
             prop_assert_eq!(printed, "NA");
         } else {
             // The engine's mean is within a rounding of the exact mean (its help page's promise),
-            // so at a tie of the sixth digit it may print either neighbour of the exact value.
+            // so at a tie of the seventh digit it may print either neighbour of the exact value.
             let exact = present.iter().map(|&v| v as i128).sum::<i128>() as f64 / present.len() as f64;
             let accepted = [format_float(exact), format_float(exact.next_up()), format_float(exact.next_down())];
             prop_assert!(accepted.contains(&printed), "printed {printed}, exact {}", format_float(exact));
@@ -222,14 +222,14 @@ proptest! {
         let shifted: Vec<Option<f64>> = values.iter().map(|v| v.map(|x| x + shift)).collect();
         let (moved, _) = mean_of(&shifted);
         let moved: f64 = moved.parse().unwrap();
-        // Printed values carry six significant digits of their own magnitude, so the comparison
+        // Printed values carry seven significant digits of their own magnitude, so the comparison
         // is at the precision of the larger quantities that went in, not of the result (which may
         // be small when the shift cancels the mean).
-        prop_assert!((moved - (base + shift)).abs() <= 1e-5 * (1.0 + base.abs() + shift.abs()), "shift: {moved} vs {}", base + shift);
+        prop_assert!((moved - (base + shift)).abs() <= 1e-6 * (1.0 + base.abs() + shift.abs()), "shift: {moved} vs {}", base + shift);
         let scaled: Vec<Option<f64>> = values.iter().map(|v| v.map(|x| x * scale)).collect();
         let (times, _) = mean_of(&scaled);
         let times: f64 = times.parse().unwrap();
-        prop_assert!((times - base * scale).abs() <= 1e-5 * (1.0 + (base * scale).abs()), "scale: {times} vs {}", base * scale);
+        prop_assert!((times - base * scale).abs() <= 1e-6 * (1.0 + (base * scale).abs()), "scale: {times} vs {}", base * scale);
         let mut reversed = values.clone();
         reversed.reverse();
         let (back, _) = mean_of(&reversed);
@@ -253,21 +253,29 @@ proptest! {
     }
 }
 
-/// Forty integers whose exact mean is 8834.725, a tie at six significant digits: the GitHub run of
-/// 18 October 2026 found the engine one unit in the last place on the other side of the tie from
-/// the rounded quotient, which the promise "within a rounding" allows.
+/// Forty integers whose exact mean is a tie at the last printed digit. The GitHub run of
+/// 18 October 2026 found the engine one unit in the last place on the other side of a tie from
+/// the rounded quotient, which the promise "within a rounding" allows. The mean was 8834.725
+/// then, a tie at the six digits printed until release 0.11.0. With seven digits printed
+/// (open decision #334) the first ten values are each a hundred thousand larger, so that the
+/// mean is 33834.725, a tie at the seventh digit.
 #[test]
-fn a_tie_at_the_sixth_digit_prints_one_of_its_neighbours() {
-    let values = [
+fn a_tie_at_the_last_printed_digit_prints_one_of_its_neighbours() {
+    let first = [
         -96538i64, 7348, 22436, -45345, -1315, 27004, 92122, 80317, -12216, 42710, 11074, 78114,
         -26098, 33108, 27914, 20724, -9559, -17499, 40071, -81500, 13996, -769, -75812, -50937,
         -94214, -9443, 88112, 31503, 29215, 14779, 5577, 66379, 43005, 35966, 95385, -7053, 19013,
         -78217, 98318, -64286,
     ];
+    let values: Vec<i64> = first
+        .iter()
+        .enumerate()
+        .map(|(i, &v)| if i < 10 { v + 100_000 } else { v })
+        .collect();
     assert_eq!(
         values.iter().sum::<i64>(),
-        353_389,
-        "the mean is 353389/40 = 8834.725"
+        1_353_389,
+        "the mean is 1353389/40 = 33834.725"
     );
     let mut text = String::from("x\n");
     for v in values {
@@ -280,7 +288,7 @@ fn a_tie_at_the_sixth_digit_prints_one_of_its_neighbours() {
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     let printed = outcome.output.statements[1].stdout.trim().to_string();
     assert!(
-        printed == "8834.72" || printed == "8834.73",
+        printed == "33834.72" || printed == "33834.73",
         "printed {printed}"
     );
 }

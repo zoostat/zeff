@@ -237,7 +237,7 @@ pub fn units(kind: crate::scene::ScaleKind, limits: (f64, f64)) -> f64 {
     }
 }
 
-/// The labels of the breaks: each number as a table prints it, with six significant digits
+/// The labels of the breaks: each number as a table prints it, with seven significant digits
 /// (section 3.8). Where that would give two neighbouring breaks one label, every label is the
 /// number in full.
 pub fn labels(breaks: &[f64]) -> Vec<String> {
@@ -330,7 +330,7 @@ mod tests {
         assert_eq!(labels(&[-1.0, -0.5, 0.0]), ["-1", "-0.5", "0"]);
         assert_eq!(labels(&[1.0e6, 1.5e6]), ["1000000", "1500000"]);
         assert_eq!(labels(&[0.0, 5e-8, 1e-7]), ["0", "5e-08", "1e-07"]);
-        // Six digits cannot tell these apart, so they are written in full.
+        // Seven digits cannot tell these apart, so they are written in full.
         assert_eq!(labels(&[1000000.2, 1000000.4]), ["1000000.2", "1000000.4"]);
     }
 }

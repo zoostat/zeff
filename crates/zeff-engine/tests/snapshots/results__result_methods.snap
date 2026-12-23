@@ -2,15 +2,15 @@
 source: crates/zeff-engine/tests/results.rs
 expression: "format!(\"{stdout}--- messages ---\\n{stderr}\")"
 ---
-0.011226
-0.243835
-(intercept) => 0.243835
-hours => 0.011226
-educ => 0.022452
-0.022452
-0.011226
-r_squared: 0.999688
-adjusted: 0.999619
+0.01122599
+0.2438349
+(intercept) => 0.2438349
+hours => 0.01122599
+educ => 0.02245198
+0.02245198
+0.01122599
+r_squared: 0.9996884
+adjusted: 0.9996191
 test: m, hours == 0
 F(1, 9) = 1698.28   p < 0.001
 TestResult
@@ -21,14 +21,14 @@ RegFit: reg, wage ~ hours + educ
 TestResult: test, m, hours == 0
 List<Result>
 NA
-1.45357e-11
+1.453566e-11
 12
 test: m, hours == 0
 F(1, 9) = 1698.28   p < 0.001
 frame: 1 row × 9 variables
 
-      term   estimate   std_error   statistic   df   df2       p_value   ci_lower   ci_upper
-  1   F            NA          NA     1698.28    1     9   1.45357e-11         NA         NA
+      term   estimate   std_error   statistic   df   df2        p_value   ci_lower   ci_upper
+  1   F            NA          NA    1698.283    1     9   1.453566e-11         NA         NA
 NA
 NA
 NA
@@ -50,7 +50,7 @@ compare: m against wage ~ hours
   wage ~ hours   12   38.61   0.925
 
 F(1, 9) = 2149.94   p < 0.001
-5.05279e-12
+5.052788e-12
 Float
 NA
 test: m, educ == 0

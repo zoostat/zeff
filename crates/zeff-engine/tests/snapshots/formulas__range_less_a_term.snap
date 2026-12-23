@@ -3,32 +3,32 @@ source: crates/zeff-engine/tests/formulas.rs
 expression: "format!(\"{stdout}--- messages ---\\n{stderr}\")"
 ---
 (intercept) => 48.6735
-age => 0.00606408
-offer => -0.702205
+age => 0.006064076
+offer => -0.7022052
 training => 5.23691
-tenure => 0.570719
+tenure => 0.5707186
 (intercept) => 48.6735
-age => 0.00606408
-offer => -0.702205
+age => 0.006064076
+offer => -0.7022052
 training => 5.23691
-tenure => 0.570719
+tenure => 0.5707186
 productivity ~ age..tenure - distance
-(intercept) => 48.5882
-age => -0.0111027
-offer => 1.56838
-tenure => 1.21166
-(intercept) => 48.3715
+(intercept) => 48.58823
+age => -0.01110273
+offer => 1.568381
+tenure => 1.211663
+(intercept) => 48.37153
 age => 0.00559166
-offer => -0.719685
-training => 5.2641
-tenure => 0.572972
-distance => 0.0259169
-(intercept) => 52.8816
-age => -0.0177648
-offer => 2.10759
-(intercept) => 52.8816
-age => -0.0177648
-offer => 2.10759
+offer => -0.7196848
+training => 5.264099
+tenure => 0.5729717
+distance => 0.02591686
+(intercept) => 52.88159
+age => -0.01776475
+offer => 2.107587
+(intercept) => 52.88159
+age => -0.01776475
+offer => 2.107587
 reg: productivity ~ age..tenure - distance
 N = 2,400
 standard errors: classical

@@ -119,13 +119,13 @@ hline, lines, plot
 warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 plot: w, wage
 
-  axis   title         scale    limits              breaks
-  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
-  y      count         linear   -7.75 to 162.75     0, 50, 100, 150
+  axis   title         scale    limits               breaks
+  x      Hourly wage   linear   0.4615 to 109.5485   20, 40, 60, 80, 100
+  y      count         linear   -7.75 to 162.75      0, 50, 100, 150
 
   layer   mark        data   marks   settings
-      1   histogram   w         34   34 bins of 2.91676 from 5.42
-      2   vline       w          1   at 30.5521, width 0.5, style dashed
+      1   histogram   w         34   34 bins of 2.916765 from 5.42
+      2   vline       w          1   at 30.55212, width 0.5, style dashed
 note: 26 rows with NA in wage dropped (line 3)
 
 // The median, in a colour, solid and wider.
@@ -137,12 +137,12 @@ note: 26 rows with NA in wage dropped (line 3)
 warning[W0201]: 26 rows with NA in wage were skipped (line 7)
 plot: w, wage
 
-  axis   title         scale    limits              breaks
-  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
-  y      count         linear   -7.75 to 162.75     0, 50, 100, 150
+  axis   title         scale    limits               breaks
+  x      Hourly wage   linear   0.4615 to 109.5485   20, 40, 60, 80, 100
+  y      count         linear   -7.75 to 162.75      0, 50, 100, 150
 
   layer   mark        data   marks   settings
-      1   histogram   w         34   34 bins of 2.91676 from 5.42
+      1   histogram   w         34   34 bins of 2.916765 from 5.42
       2   vline       w          1   at 27.585, color firebrick, width 1.5, style solid
 note: 26 rows with NA in wage dropped (line 8)
 
@@ -154,9 +154,9 @@ note: 26 rows with NA in wage dropped (line 8)
 >     .vline(data: years, at: schooling, color: level, style: dash_dot)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title   scale      values           shown as
   color       level   category   degree, school   orange, sky blue

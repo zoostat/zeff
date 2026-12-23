@@ -55,7 +55,7 @@ statistic, estimates, ci, anova
 // Hedges' g of the difference in schooling between two groups.
 > let t = dataset(wages).t_test(educ, group: female)
 > t.effect_size()
--0.0173753
+-0.01737528
 
 // A chi-squared test prints no effect size, so there is none to read.
 > dataset(wages).chi2_test(union, female).effect_size()
@@ -65,7 +65,7 @@ NA
 > let a = dataset(wages).add(lwage = log(wage)).anova(lwage ~ industry * category(female) + educ)
 > a.effect_size(term: "educ")
 note: 211 rows with NA in a model variable dropped (line 4)
-0.0803188
+0.08031884
 
 // Without a name, a table of several rows has no one effect size.
 > a.effect_size()

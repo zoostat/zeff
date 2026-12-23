@@ -100,9 +100,9 @@ plot, histogram, density, facet, coord
 > w.boxplot(wage)
 plot: w, wage
 
-  axis   title         scale      limits              breaks
+  axis   title         scale      limits               breaks
   x                    category   0.4 to 1.6
-  y      Hourly wage   linear     0.4615 to 109.549   20, 40, 60, 80, 100
+  y      Hourly wage   linear     0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark      data   marks   settings
       1   boxplot   w          1   64 values beyond the whiskers
@@ -114,7 +114,7 @@ plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
-  y      Hourly wage   linear     0.4615 to 109.549
+  y      Hourly wage   linear     0.4615 to 109.5485
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -128,9 +128,9 @@ note: 26 rows with NA in wage dropped (line 3)
 > w.boxplot(log(wage), group: union, by: female)
 plot: w, log(wage) against union
 
-  axis   title          scale    limits              breaks
-  x      Union member   linear   -0.4625 to 1.4625   no, yes
-  y      log(wage)      linear   1.5421 to 4.79805   2, 2.5, 3, 3.5, 4, 4.5
+  axis   title          scale    limits                 breaks
+  x      Union member   linear   -0.4625 to 1.4625      no, yes
+  y      log(wage)      linear   1.542098 to 4.798046   2, 2.5, 3, 3.5, 4, 4.5
 
   layer   mark      data   marks   settings
       1   boxplot   w          4   7 values beyond the whiskers
@@ -144,7 +144,7 @@ plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
-  y      Hourly wage   linear     0.4615 to 109.549
+  y      Hourly wage   linear     0.4615 to 109.5485
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more

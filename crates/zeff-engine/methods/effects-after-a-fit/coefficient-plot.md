@@ -21,9 +21,9 @@ logarithmic axis, for a logit model. The intercept is left out unless it is aske
 > g.coef_plot(exponentiate: true)
 plot: g, estimate against term
 
-  axis   title        scale      limits                breaks
-  x                   category   0.4 to 3.6            distance, age, offer
-  y      odds ratio   log        0.844559 to 12.0706   1, 2, 5, 10
+  axis   title        scale      limits                  breaks
+  x                   category   0.4 to 3.6              distance, age, offer
+  y      odds ratio   log        0.8445586 to 12.07058   1, 2, 5, 10
 
   layer   mark        data   marks   settings
       1   hline       g          1   at 1, width 0.5, style dashed

@@ -62,11 +62,11 @@ summary, std_errors, p_values, ci
 > m.estimates()
 frame: 4 rows × 9 variables
 
-      term           estimate     std_error   statistic      df   df2       p_value    ci_lower    ci_upper
-  1   (intercept)     1.89982     0.0220778     86.0514   18175    NA             0     1.85655      1.9431
-  2   educ          0.0760082    0.00136477     55.6929   18175    NA             0   0.0733332   0.0786833
-  3   exper           0.02202   0.000451384     48.7833   18175    NA             0   0.0211352   0.0229048
-  4   female        -0.132924    0.00642367    -20.6929   18175    NA   4.86824e-94   -0.145515   -0.120333
+      term            estimate      std_error   statistic      df   df2        p_value     ci_lower     ci_upper
+  1   (intercept)     1.899822     0.02207776    86.05138   18175    NA              0     1.856547     1.943096
+  2   educ          0.07600825    0.001364775     55.6929   18175    NA              0   0.07333316   0.07868333
+  3   exper         0.02202001   0.0004513843    48.78328   18175    NA              0   0.02113525   0.02290476
+  4   female         -0.132924    0.006423666   -20.69285   18175    NA   4.868236e-94    -0.145515    -0.120333
 
 // The terms whose interval lies above zero.
 > m
@@ -75,19 +75,19 @@ frame: 4 rows × 9 variables
 >     .select([term, estimate, ci_lower, ci_upper])
 frame: 3 rows × 4 variables
 
-      term           estimate    ci_lower    ci_upper
-  1   (intercept)     1.89982     1.85655      1.9431
-  2   educ          0.0760082   0.0733332   0.0786833
-  3   exper           0.02202   0.0211352   0.0229048
+      term            estimate     ci_lower     ci_upper
+  1   (intercept)     1.899822     1.856547     1.943096
+  2   educ          0.07600825   0.07333316   0.07868333
+  3   exper         0.02202001   0.02113525   0.02290476
 
 // The estimate a t test rests on, with its interval.
 > dataset(wages).t_test(educ, group: female).estimates()
 frame: 2 rows × 9 variables
 
-      term                           estimate   std_error   statistic      df   df2    p_value     ci_lower
-  1   difference (male − female)   -0.0431739   0.0366564     -1.1778   18304    NA   0.238892    -0.115024
-  2   Hedges' g                    -0.0173753   0.0147461          NA      NA    NA         NA   -0.0462772
+      term                            estimate    std_error   statistic         df   df2     p_value      ci_lower
+  1   difference (male − female)   -0.04317386   0.03665635     -1.1778   18304.04    NA   0.2388915    -0.1150237
+  2   Hedges' g                    -0.01737528   0.01474614          NA         NA    NA          NA   -0.04627718
 
-       ci_upper
-  1    0.028676
-  2   0.0115266
+        ci_upper
+  1   0.02867602
+  2   0.01152661

@@ -14,7 +14,7 @@ USAGE
 
 DESCRIPTION
     Prints each value through the display interface that `core` declares and every type implements. A value
-    then prints as it does in a statement of its own, other than `let`: an Int in full, a Float to six
+    then prints as it does in a statement of its own, other than `let`: an Int in full, a Float to seven
     significant digits, text and Bool as they are, `NA` as written.
 
     Plain values given side by side, a number, a text, a Bool, a date, a time or `NA`, share one line, with
@@ -43,8 +43,9 @@ DETAILS
 
     Numbers on a line
 
-    Numbers keep the printing rules of section 3.8 of the Language Reference, six significant digits for a
-    Float. `format` shapes a number when more is wanted: `print("p =", format(p, digits: 3))`.
+    Numbers keep the printing rules of section 3.8 of the Language Reference, seven significant digits for a
+    Float. Until release 0.11.0 a Float printed with six, so 697308.7 was shown as 697309. `format` shapes a
+    number when more is wanted: `print("p =", format(p, digits: 3))`.
 
     One value
 
@@ -73,7 +74,10 @@ COMING FROM R OR STATA
     print(d)                     print(d)                               list
 
     R's `print` takes one value and `cat` several. Here one function does both, and every line ends without
-    `"\n"`. R's `paste` builds the text without printing it, as `format` and `+` on texts do here.
+    `"\n"`. R's `paste` builds the text without printing it, as `format` and `join` do here. A Float prints
+    with the seven significant digits of R's default, so `1 / 3` is `0.3333333` in both. R writes `1e+05`
+    where an exponent makes the shorter text, and here that number is `100000`. An exponent is written only
+    below 0.0001 and from 1e15.
 
 RELATED TASKS
     - To shape a number before printing it, use `format`.
@@ -82,9 +86,9 @@ RELATED TASKS
     - To write a table or a figure to a file, use `export`.
 
 ACCURACY
-    Exact: held to its reference exactly. Held to the output stored with its tests, in 11 cases. 6 edge
-    cases are stored with what the function does on each. The 6 examples of this page give the same output
-    on every target.
+    Exact: held to its reference exactly. Compared with R 4.6.0 on 1 dataset in 424 comparisons, every one
+    in agreement. Held to the output stored with its tests, in 11 cases. 9 edge cases are stored with what
+    the function does on each. The 6 examples of this page give the same output on every target.
 
 SEE ALSO
     format, describe, head, export

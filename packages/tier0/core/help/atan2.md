@@ -42,15 +42,15 @@ atan, sin, cos
 ## Examples
 // The first quadrant: an eighth of a turn.
 > atan2(1, 1)
-0.785398
+0.7853982
 
 // The second quadrant, which `atan(y / x)` cannot tell from the fourth.
 > atan2(1, -1)
-2.35619
+2.356194
 
 // On the negative x axis: a half turn.
 > atan2(0, -1)
-3.14159
+3.141593
 
 // Row by row, one point in each quadrant, in degrees.
 > frame(y = [1, 1, -1, -1], x = [1, -1, -1, 1]).add(angle = atan2(y, x) * 180 / PI)

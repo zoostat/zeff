@@ -4,8 +4,8 @@ expression: out.output.stdout
 ---
 frame: 4 rows × 5 variables
 
-        p    x          l          q    c
-  1   0.1   -2   -2.19722   0.119203   -1
-  2   0.5    0          0        0.5    0
-  3    NA    2         NA   0.880797    1
-  4   0.9   NA    2.19722         NA   NA
+        p    x           l           q    c
+  1   0.1   -2   -2.197225   0.1192029   -1
+  2   0.5    0           0         0.5    0
+  3    NA    2          NA   0.8807971    1
+  4   0.9   NA    2.197225          NA   NA

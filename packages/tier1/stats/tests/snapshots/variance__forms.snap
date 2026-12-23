@@ -73,10 +73,10 @@ ratio of variances (site=1 / site=2) = 0.132   95% CI [0.009, 1.316]
 F(4, 3) = 0.13   p = 0.080
 decision at α = 0.05: fail to reject H0 (p = 0.080)
 F test of the ratio of two variances, two-sided. It assumes normal data and is sensitive to departures from it
-0.131921
+0.1319205
 4
 3
-0.0795982
+0.07959815
 ci: 95%
 
   term                                   lower   upper

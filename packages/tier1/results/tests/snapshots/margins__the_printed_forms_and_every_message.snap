@@ -46,29 +46,29 @@ standard errors: robust (HC1), by the delta method
 the slope of `exper` is taken through `exper` and `exper^2`
 frame: 12 rows × 9 variables
 
-       term                      estimate     std_error   statistic      df   df2       p_value    ci_lower
-   1   exper                    0.0220963   0.000442105     49.9796   18163    NA             0   0.0212297
-   2   industry=Mining           0.150438     0.0322086     4.67073   18163    NA    3.0228e-06   0.0873059
-   3   industry=Utilities        0.187486     0.0278083     6.74209   18163    NA   1.60817e-11    0.132979
-   4   industry=Construction     0.196328     0.0212576     9.23565   18163    NA   2.84324e-20    0.154661
-   5   industry=Manufacturing    0.179454     0.0200853      8.9346   18163    NA   4.46962e-19    0.140085
-   6   industry=Retail           0.111107     0.0198795     5.58903   18163    NA   2.31627e-08   0.0721412
-   7   industry=Transport        0.101977      0.022496      4.5331   18163    NA   5.84948e-06   0.0578823
-   8   industry=Finance          0.236252     0.0213687      11.056   18163    NA   2.52451e-28    0.194368
-   9   industry=Services        0.0505403     0.0200786     2.51713   18163    NA     0.0118402   0.0111844
-  10   industry=Education        0.166638      0.021041     7.91966   18163    NA   2.51819e-15    0.125395
+       term                       estimate      std_error   statistic      df   df2        p_value     ci_lower
+   1   exper                    0.02209626   0.0004421053    49.97964   18163    NA              0   0.02122969
+   2   industry=Mining           0.1504379     0.03220865    4.670731   18163    NA   3.022797e-06   0.08730592
+   3   industry=Utilities        0.1874859     0.02780826    6.742093   18163    NA   1.608166e-11    0.1329791
+   4   industry=Construction     0.1963277     0.02125759    9.235654   18163    NA   2.843245e-20    0.1546608
+   5   industry=Manufacturing    0.1794543     0.02008531    8.934603   18163    NA   4.469624e-19    0.1400852
+   6   industry=Retail           0.1111068     0.01987945    5.589026   18163    NA    2.31627e-08   0.07214118
+   7   industry=Transport        0.1019766     0.02249598    4.533102   18163    NA   5.849477e-06   0.05788232
+   8   industry=Finance          0.2362523     0.02136868    11.05601   18163    NA   2.524513e-28    0.1943676
+   9   industry=Services        0.05054028     0.02007857    2.517126   18163    NA      0.0118402   0.01118439
+  10   industry=Education        0.1666375       0.021041    7.919656   18163    NA   2.518193e-15    0.1253952
 
-        ci_upper
-   1   0.0229628
-   2     0.21357
-   3    0.241993
-   4    0.237995
-   5    0.218823
-   6    0.150072
-   7    0.146071
-   8    0.278137
-   9   0.0898962
-  10     0.20788
+         ci_upper
+   1   0.02296283
+   2    0.2135699
+   3    0.2419927
+   4    0.2379946
+   5    0.2188234
+   6    0.1500724
+   7    0.1460708
+   8    0.2781369
+   9   0.08989617
+  10    0.2078799
   … and 2 more rows
 ci: 95%
 
@@ -85,7 +85,7 @@ ci: 95%
   industry=Education               0.1254   0.2079
   industry=Health                  0.1283   0.2090
   industry=Public administration   0.1964   0.2797
-3.0228e-06
+3.022797e-06
 0
 18179
 TestResult

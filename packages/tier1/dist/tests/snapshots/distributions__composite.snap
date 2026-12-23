@@ -8,11 +8,11 @@ normal distribution: mean = 0, sd = 1, truncated to [-1, 2]
 1
 -1
 2
-0.65088
-0.34912
+0.6508804
+0.3491196
 poisson distribution: lambda = 3, truncated to [1, 6]
 0
-0.162933
+0.1629328
 3
 Column<Int>: 4 values
 4
@@ -20,15 +20,15 @@ Column<Int>: 4 values
 2
 2
 mixture: 0.3 × (normal distribution: mean = 0, sd = 1) + 0.7 × (normal distribution: mean = 3, sd = 0.5)
-0.559849
-0.280903
-1.88354
+0.5598487
+0.2809028
+1.883542
 Column<Float>: 3 values
 4.06894
-3.09384
-2.71414
+3.093839
+2.714139
 Column<Int>: 3 values
 17
 1
 8
-0.28311
+0.2831096

@@ -374,8 +374,8 @@ let written = e.reg(y ~ x, fe: g)
     // in the second, and those rows stand for 2, 4 and 4 observations: a bin of 10, the
     // highest, which the axis of the counts is drawn to hold.
     for line in [
-        "      1   histogram   the frame       3   3 bins of 1.05443 from -2.14033\n",
-        "  y      count       linear   -0.5 to 10.5          0, 2, 4, 6, 8, 10\n",
+        "      1   histogram   the frame       3   3 bins of 1.054426 from -2.140325\n",
+        "  y      count       linear   -0.5 to 10.5            0, 2, 4, 6, 8, 10\n",
     ] {
         assert!(drawn[6].contains(line), "{line}\n{}", drawn[6]);
     }

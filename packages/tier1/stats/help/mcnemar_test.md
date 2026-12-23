@@ -172,7 +172,7 @@ decision at α = 0.05: reject H0 (p = 0.011)
 > let r = survey.mcnemar_test(recommend_before, recommend_after, correct: true)
 > print(r.statistic(), r.p_values(), r.n_obs())
 note: 23 rows with NA in recommend_after dropped (line 17)
-15.569 7.95472e-05 1177
+15.56902 7.954719e-05 1177
 
 // The interval of the difference of the two proportions.
 > r.ci()

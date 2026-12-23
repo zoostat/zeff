@@ -3,11 +3,11 @@ source: crates/zeff-engine/tests/iterate.rs
 expression: text
 ---
 ## note_passes (exit 0)
-x: 1.41421
+x: 1.414214
 note: 6 passes until done (line 5)
 
 ## w0805_at_max (exit 0)
-x: 1.41667
+x: 1.416667
 warning[W0805]: iterate stopped at max: 2 passes without done becoming true (line 5)
   = help: the state returned is the last one. Raise `max:` or loosen `done:`, and `keep: true` shows the path
 
@@ -90,11 +90,11 @@ x: 1.75
 ## kept_until_done (exit 0)
 {x: 1}
 {x: 1.5}
-{x: 1.41667}
-{x: 1.41422}
-{x: 1.41421}
-{x: 1.41421}
-{x: 1.41421}
+{x: 1.416667}
+{x: 1.414216}
+{x: 1.414214}
+{x: 1.414214}
+{x: 1.414214}
 note: 6 passes until done (line 5)
 
 ## done_that_is_not_a_function (exit 1)

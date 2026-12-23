@@ -95,7 +95,7 @@ EXAMPLES
     // The mean of the wages. The warning counts the rows with no wage.
     > let wages = dataset(wages)
     > wages.mean(wage)
-    27.3695
+    27.36954
     warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
     // One row for each group with `by:`.
@@ -109,14 +109,14 @@ EXAMPLES
 
     // Weighted by the hours worked.
     > wages.mean(wage, weights: hours)
-    27.433
+    27.43301
     warning[W0201]: 35 rows with NA in hours were dropped (line 4)
     warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 
     // Of a variable of true and false, or of 0 and 1, the mean is the share: here the share of union
     // members.
     > wages.mean(union)
-    0.318053
+    0.3180534
 
     // Inside `add`, the mean of each group on every row of the group: each wage less the mean of its year.
     > wages
@@ -125,8 +125,8 @@ EXAMPLES
     >     .head(3)
     frame: 3 rows × 4 variables, panel worker × year
 
-          worker   year    wage        dev
-      1        1   2015   18.08   -8.93159
-      2        1   2016   17.28   -10.5654
-      3        1   2017   20.93   -7.51246
+          worker   year    wage         dev
+      1        1   2015   18.08   -8.931594
+      2        1   2016   17.28   -10.56537
+      3        1   2017   20.93   -7.512461
     warning[W0201]: 211 rows with NA in wage were skipped (line 6)

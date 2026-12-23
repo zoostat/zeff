@@ -3,22 +3,22 @@ source: crates/zeff-engine/tests/script_tests.rs
 expression: text
 ---
 0.0758112
-0.00255344
-0.0768816
-0.00235105
+0.002553442
+0.07688158
+0.002351046
 14
 failed: Z0604 at line 14, columns `industry`, `size`, `founded` exist in both frames and are not a key
 8921
 12815
-0.975002
-1.95996
-4.90671e-198
+0.9750021
+1.959964
+4.906714e-198
 Column<Float>: 5 values
-104.306
-78.2179
-133.723
+104.3056
+78.21794
+133.7232
 100.523
-114.069
+114.0694
                     (1)         (2)         (3)         (4)
   (intercept)    1.685***    1.744***    1.954***    2.067***
                 (0.089)     (0.065)     (0.071)     (0.099)
@@ -36,7 +36,7 @@ Column<Float>: 5 values
 (3) note: fitted on another frame than (2): 1,984 rows, against 2,058 in (2)
 (4) note: fitted on another frame than (3): 1,090 rows, against 1,984 in (3)
 0
-0.0114599
+0.01145992
 note: zeff:wages.csv read as CSV: 18,412 rows × 11 variables, types guessed. CSV carries no labels, value labels or categories (line 2)
 note: 211 values of wage read as NA: 211 empty cells (line 2)
 note: 22 values of exper read as NA: 22 empty cells (line 2)

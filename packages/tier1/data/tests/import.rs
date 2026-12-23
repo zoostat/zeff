@@ -303,13 +303,13 @@ fn unicode_text_and_awkward_names_are_kept_as_the_file_has_them() {
         "let d = import(\"data/awkward_names.csv\")\nd.n_rows()\nd.n_cols()\nd.mean(`Gross Sales (total)`)\nd.mean(`x y`)\nd.mean(`1st`)\nd.mean(`日本語`)\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, format!("{}1226.92\n2\n5\n4\n", shape(3, 7)));
+    assert_eq!(stdout, format!("{}1226.917\n2\n5\n4\n", shape(3, 7)));
     assert_eq!(stderr, format_note("data/awkward_names.csv", 3, 7, 1));
     // `names: snake` makes every name plain and says what it changed.
     let (code, stdout, stderr) =
         go("let d = import(\"data/awkward_names.csv\", names: snake)\nd.mean(gross_sales_total)\n");
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "1226.92\n");
+    assert_eq!(stdout, "1226.917\n");
     insta::assert_snapshot!("awkward_names_snake", stderr);
 }
 
@@ -376,7 +376,7 @@ fn every_option_of_this_release() {
     );
     // `19,5` is text, so the column is Str and its mean stops the run.
     assert_eq!(code, 1, "{stderr}");
-    assert_eq!(stdout, format!("{}0.666667\n", shape(3, 4)));
+    assert_eq!(stdout, format!("{}0.6666667\n", shape(3, 4)));
     assert!(
         without_format_notes(&stderr)
             .contains("error[Z0401]: `mean` needs a Bool, Int or Float, but `gross_wage` is Str"),
@@ -403,7 +403,7 @@ fn every_option_of_this_release() {
         "let d = import(\"data/coded.csv\", na_values: [-99])\nd.mean(x)\nlet e = import(\"data/coded.csv\", na_values: [\"none\"])\ne.mean(x)\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "2\n-31.6667\n");
+    assert_eq!(stdout, "2\n-31.66667\n");
     insta::assert_snapshot!("na_values", stderr);
 }
 
@@ -653,7 +653,7 @@ fn quote_decimal_thousands_and_encoding_read_a_german_file() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "d: 2 rows × 4 variables\n\n      id   name      wage   hours\n  1    1   Jörg    1234.5      40\n  2    2   Aimée   987.25      35\n1110.88\n"
+        "d: 2 rows × 4 variables\n\n      id   name      wage   hours\n  1    1   Jörg    1234.5      40\n  2    2   Aimée   987.25      35\n1110.875\n"
     );
     assert_eq!(
         without_format_notes(&stderr),

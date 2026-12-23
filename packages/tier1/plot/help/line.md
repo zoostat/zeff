@@ -94,9 +94,9 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 1)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 1)
 plot: yearly, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   21.9191 to 32.9442   22, 24, 26, 28, 30, 32
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   21.91915 to 32.94417   22, 24, 26, 28, 30, 32
 
   layer   mark    data     marks   settings
       1   lines   yearly      12   width 1, 1 line
@@ -108,9 +108,9 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 3)
 plot: by_sex, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   20.468 to 35.3674    22, 24, 26, 28, 30, 32, 34
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   20.46801 to 35.36737   22, 24, 26, 28, 30, 32, 34
 
   aesthetic   title   scale      values         shown as
   color       Sex     category   male, female   orange, sky blue
@@ -122,9 +122,9 @@ plot: by_sex, wage against year
 > by_sex.line(year, wage, by: female)
 plot: by_sex, wage against year
 
-  axis   title           scale    limits               breaks
-  x      Calendar year   linear   2009.45 to 2021.55   2010, 2012, 2014, 2016, 2018, 2020
-  y      wage            linear   20.468 to 35.3674    22, 24, 26, 28, 30, 32, 34
+  axis   title           scale    limits                 breaks
+  x      Calendar year   linear   2009.45 to 2021.55     2010, 2012, 2014, 2016, 2018, 2020
+  y      wage            linear   20.46801 to 35.36737   22, 24, 26, 28, 30, 32, 34
 
   layer   mark    data     marks   settings
       1   lines   by_sex      24   width 1, 2 lines

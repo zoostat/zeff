@@ -28,9 +28,9 @@
 /// > let wages = dataset(wages)
 /// > wages.mad(wage)
 /// > wages.sd(wage)
-/// 11.4753
+/// 11.47532
 /// warning[W0201]: 211 rows with NA in wage were skipped (line 2)
-/// 14.0269
+/// 14.02695
 /// warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 /// example: The raw median deviation, with a constant of 1.
 /// > wages.mad(wage, constant: 1)

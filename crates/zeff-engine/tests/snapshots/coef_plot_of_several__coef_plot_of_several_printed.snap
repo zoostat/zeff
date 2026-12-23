@@ -4,9 +4,9 @@ expression: outcome.output.stdout
 ---
 plot: m1, m2, estimate against place
 
-  axis   title      scale    limits                  breaks
-  x                 linear   0.4 to 4.6              union, female, exper, educ
-  y      estimate   linear   -0.159114 to 0.115608   -0.15, -0.1, -0.05, 0, 0.05, 0.1
+  axis   title      scale    limits                    breaks
+  x                 linear   0.4 to 4.6                union, female, exper, educ
+  y      estimate   linear   -0.1591142 to 0.1156075   -0.15, -0.1, -0.05, 0, 0.05, 0.1
 
   aesthetic   title   scale      values   shown as
   shape       fit     category   m1, m2   circle, triangle
@@ -20,9 +20,9 @@ caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
 plot: m1, m2, estimate against place
 
-  axis   title      scale    limits                    breaks
-  x                 linear   0.4 to 2.6                Years of schooling, union
-  y      estimate   linear   -0.00515601 to 0.108276   0, 0.02, 0.04, 0.06, 0.08, 0.1
+  axis   title      scale    limits                      breaks
+  x                 linear   0.4 to 2.6                  Years of schooling, union
+  y      estimate   linear   -0.005156009 to 0.1082762   0, 0.02, 0.04, 0.06, 0.08, 0.1
 
   aesthetic   title   scale      values   shown as
   shape       fit     category   m1, m2   circle, triangle
@@ -36,9 +36,9 @@ caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
 plot: g1, g2, estimate against place
 
-  axis   title        scale    limits                breaks
-  x                   linear   0.4 to 3.6            female, exper, educ
-  y      odds ratio   log      0.981305 to 1.13257   1, 1.02, 1.04, 1.06, 1.08, 1.1, 1.12
+  axis   title        scale    limits                  breaks
+  x                   linear   0.4 to 3.6              female, exper, educ
+  y      odds ratio   log      0.9813052 to 1.132566   1, 1.02, 1.04, 1.06, 1.08, 1.1, 1.12
 
   aesthetic   title   scale      values   shown as
   shape       fit     category   g1, g2   circle, triangle
@@ -53,9 +53,9 @@ caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
 plot: g2, estimate against term
 
-  axis   title        scale      limits                breaks
-  x                   category   0.4 to 2.6            educ, female
-  y      odds ratio   log        0.981316 to 1.13257   1, 1.02, 1.04, 1.06, 1.08, 1.1, 1.12
+  axis   title        scale      limits                  breaks
+  x                   category   0.4 to 2.6              educ, female
+  y      odds ratio   log        0.9813157 to 1.132565   1, 1.02, 1.04, 1.06, 1.08, 1.1, 1.12
 
   layer   mark        data   marks   settings
       1   hline       g2         1   at 1, width 0.5, style dashed
@@ -66,9 +66,9 @@ caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
 plot: m2, estimate against term
 
-  axis   title      scale      limits                  breaks
-  x                 category   0.4 to 2.6              Schooling, (intercept)
-  y      estimate   linear     -0.0961709 to 2.01959   0, 0.5, 1, 1.5, 2
+  axis   title      scale      limits                    breaks
+  x                 category   0.4 to 2.6                Schooling, (intercept)
+  y      estimate   linear     -0.09617086 to 2.019588   0, 0.5, 1, 1.5, 2
 
   layer   mark        data   marks   settings
       1   hline       m2         1   at 0, width 0.5, style dashed
@@ -79,9 +79,9 @@ caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
 plot: m1, estimate against place
 
-  axis   title      scale    limits                     breaks
-  x                 linear   0.4 to 2.6                 exper, educ
-  y      estimate   linear   -0.00393583 to 0.0826524   0, 0.02, 0.04, 0.06, 0.08
+  axis   title      scale    limits                       breaks
+  x                 linear   0.4 to 2.6                   exper, educ
+  y      estimate   linear   -0.003935826 to 0.08265235   0, 0.02, 0.04, 0.06, 0.08
 
   aesthetic   title   scale      values   shown as
   shape       fit     category   m1       circle
@@ -95,9 +95,9 @@ caption: Bars: 95% confidence intervals
 coordinates: flipped, `x` up the side and `y` along the foot
 plot: (1), (2), estimate against place
 
-  axis   title      scale    limits                     breaks
-  x                 linear   0.4 to 2.6                 exper, educ
-  y      estimate   linear   -0.00393583 to 0.0826524   0, 0.02, 0.04, 0.06, 0.08
+  axis   title      scale    limits                       breaks
+  x                 linear   0.4 to 2.6                   exper, educ
+  y      estimate   linear   -0.003935826 to 0.08265235   0, 0.02, 0.04, 0.06, 0.08
 
   aesthetic   title   scale      values     shown as
   shape       fit     category   (1), (2)   circle, triangle

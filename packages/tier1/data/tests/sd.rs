@@ -58,7 +58,7 @@ fn sd_matches_the_reference_on_every_numeric_column_of_every_dataset() {
                 &stats.sd,
                 Accuracy::ClosedForm,
             );
-            // The validation record: the printed figure is the reference's at six digits.
+            // The validation record: the printed figure is the reference's at seven digits.
             zeff_validation::check("sd", "functions.json", name).same(
                 &format!("sd of {column}, as printed"),
                 outcome.output.statements[1].stdout.trim(),
@@ -248,7 +248,7 @@ fn sd_of(values: &[Option<f64>]) -> String {
     outcome.output.statements[1].stdout.trim().to_string()
 }
 
-/// Whether `printed` is the six-digit form of `x` or of a float next to it.
+/// Whether `printed` is the printed form of `x` or of a float next to it.
 fn prints_as(printed: &str, x: f64) -> bool {
     [x, x.next_up(), x.next_down()]
         .iter()

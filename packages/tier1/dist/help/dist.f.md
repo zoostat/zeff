@@ -66,12 +66,12 @@ f distribution: df1 = 3, df2 = 20
 
 // The critical value at five per cent.
 > f.quantile(0.95)
-3.09839
+3.098391
 
 // The p-value of a statistic: the upper tail.
 > f.cdf(3.1, upper: true)
-0.0499245
+0.04992453
 
 // The density at a value.
 > f.pdf(1)
-0.430854
+0.4308535

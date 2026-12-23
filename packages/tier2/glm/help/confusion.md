@@ -131,7 +131,7 @@ positive predictive value 0.4076, negative predictive value 0.7835
 
 // One share as a number.
 > c.statistic("sensitivity")
-0.681142
+0.6811421
 
 // On rows the fit did not see: fitted to the years up to 2017, the later years classified.
 > wages

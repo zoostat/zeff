@@ -56,7 +56,7 @@ fn reference() -> Json {
     serde_json::from_str(&text).unwrap()
 }
 
-/// What R's value prints as in Zeff: six significant digits, or the special word.
+/// What R's value prints as in Zeff: seven significant digits, or the special word.
 fn shown(json: &Json) -> String {
     let text = json.as_str().unwrap();
     match text {
@@ -76,7 +76,7 @@ fn literal(text: &str) -> String {
 }
 
 #[test]
-fn gamma_log_gamma_factorial_choose_and_beta_agree_with_r_at_six_digits() {
+fn gamma_log_gamma_factorial_choose_and_beta_agree_with_r_as_printed() {
     let r = reference();
     let grid: Vec<&str> = r["gamma_grid"]
         .as_array()
@@ -130,7 +130,7 @@ fn gamma_log_gamma_factorial_choose_and_beta_agree_with_r_at_six_digits() {
     }
     for ((function, dataset), count) in agreed {
         zeff_validation::check(function, FILE, dataset)
-            .agreed("the values printed, at their six digits", count);
+            .agreed("the values printed, at their seven digits", count);
     }
 }
 
@@ -142,7 +142,7 @@ fn the_edges_of_section_4_1_warn_and_give_na_or_inf() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "1\nNA\nInf\n0\n0\nNA\nInf\nNA\nNA\nInf\n2.36327\nInf\n0\nNA\nNA\nInf\n"
+        "1\nNA\nInf\n0\n0\nNA\nInf\nNA\nNA\nInf\n2.363272\nInf\n0\nNA\nNA\nInf\n"
     );
     insta::assert_snapshot!("edge_warnings", stderr);
 }

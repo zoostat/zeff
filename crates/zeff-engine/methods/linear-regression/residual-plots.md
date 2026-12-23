@@ -21,9 +21,9 @@ probability, and `kind: binned` draws their means in groups instead.
 > wages.reg(log(wage) ~ educ + exper + female).residual_plot()
 plot: y against x
 
-  axis   title   scale    limits                breaks
-  x              linear   -3.76584 to 4.25836   -2, 0, 2, 4
-  y              linear   -4.64205 to 4.64115   -4, -2, 0, 2, 4
+  axis   title   scale    limits                  breaks
+  x              linear   -3.765841 to 4.258362   -2, 0, 2, 4
+  y              linear   -4.64205 to 4.641146    -4, -2, 0, 2, 4
 
   layer   mark     data            marks   settings
       1   ribbon   its own frame   1,490   low low, high high, alpha 0.3, 1 band

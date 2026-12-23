@@ -81,13 +81,13 @@ logistic distribution: location = 0, scale = 1
 > d.cdf(2)
 > d.quantile(0.75)
 0.25
-0.880797
-1.09861
+0.8807971
+1.098612
 
 // A centre of 100 and a scale of 15: the probability above 130.
 > dist.logistic(location: 100, scale: 15).cdf(130, upper: true)
-0.119203
+0.1192029
 
 // A tail far out, computed directly.
 > d.cdf(-40)
-4.24835e-18
+4.248354e-18

@@ -21,7 +21,7 @@
 /// 0
 /// example: Nine to one.
 /// > logit(0.9)
-/// 2.19722
+/// 2.197225
 /// example: A probability of zero has no finite log odds, and the warning says so.
 /// > logit(0)
 /// -Inf
@@ -31,11 +31,11 @@
 /// > frame(share = [0.1, 0.5, 0.9, NA]).add(log_odds = logit(share))
 /// frame: 4 rows × 2 variables
 ///
-///       share   log_odds
-///   1     0.1   -2.19722
-///   2     0.5          0
-///   3     0.9    2.19722
-///   4      NA         NA
+///       share    log_odds
+///   1     0.1   -2.197225
+///   2     0.5           0
+///   3     0.9    2.197225
+///   4      NA          NA
 fn logit(p: Float) -> Float {
     log(p / (1 - p))
 }

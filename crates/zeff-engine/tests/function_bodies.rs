@@ -368,7 +368,7 @@ fn a_variable_left_out_and_used_is_refused_by_name() {
         prints(&format!(
             "{functions}staff.m(tenure)\nstaff.outer(tenure)\nstaff.cut([age, tenure]).n_cols()\n"
         )),
-        "3.53633\n3.53633\n2\n"
+        "3.536333\n3.536333\n2\n"
     );
 }
 
@@ -379,7 +379,7 @@ fn a_variable_left_out_is_no_error_where_none_is_needed() {
     let functions = "/// Asked first.\nfn asked(data: Frame, y: Var?) -> Float {\n    if is_missing(y) {\n        data.mean(age)\n    } else {\n        data.mean(y)\n    }\n}\n/// An option handed on.\nfn opt(data: Frame, g: Var?) -> RegFit {\n    data.reg(productivity ~ training, cluster: g)\n}\nlet staff = dataset(staff)\n";
     assert_eq!(
         prints(&format!("{functions}staff.asked()\nstaff.asked(tenure)\n")),
-        "41.0375\n3.53633\n"
+        "41.0375\n3.536333\n"
     );
     assert_eq!(
         prints(&format!("{functions}staff.opt()\n")),

@@ -91,7 +91,7 @@ normal distribution: mean = 0, sd = 1, truncated to [-1, 2]
 // Its probability below 0.5, and its upper end at probability one.
 > tn.cdf(0.5)
 > tn.quantile(1)
-0.65088
+0.6508804
 2
 
 // A count distribution: a Poisson kept from 1 to 6, as counts with the zeros left out.
@@ -100,7 +100,7 @@ normal distribution: mean = 0, sd = 1, truncated to [-1, 2]
 > tp.pdf(1)
 > tp.draw(4, seed: 3)
 poisson distribution: lambda = 3, truncated to [1, 6]
-0.162933
+0.1629328
 Column<Int>: 4 values
 4
 4
@@ -110,4 +110,4 @@ Column<Int>: 4 values
 // One bound alone: the normal above 9, far in its tail, with its median.
 > let far = dist.truncated(dist.normal(), lower: 9)
 > far.quantile(0.5)
-9.07579
+9.075787

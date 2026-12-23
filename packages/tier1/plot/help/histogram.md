@@ -124,21 +124,21 @@ plot, bars, facet, scale
 > w.plot(x: wage).histogram()
 plot: w, wage
 
-  axis   title         scale    limits              breaks
-  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
-  y      count         linear   -7.75 to 162.75     0, 50, 100, 150
+  axis   title         scale    limits               breaks
+  x      Hourly wage   linear   0.4615 to 109.5485   20, 40, 60, 80, 100
+  y      count         linear   -7.75 to 162.75      0, 50, 100, 150
 
   layer   mark        data   marks   settings
-      1   histogram   w         34   34 bins of 2.91676 from 5.42
+      1   histogram   w         34   34 bins of 2.916765 from 5.42
 note: 26 rows with NA in wage dropped (line 2)
 
 // A number of bins.
 > w.plot(x: wage).histogram(bins: 20)
 plot: w, wage
 
-  axis   title         scale    limits              breaks
-  x      Hourly wage   linear   0.4615 to 109.548   20, 40, 60, 80, 100
-  y      count         linear   -13.35 to 280.35    0, 50, 100, 150, 200, 250
+  axis   title         scale    limits               breaks
+  x      Hourly wage   linear   0.4615 to 109.5485   20, 40, 60, 80, 100
+  y      count         linear   -13.35 to 280.35     0, 50, 100, 150, 200, 250
 
   layer   mark        data   marks   settings
       1   histogram   w         20   20 bins of 4.9585 from 5.42
@@ -148,21 +148,21 @@ note: 26 rows with NA in wage dropped (line 3)
 > w.plot(x: wage).histogram(bins: scott)
 plot: w, wage
 
-  axis   title         scale    limits              breaks
-  x      Hourly wage   linear   0.4615 to 109.548   20, 40, 60, 80, 100
-  y      count         linear   -10.8 to 226.8      0, 50, 100, 150, 200
+  axis   title         scale    limits               breaks
+  x      Hourly wage   linear   0.4615 to 109.5485   20, 40, 60, 80, 100
+  y      count         linear   -10.8 to 226.8       0, 50, 100, 150, 200
 
   layer   mark        data   marks   settings
-      1   histogram   w         23   23 bins of 4.31174 from 5.42
+      1   histogram   w         23   23 bins of 4.311739 from 5.42
 note: 26 rows with NA in wage dropped (line 4)
 
 // Bins five wide from nought, so that their edges are round numbers, as percentages of the rows.
 > w.plot(x: wage).histogram(binwidth: 5, start: 0, scale: percent)
 plot: w, wage
 
-  axis   title         scale    limits                 breaks
-  x      Hourly wage   linear   -5.25 to 110.25        0, 20, 40, 60, 80, 100
-  y      percent       linear   -0.911528 to 19.1421   0, 5, 10, 15
+  axis   title         scale    limits                   breaks
+  x      Hourly wage   linear   -5.25 to 110.25          0, 20, 40, 60, 80, 100
+  y      percent       linear   -0.9115282 to 19.14209   0, 5, 10, 15
 
   layer   mark        data   marks   settings
       1   histogram   w         21   21 bins of 5 from 0
@@ -175,12 +175,12 @@ note: 26 rows with NA in wage dropped (line 5)
 >     .density()
 plot: w, wage
 
-  axis   title         scale    limits                     breaks
-  x      Hourly wage   linear   -8.33557 to 118.346        0, 20, 40, 60, 80, 100
-  y      density       linear   -0.00178087 to 0.0373982   0, 0.01, 0.02, 0.03
+  axis   title         scale    limits                       breaks
+  x      Hourly wage   linear   -8.335574 to 118.3456        0, 20, 40, 60, 80, 100
+  y      density       linear   -0.001780867 to 0.03739821   0, 0.01, 0.02, 0.03
 
   layer   mark        data   marks   settings
-      1   histogram   w         34   34 bins of 2.91676 from 5.42
+      1   histogram   w         34   34 bins of 2.916765 from 5.42
       2   density     w        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
 note: 26 rows with NA in wage dropped (line 6)
 
@@ -188,9 +188,9 @@ note: 26 rows with NA in wage dropped (line 6)
 > w.plot(x: wage, fill: union).histogram(binwidth: 5, start: 0, scale: fraction)
 plot: w, wage
 
-  axis   title         scale    limits                    breaks
-  x      Hourly wage   linear   -5.25 to 110.25           0, 20, 40, 60, 80, 100
-  y      fraction      linear   -0.00911528 to 0.191421   0, 0.05, 0.1, 0.15
+  axis   title         scale    limits                      breaks
+  x      Hourly wage   linear   -5.25 to 110.25             0, 20, 40, 60, 80, 100
+  y      fraction      linear   -0.009115282 to 0.1914209   0, 0.05, 0.1, 0.15
 
   aesthetic   title          scale      values    shown as
   fill        Union member   category   no, yes   orange, sky blue
@@ -216,10 +216,10 @@ note: 5 rows with NA in wage dropped (line 12)
 > w.plot(x: wage).histogram(bins: fd, scale: count)
 plot: w, wage
 
-  axis   title         scale    limits              breaks
-  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
-  y      count         linear   -7.75 to 162.75     0, 50, 100, 150
+  axis   title         scale    limits               breaks
+  x      Hourly wage   linear   0.4615 to 109.5485   20, 40, 60, 80, 100
+  y      count         linear   -7.75 to 162.75      0, 50, 100, 150
 
   layer   mark        data   marks   settings
-      1   histogram   w         34   34 bins of 2.91676 from 5.42
+      1   histogram   w         34   34 bins of 2.916765 from 5.42
 note: 26 rows with NA in wage dropped (line 13)

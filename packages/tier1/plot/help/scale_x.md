@@ -133,9 +133,9 @@ scale_y, plot, points, where, date, format
 >     .scale_x(log)
 plot: w, hours against wage
 
-  axis   title          scale    limits               breaks
-  x      Hourly wage    log      4.67439 to 121.273   5, 10, 20, 50, 100
-  y      Hours worked   linear   4.22 to 65.38        10, 20, 30, 40, 50, 60
+  axis   title          scale    limits                 breaks
+  x      Hourly wage    log      4.674388 to 121.2732   5, 10, 20, 50, 100
+  y      Hours worked   linear   4.22 to 65.38          10, 20, 30, 40, 50, 60
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size 4.5, alpha 0.3
@@ -148,9 +148,9 @@ note: 29 rows with NA in wage or hours dropped (line 2)
 >     .scale_x(type: sqrt)
 plot: w, hours against wage
 
-  axis   title          scale    limits               breaks
-  x      Hourly wage    sqrt     3.73706 to 112.824   20, 40, 60, 80, 100
-  y      Hours worked   linear   4.22 to 65.38        10, 20, 30, 40, 50, 60
+  axis   title          scale    limits                 breaks
+  x      Hourly wage    sqrt     3.737059 to 112.8241   20, 40, 60, 80, 100
+  y      Hours worked   linear   4.22 to 65.38          10, 20, 30, 40, 50, 60
 
   layer   mark     data   marks   settings
       1   points   w      1,489   size 4.5, alpha 0.3
@@ -164,7 +164,7 @@ note: 29 rows with NA in wage or hours dropped (line 6)
 plot: w, hours against wage
 
   axis   title          scale    limits          breaks
-  x      Hourly wage    linear   0 to 109.549    0, 20, 40, 60, 80, 100
+  x      Hourly wage    linear   0 to 109.5485   0, 20, 40, 60, 80, 100
   y      Hours worked   linear   4.22 to 65.38   10, 20, 30, 40, 50, 60
 
   layer   mark     data   marks   settings
@@ -194,9 +194,9 @@ note: 71 marks beyond the limits of the `x` axis are cut off at the edge of the 
 >     .scale_x(type: linear, limits: [8, 20], breaks: [12, 16], labels: ["school", "degree"])
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   8 to 20             school, degree
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   8 to 20              school, degree
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3

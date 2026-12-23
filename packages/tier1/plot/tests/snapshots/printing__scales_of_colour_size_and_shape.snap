@@ -4,9 +4,9 @@ expression: text
 ---
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   grey, firebrick
@@ -15,9 +15,9 @@ plot: w, wage against educ
       1   points   w      2,152   size 4.5, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   viridis at equal steps, dark purple to yellow
@@ -26,9 +26,9 @@ plot: w, wage against educ
       1   points   w      2,152   size 4.5, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   orange, sky blue
@@ -37,9 +37,9 @@ plot: w, wage against educ
       1   points   w      2,152   size 4.5, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title          scale      values    shown as
   color       Union member   category   no, yes   #48B, black
@@ -48,9 +48,9 @@ plot: w, wage against educ
       1   points   w      2,152   size 4.5, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title          scale    values        shown as
   color       Hours worked   linear   8.1 to 67.1   a ramp through white, steelblue
@@ -59,9 +59,9 @@ plot: w, wage against educ
       1   points   w      2,144   size 4.5, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title          scale    values        shown as
   color       Hours worked   linear   8.1 to 67.1   viridis, dark purple to yellow
@@ -70,9 +70,9 @@ plot: w, wage against educ
       1   points   w      2,144   size 4.5, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title      scale      values
   color       Industry   category   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -84,9 +84,9 @@ plot: w, wage against educ
       1   points   w      2,152   size 4.5, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title      scale      values
   color       Industry   category   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -98,9 +98,9 @@ plot: w, wage against educ
       1   points   w      2,152   size 4.5, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title          scale   values      shown as
   size        Hours worked   sqrt    0 to 67.1   by area, up to 24 across
@@ -109,9 +109,9 @@ plot: w, wage against educ
       1   points   w      2,144   size by hours, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title          scale   values        shown as
   size        Hours worked   sqrt    8.1 to 67.1   from 2 to 12 across
@@ -120,9 +120,9 @@ plot: w, wage against educ
       1   points   w      2,144   size by hours, alpha 1
 plot: wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title   scale   values             shown as
   size        gap     sqrt    -24.75 to 110.24   from 2 to 12 across
@@ -131,9 +131,9 @@ plot: wage against educ
       1   points   the frame   2,152   size by gap, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title          scale      values    shown as
   shape       Union member   category   no, yes   circle_open, cross
@@ -169,9 +169,9 @@ plot: w, industry
       1   bars   w         24   width 0.9, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   -1.4995 to 146.99   0, 20, 40, 60, 80, 100, 120, 140
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   -1.4995 to 146.9895   0, 20, 40, 60, 80, 100, 120, 140
 
   aesthetic   title          scale      values        shown as
   color       Union member   category   no, yes       grey, firebrick

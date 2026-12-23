@@ -14,14 +14,14 @@ i.std_errors("industry=Mining")
 i.ci("industry=Mining")
 let p = m.margins(at: {exper: [5, 20]})
 p.std_errors("prediction @ exper=20") ===
-0.000442105
-0.0212297
-0.0229628
+0.0004421053
+0.02122969
+0.02296283
 NA
 NA
-0.0322086
-0.0873059
-0.21357
+0.03220865
+0.08730592
+0.2135699
 0.00416546
 --- messages ---
 [exit 0]

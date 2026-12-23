@@ -6,7 +6,7 @@ Type, non-missing and missing count of each variable
 ## Description
 One row per variable of the frame, in the frame's order: the variable's name, its type, how many
 of its values are present, how many are missing, and an example. The example is the first value
-that is not missing, printed as the value prints anywhere in Zeff (a Float to six significant
+that is not missing, printed as the value prints anywhere in Zeff (a Float to seven significant
 digits, a date in ISO form), so that the same file always shows the same example. A variable whose
 values are all missing shows `NA`. A category's example adds its number of levels. The title line
 is the frame's header, the same line that prints before a frame's first ten rows.

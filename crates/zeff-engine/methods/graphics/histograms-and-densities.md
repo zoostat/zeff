@@ -22,12 +22,12 @@ lines over one another.
 > w.histogram(wage)
 plot: w, wage
 
-  axis   title         scale    limits              breaks
-  x      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
-  y      count         linear   -7.75 to 162.75     0, 50, 100, 150
+  axis   title         scale    limits               breaks
+  x      Hourly wage   linear   0.4615 to 109.5485   20, 40, 60, 80, 100
+  y      count         linear   -7.75 to 162.75      0, 50, 100, 150
 
   layer   mark        data   marks   settings
-      1   histogram   w         34   34 bins of 2.91676 from 5.42
+      1   histogram   w         34   34 bins of 2.916765 from 5.42
 note: 26 rows with NA in wage dropped (line 2)
 
 ## What it uses

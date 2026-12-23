@@ -29,14 +29,14 @@ sensitivity 0.1144, specificity 0.9617, accuracy 0.6922
 positive predictive value 0.5822, negative predictive value 0.6996
 frame: 5 rows × 9 variables
 
-      term                        estimate   std_error   statistic   df   df2   p_value   ci_lower   ci_upper
-  1   sensitivity                 0.114379          NA    0.114379   NA    NA        NA         NA         NA
-  2   specificity                 0.961726          NA    0.961726   NA    NA        NA         NA         NA
-  3   accuracy                    0.692224          NA    0.692224   NA    NA        NA         NA         NA
-  4   positive predictive value   0.582245          NA    0.582245   NA    NA        NA         NA         NA
-  5   negative predictive value   0.699553          NA    0.699553   NA    NA        NA         NA         NA
-0.114379
-0.582245
+      term                         estimate   std_error   statistic   df   df2   p_value   ci_lower   ci_upper
+  1   sensitivity                 0.1143785          NA   0.1143785   NA    NA        NA         NA         NA
+  2   specificity                 0.9617255          NA   0.9617255   NA    NA        NA         NA         NA
+  3   accuracy                     0.692224          NA    0.692224   NA    NA        NA         NA         NA
+  4   positive predictive value   0.5822454          NA   0.5822454   NA    NA        NA         NA         NA
+  5   negative predictive value   0.6995534          NA   0.6995534   NA    NA        NA         NA         NA
+0.1143785
+0.5822454
 0.692224
 18390
 TestResult

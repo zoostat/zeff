@@ -71,8 +71,8 @@ frame: 3 rows × 9 variables
 frame: 2 rows × 3 variables
 
       offer      n   took_course
-  1   no      1221      0.256347
-  2   yes     1179      0.742154
+  1   no      1221     0.2563473
+  2   yes     1179     0.7421544
 > staff.reg(productivity ~ training, fe: site)
 reg: productivity ~ training, fe: site
 N = 2,400 (no singletons)

@@ -2,9 +2,9 @@
 source: crates/zeff-engine/tests/iterate.rs
 expression: "format!(\"{}{}\", out.output.stdout, out.output.stderr)"
 ---
-mu1: 26.9676
-mu2: 27.6344
-sd: 14.0228
-share: 0.602802
-loglik: -73894.1
+mu1: 26.96759
+mu2: 27.63439
+sd: 14.02277
+share: 0.6028018
+loglik: -73894.11
 note: 103 passes until done (line 20)

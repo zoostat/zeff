@@ -76,7 +76,7 @@ fn each_statement_says_what_its_result_is() {
     }
     // What a statement printed is its own.
     assert_eq!(facts[8].stdout, "", "a `let` prints nothing");
-    assert_eq!(facts[9].stdout, "27.3695\n");
+    assert_eq!(facts[9].stdout, "27.36954\n");
     // A statement that is an expression prints its value, and says what the value is.
     assert!(
         facts[10].stdout.starts_with("frame: 3 rows × 11 variables"),

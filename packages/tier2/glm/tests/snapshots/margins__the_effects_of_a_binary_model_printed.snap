@@ -26,16 +26,16 @@ standard errors: classical, by the delta method
 the slope of `exper` is taken through `exper` and `exper^2`
 frame: 2 rows × 9 variables
 
-      term       estimate     std_error   statistic   df   df2       p_value     ci_lower     ci_upper
-  1   exper    0.00598486   0.000485474     12.3279   NA    NA   6.41176e-35   0.00503335   0.00693637
-  2   female    0.0116525    0.00684185     1.70312   NA    NA     0.0885459   -0.0017573    0.0250623
+      term        estimate      std_error   statistic   df   df2       p_value      ci_lower      ci_upper
+  1   exper    0.005984856   0.0004854735    12.32787   NA    NA   6.41176e-35   0.005033345   0.006936366
+  2   female    0.01165248    0.006841851    1.703118   NA    NA    0.08854592    -0.0017573    0.02506227
 ci: 95%
 
   term       lower    upper
   exper     0.0050   0.0069
   female   -0.0018   0.0251
-0.0885459
-12.3279
+0.08854592
+12.32787
 NA
 margins: p, average marginal effects
 glm: union ~ educ * female + exper + log(hours), binomial, probit
@@ -199,9 +199,9 @@ standard errors: classical, by the delta method
     16   female     female − male    -0.0097      0.0097     -0.99     0.320   [-0.0287, 0.0094]
 frame: 2 rows × 9 variables
 
-      term                    estimate    std_error   statistic   df   df2        p_value   ci_lower   ci_upper
-  1   prediction @ exper=0    0.262542    0.0114719     22.8856   NA    NA   6.46209e-116   0.240057   0.285027
-  2   prediction @ exper=10    0.28238   0.00430614     65.5762   NA    NA              0    0.27394    0.29082
+      term                     estimate     std_error   statistic   df   df2         p_value    ci_lower    ci_upper
+  1   prediction @ exper=0     0.262542    0.01147192    22.88562   NA    NA   6.462091e-116   0.2400575   0.2850266
+  2   prediction @ exper=10   0.2823803   0.004306142    65.57617   NA    NA               0   0.2739404   0.2908202
 --- messages ---
 [exit 0]
 
@@ -229,9 +229,9 @@ e.ci(female) ===
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) margins: g, average marginal effects
-0.00048759
--0.00175361
-0.0250586
+0.0004875902
+-0.001753614
+0.02505858
 --- messages ---
 [exit 0]
 

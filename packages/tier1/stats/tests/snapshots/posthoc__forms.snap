@@ -303,17 +303,17 @@ each row tests H0: the two population means are equal, against H1: they differ
 Welch's t-test of each pair, the variances not assumed equal, N = 536
 frame: 3 rows × 9 variables
 
-      term              estimate   std_error   statistic   df   df2   p_value    ci_lower   ci_upper
-  1   site=1 − site=2     -0.385    0.423661   -0.908745   11    NA         1    -1.57974   0.809738
-  2   site=1 − site=3       0.02    0.399431   0.0500712   11    NA         1    -1.10641    1.14641
-  3   site=2 − site=3      0.405    0.423661    0.955953   11    NA         1   -0.789738    1.59974
+      term              estimate   std_error    statistic   df   df2   p_value     ci_lower    ci_upper
+  1   site=1 − site=2     -0.385    0.423661   -0.9087455   11    NA         1    -1.579738   0.8097383
+  2   site=1 − site=3       0.02   0.3994314   0.05007117   11    NA         1     -1.10641     1.14641
+  3   site=2 − site=3      0.405    0.423661     0.955953   11    NA         1   -0.7897383    1.599738
 ci: 95%
 
   term               lower   upper
   site=1 − site=2   -1.580   0.810
   site=1 − site=3   -1.106   1.146
   site=2 − site=3   -0.790   1.600
-0.560073
+0.5600733
 2
 11
 0.586633
@@ -330,10 +330,10 @@ Bonferroni over 3 comparisons of 3 groups: each p-value multiplied by 3, each in
 pooled within-group variance on 11 degrees of freedom, N = 14
 frame: 3 rows × 9 variables
 
-      term              estimate   std_error   statistic        df   df2   p_value   ci_lower   ci_upper
-  1   site=1 − site=2     -0.385    0.417003   -0.923254   3.63626    NA         1         NA         NA
-  2   site=1 − site=3       0.02    0.353553   0.0565685   5.19702    NA         1         NA         NA
-  3   site=2 − site=3      0.405    0.515453    0.785717   6.31158    NA         1         NA         NA
+      term              estimate   std_error    statistic         df   df2   p_value   ci_lower   ci_upper
+  1   site=1 − site=2     -0.385   0.4170032   -0.9232543   3.636257    NA         1         NA         NA
+  2   site=1 − site=3       0.02   0.3535534   0.05656854   5.197021    NA         1         NA         NA
+  3   site=2 − site=3      0.405   0.5154529    0.7857168   6.311581    NA         1         NA         NA
 NA
 posthoc: Holm, s by site
 each row tests H0: the two population means are equal, against H1: they differ

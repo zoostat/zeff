@@ -92,7 +92,7 @@ fn operators_apply_row_by_row_with_a_scalar_in_every_row() {
         ("100 - w[\"hours\"]", "Column<Int>: 3 values\n60\n65\nNA\n"),
         (
             "w[\"wage\"] / w[\"hours\"]",
-            "Column<Float>: 3 values\n0.585\n0.542857\nNA\n",
+            "Column<Float>: 3 values\n0.585\n0.5428571\nNA\n",
         ),
         ("w[\"id\"] ^ 2", "Column<Float>: 3 values\n1\n4\n9\n"),
         (

@@ -48,4 +48,4 @@ error[Z0103]: no function is called `roc`
 ====
 logit(0.25)
 ---- exit code 0
--1.09861
+-1.098612

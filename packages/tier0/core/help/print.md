@@ -9,7 +9,7 @@ Print values
 - `sep: "\t"` puts a tab between the values of a line in the place of the space.
 
 ## Description
-Prints each value through the display interface that `core` declares and every type implements. A value then prints as it does in a statement of its own, other than `let`: an Int in full, a Float to six significant digits, text and Bool as they are, `NA`
+Prints each value through the display interface that `core` declares and every type implements. A value then prints as it does in a statement of its own, other than `let`: an Int in full, a Float to seven significant digits, text and Bool as they are, `NA`
 as written.
 
 Plain values given side by side, a number, a text, a Bool, a date, a time or `NA`, share one
@@ -38,8 +38,9 @@ it holds one value, and so is a list of one item: the line is for values that ar
 their type.
 
 ### Numbers on a line
-Numbers keep the printing rules of section 3.8 of the Language Reference, six significant
-digits for a Float. `format` shapes a number when more is wanted:
+Numbers keep the printing rules of section 3.8 of the Language Reference, seven significant
+digits for a Float. Until release 0.11.0 a Float printed with six, so 697308.7 was shown as
+697309. `format` shapes a number when more is wanted:
 `print("p =", format(p, digits: 3))`.
 
 ### One value
@@ -63,8 +64,10 @@ Write `print("n", "mean", sep: "\t")`.
 | print(d) | print(d) | list |
 
 R's `print` takes one value and `cat` several. Here one function does both, and every line
-ends without `"\n"`. R's `paste` builds the text without printing it, as `format` and `+` on
-texts do here.
+ends without `"\n"`. R's `paste` builds the text without printing it, as `format` and `join`
+do here. A Float prints with the seven significant digits of R's default, so `1 / 3` is
+`0.3333333` in both. R writes `1e+05` where an exponent makes the shorter text, and here that
+number is `100000`. An exponent is written only below 0.0001 and from 1e15.
 
 ## Related tasks
 - To shape a number before printing it, use `format`.

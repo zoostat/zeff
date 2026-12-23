@@ -55,9 +55,9 @@ exp, log1p
 > w.add(lexper = log1p(exper), back = expm1(lexper))
 frame: 5 rows × 7 variables, panel worker × year
 
-      worker   year    wage   hours   exper     lexper   back
-  1       19   2012   12.64    29.2       0          0      0
-  2       19   2013   25.18    31.4       0          0      0
-  3       19   2014   35.49    33.5       1   0.693147      1
-  4       19   2015   26.07    58.2       2    1.09861      2
-  5       19   2016      NA      30       3    1.38629      3
+      worker   year    wage   hours   exper      lexper   back
+  1       19   2012   12.64    29.2       0           0      0
+  2       19   2013   25.18    31.4       0           0      0
+  3       19   2014   35.49    33.5       1   0.6931472      1
+  4       19   2015   26.07    58.2       2    1.098612      2
+  5       19   2016      NA      30       3    1.386294      3

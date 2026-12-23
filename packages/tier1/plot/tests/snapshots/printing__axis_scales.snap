@@ -4,18 +4,18 @@ expression: text
 ---
 plot: g, sales against year
 
-  axis   title   scale    limits               breaks
-  x      year    linear   0.85 to 4.15         1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      sales   log      2.09351 to 5732.01   10, 100, 1000
+  axis   title   scale    limits                breaks
+  x      year    linear   0.85 to 4.15          1, 1.5, 2, 2.5, 3, 3.5, 4
+  y      sales   log      2.093507 to 5732.01   10, 100, 1000
 
   layer   mark     data   marks   settings
       1   points   g          4   size 4.5, alpha 1
       2   lines    g          4   width 1, 1 line
 plot: g, sales against year
 
-  axis   title   scale    limits               breaks
-  x      year    linear   0.85 to 4.15         1, 1.5, 2, 2.5, 3, 3.5, 4
-  y      sales   log      2.09351 to 5732.01   10, 100, 1000
+  axis   title   scale    limits                breaks
+  x      year    linear   0.85 to 4.15          1, 1.5, 2, 2.5, 3, 3.5, 4
+  y      sales   log      2.093507 to 5732.01   10, 100, 1000
 
   layer   mark     data   marks   settings
       1   points   g          4   size 4.5, alpha 1
@@ -61,17 +61,17 @@ plot: d, sales against year
       1   bars   d          5   width 0.9, alpha 1
 plot: w, wage against educ
 
-  axis   title                scale    limits               breaks
-  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          log      2.92426 to 183.957   5, 10, 20, 50, 100
+  axis   title                scale    limits                 breaks
+  x      Years of schooling   linear   7.4 to 20.6            8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          log      2.924258 to 183.9567   5, 10, 20, 50, 100
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.2
 plot: w, wage against educ
 
-  axis   title                scale   limits               breaks
-  x      Years of schooling   sqrt    7.54184 to 20.7418   8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          sqrt    1.83749 to 165.583   50, 100, 150
+  axis   title                scale   limits                 breaks
+  x      Years of schooling   sqrt    7.541843 to 20.74184   8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          sqrt    1.837486 to 165.5835   50, 100, 150
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.2

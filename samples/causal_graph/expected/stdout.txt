@@ -48,7 +48,7 @@ not tested: distance and region: region is a category of 4 levels, and a correla
 not tested: offer and region: region is a category of 4 levels, and a correlation is of numbers
 not tested: region and tenure given training: region is a category of 4 levels, and a correlation is of numbers
 latent, in no statement: ability
-5.39207
+5.392074
 check: naive, the effect of training on productivity
 the regressors are not a sufficient adjustment set for the effect of training on productivity
 

@@ -68,8 +68,8 @@ chi2 distribution: df = 5
 
 // The p-value of a statistic: the upper tail.
 > chi5.cdf(11.07, upper: true)
-0.0500096
+0.05000962
 
 // The density at a value.
 > chi5.pdf(3)
-0.15418
+0.1541803

@@ -5,28 +5,28 @@ expression: "format!(\"{stdout}---\\n{}\", without_format_notes(&stderr))"
 Column<Float>: 4 values
 0.0249979
 0.5
-0.975002
+0.9750021
 NA
 Column<Float>: 4 values
-0.975002
+0.9750021
 0.5
 0.0249979
 NA
 Column<Float>: 4 values
-0.0584409
-0.398942
-0.0584409
+0.05844094
+0.3989423
+0.05844094
 NA
 Column<Float>: 4 values
--1.95996
+-1.959964
 0
-1.95996
+1.959964
 NA
 frame: 4 rows × 4 variables
 
-          z       p          q     density
-  1   -1.96   0.025   -1.95996   0.0584409
-  2       0     0.5          0    0.398942
-  3    1.96   0.975    1.95996   0.0584409
-  4      NA      NA         NA          NA
+          z       p           q      density
+  1   -1.96   0.025   -1.959964   0.05844094
+  2       0     0.5           0    0.3989423
+  3    1.96   0.975    1.959964   0.05844094
+  4      NA      NA          NA           NA
 ---

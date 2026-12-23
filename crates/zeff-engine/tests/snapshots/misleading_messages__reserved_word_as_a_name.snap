@@ -79,8 +79,8 @@ d.add(`as` = asin(x)).where(`as` > 0.15)
 ---- exit code 0
 frame: 1 row × 2 variables
 
-        x         as
-  1   0.2   0.201358
+        x          as
+  1   0.2   0.2013579
 
 ====
 let d = frame(x = [0.1, 0.2])

@@ -24,10 +24,10 @@
 /// > w.head(3)
 /// frame: 3 rows × 4 variables, panel worker × year
 ///
-///       worker   year   educ      educ_c
-///   1        1   2019     17     3.49078
-///   2        7   2019     13   -0.509223
-///   3       13   2019     10    -3.50922
+///       worker   year   educ       educ_c
+///   1        1   2019     17     3.490777
+///   2        7   2019     13   -0.5092227
+///   3       13   2019     10    -3.509223
 /// example: The result has mean zero, to the last digits a number holds.
 /// > round(w.mean(educ_c), digits: 10)
 /// 0
@@ -36,8 +36,8 @@
 /// > d.reg(log(wage) ~ educ_c * exper_c).coef(educ_c)
 /// > d.reg(log(wage) ~ educ * exper).coef(educ)
 /// warning[W0201]: 22 rows with NA in exper were skipped (line 7)
-/// 0.0760919
-/// 0.0577602
+/// 0.07609189
+/// 0.05776016
 /// example: Within each group with `by:`: schooling against the mean of the same year.
 /// > dataset(wages)
 /// >     .add(educ_c = center(educ), by: year)
@@ -46,9 +46,9 @@
 /// >     .head(2)
 /// frame: 2 rows × 4 variables, panel worker × year
 ///
-///       worker   year   educ    educ_c
-///   1        1   2015     17   3.55071
-///   2        1   2016     17   3.57705
+///       worker   year   educ     educ_c
+///   1        1   2015     17   3.550711
+///   2        1   2016     17   3.577049
 fn center(x: Column<Float>) -> Column<Float> {
     x - frame(value = x).mean(value)
 }

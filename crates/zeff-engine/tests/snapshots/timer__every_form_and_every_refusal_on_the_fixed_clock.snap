@@ -12,7 +12,7 @@ for k in [1, 2] {
 }
 type_of(timer(1.5)) ===
 18179
-1.41421
+1.414214
 Float
 --- messages ---
 note: elapsed time 0.000 s (line 2)

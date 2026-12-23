@@ -140,8 +140,8 @@ decision at α = 0.05: fail to reject H0 (p = 0.317)
 4 of 6 pairs differ: a = 1 alone in 1, b = 1 alone in 3
 frame: 1 row × 9 variables
 
-      term                        estimate   std_error   statistic   df   df2    p_value    ci_lower   ci_upper
-  1   difference (a − b, Wald)   -0.333333     0.30429           1    1    NA   0.317311   -0.929731   0.263065
+      term                         estimate   std_error   statistic   df   df2     p_value     ci_lower    ci_upper
+  1   difference (a − b, Wald)   -0.3333333   0.3042903           1    1    NA   0.3173105   -0.9297314   0.2630647
 ci: 95%
 
   term                        lower   upper

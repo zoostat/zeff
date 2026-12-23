@@ -74,22 +74,22 @@ exp, log2, log10, log1p
 > w.add(lwage = log(wage))
 frame: 5 rows × 6 variables, panel worker × year
 
-      worker   year    wage   hours   exper     lwage
-  1       19   2012   12.64    29.2       0   2.53687
-  2       19   2013   25.18    31.4       0   3.22605
-  3       19   2014   35.49    33.5       1   3.56925
-  4       19   2015   26.07    58.2       2   3.26079
-  5       19   2016      NA      30       3        NA
+      worker   year    wage   hours   exper      lwage
+  1       19   2012   12.64    29.2       0   2.536866
+  2       19   2013   25.18    31.4       0    3.22605
+  3       19   2014   35.49    33.5       1   3.569251
+  4       19   2015   26.07    58.2       2   3.260785
+  5       19   2016      NA      30       3         NA
 
 // A variable with zeros: two rows give `-Inf`, and one warning counts them.
 > w.add(lexper = log(exper))
 frame: 5 rows × 6 variables, panel worker × year
 
-      worker   year    wage   hours   exper     lexper
-  1       19   2012   12.64    29.2       0       -Inf
-  2       19   2013   25.18    31.4       0       -Inf
-  3       19   2014   35.49    33.5       1          0
-  4       19   2015   26.07    58.2       2   0.693147
-  5       19   2016      NA      30       3    1.09861
+      worker   year    wage   hours   exper      lexper
+  1       19   2012   12.64    29.2       0        -Inf
+  2       19   2013   25.18    31.4       0        -Inf
+  3       19   2014   35.49    33.5       1           0
+  4       19   2015   26.07    58.2       2   0.6931472
+  5       19   2016      NA      30       3    1.098612
 warning[W0204]: log of zero gave -Inf in 2 rows (line 5)
   = help: `log1p(x)` is log(1 + x) and is finite at zero, and `where(x > 0)` keeps the rows that have a logarithm

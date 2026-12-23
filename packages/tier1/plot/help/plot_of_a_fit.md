@@ -87,9 +87,9 @@ coef_plot, reg, event, estimates, test
 > m.plot()
 plot: m, estimate against term
 
-  axis   title      scale      limits                    breaks
-  x                 category   0.4 to 3.6                union, exper, educ
-  y      estimate   linear     -0.00506249 to 0.106312   0, 0.02, 0.04, 0.06, 0.08, 0.1
+  axis   title      scale      limits                      breaks
+  x                 category   0.4 to 3.6                  union, exper, educ
+  y      estimate   linear     -0.005062486 to 0.1063122   0, 0.02, 0.04, 0.06, 0.08, 0.1
 
   layer   mark        data   marks   settings
       1   hline       m          1   at 0, width 0.5, style dashed

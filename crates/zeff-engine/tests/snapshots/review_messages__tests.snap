@@ -112,8 +112,8 @@ w.anova(lwage, group: industry).statistic()
 w.reg(lwage ~ educ + female).n_obs()
 w.correlation([lwage, educ, hours], missing: listwise)
 ---- exit 0
-19.3458
-31.6012
+19.34585
+31.60117
 18201
 correlation: w, pearson
 N = 18,167

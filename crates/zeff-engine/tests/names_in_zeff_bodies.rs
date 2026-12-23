@@ -29,7 +29,7 @@ fn run(script: &str) -> Outcome {
 const FUNCTIONS: [(&str, &str); 4] = [
     ("iqr", "2.75"),
     ("mad", "1.4826"),
-    ("skewness", "1.69639"),
+    ("skewness", "1.696387"),
     ("kurtosis", "3.01436"),
 ];
 
@@ -98,7 +98,7 @@ fn the_rows_with_na_are_skipped_as_before() {
         "let d = frame(x = [1.0, 2, NA, 3, 9], centre = [5.0, 5, 5, 5, 5])\nd.mad(x)\nd.skewness(x)\nd.kurtosis(x)\n",
     );
     assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
-    assert_eq!(out.output.stdout, "1.4826\n1.69639\n3.01436\n");
+    assert_eq!(out.output.stdout, "1.4826\n1.696387\n3.01436\n");
     assert_eq!(
         out.output.stderr,
         "warning[W0201]: 1 row with NA in x was skipped (line 2)\n\
@@ -142,7 +142,7 @@ fn a_variable_named_as_a_parameter_is_no_obstacle() {
         ));
         assert_eq!(out.exit_code, 0, "{name}: {}", out.output.stderr);
         assert_eq!(
-            out.output.stdout, "1.4826\n1.69639\n3.01436\n2.75\n",
+            out.output.stdout, "1.4826\n1.696387\n3.01436\n2.75\n",
             "{name}"
         );
     }

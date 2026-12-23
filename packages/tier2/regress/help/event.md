@@ -106,8 +106,8 @@ R² within 0.953, R² overall 0.990
 
 // The effect in the period of treatment.
 > m.coef("event=0")
-1.02727
+1.027273
 
 // Another base period, with `ref:` and both arguments named.
 > d.reg(y ~ event(time: year, treat: treat, ref: -2), fe: unit + year).coef("event=0")
-1.0336
+1.033597

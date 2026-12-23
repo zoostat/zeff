@@ -65,12 +65,12 @@ wage ~ educ + exper
 > for y in vars(productivity, tenure) {
 >     print(staff.reg(g.with_outcome(y)).coef())
 > }
-(intercept) => 50.3691
-training => 5.43756
+(intercept) => 50.36907
+training => 5.437561
 age => 0.00310087
-(intercept) => 3.13536
+(intercept) => 3.135365
 training => 0.955023
-age => -0.00174883
+age => -0.001748829
 
 // A function handed a model, which fits it on an outcome of its own: the logarithm of the model's.
 > /// The model `f` fitted on the logarithm of `y`.
@@ -79,5 +79,5 @@ age => -0.00174883
 > }
 > staff.log_fit(g, y: productivity).coef()
 (intercept) => 3.91225
-training => 0.103635
-age => 6.47106e-05
+training => 0.1036349
+age => 6.471059e-05

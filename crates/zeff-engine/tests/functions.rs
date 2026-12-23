@@ -64,7 +64,7 @@ fn the_examples_of_section_5_3_run() {
         outcome
             .output
             .stdout
-            .starts_with("0\n0.0114599\n0.00190093\n"),
+            .starts_with("0\n0.01145992\n0.001900934\n"),
         "{}",
         outcome.output.stdout
     );

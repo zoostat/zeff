@@ -67,13 +67,13 @@ fn scalars_follow_the_type_rules() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "3\n2.5\nNA\n-1\n0\n1\nNA\n4\n1.41421\n0\n\
+        "3\n2.5\nNA\n-1\n0\n1\nNA\n4\n1.414214\n0\n\
          2\n-3\n3\n3\n-2\n2\n-2\n\
          2\n4\n-2\n3\n2.67\n1200\n\
          123000\n0.0012\nNA\n\
          3\n2\nNA\n7.5\n9\nNA\n\
          3\n-4\n-4\n3\n74\n1\n1\n-1\n1.5\nNA\n\
-         true\ntrue\nfalse\n3.14159\n2.71828\n6.28319\n7.38906\n"
+         true\ntrue\nfalse\n3.141593\n2.718282\n6.283185\n7.389056\n"
     );
     assert_eq!(stderr, "", "no message on a plain run");
 }
@@ -108,7 +108,7 @@ fn reference() -> Json {
 }
 
 /// What the record says of a comparison of printed figures, which agree or do not.
-const PRINTED: &str = "the values printed, at their six digits";
+const PRINTED: &str = "the values printed, at their seven digits";
 
 /// A value a script printed in full with `print(to(x, Str))`, the shortest text that reads
 /// back to the same number.
@@ -123,7 +123,7 @@ fn in_full(line: &str) -> f64 {
     }
 }
 
-/// What a reference value prints as: `NA`, `Inf`, `-Inf`, or the number to six digits.
+/// What a reference value prints as: `NA`, `Inf`, `-Inf`, or the number to seven digits.
 fn shown(text: &str) -> String {
     match text {
         "NA" | "Inf" | "-Inf" => text.to_string(),
@@ -353,7 +353,7 @@ fn the_edge_case_datasets_on_columns() {
         "Column<Bool>: 3 values\ntrue\nfalse\ntrue\n\
          Column<Int>: 3 values\n1\n-1\n1\n\
          Column<Float>: 3 values\n1\nInf\nInf\n\
-         Column<Float>: 3 values\n1.22474\nNA\nNA\n\
+         Column<Float>: 3 values\n1.224745\nNA\nNA\n\
          Column<Float>: 3 values\n1\nInf\n-Inf\n"
     );
     let (code, stdout, stderr) = go(
@@ -578,7 +578,7 @@ fn the_constants_are_names_of_core() {
     );
     let (code, stdout, stderr) = go("let r = 2\nPI * r ^ 2\n");
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "12.5664\n");
+    assert_eq!(stdout, "12.56637\n");
 }
 
 // ----- the validation record: full figures and edge cases -----

@@ -69,8 +69,8 @@ NA
 > let a = dataset(wages).add(lwage = log(wage)).anova(lwage ~ industry * category(female) + educ)
 > a.statistic(term: "industry")
 note: 211 rows with NA in a model variable dropped (line 4)
-34.1015
+34.10146
 
 // A term with a plain name may be written bare.
 > a.statistic(educ)
-1587.37
+1587.371

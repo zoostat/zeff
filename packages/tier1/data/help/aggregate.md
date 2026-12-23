@@ -75,10 +75,10 @@ add, summary, mean, n, n_distinct, distinct
 frame: 4 rows × 4 variables
 
       year   mean_wage   workers   rows
-  1   2010     22.4203       537    537
-  2   2011     23.5616      1108   1108
-  3   2012     24.2861      1510   1510
-  4   2013     24.8461      1839   1839
+  1   2010    22.42028       537    537
+  2   2011    23.56163      1108   1108
+  3   2012    24.28613      1510   1510
+  4   2013    24.84613      1839   1839
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
 
@@ -91,9 +91,9 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 > )
 frame: 2 rows × 4 variables
 
-      female       avg    spread         se
-  1   male     29.1889   14.7867   0.152716
-  2   female    25.437   12.8947   0.137255
+      female        avg     spread          se
+  1   male     29.18892   14.78668   0.1527162
+  2   female   25.43698    12.8947   0.1372553
 warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 3)
 
@@ -101,11 +101,11 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 > wages.aggregate(avg = mean(wage), by: [female, union])
 frame: 4 rows × 3 variables
 
-      female   union       avg
-  1   male     no      28.1946
-  2   male     yes     31.3718
-  3   female   no      24.5954
-  4   female   yes      27.198
+      female   union        avg
+  1   male     no      28.19456
+  2   male     yes     31.37184
+  3   female   no      24.59539
+  4   female   yes     27.19802
 warning[W0201]: 211 rows with NA in wage were skipped (line 9)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 9)
 
@@ -114,6 +114,6 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 frame: 1 row × 2 variables
 
       total_hours    rows
-  1        697309   18412
+  1      697308.7   18412
 warning[W0201]: 35 rows with NA in hours were skipped (line 10)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 10)

@@ -122,13 +122,13 @@ fn the_names_of_a_formula_are_the_function_s_too() {
     ));
     assert_eq!(plain.exit_code, 0, "{}", plain.output.stderr);
     assert_eq!(plain.output.stderr, "");
-    assert_eq!(plain.output.stdout, "1.99762\n");
+    assert_eq!(plain.output.stdout, "1.997619\n");
     let named = run(&format!(
         "{function}let d = frame({columns}, outcome = [3.0, 1, 4, 1, 5, 9, 2, 6], on = [2.0, 7, 1, 8, 2, 8, 1, 8])\nd.slope(b, a)\n"
     ));
     assert_eq!(named.exit_code, 0, "{}", named.output.stderr);
     assert_eq!(named.output.stderr, "");
-    assert_eq!(named.output.stdout, "1.99762\n");
+    assert_eq!(named.output.stdout, "1.997619\n");
 }
 
 #[test]
@@ -300,18 +300,18 @@ fn a_parameter_that_holds_a_variable_is_the_term_it_names() {
         let outcome = run(&format!("{slope}let d = {frame}\nd.slope(b, a)\n"));
         assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
         assert_eq!(outcome.output.stderr, "");
-        assert_eq!(outcome.output.stdout, "1.99762\n");
+        assert_eq!(outcome.output.stdout, "1.997619\n");
     }
     let spelt = "/// The coefficient of a named term.\nfn of(data: Frame, outcome: Var, on: Var, term: Str) -> Float {\n    data.reg(outcome ~ on).coef(term)\n}\n";
     let outcome = run(&format!(
         "{spelt}let d = frame({columns})\nd.of(b, a, \"a\")\nd.of(b, a, \"(intercept)\")\n"
     ));
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-    assert_eq!(outcome.output.stdout, "1.99762\n0.0357143\n");
+    assert_eq!(outcome.output.stdout, "1.997619\n0.03571429\n");
     let named = "/// A regression's slope, by name_of.\nfn slope(data: Frame, outcome: Var, on: Var) -> Float {\n    data.reg(outcome ~ on).coef(name_of(on))\n}\n";
     let outcome = run(&format!("{named}let d = frame({columns})\nd.slope(b, a)\n"));
     assert_eq!(
-        outcome.output.stdout, "1.99762\n",
+        outcome.output.stdout, "1.997619\n",
         "{}",
         outcome.output.stderr
     );
@@ -319,7 +319,7 @@ fn a_parameter_that_holds_a_variable_is_the_term_it_names() {
     let plain = "/// The slope on a.\nfn slope_a(data: Frame, outcome: Var) -> Float {\n    data.reg(outcome ~ a).coef(a)\n}\n";
     let outcome = run(&format!("{plain}let d = frame({columns})\nd.slope_a(b)\n"));
     assert_eq!(
-        outcome.output.stdout, "1.99762\n",
+        outcome.output.stdout, "1.997619\n",
         "{}",
         outcome.output.stderr
     );

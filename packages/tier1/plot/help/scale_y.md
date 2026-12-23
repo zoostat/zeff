@@ -133,9 +133,9 @@ scale_x, plot, points, where, date, format
 >     .scale_y(log)
 plot: w, wage against educ
 
-  axis   title                scale    limits               breaks
-  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          log      4.67439 to 121.273   5, 10, 20, 50, 100
+  axis   title                scale    limits                 breaks
+  x      Years of schooling   linear   7.4 to 20.6            8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          log      4.674388 to 121.2732   5, 10, 20, 50, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
@@ -148,9 +148,9 @@ note: 26 rows with NA in wage dropped (line 2)
 >     .scale_y(type: sqrt)
 plot: w, wage against educ
 
-  axis   title                scale    limits               breaks
-  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          sqrt     3.73706 to 112.824   20, 40, 60, 80, 100
+  axis   title                scale    limits                 breaks
+  x      Years of schooling   linear   7.4 to 20.6            8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          sqrt     3.737059 to 112.8241   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
@@ -179,9 +179,9 @@ note: 71 marks beyond the limits of the `y` axis are cut off at the edge of the 
 >     .scale_y(log, breaks: [5, 10, 20, 50, 100], labels: ["5", "10", "20", "50", "100 an hour"])
 plot: w, wage against educ
 
-  axis   title                scale    limits               breaks
-  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          log      4.67439 to 121.273   5, 10, 20, 50, 100 an hour
+  axis   title                scale    limits                 breaks
+  x      Years of schooling   linear   7.4 to 20.6            8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          log      4.674388 to 121.2732   5, 10, 20, 50, 100 an hour
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.3
@@ -196,7 +196,7 @@ plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
-  y      Hourly wage   linear     0 to 109.549
+  y      Hourly wage   linear     0 to 109.5485
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more

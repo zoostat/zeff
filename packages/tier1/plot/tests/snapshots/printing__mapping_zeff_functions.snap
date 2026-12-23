@@ -4,17 +4,17 @@ expression: text
 ---
 plot: d, logit(share) against x
 
-  axis   title          scale    limits                breaks
-  x      x              linear   -2.45 to 7.45         -2, 0, 2, 4, 6
-  y      logit(share)   linear   -2.41695 to 2.41695   -2, -1, 0, 1, 2
+  axis   title          scale    limits                  breaks
+  x      x              linear   -2.45 to 7.45           -2, 0, 2, 4, 6
+  y      logit(share)   linear   -2.416947 to 2.416947   -2, -1, 0, 1, 2
 
   layer   mark     data   marks   settings
       1   points   d          3   size 4.5, alpha 1
 plot: d, inv_logit(x) against x
 
-  axis   title          scale    limits                 breaks
-  x      x              linear   -2.45 to 7.45          -2, 0, 2, 4, 6
-  y      inv_logit(x)   linear   0.0752086 to 1.04308   0.2, 0.4, 0.6, 0.8, 1
+  axis   title          scale    limits                   breaks
+  x      x              linear   -2.45 to 7.45            -2, 0, 2, 4, 6
+  y      inv_logit(x)   linear   0.07520862 to 1.043083   0.2, 0.4, 0.6, 0.8, 1
 
   layer   mark    data   marks   settings
       1   lines   d          5   width 1, 1 line
@@ -52,9 +52,9 @@ plot: d, logit(0.5) against x
       1   points   d          5   size 4.5, alpha 1
 plot: d, share against x
 
-  axis   title   scale    limits                  breaks
-  x      x       linear   0.5 to 1.5              0.6, 0.8, 1, 1.2, 1.4
-  y      share   linear   -1.88629 to -0.886294   -1.8, -1.6, -1.4, -1.2, -1
+  axis   title   scale    limits                    breaks
+  x      x       linear   0.5 to 1.5                0.6, 0.8, 1, 1.2, 1.4
+  y      share   linear   -1.886294 to -0.8862944   -1.8, -1.6, -1.4, -1.2, -1
 
   layer   mark     data            marks   settings
       1   points   its own frame       1   y logit(share), size 4.5, alpha 1

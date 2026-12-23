@@ -50,18 +50,18 @@ abs, exp, log
 > sqrt(16)
 4
 
-// Six digits are printed. The value is correct to the last bit.
+// Seven digits are printed. The value is correct to the last bit.
 > sqrt(2)
-1.41421
+1.414214
 
 // Row by row on the built-in wages: the root of each year's hours.
 > let w = dataset(wages).where(worker == 19).select([worker, year, wage, hours, exper])
 > w.add(root = sqrt(hours))
 frame: 5 rows × 6 variables, panel worker × year
 
-      worker   year    wage   hours   exper      root
-  1       19   2012   12.64    29.2       0    5.4037
-  2       19   2013   25.18    31.4       0   5.60357
-  3       19   2014   35.49    33.5       1   5.78792
-  4       19   2015   26.07    58.2       2   7.62889
-  5       19   2016      NA      30       3   5.47723
+      worker   year    wage   hours   exper       root
+  1       19   2012   12.64    29.2       0   5.403702
+  2       19   2013   25.18    31.4       0    5.60357
+  3       19   2014   35.49    33.5       1   5.787918
+  4       19   2015   26.07    58.2       2   7.628892
+  5       19   2016      NA      30       3   5.477226

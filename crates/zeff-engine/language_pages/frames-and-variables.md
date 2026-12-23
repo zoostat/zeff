@@ -24,9 +24,9 @@ a variable of that frame, so `w.where(wage > 20)` needs no `w$wage`.
 12
 frame: 2 rows × 3 variables
 
-      union       pay   workers
-  1   no      28.6307      6284
-  2   yes     31.5014      2873
+      union        pay   workers
+  1   no      28.63071      6284
+  2   yes     31.50138      2873
 warning[W0201]: 119 rows with NA in wage were skipped (line 6)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 6)
 

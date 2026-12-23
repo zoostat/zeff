@@ -283,7 +283,7 @@ note: 211 rows with NA in lwage dropped (line 8)
 
 // The effect size of that test as a number.
 > wages.anova(lwage, group: industry).effect_size()
-0.0185603
+0.01856029
 note: 211 rows with NA in lwage dropped (line 9)
 
 // A factorial analysis from a formula: two factors and their interaction, type 2.
@@ -356,13 +356,13 @@ partial eta squared = SS / (SS + SS residual), N = 16
 >     .select([term, estimate, statistic, df, df2, p_value])
 frame: 6 rows × 6 variables
 
-      term                               estimate   statistic   df   df2       p_value
-  1   dose                                     NA     31.6028    1    10   0.000220956
-  2   diet                                     NA     3.24223    2    10     0.0821533
-  3   dose:diet                                NA    0.175571    2    10      0.841509
-  4   partial eta squared (dose)         0.759632          NA   NA    NA            NA
-  5   partial eta squared (diet)         0.393368          NA   NA    NA            NA
-  6   partial eta squared (dose:diet)   0.0339231          NA   NA    NA            NA
+      term                                estimate   statistic   df   df2        p_value
+  1   dose                                      NA    31.60284    1    10   0.0002209556
+  2   diet                                      NA    3.242235    2    10     0.08215333
+  3   dose:diet                                 NA   0.1755713    2    10      0.8415085
+  4   partial eta squared (dose)         0.7596318          NA   NA    NA             NA
+  5   partial eta squared (diet)         0.3933684          NA   NA    NA             NA
+  6   partial eta squared (dose:diet)   0.03392308          NA   NA    NA             NA
 
 // Categories and a covariate on the wages. A number is made a category in the formula.
 > wages.anova(lwage ~ industry * category(female) + educ)
@@ -402,7 +402,7 @@ note: the classical F of the same sums of squares is 0.560, below 1, so omega sq
 
 // Epsilon squared, as a number.
 > wages.anova(lwage, group: industry, effect: epsilon).effect_size()
-0.0179668
+0.01796675
 note: 211 rows with NA in lwage dropped (line 29)
 
 // The partial omega squared of each term of a formula.
@@ -447,11 +447,11 @@ note: F is below 1 for `dose:diet`, so its partial omega squared from F is negat
 > a.statistic(dose)
 > a.df("dose:diet")
 > a.effect_size("diet")
-0.0821533
-31.6028
+0.08215333
+31.60284
 2
 10
-0.393368
+0.3933684
 
 // Data given as counts, with the defaults of the one-way form written out.
 > let scores = frame(

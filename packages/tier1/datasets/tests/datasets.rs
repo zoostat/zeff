@@ -176,7 +176,7 @@ fn the_dataset_loads_through_the_engine_and_the_zeff_root_serves_the_csv() {
     );
     assert_eq!(code, 0, "{stderr}");
     assert!(
-        stdout.starts_with("18412\n27.3695\n27.3695\nworker\n"),
+        stdout.starts_with("18412\n27.36954\n27.36954\nworker\n"),
         "{stdout}"
     );
     // The generating model's documented moments: the mean log wage near 3.19 with spread 0.49,

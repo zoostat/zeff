@@ -19,9 +19,9 @@ within and the overall under its table.
 ## Example
 > let wages = dataset(wages)
 > wages.reg(log(wage) ~ educ + exper + female, fe: firm + year).r_squared()
-r_squared: 0.285475
-adjusted: 0.268987
-within: 0.173504
+r_squared: 0.2854747
+adjusted: 0.2689869
+within: 0.1735036
 adjusted_within: 0.173364
 
 ## What it uses

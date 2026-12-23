@@ -29,8 +29,8 @@ it, and takes their values with it.
 4
 10
 1.54341
-1.38654
-1.52461
+1.386544
+1.524609
 
 ## Rules worth knowing
 - A function written in place is one expression, with no braces and no types: its parameters take their types from the list.

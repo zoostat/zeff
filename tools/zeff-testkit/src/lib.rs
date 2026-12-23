@@ -215,7 +215,7 @@ pub fn in_code(name: &str) -> Option<String> {
 }
 
 /// The accuracy classes of section 13 as the function tests compare printed results: a printed
-/// value has six significant digits, so a closed-form result must print as its reference prints,
+/// value has seven significant digits, so a closed-form result must print as its reference prints,
 /// and an exact result must be identical text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Accuracy {

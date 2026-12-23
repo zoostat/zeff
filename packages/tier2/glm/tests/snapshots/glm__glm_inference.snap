@@ -23,7 +23,7 @@ note: 3 of the 3,911 clusters hold one observation (line 2)
 ====
 lr0.compare(lr1).p_values()
 ---
-1.66092e-200
+1.660915e-200
 note: 3 of the 3,911 clusters hold one observation (line 2)
 
 ====

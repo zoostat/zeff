@@ -144,7 +144,7 @@ the interval is DeLong's, from the placements of the ones among the noughts and 
 
 // The area as a number.
 > c.statistic()
-0.652306
+0.6523064
 
 // DeLong's interval for the area.
 > c.ci()
@@ -157,11 +157,11 @@ ci: 95%
 > c.estimates().head(4)
 frame: 4 rows × 3 variables
 
-      threshold   sensitivity   specificity
-  1    0.737079   0.000170969             1
-  2    0.723583   0.000170969       0.99992
-  3    0.723265   0.000341939       0.99992
-  4    0.709444   0.000512908       0.99992
+      threshold    sensitivity   specificity
+  1   0.7370792   0.0001709694             1
+  2   0.7235833   0.0001709694     0.9999203
+  3   0.7232651   0.0003419388     0.9999203
+  4   0.7094443   0.0005129082     0.9999203
 
 // On rows the fit did not see: fitted to the years up to 2017, the curve on the later years.
 > let later = wages.where(year > 2017)

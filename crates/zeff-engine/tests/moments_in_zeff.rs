@@ -41,7 +41,7 @@ fn the_four_forms_of_joanes_and_gill() {
     ));
     assert_eq!(
         out,
-        "0.818488\n0.65625\n0.940625\n-0.21875\n2.78125\n3.94062\n"
+        "0.8184876\n0.65625\n0.940625\n-0.21875\n2.78125\n3.940625\n"
     );
     assert_eq!(err, "", "no NA, no warning");
     // Written calls and methods are the same.
@@ -97,7 +97,7 @@ fn too_few_values_no_spread_all_na_and_inf() {
     let (out, err) = runs(
         "let d = frame(x = [2, 4, 4, 4, 5, 5, 7, 9, NA])\nd.skewness(x)\nd.where(is_missing(x)).kurtosis(x)\n",
     );
-    assert_eq!(out, "0.818488\nNA\n");
+    assert_eq!(out, "0.8184876\nNA\n");
     assert_eq!(
         err.matches("1 row with NA in x was skipped (line 2)")
             .count(),

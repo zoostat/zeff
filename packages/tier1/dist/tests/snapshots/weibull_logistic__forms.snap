@@ -29,30 +29,30 @@ NA
 NA
 NA
 Column<Float>: 4 values
-4.24496
-0.489918
-1.29743
-0.657511
+4.244956
+0.4899184
+1.297431
+0.6575105
 true
 Column<Float>: 3 values
-3.04571
--2.04876
--0.376545
+3.045714
+-2.048764
+-0.3765453
 frame: 4 rows × 3 variables
 
-        x          f           g
-  1   0.5   0.117503    0.235004
-  2     1   0.297811    0.196612
-  3    NA         NA          NA
-  4     4   0.940894   0.0176627
+        x           f            g
+  1   0.5   0.1175031    0.2350037
+  2     1   0.2978115    0.1966119
+  3    NA          NA           NA
+  4     4   0.9408943   0.01766271
 weibull distribution: shape = 1.5, scale = 2, truncated to [0.5, 4]
 0
 0
 1
-1.65583
-0.218983
+1.655831
+0.2189827
 mixture: 0.4 × (logistic distribution: location = 0, scale = 1) + 0.6 × (weibull distribution: shape = 2, scale = 1)
 0.561282
-0.381703
-0.700498
+0.3817033
+0.7004985
 Distribution

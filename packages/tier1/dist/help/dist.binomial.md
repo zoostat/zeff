@@ -68,13 +68,13 @@ binomial distribution: n = 10, p = 0.3
 
 // The probability of exactly three.
 > coins.pdf(3)
-0.266828
+0.2668279
 
 // Of three or fewer, and of more than three.
 > coins.cdf(3)
 > coins.cdf(3, upper: true)
-0.649611
-0.350389
+0.6496107
+0.3503893
 
 // The median number of successes.
 > coins.quantile(0.5)

@@ -2,24 +2,24 @@
 source: crates/zeff-engine/tests/inline_distribution.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-2.0639
-2.0639
-70.6005
-0.398942
-0.949894
+2.063899
+2.063899
+70.60054
+0.3989423
+0.9498939
 Column<Int>: 4 values
 5
 8
 3
 8
-0.67449
+0.6744898
 27.585
 27.585
 27.585
 frame: 1 row × 2 variables
 
-          q       cut
-  1   49.13   1.28155
+          q        cut
+  1   49.13   1.281552
 ---
 warning[W0201]: 26 rows with NA in wage were skipped (line 9)
 warning[W0201]: 26 rows with NA in wage were skipped (line 10)

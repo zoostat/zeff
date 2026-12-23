@@ -129,9 +129,9 @@ plot, points, reg, line, facet, correlation
 > w.scatter(educ, wage)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 1
@@ -141,9 +141,9 @@ note: 26 rows with NA in wage dropped (line 2)
 > w.scatter(educ, wage, fit: linear)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark       data   marks   settings
       1   fit band   w         80   95% confidence band, alpha 0.2, 1 band
@@ -157,9 +157,9 @@ note: 26 rows with NA in wage dropped (line 3)
 > w.scatter(educ, wage, fit: linear, alpha: 0.3)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark       data   marks   settings
       1   fit band   w         80   95% confidence band, alpha 0.2, 1 band
@@ -173,9 +173,9 @@ note: 26 rows with NA in wage dropped (line 4)
 > w.scatter(educ, wage, fit: linear, color: female, by: union)
 plot: w, wage against educ
 
-  axis   title                scale    limits              breaks
-  x      Years of schooling   linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                scale    limits               breaks
+  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title   scale      values         shown as
   color       Sex     category   male, female   orange, sky blue
@@ -196,7 +196,7 @@ plot: w, log(wage) against exper
 
   axis   title                                                             scale    limits
   x      Potential labour-market experience: age less schooling less six   linear   0.35 to 36.65
-  y      log(wage)                                                         linear   1.5421 to 4.79805
+  y      log(wage)                                                         linear   1.542098 to 4.798046
 
   breaks
   10, 20, 30

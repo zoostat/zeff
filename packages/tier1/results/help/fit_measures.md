@@ -80,10 +80,10 @@ summary, r_squared, estimates
 // The measures of a regression.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.fit_measures()
-log_likelihood: -10563.8
+log_likelihood: -10563.75
 aic: 21137.5
-bic: 21176.5
-r_squared: 0.202792
+bic: 21176.54
+r_squared: 0.2027916
 adjusted: 0.20266
 
 // One of them, as a number.
@@ -93,9 +93,9 @@ adjusted: 0.20266
 // The measures of a logit: a deviance and McFadden's R².
 > let g = dataset(wages).glm(union ~ educ + exper + female, family: binomial)
 > g.fit_measures()
-log_likelihood: -11415.1
-aic: 22838.1
-bic: 22869.4
-deviance: 22830.1
-null_deviance: 23002
-r_squared_mcfadden: 0.00747066
+log_likelihood: -11415.06
+aic: 22838.13
+bic: 22869.41
+deviance: 22830.13
+null_deviance: 23001.97
+r_squared_mcfadden: 0.007470655

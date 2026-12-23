@@ -14,16 +14,16 @@ wages: 18,412 rows × 15 variables, panel worker × year
   firm       Int          18,412         0   99
   size       Int          18,412         0   3
   founded    Date         18,412         0   1993-12-14
-  lwage      Float        18,201       211   2.89481
+  lwage      Float        18,201       211   2.894806
   exper2     Float        18,390        22   81
 frame: 5 rows × 5 variables
 
       industry   year   avg_sales   med_sales   firms
-  1   Retail     2018     22.2131        19.5      65
-  2   Retail     2019     22.0581       19.55      65
-  3   Retail     2020     21.5797       15.95      65
-  4   Retail     2021     26.2841        20.2      65
-  5   Retail     2022     28.1483        20.3      65
+  1   Retail     2018    22.21311        19.5      65
+  2   Retail     2019    22.05806       19.55      65
+  3   Retail     2020    21.57969       15.95      65
+  4   Retail     2021    26.28413        20.2      65
+  5   Retail     2022    28.14833        20.3      65
 summary: wages
 
   variable            N   missing     mean      sd      min      max
@@ -67,10 +67,10 @@ standard errors: clustered by worker (3,911 clusters, CR1)
   female    -0.1320      0.0119    -11.06    <0.001   [-0.1554, -0.1086]
 
 R² within 0.186, R² overall 0.234
-r_squared: 0.293286
-adjusted: 0.276897
-within: 0.182539
-adjusted_within: 0.182309
+r_squared: 0.2932864
+adjusted: 0.2768974
+within: 0.1825394
+adjusted_within: 0.1823093
 Table 1. The wage equation with and without fixed effects
 
                       (1)              (2)            (3)

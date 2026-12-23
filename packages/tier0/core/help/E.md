@@ -15,7 +15,7 @@ and writes `exp(1)`.
 A Float, 2.718281828459045.
 
 ## Details
-The Float nearest to e. It prints to six significant digits as `2.71828`.
+The Float nearest to e. It prints to seven significant digits as `2.718282`.
 
 ## Coming from R or Stata
 | E | exp(1) | exp(1) |
@@ -31,11 +31,11 @@ PI, exp
 ## Examples
 // The constant.
 > E
-2.71828
+2.718282
 
 // Its square.
 > E^2
-7.38906
+7.389056
 
 // Its natural logarithm is one.
 > log(E)

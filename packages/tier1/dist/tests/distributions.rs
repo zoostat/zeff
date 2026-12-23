@@ -1,5 +1,5 @@
 //! The first four families and the four methods (release 0.3.0, step 7) through the engine. The
-//! reference is R's `tests/reference/r/distributions.json` at six printed digits (the kernel is held
+//! reference is R's `tests/reference/r/distributions.json` at seven printed digits (the kernel is held
 //! to the exact decimal reference in `zeff-numeric`); the edges of each support and every message
 //! are snapshots; draws are reproducible under a seed, differ between statements, and recover
 //! their distribution's moments and shape (the stochastic class of section 13).
@@ -46,6 +46,27 @@ fn shown(json: &Json) -> String {
         "NA" | "Inf" | "-Inf" => text.to_string(),
         other => format_float(other.parse().unwrap()),
     }
+}
+
+/// R's value as a number, for the figures that are numbers.
+fn value(json: &Json) -> Option<f64> {
+    json.as_str().and_then(|text| text.parse().ok())
+}
+
+/// Whether `printed` is the other neighbour of a tie: `exact`, the reference, lies midway
+/// between two figures of seven digits, as 67/256 = 0.26171875 does, to within a millionth of
+/// half a unit of the last digit, and `printed` is the figure on the side the reference does
+/// not round to. A value the engine has one rounding below such a midpoint prints as the
+/// lower figure and R's as the upper, and both are right to the last bit but one.
+fn other_side_of_a_tie(exact: f64, printed: &str) -> bool {
+    let Ok(got) = printed.parse::<f64>() else {
+        return false;
+    };
+    if exact == 0.0 || !exact.is_finite() {
+        return false;
+    }
+    let half_unit = 0.5 * 10f64.powi(exact.abs().log10().floor() as i32 - 6);
+    ((got - exact).abs() / half_unit - 1.0).abs() <= 1e-6
 }
 
 /// The reference file of this program's entries in the validation record.
@@ -160,10 +181,12 @@ fn literal(json: &Json) -> String {
 }
 
 #[test]
-fn every_family_agrees_with_r_at_six_digits() {
+fn every_family_agrees_with_r_as_printed() {
     let text =
         std::fs::read_to_string(root().join("tests/reference/r/distributions.json")).unwrap();
     let r: Json = serde_json::from_str(&text).unwrap();
+    // The figures of a truncation or a mixture that differ from R's in the last digit printed.
+    let mut last_digit_apart = Vec::new();
     for family in r["families"].as_array().unwrap() {
         let name = family["family"].as_str().unwrap();
         if ![
@@ -233,6 +256,8 @@ fn every_family_agrees_with_r_at_six_digits() {
         };
         let mut expressions = Vec::new();
         let mut expected = Vec::new();
+        // R's value in full beside each figure expected, where it is R's and a number.
+        let mut exact: Vec<Option<f64>> = Vec::new();
         // Beside each expression, for the record: the function that reads the family, the
         // quantity, and whether the value expected is R's.
         let mut read: Vec<(&str, String, bool)> = Vec::new();
@@ -241,6 +266,7 @@ fn every_family_agrees_with_r_at_six_digits() {
             let x = literal(x);
             expressions.push(format!("{d}.pdf({x})"));
             expected.push(shown(&family["pdf"][i]));
+            exact.push(value(&family["pdf"][i]));
             read.push(("pdf", format!("pdf at {x}"), true));
             // Just below nought R's count distributions disagree among themselves: `pbinom`,
             // `ppois` and `pnbinom` give no probability at or below a negative value, while
@@ -253,6 +279,7 @@ fn every_family_agrees_with_r_at_six_digits() {
             } else {
                 shown(&family["lower"][i])
             });
+            exact.push(value(&family["lower"][i]).filter(|_| !just_below_nought));
             read.push(("cdf", format!("cdf at {x}"), !just_below_nought));
             expressions.push(format!("{d}.cdf({x}, upper: true)"));
             expected.push(if just_below_nought {
@@ -260,19 +287,26 @@ fn every_family_agrees_with_r_at_six_digits() {
             } else {
                 shown(&family["upper"][i])
             });
+            exact.push(value(&family["upper"][i]).filter(|_| !just_below_nought));
             read.push(("cdf", format!("upper tail at {x}"), !just_below_nought));
         }
         for (i, p) in family["p"].as_array().unwrap().iter().enumerate() {
             let p = literal(p);
             expressions.push(format!("{d}.quantile({p})"));
             expected.push(shown(&family["quantile"][i]));
+            exact.push(value(&family["quantile"][i]));
             read.push(("quantile of values", format!("quantile at {p}"), true));
         }
         let got = printed(&expressions);
         let mut mismatches = Vec::new();
         let mut round_trips = Vec::new();
-        for (((e, want), got), (reader, quantity, from_r)) in
-            expressions.iter().zip(&expected).zip(&got).zip(&read)
+        let mut ties = Vec::new();
+        for ((((e, want), got), (reader, quantity, from_r)), exact) in expressions
+            .iter()
+            .zip(&expected)
+            .zip(&got)
+            .zip(&read)
+            .zip(&exact)
         {
             // A comparison is evidence for two functions, the family and the function that
             // reads it, and goes into the record under both: the family on its parameter set,
@@ -282,11 +316,11 @@ fn every_family_agrees_with_r_at_six_digits() {
                 zeff_validation::check(&function, REFERENCE, &set),
                 zeff_validation::check(reader, REFERENCE, kind),
             ];
-            let what = format!("{set}: {quantity}, as printed at six digits");
+            let what = format!("{set}: {quantity}, as printed at seven digits");
             if got == want {
                 if *from_r {
                     // The two printed texts are the same: entered as that, since no distance
-                    // is measured between figures of six digits.
+                    // is measured between figures of seven digits.
                     for record in &records {
                         record.same(&what, got, want);
                     }
@@ -303,21 +337,31 @@ fn every_family_agrees_with_r_at_six_digits() {
                 }
                 continue;
             }
-            // A truncation or mixture subtracts near-equal probabilities on both sides, so its
-            // last printed digit may differ: within one part in a hundred thousand.
+            // R's value midway between two figures of seven digits, and the engine's a rounding
+            // away from it: the two print as the two neighbours, which says nothing of how far
+            // apart they are. Such a value is printed in full below and held to R's there.
+            if let Some(exact) = exact
+                && other_side_of_a_tie(*exact, got)
+            {
+                ties.push((e.clone(), *exact, format!("{set}: {quantity}"), records));
+                continue;
+            }
+            // R's file takes the probability of a truncation beside its bound as the difference
+            // of two nearly equal probabilities, and loses the digits they share: the last digit
+            // printed may differ, within one part in a million. The distance would measure R,
+            // so it is kept out of the record, as `every_family.rs` keeps it out, where the
+            // engine is held to itself at such a point. Which figures they are is asserted
+            // below the loop.
             if name == "composite"
                 && let (Ok(g), Ok(w)) = (got.parse::<f64>(), want.parse::<f64>())
-                && (g - w).abs() <= 1e-5 * w.abs().max(1e-300)
+                && (g - w).abs() <= 1e-6 * w.abs().max(1e-300)
             {
-                // The two printed figures, a last digit apart: entered with that distance.
-                for record in &records {
-                    record.close(&what, g, w, 1e-5, 1e-305);
-                }
+                last_digit_apart.push(format!("{e}: Zeff {got}, R {want}"));
                 continue;
             }
             // R's `qbeta` (and so `qf`) loses digits, or gives up at 0, deep in a tail; a quantile
             // that differs from R's is held instead to the distribution function it inverts: the
-            // probability must come back at six digits.
+            // probability must come back to within a hundred-thousandth.
             if let Some((d, p)) = e.split_once(".quantile(") {
                 let p = p.trim_end_matches(')');
                 round_trips.push((
@@ -329,6 +373,25 @@ fn every_family_agrees_with_r_at_six_digits() {
                 ));
             } else {
                 mismatches.push(format!("{e}: Zeff {got}, R {want}"));
+            }
+        }
+        if !ties.is_empty() {
+            // Each value that stands at a tie, as the shortest text that reads back to it: within
+            // the 1e-12 of the class of R's, and entered in the record with its distance.
+            let in_full: Vec<String> = ties.iter().map(|(e, ..)| format!("to({e}, Str)")).collect();
+            for ((e, exact, what, records), full) in ties.iter().zip(printed(&in_full)) {
+                let value: f64 = full
+                    .parse()
+                    .unwrap_or_else(|_| panic!("{e}: {full} is no number"));
+                for record in records {
+                    record.close(
+                        &format!("{what}, in full where the seventh printed digit is a tie"),
+                        value,
+                        *exact,
+                        1e-12,
+                        1e-305,
+                    );
+                }
             }
         }
         if !round_trips.is_empty() {
@@ -350,26 +413,38 @@ fn every_family_agrees_with_r_at_six_digits() {
                         ));
                     }
                 }
-                continue;
-            }
-            let trips: Vec<String> = round_trips.iter().map(|r| r.0.clone()).collect();
-            let back = printed(&trips);
-            for ((trip, p, e, got, want), back) in round_trips.iter().zip(&back) {
-                // The quantile fed back carries six printed digits, so the probability returns
-                // within a few parts in a million.
-                let (b, want_p): (f64, f64) = (
-                    back.parse().unwrap_or(f64::NAN),
-                    p.parse().unwrap_or(f64::NAN),
-                );
-                if (b - want_p).abs() > 1e-5 * want_p.abs() {
-                    mismatches.push(format!(
-                        "{e}: Zeff {got}, R {want}; {trip} gives {back}, not {p}"
-                    ));
+            } else {
+                let trips: Vec<String> = round_trips.iter().map(|r| r.0.clone()).collect();
+                let back = printed(&trips);
+                for ((trip, p, e, got, want), back) in round_trips.iter().zip(&back) {
+                    // The quantile fed back carries seven printed digits, so the probability
+                    // returns within a few parts in a million.
+                    let (b, want_p): (f64, f64) = (
+                        back.parse().unwrap_or(f64::NAN),
+                        p.parse().unwrap_or(f64::NAN),
+                    );
+                    if (b - want_p).abs() > 1e-5 * want_p.abs() {
+                        mismatches.push(format!(
+                            "{e}: Zeff {got}, R {want}; {trip} gives {back}, not {p}"
+                        ));
+                    }
                 }
             }
         }
+        // Every family comes here, a count distribution with a quantile to try again among
+        // them: until release 0.11.0 such a family left the loop before this line, and what
+        // had been found of it was not said.
         assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
     }
+    // One figure and no other. Between 0 and 1e-10 a t distribution with 5 degrees of freedom
+    // truncated below at 0 has the probability 7.592134e-11: twice the density at 0, 0.3796067,
+    // times the width, the curve being flat over so short a stretch. R's file subtracts one
+    // half from 0.5000000000379606 and has 7.592127e-11. A second figure here would be one of
+    // the engine's that left R's unseen.
+    assert_eq!(
+        last_digit_apart,
+        ["dist.truncated(dist.t(df: 5), lower: 0).cdf(1e-10): Zeff 7.592134e-11, R 7.592127e-11"]
+    );
 }
 
 #[test]
@@ -463,7 +538,7 @@ fn the_families_on_the_incomplete_functions_at_their_edges() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "0\n0\n1\nInf\n1\n0\n1\nInf\n0\n-Inf\n4.06764e-05\n2.867e-07\n2.0639\n11.0705\n3.09839\n17.4027\n0.679539\n"
+        "0\n0\n1\nInf\n1\n0\n1\nInf\n0\n-Inf\n4.06764e-05\n2.866999e-07\n2.063899\n11.0705\n3.098391\n17.40265\n0.6795394\n"
     );
     // The edges, for the validation record: outside a support, at its ends, at a probability
     // of nought. The other statements are values in the body of a distribution.
@@ -497,7 +572,7 @@ fn the_studentized_range_prints_computes_and_draws() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "tukey distribution: groups = 3, df = 20\n3.57793\n0.0848265\n0.944108\n0.347812\n4.71352e-06\n0.5\n3.63316\n0\n1\n0\n0\n0\nInf\nNA\nColumn<Float>: 3 values\n3.00704\n1.83126\n2.07279\n"
+        "tukey distribution: groups = 3, df = 20\n3.577935\n0.0848265\n0.9441082\n0.3478121\n4.713523e-06\n0.5\n3.63316\n0\n1\n0\n0\n0\nInf\nNA\nColumn<Float>: 3 values\n3.007036\n1.831261\n2.07279\n"
     );
     // The edges, for the validation record: the ends of the support, the probabilities 0 and
     // 1, NA, and degrees of freedom so many that the standard deviation is as good as known.
@@ -525,7 +600,7 @@ fn the_discrete_families_at_their_edges_and_their_int_draws() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "0\n0\n0\n1\n0.649611\n0\n10\n3\nInf\n0.135335\n1\n0\n0.13824\n0.13824\nColumn<Int>: 4 values\n3\n6\n1\n6\nColumn<Int>: 3 values\n3\n8\n1\n"
+        "0\n0\n0\n1\n0.6496107\n0\n10\n3\nInf\n0.1353353\n1\n0\n0.13824\n0.13824\nColumn<Int>: 4 values\n3\n6\n1\n6\nColumn<Int>: 3 values\n3\n8\n1\n"
     );
     // The edges, for the validation record: between two whole numbers, outside the range, the
     // probabilities 0 and 1, and a negative binomial that succeeds every time.

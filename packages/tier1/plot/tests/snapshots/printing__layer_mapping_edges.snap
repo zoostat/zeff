@@ -122,9 +122,9 @@ note: 7 rows with NA in wage or hours dropped (line 3)
 == a_name_twice
 plot: d, wage against educ
 
-  axis   title                scale    limits               breaks
-  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage          linear   0.11115 to 6.06252   1, 2, 3, 4, 5, 6
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      Hourly wage          linear   0.11115 to 6.062517   1, 2, 3, 4, 5, 6
 
   layer   mark     data   marks   settings
       1   points   d        531   y wage / educ, size 4.5, alpha 1

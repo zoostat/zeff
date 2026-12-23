@@ -110,7 +110,7 @@ expression: shown
           "wages.mean(wage)"
         ],
         "output": [
-          "27.3695",
+          "27.36954",
           "warning[W0201]: 211 rows with NA in wage were skipped (line 2)"
         ]
       },
@@ -134,7 +134,7 @@ expression: shown
           "wages.mean(wage, weights: hours)"
         ],
         "output": [
-          "27.433",
+          "27.43301",
           "warning[W0201]: 35 rows with NA in hours were dropped (line 4)",
           "warning[W0201]: 210 rows with NA in wage were skipped (line 4)"
         ]
@@ -145,7 +145,7 @@ expression: shown
           "wages.mean(union)"
         ],
         "output": [
-          "0.318053"
+          "0.3180534"
         ]
       },
       {
@@ -159,10 +159,10 @@ expression: shown
         "output": [
           "frame: 3 rows × 4 variables, panel worker × year",
           "",
-          "      worker   year    wage        dev",
-          "  1        1   2015   18.08   -8.93159",
-          "  2        1   2016   17.28   -10.5654",
-          "  3        1   2017   20.93   -7.51246",
+          "      worker   year    wage         dev",
+          "  1        1   2015   18.08   -8.931594",
+          "  2        1   2016   17.28   -10.56537",
+          "  3        1   2017   20.93   -7.512461",
           "warning[W0201]: 211 rows with NA in wage were skipped (line 6)"
         ]
       }

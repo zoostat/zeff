@@ -63,14 +63,14 @@ pdf, cdf, draw
 ## Examples
 // The two-sided critical value of the standard normal at five per cent.
 > dist.normal().quantile(0.975)
-1.95996
+1.959964
 
 // Of any distribution: the ninth decile of a score, the median of a waiting time, a quartile of a uniform.
 > dist.normal(mean: 100, sd: 15).quantile(0.9)
 > dist.exponential(rate: 2).quantile(0.5)
 > dist.uniform(min: 2, max: 5).quantile(0.25)
-119.223
-0.346574
+119.2233
+0.3465736
 2.75
 
 // For a count, the smallest count with at least that probability at or below it.
@@ -85,7 +85,7 @@ pdf, cdf, draw
 > frame(p = [0.025, 0.5, 0.975]).add(z = dist.normal().quantile(p))
 frame: 3 rows × 2 variables
 
-          p          z
-  1   0.025   -1.95996
-  2     0.5          0
-  3   0.975    1.95996
+          p           z
+  1   0.025   -1.959964
+  2     0.5           0
+  3   0.975    1.959964

@@ -20,8 +20,8 @@ called. The line of `///` above it is its help.
 > let w = dataset(wages)
 > w.share_missing(wage)
 > w.share_missing(hours)
-0.0114599
-0.00190093
+0.01145992
+0.001900934
 
 ## Rules worth knowing
 - Every parameter has a type, and so has the result: `Frame`, `Var`, `Float`, `Int`, `Str`, `Formula`, `List<Float>`.

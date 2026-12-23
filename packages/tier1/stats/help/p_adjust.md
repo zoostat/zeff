@@ -143,10 +143,10 @@ kruskal_test, t_test, anova, posthoc, add, rank
 // Šidák's and Bonferroni's corrections.
 > p_adjust(p, method: sidak)
 > p_adjust(p, method: bonferroni)
-0.04901
-0.184627
+0.04900995
+0.1846273
 0.141266
-0.0247512
+0.02475125
 0.67232
 0.05
 0.2
@@ -164,11 +164,11 @@ NA
 // Benjamini and Yekutieli's procedure, and no adjustment.
 > p_adjust(p, method: by)
 > p_adjust(p, method: none)
-0.0570833
-0.114167
-0.114167
-0.0570833
-0.456667
+0.05708333
+0.1141667
+0.1141667
+0.05708333
+0.4566667
 0.01
 0.04
 0.03

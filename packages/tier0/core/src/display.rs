@@ -3,7 +3,7 @@
 //!
 //! | Value | Printed as |
 //! | --- | --- |
-//! | `Int`, `Float` | An Int in full; a Float to six significant digits with trailing zeros dropped, in exponent form below 1e-4 and from 1e15; `-0.0` as `0`; `NA`, `Inf`, `-Inf` as written |
+//! | `Int`, `Float` | An Int in full; a Float to seven significant digits with trailing zeros dropped, in exponent form below 1e-4 and from 1e15; `-0.0` as `0`; `NA`, `Inf`, `-Inf` as written |
 //! | `Str`, `Bool` | The value itself |
 //! | List, Record, Mapping | One line per item, field or `key => value` entry, up to 20, then the count of the rest |
 //! | `Nothing` | Nothing |
@@ -28,9 +28,13 @@ pub const FRAME_ROWS: usize = 10;
 /// The width of a page, in characters: a table wider than this prints in blocks of columns.
 pub const PAGE_WIDTH: usize = 118;
 
-/// A Float as section 3.8 prints it. Six significant digits, as R prints with its default and as
-/// Stata's `%9.0g` does; a value of a million or more keeps every digit before the point and
-/// rounds to a whole number, as R does, rather than losing digits before the point.
+/// The significant digits of a printed Float: R's default (open decision #334, item 1; six
+/// until release 0.11.0, when 697308.7 printed as 697309).
+pub const FLOAT_DIGITS: usize = 7;
+
+/// A Float as section 3.8 prints it. Seven significant digits, as R prints with its default; a
+/// value of ten million or more keeps every digit before the point and rounds to a whole
+/// number, as R does, rather than losing digits before the point.
 pub fn format_float(x: f64) -> String {
     if x.is_nan() {
         return "NA".to_string();
@@ -45,9 +49,10 @@ pub fn format_float(x: f64) -> String {
     if x == 0.0 {
         return "0".to_string();
     }
-    // Six significant digits in scientific form give the decimal exponent exactly, rounding
-    // included, so that 999999.5 is seen as 1e6.
-    let scientific = format!("{x:.5e}");
+    // The significant digits in scientific form give the decimal exponent exactly, rounding
+    // included, so that 9999999.5 is seen as 1e7.
+    let after = FLOAT_DIGITS - 1;
+    let scientific = format!("{x:.after$e}");
     let (mantissa, exponent) = scientific.split_once('e').unwrap_or((&scientific, "0"));
     let exponent: i32 = exponent.parse().unwrap_or(0);
     if !(-4..15).contains(&exponent) {
@@ -55,7 +60,7 @@ pub fn format_float(x: f64) -> String {
         let sign = if exponent < 0 { "-" } else { "+" };
         return format!("{mantissa}e{sign}{:02}", exponent.abs());
     }
-    let decimals = (5 - exponent).max(0) as usize;
+    let decimals = (after as i32 - exponent).max(0) as usize;
     trim_zeros(&format!("{x:.decimals$}"))
 }
 
@@ -1095,9 +1100,22 @@ mod tests {
 
     #[test]
     fn floats_print_as_section_3_8_says() {
+        // Each as R 4.6.0 prints it at its default of seven significant digits.
+        assert_eq!(format_float(697_308.7), "697308.7");
+        assert_eq!(format_float(0.975_002_104_851_779_6), "0.9750021");
+        assert_eq!(format_float(4.906_713_927_148_187e-198), "4.906714e-198");
         assert_eq!(format_float(0.975002), "0.975002");
-        assert_eq!(format_float(4.90671e-198), "4.90671e-198");
-        assert_eq!(format_float(24.533_333_333), "24.5333");
+        assert_eq!(format_float(24.533_333_333), "24.53333");
+        assert_eq!(format_float(1.0 / 3.0), "0.3333333");
+        assert_eq!(format_float(100_000.0 / 3.0), "33333.33");
+        assert_eq!(format_float(0.1 + 0.2), "0.3");
+        assert_eq!(format_float(0.000_123_456_789_1), "0.0001234568");
+        assert_eq!(
+            format_float(123_456.75),
+            "123456.8",
+            "a tie goes to the even digit"
+        );
+        assert_eq!(format_float(12.345_678_91), "12.34568");
         assert_eq!(format_float(23.4), "23.4");
         assert_eq!(format_float(19.0), "19");
         assert_eq!(format_float(-0.0), "0");
@@ -1113,24 +1131,30 @@ mod tests {
         assert_eq!(
             format_float(999_999_999_999_999.0),
             "1e+15",
-            "rounds up to 1e15 at six digits, as R prints it"
+            "rounds up to 1e15 at seven digits, as R prints it"
         );
         assert_eq!(
             format_float(1_234_567.891),
             "1234568",
-            "a million or more keeps its digits before the point"
+            "seven digits before the point and none after"
         );
-        assert_eq!(format_float(-1.23456789), "-1.23457");
-        assert_eq!(format_float(2.0 / 3.0), "0.666667");
+        assert_eq!(
+            format_float(12_345_678.91),
+            "12345679",
+            "ten million or more keeps its digits before the point"
+        );
+        assert_eq!(format_float(-1.23456789), "-1.234568");
+        assert_eq!(format_float(2.0 / 3.0), "0.6666667");
         assert_eq!(format_float(1e-5), "1e-05");
         assert_eq!(format_float(1.5e-7), "1.5e-07");
         assert_eq!(format_float(f64::INFINITY), "Inf");
         assert_eq!(format_float(f64::NEG_INFINITY), "-Inf");
         assert_eq!(format_float(f64::NAN), "NA");
+        assert_eq!(format_float(999_999.5), "999999.5");
         assert_eq!(
-            format_float(999_999.5),
-            "1000000",
-            "rounds up into seven digits"
+            format_float(9_999_999.5),
+            "10000000",
+            "rounds up into eight digits"
         );
     }
 

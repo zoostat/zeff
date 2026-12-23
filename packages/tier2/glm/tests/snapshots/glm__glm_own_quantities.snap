@@ -6,13 +6,13 @@ let m = dataset(wages).glm(union ~ educ + exper + female, family: binomial)
 m.fit_measures()
 m.fit_measures().r_squared_mcfadden
 ---
-log_likelihood: -11415.1
-aic: 22838.1
-bic: 22869.4
-deviance: 22830.1
-null_deviance: 23002
-r_squared_mcfadden: 0.00747066
-0.00747066
+log_likelihood: -11415.06
+aic: 22838.13
+bic: 22869.41
+deviance: 22830.13
+null_deviance: 23001.97
+r_squared_mcfadden: 0.007470655
+0.007470655
 
 ====
 let m = dataset(wages).glm(union ~ educ + exper + female, family: binomial)
@@ -56,9 +56,9 @@ new.add(p = m.predict(newdata: new), score = m.predict(newdata: new, type: link)
 ---
 frame: 2 rows × 5 variables
 
-      educ   exper   female          p       score
-  1     12       5        0   0.253697   -0.662901
-  2     16      20        1   0.353725   -0.375284
+      educ   exper   female           p        score
+  1     12       5        0    0.253697    -0.662901
+  2     16      20        1   0.3537247   -0.3752838
 
 ====
 let m = dataset(wages).reg(log(wage) ~ educ + exper)
@@ -66,13 +66,13 @@ m.fit_measures()
 m.predict(newdata: frame(educ = [12], exper = [5]), type: link)
 m.residuals(type: deviance)
 ---
-log_likelihood: -10775.4
-aic: 21558.8
-bic: 21590.1
-r_squared: 0.18401
-adjusted: 0.18392
+log_likelihood: -10775.41
+aic: 21558.83
+bic: 21590.06
+r_squared: 0.1840097
+adjusted: 0.1839199
 Column<Float>: 1 value
-2.85508
+2.855076
 error[Z0401]: `type:` chooses among the residuals of a model fitted by maximum likelihood, and this fit is least squares
  --> scripts/main.zeff:4:19
   |

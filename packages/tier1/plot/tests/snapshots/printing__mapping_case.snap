@@ -4,9 +4,9 @@ expression: text
 ---
 plot: w, case { … } against educ
 
-  axis   title                scale    limits               breaks
-  x      Years of schooling   linear   7.4 to 20.6          8, 10, 12, 14, 16, 18, 20
-  y      case { … }           linear   -1.2935 to 104.823   0, 20, 40, 60, 80, 100
+  axis   title                scale    limits                breaks
+  x      Years of schooling   linear   7.4 to 20.6           8, 10, 12, 14, 16, 18, 20
+  y      case { … }           linear   -1.2935 to 104.8235   0, 20, 40, 60, 80, 100
 
   layer   mark     data    marks   settings
       1   points   w      18,201   size 4.5, alpha 0.2

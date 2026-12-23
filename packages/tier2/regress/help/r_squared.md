@@ -64,7 +64,7 @@ fit_measures, summary, influence
 // R² and its adjusted form.
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + female)
 > m.r_squared()
-r_squared: 0.202792
+r_squared: 0.2027916
 adjusted: 0.20266
 
 // One of them, as a number.
@@ -74,7 +74,7 @@ adjusted: 0.20266
 // With fixed effects: the overall forms and the within forms.
 > let m2 = dataset(wages).reg(log(wage) ~ educ + exper + female, fe: industry + year)
 > m2.r_squared()
-r_squared: 0.225852
-adjusted: 0.224785
-within: 0.178307
+r_squared: 0.2258515
+adjusted: 0.2247854
+within: 0.1783068
 adjusted_within: 0.178171

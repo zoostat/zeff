@@ -49,9 +49,9 @@ standard errors: robust (HC1)
 instrumented: training
 instruments: offer
 Kleibergen–Paap F 747.81, effective F 747.81 (critical value 23.11)
-effect of the course: 4.6031
-3.89905
-5.30716
+effect of the course: 4.603103
+3.899047
+5.307159
 first stage: training ~ age + offer, fe: site
 
   term    estimate   std.error   t value   p value   95% CI
@@ -107,9 +107,9 @@ decision at α = 0.05: reject H0 (p < 0.001)
 Anderson–Rubin test on the instrument offer, with robust errors, valid however weak the instruments
 frame: 2 rows × 9 variables
 
-      term           estimate    std_error    statistic     df   df2       p_value     ci_lower    ci_upper
-  1   age        -0.000406166   0.00949727   -0.0427666   2386    NA      0.965891   -0.0190299   0.0182176
-  2   training         4.6031     0.429131      10.7266   2386    NA   2.99851e-26      3.76159     5.44461
+      term            estimate     std_error     statistic     df   df2        p_value      ci_lower     ci_upper
+  1   age        -0.0004061657   0.009497272   -0.04276656   2386    NA      0.9658912   -0.01902992   0.01821759
+  2   training        4.603103     0.4291312      10.72656   2386    NA   2.998509e-26      3.761595     5.444612
 Table 1. Productivity and the training course
 
                         (1)         (2)               (3)

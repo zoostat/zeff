@@ -77,23 +77,23 @@ attempt, is, error
 > /// Whether two states agree.
 > fn close(old: Record, new: Record) -> Bool { abs(new.x - old.x) < 1e-12 }
 > iterate(start: {x: 1.0}, step: newton, args: {a: 2.0}, done: close)
-x: 1.41421
+x: 1.414214
 note: 6 passes until done (line 5)
 
 // Every state on the way, with `keep: true`. The starting state comes first.
 > iterate(start: {x: 1.0}, step: newton, args: {a: 2.0}, done: close, keep: true)
 {x: 1}
 {x: 1.5}
-{x: 1.41667}
-{x: 1.41422}
-{x: 1.41421}
-{x: 1.41421}
-{x: 1.41421}
+{x: 1.416667}
+{x: 1.414216}
+{x: 1.414214}
+{x: 1.414214}
+{x: 1.414214}
 note: 6 passes until done (line 6)
 
 // Stopped at `max:` before `done` was true: the last state, and a warning.
 > iterate(start: {x: 1.0}, step: newton, args: {a: 2.0}, done: close, max: 2)
-x: 1.41667
+x: 1.416667
 warning[W0805]: iterate stopped at max: 2 passes without done becoming true (line 7)
   = help: the state returned is the last one. Raise `max:` or loosen `done:`, and `keep: true` shows the path
 

@@ -46,21 +46,21 @@ not tested: age and lwage given educ, exper: educ and exper determine age in the
 latent, in no statement: ability
 frame: 6 rows × 9 variables
 
-      term                             estimate   std_error   statistic     df   df2      p_value     ci_lower
-  1   age and educ                  -0.00529008          NA   -0.205977   1516    NA            1   -0.0555877
-  2   age and female                   -0.01442          NA   -0.561513   1516    NA            1   -0.0646854
-  3   age and union                   0.0847987          NA     3.31365   1516    NA   0.00565556    0.0346341
-  4   educ and union given female    -0.0379611          NA    -1.47862   1515    NA     0.557795   -0.0881217
-  5   exper and female given educ    -0.0142873          NA   -0.555794   1513    NA            1    -0.064603
-  6   exper and union given educ      0.0847543          NA     3.30862   1513    NA   0.00565556    0.0345395
+      term                              estimate   std_error    statistic     df   df2       p_value      ci_lower
+  1   age and educ                  -0.005290077          NA   -0.2059765   1516    NA             1   -0.05558767
+  2   age and female                 -0.01441998          NA   -0.5615126   1516    NA             1   -0.06468544
+  3   age and union                   0.08479873          NA     3.313645   1516    NA   0.005655556     0.0346341
+  4   educ and union given female    -0.03796105          NA    -1.478624   1515    NA      0.557795   -0.08812166
+  5   exper and female given educ    -0.01428729          NA   -0.5557939   1513    NA             1     -0.064603
+  6   exper and union given educ      0.08475427          NA     3.308617   1513    NA   0.005655556    0.03453951
 
-       ci_upper
-  1   0.0450343
-  2   0.0359185
-  3    0.134537
-  4   0.0123916
-  5   0.0361009
-  6    0.134542
+        ci_upper
+  1    0.0450343
+  2   0.03591846
+  3    0.1345371
+  4   0.01239159
+  5   0.03610087
+  6    0.1345422
 implied_independencies: 3 statements, 1 tested on staff
 
   variable   independent of   given               r   95% CI                p   p (holm)       N

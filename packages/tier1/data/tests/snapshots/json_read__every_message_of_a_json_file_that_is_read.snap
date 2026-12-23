@@ -141,9 +141,9 @@ import("data/edges.json", na_values: ["-99"]).print()
 ---
 frame: 2 rows × 7 variables
 
-             wide   big   both   lists      single     code   both.inner
-  1   9.22337e+18   Inf      1   <list 2>   <list 1>     NA   NA
-  2             1   2.5     NA   <list 1>   <list 1>      4   true
+              wide   big   both   lists      single     code   both.inner
+  1   9.223372e+18   Inf      1   <list 2>   <list 1>     NA   NA
+  2              1   2.5     NA   <list 1>   <list 1>      4   true
 note: data/edges.json read as JSON: 2 rows × 7 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
 note: 1 variable comes from objects inside the records, each named by its path, as `both.inner` (line 1)
 note: `both` holds a value in some records and an object in others. The values are kept under the key, and the fields of the objects under their paths (line 1)

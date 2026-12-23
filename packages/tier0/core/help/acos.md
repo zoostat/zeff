@@ -56,11 +56,11 @@ cos, asin, atan
 > frame(x = [-1, 0, 0.5, 2, NA]).add(angle = acos(x))
 frame: 5 rows × 2 variables
 
-        x     angle
-  1    -1   3.14159
-  2     0    1.5708
-  3   0.5    1.0472
-  4     2        NA
-  5    NA        NA
+        x      angle
+  1    -1   3.141593
+  2     0   1.570796
+  3   0.5   1.047198
+  4     2         NA
+  5    NA         NA
 warning[W0205]: acos outside [-1, 1] gave NA in 1 row (line 3)
   = help: a sine or cosine lies between -1 and 1, so its inverse has no value elsewhere. `where(abs(x) <= 1)` keeps the rows that have one

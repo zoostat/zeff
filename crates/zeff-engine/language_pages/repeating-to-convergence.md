@@ -25,7 +25,7 @@ log-likelihood, a count.
 > let root = iterate(start: {x: 1.0}, step: newton, done: settled)
 > root.x
 note: 6 passes until done (line 9)
-1.41421
+1.414214
 
 ## Rules worth knowing
 - `step:` is a named function of the state that returns the next state. `done:` is a named function of the old and the new state that is true when the passes may stop.

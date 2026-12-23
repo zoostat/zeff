@@ -17,7 +17,7 @@ Bool variable counts `true` as 1. `stats:` chooses the statistics and their orde
 words `n`, `missing`, `mean`, `sd`, `min` and `max`. Any other word is refused.
 
 Statistics print with three decimals, as section 10.2 of the Language Reference prints tables.
-`mean` and `sd` on their own print six significant digits. A variable whose values are all missing
+`mean` and `sd` on their own print seven significant digits. A variable whose values are all missing
 shows `NA` throughout, with a warning. One value alone has an `NA` standard deviation, and so has
 a variable holding `Inf`.
 

@@ -1,7 +1,7 @@
 //! The twelve families that came before `dist.weibull`, against R at the precision the
 //! reference file keeps, and Student's t at many degrees of freedom (release 0.10.0, steps
 //! 46a and 46a2; Engine and Project Specification, section 13). `distributions.rs` holds every
-//! family to R's figures as a script prints them, at six digits; printed figures agree or do
+//! family to R's figures as a script prints them, at seven digits; printed figures agree or do
 //! not, and measure no deviation. The class of these functions allows a relative 1e-12, so
 //! here the kernels the functions call are compared with `tests/reference/r/distributions.json`
 //! as it writes its numbers, with fifteen significant digits, and each comparison enters the
@@ -390,7 +390,7 @@ fn the_probability_of_a_count_is_the_step_of_its_distribution_function_at_any_si
 /// The truncations and the mixtures of R's file, through the engine: a script prints each
 /// figure as the shortest text that reads back to the same number, so that nothing is lost on
 /// the way, and each is held to R's at the 1e-12 of the class. `distributions.rs` holds the
-/// same figures as printed at six digits.
+/// same figures as printed at seven digits.
 ///
 /// At nine points R's own figure is not right to twelve digits: it takes a probability
 /// beside a bound as the difference of two nearly equal tails, finds the quantile of a mixture

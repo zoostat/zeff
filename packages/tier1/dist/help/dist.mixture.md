@@ -68,18 +68,18 @@ mixture: 0.3 × (normal distribution: mean = 0, sd = 1) + 0.7 × (normal distrib
 > m.pdf(3)
 > m.cdf(1.5)
 > m.quantile(0.3)
-0.559849
-0.280903
-1.88354
+0.5598487
+0.2809028
+1.883542
 
 // Three draws.
 > m.draw(3, seed: 5)
 Column<Float>: 3 values
 4.06894
-3.09384
-2.71414
+3.093839
+2.714139
 
 // A spike at zero beside a count: one period in five has no event for a reason of its own.
 > let zi = dist.mixture([dist.binomial(n: 1, p: 0), dist.poisson(lambda: 3)], probs: [0.2, 0.8])
 > zi.pdf(0)
-0.23983
+0.2398297

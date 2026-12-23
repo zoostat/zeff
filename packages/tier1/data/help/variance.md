@@ -65,7 +65,7 @@ sd, mean, summary
 // The variance of the wages. The warning counts the rows with no wage.
 > let wages = dataset(wages)
 > wages.variance(wage)
-196.755
+196.7552
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // One row for each group with `by:`.
@@ -79,11 +79,11 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 
 // Weighted by the hours worked.
 > wages.variance(wage, weights: hours)
-197.541
+197.5412
 warning[W0201]: 35 rows with NA in hours were dropped (line 4)
 warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 
 // It is the square of the standard deviation.
 > wages.sd(wage)^2
-196.755
+196.7552
 warning[W0201]: 211 rows with NA in wage were skipped (line 5)

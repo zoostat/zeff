@@ -2102,7 +2102,7 @@ fn panel_cases() -> Vec<Line> {
     // The Games–Howell comparison (release 0.9.0, step 29; open decision #85): after Welch's
     // `anova` and, with its note, after the classical form at another level; two groups, which
     // is Welch's test; frequency weights; the 66 comparisons of the shipped wages by industry
-    // with their figures at six digits, the studentized range on each pair's own degrees of
+    // with their figures at seven digits, the studentized range on each pair's own degrees of
     // freedom; and the result read by `estimates` and `ci`.
     let games_howell = "let g = frame(s = [2.9, 3.0, 2.5, 2.6, 3.2, 3.8, 2.7, 4.0, 2.4, 2.8, 3.4, 3.7, 2.2, 2.0], site = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3])\ng.anova(s, group: site).posthoc(method: games_howell)\ng.anova(s, group: site, equal_var: true).posthoc(method: games_howell, level: 0.99)\ng.where(site < 3).anova(s, group: site).posthoc(method: games_howell)\nlet t = frame(v = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9], k = [\"a\", \"b\", \"c\", \"a\", \"b\", \"c\", \"a\", \"b\", \"c\", \"a\", \"b\", \"c\", \"a\", \"b\", \"c\"], w = [1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1])\nt.anova(v, group: k, weights: w, weight_type: frequency).posthoc(method: games_howell)\nlet wages = dataset(wages).add(lwage = log(wage))\nlet by_industry = wages.anova(lwage, group: industry).posthoc(method: games_howell)\nby_industry\nby_industry.estimates()\nlet p = g.anova(s, group: site).posthoc(method: games_howell)\np.estimates()\np.ci()\n";
     let games_howell_outcome = run_script(&fs, &project, "scripts/main.zeff", games_howell);

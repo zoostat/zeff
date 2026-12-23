@@ -11,9 +11,9 @@ iv.predict(staff.head(3))
 
 ---
 Column<Float>: 3 values
-59.3387
-53.197
-56.8741
+59.33873
+53.19701
+56.87407
 
 ## predict on the fitted frame is fitted, and the outcome less it the residuals
 let staff = dataset(staff)
@@ -26,8 +26,8 @@ d.add(gap = abs(p - f), left = abs(productivity - f - e)).aggregate(largest_gap 
 ---
 frame: 1 row × 2 variables
 
-      largest_gap   largest_left
-  1   5.68434e-14    3.55271e-15
+       largest_gap   largest_left
+  1   5.684342e-14   3.552714e-15
 
 ## the design under fixed effects
 let staff = dataset(staff)
@@ -39,10 +39,10 @@ iv.design().head(3)
 ---
 frame: 3 rows × 4 variables
 
-           age    training       offer   distance
-  1    -3.5782    0.563981    0.526066   -2.77488
-  2    10.2111   -0.376884   -0.457286    2.81357
-  3   -18.9856    0.578947   -0.478469   -2.29043
+            age     training        offer    distance
+  1   -3.578199     0.563981    0.5260664   -2.774882
+  2    10.21106   -0.3768844   -0.4572864    2.813568
+  3   -18.98565    0.5789474   -0.4784689   -2.290431
 
 ## the design with an intercept and weights
 let staff = dataset(staff)
@@ -56,9 +56,9 @@ plain.design().n_cols()
 frame: 3 rows × 5 variables
 
       (intercept)   age   training   offer   (weights)
-  1             1    37          1       1     1.55528
-  2             1    51          0       0     1.21595
-  3             1    22          1       0    0.735225
+  1             1    37          1       1    1.555283
+  2             1    51          0       0    1.215949
+  3             1    22          1       0   0.7352248
 5
 
 ## a report beside least squares
@@ -130,9 +130,9 @@ iv.coef_plot()
 ---
 plot: iv, estimate against term
 
-  axis   title      scale      limits                 breaks
-  x                 category   0.4 to 2.6             training, age
-  y      estimate   linear     -0.290547 to 5.68279   0, 1, 2, 3, 4, 5
+  axis   title      scale      limits                   breaks
+  x                 category   0.4 to 2.6               training, age
+  y      estimate   linear     -0.2905472 to 5.682793   0, 1, 2, 3, 4, 5
 
   layer   mark        data   marks   settings
       1   hline       iv         1   at 0, width 0.5, style dashed
@@ -152,6 +152,6 @@ iv.estimates()
 ---
 frame: 2 rows × 9 variables
 
-      term           estimate    std_error   statistic     df   df2       p_value     ci_lower    ci_upper
-  1   age        -0.000480692   0.00946022   -0.050812   2386    NA       0.95948   -0.0190318   0.0180704
-  2   training        4.58159     0.423103     10.8285   2386    NA   1.04216e-26       3.7519     5.41128
+      term            estimate     std_error     statistic     df   df2        p_value      ci_lower     ci_upper
+  1   age        -0.0004806923   0.009460219   -0.05081196   2386    NA      0.9594796   -0.01903179   0.01807041
+  2   training        4.581589     0.4231034      10.82853   2386    NA   1.042159e-26      3.751901     5.411277

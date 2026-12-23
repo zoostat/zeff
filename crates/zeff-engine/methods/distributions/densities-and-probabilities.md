@@ -20,9 +20,9 @@ normal, t, chi-squared, F, binomial, Poisson, uniform, exponential, gamma, beta 
 > dist.normal(mean: 100, sd: 15).cdf(130)
 > dist.normal(mean: 100, sd: 15).cdf(130, upper: true)
 > dist.binomial(n: 10, p: 0.3).pdf(3)
-0.97725
-0.0227501
-0.266828
+0.9772499
+0.02275013
+0.2668279
 
 ## What it uses
 cdf upper:

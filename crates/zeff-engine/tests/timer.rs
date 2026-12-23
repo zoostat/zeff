@@ -105,7 +105,7 @@ fn the_time_between_two_readings_of_the_clock_is_noted() {
     // Two readings, a second and a half apart.
     let (exit, stdout, stderr) = timed("timer(sqrt(2))\n", 1_500_000);
     assert_eq!(exit, 0, "{stderr}");
-    assert_eq!(stdout, "1.41421\n");
+    assert_eq!(stdout, "1.414214\n");
     assert_eq!(stderr, "note: elapsed time 1.500 s (line 1)\n");
     stored("the square root of 2, on a clock that moves a second and a half a reading")
         .agreed("the value of the expression, and the note of 1.500 s", 2);

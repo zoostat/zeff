@@ -21,20 +21,20 @@ N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 area under the curve = 0.5600   95% CI [0.5511, 0.5690]
 the curve has 769 points, one for each distinct fitted probability. `estimates()` gives them and `plot()` draws the curve
 the interval is DeLong's, from the placements of the ones among the noughts and of the noughts among the ones
-0.560022
+0.5600223
 frame: 769 rows × 3 variables
 
-       threshold   sensitivity   specificity
-   1    0.458499             0       0.99992
-   2     0.45827   0.000170969       0.99992
-   3    0.451858   0.000170969      0.999841
-   4     0.45163   0.000170969      0.999761
-   5    0.451402   0.000512908      0.999681
-   6    0.445235   0.000512908      0.999601
-   7    0.445007   0.000512908      0.999362
-   8     0.44478   0.000512908      0.999282
-   9    0.444552   0.000854847      0.999203
-  10     0.44451    0.00102582      0.999203
+       threshold    sensitivity   specificity
+   1   0.4584987              0     0.9999203
+   2     0.45827   0.0001709694     0.9999203
+   3   0.4518581   0.0001709694     0.9998405
+   4     0.45163   0.0001709694     0.9997608
+   5   0.4514019   0.0005129082      0.999681
+   6   0.4452346   0.0005129082     0.9996013
+   7   0.4450071   0.0005129082     0.9993621
+   8   0.4447797   0.0005129082     0.9992824
+   9   0.4445522    0.000854847     0.9992026
+  10   0.4445097    0.001025816     0.9992026
   … and 759 more rows
 18390
 NA
@@ -99,8 +99,8 @@ the interval is DeLong's, from the placements of the ones among the noughts and 
 frame: 2 rows × 3 variables
 
       threshold   sensitivity   specificity
-  1    0.322946      0.491974      0.518955
-  2    0.313455             1             0
+  1   0.3229459      0.491974     0.5189551
+  2   0.3134549             1             0
 --- messages ---
 [exit 0]
 
@@ -120,14 +120,14 @@ N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 average precision = 0.3668
 the curve has 769 points, one for each distinct fitted probability. `estimates()` gives them and `plot()` draws the curve
 a ranking at random has a precision of 0.3181, the share of ones among the rows
-0.366762
+0.3667624
 frame: 4 rows × 3 variables
 
-      threshold        recall   precision
-  1    0.458499             0           0
-  2     0.45827   0.000170969         0.5
-  3    0.451858   0.000170969    0.333333
-  4     0.45163   0.000170969        0.25
+      threshold         recall   precision
+  1   0.4584987              0           0
+  2     0.45827   0.0001709694         0.5
+  3   0.4518581   0.0001709694   0.3333333
+  4     0.45163   0.0001709694        0.25
 NA
 plot: precision against recall
 

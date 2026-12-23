@@ -91,13 +91,13 @@ hypergeometric distribution: successes = 10, failures = 7, draws = 8
 
 // The probability of exactly five successes.
 > h.pdf(5)
-0.362814
+0.3628137
 
 // Of five or fewer, and of more than five.
 > h.cdf(5)
 > h.cdf(5, upper: true)
-0.782188
-0.217812
+0.7821884
+0.2178116
 
 // The median, and the ends of the range: at least one success, since only seven are failures.
 > h.quantile(0.5)
@@ -109,4 +109,4 @@ hypergeometric distribution: successes = 10, failures = 7, draws = 8
 
 // A thousand draws from a population of a thousand million, half of them successes.
 > dist.hypergeometric(successes: 500000000, failures: 500000000, draws: 1000).cdf(470)
-0.0310115
+0.03101153

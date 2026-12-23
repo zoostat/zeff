@@ -3,8 +3,8 @@ source: crates/zeff-engine/tests/functions.rs
 expression: "format!(\"{}{}\", outcome.output.stdout, outcome.output.stderr)"
 ---
 0
-0.0114599
-0.00190093
+0.01145992
+0.001900934
                     (1)              (2)         (3)
   (intercept)    1.832***         1.832***    1.980***
                 (0.022)          (0.041)     (0.029)

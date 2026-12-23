@@ -340,10 +340,10 @@ each pair on its two groups' own variances and Welch's degrees of freedom, N = 1
 > b.ci()
 frame: 3 rows × 9 variables
 
-      term    estimate   std_error   statistic   df   df2       p_value    ci_lower    ci_upper
-  1   a − b      -1.12    0.205736    -5.44387   11    NA   0.000608127    -1.70018   -0.539818
-  2   a − c      -0.16    0.218216   -0.733219   11    NA             1   -0.775376    0.455376
-  3   b − c       0.96    0.218216     4.39931   11    NA    0.00319324    0.344624     1.57538
+      term    estimate   std_error    statistic   df   df2        p_value     ci_lower     ci_upper
+  1   a − b      -1.12   0.2057359    -5.443872   11    NA   0.0006081271    -1.700182   -0.5398177
+  2   a − c      -0.16   0.2182159   -0.7332188   11    NA              1   -0.7753762    0.4553762
+  3   b − c       0.96   0.2182159     4.399313   11    NA    0.003193237    0.3446238     1.575376
 ci: 95%
 
   term     lower    upper
@@ -423,13 +423,13 @@ residual variance of the model on 14 degrees of freedom, N = 18
 // One comparison read by its name. The minus sign may be typed as a hyphen.
 > b.p_values("a − b")
 > b.p_values("a - b")
-0.000608127
-0.000608127
+0.0006081271
+0.0006081271
 
 // The t of another comparison, and its degrees of freedom.
 > b.statistic("b − c")
 > b.df("b − c")
-4.39931
+4.399313
 11
 
 // Intervals at 99%.

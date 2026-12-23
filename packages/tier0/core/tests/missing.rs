@@ -48,7 +48,7 @@ fn is_missing_and_coalesce_on_scalars() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "true\nfalse\nfalse\nfalse\nfalse\n2\n1\nnone\nNA\n2.5\n9.22337e+18\nfalse\n"
+        "true\nfalse\nfalse\nfalse\nfalse\n2\n1\nnone\nNA\n2.5\n9.223372e+18\nfalse\n"
     );
     stored("is_missing", "single values").agreed("NA, 0, an empty text, false and Inf", 5);
     stored("coalesce", "single values").agreed(
@@ -247,10 +247,10 @@ fn an_error_raised_in_a_function_names_the_call_that_led_to_it() {
 #[test]
 fn print_writes_its_values_on_a_line_and_whole_values_as_they_show() {
     let (code, stdout, stderr) = go(
-        "print(1, 2.5, \"a\", true, NA)\nprint(\"wage\", 27.3695)\nprint(1, 2, sep: \"-\")\nprint(\"a\", \"b\", sep: \"\")\n",
+        "print(1, 2.5, \"a\", true, NA)\nprint(\"wage\", 27.36954)\nprint(1, 2, sep: \"-\")\nprint(\"a\", \"b\", sep: \"\")\n",
     );
     assert_eq!((code, stderr.as_str()), (0, ""));
-    assert_eq!(stdout, "1 2.5 a true NA\nwage 27.3695\n1-2\nab\n");
+    assert_eq!(stdout, "1 2.5 a true NA\nwage 27.36954\n1-2\nab\n");
     stored("print", "single values of every plain type").agreed(
         "the values of a call on one line, a space between them or what `sep:` gives",
         4,
@@ -258,9 +258,9 @@ fn print_writes_its_values_on_a_line_and_whole_values_as_they_show() {
     let (code, stdout, stderr) =
         go("let w = dataset(wages)\nprint(\"rows\", w.n_rows(), \"mean wage\", w.mean(wage))\n");
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "rows 18412 mean wage 27.3695\n");
+    assert_eq!(stdout, "rows 18412 mean wage 27.36954\n");
     stored("print", "wages").agreed(
-        "two labels, the count of the rows and the mean wage at six significant digits",
+        "two labels, the count of the rows and the mean wage at seven significant digits",
         1,
     );
     let (code, stdout, stderr) = go(

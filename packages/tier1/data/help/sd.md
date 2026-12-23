@@ -69,7 +69,7 @@ mean, summary, describe
 // The standard deviation of the wages. The warning counts the rows with no wage.
 > let wages = dataset(wages)
 > wages.sd(wage)
-14.0269
+14.02695
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // One row for each group with `by:`.
@@ -83,7 +83,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 
 // Weighted by the hours worked.
 > wages.sd(wage, weights: hours)
-14.0549
+14.05493
 warning[W0201]: 35 rows with NA in hours were dropped (line 4)
 warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 
@@ -91,8 +91,8 @@ warning[W0201]: 210 rows with NA in wage were skipped (line 4)
 > wages.aggregate(mean = mean(wage), sd = sd(wage), by: union)
 frame: 2 rows × 3 variables
 
-      union      mean        sd
-  1   no       26.463   13.6062
-  2   yes     29.3138   14.7032
+      union       mean         sd
+  1   no      26.46297   13.60616
+  2   yes     29.31377   14.70323
 warning[W0201]: 211 rows with NA in wage were skipped (line 5)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 5)

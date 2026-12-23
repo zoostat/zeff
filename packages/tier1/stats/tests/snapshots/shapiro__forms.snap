@@ -74,8 +74,8 @@ N = 531
 W = 0.9980   p = 0.795
 decision at α = 0.05: fail to reject H0 (p = 0.795)
 p-value from Royston's (1995) normal approximation of W
-0.981607
-2.67844e-06
+0.9816066
+2.678445e-06
 ---
 note: 1 row with NA in x dropped (line 8)
 note: 6 rows with NA in lwage dropped (line 11)

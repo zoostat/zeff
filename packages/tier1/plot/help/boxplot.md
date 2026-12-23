@@ -112,7 +112,7 @@ plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
-  y      Hourly wage   linear     0.4615 to 109.549
+  y      Hourly wage   linear     0.4615 to 109.5485
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more
@@ -126,9 +126,9 @@ note: 26 rows with NA in wage dropped (line 2)
 > w.plot(y: wage).boxplot()
 plot: w, wage
 
-  axis   title         scale      limits              breaks
+  axis   title         scale      limits               breaks
   x                    category   0.4 to 1.6
-  y      Hourly wage   linear     0.4615 to 109.549   20, 40, 60, 80, 100
+  y      Hourly wage   linear     0.4615 to 109.5485   20, 40, 60, 80, 100
 
   layer   mark      data   marks   settings
       1   boxplot   w          1   64 values beyond the whiskers
@@ -151,9 +151,9 @@ note: 64 values beyond the whiskers are not drawn (line 4)
 > w.plot(x: female, y: wage, fill: union).boxplot()
 plot: w, wage against female
 
-  axis   title         scale    limits              breaks
-  x      Sex           linear   -0.4625 to 1.4625   male, female
-  y      Hourly wage   linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title         scale    limits               breaks
+  x      Sex           linear   -0.4625 to 1.4625    male, female
+  y      Hourly wage   linear   0.4615 to 109.5485   20, 40, 60, 80, 100
 
   aesthetic   title          scale      values    shown as
   fill        Union member   category   no, yes   orange, sky blue
@@ -171,7 +171,7 @@ plot: w, wage against industry
 
   axis   title         scale      limits
   x      Industry      category   0.4 to 12.6
-  y      Hourly wage   linear     0.4615 to 109.549
+  y      Hourly wage   linear     0.4615 to 109.5485
 
   breaks
   Agriculture, Mining, Utilities, Construction, Manufacturing and 7 more

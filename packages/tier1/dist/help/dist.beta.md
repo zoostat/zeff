@@ -67,11 +67,11 @@ beta distribution: a = 2, b = 3
 > share.quantile(0.9)
 1.728
 0.5248
-0.679539
+0.6795394
 
 // Three draws, each between 0 and 1.
 > share.draw(3, seed: 5)
 Column<Float>: 3 values
 0.555626
-0.833119
-0.299388
+0.8331193
+0.2993883

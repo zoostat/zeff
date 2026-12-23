@@ -17,14 +17,14 @@ A formula is a value: it is bound to a name, passed to a function, and built upo
 > let f = wage ~ educ + exper + exper^2
 > w.reg(f).coef()
 > w.reg(log(wage) ~ educ * female).coef()
-(intercept) => -12.655
-educ => 2.0762
-exper => 1.12685
-exper^2 => -0.0174609
-(intercept) => 2.49416
+(intercept) => -12.65501
+educ => 2.076197
+exper => 1.126848
+exper^2 => -0.01746091
+(intercept) => 2.494163
 educ => 0.056781
-female => -0.0780232
-educ:female => -0.00460638
+female => -0.07802325
+educ:female => -0.004606382
 
 ## Rules worth knowing
 - `a * b` is `a`, `b` and their interaction. `a:b` is the interaction alone.

@@ -94,7 +94,7 @@ const CLEAN: &str = "/// Share of the values of a column that are missing.
 /// > share_missing(d[\"x\"])
 /// 0.5
 /// > share_missing(frame(x = [1.5, NA, 3])[\"x\"])
-/// 0.333333
+/// 0.3333333
 fn share_missing(x: Column<Float>) -> Float {
     frame(value = x).where(is_missing(value)).n_rows() / frame(value = x).n_rows()
 }

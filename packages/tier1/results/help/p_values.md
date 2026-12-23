@@ -60,7 +60,7 @@ std_errors, ci, estimates, summary, statistic, df, anova, posthoc
 (intercept) => 0
 educ => 0
 exper => 0
-female => 4.86824e-94
+female => 4.868236e-94
 
 // One of them, as a number.
 > m.p_values(term: educ)
@@ -68,10 +68,10 @@ female => 4.86824e-94
 
 // The p-value of a test.
 > dataset(wages).t_test(educ, group: female).p_values()
-0.238892
+0.2388915
 
 // A row of a factorial analysis of variance, by its name.
 > let a = dataset(wages).add(lwage = log(wage)).anova(lwage ~ industry * category(female) + educ)
 > a.p_values("industry:female")
 note: 211 rows with NA in a model variable dropped (line 5)
-0.00031527
+0.0003152701

@@ -4,49 +4,49 @@ expression: text
 ---
 plot: d, score
 
-  axis   title     scale    limits                   breaks
-  x      score     linear   -1.84731 to 11.8473      0, 2, 4, 6, 8, 10
-  y      density   linear   -0.0119175 to 0.263416   0, 0.05, 0.1, 0.15, 0.2, 0.25
+  axis   title     scale    limits                     breaks
+  x      score     linear   -1.847314 to 11.84731      0, 2, 4, 6, 8, 10
+  y      density   linear   -0.01191755 to 0.2634156   0, 0.05, 0.1, 0.15, 0.2, 0.25
 
   layer   mark      data   marks   settings
       1   density   d        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
 plot: d, score
 
-  axis   title     scale    limits                   breaks
-  x      score     linear   -1.84731 to 11.8473      0, 2, 4, 6, 8, 10
-  y      density   linear   -0.0125396 to 0.263332   0, 0.05, 0.1, 0.15, 0.2, 0.25
+  axis   title     scale    limits                     breaks
+  x      score     linear   -1.847314 to 11.84731      0, 2, 4, 6, 8, 10
+  y      density   linear   -0.01253963 to 0.2633323   0, 0.05, 0.1, 0.15, 0.2, 0.25
 
   layer   mark      data   marks   settings
       1   density   d        512   epanechnikov kernel, Silverman's bandwidth, width 1, 1 line
 plot: d, score
 
-  axis   title     scale    limits                   breaks
-  x      score     linear   -6 to 16                 -5, 0, 5, 10, 15
-  y      density   linear   -0.0075009 to 0.162396   0, 0.05, 0.1, 0.15
+  axis   title     scale    limits                      breaks
+  x      score     linear   -6 to 16                    -5, 0, 5, 10, 15
+  y      density   linear   -0.007500899 to 0.1623958   0, 0.05, 0.1, 0.15
 
   layer   mark      data   marks   settings
       1   density   d        512   gaussian kernel, bandwidth 2, width 1, 1 line
 plot: d, score
 
-  axis   title     scale    limits                   breaks
-  x      score     linear   -0.623657 to 10.6237     0, 2, 4, 6, 8, 10
-  y      density   linear   -0.0167013 to 0.350729   0, 0.1, 0.2, 0.3
+  axis   title     scale    limits                     breaks
+  x      score     linear   -0.623657 to 10.62366      0, 2, 4, 6, 8, 10
+  y      density   linear   -0.01670125 to 0.3507286   0, 0.1, 0.2, 0.3
 
   layer   mark      data   marks   settings
       1   density   d        512   gaussian kernel, Silverman's bandwidth times 0.5, width 1, 1 line
 plot: d, score
 
-  axis   title     scale    limits                    breaks
-  x      score     linear   -9.3 to 19.3              -5, 0, 5, 10, 15
-  y      density   linear   -0.00529136 to 0.111119   0, 0.02, 0.04, 0.06, 0.08, 0.1
+  axis   title     scale    limits                      breaks
+  x      score     linear   -9.3 to 19.3                -5, 0, 5, 10, 15
+  y      density   linear   -0.005291359 to 0.1111185   0, 0.02, 0.04, 0.06, 0.08, 0.1
 
   layer   mark      data   marks   settings
       1   density   d        512   cosine kernel, bandwidth 2 times 1.5, width 1, 1 line
 plot: d, score
 
-  axis   title     scale    limits                   breaks
-  x      score     linear   -2.53981 to 11.0794      -2, 0, 2, 4, 6, 8, 10
-  y      density   linear   -0.0183766 to 0.385922   0, 0.1, 0.2, 0.3
+  axis   title     scale    limits                    breaks
+  x      score     linear   -2.53981 to 11.07943      -2, 0, 2, 4, 6, 8, 10
+  y      density   linear   -0.0183766 to 0.3859221   0, 0.1, 0.2, 0.3
 
   aesthetic   title   scale      values   shown as
   color       arm     category   a, b     orange, sky blue
@@ -56,7 +56,7 @@ plot: d, score
 plot: d, score
 
   axis   title     scale    limits                  breaks
-  x      score     linear   -1.84731 to 11.8473     0, 2, 4, 6, 8, 10
+  x      score     linear   -1.847314 to 11.84731   0, 2, 4, 6, 8, 10
   y      density   linear   -0.015625 to 0.328125   0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3
 
   layer   mark        data   marks   settings
@@ -64,9 +64,9 @@ plot: d, score
       2   density     d        512   gaussian kernel, Silverman's bandwidth, width 1, 1 line
 plot: d, score
 
-  axis   title     scale    limits                   breaks
-  x      score     linear   -2.53981 to 11.0794      -2, 0, 2, 4, 6, 8, 10
-  y      density   linear   -0.0183766 to 0.385922   0, 0.1, 0.2, 0.3
+  axis   title     scale    limits                    breaks
+  x      score     linear   -2.53981 to 11.07943      -2, 0, 2, 4, 6, 8, 10
+  y      density   linear   -0.0183766 to 0.3859221   0, 0.1, 0.2, 0.3
 
   layer   mark      data   marks   settings
       1   density   d      1,024   gaussian kernel, Silverman's bandwidth, width 1, 2 lines

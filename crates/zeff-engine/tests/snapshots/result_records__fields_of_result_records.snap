@@ -47,13 +47,13 @@ error[Z0209]: the record has no field `nowhere`
   = in: `field(r: Record)`, called at scripts/main.zeff:9:1
   = help: `keys(r)` lists the fields a record has. A field that depends on the fit, such as `within` of `r_squared()`, is there only when the fit has what it measures
 ==== print(m.r_squared().r_squared, m.r_squared().adjusted)
-0.0774089 0.0773583
+0.07740894 0.07735825
 
 ==== print(fe.r_squared().within, fe.r_squared().adjusted_within)
-0.0797806 0.0797289
+0.07978057 0.07972888
 
 ==== print(m.fit_measures().aic, m.fit_measures().bic, m.fit_measures().log_likelihood)
-23836.5 23859.9 -11915.2
+23836.48 23859.91 -11915.24
 
 ==== print(m.fit_measures().r_squared == m.r_squared().r_squared)
 true

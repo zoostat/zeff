@@ -46,7 +46,7 @@ sin, acos, atan
 ## Examples
 // The angle whose sine is 1: a quarter turn.
 > asin(1)
-1.5708
+1.570796
 
 // In degrees.
 > asin(0.5) * 180 / PI
@@ -56,11 +56,11 @@ sin, acos, atan
 > frame(x = [-1, 0, 0.5, 2, NA]).add(angle = asin(x))
 frame: 5 rows × 2 variables
 
-        x      angle
-  1    -1    -1.5708
-  2     0          0
-  3   0.5   0.523599
-  4     2         NA
-  5    NA         NA
+        x       angle
+  1    -1   -1.570796
+  2     0           0
+  3   0.5   0.5235988
+  4     2          NA
+  5    NA          NA
 warning[W0205]: asin outside [-1, 1] gave NA in 1 row (line 3)
   = help: a sine or cosine lies between -1 and 1, so its inverse has no value elsewhere. `where(abs(x) <= 1)` keeps the rows that have one

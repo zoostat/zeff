@@ -114,7 +114,7 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   a fit is cited by `m.cite()`. Only `reg` ties a cited work to the option that uses it. Zeff's own
   reference has no DOI until its archive is linked, and the command `zeff cite` is of 0.11.0.
   `export` writes `.bib` and `.ris` from a table of `cite` alone, and named values to a `.typ` file
-  alone, a number at six significant digits. (Since 0.10.0.)
+  alone, a number at seven significant digits (six until 0.11.0). (Since 0.10.0.)
 - **The theme `screen` is new, and three things of its design are not drawn.** Lines have no round
   ends or joins, the whiskers of a box no caps, and the point of a coefficient is not larger than
   another (open decision #364). Its dark form is `screen`'s alone: `mode: dark` with `journal`,
@@ -736,7 +736,7 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   never cut. A Unicode width table is a dependency decision for a later release. (Since 0.1.0.)
 - **`summary` and the grouped tables print fixed three-decimal statistics.** Values below 0.0005 in
   magnitude print as `0.000` and very large values print every digit before the point (section
-  10.2's form). A statistic on its own (`mean`, `sd`, `quantile`, …) prints six significant digits
+  10.2's form). A statistic on its own (`mean`, `sd`, `quantile`, …) prints seven significant digits
   and is the way to read such columns. `quantile` with a list of probabilities prints one value per
   line, not a table. (Since 0.1.0.)
 - **Dates are read from CSV only in ISO form or with a declared format.** A column that looks like

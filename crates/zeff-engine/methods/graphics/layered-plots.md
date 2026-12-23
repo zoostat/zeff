@@ -28,9 +28,13 @@ warning[W0201]: 26 rows with NA in wage were skipped (line 2)
 note: the panel declaration `worker × year` dropped: `aggregate` summarised the rows (line 2)
 plot: w, wage against educ
 
-  axis   title                                                  scale    limits              breaks
-  x      Years of schooling                                     linear   7.4 to 20.6         8, 10, 12, 14, 16, 18, 20
-  y      Hourly wage, and its mean at each level of schooling   linear   0.4615 to 109.549   20, 40, 60, 80, 100
+  axis   title                                                  scale    limits
+  x      Years of schooling                                     linear   7.4 to 20.6
+  y      Hourly wage, and its mean at each level of schooling   linear   0.4615 to 109.5485
+
+  breaks
+  8, 10, 12, 14, 16, 18, 20
+  20, 40, 60, 80, 100
 
   layer   mark     data   marks   settings
       1   points   w      1,492   size 4.5, alpha 0.2

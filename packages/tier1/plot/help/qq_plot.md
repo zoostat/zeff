@@ -102,9 +102,9 @@ shapiro_test, ks_test, histogram, density, plot
 > w.qq_plot(wage)
 plot: w, wage against theoretical
 
-  axis   title                                 scale    limits                breaks
-  x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.74162 to 3.74162   -2, 0, 2
-  y      Hourly wage                           linear   -20.3136 to 110.538   -20, 0, 20, 40, 60, 80, 100
+  axis   title                                 scale    limits                  breaks
+  x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.741619 to 3.741619   -2, 0, 2
+  y      Hourly wage                           linear   -20.31356 to 110.5378   -20, 0, 20, 40, 60, 80, 100
 
   layer   mark     data            marks   settings
       1   points   w               1,492   size 4.5, alpha 1
@@ -115,9 +115,9 @@ note: 26 rows with NA in wage dropped (line 2)
 > w.qq_plot(log(wage))
 plot: w, log(wage) against theoretical
 
-  axis   title                                 scale    limits                breaks
-  x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.74162 to 3.74162   -2, 0, 2
-  y      log(wage)                             linear   1.53162 to 5.01798    2, 2.5, 3, 3.5, 4, 4.5, 5
+  axis   title                                 scale    limits                  breaks
+  x      Quantiles of normal(mean: 0, sd: 1)   linear   -3.741619 to 3.741619   -2, 0, 2
+  y      log(wage)                             linear   1.531625 to 5.017983    2, 2.5, 3, 3.5, 4, 4.5, 5
 
   layer   mark     data            marks   settings
       1   points   w               1,492   size 4.5, alpha 1
@@ -128,9 +128,9 @@ note: 26 rows with NA in log(wage) dropped (line 3)
 > w.qq_plot(log(wage), distribution: dist.t(df: 5), by: female)
 plot: w, log(wage) against theoretical
 
-  axis   title                   scale    limits                 breaks
-  x      Quantiles of t(df: 5)   linear   -7.14957 to 7.14957    -6, -4, -2, 0, 2, 4, 6
-  y      log(wage)               linear   0.0706113 to 6.41734   1, 2, 3, 4, 5, 6
+  axis   title                   scale    limits                   breaks
+  x      Quantiles of t(df: 5)   linear   -7.149574 to 7.149574    -6, -4, -2, 0, 2, 4, 6
+  y      log(wage)               linear   0.07061125 to 6.417336   1, 2, 3, 4, 5, 6
 
   layer   mark     data            marks   settings
       1   points   w               1,492   size 4.5, alpha 1
