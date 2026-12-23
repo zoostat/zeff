@@ -15,6 +15,14 @@
 #
 # The Rust test `packages/tier1/data/tests/json_read.rs` holds what `import` reads to these
 # descriptions, and names each place where `jsonlite` reads otherwise.
+#
+# `identifiers.json` (release 0.11.0, step 55a3) holds identifiers of sixteen to twenty digits,
+# which no double names exactly. It is described a second time as `fromJSON` reads it with
+# `bigint_as_char = TRUE`, which keeps a variable of such whole numbers as text. The Rust test
+# `packages/tier1/data/tests/json_declared.rs` holds what `import` reads with `types:` to that
+# description, and names where `jsonlite` gives other digits than the file has: a whole number
+# beyond 64 bits, which it reads as a double and writes out, and a whole number beside a number
+# written with a point, which makes the variable numeric.
 # Run with `Rscript tests/reference/r/json_read.R`.
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
 .libPaths(c(file.path(here(), "library"), .libPaths()))
@@ -72,8 +80,12 @@ read_file <- function(name) {
 files <- sort(list.files(folder, pattern = "\\.jsonl?$"))
 described <- lapply(setNames(files, files), function(name) describe(read_file(name)))
 
+identifiers <- describe(fromJSON(file.path(folder, "identifiers.json"), flatten = TRUE,
+                                 bigint_as_char = TRUE))
+
 write_json(list(
   reference = list(software = R.version.string, jsonlite = as.character(packageVersion("jsonlite")),
                    note = "numbers with 17 significant digits; lists as their items in text"),
-  files = described
+  files = described,
+  identifiers_as_text = identifiers
 ), file.path(here(), "json_read.json"))

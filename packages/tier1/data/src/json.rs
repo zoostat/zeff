@@ -2,15 +2,18 @@
 //! decision #413): `.json`, `.jsonl` and `.ndjson`.
 //!
 //! The kernel reads the records (`zeff_columns::json_read`), each variable by the type its
-//! values have, and says what it met. This module is the reader's place behind the interface
+//! values have, and says what it met. A variable that `types:` declares `Str` or `Int` is
+//! the exception: a number of JSON may have more digits than a Float holds, so the first is
+//! kept as the file writes it and the second read from its digits, neither through a Float
+//! (step 55a3). This module is the reader's place behind the interface
 //! of `reader.rs`: the option `records:`, the cleaning options `encoding:`, `na_values:`,
 //! `types:` and `names:`, the one note of the import, the further notes and the refusals.
 
-use crate::csv::{CsvError, decode, listed, name_columns, shown};
+use crate::csv::{CsvError, TypeSpec, decode, listed, name_columns, shown};
 use crate::reader::{FileRead, FileSchema, Format, OptionSpec, Place, ReadOptions, Reader};
 use crate::reader::{Sniff, format, kind_of_bytes};
 use crate::workbook::{declare, what_fits};
-use zeff_columns::json_read::{self, Ask, Facts, JsonError, Read};
+use zeff_columns::json_read::{self, Ask, Declared, Facts, JsonError, Read};
 use zeff_columns::{Column, Table};
 use zeff_diagnostics::{Diagnostic, count, did_you_mean};
 
@@ -93,23 +96,71 @@ impl Reader for JsonFile {
             records: options.json.records.clone(),
             na: options.text.na_values.clone(),
         };
-        let Read { table, facts } =
-            json_read::read(text, &ask).map_err(|e| refused(&e, options, place))?;
+        let parsed = json_read::parse(text, &ask).map_err(|e| refused(&e, options, place))?;
 
         let mut messages = Vec::new();
-        let originals: Vec<String> = table.names().to_vec();
+        let originals: Vec<String> = parsed.names().to_vec();
         let names = name_columns(&originals, &options.text, &mut messages)
             .map_err(|e| Box::new(e.diagnostic(path, place.span, place.file)))?;
 
-        // The declared types, by the name in the file or the name the frame has.
-        let mut columns: Vec<Column> = table.columns().map(|(_, c)| c.clone()).collect();
-        let types_span = options.workbook.types_span.unwrap_or(place.span);
-        for (name, spec) in &options.text.types {
-            let Some(at) = originals
+        // A variable `types:` names, by the name in the file or the name the frame has.
+        let position_of = |name: &str| {
+            originals
                 .iter()
                 .position(|o| o == name)
                 .or_else(|| names.iter().position(|n| n == name))
-            else {
+        };
+        // A variable declared `Str` is read as the file writes it, and one declared `Int`
+        // from its digits, neither through a Float: an identifier of twenty digits keeps
+        // every one as text, and 9007199254740993 declared `Int` beside 1.0 keeps its last.
+        let declared_how: Vec<(usize, Declared)> = options
+            .text
+            .types
+            .iter()
+            .filter_map(|(name, spec)| {
+                let how = match spec {
+                    TypeSpec::Str => Declared::Text,
+                    TypeSpec::Int => Declared::Whole,
+                    _ => return None,
+                };
+                Some((position_of(name)?, how))
+            })
+            .collect();
+        let Read { table, facts } = parsed.table(&declared_how);
+
+        // The declared types.
+        let mut columns: Vec<Column> = table.columns().map(|(_, c)| c.clone()).collect();
+        let types_span = options.workbook.types_span.unwrap_or(place.span);
+        if let Some(first) = facts.not_whole.first() {
+            // A number of a variable declared `Int` that is no whole number an Int holds,
+            // named as the file writes it.
+            let name = shown(&names[first.at]);
+            return Err(error(
+                Diagnostic::error(
+                    "Z0606",
+                    format!(
+                        "record {} of `{path}` holds {} in {name}, which is {}",
+                        count((first.row + 1) as u64),
+                        first.written,
+                        if first.beyond {
+                            "beyond what an Int holds"
+                        } else {
+                            "not a whole number"
+                        }
+                    ),
+                )
+                .primary(types_span, format!("{name} declared as Int by `types:`"))
+                .help(if first.beyond {
+                    format!(
+                        "declare {name} as Str to keep every digit the file has, or as Float for the nearest number a Float holds"
+                    )
+                } else {
+                    format!("declare another type for {name}")
+                }),
+            ));
+        }
+        for (name, spec) in &options.text.types {
+            let Some(at) = position_of(name) else {
                 let d = Diagnostic::error("Z0101", format!("no variable `{name}` in `{path}`"))
                     .primary(types_span, "named in `types:`, but not in the records");
                 let d = match did_you_mean(name, names.iter().map(String::as_str)) {
@@ -301,10 +352,11 @@ fn notes(
         .collect();
     if !wide.is_empty() {
         notes.push(Diagnostic::plain_note(format!(
-            "{} {} whole numbers beyond what an Int holds, and {} read as Float, each the nearest number a Float holds",
+            "{} {} whole numbers beyond what an Int holds, and {} read as Float, each the nearest number a Float holds. Declare {} as Str with `types:` to keep every digit the file has",
             named(names, &wide),
             if wide.len() == 1 { "holds" } else { "hold" },
-            if wide.len() == 1 { "is" } else { "are" }
+            if wide.len() == 1 { "is" } else { "are" },
+            if wide.len() == 1 { "it" } else { "them" }
         )));
     }
     for (at, n) in &facts.beyond {

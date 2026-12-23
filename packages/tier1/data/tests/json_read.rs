@@ -125,6 +125,7 @@ enum Departure {
 fn departs(file: &str, variable: &str) -> Option<Departure> {
     Some(match (file, variable) {
         ("numbers.json", "large" | "beyond") => Departure::WideWhole,
+        ("identifiers.json", "snowflake" | "edge") => Departure::WideWhole,
         ("mixed.json", "num_bool") => Departure::NumbersWithLogicals,
         ("mixed.json", "text_bool") | ("lists.json", "mixed") => Departure::LogicalsAsText,
         ("mixed.json", "nulls") => Departure::OnlyNull,
@@ -179,7 +180,7 @@ fn json_files_are_read_as_jsonlite_reads_them_but_where_named() {
     );
     assert_eq!(description["reference"]["jsonlite"], "2.0.0");
     let files = description["files"].as_object().unwrap();
-    assert_eq!(files.len(), 7);
+    assert_eq!(files.len(), 8);
     let mut seen_departures = Vec::new();
     for (file, want) in files {
         let bytes = std::fs::read(reference(&format!("json/{file}"))).unwrap();
@@ -461,6 +462,14 @@ fn every_message_of_a_json_file_that_is_read() {
         "import(\"data/people.json\", thousands: \",\")\n",
         "import(\"data/people.json\", columns: [id])\n",
         "import(\"zeff:sleep.json\", records: \"rows\").head(3).print()\n",
+        // A declared type is applied to the numbers as the file writes them (step 55a3).
+        "import(\"data/edges.json\", types: {wide: Str, big: Str}).print()\n",
+        "import(\"data/edges.json\", types: {wide: Int})\n",
+        "import(\"data/edges.json\", types: {big: Int})\n",
+        "import(\"data/people.json\", types: {score: Int})\n",
+        "import(\"data/edges.json\", types: {code: Int, wide: Float}).print()\n",
+        // Declared `Float`, a number is the nearest Float, and one beyond a Float is Inf.
+        "import(\"data/edges.json\", types: {big: Float}).print()\n",
     ];
     let mut out = String::new();
     for script in scripts {

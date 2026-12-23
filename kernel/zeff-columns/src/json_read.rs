@@ -14,6 +14,12 @@
 //! read as Str, each value as the file writes it. `null`, and a key a record leaves out, are
 //! `NA`.
 //!
+//! A number of JSON is text, with as many digits as its writer chose, and a Float holds
+//! about seventeen of them. So a variable that `types:` declares `Str` or `Int` is read from
+//! that text and never through a Float ([`Declared`]; release 0.11.0, step 55a3): an
+//! identifier of twenty digits declared `Str` keeps every one, and `9007199254740993`
+//! declared `Int` beside `1.0` keeps its last.
+//!
 //! The parser is written here, to the grammar of RFC 8259 and no further: no comments, no
 //! `NaN`, no trailing commas, no half of a character in a `\u` escape. A number is parsed by
 //! the standard library's correctly rounded conversion, so the same text gives the same
@@ -107,6 +113,30 @@ pub struct Facts {
     /// Variables that hold a value in some records where others hold an object: the value
     /// is kept under the key, and the object's fields under their paths.
     pub both: Vec<usize>,
+    /// A variable declared whole whose numbers are not all whole numbers an Int holds: the
+    /// first that is not.
+    pub not_whole: Vec<NotWhole>,
+}
+
+/// A number, in a variable declared whole, that is not a whole number an Int holds: the
+/// variable, the row from 0, the number as the file writes it, and whether it is a whole
+/// number beyond an Int, where otherwise it is no whole number.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NotWhole {
+    pub at: usize,
+    pub row: usize,
+    pub written: String,
+    pub beyond: bool,
+}
+
+/// How `types:` declares a variable, where the declaration changes how the file's numbers
+/// are read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Declared {
+    /// `Str`: each value as the file writes it, a number with every digit it has.
+    Text,
+    /// `Int`: each number the whole number its digits name, with no Float between.
+    Whole,
 }
 
 /// A file read: the table, with the names as the file gives them, and what was met.
@@ -875,6 +905,15 @@ fn list_column(cells: &[Option<J<'_>>], at: usize, facts: &mut Facts) -> Column 
     column
 }
 
+/// A variable of single values kept as the file writes them: text as it is, a number with
+/// every digit and in the form the file has, true and false as those words.
+fn written_column(cells: &[Option<J<'_>>]) -> Column {
+    Column::strs(cells.iter().map(|c| match c {
+        None | Some(J::Null) => None,
+        Some(value) => Some(text_of(value)),
+    }))
+}
+
 /// A variable of single values, by the kinds they are.
 fn value_column(cells: &[Option<J<'_>>], at: usize, facts: &mut Facts) -> Column {
     let (mut bools, mut numbers, mut texts) = (false, false, false);
@@ -894,10 +933,7 @@ fn value_column(cells: &[Option<J<'_>>], at: usize, facts: &mut Facts) -> Column
     let kinds = usize::from(bools) + usize::from(numbers) + usize::from(texts);
     if kinds > 1 {
         facts.mixed.push(at);
-        return Column::strs(cells.iter().map(|c| match c {
-            None | Some(J::Null) => None,
-            Some(value) => Some(text_of(value)),
-        }));
+        return written_column(cells);
     }
     if bools {
         return Column::bools(cells.iter().map(|c| match c {
@@ -948,8 +984,128 @@ fn value_column(cells: &[Option<J<'_>>], at: usize, facts: &mut Facts) -> Column
     Column::missing(crate::ColumnType::Str, cells.len())
 }
 
-/// Read a JSON file's text (a byte-order mark taken off already) as a table.
+/// A file parsed and not yet typed: the variables in the order they first appear, each with
+/// its values as the file writes them, the codes of `na_values:` taken out.
+/// [`Parsed::table`] gives each variable its type.
+#[derive(Debug, Clone)]
+pub struct Parsed<'a> {
+    names: Vec<String>,
+    cells: Vec<Vec<Option<J<'a>>>>,
+    objects_met: HashSet<String>,
+    facts: Facts,
+}
+
+/// Read a JSON file's text (a byte-order mark taken off already) as a table, each variable
+/// of the type its values have in the file.
 pub fn read(text: &str, ask: &Ask) -> Result<Read, JsonError> {
+    Ok(parse(text, ask)?.table(&[]))
+}
+
+/// Why a number's text names no whole number that an Int holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Unfit {
+    /// It has a digit after the point: `2.5`, `1e-1`.
+    Fraction,
+    /// It is whole and beyond an Int: a number of twenty digits, `1e30`.
+    Beyond,
+}
+
+/// The whole number a number's text names, where it names one that an Int holds: `12`,
+/// `1.0`, `1e3` and `2.50E1` do, and `2.5`, `1e-1` and a number of twenty digits do not.
+/// The digits are read as they stand, with no Float between, so that a whole number beyond
+/// 2^53 keeps its last digit. The text is a number of JSON, which the parser has accepted.
+fn whole_of(text: &str) -> Result<i64, Unfit> {
+    let (negative, rest) = match text.strip_prefix('-') {
+        Some(rest) => (true, rest),
+        None => (false, text),
+    };
+    let (mantissa, exponent) = match rest.find(['e', 'E']) {
+        Some(at) => {
+            let written = &rest[at + 1..];
+            // An exponent of more digits than an Int holds is as good as endless.
+            let exponent = written
+                .parse::<i64>()
+                .unwrap_or(if written.starts_with('-') {
+                    i64::MIN / 2
+                } else {
+                    i64::MAX / 2
+                });
+            (&rest[..at], exponent)
+        }
+        None => (rest, 0),
+    };
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    // The number is its digits, the point taken out, times ten to the power `scale`.
+    let digits: Vec<u8> = whole.bytes().chain(fraction.bytes()).collect();
+    let mut scale = exponent.saturating_sub(fraction.len() as i64);
+    let first = digits
+        .iter()
+        .position(|d| *d != b'0')
+        .unwrap_or(digits.len());
+    let digits = &digits[first..];
+    if digits.is_empty() {
+        // Zero, whatever its sign and its exponent.
+        return Ok(0);
+    }
+    let mut end = digits.len();
+    while scale < 0 && digits[end - 1] == b'0' {
+        end -= 1;
+        scale += 1;
+    }
+    if scale < 0 {
+        // A digit is left after the point.
+        return Err(Unfit::Fraction);
+    }
+    let digits = &digits[..end];
+    if (digits.len() as i64).saturating_add(scale) > 19 {
+        // Twenty digits or more.
+        return Err(Unfit::Beyond);
+    }
+    let mut value = digits
+        .iter()
+        .fold(0i128, |value, d| value * 10 + i128::from(d - b'0'));
+    for _ in 0..scale {
+        value *= 10;
+    }
+    i64::try_from(if negative { -value } else { value }).map_err(|_| Unfit::Beyond)
+}
+
+/// A variable declared whole. Where it holds nothing but numbers, each is the whole number
+/// its digits name. The first that names none is put among the facts, for the refusal, and
+/// the variable is then read as its values give. A variable that holds text, or true and
+/// false, is read as its values give as well, and the declaration is applied to what was
+/// read.
+fn whole_column(cells: &[Option<J<'_>>], at: usize, facts: &mut Facts) -> Column {
+    let numbers_only = cells
+        .iter()
+        .flatten()
+        .all(|c| matches!(c, J::Num(_) | J::Null));
+    if !numbers_only {
+        return value_column(cells, at, facts);
+    }
+    let mut whole = Vec::with_capacity(cells.len());
+    for (row, cell) in cells.iter().enumerate() {
+        whole.push(match cell {
+            Some(J::Num(text)) => match whole_of(text) {
+                Ok(i) => Some(i),
+                Err(why) => {
+                    facts.not_whole.push(NotWhole {
+                        at,
+                        row,
+                        written: (*text).to_string(),
+                        beyond: why == Unfit::Beyond,
+                    });
+                    return value_column(cells, at, facts);
+                }
+            },
+            _ => None,
+        });
+    }
+    Column::ints(whole)
+}
+
+/// Parse a JSON file's text (a byte-order mark taken off already) into its variables.
+pub fn parse<'a>(text: &'a str, ask: &Ask) -> Result<Parsed<'a>, JsonError> {
     let mut facts = Facts::default();
     let records = records(text, ask, &mut facts)?;
     let n = records.len();
@@ -1013,27 +1169,56 @@ pub fn read(text: &str, ask: &Ask) -> Result<Read, JsonError> {
             }
         }
     }
-    let mut columns = Vec::with_capacity(names.len());
-    for (at, column) in cells.iter().enumerate() {
-        let lists = column.iter().flatten().any(|c| matches!(c, J::Arr(_)));
-        columns.push(if lists {
-            list_column(column, at, &mut facts)
-        } else {
-            value_column(column, at, &mut facts)
-        });
-        if names[at].contains('.') {
-            let parent = &names[at][..names[at].rfind('.').expect("a dot")];
-            if objects_met.contains(parent) {
-                facts.nested.push(at);
+    Ok(Parsed {
+        names,
+        cells,
+        objects_met,
+        facts,
+    })
+}
+
+impl Parsed<'_> {
+    /// The names of the variables, as the file gives them, in the order they first appear.
+    pub fn names(&self) -> &[String] {
+        &self.names
+    }
+
+    /// The table. A variable is of the type its values have in the file, but one that
+    /// `declared` names by its position: declared text, it is Str whatever its values are,
+    /// each as the file writes it, and declared whole, its numbers are read from their
+    /// digits (release 0.11.0, step 55a3). A variable of lists is read as it is in either
+    /// case.
+    pub fn table(self, declared: &[(usize, Declared)]) -> Read {
+        let Parsed {
+            names,
+            cells,
+            objects_met,
+            mut facts,
+        } = self;
+        let mut columns = Vec::with_capacity(names.len());
+        for (at, column) in cells.iter().enumerate() {
+            let lists = column.iter().flatten().any(|c| matches!(c, J::Arr(_)));
+            let how = declared.iter().find(|(d, _)| *d == at).map(|(_, how)| *how);
+            columns.push(match how {
+                _ if lists => list_column(column, at, &mut facts),
+                Some(Declared::Text) => written_column(column),
+                Some(Declared::Whole) => whole_column(column, at, &mut facts),
+                None => value_column(column, at, &mut facts),
+            });
+            if names[at].contains('.') {
+                let parent = &names[at][..names[at].rfind('.').expect("a dot")];
+                if objects_met.contains(parent) {
+                    facts.nested.push(at);
+                }
+            }
+            if objects_met.contains(&names[at]) {
+                facts.both.push(at);
             }
         }
-        if objects_met.contains(&names[at]) {
-            facts.both.push(at);
-        }
+        let table = Table::new(names.into_iter().zip(columns).collect())
+            .expect("the names of one file's variables are distinct");
+        Read { table, facts }
     }
-    let table = Table::new(names.into_iter().zip(columns).collect())
-        .expect("the names of one file's variables are distinct");
-    Ok(Read { table, facts })
 }
 
 #[cfg(test)]

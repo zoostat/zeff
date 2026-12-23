@@ -147,7 +147,13 @@ An object inside a record gives a variable for each of its keys, named by its pa
 numbers written without a point or an exponent are Int while every one fits, and other numbers
 are Float. True and false are Bool, and text is Str. A date is text in JSON, and `types:`
 reads it as a Date. A variable whose values are of more than one kind, such as numbers and
-text, is read as Str, each value as the file writes it, with a note. `null`, and a key that a
+text, is read as Str, each value as the file writes it, with a note. A number of JSON may
+have more digits than a Float has room for, as an identifier of twenty digits does. Whole
+numbers beyond an Int are read as Float, each the nearest number a Float holds, with a note.
+`types: {id: Str}` keeps each value of the variable as the file writes it, with every digit
+and every zero, as a column of a CSV file declared `Str` does. `types: {id: Int}` reads each
+number from its digits. A number that is not whole, or is beyond an Int, then stops the
+import (Z0606). `null`, and a key that a
 record leaves out, are `NA`. The text `"NA"` is text, as JSON has `null` for a missing value,
 and `na_values:` names any codes besides. The file is UTF-8 unless `encoding:` names another.
 What is not JSON is refused with its line and column (Z0612): `NaN`, a comma before `]`, a
@@ -239,7 +245,9 @@ but the time of the next import.
   date format, `types: {sold: Date("%d/%m/%Y")}`. A column may be named as the file writes it or
   by the name `names: snake` gives it. In a workbook a column is converted from the type its
   cells gave it. Numbers become text in their shortest form and dates in the ISO form, and a
-  cell that does not fit the type declared stops the import naming the cell (Z0606).
+  cell that does not fit the type declared stops the import naming the cell (Z0606). In a
+  JSON file a number declared `Str` is the text the file writes, and a number declared `Int`
+  is read from its digits, so that a long identifier keeps every digit.
 - names: Keep the names of the file, or turn each into a snake_case name and print the changes.
   For fixed-width text, a list names the fields in their order, one name for each field read:
   `names: ["id", "age", "income"]`. A list for any other file is refused (Z0401), and `rename`

@@ -3,11 +3,16 @@
 //!
 //! Three places of `import` made such a text through the printer of section 3.8, which rounds
 //! to seven significant digits (six until 0.11.0) and is for a reader's eye: a missing-value
-//! code given as a number, a number of a workbook or of a JSON file whose column is declared
-//! `Str`, and a number in a workbook column of more than one kind. The first was a wrong
-//! result in every release from 0.1.0 to 0.10.0: `na_values: [-9999.9999]` read the cells
-//! that hold -10000 as missing and kept those that hold -9999.9999. The other two are of
-//! readers new in 0.11.0. Each is now the text `to(x, Str)` gives.
+//! code given as a number, a number of a workbook whose column is declared `Str`, and a
+//! number in a workbook column of more than one kind. The first was a wrong result in every
+//! release from 0.1.0 to 0.10.0: `na_values: [-9999.9999]` read the cells that hold -10000 as
+//! missing and kept those that hold -9999.9999. The other two are of readers new in 0.11.0.
+//! Each is now the text `to(x, Str)` gives.
+//!
+//! A number of a JSON file declared `Str` was a fourth place at step 55a2. A cell of a
+//! workbook holds a number, and a JSON file holds the number's text, which may have more
+//! digits than any Float. Step 55a3 therefore reads it as the file writes it, and
+//! `json_declared.rs` holds that.
 //!
 //! The workbook's numbers read as text are held to what R's `readxl` gives for the same cells
 //! (`tests/reference/r/excel_read.R`, `col_types = "text"`): the same text, but that R writes
@@ -205,38 +210,6 @@ fn a_workbook_number_read_as_text_is_the_text_to_gives_and_r_reads() {
         );
     }
     assert_eq!(mixed, ["1", "n/a", "2.5", "TRUE", "2023-03-15", "-99"]);
-}
-
-#[test]
-fn a_json_number_declared_text_is_the_text_to_gives() {
-    let file = b"[{\"x\": 0.1234567891, \"n\": 3}, {\"x\": -9999.9999, \"n\": 4}, {\"x\": 1e300, \"n\": 5}, {\"x\": 1.5e-7, \"n\": null}, {\"x\": 2.50, \"n\": 7}]\n";
-    let files: &[(&str, &[u8])] = &[("data/n.json", file)];
-    let declared = column(files, "import(\"data/n.json\", types: {x: Str})[\"x\"]\n");
-    assert_eq!(
-        declared,
-        ["0.1234567891", "-9999.9999", "1e300", "1.5e-7", "2.5"]
-    );
-    assert_eq!(
-        declared,
-        column(
-            files,
-            "import(\"data/n.json\").add(t = to(x, Str))[\"t\"]\n"
-        )
-    );
-    assert_eq!(
-        column(files, "import(\"data/n.json\", types: {n: Str})[\"n\"]\n"),
-        ["3", "4", "5", "NA", "7"]
-    );
-    zeff_validation::check(
-        "import",
-        zeff_validation::STORED,
-        "numbers declared as text",
-    )
-    .on("JSON")
-    .edge(
-        "numbers of a JSON file declared `Str`, among them 0.1234567891, 1e300 and 1.5e-7",
-        "each the shortest text that reads back to the number, as `to(x, Str)` gives it",
-    );
 }
 
 fn property_cases(usual: u32) -> u32 {

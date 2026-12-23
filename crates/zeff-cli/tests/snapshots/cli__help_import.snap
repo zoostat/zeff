@@ -162,12 +162,17 @@ DESCRIPTION
     values have in the file. Whole numbers written without a point or an exponent are Int while every one
     fits, and other numbers are Float. True and false are Bool, and text is Str. A date is text in JSON, and
     `types:` reads it as a Date. A variable whose values are of more than one kind, such as numbers and
-    text, is read as Str, each value as the file writes it, with a note. `null`, and a key that a record
-    leaves out, are `NA`. The text `"NA"` is text, as JSON has `null` for a missing value, and `na_values:`
-    names any codes besides. The file is UTF-8 unless `encoding:` names another. What is not JSON is refused
-    with its line and column (Z0612): `NaN`, a comma before `]`, a number such as `01`, a comment. So is a
-    record that gives one key twice, which programs read differently (Z0605). Of the options, a JSON file
-    takes `format:`, `records:`, `encoding:`, `na_values:`, `types:` and `names:`.
+    text, is read as Str, each value as the file writes it, with a note. A number of JSON may have more
+    digits than a Float has room for, as an identifier of twenty digits does. Whole numbers beyond an Int
+    are read as Float, each the nearest number a Float holds, with a note. `types: {id: Str}` keeps each
+    value of the variable as the file writes it, with every digit and every zero, as a column of a CSV file
+    declared `Str` does. `types: {id: Int}` reads each number from its digits. A number that is not whole,
+    or is beyond an Int, then stops the import (Z0606). `null`, and a key that a record leaves out, are
+    `NA`. The text `"NA"` is text, as JSON has `null` for a missing value, and `na_values:` names any codes
+    besides. The file is UTF-8 unless `encoding:` names another. What is not JSON is refused with its line
+    and column (Z0612): `NaN`, a comma before `]`, a number such as `01`, a comment. So is a record that
+    gives one key twice, which programs read differently (Z0605). Of the options, a JSON file takes
+    `format:`, `records:`, `encoding:`, `na_values:`, `types:` and `names:`.
 
     A packed file is read as the file inside it. A file packed with gzip, `.gz`, is unpacked and read by the
     reader its name without `.gz` chooses, so that `wages.csv.gz` is read as CSV. A gzip file of several
@@ -252,7 +257,8 @@ ARGUMENTS
                 writes it or by the name `names: snake` gives it. In a workbook a column is converted from
                 the type its cells gave it. Numbers become text in their shortest form and dates in the ISO
                 form, and a cell that does not fit the type declared stops the import naming the cell
-                (Z0606).
+                (Z0606). In a JSON file a number declared `Str` is the text the file writes, and a number
+                declared `Int` is read from its digits, so that a long identifier keeps every digit.
     names:      keep | snake | List<Str> = keep. Keep the names of the file, or turn each into a snake_case
                 name and print the changes. For fixed-width text, a list names the fields in their order,
                 one name for each field read: `names: ["id", "age", "income"]`. A list for any other file is
@@ -362,8 +368,8 @@ RELATED TASKS
 
 ACCURACY
     Exact: held to its reference exactly. Compared with Python 3.14.8 and R 4.6.0 (arrow 24.0.0, foreign
-    0.8.91, haven 2.5.5, jsonlite 2.0.0, openxlsx 4.2.8.1, readr 2.2.0, readxl 1.5.0) on 146 datasets in
-    11,408 comparisons, every one in agreement. Held to the output stored with its tests, in 2 cases. 60
+    0.8.91, haven 2.5.5, jsonlite 2.0.0, openxlsx 4.2.8.1, readr 2.2.0, readxl 1.5.0) on 149 datasets in
+    11,456 comparisons, every one in agreement. Held to the output stored with its tests, in 2 cases. 82
     edge cases are stored with what the function does on each. The 20 examples of this page give the same
     output on every target. Not run: rio, Stata (import delimited, import excel, use; its script is
     written).

@@ -5,6 +5,73 @@
   "note": "numbers with 17 significant digits; lists as their items in text"
  },
  "files": {
+  "identifiers.json": {
+   "rows": 4,
+   "names": [
+    "id",
+    "snowflake",
+    "edge",
+    "account",
+    "price",
+    "label"
+   ],
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "values": [
+      "1.2345678901234567e+19",
+      "9007199254740992",
+      null,
+      "1.8446744073709552e+19"
+     ]
+    },
+    "snowflake": {
+     "class": "numeric",
+     "values": [
+      "1.2345678901234568e+18",
+      "1.2345678901234568e+18",
+      "-9.2233720368547758e+18",
+      "9.2233720368547758e+18"
+     ]
+    },
+    "edge": {
+     "class": "numeric",
+     "values": [
+      "9007199254740992",
+      "7",
+      null,
+      "-9007199254740992"
+     ]
+    },
+    "account": {
+     "class": "numeric",
+     "values": [
+      "9007199254740992",
+      "1",
+      "3",
+      "1000"
+     ]
+    },
+    "price": {
+     "class": "numeric",
+     "values": [
+      "1.5",
+      "2",
+      "10",
+      "0.12345678901234568"
+     ]
+    },
+    "label": {
+     "class": "character",
+     "values": [
+      "007",
+      "7",
+      null,
+      "12345678901234567890"
+     ]
+    }
+   }
+  },
   "lines.jsonl": {
    "rows": 3,
    "names": [
@@ -473,6 +540,73 @@
       "ü"
      ]
     }
+   }
+  }
+ },
+ "identifiers_as_text": {
+  "rows": 4,
+  "names": [
+   "id",
+   "snowflake",
+   "edge",
+   "account",
+   "price",
+   "label"
+  ],
+  "variables": {
+   "id": {
+    "class": "character",
+    "values": [
+     "12345678901234567168",
+     "9007199254740993",
+     null,
+     "18446744073709551616"
+    ]
+   },
+   "snowflake": {
+    "class": "character",
+    "values": [
+     "1234567890123456789",
+     "1234567890123456790",
+     "-9223372036854775807",
+     "9223372036854775807"
+    ]
+   },
+   "edge": {
+    "class": "character",
+    "values": [
+     "9007199254740993",
+     "7",
+     null,
+     "-9007199254740993"
+    ]
+   },
+   "account": {
+    "class": "character",
+    "values": [
+     "9007199254740993",
+     "1",
+     "3",
+     "1000"
+    ]
+   },
+   "price": {
+    "class": "numeric",
+    "values": [
+     "1.5",
+     "2",
+     "10",
+     "0.12345678901234568"
+    ]
+   },
+   "label": {
+    "class": "character",
+    "values": [
+     "007",
+     "7",
+     null,
+     "12345678901234567890"
+    ]
    }
   }
  }
