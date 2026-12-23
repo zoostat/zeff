@@ -824,7 +824,15 @@ pub fn beta_density(a: f64, b: f64, x: f64) -> f64 {
 
 /// The density from x, y = 1 - x and the deviation, strictly inside the interval.
 pub fn beta_density_at(a: f64, b: f64, x: f64, y: f64, deviation: f64) -> f64 {
-    beta_factor(a, b, beta_exponent(a, b, x, y, deviation)) / (x * y)
+    beta_term_at(a, b, x, y, deviation) / (x * y)
+}
+
+/// x^a y^b / B(a, b) from x, y = 1 - x and the deviation λ = a y - b x, strictly inside the
+/// interval: the density times x y. The probabilities of the binomial and the negative binomial
+/// distributions and the density of F are this term over a number of their own, so that a
+/// density at a point near nought is not divided by it and multiplied again.
+pub fn beta_term_at(a: f64, b: f64, x: f64, y: f64, deviation: f64) -> f64 {
+    beta_factor(a, b, beta_exponent(a, b, x, y, deviation))
 }
 
 /// The `x` with I_x(a, b) = p (or 1 - I_x(a, b) = p for `upper`), by safeguarded Newton steps

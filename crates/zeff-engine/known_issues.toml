@@ -114,3 +114,23 @@ from = "0.3.0"
 fixed = "0.10.0"
 affected_when = "a quantile was asked of a gamma distribution with a shape of about 1e11 or more, or of a chi-squared distribution with about 2e11 degrees of freedom or more: near the centre the number was right to many digits, far in a tail it was wrong; every other quantile was right"
 document = "From 0.3.0 to 0.9.0, `quantile` of a gamma or a chi-squared"
+
+[[issue]]
+number = 12
+summary = "`pdf`, `cdf`, `quantile` and `draw` of a negative binomial distribution given by its mean were wrong where the size was far above the mean"
+functions = ["pdf", "cdf", "quantile", "draw"]
+options = []
+from = "0.3.0"
+fixed = "0.11.0"
+affected_when = "the distribution was `dist.negbinomial(size:, mu:)` with a size more than about ten thousand times the mean: the error was about 1e-16 times size / mu, in the sixth digit from a size about ten thousand million times the mean, and from about 1e16 times every count but nought had probability nought; a distribution given by `p:`, and every other distribution, was not affected"
+document = "From 0.3.0 to 0.10.0, `pdf`, `cdf`, `quantile` and `draw` of a"
+
+[[issue]]
+number = 13
+summary = "`cdf` of a binomial distribution with `upper: true` lost digits where the probability of a success was minute"
+functions = ["cdf"]
+options = ["upper"]
+from = "0.3.0"
+fixed = "0.11.0"
+affected_when = "the upper tail of a binomial distribution was asked with a `p` below about 1e-4: the error was about 1e-16 / p of the tail, in the sixth digit below a `p` of about 1e-10; the lower tail, the probabilities, the quantiles and every other distribution were not affected"
+document = "From 0.3.0 to 0.10.0, `cdf` of a binomial distribution with"

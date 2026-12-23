@@ -106,18 +106,6 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   the inch, as the themes of print are. A causal graph under `screen` takes the ground and the inks
   and keeps its own colours of nodes (#365). An upright bar too short for a pixel shows as a fringe
   at the baseline (#374). (Since 0.10.0.)
-- **The incomplete beta function is beyond its class at a very large parameter.** Measured at 0.10.0
-  against values of seventy digits: within 6.4e-13 where both parameters are large and at most five
-  million; 1.3e-11 with both at a hundred million; 2e-11 to 6e-11 with one of 500,000 to a million
-  against a small one; and 8.7e-9 at a hundred million against 2. `dist.beta`, `dist.f`,
-  `dist.binomial` and `dist.negbinomial` read it, and the validation record shows the limit under
-  each (60 comparisons, bound 1e-7). The incomplete gamma function is within 3.9e-13 up to a shape
-  of a thousand million and was never beyond its class, and Student's t no longer reads the beta
-  function above 10,000 degrees of freedom. This entry takes the place of the first of 0.3.0, below.
-  The expansions for large parameters close it at 0.11.0 (open decision #317). At step 50a of 0.11.0
-  the function itself is within its class to a parameter of a million million (5.6e-14 at most), and
-  the limit has left the validation record; `dist.f`, `dist.binomial` and `dist.negbinomial` still
-  round the argument they give it, which step 50b takes. (Since 0.3.0; measured at 0.10.0.)
 - **A fit that is essentially perfect prints figures that are rounding.** Where the residual
   variance of a regression is nothing but rounding, `reg` says in a note that the standard errors
   and t values say nothing. The measures of `influence` (for `y = [2, 2, 2, 2]` on a constant, four
@@ -710,9 +698,8 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   `NA` rather than a wrong partial sum, and a quantile or a draw that would need it is `NA` too
   (a quantile of the gamma and chi-squared distributions only from 0.10.0: see "Resolved at 0.10.0")
   (a discrete draw beyond the Ints is `NA` as well). The incomplete beta function, behind the
-  beta, t, F, binomial and negative binomial distributions, still converges at 1e14 but loses
-  digits slowly near its centre: about 3e-10 at parameters of 1e12 and 6e-10 at 1e13. Asymptotic
-  expansions close both in a later step. (Since 0.3.0.)
+  beta, t, F, binomial and negative binomial distributions, lost digits slowly near its centre
+  at such parameters until 0.11.0: see "Resolved at 0.11.0". (Since 0.3.0.)
 - **A quantile within 1e-13 of one does not round-trip to six digits.** For a beta distribution
   with a small second shape the quantile of a middling probability lies within 1e-13 of one, where
   the doubles are so far apart that even the nearest one gives back a probability a few parts in a
@@ -777,6 +764,38 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 - **The function catalogue's status column** is updated at each release close, not per function,
   so between releases it lags the registry; `zeff help <package>` shows what is shipped. (Since
   0.1.0.)
+
+## Resolved at 0.11.0
+
+- **A wrong result, corrected.** From 0.3.0 to 0.10.0, `pdf`, `cdf`, `quantile` and `draw` of a
+  negative binomial distribution given by its mean, `dist.negbinomial(size:, mu:)`, were wrong
+  where the size was far above the mean. The probability of a success, size / (size + mu), was
+  formed first and rounds towards one, so that the chance of a failure lost about 1e-16 times
+  size / mu of itself. At a size of a million million and a mean of 1 the probability of nought
+  came as 0.3678876 where it is 0.3678794, and at a size of 1e18 and a mean of 5 every count but
+  nought had probability nought, where the probability of 3 is 0.1404. `dnbinom` and `pnbinom` of
+  R 4.6.0 are right at both. An analysis is affected only if the size was more than about ten
+  thousand times the mean, and in its sixth digit only from about ten thousand million times; a
+  distribution given by `p:` is as it was. The two probabilities are now each a quotient of its
+  own. Found when the families were compared with values of seventy digits at large parameters,
+  and mended at step 50b of 0.11.0.
+- **A wrong result, corrected.** From 0.3.0 to 0.10.0, `cdf` of a binomial distribution with
+  `upper: true` lost digits where the probability of a success was minute, by about 1e-16 / p of
+  the tail: `dist.binomial(n: 5, p: 1e-10).cdf(0, upper: true)` gave 5.0000004e-10 where
+  4.999999999e-10 is right, as `pbinom` of R 4.6.0 gives. The function was read at 1 - p, which
+  a number holds to sixteen digits of one and so to few of p. An analysis is affected only if it
+  asked for the upper tail at a p below about 1e-4, and in its sixth digit only below about
+  1e-10; the lower tail, the probabilities and the quantiles were right. The function is now read
+  at p itself. Found by the same comparison, and mended at step 50b of 0.11.0.
+- **The incomplete beta function was beyond its class at a very large parameter.** (From 0.3.0 to
+  0.10.0; open decision #317.) Against values of seventy digits it lost up to 8.7e-9 at a hundred
+  million against 2 and 2.5e-10 with both parameters a million million, and the validation record
+  showed the limit under `dist.beta`, `dist.f`, `dist.binomial` and `dist.negbinomial`. The
+  families added to it by rounding the argument they gave: at a parameter of a million million F
+  was 1.4e-10 out and the probability of a binomial count 8.5e-10, as R 4.6.0 is in its tenth to
+  twelfth digit there. From 0.11.0 the function, the four families' distribution functions and
+  their densities and probabilities are within 1e-12 to a parameter of a million million (steps
+  50a and 50b), and the limit has left the record.
 
 ## Resolved at 0.10.0
 

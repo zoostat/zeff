@@ -125,15 +125,23 @@ pub fn pdf(d: &Distribution, x: f64) -> f64 {
                     0.0
                 };
             }
-            // The beta density of w = d1 x / (d1 x + d2) times dw/dx; past w = 1/2 the density
-            // is taken at 1 - w = d2 / (d1 x + d2), which keeps its digits where w nears 1.
+            // The beta density of w = d1 x / (d1 x + d2) times dw/dx = w (1 - w) / x, which is the
+            // term w^(d1/2) (1 - w)^(d2/2) / B(d1/2, d2/2) over x.
             let scaled = d1 * x;
-            let beta = if scaled <= d2 {
-                special::beta_density(d1 / 2.0, d2 / 2.0, scaled / (scaled + d2))
-            } else {
-                special::beta_density(d2 / 2.0, d1 / 2.0, d2 / (scaled + d2))
-            };
-            beta * d1 * d2 / ((scaled + d2) * (scaled + d2))
+            match f_arguments(d1, d2, x) {
+                Some((w, v, deviation)) => {
+                    special::beta_term_at(d1 / 2.0, d2 / 2.0, w, v, deviation) / x
+                }
+                // Where d1 x leaves the Floats at either end, the density at the end itself.
+                None => {
+                    let beta = if scaled <= d2 {
+                        special::beta_density(d1 / 2.0, d2 / 2.0, scaled / (scaled + d2))
+                    } else {
+                        special::beta_density(d2 / 2.0, d1 / 2.0, d2 / (scaled + d2))
+                    };
+                    beta * d1 * d2 / ((scaled + d2) * (scaled + d2))
+                }
+            }
         }
         "gamma" => {
             let (shape, rate) = (param(params, "shape"), param(params, "rate"));
@@ -205,11 +213,10 @@ pub fn pdf(d: &Distribution, x: f64) -> f64 {
             }
         }
         "negbinomial" => {
-            let (size, p) = negbinomial_size_p(params);
+            let negbinomial = NegBinomial::of(params);
             match whole(x) {
-                Some(k) if k >= 0.0 && p == 1.0 => f64::from(u8::from(k == 0.0)),
-                // size / (size + k) times the binomial mass of `size` successes in k + size trials.
-                Some(k) if k >= 0.0 => size / (size + k) * binomial_mass(size, k + size, p),
+                Some(k) if k >= 0.0 && negbinomial.q == 0.0 => f64::from(u8::from(k == 0.0)),
+                Some(k) if k >= 0.0 => negbinomial.mass(k),
                 _ => 0.0,
             }
         }
@@ -258,21 +265,67 @@ fn whole_bounds(lower: f64, upper: f64) -> (f64, f64) {
     (bottom, floor_whole(upper))
 }
 
-/// The negative binomial's size and success probability, from either parameterisation.
-fn negbinomial_size_p(params: &[(&'static str, f64)]) -> (f64, f64) {
-    let size = param(params, "size");
-    let p = param(params, "p");
-    if p.is_nan() {
-        let mu = param(params, "mu");
-        (size, size / (size + mu))
-    } else {
-        (size, p)
+/// The negative binomial as its functions read it, from either parameterisation.
+struct NegBinomial {
+    size: f64,
+    /// The probability of a success, and q = 1 − p. Given the mean, p = size / (size + mean)
+    /// and q = mean / (size + mean), each a quotient of its own: one minus a p that rounds to
+    /// one would be nought where the mean is small beside the size.
+    p: f64,
+    q: f64,
+    mean: Option<f64>,
+}
+
+impl NegBinomial {
+    fn of(params: &[(&'static str, f64)]) -> NegBinomial {
+        let size = param(params, "size");
+        let p = param(params, "p");
+        if p.is_nan() {
+            let mean = param(params, "mu");
+            let total = size + mean;
+            NegBinomial {
+                size,
+                p: size / total,
+                q: mean / total,
+                mean: Some(mean),
+            }
+        } else {
+            NegBinomial {
+                size,
+                p,
+                q: 1.0 - p,
+                mean: None,
+            }
+        }
+    }
+
+    /// size q − b p, the deviation from the mean that the beta function of (size, b) reads at
+    /// p: from the mean itself where that was given, p (mean − b), and from p otherwise, each
+    /// without the rounding of a p formed first.
+    fn deviation(&self, b: f64) -> f64 {
+        match self.mean {
+            Some(mean) => self.p * (mean - b),
+            None => special::beta_deviation(self.size, b, self.p),
+        }
+    }
+
+    /// Γ(size + k) / (Γ(size) k!) p^size q^k: the term p^size q^k / B(size, k) over k.
+    fn mass(&self, k: f64) -> f64 {
+        if k == 0.0 {
+            // p^size, as (1 + mean / size)^(−size) where the mean was given.
+            return match self.mean {
+                Some(mean) => maths::exp(-self.size * maths::log1p(mean / self.size)),
+                None => maths::exp(self.size * maths::log(self.p)),
+            };
+        }
+        special::beta_term_at(self.size, k, self.p, self.q, self.deviation(k)) / k
     }
 }
 
-/// C(n, k) p^k (1 − p)^(n − k) for a real n and k by Loader's saddle-point form: the Stirling
-/// remainders and the deviance terms keep every digit where the logarithm of a large binomial
-/// coefficient would not.
+/// C(n, k) p^k (1 − p)^(n − k): the term p^k (1 − p)^(n − k) / B(k, n − k) of the beta function
+/// times n / (k (n − k)). The term is Loader's saddle-point form, Stirling remainders and
+/// deviance, with the deviation k − n p formed exactly; with n p rounded first, the probability
+/// loses digits from about a hundred thousand trials.
 fn binomial_mass(k: f64, n: f64, p: f64) -> f64 {
     if p == 0.0 {
         return f64::from(u8::from(k == 0.0));
@@ -286,12 +339,22 @@ fn binomial_mass(k: f64, n: f64, p: f64) -> f64 {
     if k == n {
         return maths::exp(n * maths::log(p));
     }
-    let remainder = special::stirling_remainder(n)
-        - special::stirling_remainder(k)
-        - special::stirling_remainder(n - k);
-    let deviance = special::deviance(k, n * p) + special::deviance(n - k, n * (1.0 - p));
-    let log_scale = -0.5 * maths::log(k * (n - k) / n) - LN_SQRT_2PI;
-    maths::exp(remainder - deviance + log_scale)
+    let failures = n - k;
+    let deviation = special::beta_deviation(k, failures, p);
+    special::beta_term_at(k, failures, p, 1.0 - p, deviation) * (n / k) / failures
+}
+
+/// The arguments of the beta function of (d1/2, d2/2) for F at x > 0: w = d1 x / (d1 x + d2),
+/// 1 − w = d2 / (d1 x + d2), and the deviation (d1/2)(1 − w) − (d2/2) w = (d1/2)(1 − w)(1 − x),
+/// each from the degrees of freedom themselves. `None` where d1 x or d1 x + d2 leaves the Floats.
+fn f_arguments(d1: f64, d2: f64, x: f64) -> Option<(f64, f64, f64)> {
+    let scaled = d1 * x;
+    let total = scaled + d2;
+    let (w, v) = (scaled / total, d2 / total);
+    if !total.is_finite() || w == 0.0 || v == 0.0 {
+        return None;
+    }
+    Some((w, v, d1 / 2.0 * v * (1.0 - x)))
 }
 
 /// e^−λ λ^k / k! by the same saddle-point form.
@@ -1137,10 +1200,12 @@ pub fn cdf(d: &Distribution, x: f64) -> Tails {
             } else if x.is_infinite() {
                 exact(1.0)
             } else {
-                // I_w(d1/2, d2/2) at w = d1 x / (d1 x + d2); past w = 1/2 from the mirrored
-                // function at 1 - w = d2 / (d1 x + d2), which keeps its digits where w nears 1.
+                // I_w(d1/2, d2/2) at w = d1 x / (d1 x + d2), with 1 - w and the deviation from
+                // the mean given beside it.
                 let scaled = d1 * x;
-                if scaled <= d2 {
+                if let Some((w, v, deviation)) = f_arguments(d1, d2, x) {
+                    special::incomplete_beta_at(d1 / 2.0, d2 / 2.0, w, v, deviation)
+                } else if scaled <= d2 {
                     special::incomplete_beta(d1 / 2.0, d2 / 2.0, scaled / (scaled + d2))
                 } else {
                     let mirrored = special::incomplete_beta(d2 / 2.0, d1 / 2.0, d2 / (scaled + d2));
@@ -1221,8 +1286,13 @@ pub fn cdf(d: &Distribution, x: f64) -> Tails {
             } else if k >= n {
                 exact(1.0)
             } else {
-                // P(X ≤ k) = I_{1−p}(n − k, k + 1), both tails on their own side.
-                special::incomplete_beta(n - k, k + 1.0, 1.0 - p)
+                // P(X ≤ k) = I_{1−p}(n − k, k + 1) = 1 − I_p(k + 1, n − k), both tails on their
+                // own side: the second form reads p as it was given, not a rounded 1 − p.
+                let mirrored = special::incomplete_beta(k + 1.0, n - k, p);
+                Tails {
+                    lower: mirrored.upper,
+                    upper: mirrored.lower,
+                }
             }
         }
         "poisson" => {
@@ -1240,15 +1310,16 @@ pub fn cdf(d: &Distribution, x: f64) -> Tails {
             }
         }
         "negbinomial" => {
-            let (size, p) = negbinomial_size_p(params);
+            let negbinomial = NegBinomial::of(params);
             let k = floor_whole(x);
             if k < 0.0 {
                 exact(0.0)
-            } else if p == 1.0 {
+            } else if negbinomial.q == 0.0 {
                 exact(1.0)
             } else {
                 // P(X ≤ k) = I_p(size, k + 1).
-                special::incomplete_beta(size, k + 1.0, p)
+                let NegBinomial { size, p, q, .. } = negbinomial;
+                special::incomplete_beta_at(size, k + 1.0, p, q, negbinomial.deviation(k + 1.0))
             }
         }
         _ => Tails {
@@ -1389,12 +1460,18 @@ pub fn quantile(d: &Distribution, p: f64) -> f64 {
             discrete_quantile(d, p, start, f64::INFINITY)
         }
         "negbinomial" => {
-            let (size, q) = negbinomial_size_p(params);
+            let negbinomial = NegBinomial::of(params);
             if p >= 1.0 {
-                return if q == 1.0 { 0.0 } else { f64::INFINITY };
+                return if negbinomial.q == 0.0 {
+                    0.0
+                } else {
+                    f64::INFINITY
+                };
             }
-            let mean = size * (1.0 - q) / q;
-            let sd = (mean / q).sqrt();
+            let mean = negbinomial
+                .mean
+                .unwrap_or(negbinomial.size * negbinomial.q / negbinomial.p);
+            let sd = (mean / negbinomial.p).sqrt();
             let start = mean + sd * special::normal_quantile(p.max(1e-300), false);
             discrete_quantile(d, p, start, f64::INFINITY)
         }

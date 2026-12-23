@@ -17,6 +17,7 @@
 use serde_json::Value as Json;
 use zeff_core::value::Distribution;
 use zeff_dist::families;
+use zeff_numeric::random::Stream;
 use zeff_testkit::root;
 
 /// R's number, written as text with 15 significant digits or as one of three words.
@@ -218,6 +219,133 @@ fn students_t_at_many_degrees_of_freedom_agrees_with_the_values_computed_at_seve
     }
     // Fifteen sets of twelve tails, and nine quantiles for all but the last.
     assert_eq!(compared, 15 * 12 + 14 * 9);
+}
+
+/// F, the binomial and the negative binomial to a parameter of a million million (release
+/// 0.11.0, step 50b): the distribution function, its complement and the density or probability
+/// at up to eight standard deviations from the mean. Each family hands the beta function its
+/// argument, the complement of the argument and the deviation from the mean, formed from its own
+/// parameters, since an argument rounded first costs the digits that the function then keeps.
+#[test]
+fn the_families_of_the_beta_function_at_large_parameters_are_within_their_class() {
+    let independent = file("far_tails.json");
+    let mut compared = 0;
+    for set in independent["families_large"].as_array().unwrap() {
+        let family = set["family"].as_str().unwrap();
+        let name = set["params"].to_string();
+        let d = family_of(family, &set["params"]).expect("a family of this file");
+        for (i, x) in set["x"].as_array().unwrap().iter().enumerate() {
+            let at = x.as_str().unwrap();
+            let tails = families::cdf(&d, number(x));
+            for record in records("far_tails.json", family, &name, "cdf") {
+                record.close(
+                    &format!("{name}: lower at {at}"),
+                    tails.lower,
+                    number(&set["lower"][i]),
+                    1e-12,
+                    0.0,
+                );
+                record.close(
+                    &format!("{name}: upper at {at}"),
+                    tails.upper,
+                    number(&set["upper"][i]),
+                    1e-12,
+                    0.0,
+                );
+            }
+            for record in records("far_tails.json", family, &name, "pdf") {
+                record.close(
+                    &format!("{name}: pdf at {at}"),
+                    families::pdf(&d, number(x)),
+                    number(&set["pdf"][i]),
+                    1e-12,
+                    0.0,
+                );
+            }
+            compared += 1;
+        }
+    }
+    // Eight sets of F and seven of the binomial at seven points, two of the binomial with a
+    // minute probability at nought alone, and ten of the negative binomial, of which five begin
+    // at or near nought and have fewer.
+    assert_eq!(compared, 8 * 7 + 7 * 7 + 2 + 5 * 7 + 5 + 4 + 5 + 5 + 5);
+}
+
+fn property_cases(usual: u32) -> u32 {
+    std::env::var("ZEFF_PROPERTY_MULTIPLIER")
+        .ok()
+        .and_then(|m| m.parse::<u32>().ok())
+        .map_or(usual, |m| usual.saturating_mul(m))
+}
+
+/// The probability of a count is the step of the distribution function there, at any size, for
+/// the binomial and for the negative binomial given by a probability or by a mean. The
+/// probability comes from the term of the beta function and the two tails from its continued
+/// fraction or its expansion, so the two agree only where both are right. The step is taken on
+/// the smaller tail, and may lose the tails' own 1e-12 over the share of the tail that the step
+/// is.
+#[test]
+fn the_probability_of_a_count_is_the_step_of_its_distribution_function_at_any_size() {
+    let mut stream = Stream::new(20_261_223, 1, 0);
+    let cases = property_cases(3_000);
+    let mut tried = 0;
+    for case in 0..cases {
+        let z = 16.0 * stream.uniform() - 8.0;
+        let p = 1.0 / (1.0 + 10f64.powf(18.0 * stream.uniform() - 9.0));
+        let (d, mean, sd, last) = match case % 3 {
+            0 => {
+                let n = 10f64.powf(12.0 * stream.uniform()).round().max(2.0);
+                let d = Distribution::Family {
+                    name: "binomial",
+                    params: vec![("n", n), ("p", p)],
+                };
+                (d, n * p, (n * p * (1.0 - p)).sqrt(), n)
+            }
+            1 => {
+                let size = 10f64.powf(13.0 * stream.uniform() - 1.0);
+                let d = Distribution::Family {
+                    name: "negbinomial",
+                    params: vec![("size", size), ("p", p)],
+                };
+                let mean = size * (1.0 - p) / p;
+                (d, mean, (mean / p).sqrt(), f64::INFINITY)
+            }
+            _ => {
+                let size = 10f64.powf(13.0 * stream.uniform() - 1.0);
+                let mean = 10f64.powf(15.0 * stream.uniform() - 3.0);
+                let d = Distribution::Family {
+                    name: "negbinomial",
+                    params: vec![("size", size), ("mu", mean)],
+                };
+                (d, mean, (mean * (1.0 + mean / size)).sqrt(), f64::INFINITY)
+            }
+        };
+        // Beyond 2^53 a count and the count before it are one Float.
+        if mean + 8.0 * sd > 9e15 {
+            continue;
+        }
+        let k = (mean + z * sd).round().clamp(1.0, last);
+        let mass = families::pdf(&d, k);
+        if mass.is_nan() || mass < 1e-290 {
+            assert!(!mass.is_nan(), "{d:?} at {k}");
+            continue;
+        }
+        let (here, before) = (families::cdf(&d, k), families::cdf(&d, k - 1.0));
+        let (step, tail) = if here.lower <= 0.5 {
+            (here.lower - before.lower, here.lower)
+        } else {
+            (before.upper - here.upper, before.upper)
+        };
+        let allowed = 2e-12 * tail / mass + 1e-12;
+        let found = (step / mass - 1.0).abs();
+        assert!(
+            found <= allowed,
+            "{d:?} at {k}: the step {step:e} and the probability {mass:e} differ by {found:e}, \
+             beyond {allowed:e}"
+        );
+        tried += 1;
+    }
+    assert!(tried > cases / 2, "{tried} of {cases} cases were tried");
 }
 
 /// The truncations and the mixtures of R's file, through the engine: a script prints each

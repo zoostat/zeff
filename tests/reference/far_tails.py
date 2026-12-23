@@ -15,7 +15,11 @@ routines of `special.py` beside this file, and rounded once to the nearest doubl
 - the incomplete beta function to a parameter of a million million, by quadrature where the
   continued fraction of `special.py` would take too long, and at the points near the mean
   where the engine changes its method, with the density of the beta distribution at the
-  same parameters (release 0.11.0, step 50).
+  same parameters (release 0.11.0, step 50);
+- the F, binomial and negative binomial distributions themselves to a parameter of a million
+  million, the distribution function, its complement and the density or probability, from
+  each family's own parameters: the argument the beta function is given is formed here at
+  full precision, where a double holds it to sixteen digits (release 0.11.0, step 50b).
 
 The second set, in more words:
 
@@ -306,6 +310,100 @@ def beta_tails(a, b, x):
     return beta_by_quadrature(a, b, x)
 
 
+# The families that read the incomplete beta function, at large parameters: F by its degrees
+# of freedom, the binomial by its trials and probability, the negative binomial by its size
+# with a probability or with a mean (where the size is far above the mean, the probability is
+# one to sixteen digits and only the mean says what the distribution is).
+LARGE_F = [("5", "2000000000000"), ("2000000000000", "5"), ("2000000000000", "2000000000000"),
+           ("10000000", "3000000000"), ("1", "2000000000000"), ("2000000", "2000000"),
+           ("400", "1000000000000"), ("3000000000", "7")]
+LARGE_BINOMIAL = [("1000000000000", "0.5"), ("1000000000000", "0.3"),
+                  ("1000000000000", "1e-09"), ("1000000000000", "0.999"),
+                  ("1000000000", "0.01"), ("1000000", "0.25"), ("1000000000000000", "0.001"),
+                  # Few trials and a minute probability: the upper tail is about n p, which a
+                  # function given a rounded 1 - p holds to few digits.
+                  ("5", "1e-10"), ("1000", "1e-13")]
+LARGE_NEGBINOMIAL = [("1000000000000", "0.3"), ("1000000000000", "0.999999"), ("5", "1e-11"),
+                     ("0.5", "1e-09"), ("1000000", "1e-06")]
+LARGE_NEGBINOMIAL_MEAN = [("1000000", "3000000000000"), ("1000000000000", "1"),
+                          ("1000000000000", "1000000000000"), ("1000000000000000000", "5"),
+                          ("2.5", "40000000000")]
+
+
+def whole_steps(mean, sd, last):
+    """The whole numbers nearest the mean and each step of standard deviations from it, from
+    nought to `last` (or without end), each once and in order."""
+    found = []
+    for z in STEPS:
+        # The sum with nought turns the minus nought that a small negative number rounds to
+        # into nought.
+        k = (mean + Decimal(z) * sd).to_integral_value() + 0
+        if k < 0 or (last is not None and k > last) or k in found:
+            continue
+        found.append(k)
+    return sorted(found)
+
+
+def f_set(df1_text, df2_text):
+    """F at exp(z s) for each step z, s the standard deviation of ln F at large degrees of
+    freedom: I_w(df1/2, df2/2) at w = df1 x / (df1 x + df2), and the density."""
+    d1, d2 = exact(df1_text), exact(df2_text)
+    spread = (2 / d1 + 2 / d2).sqrt()
+    xs, lower, upper, pdf = [], [], [], []
+    for z in STEPS:
+        written, x = to_argument((Decimal(z) * spread).exp())
+        total = d1 * x + d2
+        w = d1 * x / total
+        low, up = beta_tails(d1 / 2, d2 / 2, w)
+        xs.append(written)
+        lower.append(special.to_double(low))
+        upper.append(special.to_double(up))
+        pdf.append(special.to_double(
+            special.beta_density(d1 / 2, d2 / 2, w) * d1 * d2 / (total * total)))
+    return {"family": "f", "params": {"df1": df1_text, "df2": df2_text},
+            "x": xs, "lower": lower, "upper": upper, "pdf": pdf}
+
+
+def binomial_set(n_text, p_text):
+    """P(X <= k) = I_(1-p)(n - k, k + 1), and C(n, k) p^k (1 - p)^(n - k) as the beta density
+    of (k + 1, n - k + 1) at p over n + 1."""
+    n, p = exact(n_text), exact(p_text)
+    xs, lower, upper, pdf = [], [], [], []
+    for k in whole_steps(n * p, (n * p * (1 - p)).sqrt(), n - 1):
+        low, up = beta_tails(n - k, k + 1, 1 - p)
+        xs.append(to_argument(k)[0])
+        lower.append(special.to_double(low))
+        upper.append(special.to_double(up))
+        pdf.append(special.to_double(special.beta_density(k + 1, n - k + 1, p) / (n + 1)))
+    return {"family": "binomial", "params": {"n": n_text, "p": p_text},
+            "x": xs, "lower": lower, "upper": upper, "pdf": pdf}
+
+
+def negbinomial_set(size_text, p_text, mean_text):
+    """P(X <= k) = I_p(size, k + 1), and the probability of k as p times the beta density of
+    (size, k + 1) at p over size + k. Given the mean, p = size / (size + mean) is formed here
+    at full precision."""
+    size = exact(size_text)
+    if mean_text is None:
+        p = exact(p_text)
+        mean = size * (1 - p) / p
+        params = {"size": size_text, "p": p_text}
+    else:
+        mean = exact(mean_text)
+        p = size / (size + mean)
+        params = {"size": size_text, "mu": mean_text}
+    xs, lower, upper, pdf = [], [], [], []
+    for k in whole_steps(mean, (mean / p).sqrt(), None):
+        written, k = to_argument(k)
+        low, up = beta_tails(size, k + 1, p)
+        xs.append(written)
+        lower.append(special.to_double(low))
+        upper.append(special.to_double(up))
+        pdf.append(special.to_double(p * special.beta_density(size, k + 1, p) / (size + k)))
+    return {"family": "negbinomial", "params": params,
+            "x": xs, "lower": lower, "upper": upper, "pdf": pdf}
+
+
 def value(family, params, quantity, at):
     x = exact(at)
     p = {name: exact(text) for name, text in params.items()}
@@ -466,6 +564,11 @@ def main():
             xs.append(written)
             density.append(special.to_double(special.beta_density(a, b, x)))
         out["beta_density_large"].append({"a": a_text, "b": b_text, "x": xs, "density": density})
+    out["families_large"] = (
+        [f_set(df1, df2) for df1, df2 in LARGE_F]
+        + [binomial_set(n, p) for n, p in LARGE_BINOMIAL]
+        + [negbinomial_set(size, p, None) for size, p in LARGE_NEGBINOMIAL]
+        + [negbinomial_set(size, None, mean) for size, mean in LARGE_NEGBINOMIAL_MEAN])
     path = os.path.join(here, "far_tails.json")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1)

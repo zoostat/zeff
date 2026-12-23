@@ -22,7 +22,7 @@ fn the_list_the_engine_carries_is_read() {
     let issues = read(SHIPPED).expect("the shipped list reads");
     assert_eq!(issues, shipped());
     let numbers: Vec<u64> = issues.iter().map(|issue| issue.number).collect();
-    assert_eq!(numbers, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    assert_eq!(numbers, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
     assert_eq!(issues[0].functions, ["mad", "skewness", "kurtosis"]);
     assert_eq!(
         (issues[0].from.as_str(), issues[0].fixed.as_deref()),
@@ -75,8 +75,24 @@ fn the_list_the_engine_carries_is_read() {
     // above the shape, and the quantile at a shape the function cannot be computed at.
     assert_eq!(issues[9].functions, ["cdf"]);
     assert_eq!(issues[10].functions, ["quantile"]);
-    assert_eq!(issues.len(), 11);
-    // This engine is past all eleven: none affects it. A build before its release carries the
+    // The two found when the families were compared at large parameters (release 0.11.0, step
+    // 50b): the negative binomial given by a mean with a size far above it, and the upper tail
+    // of the binomial at a minute probability, which affects a call that names `upper:` alone.
+    assert_eq!(issues[11].functions, ["pdf", "cdf", "quantile", "draw"]);
+    assert_eq!(issues[12].functions, ["cdf"]);
+    assert_eq!(issues[12].options, ["upper"]);
+    for found in &issues[11..] {
+        assert_eq!(
+            (found.from.as_str(), found.fixed.as_deref()),
+            ("0.3.0", Some("0.11.0")),
+            "{}",
+            found.number
+        );
+    }
+    assert!(issues[12].affects_call("cdf", &["upper".to_string()]));
+    assert!(!issues[12].affects_call("cdf", &[]));
+    assert_eq!(issues.len(), 13);
+    // This engine is past all thirteen: none affects it. A build before its release carries the
     // release's corrections and not yet its name (`0.9.0-dev` comes before `0.9.0`), so it is
     // asked as the release it will be.
     let release = zeff_engine::VERSION.split('-').next().expect("a version");

@@ -2553,6 +2553,10 @@ No normative text changes now. Sections 2, 3, 10, 15 and 16 of the Zemp Specific
 
 #317 gains a "Built in part" paragraph and its row says so: the function itself is within its class to a parameter of a million million, by an exact deviation from the mean, a continued fraction written with it and one expansion about the mean, each derived for the engine; the families' own arguments follow at step 50b. #444 is new and open, recommended A, due 0.12.0: with a parameter below about 0.004 the small tail just beside the mean is a complement and loses digits. No normative text changes.
 
+## 23 December 2026 — zeff_open_decisions.md: the incomplete beta function at large parameters built (#317; release 0.11.0, step 50b)
+
+#317 gains its second "Built" paragraph and its row says built: F, the binomial and the negative binomial give the function its argument, the complement and the deviation from their own parameters, and their density and probabilities are the function's own term. No normative text changes.
+
 ## 23 December 2026 — zeff_open_decisions.md: Zemp Desktop, and three products (#443 amended again; #148, #125, #320, #366, #39 and #423 amended)
 
 The owner renamed the preview of #443 Zemp Desktop, a desktop app only, kept Zemp Lite in the browser, and set out three products. Shown the plan, the owner recorded it with the recommended answers.

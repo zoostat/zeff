@@ -101,7 +101,7 @@ special/incomplete_beta 5877fe156221a579
 special/incomplete_beta_inverse 2bc3bf5842287c7a
 random/philox bfcc0e89d2e2c989
 random/uniform 2be774397b461029
-dist/values 39b2d5db85554324
+dist/values 3dd831eef50ecac2
 dist/draws 6c69f72efd19ac1f
 dist/tukey 9fbedd1d79e23c46
 dist/weibull_logistic ad70b5980d8bb6dc
@@ -493,10 +493,10 @@ results/print_19/state-8.arrow 1cb14cd30879cffd
 results/print_19/state-9.arrow e5ac9579ed8a405a
 results/print_20/result.json 79202e8ca2752dc3
 results/print_20/table-0.arrow 047e50f3f63e2fdd
-results/print_21/result.json 4f175a7f0494825e
+results/print_21/result.json 9f4be9bc5fdbbb17
 results/print_21/table-0.arrow ea1b92d13e1298df
 results/print_21/state.json 0a3ee42958faf39b
-results/print_22/result.json 0c7d636fcd324460
+results/print_22/result.json 93a4b9bf801437a9
 results/print_22/table-0.arrow d8420ea61210cd58
 results/print_22/state.json ebcf6ebb27fd4e82
 results/print_22/state-0.arrow af2a596feb031dc2
@@ -917,7 +917,7 @@ regression/stdout 36f0c95bce07954a
 regression/stderr 808c2f789507082a
 regression/exit_code a8c7f832281a39c5
 # regression/exit_code bits 0000000000000000
-regression/results 90f57a382c374ffa
+regression/results 798e02549b651d71
 regression/output/model5.tex aea927aa4ccfeeb7
 regression/output/table1.docx 11f869de63d45d80
 regression/output/table1.tex 846128cf7eaa3da6
@@ -972,7 +972,7 @@ tests/stdout 5c4959ff167c74ff
 tests/stderr 4dd3ea97c22e1d4c
 tests/exit_code a8c7f832281a39c5
 # tests/exit_code bits 0000000000000000
-tests/results 7de6a1209f39d001
+tests/results fcd14fe92c217fff
 instruments/stdout 369c00425c97b338
 instruments/stderr 0bc3fdbda90b341a
 instruments/exit_code a8c7f832281a39c5
