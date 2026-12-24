@@ -13,7 +13,7 @@ standard errors: clustered by s (4 clusters, CR1)
 
 R² 0.896, adjusted R² 0.879
 warning[W1002]: few clusters: 4 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 ==== d.reg(y ~ x, fe: g, cluster: day)
 reg: y ~ x, fe: g
 N = 8 (no singletons)
@@ -25,7 +25,7 @@ standard errors: clustered by day (4 clusters, CR1)
 
 R² within 0.975, R² overall 0.993
 warning[W1002]: few clusters: 4 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 warning[W1006]: 4 observations drive a coefficient: removing one moves an estimate by more than its standard error (rows 3, 4, 7, 8) (line 2)
   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 ==== d.reg(y ~ x, cluster: gaps)
@@ -40,7 +40,7 @@ standard errors: clustered by gaps (4 clusters, CR1)
 R² 0.830, adjusted R² 0.797
 note: 1 of the 4 clusters hold one observation (line 2)
 warning[W1002]: few clusters: 4 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 ==== d.ivreg(y ~ x, instruments: x ~ z, cluster: moment)
 ivreg: y ~ x
 N = 8
@@ -54,4 +54,4 @@ instrumented: x
 instruments: z
 Kleibergen–Paap F 335.27, effective F 335.27 (critical value 23.11)
 warning[W1002]: few clusters: 4 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters

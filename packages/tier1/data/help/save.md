@@ -71,7 +71,7 @@ What each format loses, a line for each:
   missing values, a name Stata cannot hold, and the values the Details list.
 
 OpenDocument, JSON and fixed-width files are read by `import` and not written, and are refused
-by name (Z0716). SPSS arrives with release 1.1 and is refused by name until then (Z0716). `save` is allowed in
+by name (Z0716). SPSS arrives with release 0.12.0 and is refused by name until then (Z0716). `save` is allowed in
 a script, not inside a function (Z0110).
 
 ## Arguments

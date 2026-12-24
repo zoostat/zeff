@@ -11,14 +11,15 @@ Round to decimal places or significant digits
 ## Description
 `x` rounded to `digits:` decimal places (none by default; a negative count rounds to tens, hundreds
 and so on) or, with `sig:`, to that many significant digits, as a Float. A value exactly halfway
-between two candidates goes to the even one, as R rounds (`round(2.5)` is `2`, `round(3.5)` is
-`4`). `mode: away` sends it away from zero instead, as Stata and Excel round (`round(2.5, mode:
-away)` is `3`). `NA` gives `NA`. Given a column, `round` applies row by row and returns a column of
-Floats.
+between two candidates goes to the even one (`round(2.5)` is `2`, `round(3.5)` is `4`), as C's
+`printf` and Python's `round` decide it. `mode: away` sends it away from zero instead
+(`round(2.5, mode: away)` is `3` and `round(-2.5, mode: away)` is `-3`), as SPSS's `RND` does.
+`NA` gives `NA`. Given a column, `round` applies row by row and returns a column of Floats.
 
-Whether a value is halfway is decided on the number as the machine holds it: `2.675` is a little
-below 2.675 in binary, so `round(2.675, digits: 2)` is `2.67` under both modes, as in Python and
-Stata. R 4 rounds a few such numbers the other way.
+Whether a value is halfway is decided on the number as the machine holds it, as C and Python
+decide it. The machine stores `27.95` a little below 27.95 in binary, so `round(27.95, digits: 1)` is `27.9`
+under both modes, and `round(2.675, digits: 2)` is `2.67`. R, Stata and SPSS each decide some of
+these values another way, as the part for those coming from them says.
 
 ## Arguments
 - x: An Int or a Float, or a column of either.
@@ -52,11 +53,22 @@ Give one of them: `round(2.567, digits: 1)` is `2.6`, and `round(2.567, sig: 2)`
 ## Coming from R or Stata
 | round(x, digits: 2) | round(x, 2) | round(x, 0.01) |
 | round(x, sig: 3) | signif(x, 3) | no single function |
-| round(x, mode: away) | no single function | round(x) |
+| round(x, mode: away) | no single function | round(x) for x ≥ 0 |
+
+R rounds an exact half to the even number, as here. But R 4 decides some values the machine stores
+just off a half by their decimal digits, so `round(27.95, 1)` is 28 in R 4.6.0. On the 18,201
+wages of `wages` rounded to one decimal, R gives another answer for 194, about one in a hundred.
 
 Stata's second argument is the unit to round to, not a number of digits: `round(x, 0.01)` there is
-`round(x, digits: 2)` here. A tie goes to the even number by default, as in R. `mode: away` gives
-the rounding of Stata and of a spreadsheet.
+`round(x, digits: 2)` here. By its manual Stata sends a value exactly halfway up, to the larger
+candidate. So `round(-4.5)` is −4 there, where `mode: away` gives −5. With a unit, its manual
+divides by the unit first and rounds the quotient as the machine stores it, so that
+`round(27.95, 0.1)` is 28 by that rule.
+
+SPSS's `RND` sends a half away from zero, as `mode: away` does. By its manual it also counts as a
+half a value that falls a few binary digits short of one (`SET FUZZBITS`, 6 by default). So it
+rounds by the decimal digits, 27.95 to 28.0 and 2.675 to 2.68, and gives another answer than
+`mode: away` for 745 of those 18,201 wages.
 
 ## Related tasks
 - To drop the fraction without rounding, use `floor`, `ceil` or `truncate`.
@@ -73,7 +85,7 @@ floor, ceil, truncate
 > round(2.5)
 2
 
-// With `mode: away` it goes away from zero, as in Stata.
+// With `mode: away` it goes away from zero, as SPSS's `RND` does.
 > round(2.5, mode: away)
 3
 
@@ -100,3 +112,7 @@ frame: 5 rows × 6 variables, panel worker × year
   3       19   2014   35.49    33.5       1      35
   4       19   2015   26.07    58.2       2      26
   5       19   2016      NA      30       3      NA
+
+// 27.95 is stored a little below the half, so it rounds down. R 4.6.0 and SPSS give 28.
+> round(27.95, digits: 1)
+27.9

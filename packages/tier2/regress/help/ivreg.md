@@ -221,7 +221,7 @@ instrumented: training
 instruments: offer
 Kleibergen–Paap F 630.53, effective F 630.53 (critical value 23.11)
 warning[W1002]: few clusters: 12 clusters give clustered errors little to rest on (line 11)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 
 // Weights and their kind, and 99% intervals.
 > staff.ivreg(

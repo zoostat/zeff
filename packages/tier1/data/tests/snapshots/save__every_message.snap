@@ -4,11 +4,11 @@ expression: out
 ---
 frame(x = [1]).save("output/x.sav")
 ---
-error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
+error[Z0716]: `save` writes SPSS files from release 0.12.0. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
  --> scripts/main.zeff:1:21
   |
 1 | frame(x = [1]).save("output/x.sav")
-  |                     ^^^^^^^^^^^^^^ SPSS arrives with release 1.1
+  |                     ^^^^^^^^^^^^^^ SPSS arrives with release 0.12.0
   |
   = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
 
@@ -117,11 +117,11 @@ note: saved output/x.xlsx, 1 row × 1 variable (line 1)
 
 frame(x = [1]).save("output/x.csv", format: "sav")
 ---
-error[Z0716]: `save` writes SPSS files from release 1.1. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
+error[Z0716]: `save` writes SPSS files from release 0.12.0. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
  --> scripts/main.zeff:1:45
   |
 1 | frame(x = [1]).save("output/x.csv", format: "sav")
-  |                                             ^^^^^ SPSS arrives with release 1.1
+  |                                             ^^^^^ SPSS arrives with release 0.12.0
   |
   = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
 

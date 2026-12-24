@@ -179,7 +179,7 @@ pub fn cluster_and_weight_warnings(
             warnings.push(format!("warning[W1002]: {text}"));
             ctx.message(
                 Diagnostic::warning("W1002", text)
-                    .help("the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters"),
+                    .help("the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters"),
             );
         }
     }
@@ -368,7 +368,7 @@ pub fn choices(
                     format!("`se: {other}` is not available in this release"),
                 )
                 .in_file(ctx.script)
-                .primary(ctx.span_of(at.se), "arrives with release 1.1")
+                .primary(ctx.span_of(at.se), "arrives with release 0.13.0")
                 .help("`classical`, `robust`, `hc2`, `hc3` and `cluster:` are available now"),
             ));
         }

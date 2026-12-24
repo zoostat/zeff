@@ -221,7 +221,7 @@ R² 0.888, adjusted R² 0.880
 note: data/collinear.csv read as CSV: 30 rows × 14 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: `x3` is collinear with the columns before it and was dropped (line 2)
 warning[W1002]: few clusters: 3 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 warning[W1006]: 1 observation drives a coefficient: removing it moves an estimate by more than its standard error (row 24) (line 2)
   = help: check the row's values. `influence()` lists leverage, Cook's distance and studentized residuals by row
 

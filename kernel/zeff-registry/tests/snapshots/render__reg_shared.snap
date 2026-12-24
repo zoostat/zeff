@@ -16,7 +16,7 @@ ARGUMENTS
     fe:         Terms. Fixed effects absorbed, as fixest and reghdfe: `fe: firm + year`; `firm:year` for
                 interacted effects; singletons are dropped and reported.                                      (shared)
     se:         classical | robust | hc2 | hc3 = classical. Standard-error type; `robust` is HC1, as Stata's
-                `robust`; `bootstrap` from 1.1. With sampling weights the default is `robust`, and `se:
+                `robust`; `bootstrap` from 0.13.0. With sampling weights the default is `robust`, and `se:
                 classical` is an error (Z0410). With `weight_type: frequency`, classical errors are valid
                 and the observation count is the sum of the weights.                                          (shared)
     level:      Float = 0.95. Confidence level. Confidence level for `ci` and the printed table.              (shared)

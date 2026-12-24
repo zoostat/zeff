@@ -18,7 +18,7 @@ R² 0.474, adjusted R² 0.460
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 3 of the 10 clusters hold one observation (line 2)
 warning[W1002]: few clusters: 10 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 
 ==== reg · all but one cluster of one row
 s.reg(y ~ x, cluster: pair)
@@ -82,7 +82,7 @@ R² within 0.559, R² overall 0.727
 ---- said
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 warning[W1002]: few clusters: 7 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 
 ==== reg · one fixed-effect group of two rows and the rest singletons
 s.reg(y ~ x, fe: pair)
@@ -128,7 +128,7 @@ Kleibergen–Paap F 10.20, effective F 10.20 (critical value 23.11)
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 3 of the 10 clusters hold one observation (line 2)
 warning[W1002]: few clusters: 10 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 warning[W1007]: weak instruments: the effective F is 10.20, under its critical value of 23.11 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 
@@ -182,7 +182,7 @@ converged in 5 iterations of Fisher scoring
 note: data/singletons.csv read as CSV: 40 rows × 7 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
 note: 3 of the 10 clusters hold one observation (line 2)
 warning[W1002]: few clusters: 10 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 
 ==== glm · every cluster of one row
 s.glm(treated ~ x, family: binomial, cluster: id)

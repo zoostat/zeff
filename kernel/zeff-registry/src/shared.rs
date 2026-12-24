@@ -40,12 +40,12 @@ pub const SHARED: [SharedArgument; 16] = [
     SharedArgument {
         name: "se",
         ty: "classical | robust | hc2 | hc3 | bootstrap = classical",
-        meaning: "Standard-error type; `robust` is HC1, as Stata's `robust`; `bootstrap` from 1.1. With sampling weights the default is `robust`, and `se: classical` is an error (Z0410). With `weight_type: frequency`, classical errors are valid and the observation count is the sum of the weights.",
+        meaning: "Standard-error type; `robust` is HC1, as Stata's `robust`; `bootstrap` from 0.13.0. With sampling weights the default is `robust`, and `se: classical` is an error (Z0410). With `weight_type: frequency`, classical errors are valid and the observation count is the sum of the weights.",
     },
     SharedArgument {
         name: "cluster",
         ty: "Var",
-        meaning: "Cluster-robust standard errors (CR1); one-observation clusters are reported; two-way and multiway clustering arrive after 1.0.",
+        meaning: "Cluster-robust standard errors (CR1); one-observation clusters are reported; clustering on two variables arrives with release 0.13.0, and on more with release 1.12.",
     },
     SharedArgument {
         name: "weights",
@@ -60,7 +60,7 @@ pub const SHARED: [SharedArgument; 16] = [
     SharedArgument {
         name: "reps",
         ty: "Int = 1000",
-        meaning: "Bootstrap or simulation draws (from 1.1).",
+        meaning: "Bootstrap or simulation draws (from 0.13.0).",
     },
     SharedArgument {
         name: "on_fail",

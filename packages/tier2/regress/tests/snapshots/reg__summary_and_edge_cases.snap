@@ -346,7 +346,7 @@ standard errors: clustered by industry (12 clusters, CR1)
 R² 0.203, adjusted R² 0.203
 --- messages ---
 warning[W1002]: few clusters: 12 clusters give clustered errors little to rest on (line 1)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 [exit 0]
 
 > dataset(wages).reg(log(wage) ~ educ + female, weights: hours)
@@ -439,7 +439,7 @@ standard errors: clustered by worker (10 clusters, CR1)
 R² 0.106, adjusted R² 0.057
 --- messages ---
 warning[W1002]: few clusters: 10 clusters give clustered errors little to rest on (line 1)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 [exit 0]
 
 > dataset(wages).add(one = 1).reg(log(wage) ~ educ, cluster: one)

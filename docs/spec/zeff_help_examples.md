@@ -35,7 +35,7 @@ ARGUMENTS
                   effect. Singletons are dropped and reported.                                      (shared)
     weights:      Var. Weight variable; its meaning is set by `weight_type:`.                        (shared)
     weight_type:  frequency | analytic | sampling = sampling. Stata's fweight, aweight and pweight. (shared)
-    se:           classical | robust | hc2 | hc3 = classical. Standard-error type; `bootstrap` from 1.1.
+    se:           classical | robust | hc2 | hc3 = classical. Standard-error type; `bootstrap` from 0.13.0.
                   With sampling weights the default is `robust`.                                     (shared)
     cluster:      Var. Cluster-robust standard errors (CR1); multiway clustering with Vars after
                   1.0. One-observation clusters are reported.                                       (shared)

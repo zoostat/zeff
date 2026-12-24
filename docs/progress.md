@@ -187,3 +187,13 @@ At 63, open decision #367: `reg`'s table names `reghdfe`, `report`'s names `star
 **For the owner.** Three works could not be read as first printed (Kolmogorov 1933, the viridis talk of 2015, the Okabe and Ito colour guide): the initials used and their sources are in the decisions, his to overturn.
 
 **Next.** Step 64f, `[function]` (model 2 · high).
+
+## 24 December 2026, release 0.11.0, step 64f: help sentences that are not true
+
+**Done.** Six help pages and the messages of `import` and `save` corrected, each sentence run in R or read in the program's manual first. `round` names C and Python as its model for a tie, with R's, Stata's and SPSS's own rules. `derive` says Stata's `nlcom` and R's `car::deltaMethod` use z. `margins` says how marginaleffects takes "the mean". `errorbars` takes Student's t. The release numbers follow the register (SPSS at 0.12.0, the bootstrap at 0.13.0, web pages in no release).
+
+**Green.** Format, both lints, the full routine, the house style, the grammar check, the web side. The renewed stored pages and messages read. Fault trial of eleven faults, all caught.
+
+**For the owner.** #418 point 2 said SPSS rounds about one figure in a hundred the other way. By its manual it rounds by the decimal digits, which differs from `mode: away` on 745 of the 18,201 wages (4%). The page says so, and #418 records the correction.
+
+**Next.** Step 65, `[function]` (model 2 · high): the twelfth sample project.

@@ -31,7 +31,7 @@ error[Z0612]: `data/wages.csv` is an Excel workbook, not a Stata file
   = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 ----
 > import("data/text.sav")
-error[Z0612]: `import` reads SPSS files from release 1.1. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata and JSON
+error[Z0612]: `import` reads SPSS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata and JSON
  --> scripts/main.zeff:1:8
   |
 1 | import("data/text.sav")

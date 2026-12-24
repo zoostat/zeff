@@ -135,7 +135,7 @@ const ENGINE: &str = env!("CARGO_PKG_VERSION");
 /// A format of a later release, with the release that brings it.
 fn later(name: &str) -> Option<(&'static str, &'static str)> {
     match name {
-        "sav" | "spss" => Some(("SPSS", "1.1")),
+        "sav" | "spss" => Some(("SPSS", "0.12.0")),
         _ => None,
     }
 }

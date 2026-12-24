@@ -65,7 +65,7 @@ weak instruments: Kleibergen–Paap F 319.12, effective F 378.11 (critical value
 over-identification: Hansen's J, chi2(1) = 0.65   p = 0.419 (clustered by site)
 endogeneity: Durbin–Wu–Hausman F(1, 11) = 15.55   p = 0.002 (clustered by site)
 warning[W1002]: few clusters: 12 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 
 ## exactly identified
 let staff = dataset(staff)

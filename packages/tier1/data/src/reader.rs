@@ -119,7 +119,7 @@ pub const FORMATS: &[Format] = &[
         what: "an SPSS file",
         extensions: &["sav", "zsav", "por"],
         words: &["spss"],
-        release: "1.1",
+        release: "0.12.0",
     },
     Format {
         name: "sas7bdat",
@@ -127,7 +127,7 @@ pub const FORMATS: &[Format] = &[
         what: "a SAS file",
         extensions: &["sas7bdat", "xpt"],
         words: &["sas"],
-        release: "1.1",
+        release: "0.12.0",
     },
     Format {
         name: "rds",
@@ -135,7 +135,7 @@ pub const FORMATS: &[Format] = &[
         what: "an R data file",
         extensions: &["rds", "rdata", "rda"],
         words: &[],
-        release: "1.1",
+        release: "after 1.0",
     },
     Format {
         name: "html",
@@ -143,7 +143,7 @@ pub const FORMATS: &[Format] = &[
         what: "an HTML page",
         extensions: &["html", "htm"],
         words: &[],
-        release: "1.1",
+        release: "none",
     },
     Format {
         name: "sqlite",
@@ -151,7 +151,7 @@ pub const FORMATS: &[Format] = &[
         what: "an SQLite database",
         extensions: &["sqlite"],
         words: &[],
-        release: "after 1.1",
+        release: "2.1",
     },
     Format {
         name: "duckdb",
@@ -159,7 +159,7 @@ pub const FORMATS: &[Format] = &[
         what: "a DuckDB database",
         extensions: &["duckdb"],
         words: &[],
-        release: "after 1.1",
+        release: "2.1",
     },
 ];
 
@@ -753,13 +753,23 @@ fn read_now() -> String {
     }
 }
 
-/// `from release 1.1`, or `in a release after 1.1`.
-fn from_release(format: &Format) -> String {
-    match format.release.strip_prefix("after ") {
-        Some(release) => format!("in a release after {release}"),
-        None => format!("from release {}", format.release),
+/// What `import` says of a format that a later release reads, or that none does (the
+/// releases of open decisions #357, #358 and #370): `reads SPSS files from release 0.12.0`,
+/// `reads R data files in a release after 1.0`, `reads no HTML files, and no release is
+/// planned to read them`.
+fn reads_later(format: &Format) -> String {
+    let label = format.label;
+    match format.release {
+        NO_RELEASE => format!("reads no {label} files, and no release is planned to read them"),
+        release => match release.strip_prefix("after ") {
+            Some(release) => format!("reads {label} files in a release after {release}"),
+            None => format!("reads {label} files from release {release}"),
+        },
     }
 }
+
+/// The release of a format that no release is planned to read.
+const NO_RELEASE: &str = "none";
 
 impl Refused {
     /// The message, for the file `path` named at `path_span` and, where `format:` was
@@ -793,15 +803,18 @@ impl Refused {
             Refused::NotYet { format } => Diagnostic::error(
                 "Z0612",
                 format!(
-                    "`import` reads {} files {}. This release reads {}",
-                    format.label,
-                    from_release(format),
+                    "`import` {}. This release reads {}",
+                    reads_later(format),
                     read_now()
                 ),
             )
             .primary(
                 format_span.unwrap_or(path_span),
-                format!("{} is not read yet", format.label),
+                if format.release == NO_RELEASE {
+                    format!("{} is not read", format.label)
+                } else {
+                    format!("{} is not read yet", format.label)
+                },
             )
             .help(AS_CSV),
             Refused::IsAnother { found, chosen } => {
@@ -830,9 +843,8 @@ impl Refused {
                         format.name, format.name
                     )),
                     Kind::Format(format) => d.help(format!(
-                        "`import` reads {} files {}. Until then, {AS_CSV}",
-                        format.label,
-                        from_release(format)
+                        "`import` {}. Until then, {AS_CSV}",
+                        reads_later(format)
                     )),
                     Kind::Other { advice, .. } => d.help(*advice),
                 }

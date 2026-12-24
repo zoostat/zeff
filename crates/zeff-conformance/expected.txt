@@ -123,11 +123,11 @@ regress/event/stderr 193c97e59fc200c0
 regress/interface/stdout 5e0d3f740774add5
 regress/interface/stderr cbf29ce484222325
 models/ar_test/stdout 7051add6d1540b6f
-models/ar_test/stderr 8b9befae4ef27445
+models/ar_test/stderr 4b6b4db01222c851
 models/first_stage/stdout 9d69d44f7a5bb3d1
-models/first_stage/stderr a9de5563aed57a72
+models/first_stage/stderr e7636b539507d81c
 models/ivreg/stdout 73391860afd1c7fe
-models/ivreg/stderr 5a7884a4310d86d2
+models/ivreg/stderr 51b6f007b8ac89dc
 models/instruments_checked/stdout 5540232b24a3a712
 models/instruments_checked/stderr 05604b5644852025
 models/glm/stdout f199b2a50085de4c
@@ -397,7 +397,7 @@ stata/read/haven_114.arrow 16bfa0841b645092
 stata/read/haven_119.arrow 689799f99cb375eb
 stata/read/haven_114_utf8.arrow 34fef47162a4f1ba
 json/read/stdout cbf29ce484222325
-json/read/stderr 98cba326f49b9a70
+json/read/stderr df4297ea72aa6286
 json/read/records.arrow a150c0392a4a2696
 json/read/lists.arrow e0af4510e775db61
 json/read/mixed.arrow 59aedc4ccc5732fa

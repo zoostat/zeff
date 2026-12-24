@@ -26,9 +26,10 @@ PDF that is named `wages.csv` is refused by its real kind (Z0612), and never rea
 delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files, Stata files, JSON files and fixed-width text. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
-"windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive later in release
-0.11.0, and their options with them. Until then a file of one of them is
-refused, and the message names the release that reads it. The note of every import
+"windows-1252"`, any name of the WHATWG list). SPSS and SAS files arrive with release 0.12.0,
+R's own files in a release after 1.0, and SQLite and DuckDB databases with release 2.1. Until
+then a file of one of them is refused, and the message names the release that reads it. A web
+page is not read, since it changes without notice. The note of every import
 names what was read by its delimiter: CSV for commas, TSV for tabs, and text delimited by
 another character, with the character.
 
@@ -146,7 +147,7 @@ joined by dots, as in `records: "data.items"`. Without it the message lists the 
 records the file has. Each key of a record is a variable, in the order the keys first appear.
 An object inside a record gives a variable for each of its keys, named by its path, as
 `address.city`. An array inside a record is kept as a list in its row, a column of lists that
-`unnest` opens from release 1.1. Each variable has the type its values have in the file. Whole
+`unnest` opens from release 0.12.0. Each variable has the type its values have in the file. Whole
 numbers written without a point or an exponent are Int while every one fits, and other numbers
 are Float. True and false are Bool, and text is Str. A date is text in JSON, and `types:`
 reads it as a Date. A variable whose values are of more than one kind, such as numbers and

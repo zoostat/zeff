@@ -33,7 +33,11 @@ The values are computed from the fit, and so from the rows the fit used. A funct
 Each definition is evaluated at the estimates with its gradient over the coefficients by
 forward-mode dual numbers. The standard error is √(gᵀ V g) with V the fit's variance matrix,
 so robust or clustered errors carry through. The t statistic and the interval use the fit's
-residual degrees of freedom, as Stata's `nlcom` does after `regress`.
+residual degrees of freedom, as the fit's own table does and as Stata's `lincom` does after
+`regress`. Stata's `nlcom` and R's `car::deltaMethod` take the standard normal distribution
+there, unless `nlcom` is given `df()`, so their intervals are a little narrower in a small
+sample. On `wages`, with 18,175 residual degrees of freedom, the two intervals of `educ / exper`
+differ by about 0.00001 at either end.
 
 ## A common mistake
 Leaving out the name. Each quantity is defined, `name = expression`, so that the table can call it something:

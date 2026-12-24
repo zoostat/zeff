@@ -178,7 +178,7 @@ impl Reader for JsonFile {
                         format!("{} of `{path}` holds lists, which `types:` cannot convert", shown(&names[at])),
                     )
                     .primary(types_span, format!("{} declared by `types:`", shown(&names[at])))
-                    .help(format!("leave {} out of `types:`. A column of lists is opened by `unnest` from release 1.1", shown(&names[at]))),
+                    .help(format!("leave {} out of `types:`. A column of lists is opened by `unnest` from release 0.12.0", shown(&names[at]))),
                 ));
             }
             columns[at] = declare(&columns[at], spec).map_err(|(row, value)| {
@@ -342,7 +342,7 @@ fn notes(
             }
         };
         notes.push(Diagnostic::plain_note(format!(
-            "{text}. `unnest` opens such a column from release 1.1"
+            "{text}. `unnest` opens such a column from release 0.12.0"
         )));
     }
     if !facts.mixed_lists.is_empty() {

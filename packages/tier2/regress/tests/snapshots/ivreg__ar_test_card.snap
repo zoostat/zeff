@@ -133,7 +133,7 @@ note: 949 values of IQ read as NA: 949 empty cells (line 1)
 note: 7 values of married read as NA: 7 empty cells (line 1)
 note: 13 values of libcrd14 read as NA: 13 empty cells (line 1)
 warning[W1002]: few clusters: 11 clusters give clustered errors little to rest on (line 2)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
 warning[W1007]: weak instruments: the effective F is 7.71, under its critical value of 22.11 (line 2)
   = help: with weak instruments the estimate leans towards the least-squares one and its confidence interval is too narrow. `ar_test()` gives a test and a confidence set that hold however weak the instruments are
 

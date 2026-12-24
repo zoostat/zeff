@@ -13,7 +13,7 @@ frame: 3 rows × 8 variables
 note: data/people.json read as JSON: 3 rows × 8 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
 note: 2 variables come from objects inside the records, each named by its path, as `address.city` (line 1)
 note: `note` is read as Str, as its values are of more than one kind, such as numbers and text. Each value is kept as the file writes it. Declare a type with `types:` to read it otherwise (line 1)
-note: `tags` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 1.1 (line 1)
+note: `tags` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 0.12.0 (line 1)
 
 import("data/people.json").describe().print()
 ---
@@ -31,7 +31,7 @@ frame: 3 rows × 8 variables
 note: data/people.json read as JSON: 3 rows × 8 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
 note: 2 variables come from objects inside the records, each named by its path, as `address.city` (line 1)
 note: `note` is read as Str, as its values are of more than one kind, such as numbers and text. Each value is kept as the file writes it. Declare a type with `types:` to read it otherwise (line 1)
-note: `tags` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 1.1 (line 1)
+note: `tags` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 0.12.0 (line 1)
 
 import("data/people.json", names: snake, na_values: ["Bo"]).print()
 ---
@@ -45,7 +45,7 @@ note: data/people.json read as JSON: 3 rows × 8 variables, a row for each recor
 note: `names: snake` renamed 2 columns: `address.city` to `address_city`, `address.zip` to `address_zip` (line 1)
 note: 2 variables come from objects inside the records, each named by its path, as `address_city` (line 1)
 note: `note` is read as Str, as its values are of more than one kind, such as numbers and text. Each value is kept as the file writes it. Declare a type with `types:` to read it otherwise (line 1)
-note: `tags` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 1.1 (line 1)
+note: `tags` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 0.12.0 (line 1)
 note: 1 value of name read as NA from na_values "Bo" (line 1)
 
 import("data/lines.jsonl").print()
@@ -56,7 +56,7 @@ frame: 2 rows × 3 variables
   1   1   x   NA
   2   2   y   <list 2>
 note: data/lines.jsonl read as JSON Lines: 2 rows × 3 variables, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
-note: `c` holds arrays, kept as a column of lists of Int. `unnest` opens such a column from release 1.1 (line 1)
+note: `c` holds arrays, kept as a column of lists of Int. `unnest` opens such a column from release 0.12.0 (line 1)
 
 import("data/api.json", records: "data.items").print()
 ---
@@ -147,7 +147,7 @@ frame: 2 rows × 7 variables
 note: data/edges.json read as JSON: 2 rows × 7 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
 note: 1 variable comes from objects inside the records, each named by its path, as `both.inner` (line 1)
 note: `both` holds a value in some records and an object in others. The values are kept under the key, and the fields of the objects under their paths (line 1)
-note: `lists` and `single` hold arrays, kept as columns of lists, `lists` of Str and `single` of Int. `unnest` opens such a column from release 1.1 (line 1)
+note: `lists` and `single` hold arrays, kept as columns of lists, `lists` of Str and `single` of Int. `unnest` opens such a column from release 0.12.0 (line 1)
 note: the lists of `lists` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)
 note: 1 value of `single` is a single value among lists, and is kept as a list of one (line 1)
 note: `wide` holds whole numbers beyond what an Int holds, and is read as Float, each the nearest number a Float holds. Declare it as Str with `types:` to keep every digit the file has (line 1)
@@ -182,7 +182,7 @@ error[Z0606]: tags of `data/people.json` holds lists, which `types:` cannot conv
 1 | import("data/people.json", types: {tags: Str})
   |                                   ^^^^^^^^^^^ tags declared by `types:`
   |
-  = help: leave tags out of `types:`. A column of lists is opened by `unnest` from release 1.1
+  = help: leave tags out of `types:`. A column of lists is opened by `unnest` from release 0.12.0
 
 import("data/people.json", types: {note: Int})
 ---
@@ -426,7 +426,7 @@ frame: 2 rows × 7 variables
 note: data/edges.json read as JSON: 2 rows × 7 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
 note: 1 variable comes from objects inside the records, each named by its path, as `both.inner` (line 1)
 note: `both` holds a value in some records and an object in others. The values are kept under the key, and the fields of the objects under their paths (line 1)
-note: `lists` and `single` hold arrays, kept as columns of lists, `lists` of Str and `single` of Int. `unnest` opens such a column from release 1.1 (line 1)
+note: `lists` and `single` hold arrays, kept as columns of lists, `lists` of Str and `single` of Int. `unnest` opens such a column from release 0.12.0 (line 1)
 note: the lists of `lists` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)
 note: 1 value of `single` is a single value among lists, and is kept as a list of one (line 1)
 
@@ -470,7 +470,7 @@ frame: 2 rows × 7 variables
 note: data/edges.json read as JSON: 2 rows × 7 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
 note: 1 variable comes from objects inside the records, each named by its path, as `both.inner` (line 1)
 note: `both` holds a value in some records and an object in others. The values are kept under the key, and the fields of the objects under their paths (line 1)
-note: `lists` and `single` hold arrays, kept as columns of lists, `lists` of Str and `single` of Int. `unnest` opens such a column from release 1.1 (line 1)
+note: `lists` and `single` hold arrays, kept as columns of lists, `lists` of Str and `single` of Int. `unnest` opens such a column from release 0.12.0 (line 1)
 note: the lists of `lists` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)
 note: 1 value of `single` is a single value among lists, and is kept as a list of one (line 1)
 note: 1 value of `big` is beyond the largest number a Float holds, and is read as Inf or -Inf (line 1)
@@ -485,7 +485,7 @@ frame: 2 rows × 7 variables
 note: data/edges.json read as JSON: 2 rows × 7 variables, a row for each record, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
 note: 1 variable comes from objects inside the records, each named by its path, as `both.inner` (line 1)
 note: `both` holds a value in some records and an object in others. The values are kept under the key, and the fields of the objects under their paths (line 1)
-note: `lists` and `single` hold arrays, kept as columns of lists, `lists` of Str and `single` of Int. `unnest` opens such a column from release 1.1 (line 1)
+note: `lists` and `single` hold arrays, kept as columns of lists, `lists` of Str and `single` of Int. `unnest` opens such a column from release 0.12.0 (line 1)
 note: the lists of `lists` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)
 note: 1 value of `single` is a single value among lists, and is kept as a list of one (line 1)
 note: `wide` holds whole numbers beyond what an Int holds, and is read as Float, each the nearest number a Float holds. Declare it as Str with `types:` to keep every digit the file has (line 1)
@@ -547,7 +547,7 @@ frame: 1 row × 2 variables
 note: data/wrapped.jsonl read as JSON Lines: 1 row × 2 variables, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
 note: the one record of the file holds an array of records at `data.items`. To read those as the rows, add `records: "data.items"` (line 1)
 note: 1 variable comes from objects inside the records, each named by its path, as `data.items` (line 1)
-note: `data.items` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 1.1 (line 1)
+note: `data.items` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 0.12.0 (line 1)
 note: the lists of `data.items` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)
 
 import("data/wrapped.jsonl", records: "data.items").print()
@@ -577,7 +577,7 @@ frame: 1 row × 2 variables
 note: data/wrapped_twice.jsonl read as JSON Lines: 1 row × 2 variables, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
 note: the one record of the file holds arrays of records at `data.items` and `data.more`. To read one of them as the rows, name it with `records:`, as in `records: "data.items"` (line 1)
 note: 2 variables come from objects inside the records, each named by its path, as `data.items` (line 1)
-note: `data.items` and `data.more` hold arrays, kept as columns of lists, `data.items` of Str and `data.more` of Str. `unnest` opens such a column from release 1.1 (line 1)
+note: `data.items` and `data.more` hold arrays, kept as columns of lists, `data.items` of Str and `data.more` of Str. `unnest` opens such a column from release 0.12.0 (line 1)
 note: the lists of `data.items` and `data.more` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)
 
 import("data/single.jsonl", records: "a")
@@ -609,5 +609,5 @@ frame: 1 row × 1 variable
 note: data/one.json read as JSON Lines: 1 row × 1 variable, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
 note: the one record of the file holds an array of records at `data.items`. To read those as the rows, add `records: "data.items"` (line 1)
 note: 1 variable comes from objects inside the records, each named by its path, as `data.items` (line 1)
-note: `data.items` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 1.1 (line 1)
+note: `data.items` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 0.12.0 (line 1)
 note: the lists of `data.items` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)

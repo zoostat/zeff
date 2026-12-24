@@ -43,17 +43,17 @@ ARGUMENTS
                   an expression and the intercept are refused, and so is an effect that is also a variable
                   of the formula.                                                                             (shared)
     se:           classical | robust | hc2 | hc3. Standard-error type; `robust` is HC1, as Stata's `robust`;
-                  `bootstrap` from 1.1. With sampling weights the default is `robust`, and `se: classical`
-                  is an error (Z0410). With `weight_type: frequency`, classical errors are valid and the
-                  observation count is the sum of the weights. The kind of standard error: `classical`,
-                  `robust` (HC1), `hc2` or `hc3`, `classical` unless sampling weights are given, when
-                  `robust`. With one effect in `fe:`, `hc2` and `hc3` count the effect's levels in each
-                  leverage. With several effects they are refused (Z0410), since an observation's leverage
-                  in the full design is then not available.                                                   (shared)
-    cluster:      Var. Cluster-robust standard errors (CR1); one-observation clusters are reported; two-way
-                  and multiway clustering arrive after 1.0. The variable whose values group the observations
-                  for clustered errors (CR1): a number, text, a category, a date or a time, each cluster the
-                  rows that share a value.                                                                    (shared)
+                  `bootstrap` from 0.13.0. With sampling weights the default is `robust`, and `se:
+                  classical` is an error (Z0410). With `weight_type: frequency`, classical errors are valid
+                  and the observation count is the sum of the weights. The kind of standard error:
+                  `classical`, `robust` (HC1), `hc2` or `hc3`, `classical` unless sampling weights are
+                  given, when `robust`. With one effect in `fe:`, `hc2` and `hc3` count the effect's levels
+                  in each leverage. With several effects they are refused (Z0410), since an observation's
+                  leverage in the full design is then not available.                                          (shared)
+    cluster:      Var. Cluster-robust standard errors (CR1); one-observation clusters are reported;
+                  clustering on two variables arrives with release 0.13.0, and on more with release 1.12.
+                  The variable whose values group the observations for clustered errors (CR1): a number,
+                  text, a category, a date or a time, each cluster the rows that share a value.               (shared)
     weights:      Var. Weight variable. One weight for each row, zero or positive. `weight_type:` says what
                   the weights are.                                                                            (shared)
     weight_type:  frequency | analytic | sampling = sampling. Stata's fweight, aweight and pweight. In 1.0
@@ -134,7 +134,7 @@ WARNINGS AND NOTES
     Z0101   a variable of the formula, `cluster:` or `weights:` is not in the frame
     Z0223   an infinite value in a model variable
     Z0224   a negative weight
-    Z0304   `se: bootstrap` before release 1.1
+    Z0304   `se: bootstrap` before release 0.13.0
     Z0401   text or a date in the model, a category as the outcome, a level outside 0 to 1, a weight that is
             not a number, a frequency weight with a fraction, `fe:` with `*`, a range, an expression or the
             intercept, or a fixed effect that is a model variable too

@@ -1051,3 +1051,47 @@ proptest! {
         prop_assert_eq!(guessed, declared);
     }
 }
+
+/// A file of a format a later release reads names the release the register gives it, and a
+/// web page, which no release reads, says so (open decisions #357, #358 and #370; release
+/// 0.11.0, step 64f).
+#[test]
+fn a_later_format_names_the_release_that_reads_it() {
+    let text: &[u8] = b"id,wage\n1,23.5\n";
+    for (name, says, label) in [
+        (
+            "data/wages.sav",
+            "`import` reads SPSS files from release 0.12.0. This release reads ",
+            "SPSS is not read yet",
+        ),
+        (
+            "data/wages.xpt",
+            "`import` reads SAS files from release 0.12.0. This release reads ",
+            "SAS is not read yet",
+        ),
+        (
+            "data/wages.rds",
+            "`import` reads R data files in a release after 1.0. This release reads ",
+            "R data is not read yet",
+        ),
+        (
+            "data/wages.sqlite",
+            "`import` reads SQLite files from release 2.1. This release reads ",
+            "SQLite is not read yet",
+        ),
+        (
+            "data/wages.html",
+            "`import` reads no HTML files, and no release is planned to read them. This release reads ",
+            "HTML is not read\n",
+        ),
+    ] {
+        let (code, stdout, stderr) = go_with(&[(name, text)], &format!("import(\"{name}\")\n"));
+        assert_eq!(code, 1, "{name}{stderr}");
+        assert_eq!(stdout, "", "{name}");
+        assert!(
+            stderr.starts_with(&format!("error[Z0612]: {says}")),
+            "{name}\n{stderr}"
+        );
+        assert!(stderr.contains(label), "{name}\n{stderr}");
+    }
+}

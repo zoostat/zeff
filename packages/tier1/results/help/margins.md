@@ -178,9 +178,13 @@ when it is given the same variance matrix (`vcov =`). The p-values and intervals
 Student's t, as Stata's are after `regress`, where marginaleffects uses the normal distribution
 unless `df =` is set. After `glm` all three use the normal distribution. Clustered errors carry
 the factor the page of `glm` describes. Under weights Stata weights the average as here, and marginaleffects does so
-when `wts = TRUE`. At the means, a category stands at the shares of its levels, as under
-Stata's `atmeans`, while marginaleffects' `newdata = "mean"` puts a category at its commonest level,
-so the two agree only for a model without categories. In R the data must be the rows the fit
+when `wts = TRUE`. At the means, every number stands at its exact mean and a category at the
+shares of its levels, as under Stata's `atmeans`. marginaleffects' `newdata = "mean"` takes
+another point. A category and a 0/1 variable stand at their commonest value, and a column of
+whole numbers at its mean rounded to a whole number. So the two differ even in a model without
+categories. In `log(wage) ~ educ + exper + exper^2 + female + hours` on `wages`, the slope of
+`exper` at the means is 0.022132 here and in Stata, and 0.022221 in marginaleffects 1.0.0, which
+holds `educ` at 13, `exper` at 15 and `female` at 0. In R the data must be the rows the fit
 used.
 
 ## Related tasks

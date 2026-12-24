@@ -82,8 +82,8 @@ Fit the model with `ivreg` and its `instruments:` first.
 
 The R package `ivmodel` and Stata's `weakiv` print the same test and set under classical errors. Under robust or
 clustered errors their statistics use their own small-sample factors and can differ in the
-third digit. Both also offer the conditional likelihood ratio test, which is not offered here
-before release 1.18.
+third digit. Both also offer the conditional likelihood ratio test, which no release of Zeff
+offers yet.
 
 ## Related tasks
 - To fit the model this test belongs to, use `ivreg`.

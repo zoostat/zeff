@@ -44,10 +44,11 @@ DESCRIPTION
     detected from the first line when it is `;` or a tab, and every option of a delimited file is offered.
     They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;`
     the usual delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
-    "windows-1252"`, any name of the WHATWG list). The other formats of section 6.1 arrive later in release
-    0.11.0, and their options with them. Until then a file of one of them is refused, and the message names
-    the release that reads it. The note of every import names what was read by its delimiter: CSV for
-    commas, TSV for tabs, and text delimited by another character, with the character.
+    "windows-1252"`, any name of the WHATWG list). SPSS and SAS files arrive with release 0.12.0, R's own
+    files in a release after 1.0, and SQLite and DuckDB databases with release 2.1. Until then a file of one
+    of them is refused, and the message names the release that reads it. A web page is not read, since it
+    changes without notice. The note of every import names what was read by its delimiter: CSV for commas,
+    TSV for tabs, and text delimited by another character, with the character.
 
     The type of each column is guessed from its first 1,000 rows: Bool, Int, Float, Date (ISO 8601),
     DateTime or Str. A later value that does not fit stops the run naming the row, the column and the value
@@ -161,20 +162,20 @@ DESCRIPTION
     the message lists the arrays of records the file has. Each key of a record is a variable, in the order
     the keys first appear. An object inside a record gives a variable for each of its keys, named by its
     path, as `address.city`. An array inside a record is kept as a list in its row, a column of lists that
-    `unnest` opens from release 1.1. Each variable has the type its values have in the file. Whole numbers
-    written without a point or an exponent are Int while every one fits, and other numbers are Float. True
-    and false are Bool, and text is Str. A date is text in JSON, and `types:` reads it as a Date. A variable
-    whose values are of more than one kind, such as numbers and text, is read as Str, each value as the file
-    writes it, with a note. A number of JSON may have more digits than a Float has room for, as an
-    identifier of twenty digits does. Whole numbers beyond an Int are read as Float, each the nearest number
-    a Float holds, with a note. `types: {id: Str}` keeps each value of the variable as the file writes it,
-    with every digit and every zero, as a column of a CSV file declared `Str` does. `types: {id: Int}` reads
-    each number from its digits. A number that is not whole, or is beyond an Int, then stops the import
-    (Z0606). `null`, and a key that a record leaves out, are `NA`. The text `"NA"` is text, as JSON has
-    `null` for a missing value, and `na_values:` names any codes besides. The file is UTF-8 unless
-    `encoding:` names another. What is not JSON is refused with its line and column (Z0612): `NaN`, a comma
-    before `]`, a number such as `01`, a comment. So is a record that gives one key twice, which programs
-    read differently (Z0605). Of the options, a JSON file takes `format:`, `records:`, `encoding:`,
+    `unnest` opens from release 0.12.0. Each variable has the type its values have in the file. Whole
+    numbers written without a point or an exponent are Int while every one fits, and other numbers are
+    Float. True and false are Bool, and text is Str. A date is text in JSON, and `types:` reads it as a
+    Date. A variable whose values are of more than one kind, such as numbers and text, is read as Str, each
+    value as the file writes it, with a note. A number of JSON may have more digits than a Float has room
+    for, as an identifier of twenty digits does. Whole numbers beyond an Int are read as Float, each the
+    nearest number a Float holds, with a note. `types: {id: Str}` keeps each value of the variable as the
+    file writes it, with every digit and every zero, as a column of a CSV file declared `Str` does. `types:
+    {id: Int}` reads each number from its digits. A number that is not whole, or is beyond an Int, then
+    stops the import (Z0606). `null`, and a key that a record leaves out, are `NA`. The text `"NA"` is text,
+    as JSON has `null` for a missing value, and `na_values:` names any codes besides. The file is UTF-8
+    unless `encoding:` names another. What is not JSON is refused with its line and column (Z0612): `NaN`, a
+    comma before `]`, a number such as `01`, a comment. So is a record that gives one key twice, which
+    programs read differently (Z0605). Of the options, a JSON file takes `format:`, `records:`, `encoding:`,
     `na_values:`, `types:` and `names:`.
 
     A packed file is read as the file inside it. A file packed with gzip, `.gz`, is unpacked and read by the

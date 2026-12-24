@@ -145,4 +145,4 @@ log-likelihood -11,416.59, AIC 22,839.17, McFadden R² 0.007
 deviance 22,833.17 on 18,387 df, null deviance 23,001.97 on 18,389 df
 converged in 5 iterations of Fisher scoring
 warning[W1002]: few clusters: 12 clusters give clustered errors little to rest on (line 1)
-  = help: the wild cluster bootstrap (`se: bootstrap`, release 1.1) is the usual remedy below 30 clusters
+  = help: the wild cluster bootstrap (`se: bootstrap`, release 0.13.0) is the usual remedy below 30 clusters
