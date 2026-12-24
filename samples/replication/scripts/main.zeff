@@ -1,0 +1,48 @@
+// The sample project of release 0.11.0: a study put together from files sent in three formats,
+// and packed so that a referee can run it again. The question is the wage curve: wages are lower
+// where regional unemployment is high, by an elasticity near -0.10 in the literature. The data
+// are generated (make_data.R), so the answer is known: the elasticity is -0.10.
+// `zeff run` in this folder prints what expected/stdout.txt holds, and its messages are
+// expected/stderr.txt; the conformance suite compares both byte for byte on every target,
+// with the Parquet file the project writes. `zeff export replication` then packs the project,
+// and `zeff verify replication.zip` runs the package again in a folder of its own and finds
+// every result identical.
+
+// 1. The survey of workers, from a co-author who works in Stata. The variables carry their
+//    labels, `female` its value labels, and the wages the workers refused to give the
+//    missing code `.a`, read as NA.
+let survey = import("data/survey.dta")
+survey.describe()
+
+// 2. The register of firms, from a co-author who works in R: the sector is a factor there and
+//    a category here.
+let firms = import("data/firms.parquet")
+firms.tabulate(sector)
+
+// 3. The unemployment rate of each region, from the statistics office's workbook: a sheet a
+//    year, with a title and a source line above the table. The sheet and the cells are named,
+//    and the headers turned into names.
+let regions = import("data/regions.xlsx", sheet: "2025", range: "A4:C44", names: snake)
+regions.summary(unemployment_rate)
+
+// 4. One frame: each worker with the firm and the region, each key checked to name one firm
+//    and one region.
+let workers = survey
+    .merge(firms, on: firm, relation: many_to_one)
+    .merge(regions.select([region, unemployment_rate]), on: region, relation: many_to_one)
+assert(workers.n_rows() == survey.n_rows(), "a worker was lost in the merge")
+workers.summary([wage, educ, exper, size, unemployment_rate])
+
+// 5. The wage curve, with errors clustered by region, since the rate varies only between
+//    the forty regions. The elasticity is the coefficient of the log of the rate.
+let curve = workers.reg(
+    log(wage) ~ educ + exper + exper^2 + female + log(size) + sector + log(unemployment_rate),
+    cluster: region,
+)
+curve
+
+// 6. The file of the analysis, saved as Parquet for the co-authors, whatever they work in, and
+//    read back to check that it holds what was saved.
+workers.where(!is_missing(wage)).save("output/analysis.parquet")
+let saved = import("output/analysis.parquet")
+assert(saved.n_rows() == curve.n_obs(), "the saved file does not hold the rows of the fit")

@@ -1000,6 +1000,12 @@ causal_graph/exit_code a8c7f832281a39c5
 # causal_graph/exit_code bits 0000000000000000
 causal_graph/results 7966a142d4d33fa2
 causal_graph/output/fig_dag.svg 1ae80995dd43e3a8
+replication/stdout 487051647a560bea
+replication/stderr 0561e8b142ce5c0d
+replication/exit_code a8c7f832281a39c5
+# replication/exit_code bits 0000000000000000
+replication/results 1ef8af643d852697
+replication/output/analysis.parquet 2cc94ad34ebe66e0
 help/examples cbf29ce484222325
 nist/lls/Norris/stdout 33354fb215beecb1
 nist/lls/Norris/lre ff6f9ad861ecbacb
@@ -1063,4 +1069,4 @@ nist/anova/SmLs08/stdout 4ef9956b07938556
 nist/anova/SmLs08/lre 6b01a8a79d919439
 nist/anova/SmLs09/stdout 957d00d2b0ddb02d
 nist/anova/SmLs09/lre 4bfbcaef68356c98
-results/suite 331e0347c01506c1
+results/suite ec66ecd337fafc64

@@ -1425,6 +1425,7 @@ fn every_sample_project_runs_to_its_stored_output() {
         "instruments",
         "binary",
         "causal_graph",
+        "replication",
     ] {
         // The sample is run in a copy of its folder, so that the repository's own keeps
         // no record and no cache of the tests' runs.
@@ -5218,7 +5219,7 @@ fn sample_names() -> Vec<String> {
 #[test]
 fn a_replication_package_of_every_sample_is_built_and_verified() {
     let names = sample_names();
-    assert!(names.len() >= 11, "{names:?}");
+    assert!(names.len() >= 12, "{names:?}");
     for name in names {
         let stored = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../samples/{name}"));
         let dir = tempfile::tempdir().unwrap();
@@ -5234,14 +5235,22 @@ fn a_replication_package_of_every_sample_is_built_and_verified() {
         let entries = zip_entries(&sample.join("replication.zip"));
         let names: Vec<&str> = entries.iter().map(|(name, _)| name.as_str()).collect();
         assert_eq!(names[0], "REPLICATION.md", "{name}");
-        // The project file, the script, its record, every function and every file the run
-        // read are in the package, each as it is in the project.
+        // The project file, the script, its record, every function and every file of data the
+        // run read are in the package, each as it is in the project. A file a script wrote,
+        // which the replication sample saves and reads back, is an output, made again when
+        // the package is verified, and is not packed.
+        let data: Vec<String> = record
+            .read
+            .iter()
+            .filter(|file| file.written_by.is_none())
+            .map(|file| file.path.clone())
+            .collect();
         let mut expected = vec![
             "zeff.toml".to_string(),
             "scripts/main.zeff".to_string(),
             format!("{run}/run.json"),
         ];
-        expected.extend(record.read.iter().map(|file| file.path.clone()));
+        expected.extend(data.iter().cloned());
         if let Ok(functions) = std::fs::read_dir(sample.join("functions")) {
             expected.extend(functions.map(|entry| {
                 format!("functions/{}", entry.unwrap().file_name().to_string_lossy())
@@ -5259,8 +5268,15 @@ fn a_replication_package_of_every_sample_is_built_and_verified() {
             );
         }
         // Nothing else is: no output, no cache, and not the stored results of the sample.
-        let extra = usize::from(!record.read.is_empty());
+        let extra = usize::from(!data.is_empty());
         assert_eq!(names.len(), expected.len() + 1 + extra, "{name}: {names:?}");
+        if name == "replication" {
+            assert!(
+                record.read.iter().any(|file| file.path == "output/analysis.parquet"
+                    && file.written_by.is_some()),
+                "{name}: the saved file is not read back"
+            );
+        }
         let page = String::from_utf8(entries[0].1.clone()).unwrap();
         assert!(
             page.contains(&format!("## Engine\n\nZeff {VERSION}, edition `preview`."))

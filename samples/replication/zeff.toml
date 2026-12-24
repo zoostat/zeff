@@ -1,0 +1,4 @@
+[project]
+name = "replication"
+zeff = "0.11.0-dev"
+edition = "preview"

@@ -413,9 +413,36 @@ pub const CAUSAL_GRAPH: Sample = Sample {
     stderr: include_str!("../../../samples/causal_graph/expected/stderr.txt"),
 };
 
+/// The sample of release 0.11.0 (step 65): a study put together from a Stata file, a Parquet
+/// file and an Excel workbook, as three programs write them (`make_data.R`), merged, the wage
+/// curve fitted with errors clustered by region, and the file of the analysis saved as Parquet
+/// and read back. Its replication package is built and verified by the command line's tests.
+pub const REPLICATION: Sample = Sample {
+    name: "replication",
+    manifest: include_str!("../../../samples/replication/zeff.toml"),
+    data: &[
+        (
+            "survey.dta",
+            include_bytes!("../../../samples/replication/data/survey.dta"),
+        ),
+        (
+            "firms.parquet",
+            include_bytes!("../../../samples/replication/data/firms.parquet"),
+        ),
+        (
+            "regions.xlsx",
+            include_bytes!("../../../samples/replication/data/regions.xlsx"),
+        ),
+    ],
+    modules: &[],
+    script: include_str!("../../../samples/replication/scripts/main.zeff"),
+    stdout: include_str!("../../../samples/replication/expected/stdout.txt"),
+    stderr: include_str!("../../../samples/replication/expected/stderr.txt"),
+};
+
 /// Every sample project, oldest first; each adds three cases to the report, and one more for
 /// every file it writes under `output/`.
-pub const SAMPLES: [&Sample; 11] = [
+pub const SAMPLES: [&Sample; 12] = [
     &FIRST_ENGINE,
     &DATA_CLEANING,
     &SIMULATION,
@@ -427,6 +454,7 @@ pub const SAMPLES: [&Sample; 11] = [
     &INSTRUMENTS,
     &BINARY,
     &CAUSAL_GRAPH,
+    &REPLICATION,
 ];
 
 /// Run a sample project on an in-memory copy of its files.

@@ -156,44 +156,16 @@ At 55a5, #450 decided as recommended: a file named as JSON Lines that holds one 
 
 At 63, open decision #367: `reg`'s table names `reghdfe`, `report`'s names `stargazer` and `outreg2`, and `ivreg`'s page names `ivreg2`; the new R lines carry no figure, since fixest and stargazer are not installed here. At 64, open decision #314: `facet` and a shorthand's `by:` refuse a plot of more than 200 panels under a new code, Z0423, with the count held to R on the wages; the limit is in the known issues. At 64b, `plot` and `coef_plot` on a result that is not a fit name it from the method that made it, "the test `t_test`" or "the result of `margins`", and point to `m.plot()` of the fitted model; which methods count as tests is in the decisions, the owner's to overturn. Each green on the full routine (4,243 to 4,246 tests), the style, grammar and help checks and a fault trial, all caught.
 
-## 24 December 2026, release 0.11.0, step 64c: a count distribution's quantile at an exact jump
+## 24 December 2026, steps 64c to 64f of release 0.11.0: a count quantile at its jump, every letter's case, authors' initials, untrue help sentences (folded)
 
-**Done.** The quantile of a count distribution takes the distribution function to reach p within about a thousand roundings of the smaller of p and 1 − p, so `dist.binomial(n: 1, p: 0.5).quantile(0.5)` is 0 and `dist.binomial(n: 10, p: 0.5).quantile(0.376953125)` is 4, as R gives (#418, A1). One rule for the binomial, Poisson, negative binomial and hypergeometric distributions and for truncations and mixtures of them, stated on each page; the known issue entered for 0.3.0 to 0.10.0.
+At 64c (#418, A1) a count distribution's quantile takes the distribution function to reach p within 1,024 roundings of the smaller tail, so `dist.binomial(n: 10, p: 0.5).quantile(0.376953125)` is 4, as R gives. At 64d (A2) `lower` and `upper` take Unicode 17.0.0's simple mapping for the 28 letters whose full mapping is longer, as R does. Both are entered as known issues of the releases before. At 64e (A3) every author in the packages' reference files has initials, and the reader refuses a name without them. At 64f (points 2 and 4) six help pages and the messages of `import` and `save` were made true, each sentence run in R or read in the program's manual first, and their release numbers brought to the register. #418 point 2's figure for SPSS was corrected: 745 of the 18,201 wages, not one in a hundred. The nightly benchmark's large digest was renewed after 55c's rule. Each step was green on the full routine and a fault trial, all caught. **For the owner, his to overturn:** the allowance of 64c and the initials of three works at 64e, both in the decisions.
 
-**Green.** Format, both lints, the full routine (4,253 tests in 500 programs; the validation record rebuilt, the four count families and the quantile gaining R's jumps), the house style, the grammar check, the browser side. The fault is the twenty-second of the engine's list of known issues, which `zeff audit` reads. New tests of 2,624 exact jumps, R's quantiles at 207 jumps and beside them (a new reference file), a property and a fault trial of ten faults, all caught. Of 103,981 probabilities checked in exact arithmetic, 9,447 had an answer one too high before and one has now.
+## 24 December 2026, release 0.11.0, step 65: the twelfth sample project, `samples/replication`
 
-**For the owner.** The allowance is 1,024 roundings of the smaller tail, not R's 64 roundings of p, for the two reasons in the decisions: yours to overturn.
+**Done.** A study of the wage curve put together from three files, each as its program writes it: a Stata survey (haven), a Parquet register of firms (arrow) and the statistics office's Excel workbook (openxlsx). The script merges them and fits the curve with errors clustered by the forty regions. It saves the file of the analysis as Parquet and reads it back. The elasticity is −0.075, with the interval [−0.119, −0.031], against the −0.10 the data were made with. Its replication package is built and verified as identical by the command line's tests.
 
-**Next.** Step 64d, `[function]` (model 2 · high): `lower` and `upper` on every letter (#418, A2). It needs the second model at high effort, so the session stops here for the owner to set it.
+**Green.** Format, both lints, the full routine, the house style, the grammar check, the web side. R's 93 figures, read from the same three files, agree to one part in a thousand million (a new reference file). The conformance suite holds the output and the saved Parquet file byte for byte. Fault trial of five faults, all caught.
 
-**A correction after step 55c (24 December 2026).** The nightly benchmark went red on the large stacking script's digest: step 55c's rule prints the lower limit -0.000039 as itself where `0.0000` stood, one cell of 27 lines, read on a before-and-after run. The digest is renewed and the six digest tests pass at the large sizes; a step that changes how a number prints now runs them before its commit.
+**For the owner.** Nothing to decide.
 
-## 24 December 2026, release 0.11.0, step 64d: `lower` and `upper` on every letter
-
-**Done.** `lower("İstanbul")` is `istanbul` and `upper("ᾀ")` is `ᾈ`, as R gives: the 28 letters whose full case mapping is longer than one letter take Unicode's simple mapping, from the database at 17.0.0, the standard library's version (#418, A2). The database's case columns are kept for the test with their source and licence; the known issue is entered for 0.7.0 to 0.10.0.
-
-**Green.** Format, both lints, the full routine, the house style, the grammar check. Every character of Unicode against the database, R's answers on sixteen texts (a new reference file), the audit's cases, a new example on each page, and a fault trial of seven faults, all caught.
-
-**For the owner.** Nothing to decide. The download of the Unicode table was his ("Yes, download it").
-
-**Next.** Step 64e, `[function]` (model 2 · high): the authors' initials in the reference files (#418, A3).
-
-## 24 December 2026, release 0.11.0, step 64e: the authors' initials in the reference files
-
-**Done.** Every author in the packages' reference files has initials, as the work or its publisher's record prints them: `cite(t_test)` now prints "Welch, B. L. (1947)" and its BibTeX `author = {Welch, B. L.}`. 96 entries of 93 works changed; R Core Team, the IEEE and ISO standards and "Student" are written in braces as organisations or names given alone. The reader of the files refuses a name without initials.
-
-**Green.** Format, both lints, the full routine, the house style, the grammar check; the renewed stored outputs each checked to differ only by the initials; fault trial of nine faults, all caught; the web side. Once, under the full load, the stored listing of `zeff runs show` gained "read from the cache" on the first dataset: the test passes alone every time, and the race is older than this step.
-
-**For the owner.** Three works could not be read as first printed (Kolmogorov 1933, the viridis talk of 2015, the Okabe and Ito colour guide): the initials used and their sources are in the decisions, his to overturn.
-
-**Next.** Step 64f, `[function]` (model 2 · high).
-
-## 24 December 2026, release 0.11.0, step 64f: help sentences that are not true
-
-**Done.** Six help pages and the messages of `import` and `save` corrected, each sentence run in R or read in the program's manual first. `round` names C and Python as its model for a tie, with R's, Stata's and SPSS's own rules. `derive` says Stata's `nlcom` and R's `car::deltaMethod` use z. `margins` says how marginaleffects takes "the mean". `errorbars` takes Student's t. The release numbers follow the register (SPSS at 0.12.0, the bootstrap at 0.13.0, web pages in no release).
-
-**Green.** Format, both lints, the full routine, the house style, the grammar check, the web side. The renewed stored pages and messages read. Fault trial of eleven faults, all caught.
-
-**For the owner.** #418 point 2 said SPSS rounds about one figure in a hundred the other way. By its manual it rounds by the decimal digits, which differs from `mode: away` on 745 of the 18,201 wages (4%). The page says so, and #418 records the correction.
-
-**Next.** Step 65, `[function]` (model 2 · high): the twelfth sample project.
+**Next.** Step 66, `[engine]` (model 1 · high): the suites extended for the readers and the unpacking of a package. It needs the first model at high effort, so the session stops here for the owner to set it.
