@@ -2665,3 +2665,7 @@ Open decision #418, item A3, as built. Section 9.1's paragraph on the reference 
 ## 24 December 2026 — zeff_language_reference.md, section 6 (shared arguments `se:`, `cluster:`, `reps:`); zeff_help_examples.md (the arguments of `t_test`); zeff_open_decisions.md, #418 (release 0.11.0, step 64f)
 
 Open decision #418, points 2 and 4, as built. In the table of shared arguments, `bootstrap` and `reps:` arrive at 0.13.0 (#357) in place of 1.1, and `cluster:` takes two variables from 0.13.0 (#416, L9) in place of "after 1.0". The worked page of `t_test` says the same of `se:`. These are numbers that lagged the register, corrected because the help pages print them. #418 gains a paragraph on what was built and corrects one sentence of its point 2: SPSS's `RND` rounds by the decimal digits, so it differs from `mode: away` on 745 of the 18,201 wages, not on about one in a hundred. No other normative text changes.
+
+## 24 December 2026 — zeff_risk_register.md, at the release of Zemp Lite 0.4.1 (R4, R10, R12, R13)
+
+On the owner's word ("Yes, add them"), the register gains a dated section after the review at 0.10.0: the review of four risks in the notes of Zemp Lite 0.4.1, with the figures behind each. No rating is changed and no early warning was seen. No normative text changed.
