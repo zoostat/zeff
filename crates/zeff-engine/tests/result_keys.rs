@@ -314,11 +314,21 @@ fn a_timer_is_marked() {
 #[test]
 fn a_statement_that_reads_a_value_with_no_identity_has_no_key() {
     // A list nested deeper than the schema of results goes is not written, so it has no
-    // identity, and neither has the key of the statement that reads it.
-    let deep = format!("{}1{}", "[".repeat(120), "]".repeat(120));
-    let run = statements(&format!(
-        "let deep = {deep}\nlet shallow = 4\nprint(len(deep))\nprint(shallow)\n"
-    ));
+    // identity, and neither has the key of the statement that reads it. The script runs on a
+    // stack of the size `zeff run` gives it, as every script does outside the tests: on the
+    // small stack of a test's own thread, the unoptimised build that coverage is measured on
+    // ran out of room at this depth (release 0.11.0, step 66b).
+    let run = std::thread::Builder::new()
+        .stack_size(zeff_engine::worker::STACK_SIZE)
+        .spawn(|| {
+            let deep = format!("{}1{}", "[".repeat(120), "]".repeat(120));
+            statements(&format!(
+                "let deep = {deep}\nlet shallow = 4\nprint(len(deep))\nprint(shallow)\n"
+            ))
+        })
+        .expect("the thread starts")
+        .join()
+        .expect("the script runs to its end");
     assert!(run[0].key.is_some());
     assert!(run[2].key.is_none());
     assert!(run[3].key.is_some());

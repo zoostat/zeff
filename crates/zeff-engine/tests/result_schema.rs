@@ -1365,8 +1365,22 @@ fn members_are_read_in_any_order_and_one_not_known_is_passed_by() {
 
 /// A value may nest 100 deep, to write and to read. Deeper, it is refused either way, and a
 /// description that nests deeper still is refused as it is parsed, with the stack whole.
+///
+/// The test is run on a stack of the size `zeff run` gives a script, as a result is written and
+/// read outside the tests: on the small stack of a test's own thread, the unoptimised build
+/// that coverage is measured on ran out of room at this depth (release 0.11.0, step 66b).
 #[test]
 fn a_value_nested_too_deeply_is_refused_to_write_and_to_read() {
+    let run = std::thread::Builder::new()
+        .stack_size(zeff_engine::worker::STACK_SIZE)
+        .spawn(the_deepest_value_and_one_deeper)
+        .expect("the thread starts");
+    if let Err(stopped) = run.join() {
+        std::panic::resume_unwind(stopped);
+    }
+}
+
+fn the_deepest_value_and_one_deeper() {
     let nested = |lists: usize| {
         let mut value = Value::Na;
         for _ in 0..lists {
