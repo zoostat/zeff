@@ -7,11 +7,11 @@ tabulate: wages, union
   Total   18,412   100.0
 summary: by union
 
-  union   variable        N   missing     mean      sd     min      max
-  no      educ       12,556         0   13.543   2.491   8.000   20.000
-  yes     educ        5,856         0   13.381   2.467   8.000   20.000
-  no      exper      12,541        15   14.580   7.411   0.000   36.000
-  yes     exper       5,849         7   16.124   7.634   0.000   36.000
+  union   variable        N   missing     mean      sd   min   max
+  no      educ       12,556         0   13.543   2.491     8    20
+  yes     educ        5,856         0   13.381   2.467     8    20
+  no      exper      12,541        15   14.580   7.411     0    36
+  yes     exper       5,849         7   16.124   7.634     0    36
 glm: union ~ educ + exper + female + industry, binomial, logit
 N = 18,390 (22 rows dropped for NA in model variables)
 standard errors: clustered by worker (3,911 clusters, CR1)

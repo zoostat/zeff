@@ -17,7 +17,10 @@ Bool variable counts `true` as 1. `stats:` chooses the statistics and their orde
 words `n`, `missing`, `mean`, `sd`, `min` and `max`. Any other word is refused.
 
 Statistics print with three decimals, as section 10.2 of the Language Reference prints tables.
-`mean` and `sd` on their own print seven significant digits. A variable whose values are all missing
+A value that is not zero and would print as `0.000` is written to two significant digits
+instead, `0.00027`, so that a variable on a small scale still shows its size. The minimum and
+maximum of an Int variable are written as whole numbers, `8` and `20`. Each column keeps its
+decimal points one under another. `mean` and `sd` on their own print seven significant digits. A variable whose values are all missing
 shows `NA` throughout, with a warning. One value alone has an `NA` standard deviation, and so has
 a variable holding `Inf`.
 
@@ -78,16 +81,16 @@ summary: wages
   variable        N   missing     mean       sd     min       max
   wage       18,201       211   27.370   14.027   3.530   152.390
   hours      18,377        35   37.945    8.158   7.000    69.200
-  educ       18,412         0   13.491    2.485   8.000    20.000
+  educ       18,412         0   13.491    2.485   8        20
 warning[W0201]: 211 rows with NA in wage and 35 with NA in hours were skipped (line 2)
 
 // Every variable of numbers when none is named.
 > dataset(firms).summary()
 summary: firms
 
-  variable     N   missing      mean        sd     min       max
-  firm       400         0   200.500   115.614   1.000   400.000
-  size       400         0     9.777     9.677   0.000    39.000
+  variable     N   missing      mean        sd   min   max
+  firm       400         0   200.500   115.614     1   400
+  size       400         0     9.777     9.677     0    39
 
 // The statistics chosen, in the order wanted.
 > wages.summary([wage, hours], stats: [mean, sd, n])

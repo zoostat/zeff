@@ -94,10 +94,10 @@ error[Z0101]: no variable `nope` in `w`
 
 summary: w
 
-  variable       N   missing     mean      sd      min      max
-  educ       1,518         0   13.509   2.551    8.000   20.000
-  exper      1,516         2   18.601   6.992    2.000   35.000
-  age        1,518         0   38.111   6.499   27.000   49.000
+  variable       N   missing     mean      sd   min   max
+  educ       1,518         0   13.509   2.551     8    20
+  exper      1,516         2   18.601   6.992     2    35
+  age        1,518         0   38.111   6.499    27    49
 3
 warning[W0201]: 2 rows with NA in exper were skipped (line 5)
 note: the panel declaration `worker × year` dropped: `select` left out `worker` (line 6)

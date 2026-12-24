@@ -13,7 +13,7 @@
 //! enclosing frame or, under `by:`, the group.
 
 use zeff_columns::{Column, ColumnType, Groups, WeightError, WeightType, Weights};
-use zeff_core::display::labelled_cell;
+use zeff_core::display::{align_points, decimals_or_digits, labelled_cell};
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{Align, Frame, Table, Value};
 use zeff_diagnostics::messages::{no_variable, wrong_column_type};
@@ -326,10 +326,12 @@ impl Outcome {
         }
     }
 
-    /// As a cell of a table: three decimals for a Float (section 3.8), an Int in full.
+    /// As a cell of a table: three decimals for a Float (section 3.8), or two significant
+    /// digits where three decimals would print it as zeros (open decision #334, item 3); an
+    /// Int in full.
     fn cell(self) -> String {
         match self {
-            Outcome::Float(x) => three_decimals(Some(x)),
+            Outcome::Float(x) => decimals_or_digits(x, 3, x.abs()),
             Outcome::Int(i) => i.to_string(),
             Outcome::Na => "NA".to_string(),
         }
@@ -617,6 +619,10 @@ fn statistic_method(
                 row.push(outcome.cell());
                 rows_out.push(row);
             }
+            // A value written to two digits has more decimals than the others: the column
+            // makes room so that its decimal points stand one under another.
+            let at = key_columns.len();
+            align_points(rows_out.iter_mut().filter_map(|row| row.get_mut(at)));
             skipped(ctx, &var, missing, counted);
             for m in messages {
                 ctx.message(m);
@@ -899,20 +905,25 @@ pub fn quantile(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
 const STATISTICS: [&str; 6] = ["n", "missing", "mean", "sd", "min", "max"];
 
 /// A statistic of a summary table as it prints: three decimals, half to even, as section 3.8 has
-/// descriptive statistics in tables; `NA`, `Inf` and `-Inf` as written.
-fn three_decimals(x: Option<f64>) -> String {
+/// descriptive statistics in tables, or two significant digits where those would print a value
+/// that is not zero as zeros (open decision #334, item 3), unless it is no more than the
+/// rounding of the arithmetic on `scale`, the largest statistic of its row; `NA`, `Inf` and
+/// `-Inf` as written.
+fn three_decimals(x: Option<f64>, scale: f64) -> String {
     match x {
         None => "NA".to_string(),
-        Some(v) if v.is_nan() => "NA".to_string(),
-        Some(v) if v.is_infinite() => if v > 0.0 { "Inf" } else { "-Inf" }.to_string(),
-        Some(v) => {
-            let text = format!("{v:.3}");
-            if text == "-0.000" {
-                "0.000".to_string()
-            } else {
-                text
-            }
-        }
+        Some(v) => decimals_or_digits(v, 3, scale),
+    }
+}
+
+/// The minimum or the maximum of a summary table: an Int variable's in full, without decimals
+/// (open decision #307), as R's `summary` and Stata's `summarize` print them; a Float's as
+/// any other statistic of the table.
+fn extreme_cell(outcome: Option<Outcome>, scale: f64) -> String {
+    match outcome {
+        Some(Outcome::Int(i)) => i.to_string(),
+        Some(Outcome::Float(x)) => three_decimals(Some(x), scale),
+        _ => "NA".to_string(),
     }
 }
 
@@ -1070,16 +1081,23 @@ pub fn summary(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                 }
                 _ => count(n as u64),
             };
+            // The largest statistic of the row, for what is rounding beside it: the mean of a
+            // centred variable is 0.000, not 1.2e-16.
+            let scale = [mean, sd, min, max]
+                .into_iter()
+                .filter_map(as_float)
+                .filter(|x| x.is_finite())
+                .fold(0.0_f64, |most, x| most.max(x.abs()));
             let mut row = key_cells.clone();
             row.push(var.clone());
             for stat in &stats {
                 row.push(match stat.as_str() {
                     "n" => n_shown.clone(),
                     "missing" => count(s.missing as u64),
-                    "mean" => three_decimals(as_float(mean)),
-                    "sd" => three_decimals(as_float(sd)),
-                    "min" => three_decimals(as_float(min)),
-                    _ => three_decimals(as_float(max)),
+                    "mean" => three_decimals(as_float(mean), scale),
+                    "sd" => three_decimals(as_float(sd), scale),
+                    "min" => extreme_cell(min, scale),
+                    _ => extreme_cell(max, scale),
                 });
             }
             rows.push(row);
@@ -1143,6 +1161,14 @@ pub fn summary(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     }
     for message in later {
         ctx.message(message);
+    }
+    // The decimal points of each column of statistics one under another: a value written to two
+    // digits has more decimals than the others, and a whole number none.
+    let before = grouped.as_ref().map_or(0, |(keys, _)| keys.len()) + 1;
+    for (k, stat) in stats.iter().enumerate() {
+        if matches!(stat.as_str(), "mean" | "sd" | "min" | "max") {
+            align_points(rows.iter_mut().filter_map(|row| row.get_mut(before + k)));
+        }
     }
     let mut columns: Vec<(String, Align)> = Vec::new();
     if let Some((keys, _)) = &grouped {

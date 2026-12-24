@@ -42,19 +42,19 @@ frame: 5 rows × 7 variables
   5      5   Agriculture     10   1989-08-07           1989         37   Aug 1989
 summary: by industry
 
-  industry                variable    N   missing     mean       sd      min      max
-  Agriculture             firm_age   13         0   37.154   13.127   20.000   69.000
-  Mining                  firm_age    4         0   59.500   18.358   36.000   76.000
-  Utilities               firm_age    8         0   48.625   17.880   18.000   69.000
-  Construction            firm_age   32         0   47.812   14.040   17.000   71.000
-  Manufacturing           firm_age   43         0   45.186   16.981   18.000   74.000
-  Retail                  firm_age   65         0   46.600   17.595   17.000   76.000
-  Transport               firm_age   24         0   48.000   15.531   17.000   71.000
-  Finance                 firm_age   31         0   48.258   16.405   18.000   75.000
-  Services                firm_age   54         0   49.000   16.601   17.000   76.000
-  Education               firm_age   47         0   46.723   16.829   18.000   72.000
-  Health                  firm_age   45         0   51.000   17.289   18.000   76.000
-  Public administration   firm_age   34         0   46.735   15.938   20.000   72.000
+  industry                variable    N   missing     mean       sd   min   max
+  Agriculture             firm_age   13         0   37.154   13.127    20    69
+  Mining                  firm_age    4         0   59.500   18.358    36    76
+  Utilities               firm_age    8         0   48.625   17.880    18    69
+  Construction            firm_age   32         0   47.812   14.040    17    71
+  Manufacturing           firm_age   43         0   45.186   16.981    18    74
+  Retail                  firm_age   65         0   46.600   17.595    17    76
+  Transport               firm_age   24         0   48.000   15.531    17    71
+  Finance                 firm_age   31         0   48.258   16.405    18    75
+  Services                firm_age   54         0   49.000   16.601    17    76
+  Education               firm_age   47         0   46.723   16.829    18    72
+  Health                  firm_age   45         0   51.000   17.289    18    76
+  Public administration   firm_age   34         0   46.735   15.938    20    72
 reg: lwage ~ educ + exper + exper2 + female, fe: industry + year
 N = 18,179 (233 rows dropped for NA in model variables, no singletons)
 fixed effects: industry (12), year (12)

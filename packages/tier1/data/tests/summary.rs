@@ -51,16 +51,45 @@ fn table_rows(text: &str) -> Vec<Vec<String>> {
         .collect()
 }
 
-/// Whether a printed three-decimal cell agrees with the reference: `NA` with `NA` or nothing,
-/// `Inf` with `Inf`, a number within half a unit of the third decimal.
+/// Whether a printed cell agrees with the reference: `NA` with `NA` or nothing, `Inf` with
+/// `Inf`, a number within half a unit of its last digit. Three decimals, or two significant
+/// digits where three decimals would show a value that is not zero as zeros (open decision
+/// #334, item 3), or a whole number without decimals, the minimum and maximum of an Int
+/// variable (#307), which is the value itself; below one in a millionth, two digits with an
+/// exponent, `5.0e-301`. A value above 5e-10, which no rounding of these datasets' sums reaches,
+/// is never `0.000`.
 fn agrees(cell: &str, expected: &Expected) -> bool {
     match expected {
         Expected::Nothing | Expected::Na => cell == "NA",
         Expected::Inf => cell == "Inf",
         Expected::NegInf => cell == "-Inf",
-        Expected::Number(x) => cell
-            .parse::<f64>()
-            .is_ok_and(|v| (v - x).abs() <= 0.0005 + 1e-9 * x.abs()),
+        Expected::Number(x) => {
+            let Ok(v) = cell.parse::<f64>() else {
+                return false;
+            };
+            if let Some((mantissa, exponent)) = cell.split_once('e') {
+                let exponent: i32 = exponent.parse().unwrap();
+                return mantissa.trim_start_matches('-').len() == 3
+                    && x.abs() < 1e-6
+                    && (v - x).abs() <= 0.5 * 10f64.powi(exponent - 1) * 1.000_001;
+            }
+            let decimals = cell.split_once('.').map_or(0, |(_, after)| after.len()) as i32;
+            if decimals == 0 {
+                return v == *x;
+            }
+            let zeros = !cell.chars().any(|c| ('1'..='9').contains(&c));
+            if zeros && x.abs() >= 0.0005 * 1e-6 {
+                return false;
+            }
+            if decimals > 3 {
+                // Two significant digits, and only where three decimals are zeros.
+                let digits: String = cell.chars().filter(char::is_ascii_digit).collect();
+                if digits.trim_start_matches('0').len() != 2 || x.abs() >= 0.0005 {
+                    return false;
+                }
+            }
+            (v - x).abs() <= 0.5 * 10f64.powi(-decimals) + 1e-9 * x.abs()
+        }
     }
 }
 
@@ -200,6 +229,98 @@ fn summary_matches_the_reference_on_every_dataset() {
 
 // ----- the arguments -----
 
+/// Small values and whole numbers (open decisions #334, item 3, and #307), held to R 4.6.0 at
+/// the digits printed, run for this test on the shipped wages: `rate <- wage / 1e5` has mean
+/// 0.0002736953684, sd 0.0001402694597, min 0.0000353 and max 0.0015239, which `signif(, 2)`
+/// gives as 0.00027, 0.00014 and 0.000035, the maximum showing at three decimals as 0.002; by
+/// `female`, the means 0.00029 and 0.00025 and the minimums 4.7e-05 and 3.5e-05, and for men
+/// an sd of 1.5e-04 and a maximum of 0.002 at three decimals. `educ` runs
+/// from 8 to 20 and `worker` from 1 to 3911, whole numbers. `educ - mean(educ)` has a mean of
+/// rounding, 5.1e-15 in R, which R's `summary` prints as 0.0000.
+#[test]
+fn small_values_have_two_digits_and_whole_numbers_none() {
+    let (code, out, err) = go(
+        "let w = dataset(wages).add(rate = wage / 100000, tiny = wage / 1e9, centred = educ - mean(educ))\nw.summary([wage, educ, worker, rate, tiny, centred])\nw.summary([rate, educ], by: female)\nw.mean(rate, by: female)\nw.min(rate, by: female)\n",
+    );
+    assert_eq!(code, 0, "{err}");
+    let lines: Vec<&str> = out.lines().collect();
+    let row = |name: &str, from: usize| -> Vec<&str> {
+        lines[from..]
+            .iter()
+            .find(|l| l.split_whitespace().any(|w| w == name))
+            .unwrap()
+            .split_whitespace()
+            .collect()
+    };
+    assert_eq!(
+        row("rate", 0)[3..],
+        ["0.00027", "0.00014", "0.000035", "0.002"]
+    );
+    assert_eq!(
+        row("tiny", 0)[3..],
+        ["2.7e-8", "1.4e-8", "3.5e-9", "1.5e-7"]
+    );
+    assert_eq!(row("educ", 0)[5..], ["8", "20"]);
+    assert_eq!(row("worker", 0)[5..], ["1", "3911"]);
+    assert_eq!(row("wage", 0)[5..], ["3.530", "152.390"]);
+    assert_eq!(row("centred", 0)[3], "0.000");
+    let by = lines
+        .iter()
+        .position(|l| *l == "summary: by female")
+        .unwrap();
+    assert_eq!(
+        row("rate", by)[4..],
+        ["0.00029", "0.00015", "0.000047", "0.002"]
+    );
+    assert_eq!(row("educ", by)[6..], ["8", "20"]);
+    let means = lines
+        .iter()
+        .position(|l| *l == "mean: rate by female")
+        .unwrap();
+    assert_eq!(
+        lines[means + 3..means + 5],
+        ["  male     0.00029", "  female   0.00025"]
+    );
+    let mins = lines
+        .iter()
+        .position(|l| *l == "min: rate by female")
+        .unwrap();
+    assert_eq!(
+        lines[mins + 3..mins + 5],
+        ["  male     0.000047", "  female   0.000035"]
+    );
+    // The decimal points of each column one under another, and a whole number's units under
+    // the units of the others: the point of `wage`'s 3.530 stands where `educ`'s 8 ends.
+    let first = lines.iter().position(|l| l.starts_with("  wage ")).unwrap();
+    let end_of = |line: &str, word: &str| line.find(word).unwrap() + word.len();
+    let point_of = |line: &str, word: &str| line.find(word).unwrap() + word.find('.').unwrap();
+    assert_eq!(
+        end_of(lines[first + 1], " 8 "),
+        point_of(lines[first], " 3.530") + 1
+    );
+    assert_eq!(
+        point_of(lines[first], "27.370"),
+        point_of(lines[first + 3], "0.00027")
+    );
+    // The row's size is its largest statistic, the maximum too: without `sd`, the rounding of
+    // a centred variable's mean is still `0.000` beside its maximum.
+    let (code, out, err) = go(
+        "let w = dataset(wages).add(centred = educ - mean(educ))\nw.summary(centred, stats: [mean, max])\n",
+    );
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("  centred    0.000   6.509\n"), "{out}");
+    // A grouped statistic whose column holds both: the points one under another there too.
+    let (code, out, err) = go(
+        "let d = frame(g = [\"a\", \"a\", \"b\", \"b\"], x = [0.4, 0.6, 0.0001, 0.0003])\nd.mean(x, by: g)\n",
+    );
+    assert_eq!(code, 0, "{err}");
+    assert_eq!(
+        out,
+        // The line ends drop their spaces; the points stand at the same place.
+        "mean: x by g\n\n  g      mean\n  a   0.500\n  b   0.00020\n"
+    );
+}
+
 #[test]
 fn vars_and_stats_choose_the_rows_and_the_columns() {
     let (code, stdout, stderr) = go(
@@ -286,7 +407,7 @@ fn the_edge_cases_of_summary() {
             "one_row",
             "import(\"data/one_row.csv\")",
             "x",
-            ["1", "0", "42.000", "NA", "42.000", "42.000"],
+            ["1", "0", "42.000", "NA", "42", "42"],
             "warning[W0205]: sd needs at least two values, but x has one: its sd is NA",
             "one row",
             "the value for the mean, the min and the max; NA for the sd, with W0205",

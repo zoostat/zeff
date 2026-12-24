@@ -78,10 +78,10 @@ residuals, fitted, r_squared
 > m.influence().summary([leverage, cooks_distance, studentized])
 summary: frame
 
-  variable              N   missing    mean      sd      min     max
-  leverage         18,179       233   0.000   0.000    0.000   0.001
-  cooks_distance   18,179       233   0.000   0.000    0.000   0.002
-  studentized      18,179       233   0.000   1.000   -4.639   3.537
+  variable              N   missing         mean         sd        min     max
+  leverage         18,179       233    0.00022     0.000090    0.00011   0.001
+  cooks_distance   18,179       233    0.000055    0.000087    1.3e-13   0.002
+  studentized      18,179       233   -0.0000021   1.000      -4.639     3.537
 warning[W0201]: 233 rows with NA in leverage, 233 with NA in cooks_distance and 233 with NA in studentized were skipped (line 3)
 
 // The five rows with the largest Cook's distance, beside their data.

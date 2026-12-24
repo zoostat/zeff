@@ -494,13 +494,7 @@ pub fn estimate_cells(
         .chain(limits.into_iter().flat_map(|(lower, upper)| [lower, upper]))
         .filter(|x| x.is_finite())
         .fold(0.0_f64, |most, x| most.max(x.abs()));
-    let written = |x: f64, text: String| -> String {
-        if x.abs() <= ROUNDING * scale {
-            text
-        } else {
-            never_zeros(x, text)
-        }
-    };
+    let written = |x: f64, text: String| -> String { beside_its_row(x, text, scale) };
     let shows =
         value == 0.0 || !value.is_finite() || plain.chars().any(|c| ('1'..='9').contains(&c));
     if shows {
@@ -523,6 +517,25 @@ pub fn estimate_cells(
     }
 }
 
+/// A number of a table to `decimals` decimals, or to two significant digits where those would
+/// print it as zeros and it is not zero (open decisions #319 and #334, item 3); a number no
+/// larger than the rounding of the arithmetic on `scale`, the largest number of its row,
+/// prints as the zeros it is: the mean of a centred variable, 1.2e-16 beside a maximum of 6.5.
+/// `NA`, `Inf` and `-Inf` as written.
+pub fn decimals_or_digits(x: f64, decimals: usize, scale: f64) -> String {
+    beside_its_row(x, fixed(x, decimals), scale)
+}
+
+/// `text`, the number `x` as a table writes it, or `x` to two significant digits where `text`
+/// is zeros and `x` is more than the rounding of the arithmetic on `scale`.
+fn beside_its_row(x: f64, text: String, scale: f64) -> String {
+    if x.abs() <= ROUNDING * scale {
+        text
+    } else {
+        never_zeros(x, text)
+    }
+}
+
 /// The part of the largest number of a row below which a number beside it is the rounding of
 /// the arithmetic and nothing more: 64 times the spacing of Floats at one, about 1.4e-14.
 const ROUNDING: f64 = 64.0 * f64::EPSILON;
@@ -539,19 +552,23 @@ fn never_zeros(x: f64, text: String) -> String {
 
 /// The cells of a column of numbers set so that their decimal points stand one under another
 /// when the column is set to the right: a cell with fewer decimals than the longest is given
-/// spaces after it. A column whose numbers all have as many decimals is left as it is, and so
-/// is a cell that is no number (`NA`, `(omitted)`, an empty cell).
+/// spaces after it, and a whole number one more for the point it has not, so that its units
+/// stand under the units of the others (open decision #307). A column whose numbers all have
+/// as many decimals is left as it is, and so is a cell that is no number (`NA`, `Inf`, `-Inf`,
+/// `(omitted)`, an empty cell) or is written with an exponent.
 pub fn align_points<'a>(cells: impl IntoIterator<Item = &'a mut String>) {
     let mut cells: Vec<&mut String> = cells.into_iter().collect();
+    // The characters a number has after its units: the point and its decimals.
     let tail = |cell: &str| -> Option<usize> {
         let number = cell.trim_end();
-        if !number.starts_with(|c: char| c.is_ascii_digit() || c == '-') || number.contains('e') {
+        let digits = number.strip_prefix('-').unwrap_or(number);
+        if !digits.starts_with(|c: char| c.is_ascii_digit()) || number.contains('e') {
             return None;
         }
         Some(
             number
                 .split_once('.')
-                .map_or(0, |(_, after)| after.chars().count()),
+                .map_or(0, |(_, after)| after.chars().count() + 1),
         )
     };
     let longest = cells.iter().filter_map(|c| tail(c)).max().unwrap_or(0);

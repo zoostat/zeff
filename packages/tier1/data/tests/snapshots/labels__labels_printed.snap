@@ -20,8 +20,8 @@ l: 6 rows × 4 variables, panel worker × year
   union      Int (lab)             6         0   non-member
 summary: by union
 
-  union        variable   N   missing     mean      sd      min      max
-  non-member   educ       6         0   17.000   0.000   17.000   17.000
+  union        variable   N   missing     mean      sd   min   max
+  non-member   educ       6         0   17.000   0.000    17    17
 ["seventeen"]
 frame: 2 rows × 4 variables, panel worker × year
 

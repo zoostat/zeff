@@ -106,8 +106,8 @@ warning[W0201]: 22 rows with NA in dev were skipped (line 5)
 >     .summary([response, pearson, working])
 summary: frame
 
-  variable        N   missing    mean      sd      min     max
-  response   18,390        22   0.000   0.464   -0.458   0.771
-  pearson    18,390        22   0.000   1.000   -0.920   1.836
-  working    18,390        22   0.001   2.165   -1.847   4.372
+  variable        N   missing      mean      sd      min     max
+  response   18,390        22   0.000     0.464   -0.458   0.771
+  pearson    18,390        22   0.00013   1.000   -0.920   1.836
+  working    18,390        22   0.001     2.165   -1.847   4.372
 warning[W0201]: 22 rows with NA in response, 22 with NA in pearson and 22 with NA in working were skipped (line 6)

@@ -15,8 +15,8 @@ summary: by training
   training   variable           N   missing     mean       sd      min      max
   no         productivity   1,212         0   50.499    5.888   31.300   68.900
   yes        productivity   1,188         0   55.931    5.898   37.500   75.300
-  no         age            1,212         0   41.877   11.197   22.000   60.000
-  yes        age            1,188         0   40.181   11.085   22.000   60.000
+  no         age            1,212         0   41.877   11.197   22       60
+  yes        age            1,188         0   40.181   11.085   22       60
   no         distance       1,212         0   12.318    5.965    0.500   32.000
   yes        distance       1,188         0   11.482    5.910    0.500   31.200
 reg: productivity ~ age + training, fe: site

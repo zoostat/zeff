@@ -36,7 +36,7 @@ expression: all
     
     IN BRIEF
         - `d.summary()`: every variable of numbers, one row each, with N, missing, mean, sd, min and max.
-    (and 146 lines more)
+    (and 149 lines more)
 ----
 > let d = import("data/small.csv")
 > d

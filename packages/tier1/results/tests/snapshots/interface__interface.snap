@@ -66,7 +66,7 @@ summary: wages
 
   variable        N   missing     mean       sd     min       max
   wage       18,201       211   27.370   14.027   3.530   152.390
-  educ       18,412         0   13.491    2.485   8.000    20.000
+  educ       18,412         0   13.491    2.485   8        20
 reg: log(wage) ~ educ + female
 N = 18,201 (211 rows dropped for NA in model variables)
 standard errors: classical

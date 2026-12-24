@@ -61,10 +61,10 @@ summary: by female
   female   variable       N   missing     mean       sd     min       max
   male     wage       9,375       116   29.189   14.787   4.740   152.390
   female   wage       8,826        95   25.437   12.895   3.530   140.240
-  male     educ       9,491         0   13.470    2.468   8.000    20.000
-  female   educ       8,921         0   13.514    2.503   8.000    20.000
-  male     exper      9,477        14   15.264    7.468   0.000    36.000
-  female   exper      8,913         8   14.866    7.564   0.000    36.000
+  male     educ       9,491         0   13.470    2.468   8        20
+  female   educ       8,921         0   13.514    2.503   8        20
+  male     exper      9,477        14   15.264    7.468   0        36
+  female   exper      8,913         8   14.866    7.564   0        36
 warning[W0201]: 211 rows with NA in wage and 22 with NA in exper were skipped (line 3)
 > wages.head(3)
 frame: 3 rows × 11 variables, panel worker × year

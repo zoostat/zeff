@@ -130,7 +130,7 @@ models/ivreg/stdout 73391860afd1c7fe
 models/ivreg/stderr 5a7884a4310d86d2
 models/instruments_checked/stdout 5540232b24a3a712
 models/instruments_checked/stderr 05604b5644852025
-models/glm/stdout 313028156f7bcd4a
+models/glm/stdout f199b2a50085de4c
 models/glm/stderr 4323efeb84564aa8
 models/glm_checked/stdout cbf29ce484222325
 models/glm_checked/stderr 871778f3121da7e5
@@ -184,7 +184,7 @@ control/pragma/stdout 3d490701c241aa3b
 control/pragma/stderr abbd1258feac5279
 control/notes/stdout 38946dfb9d240014
 control/notes/stderr f611ae5ba2d75eda
-control/enclosing/stdout 8a549619ff283ddd
+control/enclosing/stdout 2669ec2dc132f377
 control/enclosing/stderr e1b45b55a86f77ce
 control/map/stdout 010ae0e39adc1311
 control/map/stderr 2fccac6587b5a5bc
@@ -902,43 +902,43 @@ kernels/cholesky 85270cf23d1a64ab
 kernels/singular_values 196e8a08c4421003
 kernels/symmetric_eigen f2bc0956a6e01ad9
 kernels/irls 9e0eee1065f9e35a
-milestone/stdout 85bc2c714a944798
+milestone/stdout 89f3546bc2dd5c68
 milestone/stderr 3cca25f3daf37868
 milestone/exit_code a8c7f832281a39c5
 # milestone/exit_code bits 0000000000000000
-sample/stdout a77999f1b7a347b8
+sample/stdout 3a574cb0405a5bd8
 sample/stderr 9ae1b9d0b65e4acd
 sample/exit_code a8c7f832281a39c5
 # sample/exit_code bits 0000000000000000
-sample/results f6ef160d04308c1c
-data_cleaning/stdout e7d2dd90ffaf02f2
+sample/results eebcbb7bec0c7afd
+data_cleaning/stdout ab9c5e4caa67a5ae
 data_cleaning/stderr e90c9fc0baf062f4
 data_cleaning/exit_code a8c7f832281a39c5
 # data_cleaning/exit_code bits 0000000000000000
-data_cleaning/results 892b5193434a3496
-simulation/stdout 6fe512e4dd7c8ce6
+data_cleaning/results 7e86abce868d53b2
+simulation/stdout af2c1cc7acd6d5a6
 simulation/stderr cbf29ce484222325
 simulation/exit_code a8c7f832281a39c5
 # simulation/exit_code bits 0000000000000000
-simulation/results e9199e0909432ff2
-regression/stdout 5c87b47e28bb33cc
+simulation/results 76aebcaf81636c4a
+regression/stdout 8ad8a549fc84029c
 regression/stderr 808c2f789507082a
 regression/exit_code a8c7f832281a39c5
 # regression/exit_code bits 0000000000000000
-regression/results 7dff151fd923f8d1
+regression/results d2d4e0fa9c4dc371
 regression/output/model5.tex aea927aa4ccfeeb7
 regression/output/table1.docx 5df408e9bb7902ac
 regression/output/table1.tex e2a0d9a9cd32497e
-user_functions/stdout 444cb27952c56c58
+user_functions/stdout e4db04c06dcaf334
 user_functions/stderr da23624f3fce3dc2
 user_functions/exit_code a8c7f832281a39c5
 # user_functions/exit_code bits 0000000000000000
-user_functions/results 9c3480b42987c237
-panel/stdout 7062f797007534d6
+user_functions/results 4ef03b59f082400b
+panel/stdout 993591b1a0800b3e
 panel/stderr 6feabcdcdf04d301
 panel/exit_code a8c7f832281a39c5
 # panel/exit_code bits 0000000000000000
-panel/results a2db2480861175d2
+panel/results f58d8555adb08754
 panel/output/industry_year.csv 4a627b56e0a02c82
 plots/stdout b93cb5b4d9e7990b
 plots/stderr 2938742938bd87f3
@@ -981,17 +981,17 @@ tests/stderr 4dd3ea97c22e1d4c
 tests/exit_code a8c7f832281a39c5
 # tests/exit_code bits 0000000000000000
 tests/results fcd14fe92c217fff
-instruments/stdout dff22d64c221c0dd
+instruments/stdout 49c6076ed7794b39
 instruments/stderr 0bc3fdbda90b341a
 instruments/exit_code a8c7f832281a39c5
 # instruments/exit_code bits 0000000000000000
-instruments/results 97837a3c51201a99
+instruments/results c62394b576eedc2d
 instruments/output/table_iv.tex 63b49f63950010d9
-binary/stdout 9c2cb6c525a9150d
+binary/stdout 0d4f343fa460399f
 binary/stderr 0ebbb3ee296121a6
 binary/exit_code a8c7f832281a39c5
 # binary/exit_code bits 0000000000000000
-binary/results 4532ea0555ee19f3
+binary/results efa701f1d76bfd43
 binary/output/fig_roc.svg fab4a504bb4edde8
 binary/output/table_union.tex 68e2f183478ae2f3
 causal_graph/stdout 7f731c28f162f851

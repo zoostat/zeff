@@ -23,7 +23,7 @@ summary: wages
 
   variable        N   missing     mean       sd     min       max
   wage       18,201       211   27.370   14.027   3.530   152.390
-  educ       18,412         0   13.491    2.485   8.000    20.000
+  educ       18,412         0   13.491    2.485   8        20
   hours      18,377        35   37.945    8.158   7.000    69.200
 warning[W0201]: 211 rows with NA in wage and 35 with NA in hours were skipped (line 2)
 

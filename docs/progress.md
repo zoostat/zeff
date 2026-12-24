@@ -172,4 +172,12 @@ Step 55 was split into 55a, 55a2, 55b, 55c and 55d. At 55a item 1 of open decisi
 
 **For the owner.** Nothing to decide now. Two points in #319 are yours to change: a figure no larger than the arithmetic's rounding of its row (about 1.4e-14 of its largest number) still prints as zeros, so an essentially perfect fit keeps `0.0000` where R prints `2.2e-16`; and `report(digits: 2)` writes a standard error of 0.0014 as `(0.0014)`, not `(0.00)`. For the release notes: every `report` with a squared term or a very precise coefficient changes its stored output. Still open: #449, #447, #446, #445, #444, #439, #440, #441.
 
-**Next.** Step 55d, `[function]` (model 2 · high): small values and whole numbers in `summary` and `aggregate` (#334, item 3; #307).
+## 24 December 2026, release 0.11.0, step 55d: small values and whole numbers in `summary`
+
+**Done.** Item 3 of open decision #334 and #307: a statistic of `summary`, or of a grouped statistic such as `mean(x, by: g)`, that is not zero and would print as `0.000` is written to two significant digits, `0.00027`, and the minimum and maximum of an Int variable print as whole numbers, `8` and `20`, each column with its decimal points one under another. One rule now writes the numbers of every table of estimates and of summaries. `aggregate` needed nothing, since its result is a frame and prints seven significant digits. Section 3.8, the summary in section 10.2 (both logged) and the page of `summary` say so.
+
+**Green.** Format, both lints, the full routine (4,243 tests in 499 programs; the validation record: 286 functions, no gap), the house style, the grammar check, the browser side. Held to R 4.6.0 at the digits shown on the shipped wages and on the regression diagnostics, whose leverage, Cook's distance and studentized residuals had printed as columns of zeros. The comparison of `summary` with the reference datasets now holds each cell at the digits it shows. A fault trial of 11 planted faults, every one caught after one case was added. The benchmark's digest of a summary by group moved at its three sizes, only where five minimums printed `0.000`.
+
+**For the owner.** Nothing to decide now. For the release notes: every summary with an Int variable changes its stored output (`8` for `8.000`), and so does any whose statistic printed as `0.000`. R's own `summary()` writes `educ` as `8.00` and `20.00`, one form for its six numbers; Stata writes `8` and `20`, as Zeff now does (noted in #307). Still open: #449, #447, #446, #445, #444, #439, #440, #441.
+
+**Next.** Step 63, `[function]` (model 2 · medium): the add-ons of R and Stata in the help's tables (#367). It needs medium effort, so the session stops here for the owner to set it.

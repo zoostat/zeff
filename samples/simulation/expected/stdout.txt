@@ -10,7 +10,7 @@ summary: sim
   variable     N   missing     mean       sd      min       max
   score      400         0   99.216   14.575   59.152   137.766
   wait       400         0    2.043    2.044    0.002    10.796
-  visits     400         0    3.087    1.613    0.000     8.000
+  visits     400         0    3.087    1.613    0         8
   wage       400         0   17.309    9.381    5.473    86.212
 correlation: sim, pearson
 N = 400
