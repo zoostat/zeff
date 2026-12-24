@@ -665,7 +665,10 @@ print(sold.reg(units ~ price, fe: item, cluster: item))
 ";
 
 /// The stacked digests at each size of [`STACK_ROWS`]: what the stacking script prints and
-/// reports, the joined frame, and the group sums.
+/// reports, the joined frame, and the group sums. The script's digest at the full size was
+/// renewed after step 55c of release 0.11.0: the lower limit of the interval of `price`,
+/// -0.000039, had printed as `0.0000` and prints as itself. Nothing else of the 27 lines
+/// changed, and the small size has no such cell.
 pub const STACK_EXPECTED: [[&str; 3]; 2] = [
     [
         "61d6f9ab20dad6ec3b7d3614767c6c893788790d0b6e256e72023c4f38b8db00",
@@ -673,7 +676,7 @@ pub const STACK_EXPECTED: [[&str; 3]; 2] = [
         "489ce21dfd4dbcb30bf7a8ff3dd7d0f2eb8ba1ff04ce22542704e81c9c69978d",
     ],
     [
-        "f6ba1e2ff0f8fa7799c9456989dadbb3323110bd0a98303a6f610f12b603fa66",
+        "0caa2a61930c0f9934e949dfbbcda1ceaf514529d5bc2fbfe31a28bcd6ce9830",
         "e2ce97b818feea729a9fa0d2759313fc1ceba2d41c44bf9b0fd81c2980e864ed",
         "88fee03a2df476d5b1738392428897196d84b183a5801c20f5a57b33c3b1da62",
     ],

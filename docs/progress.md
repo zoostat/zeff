@@ -187,3 +187,5 @@ At 55a5, #450 decided as recommended: a file named as JSON Lines that holds one 
 **For the owner.** The allowance is 1,024 roundings of the smaller tail, not R's 64 roundings of p, for the two reasons in the decisions: yours to overturn.
 
 **Next.** Step 64d, `[function]` (model 2 · high): `lower` and `upper` on every letter (#418, A2). It needs the second model at high effort, so the session stops here for the owner to set it.
+
+**A correction after step 55c (24 December 2026).** The nightly benchmark went red on the large stacking script's digest: step 55c's rule prints the lower limit -0.000039 as itself where `0.0000` stood, one cell of 27 lines, read on a before-and-after run. The digest is renewed and the six digest tests pass at the large sizes; a step that changes how a number prints now runs them before its commit.
