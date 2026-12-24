@@ -2669,3 +2669,7 @@ Open decision #418, points 2 and 4, as built. In the table of shared arguments, 
 ## 24 December 2026 — zeff_risk_register.md, at the release of Zemp Lite 0.4.1 (R4, R10, R12, R13)
 
 On the owner's word ("Yes, add them"), the register gains a dated section after the review at 0.10.0: the review of four risks in the notes of Zemp Lite 0.4.1, with the figures behind each. No rating is changed and no early warning was seen. No normative text changed.
+
+## 24 December 2026 — zeff_open_decisions.md: full results under every model and test, for Zeff 0.12.0 (#452, new)
+
+The owner asked, in the Zemp Lite session, that every model's printed result give its full results without being asked: the overall F or chi-square, R², the residual standard error, the log-likelihood, AIC and BIC. He approved a design, three definitions and the t test as the pattern for tests, then outputs set beside those of R, Stata, SPSS and Python, changed three times at his word, with "Approved and record it". The entry records the heading, the table and the two columns of results; the tests each model prints; what is on request and what is left out; the check of every figure against R; and the frame's heading as not decided. No normative text changed (#40); section 10.2 of the Language Reference is amended at the step that builds it.
