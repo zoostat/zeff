@@ -50,13 +50,13 @@ error[Z0214]: a list holds one type: this one has a RegFit and a Frame
 > coef_plot([w.t_test(wage, mu: 20), w.t_test(wage, mu: 25)])
 note: 211 rows with NA in wage dropped (line 7)
 note: 211 rows with NA in wage dropped (line 7)
-error[Z0401]: `coef_plot` draws the coefficients of fitted models, and item 1 of the list is a TestResult
+error[Z0401]: `coef_plot` draws the coefficients of fitted models, and item 1 of the list is the test `t_test`, which gives none
  --> scripts/main.zeff:7:11
   |
 7 | coef_plot([w.t_test(wage, mu: 20), w.t_test(wage, mu: 25)])
   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a list of fitted models
   |
-  = help: write the fits in a list: `coef_plot([m1, m2, m3])`
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
 
 > coef_plot([])
 error[Z0401]: `coef_plot` was given an empty list of fits

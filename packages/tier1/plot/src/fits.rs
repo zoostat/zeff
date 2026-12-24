@@ -28,19 +28,54 @@ pub const COEF_UPPER: &str = "ci_upper";
 /// The name of the intercept among the terms of a fit.
 const INTERCEPT: &str = "(intercept)";
 
+/// The methods whose result is a test: a statistic and its p-value. Every other method that
+/// gives a `TestResult` is named by itself.
+const TESTS: [&str; 4] = ["test", "compare", "anova", "posthoc"];
+
+/// What a result that is not a fit is, from the method that made it, for a refusal of
+/// `plot` or `coef_plot` (release 0.11.0, step 64b): the words for it, `the result of
+/// `margins``, `the test `t_test``, and the help, which points to what draws today, the
+/// fitted model itself, and on a result of `margins` adds that a plot of a fit's adjusted
+/// predictions is planned (`prediction_plot`, open decision #252).
+fn what_it_is(test: &TestResult) -> (String, String) {
+    let method = test.method.as_str();
+    let fitted = "`plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`";
+    if method.ends_with("_test") || TESTS.contains(&method) {
+        return (
+            format!("the test `{method}`"),
+            format!("a test prints its statistic and its p-value. {fitted}"),
+        );
+    }
+    let more = match method {
+        "margins" => ". A plot of a fit's adjusted predictions, `m.prediction_plot()`, is planned",
+        "confusion" => ". `m.curve(type: roc).plot()` draws the curve of a classifier",
+        "curve" => ". `plot` of this result draws the curve itself",
+        _ => "",
+    };
+    (
+        format!("the result of `{method}`"),
+        format!("`{method}` gives no coefficients to draw. {fitted}{more}"),
+    )
+}
+
 /// The fit a result plot is of: a fitted model, and nothing else.
 fn fitted(ctx: &CallContext<'_>, args: &Args, name: &str) -> Result<Rc<Fit>, Fail> {
     match args.get(0) {
         Some(Value::Fit(fit)) => Ok(Rc::clone(fit)),
-        Some(Value::TestResult(_)) => Err(fail(
-            Diagnostic::error(
-                "Z0401",
-                format!("`{name}` draws the coefficients of a fitted model, and a test has none"),
-            )
-            .in_file(ctx.script)
-            .primary(ctx.span_of(0), "the result of a test")
-            .help("a test prints its statistic and its p-value. Fit a model with `reg` to plot its coefficients"),
-        )),
+        Some(Value::TestResult(test)) => {
+            let (what, help) = what_it_is(test);
+            Err(fail(
+                Diagnostic::error(
+                    "Z0401",
+                    format!(
+                        "`{name}` draws the coefficients of a fitted model, and {what} gives none"
+                    ),
+                )
+                .in_file(ctx.script)
+                .primary(ctx.span_of(0), format!("{what}, no fitted model"))
+                .help(help),
+            ))
+        }
         other => Err(fail(
             Diagnostic::error(
                 "Z0401",
@@ -405,6 +440,21 @@ fn of_several(
     for (k, item) in items.iter().enumerate() {
         match item {
             Value::Fit(fit) => fits.push(Rc::clone(fit)),
+            Value::TestResult(test) => {
+                let (what, help) = what_it_is(test);
+                return Err(fail(
+                    Diagnostic::error(
+                        "Z0401",
+                        format!(
+                            "`coef_plot` draws the coefficients of fitted models, and item {} of the list is {what}, which gives none",
+                            k + 1
+                        ),
+                    )
+                    .in_file(ctx.script)
+                    .primary(ctx.span_of(C_FIT), "not a list of fitted models")
+                    .help(help),
+                ));
+            }
             other => {
                 return Err(fail(
                     Diagnostic::error(

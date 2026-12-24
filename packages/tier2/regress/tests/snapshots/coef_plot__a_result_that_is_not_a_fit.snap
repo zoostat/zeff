@@ -1,0 +1,182 @@
+---
+source: packages/tier2/regress/tests/coef_plot.rs
+expression: all
+---
+== margins, plot
+error[Z0401]: `plot` draws the coefficients of a fitted model, and the result of `margins` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | m.margins(educ).plot()
+  | ^^^^^^^^^^^^^^^ the result of `margins`, no fitted model
+  |
+  = help: `margins` gives no coefficients to draw. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`. A plot of a fit's adjusted predictions, `m.prediction_plot()`, is planned
+
+== margins, coef_plot
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the result of `margins` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | m.margins(educ).coef_plot()
+  | ^^^^^^^^^^^^^^^ the result of `margins`, no fitted model
+  |
+  = help: `margins` gives no coefficients to draw. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`. A plot of a fit's adjusted predictions, `m.prediction_plot()`, is planned
+
+== test, plot
+error[Z0401]: `plot` draws the coefficients of a fitted model, and the test `test` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | m.test(educ == exper).plot()
+  | ^^^^^^^^^^^^^^^^^^^^^ the test `test`, no fitted model
+  |
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== test, coef_plot
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the test `test` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | m.test(educ == exper).coef_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^ the test `test`, no fitted model
+  |
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== t_test, plot
+error[Z0401]: `plot` draws the coefficients of a fitted model, and the test `t_test` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | w.t_test(educ, mu: 12).plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^ the test `t_test`, no fitted model
+  |
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== t_test, coef_plot
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the test `t_test` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | w.t_test(educ, mu: 12).coef_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^ the test `t_test`, no fitted model
+  |
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== chi2_test, plot
+error[Z0401]: `plot` draws the coefficients of a fitted model, and the test `chi2_test` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | w.chi2_test(union, female).plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the test `chi2_test`, no fitted model
+  |
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== chi2_test, coef_plot
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the test `chi2_test` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | w.chi2_test(union, female).coef_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^ the test `chi2_test`, no fitted model
+  |
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== anova, plot
+error[Z0401]: `plot` draws the coefficients of a fitted model, and the test `anova` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | w.anova(educ, group: industry).plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the test `anova`, no fitted model
+  |
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== anova, coef_plot
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the test `anova` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | w.anova(educ, group: industry).coef_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the test `anova`, no fitted model
+  |
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== posthoc, plot
+note: `tukey` pools the variances of the groups, which the `anova` did not assume equal. `method: games_howell` compares the pairs without that assumption (line 4)
+error[Z0401]: `plot` draws the coefficients of a fitted model, and the test `posthoc` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | w.anova(educ, group: industry).posthoc().plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the test `posthoc`, no fitted model
+  |
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== posthoc, coef_plot
+note: `tukey` pools the variances of the groups, which the `anova` did not assume equal. `method: games_howell` compares the pairs without that assumption (line 4)
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the test `posthoc` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | w.anova(educ, group: industry).posthoc().coef_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the test `posthoc`, no fitted model
+  |
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== confusion, plot
+error[Z0401]: `plot` draws the coefficients of a fitted model, and the result of `confusion` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | g.confusion().plot()
+  | ^^^^^^^^^^^^^ the result of `confusion`, no fitted model
+  |
+  = help: `confusion` gives no coefficients to draw. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`. `m.curve(type: roc).plot()` draws the curve of a classifier
+
+== confusion, coef_plot
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the result of `confusion` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | g.confusion().coef_plot()
+  | ^^^^^^^^^^^^^ the result of `confusion`, no fitted model
+  |
+  = help: `confusion` gives no coefficients to draw. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`. `m.curve(type: roc).plot()` draws the curve of a classifier
+
+== calibration, plot
+error[Z0401]: `plot` draws the coefficients of a fitted model, and the result of `calibration` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | g.calibration().plot()
+  | ^^^^^^^^^^^^^^^ the result of `calibration`, no fitted model
+  |
+  = help: `calibration` gives no coefficients to draw. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== calibration, coef_plot
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the result of `calibration` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | g.calibration().coef_plot()
+  | ^^^^^^^^^^^^^^^ the result of `calibration`, no fitted model
+  |
+  = help: `calibration` gives no coefficients to draw. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== reliability, plot
+note: 22 rows with NA in exper dropped (line 4)
+warning[W0213]: `exper` runs against the rest of the scale: its loading on the first principal component of the items is negative, and alpha is below 0 (line 4)
+  = help: an item worded the other way round is named in `reverse:`, as `reverse: [exper]`. The items are left as they are here
+error[Z0401]: `plot` draws the coefficients of a fitted model, and the result of `reliability` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | w.reliability([educ, exper]).plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the result of `reliability`, no fitted model
+  |
+  = help: `reliability` gives no coefficients to draw. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== reliability, coef_plot
+note: 22 rows with NA in exper dropped (line 4)
+warning[W0213]: `exper` runs against the rest of the scale: its loading on the first principal component of the items is negative, and alpha is below 0 (line 4)
+  = help: an item worded the other way round is named in `reverse:`, as `reverse: [exper]`. The items are left as they are here
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the result of `reliability` gives none
+ --> scripts/main.zeff:4:1
+  |
+4 | w.reliability([educ, exper]).coef_plot()
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the result of `reliability`, no fitted model
+  |
+  = help: `reliability` gives no coefficients to draw. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
+
+== a list with a result of margins
+error[Z0401]: `coef_plot` draws the coefficients of fitted models, and item 2 of the list is the result of `margins`, which gives none
+ --> scripts/main.zeff:4:11
+  |
+4 | coef_plot([m, m.margins(educ)])
+  |           ^^^^^^^^^^^^^^^^^^^^ not a list of fitted models
+  |
+  = help: `margins` gives no coefficients to draw. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`. A plot of a fit's adjusted predictions, `m.prediction_plot()`, is planned

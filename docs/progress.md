@@ -168,4 +168,12 @@ At 55a5, #450 decided as recommended: a file named as JSON Lines that holds one 
 
 **For the owner.** Nothing to decide. The limit goes in the release notes and is in the known issues.
 
-**Next.** Step 64b, `[function]` (model 2 · medium): `plot` on a result that is not a fit.
+## 24 December 2026, release 0.11.0, step 64b: `plot` on a result that is not a fit
+
+**Done.** `plot` and `coef_plot` on a result that is not a fit name it from the method that made it, "the test `t_test`" or "the result of `margins`", where every such result had been called a test and the user sent to `reg`. The help points to `m.plot()` of the fitted model, and on `margins` adds that `m.prediction_plot()` is planned (#252).
+
+**Green.** Format, both lints, the full routine (4,246 tests in 499 programs; the validation record rebuilt, two phrases of edge cases renewed), the house style, the grammar check, the help check. A snapshot of the refusals on nine kinds of result, the page of Z0401 and the help page of `plot`; the refusals of `coef_plot` on a curve and of a list holding a test renewed and read. A fault trial of seven faults, all caught.
+
+**For the owner.** Nothing to decide: which methods count as tests is recorded in the decisions, the owner's to overturn.
+
+**Next.** Step 64c, `[engine]` (model 1 · high): a count distribution's quantile at an exact jump (#418). It needs Fable 5.2 at high effort, so the session stops here for the owner to set it.

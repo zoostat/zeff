@@ -12078,3 +12078,13 @@ A level that no row holds is shown in the table as a value of the variable would
 **Held to R 4.6.0.** On the shipped wages `facet(by: wage)` counts 5,022 panels, R's `length(unique(wage))` with its `NA`; a grid of `exper` by `educ` 38 × 13 = 494; the combinations of the two 406, R's `nrow(unique(...))`.
 
 **Fault trial.** Six faults planted: no refusal, a refusal at 200, a grid counted as rows plus columns, an empty frame counted as no panel, a value counted once for each row, and only the first of several variables counted. All caught.
+
+## 24 December 2026: release 0.11.0, step 64b, `plot` on a result that is not a fit
+
+**What was wrong.** `plot` and `coef_plot` on any `TestResult` that is not a curve said "a test has none" and sent the user to `reg`, so a result of `margins`, `confusion`, `calibration` or `reliability` was called a test, and a user of `glm` was told to fit `reg`.
+
+**The rule.** The refusal names the result from the method that made it, read from the result itself: "the test `t_test`" for a method whose name ends in `_test` and for `test`, `compare`, `anova` and `posthoc`, and "the result of `margins`" for every other. Its help points to what draws today, the fitted model itself, `m.plot()` or `m.coef_plot()` for the fit `m`, and names no estimator. On a result of `margins` it adds that a plot of a fit's adjusted predictions, `m.prediction_plot()`, is planned, naming no release (#252: catalogue row 625). On `confusion` it adds that `m.curve(type: roc).plot()` draws the curve of a classifier. An item of `coef_plot([m1, …])` that is such a result is named the same way, where it had been called by its type. A curve is drawn by `plot`, as before, and `coef_plot` of a curve says so.
+
+**Which methods are tests.** `posthoc` gives pairwise comparisons, each with its p-value, and is counted a test; `calibration` has a test in it but is chiefly its table, and is named by itself; `exclusion_check`, `check`, `instruments` and `implied_independencies` read a causal graph and are named by themselves. Each the owner's to overturn.
+
+**Tests.** A snapshot of both refusals on nine results (`margins`, `test`, `t_test`, `chi2_test`, `anova`, `posthoc`, `confusion`, `calibration`, `reliability`) and on a list holding a result of `margins`, asserting that none calls a result a test that is not one and none names `reg`. The page of Z0401 and the common mistake of `plot`'s page say so. Fault trial: seven faults, all caught.

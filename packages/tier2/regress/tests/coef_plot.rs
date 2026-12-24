@@ -514,6 +514,55 @@ fn every_message_of_the_plot_of_a_fit() {
     insta::assert_snapshot!("plot_of_a_fit_messages", all);
 }
 
+/// `plot` and `coef_plot` on a result that is not a fit (release 0.11.0, step 64b): the
+/// refusal names what the result is, from the method that made it, and points to the fitted
+/// model itself; on a result of `margins` it adds the plot of predictions that is planned. A
+/// result of `curve` is drawn, and is not here.
+#[test]
+fn a_result_that_is_not_a_fit_is_named_by_what_made_it() {
+    let start = "let w = dataset(wages)\nlet m = w.reg(log(wage) ~ educ + exper + female)\nlet g = w.glm(union ~ educ + female, family: binomial)\n";
+    let mut all = String::new();
+    for (name, call) in [
+        ("margins", "m.margins(educ)"),
+        ("test", "m.test(educ == exper)"),
+        ("t_test", "w.t_test(educ, mu: 12)"),
+        ("chi2_test", "w.chi2_test(union, female)"),
+        ("anova", "w.anova(educ, group: industry)"),
+        ("posthoc", "w.anova(educ, group: industry).posthoc()"),
+        ("confusion", "g.confusion()"),
+        ("calibration", "g.calibration()"),
+        ("reliability", "w.reliability([educ, exper])"),
+    ] {
+        for (how, end) in [("plot", ".plot()"), ("coef_plot", ".coef_plot()")] {
+            let outcome = run(&format!("{start}{call}{end}\n"));
+            assert_eq!(
+                outcome.exit_code, 1,
+                "{name} {how}\n{}",
+                outcome.output.stderr
+            );
+            let stderr = &outcome.output.stderr;
+            // No refusal calls a result a test that is not one, or names `reg` alone.
+            let tested =
+                name == "test" || name == "anova" || name == "posthoc" || name.ends_with("_test");
+            assert_eq!(
+                stderr.contains("the test `"),
+                tested,
+                "{name} {how}\n{stderr}"
+            );
+            assert!(!stderr.contains("with `reg`"), "{name} {how}\n{stderr}");
+            all.push_str(&format!("== {name}, {how}\n{stderr}\n"));
+        }
+    }
+    // An item of a list of fits that is not one.
+    let outcome = run(&format!("{start}coef_plot([m, m.margins(educ)])\n"));
+    assert_eq!(outcome.exit_code, 1);
+    all.push_str(&format!(
+        "== a list with a result of margins\n{}\n",
+        outcome.output.stderr
+    ));
+    insta::assert_snapshot!("a_result_that_is_not_a_fit", all);
+}
+
 /// What the two functions do at their boundaries, each asserted here with its code and a
 /// phrase of its reason and entered in the validation record as an edge case; the messages
 /// in full are held by the snapshots above.
@@ -525,7 +574,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "the result of a test",
             "let d = frame(y = [1.0, 2.0, 4.0, 3.0])\nd.t_test(y).coef_plot()\n",
             "Z0401",
-            "`coef_plot` draws the coefficients of a fitted model, and a test has none",
+            "`coef_plot` draws the coefficients of a fitted model, and the test `t_test` gives none",
         ),
         (
             "coef_plot",
@@ -539,7 +588,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "the result of a test",
             "let d = frame(y = [1.0, 2.0, 4.0, 3.0])\nd.t_test(y).plot()\n",
             "Z0401",
-            "`plot` draws the coefficients of a fitted model, and a test has none",
+            "`plot` draws the coefficients of a fitted model, and the test `t_test` gives none",
         ),
         (
             "plot of a result",

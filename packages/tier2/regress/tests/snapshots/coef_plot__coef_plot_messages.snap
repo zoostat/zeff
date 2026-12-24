@@ -3,13 +3,13 @@ source: packages/tier2/regress/tests/coef_plot.rs
 expression: all
 ---
 == of_a_test
-error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and a test has none
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the test `t_test` gives none
  --> scripts/main.zeff:2:1
   |
 2 | d.t_test(y).coef_plot()
-  | ^^^^^^^^^^^ the result of a test
+  | ^^^^^^^^^^^ the test `t_test`, no fitted model
   |
-  = help: a test prints its statistic and its p-value. Fit a model with `reg` to plot its coefficients
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
 
 == of_a_frame
 error[Z0401]: `coef_plot` cannot be called on a Frame

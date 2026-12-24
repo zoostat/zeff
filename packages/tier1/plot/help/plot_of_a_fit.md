@@ -60,10 +60,13 @@ intercept alone has nothing to draw and is refused.
 Calling it on the result of a test, which has no figure of its own:
 
 > dataset(wages).t_test(educ, mu: 12).plot()
-error[Z0401]: `plot` draws the coefficients of a fitted model, and a test has none
-  = help: a test prints its statistic and its p-value. Fit a model with `reg` to plot its coefficients
+error[Z0401]: `plot` draws the coefficients of a fitted model, and the test `t_test` gives none
+  = help: a test prints its statistic and its p-value. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`
 
-Draw the data the test is about: `dataset(wages).histogram(educ)`.
+Draw the data the test is about: `dataset(wages).histogram(educ)`. The refusal names what the
+result is, from the method that made it. A result of `margins` or `confusion` is refused too,
+and `plot` of the fitted model draws its coefficients. A plot of a fit's adjusted predictions,
+`prediction_plot`, is planned.
 
 ## Coming from R or Stata
 | m.plot() | modelsummary::modelplot(m) | coefplot |

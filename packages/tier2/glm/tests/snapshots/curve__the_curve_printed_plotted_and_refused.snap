@@ -242,11 +242,11 @@ error[Z0401]: `union` is 2 in a row of `newdata`, and `curve` needs an outcome o
 === let wages = dataset(wages)
 wages.glm(union ~ educ, family: binomial).curve(type: roc).coef_plot() ===
 --- messages ---
-error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and a test has none
+error[Z0401]: `coef_plot` draws the coefficients of a fitted model, and the result of `curve` gives none
  --> scripts/main.zeff:2:1
   |
 2 | wages.glm(union ~ educ, family: binomial).curve(type: roc).coef_plot()
-  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the result of a test
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the result of `curve`, no fitted model
   |
-  = help: a test prints its statistic and its p-value. Fit a model with `reg` to plot its coefficients
+  = help: `curve` gives no coefficients to draw. `plot` and `coef_plot` draw the fitted model itself, as `m.plot()` or `m.coef_plot()` for the fit `m`. `plot` of this result draws the curve itself
 [exit 1]
