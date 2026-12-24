@@ -177,3 +177,13 @@ At 55a5, #450 decided as recommended: a file named as JSON Lines that holds one 
 **For the owner.** Nothing to decide: which methods count as tests is recorded in the decisions, the owner's to overturn.
 
 **Next.** Step 64c, `[engine]` (model 1 · high): a count distribution's quantile at an exact jump (#418). It needs Fable 5.2 at high effort, so the session stops here for the owner to set it.
+
+## 24 December 2026, release 0.11.0, step 64c: a count distribution's quantile at an exact jump
+
+**Done.** The quantile of a count distribution takes the distribution function to reach p within about a thousand roundings of the smaller of p and 1 − p, so `dist.binomial(n: 1, p: 0.5).quantile(0.5)` is 0 and `dist.binomial(n: 10, p: 0.5).quantile(0.376953125)` is 4, as R gives (#418, A1). One rule for the binomial, Poisson, negative binomial and hypergeometric distributions and for truncations and mixtures of them, stated on each page; the known issue entered for 0.3.0 to 0.10.0.
+
+**Green.** Format, both lints, the full routine (4,253 tests in 500 programs; the validation record rebuilt, the four count families and the quantile gaining R's jumps), the house style, the grammar check, the browser side. The fault is the twenty-second of the engine's list of known issues, which `zeff audit` reads. New tests of 2,624 exact jumps, R's quantiles at 207 jumps and beside them (a new reference file), a property and a fault trial of ten faults, all caught. Of 103,981 probabilities checked in exact arithmetic, 9,447 had an answer one too high before and one has now.
+
+**For the owner.** The allowance is 1,024 roundings of the smaller tail, not R's 64 roundings of p, for the two reasons in the decisions: yours to overturn.
+
+**Next.** Step 64d, `[function]` (model 2 · high): `lower` and `upper` on every letter (#418, A2). It needs the second model at high effort, so the session stops here for the owner to set it.

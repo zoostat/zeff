@@ -43,7 +43,7 @@ probabilities and not their logarithms does better there.
 The quantile is the root of that distribution function, searched from the inner quantile at
 F(lower⁻) + p Z, on the lower tail up to one half and on the upper tail beyond. Beside a bound
 that is not zero it is the double nearest the root. For a discrete distribution the interval is
-closed at both ends, so the mass at `lower:` is kept (R's `truncdist` package drops it, since its interval is open below). The quantile is the smallest whole number whose probability at or below is p or more. A discrete distribution keeps the whole numbers of the interval, from the
+closed at both ends, so the mass at `lower:` is kept (R's `truncdist` package drops it, since its interval is open below). The quantile is the smallest whole number whose probability at or below is p or more, within the allowance of a thousand roundings that the count distributions give. A discrete distribution keeps the whole numbers of the interval, from the
 smallest at or above `lower:` to the largest at or below `upper:`. A bound within 1e-7 of a
 whole number counts as that number, as the count distributions read their own argument. With
 `lower: 1e-10, upper: 0.5` the truncation is the single value 0, and with `lower: 0.2` it is

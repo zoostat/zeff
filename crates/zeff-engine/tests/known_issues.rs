@@ -25,7 +25,7 @@ fn the_list_the_engine_carries_is_read() {
     assert_eq!(
         numbers,
         [
-            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
         ]
     );
     assert_eq!(issues[0].functions, ["mad", "skewness", "kurtosis"]);
@@ -179,8 +179,19 @@ fn the_list_the_engine_carries_is_read() {
     assert!(!issues[20].affects_call("import", &["types".to_string()]));
     assert!(!issues[20].affects_call("export", &["na_values".to_string()]));
     assert!(issues[20].affects_version("0.1.0") && issues[20].affects_version("0.10.0"));
-    assert_eq!(issues.len(), 21);
-    // This engine is past all twenty-one: none affects it. A build before its release carries the
+    // The twenty-second: the quantile of a count distribution at a jump of its distribution
+    // function, and a draw with it (release 0.11.0, step 64c), since the families arrived.
+    assert_eq!(issues[21].functions, ["quantile", "draw"]);
+    assert!(issues[21].options.is_empty());
+    assert_eq!(
+        (issues[21].from.as_str(), issues[21].fixed.as_deref()),
+        ("0.3.0", Some("0.11.0"))
+    );
+    assert!(issues[21].affects_call("quantile", &[]));
+    assert!(issues[21].affects_version("0.3.0") && issues[21].affects_version("0.10.0"));
+    assert!(!issues[21].affects_version("0.2.0"));
+    assert_eq!(issues.len(), 22);
+    // This engine is past all twenty-two: none affects it. A build before its release carries the
     // release's corrections and not yet its name (`0.9.0-dev` comes before `0.9.0`), so it is
     // asked as the release it will be.
     let release = zeff_engine::VERSION.split('-').next().expect("a version");

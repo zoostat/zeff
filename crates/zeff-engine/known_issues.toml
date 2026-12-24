@@ -214,3 +214,13 @@ from = "0.1.0"
 fixed = "0.11.0"
 affected_when = "a code of `na_values:` was a whole number beyond 9007199254740992 in size, of sixteen digits or more, and the file held another whole number that rounds to the same Float, as long identifiers that differ in their last digits do; a code such as -99 or 999999999, and a file with no such neighbour, were read right; the note of the import counted the neighbours among the values read as missing"
 document = "From 0.1.0 to 0.10.0, `import` compared a missing-value code"
+
+[[issue]]
+number = 22
+summary = "`quantile` of a count distribution, at a probability that is the distribution function's own value at a count, could give the next count, as `dist.binomial(n: 1, p: 0.5).quantile(0.5)` gave 1 for 0"
+functions = ["quantile", "draw"]
+options = []
+from = "0.3.0"
+fixed = "0.11.0"
+affected_when = "the distribution was `dist.binomial`, `dist.poisson` or `dist.negbinomial`, or a truncation or a mixture of them, and the probability asked was, to about sixteen digits, the distribution function's value at a count, as one half is of a symmetric binomial; a continuous distribution, `dist.hypergeometric`, the quantile of a variable of data and a probability with no jump that close were right; a draw changed only where its uniform number fell that close to a jump"
+document = "From 0.3.0 to 0.10.0, `quantile` of a count distribution at a"

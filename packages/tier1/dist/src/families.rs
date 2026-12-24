@@ -531,8 +531,31 @@ fn hypergeometric_tails(x: f64, successes: f64, failures: f64, draws: f64) -> Ta
     }
 }
 
-/// The smallest whole number k with F(k) ≥ p, found from a start near the mean by widening a
-/// bracket and then halving it, so that a far quantile costs a few dozen evaluations of F.
+/// How many roundings of the smaller of p and 1 − p the distribution function of a count
+/// distribution may stand short of p and still count as reaching it: see [`reaches`].
+const JUMP_ROUNDINGS: f64 = 1024.0;
+
+/// Whether a count distribution's function, of value `lower` at a whole number, reaches `p`
+/// (open decision #418, A1; release 0.11.0, step 64c). The quantile is the smallest whole
+/// number whose distribution function is at or above p, and where p is the function's own
+/// value at a whole number, the computed function may stand a few roundings short of it: of
+/// a fair coin, P(X ≤ 0) is one half and came out a rounding below, so that the quantile at
+/// one half was 1. So the function reaches p where it is within about a thousand roundings
+/// of the smaller of p and 1 − p. Measured against exact arithmetic at every whole number
+/// of 600 small distributions of the four families, the computed function stands up to 141
+/// roundings of p short of the jump wherever both tails are above 1e-10, and up to 276 far
+/// in the lower tail for a binomial of 60 trials or fewer. R's `qbinom` lowers p by 64
+/// roundings of p itself, which is too few for some of these and, beside one, is far more
+/// than the upper tail p leaves, so that the answer moves (the hypergeometric distribution,
+/// release 0.10.0, step 6, which has had this rule since). A function that is not a number
+/// reaches nothing.
+fn reaches(lower: f64, p: f64) -> bool {
+    lower >= p - JUMP_ROUNDINGS * f64::EPSILON * p.min(1.0 - p)
+}
+
+/// The smallest whole number k with F(k) ≥ p, as [`reaches`] reads it, found from a start
+/// near the mean by widening a bracket and then halving it, so that a far quantile costs a
+/// few dozen evaluations of F.
 fn discrete_quantile(d: &Distribution, p: f64, start: f64, upper_bound: f64) -> f64 {
     if p <= 0.0 {
         return 0.0;
@@ -548,7 +571,7 @@ fn discrete_quantile(d: &Distribution, p: f64, start: f64, upper_bound: f64) -> 
         if value.is_nan() {
             undefined.set(true);
         }
-        value
+        reaches(value, p)
     };
     // A start beyond the largest Float (a mean of Inf) is searched from the largest Float.
     let mut k = if start.is_nan() {
@@ -562,7 +585,7 @@ fn discrete_quantile(d: &Distribution, p: f64, start: f64, upper_bound: f64) -> 
     let first_step = (k * zeff_numeric::powi(2.0, -40)).max(1.0);
     // Bracket: lo has F(lo) < p (or lo = -1), hi has F(hi) >= p.
     let (mut lo, mut hi);
-    if f(k) >= p {
+    if f(k) {
         hi = k;
         let mut step = first_step;
         loop {
@@ -571,12 +594,13 @@ fn discrete_quantile(d: &Distribution, p: f64, start: f64, upper_bound: f64) -> 
                 lo = -1.0;
                 break;
             }
-            if f(next) < p {
-                lo = next;
-                break;
-            }
+            let reached = f(next);
             if undefined.get() {
                 return f64::NAN;
+            }
+            if !reached {
+                lo = next;
+                break;
             }
             hi = next;
             step *= 2.0;
@@ -593,12 +617,13 @@ fn discrete_quantile(d: &Distribution, p: f64, start: f64, upper_bound: f64) -> 
                 hi = upper_bound;
                 break;
             }
-            if f(next) >= p {
-                hi = next;
-                break;
-            }
+            let reached = f(next);
             if undefined.get() {
                 return f64::NAN;
+            }
+            if reached {
+                hi = next;
+                break;
             }
             lo = next;
             step *= 2.0;
@@ -606,7 +631,7 @@ fn discrete_quantile(d: &Distribution, p: f64, start: f64, upper_bound: f64) -> 
     }
     if hi.is_infinite() {
         // No whole number a Float can hold reaches p: the quantile is beyond the Floats.
-        if f(f64::MAX) < p || undefined.get() {
+        if !f(f64::MAX) || undefined.get() {
             return if undefined.get() { f64::NAN } else { hi };
         }
         hi = f64::MAX;
@@ -617,13 +642,14 @@ fn discrete_quantile(d: &Distribution, p: f64, start: f64, upper_bound: f64) -> 
         if k <= lo || k >= hi {
             break;
         }
-        if f(k) >= p {
+        let reached = f(k);
+        if undefined.get() {
+            return f64::NAN;
+        }
+        if reached {
             hi = k;
         } else {
             lo = k;
-        }
-        if undefined.get() {
-            return f64::NAN;
         }
     }
     hi
@@ -1035,7 +1061,7 @@ impl<'a> Cut<'a> {
     /// The smallest whole number of the interval whose probability at or below reaches `p`,
     /// searched from `first`.
     fn smallest_with(&self, first: f64, p: f64) -> f64 {
-        let reaches = |k: f64| self.lower_at(k, cdf(self.inner, k)) >= p;
+        let reaches = |k: f64| reaches(self.lower_at(k, cdf(self.inner, k)), p);
         let (bottom, top) = (self.lower, self.upper);
         if bottom > top {
             // An interval with no whole number has no quantile; `dist.truncated` refuses it.
@@ -1440,13 +1466,9 @@ pub fn quantile(d: &Distribution, p: f64) -> f64 {
             };
             let start = mean + sd * special::normal_quantile(p.max(1e-300), false);
             // A symmetric distribution has its distribution function at exactly one half at a
-            // whole number, and a computed one half may fall a rounding short of it. The
-            // probability asked is therefore lowered by about a thousand roundings of the
-            // smaller of p and 1 − p, so that a distribution function that equals p but for its
-            // last bits counts as reaching it. R's `qhyper` lowers p itself by that share,
-            // which near one is far more than the upper tail it leaves and moves the answer.
-            let reached = p - 1024.0 * f64::EPSILON * p.min(1.0 - p);
-            discrete_quantile(d, reached, start.clamp(first, last), last)
+            // whole number, and a computed one half may fall a rounding short of it: the
+            // search allows for that, as for every count distribution ([`reaches`]).
+            discrete_quantile(d, p, start.clamp(first, last), last)
         }
         "binomial" => {
             let (n, q) = (param(params, "n"), param(params, "p"));
@@ -1498,7 +1520,17 @@ fn mixture_quantile(parts: &[(Distribution, f64)], p: f64) -> f64 {
     let mixed = Distribution::Mixture {
         parts: parts.to_vec(),
     };
-    let f = |x: f64| cdf(&mixed, x).lower;
+    // A mixture of count distributions has jumps, and its quantile allows for the rounding
+    // of the distribution function at them, as theirs do ([`reaches`]).
+    let counts = all_discrete(parts);
+    let f = |x: f64| {
+        let value = cdf(&mixed, x).lower;
+        if counts {
+            reaches(value, p)
+        } else {
+            value >= p
+        }
+    };
     let mut lo = f64::INFINITY;
     let mut hi = f64::NEG_INFINITY;
     for (d, _) in parts {
@@ -1510,10 +1542,10 @@ fn mixture_quantile(parts: &[(Distribution, f64)], p: f64) -> f64 {
         return lo;
     }
     // Widen the bracket where a component's quantile does not bound the mixture's.
-    while lo.is_finite() && f(lo) >= p {
+    while lo.is_finite() && f(lo) {
         lo -= (hi - lo).max(1.0);
     }
-    while hi.is_finite() && f(hi) < p {
+    while hi.is_finite() && !f(hi) {
         hi += (hi - lo).max(1.0);
     }
     for _ in 0..200 {
@@ -1521,13 +1553,13 @@ fn mixture_quantile(parts: &[(Distribution, f64)], p: f64) -> f64 {
         if mid <= lo || mid >= hi {
             break;
         }
-        if f(mid) >= p {
+        if f(mid) {
             hi = mid;
         } else {
             lo = mid;
         }
     }
-    if all_discrete(parts) { hi.ceil() } else { hi }
+    if counts { hi.ceil() } else { hi }
 }
 
 fn all_discrete(parts: &[(Distribution, f64)]) -> bool {

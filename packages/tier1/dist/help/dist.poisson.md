@@ -23,6 +23,8 @@ incomplete gamma function Q(k + 1, λ), its own upper tail P(k + 1, λ) computed
 value that is not a whole number counts the events up to the whole number below it. The quantile is
 the smallest k with P(X ≤ k) ≥ p. `quantile(1)` is `Inf`.
 
+The distribution function counts as reaching p when it is within about a thousand roundings of the smaller of p and 1 − p, a relative 2.3e-13. So a p that is the function's own value at a count gives that count, where the last bits of a computed value would otherwise decide. R's `qpois` allows 64 roundings of p.
+
 ## A common mistake
 Giving a mean that is not positive:
 

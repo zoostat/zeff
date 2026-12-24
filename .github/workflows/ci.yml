@@ -573,6 +573,7 @@ jobs:
           Rscript tests/reference/r/edge_datasets.R
           Rscript tests/reference/r/causal_graph.R
           Rscript tests/reference/r/far_quantiles.R
+          Rscript tests/reference/r/jumps.R
           Rscript tests/reference/r/import_codes.R
           Rscript tests/reference/r/ods_read.R
           Rscript tests/reference/r/dta_save.R
@@ -587,7 +588,7 @@ jobs:
         # last bits differ between Linux and macOS; the committed copies are compared within
         # tolerance (tests/reference/r/check_r.py) and the differences are printed.
         run: |
-          for name in maths descriptive special distributions association kernels types design regression fixed_effects event dates time format text text_regex panel running row_number quantile_group distinct suggest_kinds with_outcome aggregate merge reshape tabulate t_test counts wilcoxon kruskal variance iv ar fisher shapiro ks anova tukey posthoc posthoc_level posthoc_games_howell binary separation margins margins_binary curve confusion mcnemar reliability partial residual_plot influence_plot calibration plot_layers edge_datasets causal_graph far_quantiles; do
+          for name in maths descriptive special distributions association kernels types design regression fixed_effects event dates time format text text_regex panel running row_number quantile_group distinct suggest_kinds with_outcome aggregate merge reshape tabulate t_test counts wilcoxon kruskal variance iv ar fisher shapiro ks anova tukey posthoc posthoc_level posthoc_games_howell binary separation margins margins_binary curve confusion mcnemar reliability partial residual_plot influence_plot calibration plot_layers edge_datasets causal_graph far_quantiles jumps; do
             git show HEAD:tests/reference/r/$name.json > /tmp/committed_r_$name.json
             git diff --stat -- tests/reference/r/$name.json
             python3 -I tests/reference/r/check_r.py $name /tmp/committed_r_$name.json tests/reference/r/$name.json || { git diff -- tests/reference/r/$name.json | head -400; exit 1; }

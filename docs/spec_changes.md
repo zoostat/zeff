@@ -2645,3 +2645,7 @@ Open decision #367, taken as recommended at the opening of 0.11.0, as built: its
 ## 24 December 2026 — zeff_language_reference.md, section 11 (the table "Codes numbered while the engine was built", new row Z0423); zeff_open_decisions.md, #314 (release 0.11.0, step 64)
 
 Open decision #314, taken as recommended at the opening of 0.11.0 (option A), as built. A plot parted into more than 200 panels by `facet` is refused under a new code, Z0423, the next free number of its family, as Z0421 was given to `shapiro_test`'s limit. The table of section 11 gains its row. #314 gains a paragraph on how it was built: a row with no value counts as a panel, a grid counts every cell, the count is of the plot's own frame, and the refusal comes before any panel is made.
+
+## 24 December 2026 — zeff_open_decisions.md, #418 (release 0.11.0, step 64c)
+
+Open decision #418, item A1, as built: a paragraph on the allowance the quantile of a count distribution gives at a jump (1,024 roundings of the smaller of p and 1 − p, the rule of `dist.hypergeometric` since 0.10.0, and why not R's 64 roundings of p). No normative text of the two volumes changes: the Language Reference defines the quantile as the smallest value whose distribution function reaches p, and the allowance is how the computed function is read against that definition, stated on the help pages.

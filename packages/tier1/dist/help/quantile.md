@@ -31,6 +31,16 @@ The normal, exponential, uniform and log-normal have a closed form, the normal t
 inverse of the error function. The t, F, chi-square, gamma and beta families use the inverse
 incomplete beta and gamma functions of the kernel.
 
+For a count distribution the quantile is the smallest whole number whose distribution function
+reaches `p`. Where `p` is itself the function's value at a whole number, the computed value may
+fall a few roundings short of it. So the function counts as reaching `p` when it is within about
+a thousand roundings of the smaller of `p` and 1 − `p`, a relative 2.3e-13.
+`dist.binomial(n: 1, p: 0.5).quantile(0.5)` is therefore 0, the smallest count with a
+probability of one half at or below it. `d.quantile(d.cdf(k))` gives back `k` wherever the
+probability of `k` is above that allowance. The same holds for a truncation or a mixture of
+count distributions. R's `qbinom`, `qpois` and `qnbinom` allow 64 roundings of `p`, which is too
+few for some of the jumps tried and, for `p` beside one, more than the upper tail that is left.
+
 ## A common mistake
 Writing the probability as a percentage:
 

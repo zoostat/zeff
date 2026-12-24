@@ -785,6 +785,25 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.11.0
 
+- **A wrong result, corrected.** From 0.3.0 to 0.10.0, `quantile` of a count distribution at a
+  probability that is the distribution function's own value at a count could come out one too
+  high, and `draw`, which is the quantile at a uniform number, with it.
+  `dist.binomial(n: 1, p: 0.5).quantile(0.5)` gave 1 and
+  `dist.binomial(n: 10, p: 0.5).quantile(0.376953125)` gave 5, where the definition on the page,
+  the smallest count whose distribution function reaches p, gives 0 and 4, as R's `qbinom` does.
+  The computed distribution function stood a few units of its last place below p, and the
+  search allowed for nothing. It touched `dist.binomial`, `dist.poisson` and `dist.negbinomial`,
+  and a `dist.truncated` or a `dist.mixture` of them. An analysis is affected only where the
+  probability asked is, to about sixteen digits, the distribution function's value at a count, as
+  one half is of a symmetric binomial: a critical value at 0.05 or 0.975 of a distribution with
+  no jump there was right, and a draw changes only where its uniform number falls that close to
+  a jump. `dist.hypergeometric`, new at 0.10.0, had the allowance from the start. The quantile
+  now takes the distribution function to reach p when it is within about a thousand roundings of
+  the smaller of p and 1 − p, a relative 2.3e-13, and each page says so. Of 103,981 probabilities
+  at and beside the jumps of 600 small distributions, each checked in exact arithmetic, 9,447
+  had an answer one too high before and one has now, a binomial probability of 7e-258. Found by
+  the function-level audit against R (#418) and corrected at step 64c of 0.11.0.
+
 - **A wrong result, corrected.** From 0.1.0 to 0.10.0, `import` compared a missing-value code
   of `na_values:` with a cell as two Floats, and a Float holds about sixteen digits. A code that
   is a long whole number therefore also read as missing every cell that holds another whole

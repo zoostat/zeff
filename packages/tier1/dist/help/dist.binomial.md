@@ -26,6 +26,8 @@ is the regularised incomplete beta function I_{1−p}(n − k, k + 1), its upper
 The quantile is the smallest k with P(X ≤ k) ≥ p, found from the normal approximation by a bracket
 and halving. `quantile(1)` is `n`.
 
+The distribution function counts as reaching p when it is within about a thousand roundings of the smaller of p and 1 − p, a relative 2.3e-13. So a p that is the function's own value at a count gives that count, where the last bits of a computed value would otherwise decide. R's `qbinom` allows 64 roundings of p. `dist.binomial(n: 1, p: 0.5).quantile(0.5)` is 0, as in R.
+
 ## A common mistake
 Giving the probability as a percentage:
 

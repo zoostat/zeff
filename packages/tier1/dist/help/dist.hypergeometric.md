@@ -34,6 +34,8 @@ and keeps its digits however small it is. `cdf` at a value that is not a whole n
 successes up to the whole number below it. The quantile is the smallest k with P(X ≤ k) ≥ p.
 `quantile(0)` and `quantile(1)` are the ends of the range.
 
+The distribution function counts as reaching p when it is within about a thousand roundings of the smaller of p and 1 − p, a relative 2.3e-13. So a p that is the function's own value at a count gives that count: a symmetric distribution has its quantile at one half at the count below the middle.
+
 For a large population the quantile differs from R's, and R is the one in error: its `qhyper`
 adds the probabilities up from the lower end of the range and, by the upper tail, has lost what
 it needs. For a million draws from five hundred million of each kind it gives a million, the end

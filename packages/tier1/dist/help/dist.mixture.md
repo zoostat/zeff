@@ -25,7 +25,7 @@ A `Distribution`. Its methods: `pdf(x)`, `cdf(x, upper:)`, `quantile(p)` and `dr
 The density is Σ pᵢ fᵢ(x) and the distribution function Σ pᵢ Fᵢ(x), its upper tail the same sum of
 the components' upper tails, so that both keep their digits. The quantile is the smallest x with the
 mixed distribution function at or above p, found by halving a bracket set by the components' own
-quantiles. For a discrete mixture it lands on a whole number. A draw spends two uniform numbers of
+quantiles. For a discrete mixture it lands on a whole number, with the allowance of a thousand roundings that the count distributions give at a jump. A draw spends two uniform numbers of
 the stream: the first chooses the component, the second is inverted through it (Engine and Project
 Specification, section 8.3, point 3). The probabilities are normalised by their sum, so a sum off
 by rounding is accepted within 1e-9.
