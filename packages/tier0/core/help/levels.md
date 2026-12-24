@@ -47,21 +47,11 @@ category, base, n_distinct
 >     grade = [2, 1, 3, 2],
 > )
 > levels(category(staff["dept"]))
-HR
-IT
-Sales
+["HR", "IT", "Sales"]
 
 // The levels of a category of the built-in wages, in the order the data gives them.
 > levels(dataset(wages)["industry"])
-Agriculture
-Mining
-Utilities
-Construction
-Manufacturing
-Retail
-Transport
-Finance
-Services
-Education
-Health
-Public administration
+[
+    "Agriculture", "Mining", "Utilities", "Construction", "Manufacturing", "Retail", "Transport", "Finance",
+    "Services", "Education", "Health", "Public administration",
+]

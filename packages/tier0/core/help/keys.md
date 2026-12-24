@@ -29,14 +29,12 @@ is_in, len, unique
 ## Examples
 // The fields of a record, in the order written.
 > keys({mu: 0.0, sd: 1.0})
-mu
-sd
+["mu", "sd"]
 
 // The keys of a mapping, with their own type.
 > let m = [0 => "male", 1 => "female"]
 > keys(m)
-0
-1
+[0, 1]
 
 // Whether a mapping has a key, before reading it.
 > is_in(2, keys(m))

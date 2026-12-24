@@ -1689,10 +1689,11 @@ fn one_category_gives_the_classical_one_way_table() {
         "let f = d.anova(y ~ a)\nlet o = d.anova(y, group: a, equal_var: true)\nf.statistic() - o.statistic()\nf.p_values() - o.p_values()\nf.df()\no.df()",
     );
     assert_eq!(exit, 0, "{stderr}");
-    let lines: Vec<&str> = stdout.lines().collect();
+    let spread = zeff_testkit::spread(&stdout);
+    let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
     assert!(lines[0].parse::<f64>().unwrap().abs() < 1e-12, "{stdout}");
     assert!(lines[1].parse::<f64>().unwrap().abs() < 1e-12, "{stdout}");
-    // `df()` prints its two numbers on two lines.
+    // `df()` is a list of two numbers, read here one to a line.
     assert_eq!(lines.len(), 6, "{stdout}");
     assert_eq!(lines[2..4], lines[4..6], "{stdout}");
     assert_eq!(lines[2..4], ["2", "9"], "{stdout}");
@@ -1899,7 +1900,8 @@ fn the_methods_of_the_result_read_the_whole_model_and_estimates_reads_the_terms(
         "let t = d.anova(y ~ a * b + x)\nt.statistic()\nt.df()\nt.n_obs()\nt.estimates().n_rows()",
     );
     assert_eq!(exit, 0, "{stderr}");
-    let lines: Vec<&str> = stdout.lines().collect();
+    let spread = zeff_testkit::spread(&stdout);
+    let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
     assert_eq!(lines[1], "6", "{stdout}");
     assert_eq!(lines[2], "5", "{stdout}");
     assert_eq!(lines[3], "12", "{stdout}");

@@ -48,7 +48,9 @@ fn prints(script: &str) -> String {
     let outcome = run(script);
     assert_eq!(outcome.exit_code, 0, "{script}:\n{}", outcome.output.stderr);
     assert_eq!(outcome.output.stderr, "", "{script}: no message expected");
-    outcome.output.stdout
+    // A printed list spread into its items one to a line (`zeff_testkit::spread`): these tests
+    // compare values, and the layout of a list is held where printing is tested.
+    zeff_testkit::spread_text(&outcome.output.stdout)
 }
 
 // ----- #343: an error of reading a body comes before any check of its type -----

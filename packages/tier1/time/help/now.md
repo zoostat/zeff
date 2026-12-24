@@ -71,5 +71,4 @@ note[W0703]: now() read the clock: 2026-11-01T09:30:00 (line 3)
 > [hour(at), minute(at)]
 note[W0703]: now() read the clock: 2026-11-01T09:30:00 (line 4)
   = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read
-9
-30
+[9, 30]

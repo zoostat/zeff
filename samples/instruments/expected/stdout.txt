@@ -50,8 +50,7 @@ instrumented: training
 instruments: offer
 Kleibergen–Paap F 747.81, effective F 747.81 (critical value 23.11)
 effect of the course: 4.603103
-3.899047
-5.307159
+[3.899047, 5.307159]
 first stage: training ~ age + offer, fe: site
 
   term    estimate   std.error   t value   p value   95% CI

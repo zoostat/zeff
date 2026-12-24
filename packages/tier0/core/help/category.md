@@ -86,9 +86,7 @@ levels, base, to, type_of
 >     grade = [2, 1, 3, 2],
 > )
 > levels(category(staff["dept"]))
-HR
-IT
-Sales
+["HR", "IT", "Sales"]
 
 // Levels named in their order, and ordered, on a variable inside `add`.
 > let s = staff.add(grade = category(grade, levels: [1, 2, 3], ordered: true))

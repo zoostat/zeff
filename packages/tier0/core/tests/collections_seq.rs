@@ -171,7 +171,7 @@ fn where_zeff_departs_from_r_it_says_so() {
     // And the same call with the step that counts down gives R's values.
     let out = run("seq(5, 1, step: -1)\n");
     assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
-    assert_eq!(out.output.stdout, "5\n4\n3\n2\n1\n");
+    assert_eq!(out.output.stdout, "[5, 4, 3, 2, 1]\n");
 }
 
 /// What `any` and `all` are told of a list that holds no Bool, by the exit code, the code and

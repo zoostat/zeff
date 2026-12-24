@@ -136,6 +136,4 @@ frame: 0 rows × 4 variables
 note: no row kept: the result is empty (line 2)
 
 > p_adjust([0.01, 0.04, 0.03])
-0.03
-0.06
-0.06
+[0.03, 0.06, 0.06]

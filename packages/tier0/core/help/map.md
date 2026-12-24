@@ -50,18 +50,13 @@ filter, reduce, seq, len
 ## Examples
 // A function written where it is used.
 > map([1, 2, 3], fn(i) i * 2)
-2
-4
-6
+[2, 4, 6]
 
 // Over a sequence, with a binding in sight.
 > let k = 4
 > map(seq(1, k - 1), fn(i) i / k)
-0.25
-0.5
-0.75
+[0.25, 0.5, 0.75]
 
 // A function by its name.
 > map(["b", "a"], len)
-1
-1
+[1, 1]

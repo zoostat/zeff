@@ -154,7 +154,7 @@ fn add_defines_variables_left_to_right_and_replaces_with_a_note() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "id\nwage\nhours\nname\npay\ndouble\nyear\nflag\nwho\n\
+        "[\"id\", \"wage\", \"hours\", \"name\", \"pay\", \"double\", \"year\", \"flag\", \"who\"]\n\
          Column<Float>: 3 values\n936\n665\nNA\n\
          Column<Float>: 3 values\n2.34\n1.9\n3.12\n\
          Column<Int>: 3 values\n45\n40\nNA\n\
@@ -212,7 +212,7 @@ fn update_changes_values_where_asked_and_keeps_the_type() {
     let (code, stdout, stderr) =
         go("let w = import(\"data/wages.csv\")\nw.update(hours = 0).variables()\n");
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "id\nwage\nhours\nname\n");
+    assert_eq!(stdout, "[\"id\", \"wage\", \"hours\", \"name\"]\n");
 }
 
 #[test]

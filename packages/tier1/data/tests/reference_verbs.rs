@@ -241,7 +241,8 @@ fn select_drop_and_rename_agree_with_r_on_both_files() {
         }
         let (code, stdout, stderr) = go(&script);
         assert_eq!(code, 0, "{call} on {dataset}: {stderr}");
-        let mut lines = stdout.lines();
+        let spread = zeff_testkit::spread(&stdout);
+        let mut lines = spread.iter().map(String::as_str);
         let check = zeff_validation::check(function, REFERENCE, dataset);
         check.same(
             &format!("{call}: the rows"),
@@ -302,7 +303,8 @@ fn add_agrees_with_r_on_both_files() {
         script.push_str(&print_every_value("t", "wage", rows));
         let (code, stdout, stderr) = go(&script);
         assert_eq!(code, 0, "{dataset}: {stderr}");
-        let mut lines = stdout.lines();
+        let spread = zeff_testkit::spread(&stdout);
+        let mut lines = spread.iter().map(String::as_str);
         let check = zeff_validation::check("add", REFERENCE, dataset);
         check.same(
             "the rows after six definitions",
@@ -415,7 +417,8 @@ fn update_agrees_with_r_on_both_files() {
             );
             let (code, stdout, stderr) = go(&script);
             assert_eq!(code, 0, "{call} on {dataset}: {stderr}");
-            let mut lines = stdout.lines();
+            let spread = zeff_testkit::spread(&stdout);
+            let mut lines = spread.iter().map(String::as_str);
             assert_eq!(whole(lines.next()), rows, "{call} on {dataset}");
             let before = take_values(&mut lines, rows);
             let after = take_values(&mut lines, rows);
@@ -470,7 +473,8 @@ fn value_labels_agree_with_the_factor_r_makes_on_both_files() {
         );
         let (code, stdout, stderr) = go(&script);
         assert_eq!(code, 0, "{call} on {dataset}: {stderr}");
-        let mut lines = stdout.lines();
+        let spread = zeff_testkit::spread(&stdout);
+        let mut lines = spread.iter().map(String::as_str);
         let check = zeff_validation::check("label", REFERENCE, dataset);
         let levels = up_to_the_rule(&mut lines);
         check.same(

@@ -21,16 +21,10 @@ it, and takes their values with it.
 > let w = dataset(wages)
 > let fits = map([2014, 2016, 2018], fn(y) w.where(year == y).reg(wage ~ educ))
 > map(fits, fn(f) f.coef(educ))
-1
-4
-9
-16
-3
-4
+[1, 4, 9, 16]
+[3, 4]
 10
-1.54341
-1.386544
-1.524609
+[1.54341, 1.386544, 1.524609]
 
 ## Rules worth knowing
 - A function written in place is one expression, with no braces and no types: its parameters take their types from the list.

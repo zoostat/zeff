@@ -230,8 +230,7 @@ e.ci(female) ===
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) margins: g, average marginal effects
 0.0004875902
--0.001753614
-0.02505858
+[-0.001753614, 0.02505858]
 --- messages ---
 [exit 0]
 

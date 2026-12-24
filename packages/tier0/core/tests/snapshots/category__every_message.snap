@@ -143,8 +143,7 @@ error[Z0401]: `level` of `base` must be a Str, but this is an Int
 
 > let w = dataset(wages).head(12)
 levels(category(w["industry"], levels: ["Retail", "Mining"]))
-Retail
-Mining
+["Retail", "Mining"]
 warning[W0203]: 5 values are none of the levels given and became NA: "Manufacturing", "Public administration" (line 2)
   = help: add the value to `levels:`, or recode it first. `is_missing` finds the NA afterwards
 [exit 0]

@@ -2,24 +2,10 @@
 source: packages/tier1/data/tests/look.rs
 expression: stdout
 ---
-c1
-c2
-c3
-c4
-c5
-c6
-c7
-c8
-c9
-c10
-c11
-c12
-c13
-c14
-c15
-c16
-c17
-c18
-c19
-c20
-… and 3 more items
+[
+    "variable_number_1", "variable_number_2", "variable_number_3", "variable_number_4", "variable_number_5",
+    "variable_number_6", "variable_number_7", "variable_number_8", "variable_number_9", "variable_number_10",
+    "variable_number_11", "variable_number_12", "variable_number_13", "variable_number_14", "variable_number_15",
+    "variable_number_16", "variable_number_17", "variable_number_18", "variable_number_19", "variable_number_20",
+    … and 3 more items
+]

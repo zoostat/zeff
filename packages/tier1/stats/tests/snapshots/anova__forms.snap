@@ -174,8 +174,7 @@ eta squared = 0.033
 decision at α = 0.05: fail to reject H0 (p = 0.094)
 classical F over 12 groups on the pooled within-group variance. Eta squared = SS between / SS total
 31.60117
-11
-3489.38
+[11, 3489.38]
 0.01856029
 frame: 2 rows × 9 variables
 

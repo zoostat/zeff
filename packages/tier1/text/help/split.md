@@ -52,15 +52,11 @@ join, extract, replace, contains
 ## Examples
 // Pieces between commas.
 > split("a,b,c", ",")
-a
-b
-c
+["a", "b", "c"]
 
 // The separator is a regular expression: any run of white space.
 > split("one  two three", r"\s+")
-one
-two
-three
+["one", "two", "three"]
 
 // The empty piece after a trailing separator is kept: three pieces.
 > len(split("a,b,", ","))

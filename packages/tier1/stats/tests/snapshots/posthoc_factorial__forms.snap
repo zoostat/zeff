@@ -292,8 +292,7 @@ ci: 95%
   low − high   -1.733   0.848
   mid − high   -0.737   1.487
 1.725829
-2
-9
+[2, 9]
 0.2320433
 NA
 posthoc: Bonferroni, dose, gain ~ dose * diet + age

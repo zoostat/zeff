@@ -108,6 +108,5 @@ d: 2 rows × 2 variables
 // A list is a block too, and the plain value after it begins a new line.
 > print("Scores", [1, 2.5], "done")
 Scores
-1
-2.5
+[1, 2.5]
 done

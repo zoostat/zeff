@@ -104,7 +104,8 @@ fn expect_zero_differences(function: &str, dataset: &str, script: &str, frame: &
     let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{what}: {stderr}");
     let names = names_of(frame);
-    let mut lines = stdout.lines();
+    let spread = zeff_testkit::spread(&stdout);
+    let mut lines = spread.iter().map(String::as_str);
     assert_eq!(
         lines.next(),
         Some("0"),
@@ -370,7 +371,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "2\n2\n0\nfirm\nyear\nsales\nfirm\nsales_2010\nfirm\n"
+        "2\n2\n0\n[\"firm\", \"year\", \"sales\"]\n[\"firm\", \"sales_2010\"]\n[\"firm\"]\n"
     );
     edge("append of a frame").edge(
         "a frame of no rows above, below, or both",

@@ -106,9 +106,16 @@ fn keep_true_gives_every_state_in_order() {
         "{NEWTON}let path = iterate(start: {{x: 1.0}}, step: newton, args: {{a: 9.0}}, done: close, keep: true)\npath\n"
     ));
     assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
-    // A list of records prints one record per line: the starting state, then one line for
-    // each pass (open decision #275: the list begins with the starting state, as a path does).
-    let lines: Vec<&str> = out.output.stdout.lines().collect();
+    // The list begins with the starting state, then a state for each pass (open decision #275:
+    // the list begins with the starting state, as a path does). It prints in brackets, read
+    // here one record to a line.
+    assert!(
+        out.output.stdout.starts_with("[{x: 1}, {x: 5}, "),
+        "{}",
+        out.output.stdout
+    );
+    let spread = zeff_testkit::spread(&out.output.stdout);
+    let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
     assert_eq!(lines[0], "{x: 1}", "{:?}", lines);
     assert_eq!(lines[1], "{x: 5}", "{:?}", lines);
     let passes = lines.len() - 1;
@@ -172,7 +179,7 @@ fn without_done_a_kept_path_has_the_start_and_max_states_more() {
     assert_eq!(out.output.stderr, "");
     assert_eq!(
         out.output.stdout,
-        "{t: 0, x: 0}\n{t: 1, x: 1}\n{t: 2, x: 1.5}\n{t: 3, x: 1.75}\n{t: 4, x: 1.875}\n5\n0\n1.875\n"
+        "[{t: 0, x: 0}, {t: 1, x: 1}, {t: 2, x: 1.5}, {t: 3, x: 1.75}, {t: 4, x: 1.875}]\n5\n0\n1.875\n"
     );
     stored("a kept path of fixed length").agreed(
         "the starting state and the four after it, 0, 1, 1.5, 1.75 and 1.875",

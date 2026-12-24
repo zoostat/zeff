@@ -38,7 +38,11 @@ fn every_dataset_gives_its_rows_its_variables_and_their_names() {
             want.push_str(column);
             want.push('\n');
         }
-        assert_eq!(outcome.output.stdout, want, "{name}");
+        assert_eq!(
+            zeff_testkit::spread_text(&outcome.output.stdout),
+            want,
+            "{name}"
+        );
         // For the validation record: the rows are the reference's. The count of the variables
         // and their names are read here from the file's own header; R holds them for two of
         // the files, and the test below compares with it.
@@ -66,7 +70,8 @@ fn the_rows_the_variables_and_their_names_agree_with_r() {
             "let d = import(\"data/{name}.csv\")\nd.n_rows()\nd.n_cols()\nd.variables()\n"
         ));
         assert_eq!(code, 0, "{name}: {stderr}");
-        let mut lines = stdout.lines();
+        let spread = zeff_testkit::spread(&stdout);
+        let mut lines = spread.iter().map(String::as_str);
         let record = |function: &str| zeff_validation::check(function, "r/frames.json", name);
         record("n_rows").same(
             "the rows",
@@ -96,7 +101,7 @@ fn a_frame_of_no_rows_and_a_frame_of_one() {
     let (code, stdout, _) =
         go("let d = import(\"data/empty.csv\")\nd.n_rows()\nd.n_cols()\nd.variables()\n");
     assert_eq!(code, 0);
-    assert_eq!(stdout, "0\n2\nx\ny\n");
+    assert_eq!(stdout, "0\n2\n[\"x\", \"y\"]\n");
     for (function, outcome) in [
         ("n_rows", "0"),
         ("n_cols", "2, the names of the header"),
@@ -120,19 +125,19 @@ fn names_are_the_frames_own() {
     assert_eq!(code, 0);
     assert_eq!(
         stdout,
-        "Gross Sales (total)\nx y\n`case`\n日本語\n1st\nWage\nwage_2\n"
+        "[\"Gross Sales (total)\", \"x y\", \"`case`\", \"日本語\", \"1st\", \"Wage\", \"wage_2\"]\n"
     );
     let (code, stdout, _) = go("import(\"data/awkward_names.csv\", names: snake).variables()\n");
     assert_eq!(code, 0);
     assert_eq!(
         stdout,
-        "gross_sales_total\nx_y\ncase\nv4\nx1st\nwage\nwage_2\n"
+        "[\"gross_sales_total\", \"x_y\", \"case\", \"v4\", \"x1st\", \"wage\", \"wage_2\"]\n"
     );
     let (code, stdout, stderr) = go(
         "let d = frame(wage = [23.4, 19.0], `Gross Sales` = [1, 2])\nd.n_rows()\nd.n_cols()\nd.variables()\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "2\n2\nwage\nGross Sales\n");
+    assert_eq!(stdout, "2\n2\n[\"wage\", \"Gross Sales\"]\n");
     assert_eq!(stderr, "");
     let edge = zeff_validation::check("variables", "functions.json", "edge cases");
     edge.edge(
@@ -162,15 +167,19 @@ fn the_results_are_values_a_script_can_use() {
         "let wages = import(\"data/wages.csv\")\nlet n = wages.n_rows()\nprint(n, wages.n_cols(), wages.variables())\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    // The two counts share a line; the list of names is a block (release 0.8.0, step 8p).
-    assert_eq!(stdout, "3 4\nid\nwage\nhours\nname\n");
+    // The two counts share a line; the list of names is a block (release 0.8.0, step 8p), in
+    // brackets from release 0.11.0 (open decision #334).
+    assert_eq!(stdout, "3 4\n[\"id\", \"wage\", \"hours\", \"name\"]\n");
 }
 
 // ----- the printed list -----
 
 #[test]
 fn a_long_list_of_variables_prints_twenty_then_the_count() {
-    let columns: Vec<String> = (1..=23).map(|i| format!("c{i} = [1]")).collect();
+    // Names long enough that the list does not fit one line of the page.
+    let columns: Vec<String> = (1..=23)
+        .map(|i| format!("variable_number_{i} = [1]"))
+        .collect();
     let (code, stdout, stderr) = go(&format!("frame({}).variables()\n", columns.join(", ")));
     assert_eq!(code, 0, "{stderr}");
     insta::assert_snapshot!("long_variables", stdout);
@@ -184,8 +193,14 @@ fn a_long_list_of_variables_prints_twenty_then_the_count() {
         "the list as printed: twenty names, then the count of the rest",
         1,
     );
-    assert_eq!(stdout.lines().count(), 21, "{stdout}");
-    assert_eq!(stdout.lines().last(), Some("… and 3 more items"));
+    let names = zeff_testkit::spread(&stdout);
+    assert_eq!(names.len(), 21, "{stdout}");
+    assert_eq!(names[19], "variable_number_20", "{stdout}");
+    assert_eq!(names.last().map(String::as_str), Some("… and 3 more items"));
+    assert!(
+        stdout.starts_with("[\n") && stdout.ends_with("\n]\n"),
+        "{stdout}"
+    );
     zeff_validation::check("variables", zeff_validation::STORED, "edge cases").edge(
         "more than twenty variables, printed",
         "twenty names, then `… and 3 more items`",
@@ -248,7 +263,7 @@ proptest! {
             want.push_str(name);
             want.push('\n');
         }
-        prop_assert_eq!(stdout, want);
+        prop_assert_eq!(zeff_testkit::spread_text(&stdout), want);
         prop_assert_eq!(stderr, "");
     }
 }

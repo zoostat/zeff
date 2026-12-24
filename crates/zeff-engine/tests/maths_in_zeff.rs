@@ -31,7 +31,9 @@ fn prints(script: &str) -> String {
     let out = run(script);
     assert_eq!(out.exit_code, 0, "{script}:\n{}", out.output.stderr);
     assert_eq!(out.output.stderr, "", "{script}: no message expected");
-    out.output.stdout
+    // A printed list spread into its items one to a line (`zeff_testkit::spread`): these tests
+    // compare values, and the layout of a list is held where printing is tested.
+    zeff_testkit::spread_text(&out.output.stdout)
 }
 
 #[test]
@@ -185,9 +187,10 @@ proptest! {
             scalars("inv_logit")
         ));
         prop_assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
-        let lines: Vec<&str> = out.output.stdout.lines().collect();
+        let spread = zeff_testkit::spread(&out.output.stdout);
+        let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
         let n = xs.len();
-        // Column header, n values, n scalars; twice.
+        // Column header, n values, n scalars (a list spread into its items); twice.
         prop_assert_eq!(lines.len(), 2 * (n + 1) + 2 * n);
         prop_assert_eq!(&lines[1..=n], &lines[n + 1..2 * n + 1]);
         prop_assert_eq!(&lines[2 * n + 2..3 * n + 2], &lines[3 * n + 2..4 * n + 2]);

@@ -150,10 +150,8 @@ ci: 95%
   educ           0.0733    0.0787
   exper          0.0211    0.0229
   female        -0.1455   -0.1203
-0.07333316
-0.07868333
-0.07376328
-0.07825322
+[0.07333316, 0.07868333]
+[0.07376328, 0.07825322]
 ci: 99.9%
 
   term            lower     upper
@@ -210,8 +208,7 @@ f.summary(standardized: true, fit_measures: true)
 (intercept) => 0.03746171
 educ => 0.002703041
 female => 0.01324795
-0.04921397
-0.05981297
+[0.04921397, 0.05981297]
 0.001408847
 reg: log(wage) ~ educ + female
 N = 18,167 (245 rows dropped for NA in model variables)

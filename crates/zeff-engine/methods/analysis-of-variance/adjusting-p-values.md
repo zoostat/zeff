@@ -19,14 +19,8 @@ applies the same methods to the comparisons after an analysis of variance.
 ## Example
 > p_adjust([0.012, 0.030, 0.041, 0.20])
 > p_adjust([0.012, 0.030, 0.041, 0.20], method: bh)
-0.048
-0.09
-0.09
-0.2
-0.048
-0.05466667
-0.05466667
-0.2
+[0.048, 0.09, 0.09, 0.2]
+[0.048, 0.05466667, 0.05466667, 0.2]
 
 ## What it uses
 p_adjust method:

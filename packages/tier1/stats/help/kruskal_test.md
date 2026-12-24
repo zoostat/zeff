@@ -135,5 +135,5 @@ chi-squared approximation over 2 groups, ranks averaged over ties and the tie co
 > k.df()
 > k.p_values()
 0.7714286
-2
+[2]
 0.6799648

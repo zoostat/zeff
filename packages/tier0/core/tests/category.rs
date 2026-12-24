@@ -47,8 +47,10 @@ fn strings(value: &Json) -> Vec<String> {
         .collect()
 }
 
+/// The lines a script printed, a printed list spread into its items one to a line
+/// (`zeff_testkit::spread`), since what is compared is the values and not the layout.
 fn lines(text: &str) -> Vec<String> {
-    text.lines().map(str::to_string).collect()
+    zeff_testkit::spread(text)
 }
 
 /// The file R's factors, codes and levels were written to.
@@ -199,7 +201,7 @@ fn base_puts_the_chosen_level_first_and_leaves_the_rest_in_their_order() {
     assert_eq!(stderr, "");
     assert_eq!(
         stdout,
-        "a\nb\nc\nc\na\nb\nColumn<Int>: 4 values\n3\n2\n1\n2\na\nb\nc\n"
+        "[\"a\", \"b\", \"c\"]\n[\"c\", \"a\", \"b\"]\nColumn<Int>: 4 values\n3\n2\n1\n2\n[\"a\", \"b\", \"c\"]\n"
     );
     let stored = zeff_validation::check("base", zeff_validation::STORED, "the texts b, a, c, a");
     stored.agreed(

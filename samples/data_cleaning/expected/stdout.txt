@@ -65,9 +65,7 @@ mean: wage by region
   Köln         6462.992
   Málaga       5594.079
   Zürich       7246.524
-24.81782
-40.33262
-65.99334
+[24.81782, 40.33262, 65.99334]
 workers: 319 regions: 5 median hourly wage: 40.33262
 sleep: 20 rows × 3 variables
 

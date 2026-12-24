@@ -158,11 +158,11 @@ fn counted(cells: [u64; 4]) -> String {
     )
 }
 
-/// What a script prints of a number, read back.
+/// What a script prints of a number, read back, a printed list read item by item.
 fn printed(script: &str) -> Vec<f64> {
     let (exit, stdout, stderr) = go(script);
     assert_eq!(exit, 0, "{script}\n{stderr}");
-    stdout
+    zeff_testkit::spread_text(&stdout)
         .split_whitespace()
         .map(|word| word.parse().unwrap())
         .collect()

@@ -74,8 +74,7 @@ ci: 95%
 
 // One term at another level, as its two limits.
 > m.ci(term: educ, level: 0.9)
-0.07376328
-0.07825322
+[0.07376328, 0.07825322]
 
 // DeLong's interval for the area under an ROC curve.
 > let g = dataset(wages).glm(union ~ educ + exper + female, family: binomial)

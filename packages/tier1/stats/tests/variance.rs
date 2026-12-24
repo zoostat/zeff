@@ -345,13 +345,24 @@ fn the_three_tests_agree_with_r_on_the_two_datasets() {
         }
         let (code, stdout, stderr) = go(&script);
         assert_eq!(code, 0, "{key}\n{stderr}");
-        assert_eq!(stdout, expected, "{key}\n{script}\n{stderr}");
+        // Each `df()` is a list, read here one number to a line.
+        assert_eq!(
+            zeff_testkit::spread_text(&stdout),
+            expected,
+            "{key}\n{script}\n{stderr}"
+        );
         // The record, under the shipped dataset: the counts as printed, and each figure as far
         // from R's as its ratio to it stands from one.
         let dataset = if frame == wages { "wages" } else { "firms" };
         let record = zeff_validation::check("variance_test", REFERENCE, dataset);
         let of_method = |method: &str| zeff_validation::check(method, REFERENCE, dataset);
-        for ((got, want), what) in stdout.lines().zip(expected.lines()).zip(&counts) {
+        let spread = zeff_testkit::spread(&stdout);
+        for ((got, want), what) in spread
+            .iter()
+            .map(String::as_str)
+            .zip(expected.lines())
+            .zip(&counts)
+        {
             if let Some((method, what)) = what {
                 record.same(what, got, want);
                 of_method(method).same(&format!("variance_test, {what}"), got, want);
@@ -359,7 +370,10 @@ fn the_three_tests_agree_with_r_on_the_two_datasets() {
         }
         let (code, stdout, stderr) = go(&ratios);
         assert_eq!(code, 0, "{key}\n{stderr}");
-        let printed: Vec<f64> = stdout.lines().map(|l| l.trim().parse().unwrap()).collect();
+        let printed: Vec<f64> = zeff_testkit::spread(&stdout)
+            .iter()
+            .map(|l| l.trim().parse().unwrap())
+            .collect();
         assert_eq!(printed.len(), measured.len(), "{key}\n{stdout}");
         for (ratio, (method, what, want, relative)) in printed.iter().zip(&measured) {
             record.close(what, ratio * want, *want, *relative, 0.0);
@@ -546,7 +560,7 @@ fn a_group_of_exactly_two_values_is_enough() {
         "let d = frame(x = [1, 3, 2, 5, 9, 4, 4.5, 7, 8], g = [1, 1, 2, 2, 2, 3, 3, 3, 3])\nlet b = d.variance_test(x, group: g, method: bartlett)\nprint(abs(b.statistic() - 1.08436438663089) < 1e-12)\nprint(abs(b.p_values() - 0.581477969538514) < 1e-12)\nprint(b.df())\nlet l = d.variance_test(x, group: g)\nprint(abs(l.statistic() - 0.706013363028953) < 1e-12)\nprint(abs(l.p_values() - 0.53044800612945) < 1e-12)\n",
     );
     assert_eq!(exit, 0, "{stderr}");
-    assert_eq!(stdout, "true\ntrue\n2\ntrue\ntrue\n", "{stdout}{stderr}");
+    assert_eq!(stdout, "true\ntrue\n[2]\ntrue\ntrue\n", "{stdout}{stderr}");
     zeff_validation::check("variance_test", REFERENCE, "edge cases").edge(
         "a group of exactly two values",
         "Bartlett's test and Levene's both stand, within 1e-12 of R's values",

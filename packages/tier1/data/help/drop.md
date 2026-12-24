@@ -56,9 +56,8 @@ frame: 3 rows × 3 variables
 
 // Several, in a list.
 > firms.drop([industry, founded]).variables()
-firm
-size
+["firm", "size"]
 
 // A range, by position.
 > firms.drop(industry..founded).variables()
-firm
+["firm"]

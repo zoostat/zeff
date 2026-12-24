@@ -620,7 +620,11 @@ fn bins_agree_with_r_cut_and_its_labels() {
             .iter()
             .map(|l| l.as_str().unwrap())
             .collect();
-        assert_eq!(stdout, format!("0\n{}\n", levels.join("\n")), "{name}");
+        assert_eq!(
+            zeff_testkit::spread_text(&stdout),
+            format!("0\n{}\n", levels.join("\n")),
+            "{name}"
+        );
         let outside = case["outside"].as_i64().unwrap();
         let expected = match outside {
             0 => None,
@@ -650,10 +654,11 @@ fn bins_agree_with_r_cut_and_its_labels() {
     }
 }
 
-/// The values a script prints, one to a line, with its exit code and its messages.
+/// The values a script prints, one to a line, a printed list spread into its items
+/// (`zeff_testkit::spread`), with its exit code and its messages.
 fn printed(script: &str) -> (i32, Vec<String>, String) {
     let (code, stdout, stderr) = go(script);
-    (code, stdout.lines().map(str::to_string).collect(), stderr)
+    (code, zeff_testkit::spread(&stdout), stderr)
 }
 
 /// What the three functions do at the edges, each asserted value by value and entered in

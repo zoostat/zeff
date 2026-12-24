@@ -314,8 +314,7 @@ ci: 95%
   site=1 − site=3   -1.106   1.146
   site=2 − site=3   -0.790   1.600
 0.5600733
-2
-11
+[2, 11]
 0.586633
 NA
 posthoc: Bonferroni, s by site

@@ -89,7 +89,7 @@ fn a_function_gives_the_same_result_whatever_the_variables_are_called() {
     // 4.75 and 6.25; max 9 and 8; mean(x * 2) and mean(x * 4), 7.5 and 15; two rows of 2015.
     assert_eq!(
         plain.output.stdout,
-        "1\n2\n4.75\n6.25\n9\n8\n4\n7.5\n15\n2\n"
+        "1\n2\n[4.75, 6.25]\n9\n8\n4\n[7.5, 15]\n2\n"
     );
     let named = run(&format!("{FUNCTIONS}{NAMED}{CALLS}"));
     assert_eq!(named.exit_code, 0, "{}", named.output.stderr);

@@ -31,7 +31,9 @@ fn prints(script: &str) -> String {
     let out = run(script);
     assert_eq!(out.exit_code, 0, "{script}:\n{}", out.output.stderr);
     assert_eq!(out.output.stderr, "", "{script}: no message expected");
-    out.output.stdout
+    // A printed list spread into its items one to a line (`zeff_testkit::spread`): these tests
+    // compare values, and the layout of a list is held where printing is tested.
+    zeff_testkit::spread_text(&out.output.stdout)
 }
 
 fn error_code(script: &str) -> String {
@@ -225,7 +227,8 @@ proptest! {
             "let xs = {list}\nsorted(xs)\nequal(unique(unique(xs)), unique(xs))\nequal(xs, xs)\nis_in({x}, xs)\nis_in({x}, unique(xs))\nequal(sorted(xs, desc: true), reversed(sorted(xs)))\n"
         ));
         prop_assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
-        let lines: Vec<&str> = out.output.stdout.lines().collect();
+        let spread = zeff_testkit::spread(&out.output.stdout);
+        let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
         let n = xs.len();
         let sorted_lines = &lines[..n];
         // A permutation: the same multiset, written as Ints and NA.

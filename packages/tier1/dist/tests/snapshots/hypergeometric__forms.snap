@@ -3,38 +3,14 @@ source: packages/tier1/dist/tests/hypergeometric.rs
 expression: "format!(\"{stdout}{stderr}\")"
 ---
 hypergeometric distribution: successes = 10, failures = 7, draws = 8
-0
-0.0004113534
-0.00185109
-0
-0
-0
-0
-0
-0.0004113534
-0.4193747
-1
-1
-1
-0
-1
-5
-8
-NA
-NA
-NA
-1
-1
-0
-1
-0
-0
-1
-0
-4
-1
-0
-9
+[0, 0.0004113534, 0.00185109, 0, 0, 0]
+[0, 0, 0.0004113534, 0.4193747, 1, 1, 1, 0]
+[1, 5, 8]
+[NA, NA, NA]
+[1, 1, 0]
+[1, 0, 0]
+[1, 0, 4]
+[1, 0, 9]
 1
 Column<Int>: 6 values
 6
@@ -52,20 +28,11 @@ frame: 4 rows × 3 variables
   3   NA             NA             NA
   4    8     0.00185109              1
 hypergeometric distribution: successes = 10, failures = 7, draws = 8, truncated to [4, 6]
-0
-0.3571429
-0.7857143
-5
-1
-0.1532795
-0.4051434
-3
+[0, 0.3571429, 0.7857143, 5, 1]
+[0.1532795, 0.4051434, 3]
 Column<Int>: 4 values
 7
 7
 2
 3
-0.0007982836
-0.02275009
-0.02264227
-500979
+[0.0007982836, 0.02275009, 0.02264227, 500979]

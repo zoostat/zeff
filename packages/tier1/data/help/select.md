@@ -66,9 +66,7 @@ frame: 2 rows × 1 variable
 
 // A range: every variable from one to another, by position.
 > firms.select(industry..founded).variables()
-industry
-size
-founded
+["industry", "size", "founded"]
 
 // The variables of an analysis, taken from a wider frame.
 > dataset(wages).select([worker, year, wage, educ]).head(3)

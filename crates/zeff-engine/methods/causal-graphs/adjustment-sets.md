@@ -22,7 +22,7 @@ so and what to consider instead.
 >     age -> productivity
 > }
 > study.adjustment_sets(exposure: training, outcome: productivity)
-{ age }
+[{ age }]
 
 ## What it uses
 adjustment_sets type:

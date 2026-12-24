@@ -790,7 +790,7 @@ fn a_count_distribution_truncated_beside_a_whole_number_answers_instead_of_faili
     );
     assert_eq!(code, 0, "{stderr}");
     let zeros = "Column<Int>: 2 values\n0\n0\n";
-    assert_eq!(out, format!("0\n0\n0\n1\n1\n{zeros}0\n{zeros}{zeros}"));
+    assert_eq!(out, format!("[0, 0, 0, 1, 1]\n{zeros}0\n{zeros}{zeros}"));
     edge(
         &["dist.truncated"],
         "dist.truncated(dist.poisson(lambda: 3), lower: 1e-10, upper: 0.5): the only whole number kept, 0, lies a hair below the lower bound",

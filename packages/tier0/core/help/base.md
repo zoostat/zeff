@@ -50,15 +50,11 @@ category, levels
 > )
 > let dept = category(staff["dept"])
 > levels(base(dept, "Sales"))
-Sales
-HR
-IT
+["Sales", "HR", "IT"]
 
 // The category given is as it was.
 > levels(dept)
-HR
-IT
-Sales
+["HR", "IT", "Sales"]
 
 // Inside a formula, on the built-in wages: every industry measured against retail.
 > dataset(wages).reg(log(wage) ~ base(industry, "Retail"))

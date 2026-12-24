@@ -66,8 +66,7 @@ frame: 5 rows × 9 variables
   4   -0.0004957742
   5      -0.1080336
 return to schooling: 0.0758112
-0.07161016
-0.08001223
+[0.07161016, 0.08001223]
 r_squared: 0.2102384
 adjusted: 0.2100645
 log_likelihood: -10478.45

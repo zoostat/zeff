@@ -6,28 +6,10 @@ weibull distribution: shape = 1.5, scale = 1
 weibull distribution: shape = 2, scale = 0.5
 logistic distribution: location = 0, scale = 1
 logistic distribution: location = 100, scale = 15
-0
-0
-1
-0
-0
-0
-Inf
-Inf
-0.25
-1
-0
--Inf
-0
-Inf
-0
-1
-0
-NA
-NA
-NA
-NA
-NA
+[0, 0, 1, 0, 0, 0, Inf]
+[Inf, 0.25, 1, 0]
+[-Inf, 0, Inf, 0, 1, 0]
+[NA, NA, NA, NA, NA]
 Column<Float>: 4 values
 4.244956
 0.4899184
@@ -46,13 +28,7 @@ frame: 4 rows × 3 variables
   3    NA          NA           NA
   4     4   0.9408943   0.01766271
 weibull distribution: shape = 1.5, scale = 2, truncated to [0.5, 4]
-0
-0
-1
-1.655831
-0.2189827
+[0, 0, 1, 1.655831, 0.2189827]
 mixture: 0.4 × (logistic distribution: location = 0, scale = 1) + 0.6 × (weibull distribution: shape = 2, scale = 1)
-0.561282
-0.3817033
-0.7004985
+[0.561282, 0.3817033, 0.7004985]
 Distribution

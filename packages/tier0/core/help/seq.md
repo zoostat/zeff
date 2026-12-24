@@ -50,25 +50,15 @@ len, first, last, reversed
 ## Examples
 // Whole numbers, a step of 1.
 > seq(1, 5)
-1
-2
-3
-4
-5
+[1, 2, 3, 4, 5]
 
 // A step with a fraction.
 > seq(0, 1, step: 0.25)
-0
-0.25
-0.5
-0.75
-1
+[0, 0.25, 0.5, 0.75, 1]
 
 // Counting down, with the step's sign given.
 > seq(10, 0, step: -5)
-10
-5
-0
+[10, 5, 0]
 
 // Eleven values from 0 to 1, with no error built up along the way.
 > len(seq(0, 1, step: 0.1))

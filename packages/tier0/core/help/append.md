@@ -46,21 +46,16 @@ len, first, last, reversed
 // A new list. The old one is as it was.
 > let xs = [1, 2]
 > append(xs, 3)
-1
-2
-3
+[1, 2, 3]
 
 // The list given has not changed.
 > xs
-1
-2
+[1, 2]
 
 // An Int added to Floats becomes a Float.
 > append([1.5, 2.5], 3)
-1.5
-2.5
-3
+[1.5, 2.5, 3]
 
 // An empty list takes any item.
 > append([], "a")
-a
+["a"]

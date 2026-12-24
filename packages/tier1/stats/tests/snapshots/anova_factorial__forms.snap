@@ -186,8 +186,7 @@ each row tests H0: the population effect of the term is zero, against H1: it is 
 type 1 sums of squares: each term adjusted for the terms above it, so the order of the terms matters
 partial eta squared = SS / (SS + SS residual), N = 530
 0.7237688
-6
-5
+[6, 5]
 0.6510819
 12
 NA

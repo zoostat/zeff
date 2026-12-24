@@ -430,7 +430,7 @@ residual variance of the model on 14 degrees of freedom, N = 18
 > b.statistic("b − c")
 > b.df("b − c")
 4.399313
-11
+[11]
 
 // Intervals at 99%.
 > d.anova(gain, group: diet, equal_var: true).posthoc(level: 0.99)

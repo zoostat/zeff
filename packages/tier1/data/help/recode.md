@@ -65,22 +65,14 @@ category, levels, base, label, update
 > let w = wages.recode(industry, ["Mining" => "Other", "Utilities" => "Other"])
 > levels(w["industry"])
 note: `industry` recoded: 570 rows changed, 11 levels, from 12 (line 2)
-Agriculture
-Other
-Construction
-Manufacturing
-Retail
-Transport
-Finance
-Services
-Education
-Health
-Public administration
+[
+    "Agriculture", "Other", "Construction", "Manufacturing", "Retail", "Transport", "Finance", "Services",
+    "Education", "Health", "Public administration",
+]
 
 // On an Int with value labels the codes move and their labels follow.
 > levels(category(wages.recode(female, [0 => 2])["female"]))
-female
-male
+["female", "male"]
 note: `female` recoded: 9,491 rows changed, and the value labels follow their codes (line 4)
 
 // Values of a number.

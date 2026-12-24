@@ -123,7 +123,9 @@ fn prints(text: &str) -> String {
     let out = run(text);
     assert_eq!(out.exit_code, 0, "{text}\n{}", out.output.stderr);
     assert_eq!(out.output.stderr, "", "{text}");
-    out.output.stdout
+    // A printed list spread into its items one to a line (`zeff_testkit::spread`): these tests
+    // compare values, and the layout of a list is held where printing is tested.
+    zeff_testkit::spread_text(&out.output.stdout)
 }
 
 const FRAME: &str = "let d = frame(id = [1, 2], x = [1.0, NA], y = [NA, 2.0], z = [1, 1])\n";

@@ -61,7 +61,7 @@ fn sep_stands_between_the_values_of_a_line() {
     assert_eq!(printed("print(7, sep: \"--\")\n"), "7\n");
     assert_eq!(
         printed("print(1, [2, 3], 4, sep: \"--\")\n"),
-        "1\n2\n3\n4\n"
+        "1\n[2, 3]\n4\n"
     );
     // A text given by place is a value, never the separator.
     assert_eq!(printed("print(\"a\", \"b\", \"\\t\")\n"), "a b \t\n");
@@ -85,8 +85,11 @@ fn any_other_value_ends_the_line_and_prints_as_its_own_block() {
         format!("before 1\n{alone}after 2\n")
     );
     // A list, a record and a column are blocks, a one-value column and a list of one included.
-    assert_eq!(printed("print(\"a\", [1, 2.5], \"b\")\n"), "a\n1\n2.5\nb\n");
-    assert_eq!(printed("print(\"a\", [1], \"b\")\n"), "a\n1\nb\n");
+    assert_eq!(
+        printed("print(\"a\", [1, 2.5], \"b\")\n"),
+        "a\n[1, 2.5]\nb\n"
+    );
+    assert_eq!(printed("print(\"a\", [1], \"b\")\n"), "a\n[1]\nb\n");
     let column = printed("print(frame(x = [5])[\"x\"])\n");
     assert_eq!(
         printed("print(\"a\", frame(x = [5])[\"x\"], \"b\")\n"),
@@ -137,7 +140,7 @@ fn one_value_prints_as_before() {
     assert_eq!(printed("print(42)\n"), "42\n");
     assert_eq!(printed("print(\"hello\")\n"), "hello\n");
     assert_eq!(printed("print(NA)\n"), "NA\n");
-    assert_eq!(printed("print([1, 2.5])\n"), "1\n2.5\n");
+    assert_eq!(printed("print([1, 2.5])\n"), "[1, 2.5]\n");
 }
 
 #[test]

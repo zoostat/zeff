@@ -22,7 +22,7 @@ summary: by union
 
   union        variable   N   missing     mean      sd      min      max
   non-member   educ       6         0   17.000   0.000   17.000   17.000
-seventeen
+["seventeen"]
 frame: 2 rows × 4 variables, panel worker × year
 
       worker   year   educ        union

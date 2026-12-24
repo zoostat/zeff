@@ -31,11 +31,7 @@ ints: 3 rows × 5 variables
   1   1   1   1   1   1
   2   2   3   2   2   2
   3   3   6   6   3   3
-x
-s
-p
-r
-a
+["x", "s", "p", "r", "a"]
 frame: 4 rows × 5 variables
 
       g     x     s     p   r
@@ -89,8 +85,7 @@ frame: 3 rows × 4 variables
   1   1   (0,1.5]   (0,1.5]   true
   2   2   (1.5,3]   (1.5,3]   false
   3   3   (1.5,3]   (1.5,3]   false
-(0,1.5]
-(1.5,3]
+["(0,1.5]", "(1.5,3]"]
 ---
 note: `e` replaced the variable of that name (line 12)
 warning[W0210]: `bin`: 1 row outside every interval became NA (line 13)

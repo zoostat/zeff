@@ -82,13 +82,7 @@ note: 6 passes until done (line 5)
 
 // Every state on the way, with `keep: true`. The starting state comes first.
 > iterate(start: {x: 1.0}, step: newton, args: {a: 2.0}, done: close, keep: true)
-{x: 1}
-{x: 1.5}
-{x: 1.416667}
-{x: 1.414216}
-{x: 1.414214}
-{x: 1.414214}
-{x: 1.414214}
+[{x: 1}, {x: 1.5}, {x: 1.416667}, {x: 1.414216}, {x: 1.414214}, {x: 1.414214}, {x: 1.414214}]
 note: 6 passes until done (line 6)
 
 // Stopped at `max:` before `done` was true: the last state, and a warning.
@@ -101,7 +95,4 @@ warning[W0805]: iterate stopped at max: 2 passes without done becoming true (lin
 > /// One year of a balance that earns 5 per cent and pays out 10.
 > fn one_year(s: Record) -> Record { {t: s.t + 1, balance: s.balance * 1.05 - 10} }
 > iterate(start: {t: 0, balance: 100.0}, step: one_year, max: 3, keep: true)
-{t: 0, balance: 100}
-{t: 1, balance: 95}
-{t: 2, balance: 89.75}
-{t: 3, balance: 84.2375}
+[{t: 0, balance: 100}, {t: 1, balance: 95}, {t: 2, balance: 89.75}, {t: 3, balance: 84.2375}]

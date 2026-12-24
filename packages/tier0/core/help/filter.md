@@ -47,9 +47,8 @@ map, reduce, is_in, any
 ## Examples
 // The items above 1, in their order.
 > filter([3, 1, 2], fn(x) x > 1)
-3
-2
+[3, 2]
 
 // A list with a missing value: the function says what to do with it.
 > filter([1, NA, 3], fn(x) !is_missing(x) && x > 1)
-3
+[3]

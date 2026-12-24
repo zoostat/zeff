@@ -169,8 +169,7 @@ type_of(t)
 
 ---
 7.155019
-2
-3002
+[2, 3002]
 0.0007943238
 TestResult
 note: data/card.csv read as CSV: 3,010 rows × 35 variables, types guessed. CSV carries no labels, value labels or categories (line 1)

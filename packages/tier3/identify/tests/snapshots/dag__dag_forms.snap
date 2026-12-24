@@ -37,10 +37,12 @@ dag {
     latent hidden
 }
 Dag
-dag {
-    a -> b
-}
-dag {
-    b -> c
-}
+[
+    dag {
+        a -> b
+    },
+    dag {
+        b -> c
+    },
+]
 ---

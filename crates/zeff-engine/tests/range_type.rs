@@ -41,7 +41,7 @@ fn a_function_gives_a_range() {
     let years = "/// The years of the study.\nfn years() -> Range {\n    2015..2020\n}\n";
     assert_eq!(
         prints(&format!("{years}years()\n")),
-        "2015\n2016\n2017\n2018\n2019\n2020\n"
+        "[2015, 2016, 2017, 2018, 2019, 2020]\n"
     );
     assert_eq!(
         prints(&format!(
@@ -79,7 +79,7 @@ fn a_range_has_its_own_type() {
         prints(
             "/// Early or late.\nfn pick(early: Bool) -> Range {\n    if early { return 1..2 }\n    3..4000000000000\n}\ntype_of(pick(true))\npick(true)\nlen(pick(false))\n"
         ),
-        "Range\n1\n2\n3999999999998\n"
+        "Range\n[1, 2]\n3999999999998\n"
     );
     // Both branches a range: the `if` gives a range, and so does a `case`.
     assert_eq!(
@@ -93,7 +93,7 @@ fn a_range_has_its_own_type() {
         prints(
             "let wide = false\nlet r = if wide { 1..3 } else { [7, 8] }\ntype_of(r)\nr\nlet s = if !wide { 1..3 } else { [7, 8] }\ntype_of(s)\ns\n"
         ),
-        "List<Int>\n7\n8\nList<Int>\n1\n2\n3\n"
+        "List<Int>\n[7, 8]\nList<Int>\n[1, 2, 3]\n"
     );
 }
 
@@ -112,7 +112,7 @@ fn a_long_range_is_never_listed() {
     );
     assert_eq!(
         prints("let r = -5..4000000000000\nr[3]\nr[2..4]\n"),
-        "-3\n-4\n-3\n-2\n"
+        "-3\n[-4, -3, -2]\n"
     );
     assert_eq!(
         prints("let r = 1..4000000000000\nfor i in r {\n    if i > 3 { break }\n    print(i)\n}\n"),
@@ -216,7 +216,7 @@ fn a_range_is_a_list_wherever_a_list_is_expected() {
     // A written range, not bound.
     assert_eq!(
         prints("first(2..5)\n(2..5)[2]\n2..5\n"),
-        "2\n3\n2\n3\n4\n5\n"
+        "2\n3\n[2, 3, 4, 5]\n"
     );
 }
 
@@ -234,7 +234,7 @@ fn a_range_at_a_function_that_declares_a_list() {
         prints(
             "/// A list of the years.\nfn years() -> List<Int> {\n    2015..2017\n}\n/// Early or late.\nfn pick(early: Bool) -> List<Int> {\n    if early { return 1..2 }\n    3..4\n}\ntype_of(years())\nyears()\ntype_of(pick(true))\npick(false)\n"
         ),
-        "List<Int>\n2015\n2016\n2017\nList<Int>\n3\n4\n"
+        "List<Int>\n[2015, 2016, 2017]\nList<Int>\n[3, 4]\n"
     );
     assert_eq!(
         prints(

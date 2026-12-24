@@ -56,14 +56,8 @@ frame: 3 rows × 4 variables
 
 // Several at once.
 > firms.rename(id = firm, sector = industry).variables()
-id
-sector
-size
-founded
+["id", "sector", "size", "founded"]
 
 // A name that is not a plain Zeff name, in backticks.
 > firms.rename(`date founded` = founded).variables()
-firm
-industry
-size
-date founded
+["firm", "industry", "size", "date founded"]

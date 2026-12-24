@@ -120,8 +120,4 @@ frame: 5 rows × 7 variables, panel worker × year
 
 // The values of a column as a list, the missing one among them.
 > to(w["wage"], List)
-12.64
-25.18
-35.49
-26.07
-NA
+[12.64, 25.18, 35.49, 26.07, NA]

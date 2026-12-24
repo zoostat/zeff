@@ -24,12 +24,13 @@ fn go(script: &str) -> (i32, String, String) {
     )
 }
 
-/// The lines a script prints, which must run clean.
+/// The lines a script prints, which must run clean, a printed list spread into its items one to
+/// a line (`zeff_testkit::spread`), since these tests compare values.
 fn printed(script: &str) -> Vec<String> {
     let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{script}\n{stderr}");
     assert_eq!(stderr, "", "{script}");
-    stdout.lines().map(str::to_string).collect()
+    zeff_testkit::spread(&stdout)
 }
 
 // ----- 1. equal on two columns -----
@@ -92,7 +93,7 @@ fn attempt_takes_error_and_a_test_by_is_reads_a_list_with_failed_values() {
     assert_eq!(code, 0, "{stderr}");
     insta::assert_snapshot!("failed_values", format!("{stdout}---\n{stderr}"));
     // The successes are the values they were; the count of `len` skips the failed one.
-    assert!(stdout.contains("\n0\n4\n0\n"), "{stdout}");
+    assert!(stdout.contains("\n[0, 4]\n"), "{stdout}");
 }
 
 // ----- the refusals that remain, and the new ones -----

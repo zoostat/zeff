@@ -140,7 +140,7 @@ fn the_passes_print_what_they_printed_and_the_values_are_what_they_were() {
     let script = "let d = frame(x = [1.0, NA, 3.0, 8.0], y = [2.0, 4.0, NA, NA])\nlet means = [for v in vars(x, y, x) { d.mean(v) }]\nprint(means)\nfor i in 1..3 { print(d.mean(x) * i) }\n";
     let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "4\n3\n4\n4\n8\n12\n");
+    assert_eq!(stdout, "[4, 3, 4]\n4\n8\n12\n");
     // In the list the warning for `x` came in two of the three passes and the one for `y` in
     // one: each is said once, where it was first raised, with how many passes it came in.
     assert_eq!(

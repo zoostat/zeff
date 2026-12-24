@@ -267,8 +267,7 @@ warning[W1007]: weak instruments: the effective F is 12.05, under its critical v
 
 // And its confidence interval.
 > iv.ci(training)
-3.760492
-5.444812
+[3.760492, 5.444812]
 
 // Beside least squares in one table: the row of instruments marks the instrumented model, which has no R².
 > report([staff.reg(productivity ~ training, fe: site), iv])

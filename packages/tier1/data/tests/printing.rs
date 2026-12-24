@@ -22,9 +22,10 @@ const VALUES: &[(&str, &str)] = &[
     ("NA", "NA\n"),
     ("Inf", "Inf\n"),
     ("-Inf", "-Inf\n"),
-    ("[1, 2.5, NA]", "1\n2.5\nNA\n"),
-    ("[\"a\", \"b\"]", "a\nb\n"),
-    ("[[1], [2, 3]]", "[1]\n[2, 3]\n"),
+    ("[1, 2.5, NA]", "[1, 2.5, NA]\n"),
+    ("[\"a\", \"b\"]", "[\"a\", \"b\"]\n"),
+    ("[\"a, b\", \"NA\", NA]", "[\"a, b\", \"NA\", NA]\n"),
+    ("[[1], [2, 3]]", "[[1], [2, 3]]\n"),
     ("{a: 1, b: \"x\"}", "a: 1\nb: x\n"),
     (
         "frame(x = [1, 2], y = [\"a\", \"b\"])",
@@ -73,20 +74,41 @@ fn plain_values_share_a_line_a_block_stands_apart_and_a_let_prints_nothing() {
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(
         outcome.output.stdout,
-        "1 rows\nd: 1 row × 1 variable\n\n      x\n  1   1\n1\n"
+        "1 rows\nd: 1 row × 1 variable\n\n      x\n  1   1\n[1]\n"
     );
     assert_eq!(outcome.output.stderr, "");
 }
 
 #[test]
-fn a_long_list_prints_twenty_items_then_the_count() {
+fn a_list_prints_in_brackets_on_one_line_where_it_fits() {
+    // Twenty-five short items fit the page: every one prints (open decision #334, item 2).
     let items: Vec<String> = (1..=25).map(|i| i.to_string()).collect();
     let outcome = run(&format!("print([{}])\n", items.join(", ")));
     assert_eq!(outcome.exit_code, 0);
+    assert_eq!(outcome.output.stdout, format!("[{}]\n", items.join(", ")));
+}
+
+#[test]
+fn a_long_list_prints_twenty_items_then_the_count() {
+    // Too long for the page: the items fill lines four spaces in, twenty of them, then the
+    // count of the rest, between the brackets on lines of their own.
+    let items: Vec<String> = (1..=25).map(|i| format!("{}", 1_000_000 + i)).collect();
+    let outcome = run(&format!("print([{}])\n", items.join(", ")));
+    assert_eq!(outcome.exit_code, 0);
     let lines: Vec<&str> = outcome.output.stdout.lines().collect();
-    assert_eq!(lines.len(), 21);
-    assert_eq!(lines[19], "20");
-    assert_eq!(lines[20], "… and 5 more items");
+    assert_eq!(lines.first(), Some(&"["));
+    assert_eq!(lines.last(), Some(&"]"));
+    assert_eq!(lines[lines.len() - 2], "    … and 5 more items");
+    for line in &lines[1..lines.len() - 2] {
+        assert!(
+            line.starts_with("    1000") && line.ends_with(','),
+            "{line}"
+        );
+        assert!(line.chars().count() <= 118, "{line}");
+    }
+    let shown = zeff_testkit::spread(&outcome.output.stdout);
+    assert_eq!(shown.len(), 21);
+    assert_eq!(shown[19], "1000020");
 }
 
 #[test]

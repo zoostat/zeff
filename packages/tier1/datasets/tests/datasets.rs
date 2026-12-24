@@ -176,7 +176,7 @@ fn the_dataset_loads_through_the_engine_and_the_zeff_root_serves_the_csv() {
     );
     assert_eq!(code, 0, "{stderr}");
     assert!(
-        stdout.starts_with("18412\n27.36954\n27.36954\nworker\n"),
+        stdout.starts_with("18412\n27.36954\n27.36954\n[\"worker\", "),
         "{stdout}"
     );
     // The generating model's documented moments: the mean log wage near 3.19 with spread 0.49,
@@ -307,7 +307,7 @@ fn every_shipped_dataset_loads_through_the_engine_with_the_shape_of_its_page() {
         assert_eq!(stderr, "", "{name}");
         let mut want = vec![rows.to_string(), variables.len().to_string()];
         want.extend(variables.iter().map(|v| v.to_string()));
-        let lines: Vec<String> = stdout.lines().map(str::to_string).collect();
+        let lines = zeff_testkit::spread(&stdout);
         stored(name).same(
             "the rows, the count of the variables and their names in order, through the engine",
             &lines,

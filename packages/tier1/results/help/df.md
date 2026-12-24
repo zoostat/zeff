@@ -55,17 +55,15 @@ statistic, p_values, estimates, anova, posthoc
 // The degrees of freedom of a two-group t test.
 > let t = dataset(wages).t_test(educ, group: female)
 > t.df()
-18304.04
+[18304.04]
 
 // The two of an F test of a restriction.
 > let m = dataset(wages).reg(educ ~ female + age)
 > m.test(female == 0).df()
-1
-18409
+[1, 18409]
 
 // Those of one row of a factorial analysis of variance.
 > let a = dataset(wages).add(lwage = log(wage)).anova(lwage ~ industry * category(female) + educ)
 > a.df(term: "industry:female")
 note: 211 rows with NA in a model variable dropped (line 5)
-11
-18176
+[11, 18176]

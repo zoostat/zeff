@@ -489,8 +489,8 @@ ARGUMENTS
     type:       minimal | all = minimal. Minimal sets only, or every valid set.
 
 VALUE
-    A `List<Vars>`, possibly empty, printed one set per line with `{}` for "adjust for nothing"; a note
-    explains an empty list.
+    A `List<Vars>`, possibly empty, printed in brackets with each set in braces, `{}` for "adjust for nothing";
+    a note explains an empty list.
 
 DETAILS
     Computed on the moral ancestor graph with d-separation tests. Sets are listed in increasing size, then in
@@ -526,7 +526,7 @@ EXAMPLES
     note: no adjustment set among observed variables: ability is latent and confounds training -> productivity
       = help: consider an instrument for training, or a front-door variable
     > g.adjustment_sets(exposure: tenure, outcome: productivity)
-    { training }
+    [{ training }]
 ```
 
 ## `zeff help tabulate`

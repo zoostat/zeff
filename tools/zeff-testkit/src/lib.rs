@@ -260,3 +260,196 @@ pub fn formula(text: &str) -> zeff_core::value::Formula {
 pub fn terms(text: &str) -> Vec<zeff_core::value::Term> {
     formula(&format!("y ~ {text}")).terms
 }
+
+/// The items of a list as a statement prints it on one line (Language Reference, section 3.8):
+/// `[1, "a, b", NA]` gives `1`, `a, b` and `NA`. Text is given without its quotes, its escapes
+/// undone, so that an item compares with a reference as the text it is; an item that is itself
+/// a list, a record or a set is given as it prints. `None` when the line is not a printed list.
+pub fn list_items(line: &str) -> Option<Vec<String>> {
+    let inner = line.strip_prefix('[')?.strip_suffix(']')?;
+    if inner.is_empty() {
+        return Some(Vec::new());
+    }
+    let mut items = Vec::new();
+    let mut chars = inner.chars().peekable();
+    loop {
+        // One item: text in quotes, or anything up to a comma outside brackets and quotes.
+        let mut item = String::new();
+        if chars.peek() == Some(&'"') {
+            chars.next();
+            loop {
+                match chars.next()? {
+                    '"' => break,
+                    '\\' => item.push(match chars.next()? {
+                        'n' => '\n',
+                        't' => '\t',
+                        'r' => '\r',
+                        other => other,
+                    }),
+                    c => item.push(c),
+                }
+            }
+        } else {
+            let mut depth = 0usize;
+            let mut in_text = false;
+            while let Some(&c) = chars.peek() {
+                if in_text {
+                    item.push(c);
+                    chars.next();
+                    if c == '\\' {
+                        item.push(chars.next()?);
+                    } else if c == '"' {
+                        in_text = false;
+                    }
+                    continue;
+                }
+                match c {
+                    ',' if depth == 0 => break,
+                    '[' | '{' | '(' => depth += 1,
+                    ']' | '}' | ')' => depth = depth.checked_sub(1)?,
+                    '"' => in_text = true,
+                    _ => {}
+                }
+                item.push(c);
+                chars.next();
+            }
+            if depth != 0 || in_text || item.is_empty() {
+                return None;
+            }
+        }
+        items.push(item);
+        match chars.next() {
+            None => return Some(items),
+            Some(',') if chars.next() == Some(' ') => {}
+            Some(_) => return None,
+        }
+    }
+}
+
+/// What a script printed, line by line, with each printed list spread into its items, one to a
+/// line, as lists printed until release 0.11.0: a list on one line, and a list too long for its
+/// line, from its opening bracket to its closing one, with the count of the items left out kept
+/// as its line. An empty list stays `[]`. A test that reads the values a list holds, and not the
+/// layout it prints in, reads them so.
+pub fn spread(printed: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut lines = printed.lines();
+    while let Some(line) = lines.next() {
+        if line == "[" {
+            for inside in lines.by_ref() {
+                if inside == "]" {
+                    break;
+                }
+                let inside = inside.strip_prefix("    ").unwrap_or(inside);
+                if inside.starts_with("… and ") {
+                    out.push(inside.to_string());
+                    continue;
+                }
+                // A line of items without parts (numbers, text in quotes, names) is spread; any
+                // other line is one item, or a line of an item written over several, and is
+                // kept as it stands.
+                let item = inside.strip_suffix(',').unwrap_or(inside);
+                match list_items(&format!("[{item}]")) {
+                    Some(items) if plain_line(item) => out.extend(items),
+                    _ => out.push(item.to_string()),
+                }
+            }
+            continue;
+        }
+        match list_items(line) {
+            Some(items) if !items.is_empty() => out.extend(items),
+            _ => out.push(line.to_string()),
+        }
+    }
+    out
+}
+
+/// Whether a line of a list written over several lines holds items without parts: each of
+/// them text in quotes or a word with no space, as a number, a name or `NA` is.
+fn plain_line(line: &str) -> bool {
+    let mut in_text = false;
+    let mut escaped = false;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        if in_text {
+            match c {
+                _ if escaped => escaped = false,
+                '\\' => escaped = true,
+                '"' => in_text = false,
+                _ => {}
+            }
+            continue;
+        }
+        match c {
+            '"' => in_text = true,
+            ',' if chars.peek() == Some(&' ') => {
+                chars.next();
+            }
+            ' ' | '[' | '{' | '(' | ':' => return false,
+            _ => {}
+        }
+    }
+    true
+}
+
+/// [`spread`] as text: the lines joined, each ending in a line break, so that a test written for
+/// lists printed one item to a line compares the whole of what a script printed.
+pub fn spread_text(printed: &str) -> String {
+    spread(printed)
+        .iter()
+        .map(|line| format!("{line}\n"))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_items_of_a_printed_list_are_read_back() {
+        let items = |line: &str| list_items(line).unwrap();
+        assert_eq!(items("[]"), Vec::<String>::new());
+        assert_eq!(items("[1, 2.5, NA]"), ["1", "2.5", "NA"]);
+        assert_eq!(
+            items(r#"["a, b", "c", "", "say \"hi\"\\ \n", "[0,100)"]"#),
+            ["a, b", "c", "", "say \"hi\"\\ \n", "[0,100)"]
+        );
+        assert_eq!(
+            items(r#"[[1, 2], {a: 1, b: "x, y"}, { age, region }, {}]"#),
+            ["[1, 2]", r#"{a: 1, b: "x, y"}"#, "{ age, region }", "{}"]
+        );
+        assert_eq!(items("[TestResult: test, m]"), ["TestResult: test", "m"]);
+        for not_a_list in [
+            "", "1", "[0,100)", "[1, 2", "a, b]", "[1,2]", "[\"a]", "[1, ]",
+        ] {
+            assert_eq!(list_items(not_a_list), None, "{not_a_list}");
+        }
+    }
+
+    #[test]
+    fn printed_lists_are_spread_one_item_to_a_line() {
+        let printed = "3\n[1, 2]\n[]\nframe\n[\n    \"a\", \"b, c\",\n    \"d\",\n    … and 2 more items\n]\n[\n    [1, 2],\n    {a: 1},\n    RegFit: reg, y ~ x,\n    dag {\n        a -> b\n    },\n]\n";
+        assert_eq!(
+            spread(printed),
+            [
+                "3",
+                "1",
+                "2",
+                "[]",
+                "frame",
+                "a",
+                "b, c",
+                "d",
+                "… and 2 more items",
+                "[1, 2]",
+                "{a: 1}",
+                "RegFit: reg, y ~ x",
+                "dag {",
+                "    a -> b",
+                "}"
+            ]
+        );
+        assert_eq!(spread_text("1\n[2, 3]\n"), "1\n2\n3\n");
+        assert_eq!(spread_text(""), "");
+    }
+}

@@ -391,7 +391,7 @@ fn select_drop_and_rename_choose_and_name_variables() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "hours\nid\nwage\nwage\nhours\nid\nwage\nid\nwage\nname\nwage\nname\n1\nworker\npay\nhours\nname\n24.53333\nframe: 1 row × 1 variable\n\n      hours\n  1      40\n"
+        "[\"hours\", \"id\"]\n[\"wage\"]\n[\"wage\", \"hours\"]\n[\"id\", \"wage\"]\n[\"id\", \"wage\", \"name\"]\n[\"wage\", \"name\"]\n1\n[\"worker\", \"pay\", \"hours\", \"name\"]\n24.53333\nframe: 1 row × 1 variable\n\n      hours\n  1      40\n"
     );
     let mut all = String::new();
     for script in [
@@ -421,7 +421,7 @@ fn the_edge_case_datasets() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "0\n0\ny\n0\n3\nframe: 1 row × 3 variables\n\n       x     y   flag\n  1   42   3.5   true\n1\n"
+        "0\n0\n[\"y\"]\n0\n3\nframe: 1 row × 3 variables\n\n       x     y   flag\n  1   42   3.5   true\n1\n"
     );
     let on = |function: &str, dataset: &str| zeff_validation::check(function, REFERENCE, dataset);
     on("where", "empty").edge("a frame of no rows", "a frame of no rows");
@@ -517,7 +517,10 @@ fn the_boundaries_say_their_code_and_their_reason() {
         "{wages}w.tail(0).n_rows()\nw.drop(id..name).n_rows()\nw.drop(id..name).n_cols()\nw.select(id..name).n_cols()\nw.select([id, id]).variables()\nw.rename(Wage = wage).variables()\n"
     ));
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "0\n3\n0\n4\nid\nid\nWage\nhours\nname\n");
+    assert_eq!(
+        stdout,
+        "0\n3\n0\n4\n[\"id\"]\n[\"id\", \"Wage\", \"hours\", \"name\"]\n"
+    );
     let edge = |function: &str| zeff_validation::check(function, REFERENCE, "edge cases");
     edge("tail").edge("tail(0)", "a frame of no rows");
     edge("drop").edge(
@@ -536,7 +539,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
         "let e = import(\"data/empty.csv\")\ne.drop(x).variables()\ne.rename(z = x).variables()\ne.tail(2).n_rows()\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "y\nz\ny\n0\n");
+    assert_eq!(stdout, "[\"y\"]\n[\"z\", \"y\"]\n0\n");
     let on_empty = |function: &str| zeff_validation::check(function, REFERENCE, "empty");
     on_empty("drop").edge("drop(x) on a frame of no rows", "the variable y is left");
     on_empty("rename").edge(

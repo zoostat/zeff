@@ -78,9 +78,7 @@ warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 
 // The quartiles, as a list.
 > wages.quantile(wage, p: [0.25, 0.5, 0.75])
-17.56
-24.35
-33.73
+[17.56, 24.35, 33.73]
 warning[W0201]: 211 rows with NA in wage were skipped (line 3)
 
 // One row for each group with `by:`, one column for each probability.

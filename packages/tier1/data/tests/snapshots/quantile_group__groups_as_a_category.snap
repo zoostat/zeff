@@ -21,12 +21,8 @@ q: 8 rows × 5 variables
   half       Category             7         1   low (2 levels)
   left       Category             7         1   3 (4 levels)
   six        Category             7         1   2 (3 levels)
-1
-2
-3
-4
-low
-high
+["1", "2", "3", "4"]
+["low", "high"]
 frame: 3 rows × 5 variables
 
       x   quartile   half   left   six
@@ -59,10 +55,7 @@ tabulate: tied, q
   4       1    20.0
   ─────────────────
   Total   5   100.0
-1
-2
-3
-4
+["1", "2", "3", "4"]
 frame: 2 rows × 2 variables
 
        x   q

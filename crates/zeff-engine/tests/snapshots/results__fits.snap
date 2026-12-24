@@ -7,8 +7,10 @@ true
 true
 false
 false
-RegFit: reg, wage ~ hours + educ
-RegFit: reg, wage ~ hours + educ
+[
+    RegFit: reg, wage ~ hours + educ,
+    RegFit: reg, wage ~ hours + educ,
+]
 List<RegFit>
 reg: wage ~ hours
 N = 12

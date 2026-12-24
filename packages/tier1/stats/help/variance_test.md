@@ -182,8 +182,7 @@ note: 26 rows with NA in wage dropped (line 6)
 
 // Its degrees of freedom, of the first group and then of the second.
 > t.df()
-776
-714
+[776, 714]
 
 // And the p-value.
 > t.p_values()

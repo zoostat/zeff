@@ -254,7 +254,9 @@ fn go(script: &str) -> (i32, String, String) {
 fn printed(script: &str) -> String {
     let (exit, stdout, stderr) = go(script);
     assert_eq!(exit, 0, "{script}\n{stderr}");
-    stdout
+    // The sets one to a line, as the list printed them until release 0.11.0; the list in
+    // brackets is held by the first test below.
+    zeff_testkit::spread_text(&stdout)
 }
 
 const TRAINING: &str = "dag {\n    ability -> training -> productivity\n    ability -> productivity\n    training -> tenure -> productivity\n    [age, region] -> training\n    latent ability\n}";
@@ -279,7 +281,15 @@ fn the_two_examples_of_the_specifications_page() {
         "a latent common cause of the exposure and the outcome (ability, in the graph of section 7.3)",
         "an empty list, with a note: no adjustment set among observed variables, and an instrument or a front-door variable suggested",
     );
-    // The effect of tenure: training is the one way round, and it is observed.
+    // The effect of tenure: training is the one way round, and it is observed. The list prints in
+    // brackets, each set in braces, as the specification's page shows it.
+    let (exit, stdout, stderr) = go(&format!(
+        "let g = {TRAINING}\ng.adjustment_sets(exposure: tenure, outcome: productivity)\n"
+    ));
+    assert_eq!(
+        (exit, stdout.as_str(), stderr.as_str()),
+        (0, "[{ training }]\n", "")
+    );
     assert_eq!(
         printed(&format!(
             "let g = {TRAINING}\ng.adjustment_sets(exposure: tenure, outcome: productivity)\n"

@@ -33,7 +33,7 @@ the whole effect passes).
 - type: `minimal` lists the sufficient sets that have no sufficient set inside them. `all` lists every sufficient set.
 
 ## Value
-A `List<Vars>`, one set of variables to an item, printed one set to a line in braces. `{}` is
+A `List<Vars>`, one set of variables to an item, printed in brackets with each set in braces. `{}` is
 the set of no variables, "adjust for nothing". The list is empty when no set of observed
 variables is sufficient, and a note then says why. The sets are in one order whatever order
 the graph was written in: by size, then by the names.
@@ -100,7 +100,7 @@ dag, implied_independencies, ivreg
 >     season -> sales
 > }
 >     .adjustment_sets(exposure: price, outcome: sales)
-{ season }
+[{ season }]
 
 // The assumptions behind a study of training. For the effect of tenure, training is enough.
 > let g = dag {
@@ -111,7 +111,7 @@ dag, implied_independencies, ivreg
 >     latent ability
 > }
 > g.adjustment_sets(exposure: tenure, outcome: productivity)
-{ training }
+[{ training }]
 
 // For the effect of training nothing observed will do: the list is empty, and the note says why.
 > g.adjustment_sets(exposure: training, outcome: productivity)
@@ -127,17 +127,11 @@ note: no adjustment set among observed variables: ability is latent and confound
 >     health -> recovery
 > }
 > m.adjustment_sets(exposure: dose, outcome: recovery)
-{}
+[{}]
 
 // Every sufficient set: `motive` is in one only with income or health beside it.
 > m.adjustment_sets(exposure: dose, outcome: recovery, type: all)
-{}
-{ health }
-{ income }
-{ health, income }
-{ health, motive }
-{ income, motive }
-{ health, income, motive }
+[{}, { health }, { income }, { health, income }, { health, motive }, { income, motive }, { health, income, motive }]
 
 // The number of sets as a value.
 > print(len(m.adjustment_sets(exposure: dose, outcome: recovery, type: all)))

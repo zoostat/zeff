@@ -445,7 +445,10 @@ fn the_boundaries_say_their_code_and_their_reason() {
          l.merge(frame(k = [1, 2], v = [3, 4]), on: k, suffixes: [\"_l\", \"_r\"]).variables()\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "2\n0\n4\n0\n2\n2\n0\n2\nk\nv_l\nv_r\n");
+    assert_eq!(
+        stdout,
+        "2\n0\n4\n0\n2\n2\n0\n2\n[\"k\", \"v_l\", \"v_r\"]\n"
+    );
     assert!(
         stderr.contains("merge: 0 rows matched, 2 left rows unmatched, 2 right rows unmatched"),
         "{stderr}"

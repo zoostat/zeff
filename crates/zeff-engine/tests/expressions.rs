@@ -31,7 +31,9 @@ fn prints(script: &str) -> String {
     let outcome = run(script);
     assert_eq!(outcome.exit_code, 0, "{script}:\n{}", outcome.output.stderr);
     assert_eq!(outcome.output.stderr, "", "{script}: no message expected");
-    outcome.output.stdout
+    // A printed list spread into its items one to a line (`zeff_testkit::spread`): these tests
+    // compare values, and the layout of a list is held where printing is tested.
+    zeff_testkit::spread_text(&outcome.output.stdout)
 }
 
 // ----- the operators on values -----
@@ -282,11 +284,19 @@ proptest! {
         let b = a + n;
         let outcome = run(&format!("let xs = {a}..{b}\nxs[1]\nxs[{}]\nxs\n", n + 1));
         prop_assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-        let lines: Vec<&str> = outcome.output.stdout.lines().collect();
+        let lines = zeff_testkit::spread(&outcome.output.stdout);
         prop_assert_eq!(lines[0].to_string(), a.to_string());
         prop_assert_eq!(lines[1].to_string(), b.to_string());
-        let shown = (n + 1).min(20) as usize;
-        prop_assert_eq!(lines.len(), 2 + shown + usize::from(n + 1 > 20));
+        // The range prints as the list of its items: whole on one line where it fits the page,
+        // and otherwise twenty items and the count of the rest.
+        let items: Vec<String> = (a..=b).map(|i| i.to_string()).collect();
+        let one_line = format!("[{}]", items.join(", "));
+        let fits = one_line.chars().count() <= 118;
+        let shown = if fits { items.len() } else { items.len().min(20) };
+        prop_assert_eq!(lines.len(), 2 + shown + usize::from(!fits && items.len() > 20));
+        if fits {
+            prop_assert_eq!(outcome.output.stdout.lines().nth(2), Some(one_line.as_str()));
+        }
     }
 }
 

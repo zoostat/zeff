@@ -168,11 +168,10 @@ ci: 95%
   site=1 − site=3   -1.115   1.155
   site=2 − site=3   -1.154   1.964
 0.3919055
-2
-5.518702
+[2, 5.518702]
 0.6931855
 0.6589002
-3.636257
+[3.636257]
 posthoc: Games–Howell, s by site
 each row tests H0: the two population means are equal, against H1: they differ
 

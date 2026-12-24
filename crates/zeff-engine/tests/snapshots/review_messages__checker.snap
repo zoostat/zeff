@@ -58,8 +58,7 @@ error[Z0301]: a record as the body of a function written where it is used goes i
 let xs = [1, 2]
 print(xs.map(fn(t) ({low: t, high: t + 1})))
 ---- exit 0
-{low: 1, high: 2}
-{low: 2, high: 3}
+[{low: 1, high: 2}, {low: 2, high: 3}]
 ---- said
 
 ==== a_backward_edge_in_a_dag

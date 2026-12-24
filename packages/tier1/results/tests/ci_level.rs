@@ -10,7 +10,9 @@ fn ci_defaults_to_the_fits_level_and_level_overrides_it() {
     let outcome = run(script);
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     let stdout = outcome.output.stdout;
-    let lines: Vec<&str> = stdout.lines().collect();
+    // An interval is a list of two limits, read here one to a line.
+    let spread = zeff_testkit::spread(&stdout);
+    let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
     assert_eq!(lines[0], lines[2], "{stdout}");
     assert_eq!(lines[1], lines[3], "{stdout}");
     assert_eq!(lines[4], "true", "{stdout}");

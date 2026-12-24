@@ -120,60 +120,29 @@ kruskal_test, t_test, anova, posthoc, add, rank
 // Five p-values adjusted by Holm's method, the default.
 > let p = [0.01, 0.04, 0.03, 0.005, 0.2]
 > p_adjust(p)
-0.04
-0.09
-0.09
-0.025
-0.2
+[0.04, 0.09, 0.09, 0.025, 0.2]
 
 // Hochberg's and Hommel's methods, each no less powerful than the one before.
 > p_adjust(p, method: hochberg)
 > p_adjust(p, method: hommel)
-0.04
-0.08
-0.08
-0.025
-0.2
-0.04
-0.08
-0.06
-0.025
-0.2
+[0.04, 0.08, 0.08, 0.025, 0.2]
+[0.04, 0.08, 0.06, 0.025, 0.2]
 
 // Šidák's and Bonferroni's corrections.
 > p_adjust(p, method: sidak)
 > p_adjust(p, method: bonferroni)
-0.04900995
-0.1846273
-0.141266
-0.02475125
-0.67232
-0.05
-0.2
-0.15
-0.025
-1
+[0.04900995, 0.1846273, 0.141266, 0.02475125, 0.67232]
+[0.05, 0.2, 0.15, 0.025, 1]
 
 // A missing p-value keeps its place and is not counted: three comparisons, by Benjamini and Hochberg.
 > p_adjust([0.01, NA, 0.03, 0.005], method: bh)
-0.015
-NA
-0.03
-0.015
+[0.015, NA, 0.03, 0.015]
 
 // Benjamini and Yekutieli's procedure, and no adjustment.
 > p_adjust(p, method: by)
 > p_adjust(p, method: none)
-0.05708333
-0.1141667
-0.1141667
-0.05708333
-0.4566667
-0.01
-0.04
-0.03
-0.005
-0.2
+[0.05708333, 0.1141667, 0.1141667, 0.05708333, 0.4566667]
+[0.01, 0.04, 0.03, 0.005, 0.2]
 
 // A variable of p-values in a frame: six tests adjusted as one family.
 > let tests = frame(

@@ -2,27 +2,23 @@
 source: packages/tier3/identify/tests/adjustment.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-{ training }
-{ training }
-{ age, training }
-{ region, training }
-{ age, region, training }
-{}
-{}
-{ region }
+[{ training }]
+[{ training }, { age, training }, { region, training }, { age, region, training }]
+[{}]
+[{}, { region }]
 []
-{}
+[{}]
 []
 []
 []
 []
 []
 []
-{ z }
+[{ z }]
 []
 []
-{}
-{}
+[{}]
+[{}]
 ---
 note: no adjustment set among observed variables: ability is latent and confounds training -> productivity (line 12)
   = help: consider an instrument for training, or a front-door variable

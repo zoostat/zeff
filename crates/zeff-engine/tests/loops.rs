@@ -35,7 +35,9 @@ fn prints(script: &str) -> String {
     let outcome = run(script);
     assert_eq!(outcome.exit_code, 0, "{script}:\n{}", outcome.output.stderr);
     assert_eq!(outcome.output.stderr, "", "{script}: no message expected");
-    outcome.output.stdout
+    // A printed list spread into its items one to a line (`zeff_testkit::spread`): these tests
+    // compare values, and the layout of a list is held where printing is tested.
+    zeff_testkit::spread_text(&outcome.output.stdout)
 }
 
 /// The code of the error that stopped a script.
@@ -380,7 +382,7 @@ proptest! {
         let cut = run(&format!("let k = {k}\n[for i in ({a})..({b}) {{\n    if i - {a} + 1 == k {{ break }}\n    i\n}}]\n"));
         prop_assert_eq!(cut.exit_code, 0, "{}", cut.output.stderr);
         // An empty list prints as `[]`.
-        let items = if cut.output.stdout.trim() == "[]" { 0 } else { cut.output.stdout.lines().count() };
+        let items = if cut.output.stdout.trim() == "[]" { 0 } else { zeff_testkit::spread(&cut.output.stdout).len() };
         prop_assert_eq!(items, len.min(k - 1));
     }
 }

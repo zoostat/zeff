@@ -34,16 +34,12 @@ sorted, is_in, len, equal
 ## Examples
 // Each value once, in the order first met.
 > unique([3, 1, 3, 2, 1])
-3
-1
-2
+[3, 1, 2]
 
 // One missing value is kept.
 > unique([NA, 2, NA])
-NA
-2
+[NA, 2]
 
 // Text.
 > unique(["b", "a", "b"])
-b
-a
+["b", "a"]

@@ -35,7 +35,8 @@ fn printed(expressions: &[String]) -> (Vec<String>, String) {
         .collect();
     let (code, stdout, stderr) = go(&script);
     assert_eq!(code, 0, "{script}\n{stderr}");
-    (stdout.lines().map(str::to_string).collect(), stderr)
+    // A printed list spread into its items one to a line: these tests compare values.
+    (zeff_testkit::spread(&stdout), stderr)
 }
 
 fn r_reference() -> Json {
@@ -340,7 +341,7 @@ fn order_and_identity_agree_with_r() {
     want.push(expect("six_sorted_days")[5].clone());
     want.push("2026-10-16".to_string());
     want.push("6".to_string());
-    assert_eq!(stdout.lines().collect::<Vec<_>>(), want);
+    assert_eq!(zeff_testkit::spread(&stdout), want);
     assert!(
         stderr.contains("could not be converted to Date"),
         "{stderr}"
@@ -480,7 +481,8 @@ proptest! {
         let (code, stdout, stderr) = go(&script);
         prop_assert_eq!(code, 0, "{}", stderr);
         prop_assert_eq!(stderr, "");
-        let lines: Vec<&str> = stdout.lines().collect();
+        let spread = zeff_testkit::spread(&stdout);
+        let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
         for (i, (t, d)) in texts.iter().zip(&days).enumerate() {
             prop_assert_eq!(lines[2 * i], t.as_str());
             prop_assert_eq!(lines[2 * i + 1], d.to_string());

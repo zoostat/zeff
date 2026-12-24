@@ -18,7 +18,7 @@ join(["t(", format(t.df()[1], digits: 1), ") = ", format(t.statistic(), digits: 
 type_of(t.df())
 type_of(t.h0())
 19.34585
-18130.34
+[18130.34]
 0.286923
 the population means of lwage are equal in male and female
 the population means of lwage differ between male and female
@@ -55,7 +55,7 @@ c.h1()
 c.alternative()
 c.estimates()
 1.909847
-1
+[1]
 NA
 union and female are independent in the population
 union and female are associated in the population
@@ -76,7 +76,7 @@ k.estimates()
 wages.t_test(lwage, group: female, alternative: greater).alternative()
 wages.t_test(lwage, group: female, alternative: less).h1()
 316.0506
-11
+[11]
 values of lwage in at least one group of industry tend to be larger or smaller than in another
 frame: 1 row × 9 variables
 
@@ -97,8 +97,7 @@ w.h0()
 w.alternative()
 w.estimates()
 m.estimates()
-1
-18198
+[1, 18198]
 NA
 two_sided
 frame: 1 row × 9 variables

@@ -21,12 +21,13 @@ fn go(script: &str) -> (i32, String, String) {
     )
 }
 
-/// The lines a script prints, which must run clean.
+/// The lines a script prints, which must run clean, a printed list spread into its items one to
+/// a line (`zeff_testkit::spread`), since these tests compare values.
 fn printed(script: &str) -> Vec<String> {
     let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{script}\n{stderr}");
     assert_eq!(stderr, "", "{script}");
-    stdout.lines().map(str::to_string).collect()
+    zeff_testkit::spread(&stdout)
 }
 
 // ----- against the file -----

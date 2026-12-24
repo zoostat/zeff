@@ -39,18 +39,12 @@ unique, reversed, first, last
 ## Examples
 // Ascending.
 > sorted([3, 1, 2])
-1
-2
-3
+[1, 2, 3]
 
 // Descending. The missing value stays last.
 > sorted([3, NA, 1], desc: true)
-3
-1
-NA
+[3, 1, NA]
 
 // Text by code point: capitals before small letters.
 > sorted(["b", "a", "B"])
-B
-a
-b
+["B", "a", "b"]

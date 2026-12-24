@@ -26,9 +26,7 @@ v: 5 rows × 3 variables
   answer     Int (lab)             5         0   no
   town       Str                   5         0   Leeds
   place      Category              5         0   Leeds (3 levels)
-Hull
-Leeds
-York
+["Hull", "Leeds", "York"]
 2
 2
 

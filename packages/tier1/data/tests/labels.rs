@@ -63,8 +63,10 @@ fn strings(value: &Json) -> Vec<String> {
         .collect()
 }
 
+/// The lines a script printed, a printed list spread into its items one to a line
+/// (`zeff_testkit::spread`), since what is compared is the values and not the layout.
 fn lines(text: &str) -> Vec<String> {
-    text.lines().map(str::to_string).collect()
+    zeff_testkit::spread(text)
 }
 
 // ----- the reference: R's merges of levels and recodings of values -----

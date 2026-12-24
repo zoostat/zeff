@@ -269,7 +269,7 @@ fn print_writes_its_values_on_a_line_and_whole_values_as_they_show() {
     assert_eq!((code, stderr.as_str()), (0, ""));
     assert_eq!(
         stdout,
-        "frame: 2 rows × 1 variable\n\n      x\n  1   1\n  2   2\na: 1\nb: two\n1\n2\n1 => one\n"
+        "frame: 2 rows × 1 variable\n\n      x\n  1   1\n  2   2\na: 1\nb: two\n[1, 2]\n1 => one\n"
     );
     stored("print", "a frame, a record, a list and a mapping").agreed(
         "each value as it shows by itself, over as many lines as it takes",

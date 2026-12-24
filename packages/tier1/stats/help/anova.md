@@ -449,8 +449,7 @@ note: F is below 1 for `dose:diet`, so its partial omega squared from F is negat
 > a.effect_size("diet")
 0.08215333
 31.60284
-2
-10
+[2, 10]
 0.3933684
 
 // Data given as counts, with the defaults of the one-way form written out.

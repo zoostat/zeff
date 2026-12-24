@@ -17,8 +17,10 @@ TestResult
 true
 true
 false
-RegFit: reg, wage ~ hours + educ
-TestResult: test, m, hours == 0
+[
+    RegFit: reg, wage ~ hours + educ,
+    TestResult: test, m, hours == 0,
+]
 List<Result>
 NA
 1.453566e-11

@@ -11,10 +11,7 @@ frame: 1 row × 3 variables
 
        x   y   flag
   1   42   4   true
-Zurich
-café
-café
-東京
+["Zurich", "café", "café", "東京"]
 Column<Bool>: 5 values
 false
 false
@@ -25,20 +22,11 @@ Column<Float>: 3 values
 9
 9
 1.5
-Agriculture
-Other
-Utilities
-Construction
-Manufacturing
-Retail
-Transport
-Finance
-Services
-Education
-Health
-Public administration
-Retail
-Other
+[
+    "Agriculture", "Other", "Utilities", "Construction", "Manufacturing", "Retail", "Transport", "Finance",
+    "Services", "Education", "Health", "Public administration",
+]
+["Retail", "Other"]
 frame: 12 rows × 12 variables, panel worker × year
 
   variable   type        non-missing   missing   example

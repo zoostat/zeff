@@ -20,9 +20,7 @@ list of them.
 > let wages = dataset(wages)
 > wages.quantile(wage, p: [0.1, 0.5, 0.9])
 > wages.quantile(wage, p: 0.9, type: 6)
-13.12
-24.35
-45.39
+[13.12, 24.35, 45.39]
 warning[W0201]: 211 rows with NA in wage were skipped (line 2)
 45.39
 warning[W0201]: 211 rows with NA in wage were skipped (line 3)

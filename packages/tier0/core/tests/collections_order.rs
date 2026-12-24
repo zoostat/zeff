@@ -13,11 +13,13 @@ fn r_reference() -> Json {
     serde_json::from_str(&text).unwrap()
 }
 
+/// The lines a script prints, with no message, a printed list spread into its items one to a
+/// line (`zeff_testkit::spread`), since what is compared is the values and not the layout.
 fn printed(script: &str) -> Vec<String> {
     let out = run(script);
     assert_eq!(out.exit_code, 0, "{script}\n{}", out.output.stderr);
     assert_eq!(out.output.stderr, "", "{script}");
-    out.output.stdout.lines().map(str::to_string).collect()
+    zeff_testkit::spread(&out.output.stdout)
 }
 
 fn strings(value: &Json) -> Vec<String> {

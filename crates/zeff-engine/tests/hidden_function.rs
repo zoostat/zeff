@@ -19,7 +19,9 @@ fn prints(script: &str) -> String {
     let outcome = run(script);
     assert_eq!(outcome.exit_code, 0, "{script}:\n{}", outcome.output.stderr);
     assert_eq!(outcome.output.stderr, "", "{script}: no message expected");
-    outcome.output.stdout
+    // A printed list spread into its items one to a line (`zeff_testkit::spread`): these tests
+    // compare values, and the layout of a list is held where printing is tested.
+    zeff_testkit::spread_text(&outcome.output.stdout)
 }
 
 /// What a script prints and says, whatever its exit code.
@@ -81,7 +83,8 @@ fn the_function_of_a_result_called_beside_a_binding() {
         "{W}let n = w.n_rows()\nlet df = 2 * n - 2\nlet t = w.reg(wage ~ educ).test(educ == 0)\ndf(t)\nt.df()\ndf\n"
     ));
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-    let lines: Vec<&str> = outcome.output.stdout.lines().collect();
+    let spread = zeff_testkit::spread(&outcome.output.stdout);
+    let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
     // The call and the method give the same degrees of freedom, and the binding its own.
     assert_eq!(lines.len(), 5, "{:?}", lines);
     assert_eq!(lines[..2], lines[2..4], "{:?}", lines);

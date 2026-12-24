@@ -24,8 +24,7 @@ A loop variable that holds a variable stands for it in a formula: with `y` in
 4
 9
 2
-1.49642
--0.01673476
+[1.49642, -0.01673476]
 
 ## Rules worth knowing
 - There is no `while`: every loop has a known number of passes, so a script always finishes. Repeating until something settles is `iterate`.

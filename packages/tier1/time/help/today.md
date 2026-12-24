@@ -64,9 +64,7 @@ note[W0703]: today() read the clock: 2026-11-01 (line 2)
 > [year(on), month(on), day(on)]
 note[W0703]: today() read the clock: 2026-11-01 (line 3)
   = help: the value depends on when the script runs. `zeff run --replay` gives the call the value the last run read
-2026
-11
-1
+[2026, 11, 1]
 
 // The age of the built-in firms in whole years, as of today.
 > dataset(firms).head(3).add(age = time_between(founded, today(), unit: year))

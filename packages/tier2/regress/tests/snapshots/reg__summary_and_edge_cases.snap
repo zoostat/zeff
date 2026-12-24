@@ -23,7 +23,9 @@ R² 0.210, adjusted R² 0.210
 RegFit
 true
 true
-RegFit: reg, log(wage) ~ educ + exper + exper^2 + female
+[
+    RegFit: reg, log(wage) ~ educ + exper + exper^2 + female,
+]
 --- messages ---
 [exit 0]
 

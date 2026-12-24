@@ -2,13 +2,8 @@
 source: crates/zeff-engine/tests/messages_as_written.rs
 expression: "format!(\"{stdout}---\\n{stderr}\")"
 ---
-4
-4
-4
-4
-4
-1
-2
+[4, 4, 4, 4, 4]
+[1, 2]
 ---
 warning[W0201]: 1 row with NA in x was skipped, the same for each of 12 passes (line 3)
 warning[W0201]: 2 rows with NA in y were skipped, the same for each of 12 passes (line 3)

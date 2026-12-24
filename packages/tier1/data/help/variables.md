@@ -39,10 +39,7 @@ n_cols, n_rows, describe
 ## Examples
 // The names of the built-in firms, in the frame's order.
 > dataset(firms).variables()
-firm
-industry
-size
-founded
+["firm", "industry", "size", "founded"]
 
 // One name, by its position.
 > dataset(firms).variables()[2]

@@ -852,8 +852,11 @@ fn weights_and_missing_instruments_give_what_the_rows_written_out_give() {
     let frequency = printed(
         "let staff = dataset(staff).add(copies = to(floor(age / 10), Int))\nlet t = staff.ivreg(productivity ~ age + training, instruments: training ~ offer + distance, weights: copies, weight_type: frequency).ar_test()\nlet wide = staff.append(staff.where(copies >= 2)).append(staff.where(copies >= 3)).append(staff.where(copies >= 4)).append(staff.where(copies >= 5)).append(staff.where(copies >= 6))\nlet u = wide.ivreg(productivity ~ age + training, instruments: training ~ offer + distance).ar_test()\nprint(t.df())\nprint(u.df())\nprint(abs(t.statistic() - u.statistic()) < 1e-9 * u.statistic())\nprint(u.statistic())\n",
     );
-    let lines: Vec<&str> = frequency
-        .lines()
+    // Each `df()` is a list, read here one number to a line.
+    let spread = zeff_testkit::spread(&frequency);
+    let lines: Vec<&str> = spread
+        .iter()
+        .map(String::as_str)
         .filter(|l| !l.starts_with("note") && !l.starts_with("  ="))
         .collect();
     assert_eq!(

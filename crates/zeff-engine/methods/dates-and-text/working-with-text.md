@@ -33,9 +33,7 @@ frame: 4 rows × 4 variables
   3   Utilities      UTILITIES      false           9
   4   Construction   CONSTRUCTION   false          12
 note: 388 rows dropped as repeats of industry, 12 rows distinct (line 2)
-north
-south
-east
+["north", "south", "east"]
 
 ## What it uses
 trim

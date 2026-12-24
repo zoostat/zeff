@@ -34,7 +34,8 @@ fn printed(script: &str) -> String {
     let outcome = run_script(&fs, &project, "scripts/main.zeff", script);
     assert_eq!(outcome.exit_code, 0, "{script}\n{}", outcome.output.stderr);
     assert_eq!(outcome.output.stderr, "", "{script}");
-    outcome.output.stdout
+    // A printed list spread into its items one to a line: these tests compare values.
+    zeff_testkit::spread_text(&outcome.output.stdout)
 }
 
 #[test]

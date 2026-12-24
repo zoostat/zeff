@@ -215,18 +215,9 @@ each row tests H0: the two marginal means of the population are equal, against H
 1 comparison of 2 marginal means, each on its own: p-values and intervals not adjusted for the number of comparisons
 each mean is the model's prediction for a level of female, averaged with equal weight over the levels of industry, with the numeric variables at their means (educ = 13.4875)
 residual variance of the model on 18,176 degrees of freedom, N = 18,201
-1.500259e-82
-5.330456e-129
-0.2388915
-0.000338155
-4.500777e-82
-2.132182e-128
-0.2388915
-0.0006763099
-3.000518e-82
-2.132182e-128
-0.2388915
-0.0004508733
+[1.500259e-82, 5.330456e-129, 0.2388915, 0.000338155]
+[4.500777e-82, 2.132182e-128, 0.2388915, 0.0006763099]
+[3.000518e-82, 2.132182e-128, 0.2388915, 0.0004508733]
 correlation: wages, pearson
 
           lwage     educ    exper    hours

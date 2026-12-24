@@ -27,7 +27,7 @@ a rank test in one way.
 > t.alternative()
 note: 26 rows with NA in wage dropped (line 2)
 -2.025062
-894.6737
+[894.6737]
 0.04315755
 -0.1136489
 the population means of wage are equal in no and yes

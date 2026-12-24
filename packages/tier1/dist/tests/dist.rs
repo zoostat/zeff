@@ -22,7 +22,7 @@ fn a_distribution_prints_as_its_call_with_the_defaults_filled_in() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "normal distribution: mean = 0, sd = 1\nnormal distribution: mean = 100, sd = 15\nnormal distribution: mean = 0, sd = 2.5\nnormal distribution: mean = 0, sd = 2.5\nnormal distribution: mean = 0, sd = 2.5\n"
+        "normal distribution: mean = 0, sd = 1\nnormal distribution: mean = 100, sd = 15\nnormal distribution: mean = 0, sd = 2.5\nnormal distribution: mean = 0, sd = 2.5\n[\n    normal distribution: mean = 0, sd = 2.5,\n]\n"
     );
     assert_eq!(stderr, "");
 }

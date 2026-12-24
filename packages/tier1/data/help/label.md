@@ -80,8 +80,7 @@ s: 2,400 rows × 4 variables
 
 // A category made of the labelled variable has the labels as its levels.
 > levels(category(s["offer"]))
-no
-yes
+["no", "yes"]
 
 // A variable label: the values print as before.
 > staff.label(training, "Took the course").head(2)

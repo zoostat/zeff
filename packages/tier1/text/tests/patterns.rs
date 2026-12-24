@@ -27,7 +27,8 @@ fn printed(script: &str) -> Vec<String> {
     let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{script}\n{stderr}");
     assert_eq!(stderr, "", "{script}");
-    stdout.lines().map(str::to_string).collect()
+    // A printed list spread into its items one to a line: these tests compare values.
+    zeff_testkit::spread(&stdout)
 }
 
 fn error_code(script: &str) -> String {

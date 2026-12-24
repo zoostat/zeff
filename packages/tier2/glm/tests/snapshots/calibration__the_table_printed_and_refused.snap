@@ -33,7 +33,7 @@ N = 18,390: 5,849 with `union` 1 and 12,541 with 0
 chi2(8) = 12.13   p = 0.146
 decision at α = 0.05: fail to reject H0 (p = 0.146)
 12.12876
-8
+[8]
 0.1455509
 frame: 10 rows × 9 variables
 

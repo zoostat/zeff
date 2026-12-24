@@ -29,8 +29,7 @@ word, `"educ:female"`.
 > m.fit_measures()
 2.081409
 0.04050316
-2.002019
-2.160799
+[2.002019, 2.160799]
 18179
 vcov: classical
 

@@ -59,9 +59,5 @@ error[Z0209]: the record has no field `nowhere`
 true
 
 ==== print(keys(m.r_squared()), keys(fe.r_squared()))
-r_squared
-adjusted
-r_squared
-adjusted
-within
-adjusted_within
+["r_squared", "adjusted"]
+["r_squared", "adjusted", "within", "adjusted_within"]

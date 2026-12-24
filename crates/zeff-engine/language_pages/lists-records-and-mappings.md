@@ -27,13 +27,8 @@ each of several things.
 3
 0.076
 yes
-2
-3
-4
-5
-6
-10
-16
+[2, 3, 4, 5]
+[6, 10, 16]
 
 ## Rules worth knowing
 - Places in a list are counted from 1: `sizes[1]` is the first value.

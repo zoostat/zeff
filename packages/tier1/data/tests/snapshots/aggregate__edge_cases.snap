@@ -44,8 +44,7 @@ frame: 2 rows × 2 variables
   variable   type    non-missing   missing   example
   firm       Int               2         0   1
   avg        Float             2         0   9
-firm
-avg
+["firm", "avg"]
 frame: 1 row × 2 variables
 
        g     m

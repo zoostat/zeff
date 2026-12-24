@@ -105,7 +105,7 @@ fn literals_lists_and_records_print_as_section_3_8_says() {
     );
     assert_eq!(
         out,
-        "42\n-7\n2.5\n0.1\n1e-06\ntext\ntrue\nNA\nInf\n-Inf\n1\n2.5\na\nNA\na: 1\nb: x\n[1]\n[2, 3]\n"
+        "42\n-7\n2.5\n0.1\n1e-06\ntext\ntrue\nNA\nInf\n-Inf\n[1, 2.5]\n[\"a\", NA]\na: 1\nb: x\n[[1], [2, 3]]\n"
     );
 }
 

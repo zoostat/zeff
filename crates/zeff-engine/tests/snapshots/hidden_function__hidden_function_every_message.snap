@@ -25,8 +25,7 @@ let df = 3
 let t = w.reg(wage ~ educ).test(educ == 0)
 df(t)
 ---- exit code 0
-1
-18199
+[1, 18199]
 warning[W0101]: `df` is called here as the function `results::df`, and `df` is also a binding
  --> scripts/main.zeff:4:1
   |

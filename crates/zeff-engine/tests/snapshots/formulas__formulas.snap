@@ -14,8 +14,7 @@ lwage ~ x
 Formula
 true
 false
-lwage ~ educ + exper + exper^2 + female
-lwage ~ educ + exper + exper^2 + female + educ:female
+[lwage ~ educ + exper + exper^2 + female, lwage ~ educ + exper + exper^2 + female + educ:female]
 lwage ~ educ + exper + exper^2 + female
 lwage ~ educ + exper + exper^2 + female + educ:female
 log(wage) ~ category(industry, contrast: sum) + base(industry, "Retail") + x1..x9 + a * b * c + a:b:c + (wage / hours) + to(x, Float) + a * b:c + -x + x^2^3 + log(wage)^2 + z1..z3

@@ -5,13 +5,11 @@ expression: all
 ## same_result_on_a_frame_with_the_function_s_names (exit 0)
 1
 2
-4.75
-6.25
+[4.75, 6.25]
 9
 8
 4
-7.5
-15
+[7.5, 15]
 2
 
 ## a_script_s_let_gives_way (exit 0)

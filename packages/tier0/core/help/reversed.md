@@ -27,13 +27,11 @@ first, last, len, append
 ## Examples
 // The opposite order.
 > reversed([3, 1, 2])
-2
-1
-3
+[2, 1, 3]
 
 // One item is its own reverse.
 > reversed(["a"])
-a
+["a"]
 
 // An empty list stays empty.
 > reversed([])

@@ -14,12 +14,7 @@ wages: 1,200 rows × 6 variables
   … and 1,190 more rows
 1200
 6
-id
-wage
-hours
-female
-region
-educ
+["id", "wage", "hours", "female", "region", "educ"]
 wages: 1,200 rows × 6 variables
 
   variable   type    non-missing   missing   example
@@ -67,7 +62,5 @@ summary: scores
   score      3         1   2.917   1.377   1.500   4.250
   passed     4         0   0.750   0.500   0.000   1.000
 rows: 4 mean score: 2.916667
-group
-score
-passed
+["group", "score", "passed"]
 1e-07 1234568 NA

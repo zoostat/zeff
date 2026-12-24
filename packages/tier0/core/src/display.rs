@@ -5,7 +5,8 @@
 //! | --- | --- |
 //! | `Int`, `Float` | An Int in full; a Float to seven significant digits with trailing zeros dropped, in exponent form below 1e-4 and from 1e15; `-0.0` as `0`; `NA`, `Inf`, `-Inf` as written |
 //! | `Str`, `Bool` | The value itself |
-//! | List, Record, Mapping | One line per item, field or `key => value` entry, up to 20, then the count of the rest |
+//! | List | In brackets with commas, `[1, 2, 3]`, on one line where it fits the page; otherwise over several lines as the formatter writes a long list, up to 20 items, then the count of the rest |
+//! | Record, Mapping | One line per field or `key => value` entry, up to 20, then the count of the rest |
 //! | `Nothing` | Nothing |
 //! | Frame | Its `describe` header, a blank line, and its first ten rows with their numbers, the columns aligned as a table's are; then the count of the rows left |
 //! | Table | Its title, a blank line, and its rows under their headings: two spaces in, three between columns, numbers to the right and text to the left |
@@ -79,13 +80,35 @@ fn trim_zeros(text: &str) -> String {
 
 /// An item of a list on one line. A list of variables that is itself an item is a set, and is
 /// written in braces, `{ age, region }`, so that where one set ends and the next begins is
-/// seen; the set of no variables is `{}` (`adjustment_sets`: "adjust for nothing").
+/// seen; the set of no variables is `{}` (`adjustment_sets`: "adjust for nothing"). Text is
+/// written in double quotes as a script writes it, `["a, b", "c"]`, so that a comma or a
+/// bracket inside an item is not read as the end of it (open decision #451).
 fn item(value: &Value) -> String {
     match value {
+        Value::Str(text) => quoted(text),
         Value::Vars(names) if names.is_empty() => "{}".to_string(),
         Value::Vars(names) => format!("{{ {} }}", names.join(", ")),
         other => inline(other),
     }
+}
+
+/// Text in double quotes, as a script writes it: a quote, a backslash, a line break, a tab and
+/// a carriage return written with a backslash, and every other character as it is.
+fn quoted(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            '\r' => out.push_str("\\r"),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
 }
 
 /// A value on one line, as it appears inside a list or a record.
@@ -758,6 +781,140 @@ fn width(text: &str) -> usize {
     text.chars().count()
 }
 
+/// The spaces before each line of a list too long for one line, as the formatter indents the
+/// members of a list written over several lines.
+const LIST_INDENT: &str = "    ";
+
+/// A list as a statement prints it (open decision #334, item 2): in brackets with commas, on one
+/// line where the whole list fits the page, `[1, 2, 3]`, so that it reads as one value. A list
+/// too long for that is written as the formatter writes such a list in a script: the opening
+/// bracket, its items four spaces in with a comma after each, and the closing bracket on a line
+/// of its own; an item written over several lines, as a causal graph is, has each of its lines
+/// four spaces in. Items without parts (numbers, text, names, true and false, dates, `NA`) fill
+/// each line as far as the page allows, and other items take a line each. Up to 20 items
+/// print, then the count of the rest.
+fn list_text(items: &[Value], page: usize) -> String {
+    if items.is_empty() {
+        return "[]\n".to_string();
+    }
+    // The one line is built only as far as the page, so that a long list is not written out.
+    let mut one_line = String::from("[");
+    let mut fits = true;
+    for (at, value) in items.iter().enumerate() {
+        if at > 0 {
+            one_line.push_str(", ");
+        }
+        let text = item(value);
+        // An item written over several lines, as a causal graph is, never shares a line, nor
+        // does one whose text has a comma of its own, as a fit's has, which would be read as
+        // the end of the item.
+        if text.contains('\n') || has_a_comma_of_its_own(&text) {
+            fits = false;
+            break;
+        }
+        one_line.push_str(&text);
+        if width(&one_line) + 1 > page {
+            fits = false;
+            break;
+        }
+    }
+    if fits {
+        one_line.push_str("]\n");
+        return one_line;
+    }
+    let shown: Vec<String> = items.iter().take(LIST_LIMIT).map(item).collect();
+    let mut out = String::from("[\n");
+    if items.iter().all(without_parts) {
+        // As many to a line as fit, the comma after each counted in.
+        let mut line = String::new();
+        for text in &shown {
+            let next = if line.is_empty() {
+                format!("{LIST_INDENT}{text},")
+            } else {
+                format!("{line} {text},")
+            };
+            if !line.is_empty() && width(&next) > page {
+                out.push_str(&line);
+                out.push('\n');
+                line = format!("{LIST_INDENT}{text},");
+            } else {
+                line = next;
+            }
+        }
+        out.push_str(&line);
+        out.push('\n');
+    } else {
+        // Each item on its own lines, every line of it four spaces in.
+        for text in &shown {
+            for (at, line) in text.split('\n').enumerate() {
+                if at > 0 {
+                    out.push('\n');
+                }
+                out.push_str(LIST_INDENT);
+                out.push_str(line);
+            }
+            out.push_str(",\n");
+        }
+    }
+    if items.len() > LIST_LIMIT {
+        let rest = items.len() - LIST_LIMIT;
+        out.push_str(&format!(
+            "{LIST_INDENT}… and {} more {}\n",
+            count(rest as u64),
+            if rest == 1 { "item" } else { "items" }
+        ));
+    }
+    out.push_str("]\n");
+    out
+}
+
+/// Whether a text has a comma followed by a space outside brackets and quotes, which a reader
+/// of a list on one line would take for the end of an item: `RegFit: reg, wage ~ educ` has
+/// one, and `[1, 2]`, `{a: 1, b: 2}` and `"a, b"` have none.
+fn has_a_comma_of_its_own(text: &str) -> bool {
+    let mut depth = 0usize;
+    let mut in_text = false;
+    let mut escaped = false;
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if in_text {
+            match c {
+                _ if escaped => escaped = false,
+                '\\' => escaped = true,
+                '"' => in_text = false,
+                _ => {}
+            }
+            continue;
+        }
+        match c {
+            '"' => in_text = true,
+            '[' | '{' | '(' => depth += 1,
+            ']' | '}' | ')' => depth = depth.saturating_sub(1),
+            ',' if depth == 0 && chars.peek() == Some(&' ') => return true,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// Whether an item of a list is a single value with no parts, which shares its line with
+/// others when the list is written over several lines: the names, numbers and texts the
+/// formatter fills a line with, and the other values written as one word.
+fn without_parts(value: &Value) -> bool {
+    matches!(
+        value,
+        Value::Na
+            | Value::Var(_)
+            | Value::Word(_)
+            | Value::Bool(_)
+            | Value::Int(_)
+            | Value::Float(_)
+            | Value::Str(_)
+            | Value::Date(_)
+            | Value::DateTime(_)
+    )
+}
+
 /// Rows of cells under their headings: two spaces in, three between columns, each column as wide
 /// as its widest cell or heading, aligned as the column says, and a rule across the block above
 /// each row listed in `rules`. Columns that do not fit the page (`page_width` characters) go into
@@ -855,7 +1012,7 @@ pub fn show(value: &Value) -> String {
 pub fn show_width(value: &Value, width: usize) -> String {
     match value {
         Value::Nothing => String::new(),
-        Value::List(items) => lines(items.iter().map(item), items.len(), "item"),
+        Value::List(items) => list_text(items, width),
         Value::Record(fields) => lines(
             fields.iter().map(|(n, v)| format!("{n}: {}", inline(v))),
             fields.len(),
@@ -1085,17 +1242,34 @@ mod tests {
     fn a_list_of_variables_inside_a_list_is_a_set_in_braces() {
         let vars = |names: &[&str]| Value::Vars(names.iter().map(|n| n.to_string()).collect());
         let sets = Value::List(vec![vars(&[]), vars(&["age"]), vars(&["age", "region"])]);
-        // One set to a line, the set of no variables as `{}`.
-        assert_eq!(show(&sets), "{}\n{ age }\n{ age, region }\n");
+        // On one line, the set of no variables as `{}`.
+        assert_eq!(show(&sets), "[{}, { age }, { age, region }]\n");
         // Inside another value, on one line.
         assert_eq!(
             show(&Value::List(vec![sets.clone()])),
-            "[{}, { age }, { age, region }]\n"
+            "[[{}, { age }, { age, region }]]\n"
         );
         // A list of variables on its own prints as it did, and an empty list of anything
         // is `[]`.
         assert_eq!(show(&vars(&["age", "region"])), "age, region\n");
         assert_eq!(show(&Value::List(Vec::new())), "[]\n");
+        // Names and words have no parts, so a list of them too long for one line fills each
+        // line as numbers do.
+        let names: Vec<Value> = (1..=12)
+            .map(|i| Value::Var(format!("variable_{i:02}")))
+            .collect();
+        assert_eq!(
+            show_width(&Value::List(names), 60),
+            "[\n    variable_01, variable_02, variable_03, variable_04,\n    variable_05, variable_06, variable_07, variable_08,\n    variable_09, variable_10, variable_11, variable_12,\n]\n"
+        );
+        let words: Vec<Value> = ["alpha", "beta", "gamma"]
+            .iter()
+            .map(|w| Value::Word(w.to_string()))
+            .collect();
+        assert_eq!(
+            show_width(&Value::List(words), 17),
+            "[\n    alpha, beta,\n    gamma,\n]\n"
+        );
     }
 
     #[test]
@@ -1172,7 +1346,7 @@ mod tests {
                 Value::Float(2.5),
                 Value::Na
             ])),
-            "1\n2.5\nNA\n"
+            "[1, 2.5, NA]\n"
         );
         assert_eq!(show(&Value::List(vec![])), "[]\n");
         assert_eq!(
@@ -1182,23 +1356,134 @@ mod tests {
             ])),
             "se: robust\nn: 3\n"
         );
+        // A list that fits the page prints whole on one line, past twenty items too.
         let long = Value::List((1..=25).map(Value::Int).collect());
         let text = show(&long);
-        assert_eq!(text.lines().count(), 21);
-        assert!(text.ends_with("… and 5 more items\n"));
-        let one_more = Value::List((1..=21).map(Value::Int).collect());
-        assert!(show(&one_more).ends_with("… and 1 more item\n"));
+        assert_eq!(text.lines().count(), 1);
+        assert!(text.starts_with("[1, 2, 3, ") && text.ends_with(", 24, 25]\n"));
         let nested = Value::List(vec![
             Value::List(vec![Value::Int(1), Value::Int(2)]),
             Value::Record(vec![("a".into(), Value::Int(1))]),
         ]);
-        assert_eq!(show(&nested), "[1, 2]\n{a: 1}\n");
+        assert_eq!(show(&nested), "[[1, 2], {a: 1}]\n");
         assert_eq!(
             show(&Value::Type(crate::value::TypeValue {
                 name: "Date".into(),
                 format: Some("%d/%m/%Y".into())
             })),
             "Date(\"%d/%m/%Y\")\n"
+        );
+    }
+
+    #[test]
+    fn a_list_too_long_for_the_page_is_written_as_the_formatter_writes_it() {
+        // The page decides: the same list on one line, or over several.
+        let list = Value::List((1..=12).map(|i| Value::Int(i * 1000)).collect());
+        let one_line =
+            "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000]\n";
+        assert_eq!(show_width(&list, one_line.len() - 1), one_line);
+        assert_eq!(
+            show_width(&list, one_line.len() - 2),
+            "[\n    1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000,\n    12000,\n]\n"
+        );
+        // Items without parts fill each line as far as the page allows, a comma after each.
+        assert_eq!(
+            show_width(&list, 40),
+            "[\n    1000, 2000, 3000, 4000, 5000, 6000,\n    7000, 8000, 9000, 10000, 11000,\n    12000,\n]\n"
+        );
+        for line in show_width(&list, 40).lines() {
+            assert!(line.chars().count() <= 40, "{line}");
+        }
+        // Twenty items print, then the count of the rest, inside the brackets.
+        let many = Value::List((1..=1_000_000).map(Value::Int).collect());
+        let text = show(&many);
+        assert!(text.starts_with("[\n    1, 2, 3, "), "{text}");
+        assert!(
+            text.ends_with(" 19, 20,\n    … and 999,980 more items\n]\n"),
+            "{text}"
+        );
+        let one_more = Value::List((1..=21).map(Value::Int).collect());
+        assert!(show_width(&one_more, 20).ends_with("    … and 1 more item\n]\n"));
+        // Text, true and false, dates and NA share a line too.
+        let mixed = Value::List(vec![
+            Value::Str("North".into()),
+            Value::Bool(false),
+            Value::Na,
+            Value::Date(0),
+            Value::Float(0.5),
+        ]);
+        assert_eq!(show(&mixed), "[\"North\", false, NA, 1970-01-01, 0.5]\n");
+        assert_eq!(
+            show_width(&mixed, 30),
+            "[\n    \"North\", false, NA,\n    1970-01-01, 0.5,\n]\n"
+        );
+        // An item with parts takes a line of its own.
+        let parts = Value::List(vec![
+            Value::List(vec![Value::Int(1), Value::Int(2)]),
+            Value::Record(vec![("a".into(), Value::Int(1))]),
+            Value::Int(3),
+        ]);
+        assert_eq!(
+            show_width(&parts, 12),
+            "[\n    [1, 2],\n    {a: 1},\n    3,\n]\n"
+        );
+        // An item whose text has a comma of its own takes a line, so that it reads as one.
+        let fits = Value::List(vec![
+            Value::Word("RegFit: reg, wage ~ educ".into()),
+            Value::List(vec![Value::Int(1), Value::Int(2)]),
+        ]);
+        assert_eq!(
+            show(&fits),
+            "[\n    RegFit: reg, wage ~ educ,\n    [1, 2],\n]\n"
+        );
+        assert!(has_a_comma_of_its_own(
+            "normal distribution: mean = 0, sd = 1"
+        ));
+        for none in [
+            "[1, 2]",
+            "{a: 1, b: 2}",
+            "\"a, b\"",
+            "\"say \\\", hi\"",
+            "1,200 rows",
+            "f(a, b)",
+        ] {
+            assert!(!has_a_comma_of_its_own(none), "{none}");
+        }
+        // An item wider than the page still prints, alone on its line.
+        let wide = Value::List(vec![Value::Str("a".repeat(30)), Value::Int(1)]);
+        assert_eq!(
+            show_width(&wide, 20),
+            format!("[\n    \"{}\",\n    1,\n]\n", "a".repeat(30))
+        );
+    }
+
+    #[test]
+    fn text_in_a_list_is_in_quotes_so_that_each_item_is_seen() {
+        let texts = Value::List(vec![
+            Value::Str("a, b".into()),
+            Value::Str("c".into()),
+            Value::Str(String::new()),
+            Value::Str("say \"hi\"\\ \n\tend\r".into()),
+            Value::Str("é 東京".into()),
+        ]);
+        assert_eq!(
+            show(&texts),
+            "[\"a, b\", \"c\", \"\", \"say \\\"hi\\\"\\\\ \\n\\tend\\r\", \"é 東京\"]\n"
+        );
+        // Inside a list inside a list too, and the text NA is not the missing value.
+        let nested = Value::List(vec![
+            Value::List(vec![Value::Str("NA".into()), Value::Na]),
+            Value::Record(vec![("name".into(), Value::Str("Ann".into()))]),
+        ]);
+        assert_eq!(show(&nested), "[[\"NA\", NA], {name: Ann}]\n");
+        // Text on its own, a record's field and a column's value are written as they are.
+        assert_eq!(show(&Value::Str("a, b".into())), "a, b\n");
+        assert_eq!(
+            show(&Value::Record(vec![(
+                "name".into(),
+                Value::Str("Ann".into())
+            )])),
+            "name: Ann\n"
         );
     }
 

@@ -168,5 +168,6 @@ fn type_names_and_tests_of_results_and_terms() {
     assert_eq!(show(&term), "educ\n");
     assert_eq!(term.type_word(), "a Term");
     assert_eq!(test.type_word(), "a TestResult");
-    assert!(show(&Value::List(vec![test])).starts_with("TestResult: test, m\n"));
+    // A test's line has a comma of its own, so in a list it takes a line of its own.
+    assert!(show(&Value::List(vec![test])).starts_with("[\n    TestResult: test, m"));
 }
