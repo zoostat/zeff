@@ -180,4 +180,12 @@ Step 55 was split into 55a, 55a2, 55b, 55c and 55d. At 55a item 1 of open decisi
 
 **For the owner.** Nothing to decide now. For the release notes: every summary with an Int variable changes its stored output (`8` for `8.000`), and so does any whose statistic printed as `0.000`. R's own `summary()` writes `educ` as `8.00` and `20.00`, one form for its six numbers; Stata writes `8` and `20`, as Zeff now does (noted in #307). Still open: #449, #447, #446, #445, #444, #439, #440, #441.
 
-**Next.** Step 63, `[function]` (model 2 · medium): the add-ons of R and Stata in the help's tables (#367). It needs medium effort, so the session stops here for the owner to set it.
+## 24 December 2026, release 0.11.0, step 63: the add-ons of R and Stata in the help's tables
+
+**Done.** Open decision #367: `reg`'s comparison table names `reghdfe` for one effect and for several with clustering, `report`'s names `stargazer` and `outreg2`, and `ivreg`'s page names `ivreg2`. Each says where a default differs. The other add-ons in the entry were named already, or have no Zeff function yet (`binscatter` at 1.2, a plot of `margins`).
+
+**Green.** Format, both lints, the full routine (4,243 tests in 499 programs), the house style, the grammar check, the browser side, the help check. The printed help of `reg` and the hover text, renewed and read.
+
+**For the owner.** Nothing to decide. The new R lines (fixest, stargazer) could not be run, since neither package is installed here; they carry no figure.
+
+**Next.** Step 64, `[function]` (model 2 · medium): a plot parted into very many panels (#314).

@@ -12054,3 +12054,13 @@ A level that no row holds is shown in the table as a value of the variable would
 **Fault trial.** Eleven faults planted: an Int's minimum and maximum with decimals, every value at three decimals, nothing in a row taken for rounding, the minimum and maximum left out of the row's size, the columns not aligned or aligned one place off, the grouped statistic without the rule or its alignment, a whole number given no room for its point, `-Inf` taken for a number, and the shared rule left out. One survived, the row's size without its minimum and maximum, which shows only when `sd` is not asked for, and a case was added that catches it.
 
 **Stored outputs.** Nine snapshots (one the hover text of `summary`, three lines longer), five help examples (`summary` twice, `residuals`, `influence`, the dataset `wages`), one method page, nine sample projects (their stdout and the result hash of each summary table), the summary by `female` in section 10.2 of the Language Reference, and the conformance report, each read: only the minimum and maximum of Int variables, and values that printed as zeros.
+
+## 24 December 2026: release 0.11.0, step 63, the add-ons of R and Stata in the help's tables
+
+**What was added (#367, taken as recommended at the opening of 0.11.0).** `reg`'s "Coming from R or Stata" table gives `reghdfe y x, absorb(g)` beside `areg` for one effect, and a new line for two effects with clustering, `reghdfe y x, absorb(g h) vce(cluster g)`, with fixest. `report`'s gains a LaTeX line with `stargazer` and `outreg2`. `ivreg`'s paragraph names `ivreg2` with `small`. Each page says which command comes from outside R's or Stata's own distribution, and where a default differs: `areg`'s R² is the overall one; `stargazer` and `outreg2` mark 0.1, 0.05 and 0.01.
+
+**What needed nothing.** `winsor2` (on `winsorize`'s page), `coefplot`, `modelsummary`, `fixest` and `broom` were named already. `binscatter` has no function before 1.2 and `marginsplot` no plot of a `margins` result to match, so neither is named: a line names an add-on only where the function gives the same quantity.
+
+**One form for fixest's line.** The table's cells cannot hold a bar, which separates them, so fixest's formula is said in words, as the line above it already did.
+
+**Not run.** R 4.6.0 here has neither fixest, stargazer nor modelsummary installed, so the new R lines were not run, and Stata is not on this machine. The lines carry no figure; the numbers they share with Zeff are those the pages already hold. Installing the two packages for a check is the owner's (they are not needed by any test).

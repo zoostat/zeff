@@ -94,9 +94,12 @@ Write `report([m1, m2])`.
 | report([m1, m2], stats: [n_obs, r_squared, aic]) | modelsummary(list(m1, m2), gof_map = c("nobs", "r.squared", "aic")) | esttab m1 m2, stats(N r2 aic) |
 | report([m1, m2], labels: {educ: "Schooling"}) | modelsummary(list(m1, m2), coef_rename = c(educ = "Schooling")) | esttab m1 m2, coeflabels(educ "Schooling") |
 | report([m1, m2]).export("table1.docx") | modelsummary(list(m1, m2), output = "table1.docx") | esttab m1 m2 using table1.rtf |
+| report([m1, m2]).export("table1.tex") | stargazer::stargazer(m1, m2, out = "table1.tex") | outreg2 [m1 m2] using table1, tex |
 
 The stars here mark p-values below 0.05, 0.01 and 0.001, as Stata's `esttab` does. R's
-`modelsummary` prints no stars unless asked.
+`modelsummary` prints no stars unless asked. R's `stargazer` and Stata's `outreg2` mark 0.1, 0.05
+and 0.01 unless told otherwise. `esttab` is the short form of `estout`. Both, like `outreg2`, come
+from Stata's user community.
 
 ## Related tasks
 - To write the table to a file, use `export`.

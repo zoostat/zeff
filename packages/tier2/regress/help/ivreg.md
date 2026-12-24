@@ -123,7 +123,9 @@ argument of their own, and the instrumented regressor stays in the formula. Stat
 `ivregress 2sls` without `small` divides by N where this function divides by N − k, and prints z statistics. Its standard errors are these times the square root of (N − k) / N, the
 ratio of the two divisors. fixest
 reports a Cragg–Donald statistic with other degrees of freedom. The one printed here is Stock
-and Yogo's, the minimum eigenvalue statistic of Stata's `estat firststage`.
+and Yogo's, the minimum eigenvalue statistic of Stata's `estat firststage`. The user
+community's `ivreg2 y w (x = z), small` gives the same estimates and standard errors as
+`ivregress 2sls` with `small`.
 
 ## Related tasks
 - To fit the same equation without instruments, for comparison, use `reg`.

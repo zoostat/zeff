@@ -164,13 +164,18 @@ COMING FROM R OR STATA
     d.reg(y ~ x)                                       lm(y ~ x, data = d)                                           regress y x
     d.reg(y ~ x, se: robust)                           lm(y ~ x, data = d), then sandwich::vcovHC(m, type = "HC1")   regress y x, vce(robust)
     d.reg(y ~ x, cluster: g)                           fixest::feols(y ~ x, data = d, cluster = ~g)                  regress y x, vce(cluster g)
-    d.reg(y ~ x, fe: g)                                fixest::feols, with g after a bar in its formula              areg y x, absorb(g)
+    d.reg(y ~ x, fe: g)                                fixest::feols, with g after a bar in its formula              reghdfe y x, absorb(g), or areg y x, absorb(g)
+    d.reg(y ~ x, fe: g + h, cluster: g)                fixest::feols, with g + h after a bar and cluster = ~g        reghdfe y x, absorb(g h) vce(cluster g)
     d.reg(y ~ x, weights: w, weight_type: analytic)    lm(y ~ x, data = d, weights = w)                              regress y x [aweight = w]
     d.reg(y ~ x, weights: w, weight_type: frequency)   lm on the rows written out w times                            regress y x [fweight = w]
 
     In R the robust and clustered errors of an `lm` are computed afterwards, from the fit. Here and in Stata
     they belong to the fit, and every reader of it (`summary`, `test`, `ci`) uses them. R's `lm` has one
     kind of weight, the precision weight.
+
+    `reghdfe` is a command of Stata's user community. It takes any number of effects and prints both R², as
+    this function does. Stata's own `areg` takes one effect, and its R² is the overall one, the effects' fit
+    included.
 
 RELATED TASKS
     - To fit a model of a 0/1 outcome, use `glm`.
