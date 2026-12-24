@@ -25,7 +25,7 @@ fn the_list_the_engine_carries_is_read() {
     assert_eq!(
         numbers,
         [
-            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
         ]
     );
     assert_eq!(issues[0].functions, ["mad", "skewness", "kurtosis"]);
@@ -190,8 +190,13 @@ fn the_list_the_engine_carries_is_read() {
     assert!(issues[21].affects_call("quantile", &[]));
     assert!(issues[21].affects_version("0.3.0") && issues[21].affects_version("0.10.0"));
     assert!(!issues[21].affects_version("0.2.0"));
-    assert_eq!(issues.len(), 22);
-    // This engine is past all twenty-two: none affects it. A build before its release carries the
+    // The twenty-third: `lower` and `upper` on the letters whose full mapping is longer
+    // (release 0.11.0, step 64d), since the text functions arrived.
+    assert_eq!(issues[22].functions, ["lower", "upper"]);
+    assert!(issues[22].affects_call("upper", &[]));
+    assert!(issues[22].affects_version("0.7.0") && !issues[22].affects_version("0.6.0"));
+    assert_eq!(issues.len(), 23);
+    // This engine is past all twenty-three: none affects it. A build before its release carries the
     // release's corrections and not yet its name (`0.9.0-dev` comes before `0.9.0`), so it is
     // asked as the release it will be.
     let release = zeff_engine::VERSION.split('-').next().expect("a version");

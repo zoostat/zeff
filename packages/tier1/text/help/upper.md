@@ -6,8 +6,10 @@ Upper case by Unicode simple case mapping, one scalar value to one
 ## Description
 The text in upper case: each Unicode scalar value is replaced by its simple upper-case mapping,
 one value to one, so that the text's length never changes (section 3.8 of the Language
-Reference). A character whose full upper-case form is longer, `ß` or the ligature `ﬁ`, stays as
-it is. Accented letters, Greek and Cyrillic map as expected. Digits, punctuation, CJK and emoji
+Reference). A character whose full upper-case form is longer takes its simple mapping where
+Unicode gives one, so the Greek `ᾀ`, with an iota written beneath, becomes `ᾈ`. Where Unicode
+gives none, `ß` or the ligature `ﬁ`, it stays as it is. The mappings are those of Unicode 17.0.0.
+Accented letters, Greek and Cyrillic map as expected. Digits, punctuation, CJK and emoji
 are unchanged, and a combining mark stays after the letter it follows. No locale is consulted,
 so the result is the same on every machine. `NA` gives `NA`. Given a column, it applies row by
 row. Like R's `toupper`, which on most platforms gives these same mappings.
@@ -64,3 +66,7 @@ frame: 3 rows × 3 variables
 Column<Str>: 2 values
 AGRICULTURE
 AGRICULTURE
+
+// A Greek letter with an iota beneath keeps the iota beneath its capital.
+> upper("ᾳ ῳ")
+ᾼ ῼ

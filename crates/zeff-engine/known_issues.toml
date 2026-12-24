@@ -224,3 +224,13 @@ from = "0.3.0"
 fixed = "0.11.0"
 affected_when = "the distribution was `dist.binomial`, `dist.poisson` or `dist.negbinomial`, or a truncation or a mixture of them, and the probability asked was, to about sixteen digits, the distribution function's value at a count, as one half is of a symmetric binomial; a continuous distribution, `dist.hypergeometric`, the quantile of a variable of data and a probability with no jump that close were right; a draw changed only where its uniform number fell that close to a jump"
 document = "From 0.3.0 to 0.10.0, `quantile` of a count distribution at a"
+
+[[issue]]
+number = 23
+summary = "`lower` and `upper` left as it was a letter whose full case mapping is longer than one letter, so that `lower(\"İstanbul\")` gave `İstanbul` for `istanbul` and `upper(\"ᾀ\")` gave `ᾀ` for `ᾈ`"
+functions = ["lower", "upper"]
+options = []
+from = "0.7.0"
+fixed = "0.11.0"
+affected_when = "the text held the Turkish capital `İ`, under `lower`, or one of the 27 Greek small letters with an iota written beneath, under `upper`; every other character was mapped right, and `ß` and `ﬁ` stay as they are by design"
+document = "From 0.7.0 to 0.10.0, `lower` and `upper` left as it was a"

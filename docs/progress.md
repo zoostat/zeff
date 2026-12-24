@@ -152,31 +152,9 @@ Step 55 was split into 55a, 55a2, 55b, 55c and 55d. At 55a item 1 of open decisi
 
 At 55a5, #450 decided as recommended: a file named as JSON Lines that holds one object is one record, a frame of one row, where it had been taken for a JSON file and refused (Z0612); held to `jsonlite` 2.0.0. At 55b item 2 of open decision #334, with #451 decided as recommended: a list prints in brackets on one line where it fits the page, its text in quotes, and otherwise one item to a line, four spaces in, after 20 items "… and N more items". At 55c #319: a standard error or a limit that is not zero and would print as zeros is written to two significant digits, `(0.00046)`, in every table of estimates, `report` too, unless it is the rounding of its row. At 55d item 3 of #334 and #307: a statistic of `summary`, or of a grouped statistic, that would print as `0.000` gets two significant digits, and the minimum and maximum of an Int variable print whole, `8` and `20`; one rule now writes the numbers of tables of estimates and of summaries, and `aggregate` needed nothing. Each was held to R 4.6.0 (the regression diagnostics' leverage 0.00022, Cook's distance 0.000055); R's `summary()` writes `educ` as `8.00` and `20.00`, Stata as `8` and `20`. Every summary with an Int variable changes its printed output, for the release notes. **For the owner, still open:** #449, #447, #446, #445, #444, #439, #440, #441.
 
-## 24 December 2026, release 0.11.0, step 63: the add-ons of R and Stata in the help's tables
+## 24 December 2026, steps 63 to 64b of release 0.11.0: the add-ons of R and Stata, very many panels, and plot on a result (folded)
 
-**Done.** Open decision #367: `reg`'s comparison table names `reghdfe` for one effect and for several with clustering, `report`'s names `stargazer` and `outreg2`, and `ivreg`'s page names `ivreg2`. Each says where a default differs. The other add-ons in the entry were named already, or have no Zeff function yet (`binscatter` at 1.2, a plot of `margins`).
-
-**Green.** Format, both lints, the full routine (4,243 tests in 499 programs), the house style, the grammar check, the browser side, the help check. The printed help of `reg` and the hover text, renewed and read.
-
-**For the owner.** Nothing to decide. The new R lines (fixest, stargazer) could not be run, since neither package is installed here; they carry no figure.
-
-## 24 December 2026, release 0.11.0, step 64: a plot parted into very many panels
-
-**Done.** Open decision #314: `facet`, and a shorthand's `by:`, refuse a plot of more than 200 panels at once, under a new code Z0423 with its page, naming what parts the plot and how many panels it would have, with the remedy. Before, `facet(by: wage)` ran for minutes.
-
-**Green.** Format, both lints, the full routine (4,245 tests in 499 programs; the validation record rebuilt, `help` with one more case for the page of Z0423), the house style, the grammar check, the help check. A property test of the count against the panels drawn, at 300 times its cases; a test at 200 and 201 panels; the stored messages of `facet`; the counts held to R on the wages. A fault trial of six faults, all caught.
-
-**For the owner.** Nothing to decide. The limit goes in the release notes and is in the known issues.
-
-## 24 December 2026, release 0.11.0, step 64b: `plot` on a result that is not a fit
-
-**Done.** `plot` and `coef_plot` on a result that is not a fit name it from the method that made it, "the test `t_test`" or "the result of `margins`", where every such result had been called a test and the user sent to `reg`. The help points to `m.plot()` of the fitted model, and on `margins` adds that `m.prediction_plot()` is planned (#252).
-
-**Green.** Format, both lints, the full routine (4,246 tests in 499 programs; the validation record rebuilt, two phrases of edge cases renewed), the house style, the grammar check, the help check. A snapshot of the refusals on nine kinds of result, the page of Z0401 and the help page of `plot`; the refusals of `coef_plot` on a curve and of a list holding a test renewed and read. A fault trial of seven faults, all caught.
-
-**For the owner.** Nothing to decide: which methods count as tests is recorded in the decisions, the owner's to overturn.
-
-**Next.** Step 64c, `[engine]` (model 1 · high): a count distribution's quantile at an exact jump (#418). It needs Fable 5.2 at high effort, so the session stops here for the owner to set it.
+At 63, open decision #367: `reg`'s table names `reghdfe`, `report`'s names `stargazer` and `outreg2`, and `ivreg`'s page names `ivreg2`; the new R lines carry no figure, since fixest and stargazer are not installed here. At 64, open decision #314: `facet` and a shorthand's `by:` refuse a plot of more than 200 panels under a new code, Z0423, with the count held to R on the wages; the limit is in the known issues. At 64b, `plot` and `coef_plot` on a result that is not a fit name it from the method that made it, "the test `t_test`" or "the result of `margins`", and point to `m.plot()` of the fitted model; which methods count as tests is in the decisions, the owner's to overturn. Each green on the full routine (4,243 to 4,246 tests), the style, grammar and help checks and a fault trial, all caught.
 
 ## 24 December 2026, release 0.11.0, step 64c: a count distribution's quantile at an exact jump
 
@@ -189,3 +167,13 @@ At 55a5, #450 decided as recommended: a file named as JSON Lines that holds one 
 **Next.** Step 64d, `[function]` (model 2 · high): `lower` and `upper` on every letter (#418, A2). It needs the second model at high effort, so the session stops here for the owner to set it.
 
 **A correction after step 55c (24 December 2026).** The nightly benchmark went red on the large stacking script's digest: step 55c's rule prints the lower limit -0.000039 as itself where `0.0000` stood, one cell of 27 lines, read on a before-and-after run. The digest is renewed and the six digest tests pass at the large sizes; a step that changes how a number prints now runs them before its commit.
+
+## 24 December 2026, release 0.11.0, step 64d: `lower` and `upper` on every letter
+
+**Done.** `lower("İstanbul")` is `istanbul` and `upper("ᾀ")` is `ᾈ`, as R gives: the 28 letters whose full case mapping is longer than one letter take Unicode's simple mapping, from the database at 17.0.0, the standard library's version (#418, A2). The database's case columns are kept for the test with their source and licence; the known issue is entered for 0.7.0 to 0.10.0.
+
+**Green.** Format, both lints, the full routine, the house style, the grammar check. Every character of Unicode against the database, R's answers on sixteen texts (a new reference file), the audit's cases, a new example on each page, and a fault trial of seven faults, all caught.
+
+**For the owner.** Nothing to decide. The download of the Unicode table was his ("Yes, download it").
+
+**Next.** Step 64e, `[function]` (model 2 · high): the authors' initials in the reference files (#418, A3).

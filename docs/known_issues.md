@@ -785,6 +785,16 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.11.0
 
+- **A wrong result, corrected.** From 0.7.0 to 0.10.0, `lower` and `upper` left as it was a
+  letter whose full case mapping is longer than one letter, where the pages promise Unicode's
+  simple mapping. `lower("İstanbul")` gave `İstanbul` for `istanbul`, as R's `tolower` gives,
+  and `upper("ᾀ")` and `upper("ῳ")` gave the letters back for `ᾈ` and `ῼ`. Of every character
+  of Unicode, 28 were affected: the Turkish capital `İ` under `lower`, and the 27 Greek small
+  letters with an iota written beneath under `upper`. An analysis is affected only if its text
+  held one of them, as a Turkish name lowered for matching does. `ß`, `ﬁ` and the other letters
+  with a longer full mapping have no simple one and stay as they are, as before. Found by the
+  function-level audit against R (#418) and corrected at step 64d of 0.11.0.
+
 - **A wrong result, corrected.** From 0.3.0 to 0.10.0, `quantile` of a count distribution at a
   probability that is the distribution function's own value at a count could come out one too
   high, and `draw`, which is the quantile at a uniform number, with it.

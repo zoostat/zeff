@@ -6,7 +6,8 @@ Lower case by Unicode simple case mapping, one scalar value to one
 ## Description
 The text in lower case: each Unicode scalar value is replaced by its simple lower-case mapping,
 one value to one, so that the text's length never changes (section 3.8 of the Language
-Reference). A Greek capital sigma becomes `σ` wherever it stands, since the final form is a
+Reference). The Turkish capital `İ`, whose full lower-case form is `i` and a combining dot,
+takes its simple mapping, `i`. The mappings are those of Unicode 17.0.0. A Greek capital sigma becomes `σ` wherever it stands, since the final form is a
 rule of words that the mapping does not apply. Accented capitals, Greek and Cyrillic map as
 expected. Digits, punctuation, CJK and emoji are unchanged. No locale is consulted, so the
 result is the same on every machine. `NA` gives `NA`. Given a column, it applies row by row.
@@ -54,3 +55,7 @@ frame: 3 rows × 2 variables
   2   bob STONE    b-7
   3   NA           c-103
 note: `code` replaced the variable of that name (line 4)
+
+// The Turkish capital İ becomes a plain i, as R's tolower gives it.
+> lower("İSTANBUL")
+istanbul

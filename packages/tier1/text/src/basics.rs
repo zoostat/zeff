@@ -40,14 +40,66 @@ fn int_at(ctx: &CallContext<'_>, args: &Args, i: usize) -> Result<Option<i64>, F
     }
 }
 
-/// Unicode simple case mapping: the one scalar value a character maps to, or the character
-/// itself where the full mapping gives more than one (`ß`, `ﬁ`), so that the length of a text
-/// never changes (section 3.8).
+/// The characters whose full upper-case mapping is longer than one character and whose simple
+/// mapping is another character: the Greek small letters with a subscript iota (`ᾀ` to `ᾧ`,
+/// `ᾳ`, `ῃ`, `ῳ`), whose simple mapping is the capital with the iota beneath, `ᾈ` to `ᾯ`, `ᾼ`,
+/// `ῌ`, `ῼ`. The other characters with a longer full mapping, `ß`, `ﬁ` or `ŉ`, have no simple
+/// mapping and stay as they are. From the Unicode Character Database, version 17.0.0, the
+/// version the standard library's own tables have (`UnicodeData.txt`, field 12), under the
+/// Unicode License v3 (open decision #418, A2; release 0.11.0, step 64d). Sorted by the first
+/// character.
+const LONGER_UPPER: [(char, char); 27] = [
+    ('\u{1f80}', '\u{1f88}'),
+    ('\u{1f81}', '\u{1f89}'),
+    ('\u{1f82}', '\u{1f8a}'),
+    ('\u{1f83}', '\u{1f8b}'),
+    ('\u{1f84}', '\u{1f8c}'),
+    ('\u{1f85}', '\u{1f8d}'),
+    ('\u{1f86}', '\u{1f8e}'),
+    ('\u{1f87}', '\u{1f8f}'),
+    ('\u{1f90}', '\u{1f98}'),
+    ('\u{1f91}', '\u{1f99}'),
+    ('\u{1f92}', '\u{1f9a}'),
+    ('\u{1f93}', '\u{1f9b}'),
+    ('\u{1f94}', '\u{1f9c}'),
+    ('\u{1f95}', '\u{1f9d}'),
+    ('\u{1f96}', '\u{1f9e}'),
+    ('\u{1f97}', '\u{1f9f}'),
+    ('\u{1fa0}', '\u{1fa8}'),
+    ('\u{1fa1}', '\u{1fa9}'),
+    ('\u{1fa2}', '\u{1faa}'),
+    ('\u{1fa3}', '\u{1fab}'),
+    ('\u{1fa4}', '\u{1fac}'),
+    ('\u{1fa5}', '\u{1fad}'),
+    ('\u{1fa6}', '\u{1fae}'),
+    ('\u{1fa7}', '\u{1faf}'),
+    ('\u{1fb3}', '\u{1fbc}'),
+    ('\u{1fc3}', '\u{1fcc}'),
+    ('\u{1ff3}', '\u{1ffc}'),
+];
+
+/// The one character whose full lower-case mapping is longer than one character: `İ`, the
+/// capital I with a dot above of Turkish, whose full mapping is `i` with a combining dot and
+/// whose simple mapping is `i` (the same database, field 13).
+const LONGER_LOWER: [(char, char); 1] = [('\u{0130}', 'i')];
+
+/// The simple mapping of a character whose full mapping is longer than one, from `table`:
+/// the character itself where the database gives none.
+fn simple_of_longer(table: &[(char, char)], c: char) -> char {
+    table
+        .binary_search_by_key(&c, |&(from, _)| from)
+        .map_or(c, |at| table[at].1)
+}
+
+/// Unicode simple case mapping: the one scalar value a character maps to, so that the length
+/// of a text never changes (section 3.8). The standard library gives the full mapping, which
+/// is the simple one wherever it is one character; where it is longer, the simple mapping is
+/// read from the database's own table, [`LONGER_UPPER`] and [`LONGER_LOWER`].
 fn simple_upper(c: char) -> char {
     let mut mapped = c.to_uppercase();
     match (mapped.next(), mapped.next()) {
         (Some(one), None) => one,
-        _ => c,
+        _ => simple_of_longer(&LONGER_UPPER, c),
     }
 }
 
@@ -55,7 +107,7 @@ fn simple_lower(c: char) -> char {
     let mut mapped = c.to_lowercase();
     match (mapped.next(), mapped.next()) {
         (Some(one), None) => one,
-        _ => c,
+        _ => simple_of_longer(&LONGER_LOWER, c),
     }
 }
 
@@ -376,4 +428,80 @@ pub fn functions() -> Vec<Function> {
             body: join,
         },
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{LONGER_LOWER, LONGER_UPPER, simple_lower, simple_upper};
+
+    /// The simple case mappings of the Unicode Character Database, version 17.0.0: a line
+    /// for each character that has one, its code, its simple upper-case mapping and its
+    /// simple lower-case mapping, in hexadecimal, an empty field where the character maps to
+    /// itself (`UnicodeData.txt`, fields 0, 12 and 13).
+    const DATABASE: &str = include_str!("../tests/data/simple_case_mapping.txt");
+
+    /// Each character's simple mappings, `(upper, lower)`, from the database.
+    fn database() -> std::collections::HashMap<char, (char, char)> {
+        let mut mappings = std::collections::HashMap::new();
+        for line in DATABASE
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty())
+        {
+            let fields: Vec<&str> = line.split(';').collect();
+            assert_eq!(fields.len(), 3, "{line}");
+            let code = |text: &str| char::from_u32(u32::from_str_radix(text, 16).expect(line));
+            let c = code(fields[0]).expect(line);
+            let or_itself = |text: &str| {
+                if text.is_empty() {
+                    c
+                } else {
+                    code(text).expect(line)
+                }
+            };
+            mappings.insert(c, (or_itself(fields[1]), or_itself(fields[2])));
+        }
+        mappings
+    }
+
+    /// Every Unicode scalar value, upper and lower, gives the database's simple mapping, and a
+    /// character the database does not name stays as it is.
+    #[test]
+    fn every_character_takes_the_databases_simple_mapping() {
+        let mappings = database();
+        assert!(mappings.len() > 2_900, "{} characters", mappings.len());
+        let mut tried = 0;
+        for c in (0..=0x10_FFFF_u32).filter_map(char::from_u32) {
+            let (upper, lower) = mappings.get(&c).copied().unwrap_or((c, c));
+            assert_eq!(simple_upper(c), upper, "upper of U+{:04X}", c as u32);
+            assert_eq!(simple_lower(c), lower, "lower of U+{:04X}", c as u32);
+            tried += 1;
+        }
+        assert_eq!(tried, 0x11_0000 - 0x800);
+    }
+
+    /// The two tables are sorted, as the search needs, and hold exactly the characters whose
+    /// full mapping is longer than one character and whose simple mapping is another.
+    #[test]
+    fn the_tables_hold_the_longer_mappings_with_a_simple_one() {
+        let mappings = database();
+        for (table, upper) in [(&LONGER_UPPER[..], true), (&LONGER_LOWER[..], false)] {
+            assert!(table.windows(2).all(|pair| pair[0].0 < pair[1].0));
+            let longer: Vec<(char, char)> = (0..=0x10_FFFF_u32)
+                .filter_map(char::from_u32)
+                .filter(|&c| {
+                    if upper {
+                        c.to_uppercase().count() > 1
+                    } else {
+                        c.to_lowercase().count() > 1
+                    }
+                })
+                .filter_map(|c| {
+                    let (u, l) = mappings.get(&c).copied().unwrap_or((c, c));
+                    let simple = if upper { u } else { l };
+                    (simple != c).then_some((c, simple))
+                })
+                .collect();
+            assert_eq!(table, &longer[..]);
+        }
+    }
 }
