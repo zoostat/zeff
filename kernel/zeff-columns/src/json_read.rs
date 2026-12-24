@@ -2,7 +2,10 @@
 //! #413).
 //!
 //! A JSON file holds a table as an array of objects, one object for each row, or as JSON
-//! Lines, one object on each line. `records:` names the array where it lies inside an object,
+//! Lines, one object on each line. A file of more than one value is JSON Lines, whatever it
+//! is called. A file of one value is a JSON file, unless it is named as JSON Lines and the
+//! value is an object, which is then the one record of a file of one line ([`Ask::lines`];
+//! open decision #450). `records:` names the array where it lies inside an object,
 //! as `data.items`. Each key of a record is a variable. An object inside a record gives a
 //! variable for each of its keys, named by the path to it (`address.city`), and an array
 //! inside a record is kept as a list in its row, a column of lists that `unnest` opens from
@@ -32,12 +35,18 @@ use std::collections::{HashMap, HashSet};
 /// The deepest nesting of arrays and objects read.
 pub const DEEPEST: usize = 256;
 
-/// What a reading asks beyond the file: the path to the array of records, and the texts read
-/// as missing (`na_values:`).
+/// What a reading asks beyond the file: the path to the array of records, the texts read
+/// as missing (`na_values:`), and whether the file is named as JSON Lines.
 #[derive(Debug, Clone, Default)]
 pub struct Ask {
     pub records: Option<String>,
     pub na: Vec<String>,
+    /// Whether the file is named as JSON Lines, by its extension or by `format:`. The name
+    /// matters to a file of one value alone: an object there is the one record of a file of
+    /// one line, where under another name it is an object that holds no records (open
+    /// decision #450; release 0.11.0, step 55a5). Until then such a file was refused, one
+    /// row of a frame written as JSON Lines by another program among them.
+    pub lines: bool,
 }
 
 /// Why a file could not be read.
@@ -93,6 +102,10 @@ pub struct Facts {
     pub lines: bool,
     /// The path `records:` gave, where it gave one.
     pub path: Option<String>,
+    /// The arrays of records inside the one record of a file of JSON Lines of one line, by
+    /// their paths, at most five. Such a file may be an object that holds the records
+    /// under a name of JSON Lines, and `records:` then reads them.
+    pub inside: Vec<String>,
     /// The variables that come from an object inside the records.
     pub nested: Vec<usize>,
     /// Variables of values of more than one kind, read as Str.
@@ -623,7 +636,7 @@ fn records<'a>(
         facts.lines = true;
         return Ok(all.into_iter().map(|(v, at)| (v, Some(at))).collect());
     }
-    let (mut value, _) = all.remove(0);
+    let (mut value, begins) = all.remove(0);
     if let Some(path) = &ask.records {
         let mut read = String::new();
         for key in path.split('.') {
@@ -658,6 +671,12 @@ fn records<'a>(
     }
     match value {
         J::Arr(items) => Ok(items.into_iter().map(|v| (v, None)).collect()),
+        // One object in a file named as JSON Lines is the record of its one line (#450).
+        J::Obj(_) if ask.lines => {
+            facts.lines = true;
+            arrays_of_records(&value, "", &mut facts.inside);
+            Ok(vec![(value, Some(begins))])
+        }
         other => {
             let mut arrays = Vec::new();
             arrays_of_records(&other, "", &mut arrays);
@@ -1333,7 +1352,7 @@ mod tests {
         assert_eq!(r.table.rows(), 2);
         let ask = Ask {
             records: Some("data.items".into()),
-            na: vec![],
+            ..Ask::default()
         };
         let r = read(r#"{"meta":1,"data":{"items":[{"k":1},{"k":2}]}}"#, &ask).unwrap();
         assert_eq!(r.table.rows(), 2);
@@ -1350,7 +1369,7 @@ mod tests {
                 r#"{"data":{"items":[]}}"#,
                 &Ask {
                     records: Some("data.rows".into()),
-                    na: vec![]
+                    ..Ask::default()
                 }
             ),
             Err(JsonError::NoKey { .. })
@@ -1359,6 +1378,118 @@ mod tests {
             read("{\"a\":1}\n{\"a\":2}", &ask).unwrap_err(),
             JsonError::LinesWithPath
         );
+    }
+
+    #[test]
+    fn one_object_is_one_record_only_in_a_file_named_json_lines() {
+        let named = Ask {
+            lines: true,
+            ..Ask::default()
+        };
+        // With its line end and without, after an empty line, and with the line end of Windows.
+        for text in [
+            "{\"a\":1,\"b\":{\"c\":\"x\"}}\n",
+            "{\"a\":1,\"b\":{\"c\":\"x\"}}",
+            "\n  {\"a\":1,\"b\":{\"c\":\"x\"}}\r\n\r\n",
+        ] {
+            let r = read(text, &named).unwrap();
+            assert!(r.facts.lines, "{text:?}");
+            assert_eq!((r.facts.records, r.table.rows()), (1, 1), "{text:?}");
+            assert_eq!(r.table.names(), ["a", "b.c"]);
+            assert_eq!(cell(&r, "a", 0), "1");
+            assert_eq!(cell(&r, "b.c", 0), "\"x\"");
+            assert_eq!(r.facts.nested, [1]);
+            assert!(r.facts.inside.is_empty());
+            // Under another name the same text is an object that holds no records.
+            assert_eq!(
+                error(text),
+                JsonError::NoRecords {
+                    holds: "an object",
+                    arrays: vec![]
+                },
+                "{text:?}"
+            );
+        }
+        // The one record is read as a record of many is: its types, and what `na_values:` takes.
+        let coded = Ask {
+            lines: true,
+            na: vec!["-99".into()],
+            ..Ask::default()
+        };
+        let r = read(
+            "{\"i\":7,\"f\":1.5,\"b\":true,\"s\":\"a\",\"x\":-99,\"l\":[1,2]}\n",
+            &coded,
+        )
+        .unwrap();
+        let ty = |n: &str| r.table.column(n).unwrap().ty().name();
+        assert_eq!(
+            [ty("i"), ty("f"), ty("b"), ty("s")],
+            ["Int", "Float", "Bool", "Str"]
+        );
+        assert_eq!(cell(&r, "x", 0), "NA");
+        assert_eq!(r.facts.na_cells, [(4, 1)]);
+        assert_eq!(r.facts.lists.len(), 1);
+        // An array is the records of a JSON file under either name, and no other value is a
+        // record under either.
+        let r = read("[{\"a\":1},{\"a\":2}]\n", &named).unwrap();
+        assert!(!r.facts.lines);
+        assert_eq!(r.table.rows(), 2);
+        for (text, holds) in [
+            ("7\n", "a number"),
+            ("\"a\"\n", "text"),
+            ("null\n", "null"),
+            ("true\n", "true or false"),
+        ] {
+            let refused = JsonError::NoRecords {
+                holds,
+                arrays: vec![],
+            };
+            assert_eq!(read(text, &named).unwrap_err(), refused, "{text}");
+            assert_eq!(error(text), refused, "{text}");
+        }
+        // An array of records inside the one record is said, as the refusal says it under
+        // another name, and an array of other values is not.
+        let wraps = "{\"n\":2,\"data\":{\"items\":[{\"k\":1},{\"k\":2}]},\"last\":[{\"z\":0}],\"tags\":[1,2]}\n";
+        let r = read(wraps, &named).unwrap();
+        assert_eq!((r.facts.records, r.table.rows()), (1, 1));
+        assert_eq!(r.facts.inside, ["data.items", "last"]);
+        assert_eq!(
+            error(wraps),
+            JsonError::NoRecords {
+                holds: "an object",
+                arrays: vec!["data.items".into(), "last".into()]
+            }
+        );
+        // `records:` leads into the one object, as it does in a JSON file.
+        let inside = Ask {
+            records: Some("data".into()),
+            lines: true,
+            ..Ask::default()
+        };
+        let r = read("{\"data\":[{\"k\":1},{\"k\":2}]}\n", &inside).unwrap();
+        assert!(!r.facts.lines);
+        assert!(r.facts.inside.is_empty());
+        assert_eq!((r.table.rows(), r.facts.path.as_deref()), (2, Some("data")));
+        assert!(matches!(
+            read("{\"k\":1}\n", &inside),
+            Err(JsonError::NoKey { .. })
+        ));
+        // More than one value is JSON Lines under either name, and `records:` is not for it.
+        for ask in [Ask::default(), named.clone()] {
+            let r = read("{\"a\":[{\"k\":1}]}\n{\"a\":[{\"k\":2}]}\n", &ask).unwrap();
+            assert!(r.facts.lines);
+            assert!(r.facts.inside.is_empty());
+            assert_eq!(r.table.rows(), 2);
+        }
+        assert_eq!(
+            read("{\"data\":[]}\n{\"data\":[]}\n", &inside).unwrap_err(),
+            JsonError::LinesWithPath
+        );
+        // A key given twice in the one record is refused as in any record.
+        assert!(matches!(
+            read("{\"a\":1,\"a\":2}\n", &named),
+            Err(JsonError::RepeatedKey { record: 1, .. })
+        ));
     }
 
     #[test]
@@ -1404,8 +1535,8 @@ mod tests {
     #[test]
     fn na_values_apply_to_text_and_numbers() {
         let ask = Ask {
-            records: None,
             na: vec!["-99".into(), "missing".into()],
+            ..Ask::default()
         };
         let r = read(
             r#"[{"x":-99,"s":"missing"},{"x":-99.0,"s":"a"},{"x":3,"s":"b"}]"#,

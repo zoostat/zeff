@@ -364,6 +364,7 @@ error[Z0612]: `data/no_records.json` holds an object, not an array of records
   | ^^^^^^ no records to read as rows
   |
   = help: a frame is read from an array of objects, one for each row, as `[{"id": 1}, {"id": 2}]`, or from JSON Lines, one object on each line
+  = help: if the object is the one record of the file, read it as JSON Lines with `format: "jsonl"`
 
 import("data/people.json", delim: ";")
 ---
@@ -489,3 +490,124 @@ note: the lists of `lists` hold items of more than one kind, and each item is ke
 note: 1 value of `single` is a single value among lists, and is kept as a list of one (line 1)
 note: `wide` holds whole numbers beyond what an Int holds, and is read as Float, each the nearest number a Float holds. Declare it as Str with `types:` to keep every digit the file has (line 1)
 note: 1 value of `big` is beyond the largest number a Float holds, and is read as Inf or -Inf (line 1)
+
+import("data/single.jsonl").print()
+---
+frame: 1 row × 2 variables
+
+      a   b.c
+  1   1   x
+note: data/single.jsonl read as JSON Lines: 1 row × 2 variables, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: 1 variable comes from objects inside the records, each named by its path, as `b.c` (line 1)
+
+import("data/single.ndjson").print()
+---
+frame: 1 row × 2 variables
+
+      a   b.c
+  1   1   x
+note: data/single.ndjson read as JSON Lines: 1 row × 2 variables, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: 1 variable comes from objects inside the records, each named by its path, as `b.c` (line 1)
+
+import("data/no_records.json", format: "jsonl").print()
+---
+frame: 1 row × 2 variables
+
+      a   b.c
+  1   1     2
+note: data/no_records.json read as JSON Lines: 1 row × 2 variables, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: 1 variable comes from objects inside the records, each named by its path, as `b.c` (line 1)
+
+import("data/single.jsonl", format: "json").print()
+---
+frame: 1 row × 2 variables
+
+      a   b.c
+  1   1   x
+note: data/single.jsonl read as JSON Lines: 1 row × 2 variables, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: 1 variable comes from objects inside the records, each named by its path, as `b.c` (line 1)
+
+import("data/no_records.json", format: "json")
+---
+error[Z0612]: `data/no_records.json` holds an object, not an array of records
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/no_records.json", format: "json")
+  | ^^^^^^ no records to read as rows
+  |
+  = help: a frame is read from an array of objects, one for each row, as `[{"id": 1}, {"id": 2}]`, or from JSON Lines, one object on each line
+  = help: if the object is the one record of the file, read it as JSON Lines with `format: "jsonl"`
+
+import("data/wrapped.jsonl").print()
+---
+frame: 1 row × 2 variables
+
+      n   data.items
+  1   1   <list 1>
+note: data/wrapped.jsonl read as JSON Lines: 1 row × 2 variables, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: the one record of the file holds an array of records at `data.items`. To read those as the rows, add `records: "data.items"` (line 1)
+note: 1 variable comes from objects inside the records, each named by its path, as `data.items` (line 1)
+note: `data.items` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 1.1 (line 1)
+note: the lists of `data.items` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)
+
+import("data/wrapped.jsonl", records: "data.items").print()
+---
+frame: 1 row × 1 variable
+
+      k
+  1   1
+note: data/wrapped.jsonl read as JSON: 1 row × 1 variable, a row for each record of `data.items`, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+
+import("data/wrapped.jsonl", records: "data.itms")
+---
+error[Z0101]: the object at `data` in `data/wrapped.jsonl` has no key `itms`
+ --> scripts/main.zeff:1:39
+  |
+1 | import("data/wrapped.jsonl", records: "data.itms")
+  |                                       ^^^^^^^^^^^ named in `records:`
+  |
+  = help: did you mean `items`?
+
+import("data/wrapped_twice.jsonl").print()
+---
+frame: 1 row × 2 variables
+
+      data.items   data.more
+  1   <list 1>     <list 1>
+note: data/wrapped_twice.jsonl read as JSON Lines: 1 row × 2 variables, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: the one record of the file holds arrays of records at `data.items` and `data.more`. To read one of them as the rows, name it with `records:`, as in `records: "data.items"` (line 1)
+note: 2 variables come from objects inside the records, each named by its path, as `data.items` (line 1)
+note: `data.items` and `data.more` hold arrays, kept as columns of lists, `data.items` of Str and `data.more` of Str. `unnest` opens such a column from release 1.1 (line 1)
+note: the lists of `data.items` and `data.more` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)
+
+import("data/single.jsonl", records: "a")
+---
+error[Z0612]: `a` in `data/single.jsonl` is a number, not an array of records
+ --> scripts/main.zeff:1:38
+  |
+1 | import("data/single.jsonl", records: "a")
+  |                                      ^^^ named in `records:`
+  |
+  = help: name the path to an array of objects, the keys joined by dots, as in `records: "data.items"`
+
+import("data/scalar.jsonl")
+---
+error[Z0612]: `data/scalar.jsonl` holds a number, not an array of records
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/scalar.jsonl")
+  | ^^^^^^ no records to read as rows
+  |
+  = help: a frame is read from an array of objects, one for each row, as `[{"id": 1}, {"id": 2}]`, or from JSON Lines, one object on each line
+
+import("data/one.json", format: "jsonl").print()
+---
+frame: 1 row × 1 variable
+
+      data.items
+  1   <list 1>
+note: data/one.json read as JSON Lines: 1 row × 1 variable, a row for each line, types as the file gives them. JSON carries no labels, value labels or categories (line 1)
+note: the one record of the file holds an array of records at `data.items`. To read those as the rows, add `records: "data.items"` (line 1)
+note: 1 variable comes from objects inside the records, each named by its path, as `data.items` (line 1)
+note: `data.items` holds arrays, kept as a column of lists of Str. `unnest` opens such a column from release 1.1 (line 1)
+note: the lists of `data.items` hold items of more than one kind, and each item is kept as text, an object or an array as the JSON it is (line 1)

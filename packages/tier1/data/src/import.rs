@@ -453,6 +453,7 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
             JsonOptions {
                 records: Some(path.to_owned()),
                 records_span: Some(ctx.span_of(RECORDS)),
+                ..JsonOptions::default()
             }
         }
         _ => JsonOptions::default(),

@@ -286,8 +286,8 @@ fn a_variable_of_lists_is_read_as_it_is_whatever_is_declared() {
 fn the_codes_of_na_values_are_taken_out_before_a_declaration() {
     let text = records(&["7", "7.0", "\"7\"", "70", "12345678901234567890", "null"]);
     let ask = Ask {
-        records: None,
         na: vec!["7".to_owned()],
+        ..Ask::default()
     };
     let read = parse(&text, &ask).unwrap().table(&[(0, Declared::Text)]);
     assert_eq!(
@@ -303,8 +303,8 @@ fn the_codes_of_na_values_are_taken_out_before_a_declaration() {
 fn missing_under(values: &[&str], codes: &[&str]) -> Vec<bool> {
     let text = records(values);
     let ask = Ask {
-        records: None,
         na: codes.iter().map(|c| (*c).to_owned()).collect(),
+        ..Ask::default()
     };
     let found = |how: &[(usize, Declared)]| -> Vec<bool> {
         let read = parse(&text, &ask).unwrap().table(how);

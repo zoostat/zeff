@@ -7,6 +7,10 @@
 //! otherwise on purpose, the place is named in [`departs`] with the reason, and the test holds
 //! R to what it gives there, so that a later `jsonlite` that changes is seen here.
 //!
+//! Each file is read as `import` reads it, its reader chosen by its name and told what the
+//! name says: `one.jsonl` and `unended.jsonl` hold one record each, and are files of JSON
+//! Lines by their names alone (step 55a5; #450).
+//!
 //! The later tests are of the order of the variables, which `jsonlite` does not keep, of files
 //! that are not whole (cut short at any byte, or with any byte changed, a file is refused or
 //! read, and never stops the engine), and of every message the reader writes.
@@ -14,7 +18,7 @@
 use serde_json::Value as Json;
 use zeff_columns::{Column, ColumnType, Opaque, Table, Value as Cell};
 use zeff_data::json::JsonFile;
-use zeff_data::reader::{FileRead, JsonOptions, Place, ReadOptions, Reader};
+use zeff_data::reader::{FileRead, JsonOptions, Place, ReadOptions, Reader, choose};
 use zeff_diagnostics::Span;
 use zeff_testkit::{root, run_with};
 
@@ -34,7 +38,7 @@ fn options(records: Option<&str>) -> ReadOptions {
     ReadOptions {
         json: JsonOptions {
             records: records.map(str::to_owned),
-            records_span: None,
+            ..JsonOptions::default()
         },
         ..ReadOptions::default()
     }
@@ -43,6 +47,18 @@ fn options(records: Option<&str>) -> ReadOptions {
 fn try_read(bytes: &[u8], records: Option<&str>) -> Result<FileRead, String> {
     JsonFile
         .read(bytes, &options(records), &place("data/file.json"))
+        .map_err(|e| e.message.clone())
+}
+
+/// A file read as `import` reads it: its reader chosen by its name, and told what the name
+/// says of the file.
+fn read_named(name: &str, bytes: &[u8], records: Option<&str>) -> Result<FileRead, String> {
+    let chosen = choose(name, None, bytes).map_err(|r| format!("{r:?}"))?;
+    let mut options = options(records);
+    chosen.settle(&mut options);
+    chosen
+        .reader
+        .read(bytes, &options, &place(name))
         .map_err(|e| e.message.clone())
 }
 
@@ -180,14 +196,25 @@ fn json_files_are_read_as_jsonlite_reads_them_but_where_named() {
     );
     assert_eq!(description["reference"]["jsonlite"], "2.0.0");
     let files = description["files"].as_object().unwrap();
-    assert_eq!(files.len(), 8);
+    assert_eq!(files.len(), 10);
     let mut seen_departures = Vec::new();
     for (file, want) in files {
         let bytes = std::fs::read(reference(&format!("json/{file}"))).unwrap();
         let records = (file == "path.json").then_some("data.items");
-        let read = try_read(&bytes, records).unwrap_or_else(|e| panic!("{file}: {e}"));
+        let read = read_named(file, &bytes, records).unwrap_or_else(|e| panic!("{file}: {e}"));
         let table: &Table = &read.table;
         let mut compared = 0;
+        // A file of one record is a file of JSON Lines by its name, and by nothing in it:
+        // read without the name, it is an object that holds no records.
+        if matches!(file.as_str(), "one.jsonl" | "unended.jsonl") {
+            assert_eq!(table.rows(), 1, "{file}");
+            assert!(
+                read.note
+                    .contains("read as JSON Lines: 1 row × 7 variables")
+            );
+            let unnamed = try_read(&bytes, None).unwrap_err();
+            assert!(unnamed.contains("holds an object, not an array of records"));
+        }
         assert_eq!(
             table.rows() as u64,
             want["rows"].as_u64().unwrap(),
@@ -417,6 +444,15 @@ fn every_message_of_a_json_file_that_is_read() {
         ("data/bom.json", b"\xef\xbb\xbf[{\"a\": 1}]".to_vec()),
         ("data/deep.json", format!("{}{}", "[".repeat(300), "]".repeat(300)).into_bytes()),
         ("data/no_records.json", br#"{"a": 1, "b": {"c": 2}}"#.to_vec()),
+        // A file of JSON Lines of one record, with and without its line end (step 55a5).
+        ("data/single.jsonl", b"{\"a\": 1, \"b\": {\"c\": \"x\"}}\n".to_vec()),
+        ("data/single.ndjson", br#"{"a": 1, "b": {"c": "x"}}"#.to_vec()),
+        ("data/wrapped.jsonl", b"{\"n\": 1, \"data\": {\"items\": [{\"k\": 1}]}}\n".to_vec()),
+        (
+            "data/wrapped_twice.jsonl",
+            b"{\"data\": {\"items\": [{\"k\": 1}], \"more\": [{\"a\": 1}]}}\n".to_vec(),
+        ),
+        ("data/scalar.jsonl", b"42\n".to_vec()),
     ];
     let files: Vec<(&str, &[u8])> = owned
         .iter()
@@ -470,6 +506,20 @@ fn every_message_of_a_json_file_that_is_read() {
         "import(\"data/edges.json\", types: {code: Int, wide: Float}).print()\n",
         // Declared `Float`, a number is the nearest Float, and one beyond a Float is Inf.
         "import(\"data/edges.json\", types: {big: Float}).print()\n",
+        // One object is one record in a file named as JSON Lines, by its extension or by
+        // `format:`, and under another name is refused as before (step 55a5; #450).
+        "import(\"data/single.jsonl\").print()\n",
+        "import(\"data/single.ndjson\").print()\n",
+        "import(\"data/no_records.json\", format: \"jsonl\").print()\n",
+        "import(\"data/single.jsonl\", format: \"json\").print()\n",
+        "import(\"data/no_records.json\", format: \"json\")\n",
+        "import(\"data/wrapped.jsonl\").print()\n",
+        "import(\"data/wrapped.jsonl\", records: \"data.items\").print()\n",
+        "import(\"data/wrapped.jsonl\", records: \"data.itms\")\n",
+        "import(\"data/wrapped_twice.jsonl\").print()\n",
+        "import(\"data/single.jsonl\", records: \"a\")\n",
+        "import(\"data/scalar.jsonl\")\n",
+        "import(\"data/one.json\", format: \"jsonl\").print()\n",
     ];
     let mut out = String::new();
     for script in scripts {

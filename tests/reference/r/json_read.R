@@ -23,6 +23,13 @@
 # description, and names where `jsonlite` gives other digits than the file has: a whole number
 # beyond 64 bits, which it reads as a double and writes out, and a whole number beside a number
 # written with a point, which makes the variable numeric.
+#
+# `one.jsonl` and `unended.jsonl` (release 0.11.0, step 55a5) are files of JSON Lines that
+# hold one record each, the second without a line end. `stream_in` reads each as a frame of
+# one row, and warns that the last line of the second is incomplete. Until that step `import`
+# refused both, knowing a file of JSON Lines only by its holding more than one value. The
+# names of the files sort alike under every collation, so that the description is the same
+# file on every machine.
 # Run with `Rscript tests/reference/r/json_read.R`.
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
 .libPaths(c(file.path(here(), "library"), .libPaths()))

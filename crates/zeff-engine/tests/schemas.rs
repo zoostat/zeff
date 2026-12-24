@@ -450,6 +450,9 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
     fs.add_file("/p/data/people.csv.gz", reference("packed/people.csv.gz"));
     fs.add_file("/p/data/people.fwf", reference("fwf/people.fwf"));
     fs.add_file("/p/data/semi.txt", "id;wage\n1;12,5\n2;9,75\n");
+    // A file of JSON Lines of one record, known as one by its name alone (step 55a5).
+    fs.add_file("/p/data/one.jsonl", "{\"id\": 7, \"score\": 1.5}\n");
+    fs.add_file("/p/data/one.txt", "{\"id\": 7, \"score\": 1.5}");
     let cases = [
         ("import(\"zeff:wages.csv\")", "wag", "wage"),
         ("import(\"data/semi.txt\", decimal: \",\")", "wag", "wage"),
@@ -478,6 +481,12 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
             "extra",
         ),
         ("import(\"data/lines.jsonl\")", "place", ""),
+        ("import(\"data/one.jsonl\")", "scor", "score"),
+        (
+            "import(\"data/one.txt\", format: \"ndjson\")",
+            "scor",
+            "score",
+        ),
         (
             "import(\"zeff:sleep.fwf\", widths: [6, 6, 6], names: [\"extra\", \"group\", \"id\"])",
             "extr",

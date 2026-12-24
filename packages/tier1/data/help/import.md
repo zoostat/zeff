@@ -137,8 +137,11 @@ with a note that counts the lines that hold some. Of the options, fixed-width te
 `thousands:`.
 
 A JSON file, `.json`, holds a table as an array of objects, one object for each row. A file of
-JSON Lines, `.jsonl` or `.ndjson`, holds one object on each line, and is known as such whatever
-its name. Where the records lie inside an object, `records:` names the path to them, the keys
+JSON Lines, `.jsonl` or `.ndjson`, holds one object on each line. A file of two objects or
+more is read as JSON Lines whatever its name. A file of one object is one record, a frame of
+one row, where it is named `.jsonl` or `.ndjson` or read with `format: "jsonl"`. Under another
+name it is refused, since an object in a JSON file more often holds the records than is one.
+Where the records lie inside an object, `records:` names the path to them, the keys
 joined by dots, as in `records: "data.items"`. Without it the message lists the arrays of
 records the file has. Each key of a record is a variable, in the order the keys first appear.
 An object inside a record gives a variable for each of its keys, named by its path, as

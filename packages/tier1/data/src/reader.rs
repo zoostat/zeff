@@ -430,11 +430,16 @@ pub struct FixedOptions {
     pub names_span: Option<Span>,
 }
 
-/// `records:`, the path to the array of records in a JSON file, and its place in the call.
+/// `records:`, the path to the array of records in a JSON file, and its place in the call;
+/// and what the name of the file says of it.
 #[derive(Debug, Clone, Default)]
 pub struct JsonOptions {
     pub records: Option<String>,
     pub records_span: Option<Span>,
+    /// Whether the file is named as JSON Lines: by its extension, `.jsonl` or `.ndjson`, or
+    /// by either word in `format:` ([`Chosen::settle`]). One object in a file so named is
+    /// its one record (open decision #450).
+    pub lines: bool,
 }
 
 /// `sheet:` and `range:`, and the places in the call of the options a workbook's messages
@@ -661,15 +666,24 @@ pub struct Chosen {
     pub reader: &'static dyn Reader,
     /// The name of `format:` that chose it, in lowercase, where one was given.
     pub named: Option<String>,
+    /// The extension of the name the reader was chosen by, in lowercase, where it has one:
+    /// for a packed file, that of the file inside.
+    pub extension: Option<String>,
 }
 
 impl Chosen {
-    /// What the name of `format:` says beyond the reader: `format: "tsv"` reads tabs, unless
-    /// `delim:` says otherwise. An extension says no such thing, and the delimiter of a file
-    /// called `.tsv` is detected as that of any other.
+    /// What the names say beyond the reader. `format: "tsv"` reads tabs, unless `delim:` says
+    /// otherwise. An extension says no such thing, and the delimiter of a file called `.tsv`
+    /// is detected as that of any other. `jsonl` and `ndjson` name a file of JSON Lines, as
+    /// the extension or in `format:`, either of them (open decision #450): a file of one
+    /// object is one record under those names, and under no other.
     pub fn settle(&self, options: &mut ReadOptions) {
         if self.named.as_deref() == Some("tsv") && options.text.delim.is_none() {
             options.text.delim = Some(b'\t');
+        }
+        let lines = |name: &Option<String>| matches!(name.as_deref(), Some("jsonl" | "ndjson"));
+        if lines(&self.named) || lines(&self.extension) {
+            options.json.lines = true;
         }
     }
 }
@@ -724,6 +738,7 @@ pub fn choose(path: &str, given: Option<&str>, bytes: &[u8]) -> Result<Chosen, R
     Ok(Chosen {
         reader,
         named: given.map(|word| word.trim().trim_start_matches('.').to_lowercase()),
+        extension: extension_of(path),
     })
 }
 
@@ -1082,6 +1097,43 @@ mod tests {
                 .named
                 .is_none()
         );
+        // `jsonl` and `ndjson` name a file of JSON Lines, as the extension or in `format:`,
+        // either of them, and no other name does (#450).
+        let lines = |path: &str, given: Option<&str>| {
+            let mut options = ReadOptions::default();
+            choose(path, given, b"{}")
+                .ok()
+                .unwrap()
+                .settle(&mut options);
+            options.json.lines
+        };
+        for (path, given) in [
+            ("data/w.jsonl", None),
+            ("data/w.NDJSON", None),
+            ("zeff:w.ndjson", None),
+            ("data/w.json", Some("jsonl")),
+            ("data/w.json", Some(" .NdJson")),
+            ("data/w", Some("ndjson")),
+            ("data/w.jsonl", Some("json")),
+        ] {
+            assert!(lines(path, given), "{path} {given:?}");
+        }
+        for (path, given) in [
+            ("data/w.json", None),
+            ("data/w.json", Some("json")),
+            ("data/w.txt", Some("json")),
+            ("data/w.csv", None),
+            ("data/jsonl", None),
+            ("data/w.jsonl.txt", None),
+            ("data/jsonl.d/w.json", None),
+            ("data/.jsonl", None),
+        ] {
+            assert!(!lines(path, given), "{path} {given:?}");
+        }
+        let chosen_by = choose("data/W.JsonL", Some("JSON"), b"{}").ok().unwrap();
+        assert_eq!(chosen_by.extension.as_deref(), Some("jsonl"));
+        assert_eq!(chosen_by.named.as_deref(), Some("json"));
+        assert_eq!(choose("data/w", None, b"{}").ok().unwrap().extension, None);
         // A format with a reader of its own, and one with no reader yet, by its extension or
         // by `format:`.
         assert_eq!(chosen("data/w.parquet", None, text), Ok("parquet"));

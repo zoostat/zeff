@@ -95,6 +95,7 @@ impl Reader for JsonFile {
         let ask = Ask {
             records: options.json.records.clone(),
             na: options.text.na_values.clone(),
+            lines: options.json.lines,
         };
         let parsed = json_read::parse(text, &ask).map_err(|e| refused(&e, options, place))?;
 
@@ -270,6 +271,22 @@ fn notes(
     declared: &dyn Fn(usize) -> bool,
 ) -> Vec<Diagnostic> {
     let mut notes = Vec::new();
+    // The one record of a file named as JSON Lines may be an object that holds the records,
+    // which under another name is refused with the same paths (#450).
+    match facts.inside.as_slice() {
+        [] => {}
+        [one] => notes.push(Diagnostic::plain_note(format!(
+            "the one record of the file holds an array of records at `{one}`. To read those as the rows, add `records: \"{one}\"`"
+        ))),
+        many => {
+            let shown: Vec<String> = many.iter().map(|a| format!("`{a}`")).collect();
+            notes.push(Diagnostic::plain_note(format!(
+                "the one record of the file holds arrays of records at {}. To read one of them as the rows, name it with `records:`, as in `records: \"{}\"`",
+                listed(&shown),
+                many[0]
+            )));
+        }
+    }
     if !facts.nested.is_empty() {
         let n = facts.nested.len();
         let first = &names[facts.nested[0]];
@@ -411,6 +428,11 @@ fn refused(error: &JsonError, options: &ReadOptions, place: &Place<'_>) -> Box<D
             )
             .primary(place.span, "no records to read as rows");
             match arrays.as_slice() {
+                // An object that holds no array of records may be a record itself, which a
+                // file named as JSON Lines holds on its one line (#450).
+                [] if *holds == "an object" => d.help(SHAPE).help(
+                    "if the object is the one record of the file, read it as JSON Lines with `format: \"jsonl\"`",
+                ),
                 [] => d.help(SHAPE),
                 [one] => d.help(format!(
                     "name the array of records with `records:`. The file has one at `{one}`, read with `records: \"{one}\"`"

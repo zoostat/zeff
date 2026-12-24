@@ -365,6 +365,65 @@
     }
    }
   },
+  "one.jsonl": {
+   "rows": 1,
+   "names": [
+    "id",
+    "name",
+    "score",
+    "tags",
+    "member",
+    "place.x",
+    "place.y"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "7"
+     ]
+    },
+    "name": {
+     "class": "character",
+     "values": [
+      "Ann"
+     ]
+    },
+    "score": {
+     "class": "numeric",
+     "values": [
+      "1.5"
+     ]
+    },
+    "tags": {
+     "class": "list",
+     "values": [
+      [
+       "p",
+       "q"
+      ]
+     ]
+    },
+    "member": {
+     "class": "logical",
+     "values": [
+      "TRUE"
+     ]
+    },
+    "place.x": {
+     "class": "numeric",
+     "values": [
+      "2.5"
+     ]
+    },
+    "place.y": {
+     "class": "integer",
+     "values": [
+      "-1"
+     ]
+    }
+   }
+  },
   "path.json": {
    "rows": 3,
    "names": [
@@ -491,6 +550,62 @@
       null,
       null,
       "10"
+     ]
+    }
+   }
+  },
+  "unended.jsonl": {
+   "rows": 1,
+   "names": [
+    "id",
+    "name",
+    "score",
+    "tags",
+    "member",
+    "place.x",
+    "place.y"
+   ],
+   "variables": {
+    "id": {
+     "class": "integer",
+     "values": [
+      "8"
+     ]
+    },
+    "name": {
+     "class": "character",
+     "values": [
+      "Bo"
+     ]
+    },
+    "score": {
+     "class": "numeric",
+     "values": [
+      "-0.25"
+     ]
+    },
+    "tags": {
+     "class": "list",
+     "values": [
+      []
+     ]
+    },
+    "member": {
+     "class": "logical",
+     "values": [
+      "FALSE"
+     ]
+    },
+    "place.x": {
+     "class": "integer",
+     "values": [
+      "0"
+     ]
+    },
+    "place.y": {
+     "class": "integer",
+     "values": [
+      "3"
      ]
     }
    }

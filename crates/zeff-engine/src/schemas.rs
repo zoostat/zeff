@@ -295,6 +295,7 @@ impl<'a> SchemaCache<'a> {
             json: zeff_data::reader::JsonOptions {
                 records_span: records.as_ref().map(|_| AT_RECORDS),
                 records,
+                ..Default::default()
             },
             fixed: zeff_data::reader::FixedOptions {
                 names_span: fixed.names.as_ref().map(|_| AT_NAMES),
