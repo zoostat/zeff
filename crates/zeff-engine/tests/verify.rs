@@ -10,7 +10,9 @@ use zeff_engine::project::Project;
 use zeff_engine::replication::{Data, Messages, package, write};
 use zeff_engine::run::{RunOptions, run_script_with};
 use zeff_engine::run_record::{Build, Record, keep};
-use zeff_engine::verify::{Asked, Checked, Report, Verdict, json, text, verify};
+use zeff_engine::verify::{
+    Asked, Checked, FILE_CEILING, Report, Verdict, json, text, unpack_archive, verify,
+};
 
 /// 22 November 2026, 14:03:22, as the clock gives it: microseconds since 1970.
 const A_SUNDAY: i64 = 1_795_356_202_000_000;
@@ -503,6 +505,139 @@ fn a_file_named_out_of_the_package_is_refused() {
     let before: Vec<(String, Vec<u8>)> =
         before.into_iter().filter(|(name, _)| name != ZIP).collect();
     assert_eq!(after, before);
+}
+
+/// The archive with the size of its file `name` said to be `size`, in its directory. A size
+/// that 32 bits do not hold is said as an archive of 64 bits says it, in a field after the
+/// name. The file's bytes are left as they are.
+fn saying_size(bytes: &[u8], name: &str, size: u64) -> Vec<u8> {
+    let u16_at = |at: usize| usize::from(u16::from_le_bytes([bytes[at], bytes[at + 1]]));
+    let u32_at = |at: usize| {
+        u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]) as usize
+    };
+    // The end record closes an archive that has no comment.
+    let end = bytes.len() - 22;
+    assert_eq!(&bytes[end..end + 4], b"PK\x05\x06");
+    let (count, directory_at) = (u16_at(end + 10), u32_at(end + 16));
+    let mut directory: Vec<u8> = Vec::new();
+    let mut at = directory_at;
+    let mut found = false;
+    for _ in 0..count {
+        let (name_len, extra_len, comment_len) =
+            (u16_at(at + 28), u16_at(at + 30), u16_at(at + 32));
+        let whole = 46 + name_len + extra_len + comment_len;
+        let mut entry = bytes[at..at + whole].to_vec();
+        if &bytes[at + 46..at + 46 + name_len] == name.as_bytes() {
+            found = true;
+            match u32::try_from(size) {
+                Ok(small) => entry[24..28].copy_from_slice(&small.to_le_bytes()),
+                Err(_) => {
+                    entry[24..28].copy_from_slice(&[0xff; 4]);
+                    entry[30..32].copy_from_slice(&((extra_len + 12) as u16).to_le_bytes());
+                    let mut field = vec![0x01, 0x00, 0x08, 0x00];
+                    field.extend_from_slice(&size.to_le_bytes());
+                    entry.splice(46 + name_len..46 + name_len, field);
+                }
+            }
+        }
+        directory.extend_from_slice(&entry);
+        at += whole;
+    }
+    assert!(found, "no file named {name}");
+    let mut out = bytes[..directory_at].to_vec();
+    out.extend_from_slice(&directory);
+    let mut end_record = bytes[end..].to_vec();
+    end_record[12..16].copy_from_slice(&(directory.len() as u32).to_le_bytes());
+    out.extend_from_slice(&end_record);
+    out
+}
+
+/// A file of a package unpacks to no more than a file of a package can hold (release
+/// 0.11.0, step 66): one that says it unpacks to more is refused before anything is written.
+/// A file that says less than it holds is damaged, and what was unpacked of it is not kept.
+#[test]
+fn a_file_that_says_it_unpacks_past_the_limit_is_refused() {
+    let lab = Lab::joined();
+    let bytes = lab.export(Data::Checksums, Messages::Full);
+    let before = lab.outside();
+    // Past the ceiling of the engine, by one byte, and by far.
+    for (size, said) in [
+        (FILE_CEILING + 1, "4,294,967,296"),
+        (5_000_000_000_000, "5,000,000,000,000"),
+    ] {
+        lab.fs.add_file(ZIP, saying_size(&bytes, REPORT, size));
+        assert_eq!(
+            lab.verify_with(ZIP, &[], false),
+            Err(vec![format!(
+                "`replication.zip` holds a file named `{REPORT}` that says it unpacks to {said} bytes. A file of a replication package unpacks to 4,294,967,295 bytes at most. Nothing was run"
+            )]),
+        );
+        assert!(!lab.fs.is_dir(Path::new("/work/project")));
+    }
+    // A limit of its own: a file of that many bytes is unpacked, and one of a byte more is not.
+    let unpack = |limit: u64| {
+        let work = Path::new("/work");
+        if lab.fs.is_dir(work) {
+            lab.fs
+                .remove_dir_all(work)
+                .expect("the working folder goes");
+        }
+        lab.fs.create_dir(work).expect("the working folder is made");
+        unpack_archive(
+            &lab.fs,
+            Path::new(ZIP),
+            "replication.zip",
+            Path::new("/work/project"),
+            Path::new("/work/roots"),
+            limit,
+        )
+    };
+    lab.fs.add_file(ZIP, &bytes);
+    let largest = entries(&bytes)
+        .iter()
+        .map(|(_, data)| data.len() as u64)
+        .max()
+        .expect("a package has files");
+    assert_eq!(unpack(largest), Ok(()));
+    for (name, data) in entries(&bytes) {
+        let unpacked = lab.fs.read(&Path::new("/work/project").join(&name));
+        assert_eq!(unpacked.ok(), Some(data), "{name}");
+    }
+    let refused = unpack(largest - 1).expect_err("past the limit");
+    let grouped = |n: u64| zeff_diagnostics::count(n);
+    assert!(
+        refused.ends_with(&format!(
+            " that says it unpacks to {} bytes. A file of a replication package unpacks to {} bytes at most. Nothing was run",
+            grouped(largest),
+            grouped(largest - 1)
+        )),
+        "{refused}"
+    );
+    assert!(!lab.fs.is_dir(Path::new("/work/project")));
+    // A file that says it unpacks to less than it holds, or to more.
+    let length = REPORT_TEXT.len() as u64;
+    for size in [length - 1, length + 1, 0] {
+        lab.fs.add_file(ZIP, saying_size(&bytes, REPORT, size));
+        assert_eq!(
+            unpack(FILE_CEILING),
+            Err(format!(
+                "`replication.zip` is damaged: `{REPORT}` cannot be read from it"
+            )),
+            "said to be {size} bytes"
+        );
+        assert!(!lab.fs.is_file(&Path::new("/work/project").join(REPORT)));
+        assert_eq!(
+            lab.verify_with(ZIP, &[], false),
+            Err(vec![format!(
+                "`replication.zip` is damaged: `{REPORT}` cannot be read from it"
+            )]),
+        );
+    }
+    // Nothing reached the file system outside the working folder, the package apart.
+    let apart = |all: Vec<(String, Vec<u8>)>| -> Vec<(String, Vec<u8>)> {
+        all.into_iter().filter(|(name, _)| name != ZIP).collect()
+    };
+    assert_eq!(apart(lab.outside()), apart(before));
 }
 
 /// What is not a package is said to be none.

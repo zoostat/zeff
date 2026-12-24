@@ -489,6 +489,8 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 450 | A file of JSON Lines that holds one record: the reader knows JSON Lines by a file's holding more than one value (#413), so a `.jsonl` or `.ndjson` file of one line was taken for a JSON file that holds an object, and refused (Z0612), where `jsonlite::stream_in` reads a frame of one row | Decided: a file named as JSON Lines, by the extension `.jsonl` or `.ndjson` or by either word in `format:`, that holds one object is one record, a frame of one row; under another name it is refused as before, and the refusal says that `format: "jsonl"` reads the object as a record; `records:` leads into the one object as in a JSON file; a note names the arrays of records inside the one record | 0.11.0, step 55a5 |
 | 451 | Text inside a printed list: a list printed on one line in brackets (#334, item 2) showed `["a, b", "c"]` as `[a, b, c]`, three items to the eye, and an empty text as nothing | Decided: text inside a list in double quotes, as a script writes it and R prints a character vector; text on its own, a record's field and a column's value as before; an item whose text has a comma of its own, as a fit's line, takes a line of its own | 0.11.0, step 55b |
 | 452 | Full results under every model and test: `reg` prints R² and adjusted R² only, and the F, log-likelihood, AIC and BIC need `test`, `compare` or `summary(fit_measures: true)` | Decided: every model and test prints, unasked, a heading (the method in words, the formula, N, the fixed effects and the clusters with their counts, the standard errors), a table with the limits in columns of their own and decimal places by row, and its full results in two columns, the fit at the left and the tests at the right, each p to the right of its statistic, then the log-likelihood, AIC and BIC (none for `ivreg`); a categorical variable under its reference level with its joint F; the test of the fixed effects with classical errors; Hansen's J when over-identified; absorbed effects counted as parameters; a Wald chi-square for a `glm` with robust or clustered errors; the table of sums of squares and Cox–Snell and Nagelkerke R² on request; no stars, no block of functions to run next (#372) | decided 24 December 2026 (the owner: "I want full results F, AIC, BIC log likelihood etc.", "This should be implemented on 0.12", then of the outputs "Approved and record it"); Zeff 0.12.0 |
+| 453 | A cell of a workbook shown as a date whose number is no day of the calendar: below zero, or past 31 December 9999, the last day of the calendar of the language. Such a number was read as a date past the year 9999, and a very large one stopped the engine | Decided: read as NA, with a note that counts such cells, as Excel shows such a cell as no date and as the 29 February 1900 that Excel counts is read. R's `readxl` reads a moment past the year 9999, and the test of the readings lists the one cell as a departure | decided 25 December 2026 by the recommended option; 0.11.0, step 66a |
+| 454 | A damaged Arrow file in the browser: the Arrow crate stops on some damaged batches where it should refuse them. The engine on a computer catches the stop and refuses the file as damaged (step 66a of 0.11.0). The browser's engine cannot catch a stop, so there such a file ends the engine, which must then be started again | Decided: at 0.12.0 the browser's engine reads the Arrow files a script imports through the readers' file, where a stop is caught, as it reads Parquet files and workbooks. Until then the notes of 0.11.0 say it | decided 25 December 2026 by the recommended option; Zeff 0.12.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -10388,3 +10390,39 @@ Taken with A:
 *Release.* Zeff 0.12.0, beside the other prints that change once (section C of its draft plan): the models and tests that exist at 0.12.0, and every later one as it arrives.
 
 *Specification.* No normative text changes now (#40); section 10.2 of the Language Reference is amended at the step that builds it, and logged.
+
+### 453. A date in a workbook that is no day of the calendar
+
+*Raised by* step 66a of release 0.11.0, whose fuzz target of the workbook reader met a cell shown as a date that held the number 1e300. Excel keeps a date as a number of days, and the reader turned any number into a moment. The calendar of the language is the years 1 to 9999 (Language Reference, section 3.8), and Excel's own ends on 31 December 9999, the number 2,958,465 in the calendar that counts from 1900 and 2,957,003 in the one that counts from 1904. A number past that was read as a date of the year 10000 or later, which the calendar of the language does not have. A number large enough stopped the engine with the message of a fault in Zeff (Z9001). A number below zero was read as a day before 1900, which Excel shows as no date.
+
+*Options.*
+- **A (taken).** The cell is read as NA, and a note counts such cells: `4 dates are read as NA. Each holds a number below zero or past 31 December 9999, which Excel shows as no date`. This is how the reader already treats the 29 February 1900 that Excel counts and the calendar never had. The rest of the sheet is read.
+- B. The file is refused. One mistyped cell would then stop the import of a whole workbook, where Excel itself opens the workbook and shows that cell as a row of hash signs.
+- C. As before for the numbers that can be counted: a date past the year 9999. It breaks the calendar of the language, and R reads the same cell so.
+
+*Decided, by the recommended option.* A, under the owner's standing rule of 12 November 2026, since the calendar of section 3.8 leaves no date to read such a cell as.
+
+*Where Zeff departs from R.* `readxl` 1.5.0 reads such a cell as a moment past the year 9999. One cell of the reference workbooks is such a cell: row 6 of `made_1904.xlsx`, the number of 31 December 9999 in a workbook that counts from 1904, which R reads as 1 January 10004 and Zeff reads as NA. The test of the readings lists it as a departure with R's value, and no longer counts it among the cells that agree.
+
+*What the owner may change.* Whether such a cell should stop the import (B). The words of the note.
+
+*Release.* 0.11.0, step 66a.
+
+*Specification.* No normative text changes: section 3.8 already gives the calendar. The help page of `import` says it.
+
+### 454. A damaged Arrow file in the browser
+
+*Raised by* step 66a of release 0.11.0. The Arrow crate (version 60.0.0) refuses nearly every file that is not as the format says, and stops on a few: the fuzz target of the Arrow reader met a batch that gives a column fewer bytes than its rows need. On a computer the engine now catches such a stop and refuses the file as damaged (Z0612), as it does for a Parquet file. The engine built for the browser cannot catch a stop: there a stop ends the engine, which the page must then start again. Parquet files and workbooks are read in the browser by the readers' file, a second program beside the engine, whose stop the engine does catch. An Arrow file that is not packed is read by the engine itself.
+
+*Options.*
+- **A (taken).** At 0.12.0 the browser's engine reads every Arrow file a script imports through the readers' file, so that a stop is caught there too. The copies the engine keeps of its own frames are Arrow files as well, are written by the engine, and stay with the engine.
+- B. Check every batch of an Arrow file in the engine's own code before the crate reads it. It is a second reader of the format to keep in step with the crate.
+- C. Leave it. A damaged Arrow file is rare, and the engine can be started again.
+
+*Decided, by the recommended option.* A, under the owner's standing rule of 12 November 2026. Nothing is built at 0.11.0: the browser's reading of Arrow files is as it was at 0.10.0, and the notes of 0.11.0 say so among the known issues.
+
+*What the owner may change.* The release, or C.
+
+*Release.* Zeff 0.12.0.
+
+*Specification.* No normative text changes.

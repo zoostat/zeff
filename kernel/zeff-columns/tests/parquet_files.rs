@@ -477,6 +477,98 @@ fn a_file_cut_short_or_damaged_is_refused_and_never_stops_the_engine() {
     assert!(refused > 0);
 }
 
+/// A page whose head says that a list of 2,147,483,647 values follows is refused at once
+/// (release 0.11.0, step 66). The Parquet crate passes over such a list one value at a time,
+/// and took a read that gave nothing for a value passed over, so that a file of a few
+/// thousand bytes kept the engine at work for most of a minute before it was refused: the
+/// fuzz target of the reader met one. The reader now fails the first read past the end of
+/// the file, and the file is refused as soon as it is read that far.
+#[test]
+fn a_page_that_says_a_vast_list_follows_is_refused_at_once() {
+    let whole = file(
+        &[batch(0, 24, LABELS)],
+        packed(Compression::UNCOMPRESSED),
+        true,
+    );
+    let metadata = ParquetMetaDataReader::new()
+        .parse_and_finish(&bytes::Bytes::from(whole.clone()))
+        .unwrap();
+    // The head of the first page of the first column: a field the format does not have,
+    // number 9, a list (0x99), of doubles and of more than 14 values (0xF7), their number
+    // as it is written, 2,147,483,647.
+    let column = metadata.row_group(0).column(0);
+    let page = column
+        .dictionary_page_offset()
+        .unwrap_or(column.data_page_offset()) as usize;
+    let mut damaged = whole.clone();
+    damaged[page..page + 7].copy_from_slice(&[0x99, 0xF7, 0xFF, 0xFF, 0xFF, 0xFF, 0x07]);
+    let begun = std::time::Instant::now();
+    let refused = read(&damaged, None).unwrap_err();
+    let took = begun.elapsed();
+    assert!(
+        matches!(&refused, ReadError::Damaged(said) if said.contains("unexpected end of file")),
+        "{refused:?}"
+    );
+    // Thousands of times the time it takes, and a small part of the time it took before.
+    assert!(took.as_secs() < 20, "refused after {took:?}");
+    // The other columns are read all the same, since each is read from its own pages.
+    let others = read(&damaged, Some(&["x".to_owned(), "g".to_owned()])).unwrap();
+    assert_eq!(others.contents.table.rows(), 24);
+}
+
+/// A dictionary page that says it holds more values than its bytes can be is refused before
+/// room is made for them (release 0.11.0, step 66). The Parquet crate makes room for as many
+/// values as the head of the page says, up to 4,294,967,295 of them, before it reads one:
+/// the fuzz target of the reader met a file of a few thousand bytes that asked for 14
+/// gigabytes so. The number here is one more than the page has, so that the bound is held
+/// to the value.
+#[test]
+fn a_dictionary_that_says_it_holds_more_than_its_bytes_is_refused() {
+    let whole = file(
+        &[batch(0, 24, LABELS)],
+        packed(Compression::UNCOMPRESSED),
+        true,
+    );
+    let metadata = ParquetMetaDataReader::new()
+        .parse_and_finish(&bytes::Bytes::from(whole.clone()))
+        .unwrap();
+    // The dictionary of `x`, 21 numbers of eight bytes each.
+    let column = metadata.row_group(0).column(1);
+    assert_eq!(column.column_path().string(), "x");
+    let mut at = column.dictionary_page_offset().unwrap() as usize;
+    // The head of the page, as the format writes it: the kind of the page, its two
+    // lengths and perhaps a sum, each a field of one byte and a number that ends at the
+    // first byte below 128, then the dictionary's own head, whose first field is the
+    // number of its values.
+    while whole[at] == 0x15 {
+        at += 1;
+        while whole[at] >= 0x80 {
+            at += 1;
+        }
+        at += 1;
+    }
+    assert_eq!(whole[at] & 0x0F, 0x0C, "the dictionary's head");
+    assert_eq!(whole[at + 1], 0x15, "the number of its values");
+    assert_eq!(
+        whole[at + 2],
+        2 * 21,
+        "21 values, as the format writes a number"
+    );
+    let mut damaged = whole.clone();
+    damaged[at + 2] = 2 * 22;
+    let refused = read(&damaged, None).unwrap_err();
+    assert_eq!(
+        refused,
+        ReadError::Damaged(zeff_columns::parquet::DICTIONARY_SHORT.to_owned())
+    );
+    // A column whose dictionary is whole is read from the same file, and the dictionary
+    // of the damaged one is not looked at.
+    let others = read(&damaged, Some(&["id".to_owned(), "g".to_owned()])).unwrap();
+    assert_eq!(others.contents.table.rows(), 24);
+    assert!(read(&damaged, Some(&["x".to_owned()])).is_err());
+    assert!(read(&whole, None).is_ok());
+}
+
 /// The schema of one dictionary column `g`.
 fn read_empty_schema() -> Arc<Schema> {
     Arc::new(Schema::new(vec![Field::new(

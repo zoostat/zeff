@@ -1265,6 +1265,7 @@ dependencies = [
  "zeff-syntax",
  "zeff-text",
  "zeff-time",
+ "zip",
 ]
 
 [[package]]
@@ -1272,8 +1273,10 @@ name = "zeff-fuzz"
 version = "0.0.0"
 dependencies = [
  "encoding_rs",
+ "flate2",
  "libfuzzer-sys",
  "serde_json",
+ "zeff-columns",
  "zeff-data",
  "zeff-datasets",
  "zeff-dates",
@@ -1350,6 +1353,7 @@ dependencies = [
  "zeff-core",
  "zeff-diagnostics",
  "zeff-dist",
+ "zeff-kernels",
  "zeff-numeric",
  "zeff-registry",
  "zeff-stats",

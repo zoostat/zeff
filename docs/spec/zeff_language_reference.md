@@ -770,7 +770,7 @@ Every problem that can arise while a correct-looking script runs is one of the f
 | `if` or `assert` on `NA` or on a column | Error | Z0203 |
 | `error(message)`, `assert(false, message)` | Error with the message | Z0001 |
 | A `Failed` value used outside a list | Error reporting the original failure's code and line (section 3.7) | Z0220 |
-| A step whose estimated memory exceeds the budget | Error before the step starts, with the estimate (section 8.3 of the Engine and Project Specification); a packed file that unpacks past a fifth of the budget is stopped as it unpacks (section 6.1) | Z0704 |
+| A step whose estimated memory exceeds the budget | Error before the step starts, with the estimate (section 8.3 of the Engine and Project Specification); a packed file that unpacks past a fifth of the budget is stopped as it unpacks, and a workbook, which is a packed file of parts, is refused where its parts say they unpack to more (section 6.1) | Z0704 |
 | A step cancelled from the interface | Error; nothing after it runs, and results so far stay in the session | Z0705 |
 | A file missing, unreadable, outside the project or changed since the schema pass | Error naming the path (section 2 of the Engine and Project Specification) | Z0701, Z0702 |
 | A CSV value that does not fit the type guessed from the first 1,000 rows: text in a numeric column, a value that is not a date in a Date column, a decimal in a column declared Int. A decimal in a column guessed as Int is not one: the column is read as Float, with a note naming the row | Error naming the row (section 11) | Z0606 |

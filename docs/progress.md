@@ -169,3 +169,13 @@ At 64c (#418, A1) a count distribution's quantile takes the distribution functio
 **For the owner.** Nothing to decide.
 
 **Next.** Step 66, `[engine]` (model 1 · high): the suites extended for the readers and the unpacking of a package. It needs the first model at high effort, so the session stops here for the owner to set it.
+
+## 25 December 2026, release 0.11.0, step 66a: the suites extended, and seven faults the new fuzz targets found
+
+**Done.** Step 66 is split in two, since what its targets found made it several times its size: 66a is the code, 66b the jobs run by hand. Nine new fuzz targets, one for each reader that had none, one for packed files and one for the unpacking of a package. They found seven faults, each mended with its test: a damaged Arrow file that stopped the engine with the message of its own fault; an Arrow file with one changed byte that asked for more memory than the machine has; a damaged Parquet file read for 52 seconds before it was refused; a Parquet file that asked for 14 gigabytes; a date in a workbook past the year 9999 (#453: read as NA with a note, the one cell where Zeff now departs from R's reading); a workbook unpacked with no limit; and a replication package unpacked whole into memory with no limit (the specification's section 2.1 says the new refusal). The nightly fuzz job runs in two groups, and the weekly mutation job has the readers' code, the zip code and the verifying code. Step 65 had left two stored help pages stale, which turned the test job of the continuous integration red, and had made the pages of `import` and `merge` say that their numbers are computed: both are corrected here.
+
+**Green.** Format, both lints, the full routine, the house style, the grammar check, the web side, and the validation record rebuilt. Each of the ten file targets run for ten minutes with nothing found, after the mending. A fault trial of eighteen faults: seventeen caught, and one that changes nothing.
+
+**For the owner.** Two decisions were taken by the recommended option and can be changed: #453, a date cell of a workbook outside the calendar is read as NA with a note, where R reads a date past the year 9999; and #454, a damaged Arrow file can still end the engine in the browser, to be mended at 0.12.0. Four of the faults are in the Arrow project's own code, which Zeff now guards against: a report to that project is the owner's to send, if he wishes.
+
+**Next.** Step 66b, `[engine]` (model 1 · high): the fuzz, coverage, nightly and new mutation jobs started by hand and read. Then step 68, the pre-release routine, at the same setting.

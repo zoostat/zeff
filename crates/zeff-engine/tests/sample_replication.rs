@@ -61,7 +61,11 @@ const COLUMNS: [&str; 6] = [
 ];
 
 /// Each figure: the function it is entered under, R's key and the expression of Zeff that gives
-/// it in full.
+/// it in full. A count of rows shows what `import` read or `merge` joined, is the same number
+/// or is not, and is entered under the one or the other. A mean, a standard deviation, a
+/// least and a greatest value are entered under the function that computes them, so that the
+/// pages of `import` and `merge` do not say of numbers they only pass on that they computed
+/// them (corrected at step 66a of release 0.11.0).
 fn cases() -> Vec<(&'static str, String, String)> {
     let mut cases = vec![
         (
@@ -99,10 +103,13 @@ fn cases() -> Vec<(&'static str, String, String)> {
             ("max", "max"),
         ] {
             cases.push((
-                if frame == "regions" {
-                    "import"
-                } else {
-                    "merge"
+                match (call, frame) {
+                    ("n_rows", "regions") => "import",
+                    ("n_rows", _) => "merge",
+                    ("mean", _) => "mean",
+                    ("sd", _) => "sd",
+                    ("min", _) => "min of a frame",
+                    _ => "max of a frame",
                 },
                 format!("{frame}: {what} of {variable}"),
                 if call == "n_rows" {
@@ -169,7 +176,13 @@ fn every_figure_of_the_sample_is_rs() {
         let got: f64 = got
             .parse()
             .unwrap_or_else(|_| panic!("{expression}: {got}"));
-        zeff_validation::check(function, REFERENCE, DATASET).close(key, got, want, 1e-9, 1e-12);
+        let check = zeff_validation::check(function, REFERENCE, DATASET);
+        if matches!(*function, "import" | "merge") {
+            // A count of rows, which is R's or is not.
+            check.same(key, &got, &want);
+        } else {
+            check.close(key, got, want, 1e-9, 1e-12);
+        }
     }
     // Every figure R wrote is read.
     for key in values.keys() {

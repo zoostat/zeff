@@ -29,13 +29,56 @@ use parquet::arrow::ProjectionMask;
 use parquet::arrow::arrow_reader::{
     ArrowReaderMetadata, ArrowReaderOptions, ParquetRecordBatchReaderBuilder,
 };
-use parquet::basic::{Compression, Encoding};
+use parquet::basic::{Compression, Encoding, Type as PhysicalType};
 use parquet::column::page::{Page, PageReader};
 use parquet::errors::ParquetError;
 use parquet::file::metadata::{ColumnChunkMetaData, ParquetMetaData, ParquetMetaDataReader};
+use parquet::file::reader::{ChunkReader, Length};
 use parquet::file::serialized_reader::SerializedPageReader;
 use std::collections::HashMap;
 use std::sync::Arc;
+
+/// The bytes of a file as the Parquet crate is given them: a read that asks for bytes past
+/// the end of the file fails, where a read from plain bytes gives none and goes on.
+///
+/// The crate reads the head of a page from the place the footer names to the end of the
+/// file. Where a damaged head says that a list of 2,147,483,647 values follows, the crate
+/// passes over them one at a time, and takes a read that gives nothing for a value passed
+/// over: the fuzz target of the reader met a file of 15,008 bytes that kept the engine at
+/// work for 52 seconds before it was refused (release 0.11.0, step 66). No head of a whole
+/// file reaches past the end of the file, so the first such read is the refusal.
+#[derive(Clone)]
+struct Whole(Bytes);
+
+/// What [`Whole`] is read through.
+struct ToTheEnd(bytes::buf::Reader<Bytes>);
+
+impl std::io::Read for ToTheEnd {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        match self.0.read(buffer)? {
+            0 if !buffer.is_empty() => Err(std::io::ErrorKind::UnexpectedEof.into()),
+            read => Ok(read),
+        }
+    }
+}
+
+impl Length for Whole {
+    fn len(&self) -> u64 {
+        self.0.len() as u64
+    }
+}
+
+impl ChunkReader for Whole {
+    type T = ToTheEnd;
+
+    fn get_read(&self, start: u64) -> parquet::errors::Result<ToTheEnd> {
+        self.0.get_read(start).map(ToTheEnd)
+    }
+
+    fn get_bytes(&self, start: u64, length: usize) -> parquet::errors::Result<Bytes> {
+        self.0.get_bytes(start, length)
+    }
+}
 
 /// A Parquet file begins and ends with these four bytes.
 const MARK: &[u8; 4] = b"PAR1";
@@ -291,7 +334,7 @@ fn of_dictionary(encoding: Encoding) -> bool {
 /// page, in the page's order, or `None` where the column has no such page there. Only that
 /// page is unpacked.
 fn dictionary_of(
-    file: &Arc<Bytes>,
+    file: &Arc<Whole>,
     chunk: &ColumnChunkMetaData,
     rows: usize,
 ) -> Result<Option<Vec<String>>, ReadError> {
@@ -323,6 +366,72 @@ fn dictionary_of(
     }
     Ok(Some(values))
 }
+
+/// Refuses a file one of whose dictionary pages says it holds more values than its bytes
+/// can be (release 0.11.0, step 66). The Parquet crate makes room for as many values as
+/// the head of the page says before it reads one, so a damaged number there, which can be
+/// up to 4,294,967,295, asked for tens of gigabytes: the fuzz target of the reader met a
+/// file of a few thousand bytes that asked for 14. Each value of a dictionary takes a
+/// known least number of bytes, so the page's own length bounds the number. Only the
+/// dictionary pages of the columns read are unpacked here, and they are small beside the
+/// values that follow them.
+fn dictionaries_fit(
+    file: &Arc<Whole>,
+    metadata: &ParquetMetaData,
+    roots: Option<&[bool]>,
+) -> Result<(), ReadError> {
+    let schema = metadata.file_metadata().schema_descr();
+    for group in metadata.row_groups() {
+        let rows = usize::try_from(group.num_rows()).unwrap_or(0);
+        for (leaf, chunk) in group.columns().iter().enumerate() {
+            let read = roots.is_none_or(|roots| {
+                roots
+                    .get(schema.get_column_root_idx(leaf))
+                    .copied()
+                    .unwrap_or(false)
+            });
+            if !read
+                || (chunk.dictionary_page_offset().is_none()
+                    && !chunk.encodings().any(of_dictionary))
+            {
+                continue;
+            }
+            let mut pages = SerializedPageReader::new(file.clone(), chunk, rows, None)
+                .map_err(|e| refusal(&e))?;
+            let Some(Page::DictionaryPage {
+                buf, num_values, ..
+            }) = pages.get_next_page().map_err(|e| refusal(&e))?
+            else {
+                continue;
+            };
+            // The most values the bytes of the page can be: a Boolean is a bit, a number its
+            // width, text and bytes four bytes of length at least, and bytes of a fixed
+            // length that length.
+            let bytes = buf.len() as u64;
+            let most = match chunk.column_descr().physical_type() {
+                PhysicalType::BOOLEAN => bytes.saturating_mul(8),
+                PhysicalType::INT32 | PhysicalType::FLOAT | PhysicalType::BYTE_ARRAY => bytes / 4,
+                PhysicalType::INT64 | PhysicalType::DOUBLE => bytes / 8,
+                PhysicalType::INT96 => bytes / 12,
+                PhysicalType::FIXED_LEN_BYTE_ARRAY => {
+                    match u64::try_from(chunk.column_descr().type_length()) {
+                        Ok(length) if length > 0 => bytes / length,
+                        // Values of no bytes: one value is all a dictionary of them has.
+                        _ => bytes.saturating_add(1),
+                    }
+                }
+            };
+            if u64::from(num_values) > most {
+                return Err(ReadError::Damaged(DICTIONARY_SHORT.to_owned()));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// What a file is refused with where a dictionary page says it holds more values than its
+/// bytes can be.
+pub const DICTIONARY_SHORT: &str = "a dictionary page says it holds more values than it has";
 
 /// Whether a field is a dictionary of text, which is how a file keeps a category.
 fn text_dictionary(field: &Field) -> bool {
@@ -379,7 +488,7 @@ fn place_at(levels: usize) -> Result<i32, ReadError> {
 /// dictionary has, the file does not keep the levels: such values follow as levels in the
 /// order met, and the column is said to be without levels.
 fn with_file_levels(
-    file: &Arc<Bytes>,
+    file: &Arc<Whole>,
     described: &ArrowReaderMetadata,
     schema: &SchemaRef,
     batches: Vec<RecordBatch>,
@@ -520,9 +629,10 @@ fn batch(bytes: &[u8], columns: Option<&[String]>) -> Result<Read, ReadError> {
     let rows = rows(described.metadata())?;
     // The Parquet crate reads from bytes it owns, so the file is copied once here, packed as
     // it is. The copy is dropped when the columns are read.
-    let file = Arc::new(Bytes::copy_from_slice(bytes));
+    let file = Arc::new(Whole(Bytes::copy_from_slice(bytes)));
+    dictionaries_fit(&file, described.metadata(), roots.as_deref())?;
     let mut builder =
-        ParquetRecordBatchReaderBuilder::new_with_metadata(Bytes::clone(&file), described.clone())
+        ParquetRecordBatchReaderBuilder::new_with_metadata(Whole::clone(&file), described.clone())
             .with_batch_size(rows.max(1));
     if let Some(places) = &chosen {
         builder = builder.with_projection(ProjectionMask::roots(

@@ -727,7 +727,8 @@ pub fn read_copy(bytes: bytes::Bytes, mapped: bool) -> Result<Table, IpcError> {
 /// most 255 bytes for each byte it is given. zstd gives at most a block of 131,072 bytes for
 /// the three bytes that head a block. A length within these bounds is left to the Arrow
 /// crate, which then unpacks or refuses in its own words, as it does for everything else
-/// this walk cannot follow.
+/// this walk cannot follow. A batch that the footer of an Arrow file places outside the file
+/// is refused too, for the same reason (release 0.11.0, step 66).
 ///
 /// The walk gives the bytes that the packed buffers it met say they unpack to, with the 64
 /// bytes to which the room of each is rounded: the memory the unpacking will ask for.
@@ -751,16 +752,25 @@ fn packed_lengths(bytes: &[u8]) -> Result<u64, IpcError> {
             .into_iter()
             .flatten()
             .chain(footer.recordBatches().into_iter().flatten());
+        // A block the footer places outside the file is refused here. The Arrow crate asks
+        // for the memory of a block, by the lengths its footer gives, before it reads the
+        // block, so that one damaged length would ask for more than any machine has.
+        let outside =
+            || IpcError::Malformed("the footer places a batch outside the file".to_owned());
         for block in blocks {
             let (Ok(at), Ok(head), Ok(body)) = (
                 usize::try_from(block.offset()),
                 usize::try_from(block.metaDataLength()),
                 usize::try_from(block.bodyLength()),
             ) else {
-                continue;
+                return Err(outside());
             };
-            let Some(whole) = bytes.get(at..at.saturating_add(head).saturating_add(body)) else {
-                continue;
+            let Some(whole) = at
+                .checked_add(head)
+                .and_then(|end| end.checked_add(body))
+                .and_then(|end| bytes.get(at..end))
+            else {
+                return Err(outside());
             };
             let skip = if whole.get(..4) == Some(&[0xff; 4][..]) {
                 8
@@ -1104,15 +1114,32 @@ fn schema_and_batches(
     Ok((schema, batches))
 }
 
+/// The result of `reading` an Arrow file, with a stop inside the Arrow crate turned into a
+/// refusal, as the Parquet reader's is (`crate::parquet`).
+///
+/// The crate refuses nearly every file that is not as the format says. On some damaged
+/// batches it stops instead, as where a batch gives a column fewer bytes than its rows need
+/// (the fuzz target of the reader met it at once, release 0.11.0, step 66). A damaged file is
+/// the user's to hear of as a damaged file, and not as a fault of the engine, so the stop is
+/// caught here. Nothing outlives the reading but its result, so nothing is left half done.
+/// In the browser's build a stop cannot be caught, and such a file ends the engine there.
+fn or_damaged<T>(reading: impl FnOnce() -> Result<T, IpcError>) -> Result<T, IpcError> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(reading)).unwrap_or_else(|_| {
+        Err(IpcError::Malformed(
+            crate::readers::STOPPED_BATCH.to_owned(),
+        ))
+    })
+}
+
 /// The names and types of the columns of an Arrow file, from its schema alone.
 pub fn file_schema(bytes: &[u8]) -> Result<Vec<(String, ColumnType)>, IpcError> {
-    schema_columns(schema_of(bytes)?.as_ref())
+    or_damaged(|| schema_columns(schema_of(bytes)?.as_ref()))
 }
 
 /// The names of the columns of an Arrow file, in its order. A column of a type Zeff has none
 /// for is named like any other, since it is only refused when it is read.
 pub fn file_names(bytes: &[u8]) -> Result<Vec<String>, IpcError> {
-    Ok(schema_names(schema_of(bytes)?.as_ref()))
+    or_damaged(|| Ok(schema_names(schema_of(bytes)?.as_ref())))
 }
 
 /// The names and types of the columns `columns` names, in the order it names them.
@@ -1120,7 +1147,7 @@ pub fn file_schema_columns(
     bytes: &[u8],
     columns: &[String],
 ) -> Result<Vec<(String, ColumnType)>, IpcError> {
-    chosen_columns(schema_of(bytes)?.as_ref(), columns)
+    or_damaged(|| chosen_columns(schema_of(bytes)?.as_ref(), columns))
 }
 
 /// The names of the fields of a schema.
@@ -1199,8 +1226,10 @@ pub(crate) fn read_file_columns_here(
     bytes: &[u8],
     columns: Option<&[String]>,
 ) -> Result<FileContents, IpcError> {
-    let (schema, batches) = schema_and_batches(bytes, columns)?;
-    contents_from_batches(&schema, batches)
+    or_damaged(|| {
+        let (schema, batches) = schema_and_batches(bytes, columns)?;
+        contents_from_batches(&schema, batches)
+    })
 }
 
 /// A table from the record batches of one schema, as [`read_file`] reads an Arrow file's. It

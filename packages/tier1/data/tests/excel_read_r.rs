@@ -152,6 +152,24 @@ const DEPARTURES: &[(usize, usize, &str)] = &[
     (5, 3, "times of day"),
 ];
 
+/// The cells where Zeff's value is not R's: the case's position in the reference file, the
+/// column's name, the row counted from 0, what R reads there, and the reason. Zeff reads
+/// each of them as NA.
+const CELL_DEPARTURES: &[(usize, &str, usize, &str, &str)] = &[
+    // The number of 31 December 9999 in the calendar that counts from 1900, in a workbook
+    // that counts from 1904, where it is 1 January 10004. `readxl` reads that moment, in
+    // milliseconds. Excel shows the cell as no date, and the calendar of the language ends
+    // with the year 9999 (Language Reference, section 3.8), so Zeff reads NA and a note
+    // counts the cell (release 0.11.0, step 66; open decision #453).
+    (
+        6,
+        "day",
+        5,
+        "253528531200000",
+        "a day past 31 December 9999",
+    ),
+];
+
 /// Whether Zeff's type is the one R's class names.
 fn same_class(class: &str, ty: ColumnType, cells: &[Json]) -> bool {
     match class {
@@ -212,15 +230,30 @@ fn zeff_reads_each_case_as_r_reads_it_cell_by_cell() {
                     column.ty().name()
                 ),
             }
+            // The cells listed as departures are not counted among those that agree.
+            let mut apart = 0;
             for (row, r) in column_cells.iter().enumerate() {
                 let zeff = column.get(row).unwrap();
+                let departure = CELL_DEPARTURES
+                    .iter()
+                    .find(|(c, n, k, _, _)| *c == at && *n == *name && *k == row);
+                if let Some((_, _, _, in_r, why)) = departure {
+                    assert_eq!(
+                        (r["value"].as_str(), &zeff),
+                        (Some(*in_r), &Cell::Na),
+                        "case {at}, {file}, `{name}`, row {}: listed as a departure ({why})",
+                        row + 1
+                    );
+                    apart += 1;
+                    continue;
+                }
                 assert!(
                     agrees(r, &zeff),
                     "case {at}, {file}, `{name}`, row {}: R {r}, Zeff {zeff:?}",
                     row + 1
                 );
             }
-            compared += column_cells.len() + 1;
+            compared += column_cells.len() + 1 - apart;
         }
         match compared_by_file.iter_mut().find(|(f, _)| f == file) {
             Some((_, n)) => *n += compared,

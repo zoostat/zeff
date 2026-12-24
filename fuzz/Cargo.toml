@@ -21,6 +21,10 @@ zeff-engine = { path = "../crates/zeff-engine" }
 zeff-lsp = { path = "../crates/zeff-lsp" }
 zeff-data = { path = "../packages/tier1/data" }
 zeff-datasets = { path = "../packages/tier1/datasets" }
+# The targets of the readers of `import` (release 0.11.0, step 66): the kernel's readers, and
+# the deflate the engine packs with, by which the target of packed files packs its own.
+zeff-columns = { path = "../kernel/zeff-columns" }
+flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
 zeff-dates = { path = "../kernel/zeff-dates" }
 zeff-diagnostics = { path = "../kernel/zeff-diagnostics" }
 encoding_rs = "=0.8.44"
@@ -86,6 +90,69 @@ bench = false
 [[bin]]
 name = "lsp"
 path = "fuzz_targets/lsp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fixed"
+path = "fuzz_targets/fixed.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "json"
+path = "fuzz_targets/json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "stata"
+path = "fuzz_targets/stata.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "excel"
+path = "fuzz_targets/excel.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ods"
+path = "fuzz_targets/ods.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parquet"
+path = "fuzz_targets/parquet.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "arrow"
+path = "fuzz_targets/arrow.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "packed"
+path = "fuzz_targets/packed.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "package"
+path = "fuzz_targets/package.rs"
 test = false
 doc = false
 bench = false

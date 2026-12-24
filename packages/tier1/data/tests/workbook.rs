@@ -159,3 +159,91 @@ fn every_message_of_a_workbook() {
     ];
     insta::assert_snapshot!(shown(&files, &cases));
 }
+
+/// A workbook of one sheet whose column `day` holds these numbers in cells of a date, written
+/// part by part as Excel writes one.
+fn workbook_of_dates(numbers: &[&str]) -> Vec<u8> {
+    let mut rows =
+        String::from("<row r=\"1\"><c r=\"A1\" t=\"inlineStr\"><is><t>day</t></is></c></row>");
+    for (i, number) in numbers.iter().enumerate() {
+        let r = i + 2;
+        rows.push_str(&format!(
+            "<row r=\"{r}\"><c r=\"A{r}\" s=\"1\"><v>{number}</v></c></row>"
+        ));
+    }
+    let sheet = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData>{rows}</sheetData></worksheet>"
+    );
+    let parts: [(&str, &str); 6] = [
+        (
+            "[Content_Types].xml",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/></Types>",
+        ),
+        (
+            "_rels/.rels",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>",
+        ),
+        (
+            "xl/workbook.xml",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheets><sheet name=\"Sheet1\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>",
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>",
+        ),
+        ("xl/worksheets/sheet1.xml", &sheet),
+        (
+            "xl/styles.xml",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><fonts count=\"1\"><font/></fonts><fills count=\"1\"><fill/></fills><borders count=\"1\"><border/></borders><cellStyleXfs count=\"1\"><xf/></cellStyleXfs><cellXfs count=\"2\"><xf numFmtId=\"0\"/><xf numFmtId=\"14\" applyNumberFormat=\"1\"/></cellXfs></styleSheet>",
+        ),
+    ];
+    let files: Vec<(&str, &[u8])> = parts
+        .iter()
+        .map(|(name, text)| (*name, text.as_bytes()))
+        .collect();
+    zeff_columns::packed::zip_of(&files).expect("a small workbook")
+}
+
+/// A cell of a date whose number is no day of the calendar is read as NA, and a note counts
+/// such cells by why: Excel's 29 February 1900, and a number below zero or past 31 December
+/// 9999, which Excel shows as no date (release 0.11.0, step 66). The largest of them is
+/// more than can be counted in milliseconds, and stopped the engine before.
+#[test]
+fn a_date_that_is_no_day_is_read_as_missing_with_a_note() {
+    let files = vec![(
+        "data/days.xlsx",
+        workbook_of_dates(&["45000", "60", "-5", "2958465", "2958466", "1e15", "1e300"]),
+    )];
+    let outcome = shown(&files, &[("read", "import(\"data/days.xlsx\")\n")]);
+    assert!(outcome.contains("=== read (exit 0) ==="), "{outcome}");
+    // Each line with one space between its words, whatever the width of the column.
+    let lines: Vec<String> = outcome
+        .lines()
+        .map(|line| line.split_whitespace().collect::<Vec<_>>().join(" "))
+        .collect();
+    for row in [
+        "1 2023-03-15",
+        "2 NA",
+        "3 NA",
+        "4 9999-12-31",
+        "5 NA",
+        "6 NA",
+        "7 NA",
+    ] {
+        assert!(
+            lines.iter().any(|line| line == row),
+            "no row `{row}` in\n{outcome}"
+        );
+    }
+    for note in [
+        "1 date is read as NA. It is 29 February 1900, a day Excel counts and the calendar never had",
+        "4 dates are read as NA. Each holds a number below zero or past 31 December 9999, which Excel shows as no date",
+    ] {
+        assert!(outcome.contains(note), "no note `{note}` in\n{outcome}");
+    }
+    assert!(!outcome.contains("Z9001"), "{outcome}");
+    zeff_validation::check("import", "edge cases", "days.xlsx").edge(
+        "a cell shown as a date whose number is below zero or past 31 December 9999",
+        "read as NA, and a note counts such cells",
+    );
+}

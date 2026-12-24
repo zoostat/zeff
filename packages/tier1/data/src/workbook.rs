@@ -377,6 +377,15 @@ fn notes(
             if n == 1 { "It is" } else { "Each is" }
         )));
     }
+    if facts.outside_days > 0 {
+        let n = facts.outside_days;
+        notes.push(Diagnostic::plain_note(format!(
+            "{} {} read as NA. {} a number below zero or past 31 December 9999, which Excel shows as no date",
+            count(n as u64),
+            if n == 1 { "date is" } else { "dates are" },
+            if n == 1 { "It holds" } else { "Each holds" }
+        )));
+    }
     for (at, n) in &facts.na_cells {
         let values: Vec<String> = na_values.iter().map(|v| format!("\"{v}\"")).collect();
         notes.push(Diagnostic::plain_note(format!(

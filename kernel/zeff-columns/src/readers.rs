@@ -94,6 +94,9 @@ const REFUSED: u8 = 1;
 /// What a reader says when it stops on a damaged page, in the native engine and here.
 pub(crate) const STOPPED: &str = "a page of the file is not as the format says";
 
+/// The same of an Arrow file, whose rows lie in batches.
+pub(crate) const STOPPED_BATCH: &str = "a batch of the file is not as the format says";
+
 /// The words an error names a packing or a type by. An error holds them as words of the
 /// program, so an answer names one and the engine finds its own.
 const WORDS: [&str; 10] = [
@@ -656,6 +659,7 @@ fn put_facts(out: &mut Out, facts: &crate::workbook::Facts) {
     put_counts(out, &facts.mixed);
     put_counts(out, &facts.times_of_day);
     out.count(facts.impossible_days);
+    out.count(facts.outside_days);
     let errors: Vec<usize> = facts.errors.iter().flat_map(|(a, b)| [*a, *b]).collect();
     put_counts(out, &errors);
     let na_cells: Vec<usize> = facts.na_cells.iter().flat_map(|(a, b)| [*a, *b]).collect();
@@ -680,6 +684,7 @@ fn take_facts(input: &mut In<'_>) -> Option<crate::workbook::Facts> {
     let mixed = take_counts(input)?;
     let times_of_day = take_counts(input)?;
     let impossible_days = input.count()?;
+    let outside_days = input.count()?;
     let errors = take_counts(input)?;
     let errors = errors
         .as_chunks::<2>()
@@ -708,6 +713,7 @@ fn take_facts(input: &mut In<'_>) -> Option<crate::workbook::Facts> {
         mixed,
         times_of_day,
         impossible_days,
+        outside_days,
         errors,
         na_cells,
         formulas,
@@ -949,6 +955,9 @@ pub(crate) fn arrow_read(
     })
     .map_err(|error| match error {
         ReadError::Columns(error) => error,
+        ReadError::Damaged(detail) if detail == STOPPED => {
+            IpcError::Malformed(STOPPED_BATCH.to_owned())
+        }
         ReadError::Damaged(detail) => IpcError::Malformed(detail),
         other => IpcError::Malformed(other.to_string()),
     })
@@ -1199,7 +1208,7 @@ mod tests {
         assert_eq!(parquet_names(file), Err(stopped));
         assert_eq!(
             arrow_read(file, None),
-            Err(IpcError::Malformed(STOPPED.to_owned()))
+            Err(IpcError::Malformed(STOPPED_BATCH.to_owned()))
         );
         // The readers ended otherwise.
         connect(Some(ends));

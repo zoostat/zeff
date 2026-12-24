@@ -56,6 +56,9 @@ pub enum Unpack {
     },
     /// The file inside is packed too: its name, and what it is.
     Nested { inner: String, what: &'static str },
+    /// A workbook whose parts unpack past the limit, as its own directory says: the file of
+    /// the archive where the workbook is inside one.
+    Workbook { member: Option<String> },
 }
 
 /// Whether a file's first bytes say it is a zip archive of files: neither a workbook nor a
@@ -110,6 +113,41 @@ fn names_a_workbook(path: &str, given: Option<&str>) -> bool {
     named.is_some_and(|format| matches!(format.name, "xlsx" | "ods"))
 }
 
+/// Refuses a workbook whose parts unpack to more than `limit` bytes (release 0.11.0, step
+/// 66). A workbook of Excel or OpenDocument is a zip archive of parts, which its reader
+/// unpacks as it reads them, so the limit of a packed file is the limit of a workbook too: a
+/// workbook of a megabyte can hold a sheet of a gigabyte. The sizes are the ones the
+/// workbook's directory gives, and the engine's zip reader unpacks no part past the size
+/// given for it, so nothing is unpacked to learn them. The parts counted are the ones a
+/// reader opens: the XML parts, their relationships and the binary parts of a `.xlsb`
+/// workbook, and not the pictures and other files a workbook keeps beside them. Bytes that
+/// are no zip archive, and an archive whose directory cannot be read, are left to the
+/// reader, which says what is wrong with them.
+fn workbook_within(bytes: &[u8], limit: u64, member: Option<&str>) -> Result<(), Unpack> {
+    if !bytes.starts_with(b"PK\x03\x04") {
+        return Ok(());
+    }
+    let Ok(parts) = packed::members(bytes) else {
+        return Ok(());
+    };
+    let read = |name: &str| {
+        let name = name.to_ascii_lowercase();
+        [".xml", ".rels", ".bin"]
+            .iter()
+            .any(|ending| name.ends_with(ending))
+    };
+    let unpacked = parts
+        .iter()
+        .filter(|part| read(&part.name))
+        .fold(0u64, |sum, part| sum.saturating_add(part.size));
+    if unpacked > limit {
+        return Err(Unpack::Workbook {
+            member: member.map(str::to_owned),
+        });
+    }
+    Ok(())
+}
+
 /// The file at `path`, whose bytes are `bytes`, opened for its reader: unpacked where it is
 /// packed with gzip or is a zip archive of files, with `given` the format `format:` names,
 /// `member` the file of the archive that `file:` names, and `limit` the most bytes it may
@@ -133,6 +171,7 @@ pub fn open<'a>(
         })?;
         let name = unpacked_name(path);
         not_nested(name.rsplit('/').next().unwrap_or(&name), &content)?;
+        workbook_within(&content, limit, None)?;
         return Ok(Opened {
             name,
             bytes: Cow::Owned(content),
@@ -177,6 +216,7 @@ pub fn open<'a>(
                 error,
             })?;
         not_nested(&chosen.name, &content)?;
+        workbook_within(&content, limit, Some(&chosen.name))?;
         return Ok(Opened {
             name: chosen.name.clone(),
             bytes: Cow::Owned(content),
@@ -186,6 +226,7 @@ pub fn open<'a>(
     if member.is_some() {
         return Err(Unpack::NotAnArchive(kind_of_bytes(bytes).map(|k| k.what())));
     }
+    workbook_within(bytes, limit, None)?;
     Ok(Opened {
         name: path.to_string(),
         bytes: Cow::Borrowed(bytes),
@@ -341,6 +382,33 @@ impl Unpack {
                     )
                     .primary(path_span, "another method of packing")
                     .help("unpack it, and import the file inside. `import` unpacks deflate, the method zip archives most often use"),
+                }
+            }
+            Unpack::Workbook { member } => {
+                let shown = match member {
+                    Some(member) => format!("`{member}` in `{path}`"),
+                    None => format!("`{path}`"),
+                };
+                match limit {
+                    Some(limit) => Diagnostic::error(
+                        "Z0704",
+                        format!(
+                            "{shown} is a workbook whose parts unpack to more than {}, a fifth of this run's memory budget of {}",
+                            size_text(limit),
+                            size_text(limit.saturating_mul(5))
+                        ),
+                    )
+                    .primary(path_span, "unpacks past the limit")
+                    .help("a workbook is a packed file, and its sheets are unpacked to be read. Raise the budget with `--memory` or with `memory =` in `zeff.toml`, or save the sheet as a CSV file and import that"),
+                    None => Diagnostic::error(
+                        "Z0612",
+                        format!(
+                            "{shown} is a workbook whose parts unpack to more than {}, the most `import` unpacks",
+                            size_text(CEILING)
+                        ),
+                    )
+                    .primary(path_span, "unpacks past the limit")
+                    .help("save the sheet as a CSV file, and import that"),
                 }
             }
             Unpack::Nested { inner, what } => Diagnostic::error(

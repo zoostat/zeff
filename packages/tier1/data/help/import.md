@@ -88,7 +88,9 @@ first row names the columns unless `header: false` is given. Each column takes t
 cells have: whole numbers are Int and other numbers Float, true and false Bool, text Str, and
 cells shown as dates Date, or DateTime where one has a time of day. Both of Excel's calendars
 are read, the one counting from 1900 and the one counting from 1904. Excel counts a day 29
-February 1900 that the calendar never had, and a cell on it is read as `NA` with a note. A
+February 1900 that the calendar never had, and a cell on it is read as `NA` with a note. So
+is a cell shown as a date whose number is below zero or past 31 December 9999, the last day
+of the calendar, which Excel itself shows as no date. A
 column whose cells hold values of more than one kind, such as numbers and text, is read as Str
 with a note, and `types:` declares another type for it. A column of times of day alone is read
 as text such as `09:30:00`. A formula is read as the value the spreadsheet saved with it, and a
@@ -173,7 +175,9 @@ it the message lists them. The folders of an archive, and the folder `__MACOSX` 
 beside its files, are passed over. Both are known by their first bytes, whatever their names, and
 every option applies to the file inside. Unpacking stops at a fifth of the memory budget, since a
 file read as text may need five times its size while its columns are built (Z0704), or at
-4.3 GB where the run has no budget. A file packed twice, as a tar archive packed with gzip, is
+4.3 GB where the run has no budget. A workbook of Excel or OpenDocument is a packed file of
+parts, and one whose parts unpack to more than that is refused in the same way. A file packed
+twice, as a tar archive packed with gzip, is
 refused (Z0612), and so are a file cut short, a file with a password, and a file of a zip
 archive packed by another method than deflate. The note says how the file was packed. The
 run record keeps the hash of the file as it lies in the project, and the frame's source keeps

@@ -29,6 +29,7 @@ use crate::runs_diff::{Difference, Sides, differences_of};
 use crate::runs_read::{self, Kept};
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use zeff_diagnostics::count;
 
 /// What a verification found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -175,14 +176,27 @@ fn put(fs: &dyn FileSystem, to: &Path, bytes: &[u8], name: &str) -> Result<(), S
         .map_err(|error| format!("cannot unpack `{name}`: {error}"))
 }
 
+/// The most a file of a package may unpack to: what one file of a zip archive of 32 bits
+/// holds, the archive that `zeff export replication` writes. A file that says it unpacks to
+/// more was written by no engine, and the package is refused before anything is unpacked.
+pub const FILE_CEILING: u64 = u32::MAX as u64;
+
+/// The bytes of a file of a package that are in memory at a time while it is unpacked.
+const AT_A_TIME: usize = 1 << 16;
+
 /// Unpack the archive `source` under `project` and `roots`. An entry whose name would leave
-/// them, or that is there twice, stops the unpacking.
-fn unpack_archive(
+/// them, that is there twice, or that says it unpacks to more than `limit` bytes stops the
+/// unpacking before a file is written. A file is written as it is unpacked, so that a
+/// package never asks for the memory of its largest file. The engine's limit is
+/// [`FILE_CEILING`]. The function and its limit are public for the fuzz target of the
+/// unpacking, which gives a small one (release 0.11.0, step 66).
+pub fn unpack_archive(
     fs: &dyn FileSystem,
     source: &Path,
     shown: &str,
     project: &Path,
     roots: &Path,
+    limit: u64,
 ) -> Result<(), String> {
     let not_one =
         || format!("`{shown}` is not a replication package: it cannot be read as a zip archive");
@@ -224,14 +238,47 @@ fn unpack_archive(
             twice[0]
         ));
     }
-    for (name, to) in files {
-        let mut data = Vec::new();
-        archive
+    // The size the archive gives for each file, which the reader of the archive never
+    // unpacks past.
+    for (name, _) in &files {
+        let size = archive
             .by_name_with_options(name, Default::default())
             .map_err(|_| not_one())?
-            .read_to_end(&mut data)
-            .map_err(|_| format!("`{shown}` is damaged: `{name}` cannot be read from it"))?;
-        put(fs, &to, &data, name)?;
+            .size();
+        if size > limit {
+            return Err(format!(
+                "`{shown}` holds a file named `{name}` that says it unpacks to {} bytes. A file of a replication package unpacks to {} bytes at most. Nothing was run",
+                count(size),
+                count(limit)
+            ));
+        }
+    }
+    let mut buffer = vec![0u8; AT_A_TIME];
+    for (name, to) in files {
+        let mut entry = archive
+            .by_name_with_options(name, Default::default())
+            .map_err(|_| not_one())?;
+        if let Some(parent) = to.parent() {
+            make_folders(fs, parent).map_err(|error| format!("cannot unpack `{name}`: {error}"))?;
+        }
+        // Whether the archive failed, and not the writing.
+        let mut damaged = false;
+        let written = fs.replace_with(&to, &mut |out| {
+            loop {
+                match entry.read(&mut buffer) {
+                    Ok(0) => return Ok(()),
+                    Ok(read) => out.write_all(&buffer[..read])?,
+                    Err(error) => {
+                        damaged = true;
+                        return Err(error);
+                    }
+                }
+            }
+        });
+        written.map_err(|error| match damaged {
+            true => format!("`{shown}` is damaged: `{name}` cannot be read from it"),
+            false => format!("cannot unpack `{name}`: {error}"),
+        })?;
     }
     Ok(())
 }
@@ -382,7 +429,15 @@ pub fn verify(fs: &dyn FileSystem, asked: &Asked<'_>) -> Result<Report, Vec<Stri
     if fs.is_dir(asked.source) {
         unpack_folder(fs, asked.source, &project_folder, &roots_folder).map_err(one)?;
     } else if fs.is_file(asked.source) {
-        unpack_archive(fs, asked.source, shown, &project_folder, &roots_folder).map_err(one)?;
+        unpack_archive(
+            fs,
+            asked.source,
+            shown,
+            &project_folder,
+            &roots_folder,
+            FILE_CEILING,
+        )
+        .map_err(one)?;
     } else {
         return Err(one(format!(
             "`{shown}` is not there: name a replication package, as `zeff export replication` writes one, or the folder one was unpacked into"

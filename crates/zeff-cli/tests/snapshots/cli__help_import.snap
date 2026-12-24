@@ -108,13 +108,14 @@ DESCRIPTION
     numbers Float, true and false Bool, text Str, and cells shown as dates Date, or DateTime where one has a
     time of day. Both of Excel's calendars are read, the one counting from 1900 and the one counting from
     1904. Excel counts a day 29 February 1900 that the calendar never had, and a cell on it is read as `NA`
-    with a note. A column whose cells hold values of more than one kind, such as numbers and text, is read
-    as Str with a note, and `types:` declares another type for it. A column of times of day alone is read as
-    text such as `09:30:00`. A formula is read as the value the spreadsheet saved with it, and a merged area
-    as the value of its first cell, each with a note. A cell that holds an error, such as `#N/A`, is read as
-    `NA`, and a note counts them. Of the cleaning options a workbook takes `na_values:`, `types:` and
-    `names:`. A workbook protected by a password is refused (Z0612). In a browser the reader of workbooks is
-    fetched as that of Parquet files is.
+    with a note. So is a cell shown as a date whose number is below zero or past 31 December 9999, the last
+    day of the calendar, which Excel itself shows as no date. A column whose cells hold values of more than
+    one kind, such as numbers and text, is read as Str with a note, and `types:` declares another type for
+    it. A column of times of day alone is read as text such as `09:30:00`. A formula is read as the value
+    the spreadsheet saved with it, and a merged area as the value of its first cell, each with a note. A
+    cell that holds an error, such as `#N/A`, is read as `NA`, and a note counts them. Of the cleaning
+    options a workbook takes `na_values:`, `types:` and `names:`. A workbook protected by a password is
+    refused (Z0612). In a browser the reader of workbooks is fetched as that of Parquet files is.
 
     A Stata file, `.dta`, is read in each version of the format from 102 to 119, from the oldest files to
     those Stata writes today. Each variable keeps the type the file gives it. A `byte`, an `int` and a
@@ -185,11 +186,13 @@ DESCRIPTION
     folders of an archive, and the folder `__MACOSX` that the Mac adds beside its files, are passed over.
     Both are known by their first bytes, whatever their names, and every option applies to the file inside.
     Unpacking stops at a fifth of the memory budget, since a file read as text may need five times its size
-    while its columns are built (Z0704), or at 4.3 GB where the run has no budget. A file packed twice, as a
-    tar archive packed with gzip, is refused (Z0612), and so are a file cut short, a file with a password,
-    and a file of a zip archive packed by another method than deflate. The note says how the file was
-    packed. The run record keeps the hash of the file as it lies in the project, and the frame's source
-    keeps that hash and, for a file of a zip archive, the hash of the file read from it.
+    while its columns are built (Z0704), or at 4.3 GB where the run has no budget. A workbook of Excel or
+    OpenDocument is a packed file of parts, and one whose parts unpack to more than that is refused in the
+    same way. A file packed twice, as a tar archive packed with gzip, is refused (Z0612), and so are a file
+    cut short, a file with a password, and a file of a zip archive packed by another method than deflate.
+    The note says how the file was packed. The run record keeps the hash of the file as it lies in the
+    project, and the frame's source keeps that hash and, for a file of a zip archive, the hash of the file
+    read from it.
 
     The first import of a file keeps a copy of its frame in the project's folder `.zeff/cache/`, in the
     layout Zeff works in. A later import of the same file with the same options reads the copy and does not
@@ -376,8 +379,8 @@ RELATED TASKS
 
 ACCURACY
     Exact: held to its reference exactly. Compared with Python 3.14.8 and R 4.6.0 (arrow 24.0.0, foreign
-    0.8.91, haven 2.5.5, jsonlite 2.0.0, openxlsx 4.2.8.1, readr 2.2.0, readxl 1.5.0) on 152 datasets in
-    11,490 comparisons, every one in agreement. Held to the output stored with its tests, in 2 cases. 115
+    0.8.91, haven 2.5.5, jsonlite 2.0.0, openxlsx 4.2.8.1, readr 2.2.0, readxl 1.5.0) on 153 datasets in
+    11,495 comparisons, every one in agreement. Held to the output stored with its tests, in 2 cases. 117
     edge cases are stored with what the function does on each. The 20 examples of this page give the same
     output on every target. Not run: rio, Stata (import delimited, import excel, use; its script is
     written).

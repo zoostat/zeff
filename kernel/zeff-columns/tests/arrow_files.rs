@@ -677,3 +677,99 @@ fn two_columns_of_one_name_are_refused() {
         Err(IpcError::RepeatedName("x".to_string()))
     );
 }
+
+/// A damaged file is refused and never stops the engine (release 0.11.0, step 66, where the
+/// fuzz target of the reader met a stop inside the Arrow crate). One byte is changed at every
+/// place of a small file and in two ways, and each file is read or refused. Some of them
+/// stop the Arrow crate, which the reader turns into its own words for a damaged file.
+#[test]
+fn a_file_cut_short_or_damaged_is_refused_and_never_stops_the_engine() {
+    let columns = |from: i32| -> Vec<(&str, ArrayRef)> {
+        vec![
+            (
+                "id",
+                Arc::new(Int32Array::from(vec![from, from + 1, from + 2])) as ArrayRef,
+            ),
+            (
+                "word",
+                Arc::new(StringArray::from(vec![Some("a"), None, Some("ccc")])) as ArrayRef,
+            ),
+            (
+                "flag",
+                Arc::new(BooleanArray::from(vec![Some(true), Some(false), None])) as ArrayRef,
+            ),
+        ]
+    };
+    let mut stopped = 0;
+    let mut refused = 0;
+    for packing in [None, Some(CompressionType::LZ4_FRAME)] {
+        let bytes = file_of(&[columns(1), columns(4)], packing);
+        assert_eq!(read_arrow_file(&bytes).unwrap().table.rows(), 6);
+        for length in 0..bytes.len() {
+            assert!(
+                read_arrow_file(&bytes[..length]).is_err(),
+                "cut to {length} bytes"
+            );
+            let _ = arrow_file_schema(&bytes[..length]);
+        }
+        for place in 0..bytes.len() {
+            for change in [0x01u8, 0xff] {
+                let mut damaged = bytes.clone();
+                damaged[place] ^= change;
+                let _ = arrow_file_schema(&damaged);
+                let _ = zeff_columns::arrow_file_names(&damaged);
+                match read_arrow_file(&damaged) {
+                    Ok(_) => {}
+                    Err(IpcError::Malformed(said))
+                        if said == "a batch of the file is not as the format says" =>
+                    {
+                        stopped += 1;
+                    }
+                    Err(_) => refused += 1,
+                }
+            }
+        }
+    }
+    assert!(refused > 0);
+    assert!(stopped > 0, "no change of a byte stopped the Arrow crate");
+}
+
+/// A batch that the footer places outside the file is refused before the Arrow crate is asked
+/// for it (release 0.11.0, step 66). The crate asks for the memory of a batch, by the lengths
+/// the footer gives, before it reads the batch: with one byte of a length changed, the test
+/// above asked for more memory than the machine has, and the system ended it. Each byte of
+/// the footer is changed here in turn. The walk over the footer is asked first, and reads no
+/// batch, so that this test fails, and does no more, where the walk lets such a file by.
+#[test]
+fn a_batch_the_footer_places_outside_the_file_is_refused_before_it_is_read() {
+    let column = |from: i32| {
+        vec![(
+            "id",
+            Arc::new(Int32Array::from(vec![from, from + 1, from + 2])) as ArrayRef,
+        )]
+    };
+    let bytes = file_of(&[column(1), column(4)], None);
+    assert_eq!(zeff_columns::copy_unpacks_to(&bytes), Some(0));
+    // The footer lies before the last ten bytes, which give its length and the format's name.
+    let trailer_at = bytes.len() - 10;
+    let length = i32::from_le_bytes(bytes[trailer_at..trailer_at + 4].try_into().unwrap());
+    let footer_at = trailer_at - length as usize;
+    let mut outside = 0;
+    for place in footer_at..trailer_at {
+        let mut damaged = bytes.clone();
+        damaged[place] ^= 0x40;
+        if zeff_columns::copy_unpacks_to(&damaged).is_some() {
+            continue;
+        }
+        outside += 1;
+        assert_eq!(
+            read_arrow_file(&damaged).map(|read| read.table.rows()),
+            Err(IpcError::Malformed(
+                "the footer places a batch outside the file".to_owned()
+            )),
+            "byte {place} of the file"
+        );
+    }
+    // Two batches, each placed by a position and two lengths, of twenty bytes together.
+    assert!(outside >= 20, "{outside} changes were refused");
+}

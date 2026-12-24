@@ -209,14 +209,27 @@ jobs:
           if-no-files-found: ignore
 
   fuzz:
-    name: nightly (fuzzing)
+    name: nightly (fuzzing, ${{ matrix.group }})
     if: >-
       github.event_name == 'workflow_dispatch' && (inputs.job == 'both' || inputs.job == 'fuzz')
       || github.event.schedule == '17 2 * * *'
     runs-on: ubuntu-latest
-    # Nine targets of ten minutes each, and the build: about 95 minutes when no target is
-    # built again before it runs.
-    timeout-minutes: 110
+    strategy:
+      # One group's crash does not stop the other.
+      fail-fast: false
+      matrix:
+        include:
+          # The language and what is written in it: the scripts, the formulas, the causal
+          # graphs, the distributions, and the language server.
+          - group: the language
+            targets: lexer parser checker format distribution formula dag lsp
+          # The files of others (release 0.11.0, step 66): each reader of `import`, the
+          # opening of a packed file, and the unpacking of a replication package.
+          - group: the files
+            targets: csv fixed json stata excel ods parquet arrow packed package
+    # At most ten targets of ten minutes each, and the build: about 110 minutes when no
+    # target is built again before it runs.
+    timeout-minutes: 130
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
@@ -251,19 +264,25 @@ jobs:
           done
           # Conversations with the language server on the sample scripts, in the target's two forms.
           python3 -I fuzz/lsp_seeds.py fuzz/corpus/lsp
+          # The files the tests of each reader read, and a small replication package, each as
+          # its target takes it.
+          python3 -I fuzz/reader_seeds.py fuzz/corpus
 
-      - name: Build the fuzz targets
+      - name: Build the fuzz targets of the group
         working-directory: fuzz
         # The runner's own target, named so that cargo-fuzz never picks a statically linked one.
-        run: cargo +nightly fuzz build --target x86_64-unknown-linux-gnu
+        run: |
+          for target in ${{ matrix.targets }}; do
+            cargo +nightly fuzz build --target x86_64-unknown-linux-gnu "$target"
+          done
 
-      - name: Fuzz the lexer, the parser, the checker, the formatter, the CSV reader, the distributions, the formulas, the causal graphs and the language server for ten minutes each
+      - name: Fuzz each target of the group for ten minutes
         working-directory: fuzz
         run: |
           # The status of the fuzzer, not of `tail`: a crash or a timeout fails the job.
           set -o pipefail
           status=0
-          for target in lexer parser checker format csv distribution formula dag lsp; do
+          for target in ${{ matrix.targets }}; do
             echo "::group::$target"
             # The language targets take the dictionary of the language's words, the language
             # server that of its protocol.
@@ -284,13 +303,15 @@ jobs:
         working-directory: fuzz
         run: |
           {
-            echo "## Nightly: fuzzing"
+            echo "## Nightly: fuzzing, ${{ matrix.group }}"
             echo
-            echo "Each target ran for ten minutes under libFuzzer (nightly toolchain, fuzz targets only); the lexer, parser, checker and formatter with the dictionary of the language's words, the checker also on module-and-script inputs and with the schemas of a project in hand, the formatter held to its two properties (formatting twice changes nothing; the formatted script parses to the same tree), the CSV reader with declared types, date patterns, naming rules and encodings, the language server on any bytes and on any bodies of messages, with the dictionary of its protocol (it must answer with messages of the protocol and never stop)."
+            echo "Each target ran for ten minutes under libFuzzer (nightly toolchain, fuzz targets only)."
+            echo "The language: the lexer, parser, checker and formatter with the dictionary of the language's words, the checker also on module-and-script inputs and with the schemas of a project in hand, the formatter held to its two properties (formatting twice changes nothing; the formatted script parses to the same tree), the language server on any bytes and on any bodies of messages, with the dictionary of its protocol (it must answer with messages of the protocol and never stop)."
+            echo "The files: each reader of \`import\` on any bytes and with its options (a table or a refusal, the schema told without the data that of the table read, and the table kept as a working copy), the CSV reader with declared types, date patterns, naming rules and encodings, a packed file never unpacked past its limit, and a replication package never unpacked outside its folders or past its limit."
             echo "A crash leaves its input under \`artifacts/<target>/\`; it becomes a regression test (testing handbook, section 1)."
             echo
             echo '```'
-            for target in lexer parser checker format csv distribution formula dag lsp; do
+            for target in ${{ matrix.targets }}; do
               echo "$target: $(grep -E '^Done|^#[0-9]+ +DONE' "fuzz-$target.log" | tail -1)"
             done
             echo "crash inputs: $(find artifacts -type f 2>/dev/null | wc -l | tr -d ' ')"
@@ -301,7 +322,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fuzz-logs
+          name: fuzz-logs-${{ strategy.job-index }}
           path: |
             fuzz/fuzz-*.log
             fuzz/artifacts
@@ -432,6 +453,28 @@ jobs:
     # the engine, and `result_cache.rs` of `zeff-engine` (8, the key itself), whose first
     # pass is. Tried here before they were added (20 December 2026): the two passes leave
     # one of the 44, a loop that never ends, which is recorded.
+    # From 0.11.0 (step 66) the code that turns the bytes of another program's file into the
+    # values of a frame is in the job, and the code that says whether a replication package
+    # gives its results again. A mutant of the first is a value read wrongly with no message,
+    # and one of the second a package called identical that differs. Neither is estimator
+    # code, and each is of the kind the job is for: wrong with nothing to show it. The files
+    # are named, since the rest of their packages is not of that kind:
+    #   - of the kernel's columns (`zeff-columns`), the readers of Stata files, workbooks,
+    #     JSON, Parquet and packed files and the table of foreign types (`dta_read.rs`,
+    #     `workbook.rs`, `json_read.rs`, `parquet.rs`, `packed.rs`, `foreign.rs`: 1,230
+    #     mutants on 24 December 2026) in 18 shards of 68. Their first pass is the kernel's
+    #     own tests, which take seconds, and their second the tests of the data package,
+    #     where each reader is held to the files R, pyarrow and Stata wrote;
+    #   - the workspace's zip reader and writer (the package `zip`, 125 mutants) in 2 shards,
+    #     with the kernel's and the data package's tests behind its own;
+    #   - of the engine, `verify.rs` and `runs_diff.rs` (83 and 113 mutants) with the 8 of
+    #     `result_cache.rs`, in 5 shards of 41, where the one shard of the key was. Their
+    #     first pass is the engine's own tests, the slowest first pass of the job.
+    # The writers of the same formats (`dta_write.rs`, `workbook_write.rs`,
+    # `parquet_write.rs`, 447 mutants) are not in the job: a matrix has at most 256 entries,
+    # this one has 254 with these, and what a writer writes is read back by its reader and
+    # by R in the tests of every push. The sizes are a first reckoning, to be read and set
+    # again after the first run on the release's code (step 68).
     name: weekly (mutation testing, ${{ matrix.package }} ${{ matrix.shard }} of ${{ matrix.of }})
     if: >-
       github.event_name == 'workflow_dispatch' && (inputs.job == 'both' || inputs.job == 'weekly')
@@ -679,7 +722,31 @@ jobs:
           - { package: zeff-plot, shard: 22, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
           - { package: zeff-plot, shard: 23, of: 24, uses: "zeff-identify zeff-conformance", files: "--file packages/tier1/plot/src/layered.rs --file packages/tier1/plot/src/placed.rs" }
           - { package: zeff-ir, shard: 0, of: 1, uses: "zeff-engine", files: "--file crates/zeff-ir/src/form.rs" }
-          - { package: zeff-engine, shard: 0, of: 1, uses: "zeff-conformance", files: "--file crates/zeff-engine/src/result_cache.rs" }
+          - { package: zeff-engine, shard: 0, of: 5, uses: "zeff-conformance", files: "--file crates/zeff-engine/src/result_cache.rs --file crates/zeff-engine/src/verify.rs --file crates/zeff-engine/src/runs_diff.rs" }
+          - { package: zeff-engine, shard: 1, of: 5, uses: "zeff-conformance", files: "--file crates/zeff-engine/src/result_cache.rs --file crates/zeff-engine/src/verify.rs --file crates/zeff-engine/src/runs_diff.rs" }
+          - { package: zeff-engine, shard: 2, of: 5, uses: "zeff-conformance", files: "--file crates/zeff-engine/src/result_cache.rs --file crates/zeff-engine/src/verify.rs --file crates/zeff-engine/src/runs_diff.rs" }
+          - { package: zeff-engine, shard: 3, of: 5, uses: "zeff-conformance", files: "--file crates/zeff-engine/src/result_cache.rs --file crates/zeff-engine/src/verify.rs --file crates/zeff-engine/src/runs_diff.rs" }
+          - { package: zeff-engine, shard: 4, of: 5, uses: "zeff-conformance", files: "--file crates/zeff-engine/src/result_cache.rs --file crates/zeff-engine/src/verify.rs --file crates/zeff-engine/src/runs_diff.rs" }
+          - { package: zeff-columns, shard: 0, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 1, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 2, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 3, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 4, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 5, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 6, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 7, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 8, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 9, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 10, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 11, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 12, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 13, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 14, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 15, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 16, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zeff-columns, shard: 17, of: 18, uses: "zeff-data", files: "--file kernel/zeff-columns/src/foreign.rs --file kernel/zeff-columns/src/dta_read.rs --file kernel/zeff-columns/src/workbook.rs --file kernel/zeff-columns/src/json_read.rs --file kernel/zeff-columns/src/parquet.rs --file kernel/zeff-columns/src/packed.rs" }
+          - { package: zip, shard: 0, of: 2, uses: "zeff-columns zeff-data" }
+          - { package: zip, shard: 1, of: 2, uses: "zeff-columns zeff-data" }
     steps:
       - name: Check out the repository
         if: env.SELECTED == 'true'
@@ -873,7 +940,7 @@ jobs:
             echo "A survivor is new when the package's shards together hold it more often than the recorded list does."
             echo
           } >> "$GITHUB_STEP_SUMMARY"
-          for package in zeff-numeric zeff-kernels zeff-results zeff-regress zeff-stats zeff-glm zeff-identify zeff-measure zeff-publish zeff-plot zeff-ir zeff-engine; do
+          for package in zeff-numeric zeff-kernels zeff-results zeff-regress zeff-stats zeff-glm zeff-identify zeff-measure zeff-publish zeff-plot zeff-ir zeff-engine zeff-columns zip; do
             # `|| true`: `ls` fails where a package left no report, and under `pipefail` that
             # failure would end the step at the first package a run by hand did not ask for,
             # as it did on 26 November 2026 (45815580124), the job's first run.

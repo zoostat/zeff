@@ -288,6 +288,95 @@ fn a_packed_file_stops_unpacking_at_the_limit() {
     );
 }
 
+/// A workbook is a packed file too, and the limit of one is the limit of the other (release
+/// 0.11.0, step 66). The parts of a workbook are counted by the sizes its directory gives,
+/// before a part is unpacked, on its own and inside an archive, and each of the two refusals
+/// says what to do.
+#[test]
+fn a_workbook_whose_parts_unpack_past_the_limit_is_refused() {
+    let book = std::fs::read(root().join("packages/tier1/datasets/data/firms.xlsx")).unwrap();
+    // What its parts unpack to. R 4.6.0 lists the same seven parts and the same sum, 57,071
+    // bytes from a file of 11,206 (`sum(unzip("firms.xlsx", list = TRUE)$Length)`). Every
+    // part of this workbook is one a reader opens.
+    let parts = zeff_columns::packed::members(&book).unwrap();
+    let unpacked: u64 = parts.iter().map(|part| part.size).sum();
+    assert_eq!((parts.len(), unpacked, book.len()), (7, 57_071, 11_206));
+    assert!(parts.iter().all(|part| {
+        [".xml", ".rels"]
+            .iter()
+            .any(|ending| part.name.ends_with(ending))
+    }));
+    assert!(unpacked > book.len() as u64);
+    assert_eq!(
+        open("firms.xlsx", &book, None, None, Some(unpacked - 1)).unwrap_err(),
+        Unpack::Workbook { member: None }
+    );
+    let opened = open("firms.xlsx", &book, None, None, Some(unpacked)).unwrap();
+    assert_eq!(opened.bytes.len(), book.len());
+    assert!(open("firms.xlsx", &book, None, None, None).is_ok());
+    // Named as another format, it is still the bytes of a workbook that would be unpacked.
+    assert_eq!(
+        open("firms.bin", &book, Some("xlsx"), None, Some(unpacked - 1)).unwrap_err(),
+        Unpack::Workbook { member: None }
+    );
+    // Inside an archive, and packed with gzip.
+    let archive = zeff_columns::packed::zip_of(&[("firms.xlsx", &book)]).unwrap();
+    assert_eq!(
+        open("firms.zip", &archive, None, None, Some(unpacked - 1)).unwrap_err(),
+        Unpack::Workbook {
+            member: Some("firms.xlsx".to_owned())
+        }
+    );
+    assert!(open("firms.zip", &archive, None, None, Some(unpacked)).is_ok());
+    // A picture beside the parts is not unpacked by a reader, and is not counted.
+    let mut with_picture: Vec<(String, Vec<u8>)> = parts
+        .iter()
+        .map(|part| {
+            (
+                part.name.clone(),
+                zeff_columns::packed::unzip(&book, part.index, unpacked).unwrap(),
+            )
+        })
+        .collect();
+    with_picture.push(("xl/media/image1.png".to_owned(), vec![0; 300_000]));
+    let files: Vec<(&str, &[u8])> = with_picture
+        .iter()
+        .map(|(name, bytes)| (name.as_str(), bytes.as_slice()))
+        .collect();
+    let pictured = zeff_columns::packed::zip_of(&files).unwrap();
+    assert!(open("pictured.xlsx", &pictured, None, None, Some(unpacked)).is_ok());
+    // The two messages: with a memory budget, and without one.
+    let span = Span { start: 0, end: 0 };
+    let refusal = Unpack::Workbook { member: None };
+    let with_budget = refusal.diagnostic("data/firms.xlsx", span, None, "main.zeff", Some(2_000));
+    assert_eq!(with_budget.code, "Z0704");
+    assert_eq!(
+        with_budget.message,
+        "`data/firms.xlsx` is a workbook whose parts unpack to more than 2.0 kB, a fifth of this run's memory budget of 10.0 kB"
+    );
+    let without = refusal.diagnostic("data/firms.xlsx", span, None, "main.zeff", None);
+    assert_eq!(without.code, "Z0612");
+    assert_eq!(
+        without.message,
+        "`data/firms.xlsx` is a workbook whose parts unpack to more than 4.3 GB, the most `import` unpacks"
+    );
+    let inside = Unpack::Workbook {
+        member: Some("firms.xlsx".to_owned()),
+    }
+    .diagnostic("data/firms.zip", span, None, "main.zeff", None);
+    assert!(
+        inside
+            .message
+            .starts_with("`firms.xlsx` in `data/firms.zip` is a workbook"),
+        "{}",
+        inside.message
+    );
+    zeff_validation::check("import", "edge cases", "firms.xlsx").edge(
+        "a workbook whose parts unpack to one byte more than the limit of a packed file",
+        "refused from the sizes its directory gives, before a part is unpacked",
+    );
+}
+
 #[test]
 fn every_message_of_packed_files() {
     let owned: Vec<(String, Vec<u8>)> = std::fs::read_dir(reference("packed"))

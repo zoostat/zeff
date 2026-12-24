@@ -97,6 +97,8 @@ pub struct Facts {
     pub times_of_day: Vec<usize>,
     /// Cells on Excel's day 29 February 1900, read as `NA`.
     pub impossible_days: usize,
+    /// Cells of a date whose number is below zero or past 31 December 9999, read as `NA`.
+    pub outside_days: usize,
     /// Cells holding one of Excel's errors, read as `NA`, by column.
     pub errors: Vec<(usize, usize)>,
     /// Cells read as `NA` because they hold one of the texts of [`Ask::na`], by column.
@@ -180,11 +182,23 @@ pub enum Got {
 const MICROS_PER_DAY: i64 = 86_400_000_000;
 const MILLIS_PER_DAY: f64 = 86_400_000.0;
 
-/// What a serial number of Excel stands for: whole milliseconds since 1970, rounded half away
-/// from zero as `readxl` rounds, or `None` for 29 February 1900 and for a negative serial.
-pub fn serial_millis(serial: f64, from_1904: bool) -> Option<i64> {
-    if !serial.is_finite() || serial < 0.0 {
-        return None;
+/// What a serial number of Excel stands for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Moment {
+    /// Whole milliseconds since 1970.
+    At(i64),
+    /// 29 February 1900, which Excel counts and which never was.
+    Never,
+    /// A number below zero or past 31 December 9999, the last day of Excel's calendar and
+    /// of Zeff's, or one that is no number. Excel shows such a cell as no date.
+    Outside,
+}
+
+fn moment_of(serial: f64, from_1904: bool) -> Moment {
+    // The last serial of the calendar in either system, and a day more: past it, the
+    // milliseconds are not counted at all, so that no number is too large to be looked at.
+    if !serial.is_finite() || !(0.0..2_958_467.0).contains(&serial) {
+        return Moment::Outside;
     }
     let millis = (serial * MILLIS_PER_DAY).round() as i64;
     let day = millis.div_euclid(86_400_000);
@@ -195,11 +209,48 @@ pub fn serial_millis(serial: f64, from_1904: bool) -> Option<i64> {
     } else if day < 60 {
         -25_568 // 1899-12-31: serial 1 is 1 January 1900
     } else if day == 60 {
-        return None; // 29 February 1900, which Excel counts and which never was
+        return Moment::Never;
     } else {
         -25_569 // 1899-12-30, past the day that never was
     };
-    Some((first + day) * 86_400_000 + within)
+    if first + day > i64::from(zeff_dates::MAX_DAYS) {
+        return Moment::Outside;
+    }
+    Moment::At((first + day) * 86_400_000 + within)
+}
+
+/// What a serial number of Excel stands for: whole milliseconds since 1970, rounded half away
+/// from zero as `readxl` rounds, or `None` for 29 February 1900, for a negative serial and
+/// for one past 31 December 9999.
+pub fn serial_millis(serial: f64, from_1904: bool) -> Option<i64> {
+    match moment_of(serial, from_1904) {
+        Moment::At(millis) => Some(millis),
+        Moment::Never | Moment::Outside => None,
+    }
+}
+
+/// [`serial_millis`] for a cell of a column, with the cell counted where it is no day.
+fn counted_millis(serial: f64, from_1904: bool, days: &mut NoDays) -> Option<i64> {
+    match moment_of(serial, from_1904) {
+        Moment::At(millis) => Some(millis),
+        Moment::Never => {
+            days.impossible += 1;
+            None
+        }
+        Moment::Outside => {
+            days.outside += 1;
+            None
+        }
+    }
+}
+
+/// The cells of dates that are no day, by why.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct NoDays {
+    /// On 29 February 1900.
+    impossible: usize,
+    /// Below zero or past 31 December 9999.
+    outside: usize,
 }
 
 /// A column's kind, from its cells.
@@ -271,26 +322,22 @@ struct Built {
     column: Column,
     mixed: bool,
     time_of_day: bool,
-    impossible: usize,
+    days: NoDays,
     errors: usize,
 }
 
 /// A cell written as text in a mixed column: a number as the shortest text that reads back to
 /// it, which is what `to(x, Str)` gives (`3`, `2.5`, `1e300`), true and false as `TRUE` and
 /// `FALSE` as Excel shows them, a date in ISO form.
-fn as_text(cell: &Got, impossible: &mut usize) -> Option<String> {
+fn as_text(cell: &Got, days: &mut NoDays) -> Option<String> {
     match cell {
         Got::Empty | Got::Error => None,
         Got::Bool(b) => Some(if *b { "TRUE" } else { "FALSE" }.to_owned()),
         Got::Number(x) => Some(crate::float_text(*x)),
         Got::Text(t) => Some(t.clone()),
-        Got::Serial(serial, from_1904) => match serial_millis(*serial, *from_1904) {
-            Some(millis) => Some(moment_text(millis)),
-            None => {
-                *impossible += 1;
-                None
-            }
-        },
+        Got::Serial(serial, from_1904) => {
+            counted_millis(*serial, *from_1904, days).map(moment_text)
+        }
         Got::Iso(text) | Got::IsoDuration(text) => Some(text.clone()),
         Got::Days(days) => Some(crate::float_text(*days)),
     }
@@ -313,7 +360,7 @@ fn build(cells: &[Got]) -> Built {
         Some(first) if kinds.iter().all(|k| k == first) => *first,
         Some(_) => Of::Mixed,
     };
-    let mut impossible = 0;
+    let mut days = NoDays::default();
     let mut time_of_day = false;
     let column = match kind {
         Of::Nothing => Column::missing(ColumnType::Str, cells.len()),
@@ -349,11 +396,7 @@ fn build(cells: &[Got]) -> Built {
                 .iter()
                 .map(|c| match c {
                     Got::Serial(serial, from_1904) => {
-                        let got = serial_millis(*serial, *from_1904);
-                        if got.is_none() {
-                            impossible += 1;
-                        }
-                        got
+                        counted_millis(*serial, *from_1904, &mut days)
                     }
                     Got::Iso(text) => iso_millis(text),
                     _ => None,
@@ -400,8 +443,7 @@ fn build(cells: &[Got]) -> Built {
             _ => None,
         })),
         Of::Mixed => {
-            let texts: Vec<Option<String>> =
-                cells.iter().map(|c| as_text(c, &mut impossible)).collect();
+            let texts: Vec<Option<String>> = cells.iter().map(|c| as_text(c, &mut days)).collect();
             Column::strs(texts.iter().map(Option::as_deref))
         }
     };
@@ -409,7 +451,7 @@ fn build(cells: &[Got]) -> Built {
         column,
         mixed: kind == Of::Mixed,
         time_of_day,
-        impossible,
+        days,
         errors,
     }
 }
@@ -636,6 +678,7 @@ pub(crate) fn read_here(file: &[u8], kind: Kind, ask: &Ask) -> Result<Read, Work
         mixed: Vec::new(),
         times_of_day: Vec::new(),
         impossible_days: 0,
+        outside_days: 0,
         errors: Vec::new(),
         na_cells: Vec::new(),
         formulas: 0,
@@ -659,7 +702,7 @@ pub(crate) fn read_here(file: &[u8], kind: Kind, ask: &Ask) -> Result<Read, Work
     let mut columns = Vec::new();
     for column in c0..=c1 {
         if let Some(names) = facts.names.as_mut() {
-            let mut none = 0;
+            let mut none = NoDays::default();
             names.push(as_text(&cell_at(r0, column), &mut none).unwrap_or_default());
         }
         let mut na_cells = 0;
@@ -690,7 +733,8 @@ pub(crate) fn read_here(file: &[u8], kind: Kind, ask: &Ask) -> Result<Read, Work
         if built.errors > 0 {
             facts.errors.push((at, built.errors));
         }
-        facts.impossible_days += built.impossible;
+        facts.impossible_days += built.days.impossible;
+        facts.outside_days += built.days.outside;
         columns.push((format!("v{}", at + 1), built.column));
     }
     if let Some(formulas) = &formulas {
@@ -786,8 +830,44 @@ mod tests {
         assert!(times.time_of_day);
         assert_eq!(times.column.get(0), Some(Value::Str("10:30:00")));
         let impossible = built(vec![Got::Serial(60.0, false), Got::Serial(61.0, false)]);
-        assert_eq!(impossible.impossible, 1);
+        assert_eq!(impossible.days.impossible, 1);
         assert_eq!(impossible.column.get(0), Some(Value::Na));
+        // A date below zero, past 31 December 9999 or of no number at all is no day, in a
+        // column of dates and in one of mixed cells: each is counted and read as NA, and
+        // none stops the reading (release 0.11.0, step 66, where the fuzz target of the
+        // reader met a number too large to count in milliseconds).
+        let outside = [-1.0, 2_958_466.0, 1e15, 1e300, f64::INFINITY, f64::NAN];
+        let mut cells: Vec<Got> = outside.iter().map(|&x| Got::Serial(x, false)).collect();
+        cells.push(Got::Serial(2_958_465.75, false));
+        let dates = built(cells.clone());
+        assert_eq!(dates.column.ty(), ColumnType::DateTime);
+        assert_eq!(
+            dates.days,
+            NoDays {
+                impossible: 0,
+                outside: 6
+            }
+        );
+        for row in 0..6 {
+            assert_eq!(dates.column.get(row), Some(Value::Na), "row {row}");
+        }
+        assert_ne!(dates.column.get(6), Some(Value::Na));
+        cells.push(Got::Text("n/a".to_owned()));
+        let mixed = built(cells);
+        assert!(mixed.mixed);
+        assert_eq!(
+            mixed.days,
+            NoDays {
+                impossible: 0,
+                outside: 6
+            }
+        );
+        assert_eq!(mixed.column.get(0), Some(Value::Na));
+        assert_eq!(mixed.column.get(6), Some(Value::Str("9999-12-31T18:00:00")));
+        // The last day of the calendar in the system of 1904, and the day after it.
+        assert_eq!(serial_millis(2_957_003.0, true), Some(day(9999, 12, 31)));
+        assert_eq!(serial_millis(2_957_004.0, true), None);
+        assert_eq!(serial_millis(2_958_466.0, false), None);
         let mixed = built(vec![
             Got::Number(1.0),
             Got::Text("n/a".into()),
