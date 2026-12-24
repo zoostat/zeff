@@ -1402,6 +1402,7 @@ Zeff reports problems the way Rust does: a code, the location, a marker under th
 | Z0420 | `alternative: less` or `greater` given to `fisher_test` on a table larger than 2 × 2, whose exact test has no direction (section 6; open decision #91) |
 | Z0421 | More than 5,000 non-missing values given to `shapiro_test`, beyond which Royston's approximation of W's distribution is not defined; R refuses them too (section 6; open decision #91) |
 | Z0422 | `estimated: true` given to `ks_test` with a distribution that is not the normal family; Lilliefors' correction is defined for the normal family alone (section 6; question 4 (c) of release 0.7.0) |
+| Z0423 | `facet` that would part a plot into more than 200 panels, by one variable, the combinations of several or a grid, a row with no value counting as a panel; refused before any panel is made (section 7.6; open decision #314) |
 | Z0111 | `seed` called after a draw, or a second time |
 | W0102 | A name in a frame method's argument that is both a variable of the frame and a binding of the script: the variable is used, with a warning. Not raised for a name bound in the body of a function, which is the binding |
 | W0201, W0204 | Missing values skipped by a reducer, with the count; `Inf` and `-Inf` both present, so the result is `NA` |

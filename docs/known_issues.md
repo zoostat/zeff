@@ -7,6 +7,11 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## As of 0.11.0
 
+- **A plot has at most 200 panels.** `facet`, and a shorthand's `by:`, refuse a plot that would be
+  parted into more than 200 panels, by one variable, the combinations of several or a grid, with
+  `NA` counted as a panel (Z0423, open decision #314). A figure of more is drawn as several plots,
+  each of a part of the rows. Before, such a plot was drawn, taking minutes for thousands of
+  panels. (Since 0.11.0.)
 - **An item of `interact` that is an expression names its terms without its brackets.** In
   `interact([w, ((x + z) * 2)], order: 2)` the terms are named `x + z * 2` and `w:x + z * 2`,
   where the same model with its terms written out names them `((x + z) * 2)` and

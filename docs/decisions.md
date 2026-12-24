@@ -12064,3 +12064,17 @@ A level that no row holds is shown in the table as a value of the variable would
 **One form for fixest's line.** The table's cells cannot hold a bar, which separates them, so fixest's formula is said in words, as the line above it already did.
 
 **Not run.** R 4.6.0 here has neither fixest, stargazer nor modelsummary installed, so the new R lines were not run, and Stata is not on this machine. The lines carry no figure; the numbers they share with Zeff are those the pages already hold. Installing the two packages for a check is the owner's (they are not needed by any test).
+
+## 24 December 2026: release 0.11.0, step 64, a plot parted into very many panels
+
+**The rule (#314, option A, taken as recommended at the opening of 0.11.0).** A plot that `facet` would part into more than 200 panels is refused, naming what parts it and how many panels it would have, with the remedy: group the values with `bin`, or keep fewer rows with `where`. A shorthand's `by:` calls `facet` and is refused alike.
+
+**A code of its own, Z0423.** Z0401 names an argument of the wrong type, and this one is of the right type with too many values: the next free number of the family, as Z0421 for `shapiro_test` above 5,000 values. Its page and its row in section 11 of the Language Reference are written, the latter logged.
+
+**What is counted.** The panels the scene would draw, from the plot's own frame: one for each combination of the values of `by:` that a row holds, a row without a value one more (`NA`); for a grid, the values of `rows:` times those of `cols:`, every cell counting. `zeff_plot::scene::panels_of` counts them from the category of each row without building a title, so a refused plot returns at once; a property test holds the count equal to the panels of the scene over random frames, for one variable, two, a grid and a row alone. A layer with `data:` of its own that adds a value after `facet` is not counted: the limit is of what `facet` was given.
+
+**The minutes of #314.** A refused plot returns in 0.03 s on all the wages, and 200 panels are drawn and exported in 0.13 s (a debug build), so the slow path of thousands of panels is never reached.
+
+**Held to R 4.6.0.** On the shipped wages `facet(by: wage)` counts 5,022 panels, R's `length(unique(wage))` with its `NA`; a grid of `exper` by `educ` 38 × 13 = 494; the combinations of the two 406, R's `nrow(unique(...))`.
+
+**Fault trial.** Six faults planted: no refusal, a refusal at 200, a grid counted as rows plus columns, an empty frame counted as no panel, a value counted once for each row, and only the first of several variables counted. All caught.

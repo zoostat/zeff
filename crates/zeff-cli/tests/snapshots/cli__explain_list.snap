@@ -2,7 +2,7 @@
 source: crates/zeff-cli/tests/cli.rs
 expression: list
 ---
-174 codes are explained. `zeff explain <code>` prints a code's page.
+175 codes are explained. `zeff explain <code>` prints a code's page.
 
 Z00xx  Errors a script raises itself
     Z0001  the script stopped itself with error()
@@ -93,6 +93,7 @@ Z04xx  Arguments
     Z0420  a direction given to Fisher's exact test on a table larger than 2 × 2
     Z0421  more than 5,000 values given to the Shapiro–Wilk test
     Z0422  `estimated: true` given to the Kolmogorov–Smirnov test with a distribution other than the normal
+    Z0423  a plot parted into more than 200 panels
 
 Z05xx  Formulas and model blocks
     Z0504  an instrumented variable that is not a regressor

@@ -3052,6 +3052,47 @@ struct Parting {
     of: Vec<Option<Vec<usize>>>,
 }
 
+/// The most panels a plot is parted into (open decision #314): 200 are already more than a
+/// page shows legibly, and a measured variable named by mistake would give thousands.
+pub const MOST_PANELS: usize = 200;
+
+/// How many panels the facets give the rows of `frame`: one for each combination of the
+/// values of `by` that a row holds, a row without a value counting as one more, or for a
+/// grid, the values `rows` holds times those `cols` holds. The count of [`parting`] for
+/// the plot's own frame, without building the panels' titles, so that a plot parted by a
+/// variable with thousands of values is refused before any panel is made. `None` where the
+/// frame lacks a variable.
+pub fn panels_of(
+    frame: &Frame,
+    by: &[String],
+    rows: Option<&str>,
+    cols: Option<&str>,
+) -> Option<usize> {
+    // The categories that the rows of a variable hold, `NA` among them.
+    let held = |name: &str| -> Option<usize> {
+        let mut of = categories(frame.table.column(name)?).of;
+        of.sort();
+        of.dedup();
+        Some(of.len())
+    };
+    // A frame with no row is drawn in one panel, as without facets.
+    if by.is_empty() {
+        let down = rows.map_or(Some(1), held)?;
+        let across = cols.map_or(Some(1), held)?;
+        return Some((down * across).max(1));
+    }
+    let keys: Vec<Categories> = by
+        .iter()
+        .map(|name| frame.table.column(name).map(categories))
+        .collect::<Option<_>>()?;
+    let mut found: Vec<Vec<Option<usize>>> = (0..frame.table.rows())
+        .map(|row| keys.iter().map(|key| key.of[row]).collect())
+        .collect();
+    found.sort();
+    found.dedup();
+    Some(found.len().max(1))
+}
+
 /// The parting of a plot with facets: a panel for each value of the variable that the
 /// plot's frame holds, in the order of its categories, or for each combination of values
 /// where there are several variables; then one for each further value that only the frame of

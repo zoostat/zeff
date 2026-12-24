@@ -25,7 +25,8 @@ use crate::dates;
 use crate::grammar::{column, internal, not_a_colour, not_a_shape, shown};
 use crate::marks::{announce, misplaced};
 use crate::scene::{
-    Misplaced, PaletteFault, Placing, axis_fault, describe, palette_fault, placing_of, scene,
+    MOST_PANELS, Misplaced, PaletteFault, Placing, axis_fault, describe, palette_fault, panels_of,
+    placing_of, scene,
 };
 use crate::shape;
 
@@ -996,6 +997,75 @@ fn parting(
     Ok(())
 }
 
+/// The refusal of facets that would give more than [`MOST_PANELS`] panels: what parts the
+/// plot, how many panels it gives, and the remedy, to group the values first or keep fewer
+/// rows.
+fn too_many_panels(
+    ctx: &CallContext<'_>,
+    frame: &zeff_core::value::Frame,
+    by: &[String],
+    rows: Option<&str>,
+    cols: Option<&str>,
+    panels: usize,
+) -> Fail {
+    let quoted = |names: Vec<&str>| {
+        names
+            .iter()
+            .map(|name| format!("`{name}`"))
+            .collect::<Vec<String>>()
+            .join(" and ")
+    };
+    let count = |n: usize| zeff_diagnostics::count(n as u64);
+    // The values a variable of a grid holds.
+    let values = |name: &str| count(panels_of(frame, &[], Some(name), None).unwrap_or(0));
+    let (what, slot, first) = match (by, rows, cols) {
+        ([], Some(down), Some(across)) => (
+            format!(
+                "a grid of {} rows, for the values of `{down}`, by {} columns, for those of `{across}`",
+                values(down),
+                values(across)
+            ),
+            FA_ROWS,
+            down.to_string(),
+        ),
+        ([], Some(down), None) => (
+            format!("a row for each value of `{down}`"),
+            FA_ROWS,
+            down.to_string(),
+        ),
+        ([], None, Some(across)) => (
+            format!("a column for each value of `{across}`"),
+            FA_COLS,
+            across.to_string(),
+        ),
+        ([], None, None) => (String::new(), FA_BY, String::new()),
+        ([one], ..) => (format!("one for each value of `{one}`"), FA_BY, one.clone()),
+        (several, ..) => (
+            format!(
+                "one for each combination of the values of {}",
+                quoted(several.iter().map(String::as_str).collect())
+            ),
+            FA_BY,
+            several[0].clone(),
+        ),
+    };
+    fail(
+        Diagnostic::error(
+            "Z0423",
+            format!(
+                "`facet` would part this plot into {} panels, {what}, but a plot has at most {}",
+                count(panels),
+                count(MOST_PANELS)
+            ),
+        )
+        .in_file(ctx.script)
+        .primary(ctx.span_of(slot), format!("{} panels", count(panels)))
+        .help(format!(
+            "no figure of so many panels can be read. Group the values first and part the plot by the groups, as `add({first}_group = bin({first}, n: 4))` does for a number, or keep fewer rows with `where`"
+        )),
+    )
+}
+
 pub fn facet(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
     let Some(Value::Plot(plot)) = args.get(P) else {
         return Err(internal(ctx, "facets reached their body without a plot"));
@@ -1083,6 +1153,19 @@ pub fn facet(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     .help("a plot is parted by each variable once. Leave the second out"),
             ));
         }
+    }
+    // No more panels than a page can show (open decision #314), counted before any is made.
+    if let Some(panels) = panels_of(&plot.frame, &by, rows.as_deref(), cols.as_deref())
+        && panels > MOST_PANELS
+    {
+        return Err(too_many_panels(
+            ctx,
+            &plot.frame,
+            &by,
+            rows.as_deref(),
+            cols.as_deref(),
+            panels,
+        ));
     }
     let mut next = (*plot).clone();
     // What is said last of the facets takes the place of what was said.

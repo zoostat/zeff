@@ -3789,6 +3789,31 @@ fn every_message_of_facet() {
             "too_many_panels_for_the_page",
             "export(d.plot(x: week, y: count).points().facet(by: [site, arm, week, count]), \"many.svg\", size: [40, 40])\n",
         ),
+        // More panels than a plot has (open decision #314; release 0.11.0, step 64).
+        (
+            "a_variable_with_too_many_values",
+            "let m = frame(v = [for i in 1..201 { i }], a = [for i in 1..201 { mod(i, 15) }], b = [for i in 1..201 { mod(i, 14) }])\nm.plot(x: v, y: a).points().facet(by: v)\n",
+        ),
+        (
+            "too_many_combinations",
+            "let m = frame(v = [for i in 1..201 { i }], a = [for i in 1..201 { mod(i, 15) }], b = [for i in 1..201 { mod(i, 14) }])\nm.plot(x: v, y: a).points().facet(by: [a, b])\n",
+        ),
+        (
+            "a_grid_of_too_many_panels",
+            "let m = frame(v = [for i in 1..201 { i }], a = [for i in 1..201 { mod(i, 15) }], b = [for i in 1..201 { mod(i, 14) }])\nm.plot(x: v, y: a).points().facet(rows: a, cols: b)\n",
+        ),
+        (
+            "a_row_of_panels_for_too_many_values",
+            "let m = frame(v = [for i in 1..201 { i }], a = [for i in 1..201 { mod(i, 15) }], b = [for i in 1..201 { mod(i, 14) }])\nm.plot(x: v, y: a).points().facet(rows: v)\n",
+        ),
+        (
+            "a_column_of_panels_for_too_many_values",
+            "let m = frame(v = [for i in 1..201 { i }], a = [for i in 1..201 { mod(i, 15) }], b = [for i in 1..201 { mod(i, 14) }])\nm.plot(x: v, y: a).points().facet(cols: v)\n",
+        ),
+        (
+            "a_shorthand_by_too_many_values",
+            "let m = frame(v = [for i in 1..201 { i }], a = [for i in 1..201 { mod(i, 15) }], b = [for i in 1..201 { mod(i, 14) }])\nm.histogram(a, by: v)\n",
+        ),
     ] {
         let (code, stdout, stderr) = go(&format!("{SITES}{script}"));
         assert_eq!(code, 1, "{name}\n{stdout}");
@@ -3796,6 +3821,55 @@ fn every_message_of_facet() {
         all.push_str(&format!("== {name}\n{stderr}\n"));
     }
     insta::assert_snapshot!("facet_messages", all);
+}
+
+/// A plot has at most 200 panels (open decision #314; release 0.11.0, step 64): 200 are
+/// drawn and 201 refused, whether they follow one another or stand in a grid, and a row
+/// without a value is a panel too.
+#[test]
+fn two_hundred_panels_are_drawn_and_two_hundred_and_one_refused() {
+    let made = |n: usize, by: &str| {
+        format!(
+            "let m = frame(v = [for i in 1..{n} {{ i }}], a = [for i in 1..{n} {{ mod(i, 20) }}], b = [for i in 1..{n} {{ div(i - 1, 20) }}])\nm.plot(x: v, y: a).points().facet({by})\n"
+        )
+    };
+    // `a` has 20 values and `b` 10, and each pair of them is met once.
+    for by in [
+        "by: v",
+        "rows: v",
+        "cols: v",
+        "rows: a, cols: b",
+        "by: [a, b]",
+    ] {
+        let (code, stdout, stderr) = go(&made(200, by));
+        assert_eq!(code, 0, "{by}\n{stderr}");
+        // `panels: 200 by v`, or of a grid `panels: 200, 20 rows by a`.
+        assert!(
+            stdout.contains("panels: 200 ") || stdout.contains("panels: 200, "),
+            "{by}\n{stdout}"
+        );
+    }
+    for by in ["by: v", "rows: v", "cols: v"] {
+        let (code, _, stderr) = go(&made(201, by));
+        assert_eq!(code, 1, "{by}");
+        assert!(stderr.contains("into 201 panels"), "{by}\n{stderr}");
+    }
+    // Twenty-one rows of panels by ten columns, and 199 values with one row missing.
+    let (code, _, stderr) = go(&made(200, "rows: a, cols: b").replace("mod(i, 20)", "mod(i, 21)"));
+    assert_eq!(code, 1);
+    assert!(
+        stderr.contains("into 210 panels, a grid of 21 rows"),
+        "{stderr}"
+    );
+    let (code, _, stderr) = go(
+        "let m = frame(v = [for i in 1..200 { if i == 200 { NA } else { i } }], y = [for i in 1..200 { i }])\nm.plot(x: y, y: y).points().facet(by: v)\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    let (code, _, stderr) = go(
+        "let m = frame(v = [for i in 1..201 { if i == 201 { NA } else { i } }], y = [for i in 1..201 { i }])\nm.plot(x: y, y: y).points().facet(by: v)\n",
+    );
+    assert_eq!(code, 1);
+    assert!(stderr.contains("into 201 panels"), "{stderr}");
 }
 
 // ----- facet(rows:, cols:) (step 27e1) -----

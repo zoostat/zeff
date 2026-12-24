@@ -15,7 +15,9 @@ use zeff_core::value::{
 };
 use zeff_plot::drawing::{Drawing, Primitive};
 use zeff_plot::layout::{JOURNAL, LayoutError, SMALLEST_PANEL, Size, layout};
-use zeff_plot::scene::{Scene, describe, rows_and_columns, start, with_layer};
+use zeff_plot::scene::{
+    Scene, describe, panels_of as counted_panels, rows_and_columns, start, with_layer,
+};
 
 /// A plot of `x` and `y` of a frame, parted by some of its variables.
 fn parted(frame: Frame, x: &str, y: &str, by: &[&str]) -> Plot {
@@ -1440,6 +1442,41 @@ proptest! {
                     }
                 }
             }
+        }
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(property_cases(128)))]
+
+    /// Whatever the rows (open decision #314; release 0.11.0, step 64): the panels counted
+    /// before any is made, by which `facet` refuses more than 200, are those the scene
+    /// draws, for one variable, two, a grid and a row of panels alone.
+    #[test]
+    fn the_panels_counted_are_the_panels_drawn(rows in rows()) {
+        let frame = tried(&rows);
+        let facets: [(&[&str], Option<&str>, Option<&str>); 5] = [
+            (&["g"], None, None),
+            (&["z"], None, None),
+            (&["g", "z"], None, None),
+            (&[], Some("g"), Some("z")),
+            (&[], Some("z"), None),
+        ];
+        for (by, down, across) in facets {
+            let mut plot = parted(frame.clone(), "x", "y", &[]);
+            plot.facet = Some(PlotFacet {
+                by: by.iter().map(|name| (*name).to_string()).collect(),
+                rows: down.map(str::to_string),
+                cols: across.map(str::to_string),
+                ..PlotFacet::default()
+            });
+            let scene = with(&plot, Mark::Points);
+            let by: Vec<String> = by.iter().map(|name| (*name).to_string()).collect();
+            prop_assert_eq!(
+                counted_panels(&frame, &by, down, across),
+                Some(scene.panels.len()),
+                "{:?} {:?} {:?}", by, down, across
+            );
         }
     }
 }

@@ -98,6 +98,11 @@ every panel. `legend(direct)` writes names at the ends of lines beside one panel
 facets the legend is drawn at the right. `labels`, `theme` and the scales are those of the
 whole plot.
 
+At most 200. A plot is parted into 200 panels at most, `NA` among them, counted before any is
+made. More are refused (Z0423), since no page shows them legibly: a measured variable given to
+`by:` by mistake would otherwise give thousands. Group the values first, with `bin` or
+`category`, or keep fewer rows with `where`.
+
 The printed plot says the panels on a line of its own under the table of layers: how many they
 are, the variable, and what is written over them. For a grid, its rows and its columns. And
 which axes the panels have of their own. Its table of axes is that of the whole plot, and its

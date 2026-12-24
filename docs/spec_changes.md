@@ -2641,3 +2641,7 @@ Open decision #334, item 3, and #307, both taken as recommended at the opening o
 ## 24 December 2026 — zeff_open_decisions.md, #367 (release 0.11.0, step 63)
 
 Open decision #367, taken as recommended at the opening of 0.11.0, as built: its row's status and a paragraph saying which help pages gained which add-on (`reghdfe` in `reg`'s, `stargazer` and `outreg2` in `report`'s, `ivreg2` in `ivreg`'s) and why the others needed nothing.
+
+## 24 December 2026 — zeff_language_reference.md, section 11 (the table "Codes numbered while the engine was built", new row Z0423); zeff_open_decisions.md, #314 (release 0.11.0, step 64)
+
+Open decision #314, taken as recommended at the opening of 0.11.0 (option A), as built. A plot parted into more than 200 panels by `facet` is refused under a new code, Z0423, the next free number of its family, as Z0421 was given to `shapiro_test`'s limit. The table of section 11 gains its row. #314 gains a paragraph on how it was built: a row with no value counts as a panel, a grid counts every cell, the count is of the plot's own frame, and the refusal comes before any panel is made.
