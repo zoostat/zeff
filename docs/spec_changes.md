@@ -2657,3 +2657,7 @@ Section 15 of the Zemp Specification gains the rows that #361, #366, #368 and #4
 ## 24 December 2026 — zeff_open_decisions.md, #418 (release 0.11.0, step 64d)
 
 Open decision #418, item A2, as built: a paragraph on `lower` and `upper` taking, for the 28 letters whose full case mapping is longer than one letter, their simple mapping from the Unicode Character Database 17.0.0. No normative text of the two volumes changes: section 3.8 of the Language Reference already says that `upper` and `lower` apply Unicode simple case mapping, which is what they now do for every character.
+
+## 24 December 2026 — zeff_engine_specification.md, section 9.1 (References as entries); zeff_help_examples.md (the page of `t_test`, References); zeff_open_decisions.md, #418 (release 0.11.0, step 64e)
+
+Open decision #418, item A3, as built. Section 9.1's paragraph on the reference files says how a name is written: `Family, I. I.` with the initials as the work prints them, or in braces for an organisation or a name a work gives alone, so that no author lacks initials. The worked page of `t_test` in the help examples shows Welch and Hedges with their initials, its lines wrapped again to the page's width. A paragraph in #418 records what was built and the three works whose initials could not be read as first printed. Nothing else in the two volumes changes.

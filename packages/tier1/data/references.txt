@@ -11,7 +11,7 @@ edition: 3rd edition
 publisher: Wiley
 
 [chan1983]
-authors: Chan; Golub; LeVeque
+authors: Chan, T. F.; Golub, G. H.; LeVeque, R. J.
 year: 1983
 title: Algorithms for computing the sample variance: analysis and recommendations
 journal: The American Statistician
@@ -28,7 +28,7 @@ issue: 346
 pages: 383–393
 
 [higham2002]
-authors: Higham
+authors: Higham, N. J.
 year: 2002
 title: Accuracy and Stability of Numerical Algorithms
 edition: second edition
@@ -61,7 +61,7 @@ edition: volume 2
 title: Language Reference
 
 [neumaier1974]
-authors: Neumaier
+authors: Neumaier, A.
 year: 1974
 title: Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen
 journal: ZAMM
@@ -69,7 +69,7 @@ volume: 54
 pages: 39–51
 
 [r_core2026]
-authors: R Core Team
+authors: {R Core Team}
 year: 2026
 title: R: A Language and Environment for Statistical Computing
 

@@ -4,7 +4,7 @@
 # with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
 
 [anscombe1973]
-authors: Anscombe
+authors: Anscombe, F. J.
 year: 1973
 title: Graphs in statistical analysis
 journal: The American Statistician
@@ -12,7 +12,7 @@ volume: 27
 pages: 17–21
 
 [belia2005]
-authors: Belia; Fidler; Williams; Cumming
+authors: Belia, S.; Fidler, F.; Williams, J.; Cumming, G.
 year: 2005
 title: Researchers misunderstand confidence intervals and standard error bars
 journal: Psychological Methods
@@ -26,14 +26,14 @@ title: Regression Diagnostics
 publisher: Wiley
 
 [blom1958]
-authors: Blom
+authors: Blom, G.
 year: 1958
 title: Statistical Estimates and Transformed Beta-Variables
 publisher: Wiley
 address: New York
 
 [bostock2011]
-authors: Bostock; Ogievetsky; Heer
+authors: Bostock, M.; Ogievetsky, V.; Heer, J.
 year: 2011
 title: D3: data-driven documents
 journal: IEEE Transactions on Visualization and Computer Graphics
@@ -41,19 +41,19 @@ volume: 17
 pages: 2301–2309
 
 [chambers1983]
-authors: Chambers; Cleveland; Kleiner; Tukey
+authors: Chambers, J. M.; Cleveland, W. S.; Kleiner, B.; Tukey, P. A.
 year: 1983
 title: Graphical Methods for Data Analysis
 publisher: Wadsworth
 
 [cleveland1993]
-authors: Cleveland
+authors: Cleveland, W. S.
 year: 1993
 title: Visualizing Data
 publisher: Hobart Press
 
 [cumming2007]
-authors: Cumming; Fidler; Vaux
+authors: Cumming, G.; Fidler, F.; Vaux, D. L.
 year: 2007
 title: Error bars in experimental biology
 journal: The Journal of Cell Biology
@@ -61,7 +61,7 @@ volume: 177
 pages: 7–11
 
 [freedman1981]
-authors: Freedman; Diaconis
+authors: Freedman, D.; Diaconis, P.
 year: 1981
 title: On the histogram as a density estimator: L2 theory
 journal: Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete
@@ -69,7 +69,7 @@ volume: 57
 pages: 453–476
 
 [friendly2002]
-authors: Friendly
+authors: Friendly, M.
 year: 2002
 title: Corrgrams: exploratory displays for correlation matrices
 journal: The American Statistician
@@ -77,7 +77,7 @@ volume: 56
 pages: 316–324
 
 [fox2019]
-authors: Fox; Weisberg
+authors: Fox, J.; Weisberg, S.
 year: 2019
 title: An R Companion to Applied Regression
 edition: third edition
@@ -90,7 +90,7 @@ title: Data Analysis Using Regression and Multilevel/Hierarchical Models
 publisher: Cambridge University Press
 
 [mcgill1978]
-authors: McGill; Tukey; Larsen
+authors: McGill, R.; Tukey, J. W.; Larsen, W. A.
 year: 1978
 title: Variations of box plots
 journal: The American Statistician
@@ -98,13 +98,13 @@ volume: 32
 pages: 12–16
 
 [okabe2008]
-authors: Okabe; Ito
+authors: Okabe, M.; Ito, K.
 year: 2008
 title: Color Universal Design: how to make figures and presentations that are friendly to colorblind people
 publisher: J*Fly, University of Tokyo
 
 [parzen1962]
-authors: Parzen
+authors: Parzen, E.
 year: 1962
 title: On estimation of a probability density function and mode
 journal: Annals of Mathematical Statistics
@@ -112,7 +112,7 @@ volume: 33
 pages: 1065–1076
 
 [rosenblatt1956]
-authors: Rosenblatt
+authors: Rosenblatt, M.
 year: 1956
 title: Remarks on some nonparametric estimates of a density function
 journal: Annals of Mathematical Statistics
@@ -120,7 +120,7 @@ volume: 27
 pages: 832–837
 
 [scott1979]
-authors: Scott
+authors: Scott, D. W.
 year: 1979
 title: On optimal and data-based histograms
 journal: Biometrika
@@ -128,7 +128,7 @@ volume: 66
 pages: 605–610
 
 [sheather1991]
-authors: Sheather; Jones
+authors: Sheather, S. J.; Jones, M. C.
 year: 1991
 title: A reliable data-based bandwidth selection method for kernel density estimation
 journal: Journal of the Royal Statistical Society B
@@ -136,20 +136,20 @@ volume: 53
 pages: 683–690
 
 [silverman1986]
-authors: Silverman
+authors: Silverman, B. W.
 year: 1986
 title: Density Estimation for Statistics and Data Analysis
 publisher: Chapman and Hall
 address: London
 
 [smith2015]
-authors: Smith; van der Walt
+authors: Smith, N.; van der Walt, S.
 year: 2015
 title: A better default colormap for Matplotlib
 note: SciPy 2015
 
 [sturges1926]
-authors: Sturges
+authors: Sturges, H. A.
 year: 1926
 title: The choice of a class interval
 journal: Journal of the American Statistical Association
@@ -157,14 +157,14 @@ volume: 21
 pages: 65–66
 
 [tukey1977]
-authors: Tukey
+authors: Tukey, J. W.
 year: 1977
 title: Exploratory Data Analysis
 publisher: Addison-Wesley
 address: Reading, Massachusetts
 
 [weisberg2014]
-authors: Weisberg
+authors: Weisberg, S.
 year: 2014
 title: Applied Linear Regression
 edition: fourth edition
@@ -172,7 +172,7 @@ publisher: Wiley
 address: Hoboken
 
 [wickham2010]
-authors: Wickham
+authors: Wickham, H.
 year: 2010
 title: A layered grammar of graphics
 journal: Journal of Computational and Graphical Statistics
@@ -180,7 +180,7 @@ volume: 19
 pages: 3–28
 
 [wilk1968]
-authors: Wilk; Gnanadesikan
+authors: Wilk, M. B.; Gnanadesikan, R.
 year: 1968
 title: Probability plotting methods for the analysis of data
 journal: Biometrika
@@ -188,14 +188,14 @@ volume: 55
 pages: 1–17
 
 [wilkinson2005]
-authors: Wilkinson
+authors: Wilkinson, L.
 year: 2005
 title: The Grammar of Graphics
 edition: second edition
 publisher: Springer
 
 [wong2011]
-authors: Wong
+authors: Wong, B.
 year: 2011
 title: Points of view: color blindness
 journal: Nature Methods

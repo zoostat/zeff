@@ -95,7 +95,7 @@ frame: 5 rows × 2 variables
 > cite(name: t_test, format: bibtex)
 references of `t_test`: 3 works, BibTeX
 @article{welch1947,
-  author = {Welch},
+  author = {Welch, B. L.},
   title = {{The generalization of "Student's" problem when several different population variances are involved}},
   journal = {Biometrika},
   year = {1947},
@@ -104,7 +104,7 @@ references of `t_test`: 3 works, BibTeX
 }
 
 @article{hedges1981,
-  author = {Hedges},
+  author = {Hedges, L. V.},
   title = {{Distribution theory for Glass's estimator of effect size and related estimators}},
   journal = {Journal of Educational Statistics},
   year = {1981},
@@ -113,7 +113,7 @@ references of `t_test`: 3 works, BibTeX
 }
 
 @book{hedges1985,
-  author = {Hedges and Olkin},
+  author = {Hedges, L. V. and Olkin, I.},
   title = {{Statistical Methods for Meta-Analysis}},
   year = {1985},
   publisher = {Academic Press},

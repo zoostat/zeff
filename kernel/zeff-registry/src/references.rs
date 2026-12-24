@@ -10,7 +10,7 @@
 //! ```text
 //! # a comment
 //! [welch1947]
-//! authors: Welch
+//! authors: Welch, B. L.
 //! year: 1947
 //! title: The generalization of "Student's" problem when several different population variances are involved
 //! journal: Biometrika
@@ -18,7 +18,11 @@
 //! pages: 28–35
 //! ```
 //!
-//! Several authors are separated by `; `, each as the family name or `Family, I. I.`. The
+//! Several authors are separated by `; `, each as `Family, I. I.`, the family name and the
+//! initials as the work prints them; an organisation, or a name the work gives alone such as
+//! the pen name `Student`, is written in braces, `{R Core Team}`, and printed without them; a
+//! list that goes on is closed by `others` (open decision #418, A3; release 0.11.0, step 64e).
+//! The same holds for `editors` and `book_editors`. The
 //! fields are `authors`, `editors`, `year`, `title`, `edition`, `book` and `book_editors` (a
 //! chapter of an edited book), `journal`, `volume`, `issue`, `pages`, `publisher`, `address`,
 //! `note`, `url` and `doi`; only `title` is required.
@@ -71,7 +75,7 @@ fn joined(names: &[String]) -> String {
 
 impl Work {
     /// The line a help page prints for the work, with the place in it where one is given:
-    /// `Welch (1947), The generalization of ..., Biometrika 34, 28–35.`
+    /// `Welch, B. L. (1947), The generalization of ..., Biometrika 34, 28–35.`
     pub fn line(&self, locator: Option<&str>) -> String {
         let mut parts: Vec<String> = Vec::new();
         let year = |head: String| match &self.year {
@@ -124,6 +128,34 @@ impl Work {
     }
 }
 
+/// A name of a file as it is printed: `Family, I. I.` as written, an organisation written in
+/// braces without them, and `others`; `None` for a name without initials.
+fn whole_name(name: &str) -> Option<String> {
+    if name == "others" {
+        return Some(name.to_string());
+    }
+    if let Some(body) = name.strip_prefix('{').and_then(|n| n.strip_suffix('}')) {
+        let plain = !body.is_empty() && !body.contains(['{', '}', ';']);
+        return plain.then(|| body.to_string());
+    }
+    let (family, initials) = name.split_once(", ")?;
+    let initial = |part: &str| {
+        // `B.`, `Ch.`, or a hyphened pair, `J.-P.`
+        part.split('-').all(|piece| {
+            let letters = piece.strip_suffix('.').unwrap_or("");
+            let count = letters.chars().count();
+            (1..=2).contains(&count)
+                && letters.chars().next().is_some_and(char::is_uppercase)
+                && letters.chars().all(char::is_alphabetic)
+        })
+    };
+    let good = !family.is_empty()
+        && !family.contains(['{', '}', ','])
+        && !initials.is_empty()
+        && initials.split(' ').all(initial);
+    good.then(|| name.to_string())
+}
+
 /// Whether a text is a key: lower-case letters, digits and `_`, beginning with a letter.
 fn is_key(text: &str) -> bool {
     text.starts_with(|c: char| c.is_ascii_lowercase())
@@ -167,7 +199,18 @@ pub fn parse_works(text: &str) -> Result<Vec<Work>, Vec<String>> {
             continue;
         };
         let value = value.trim().to_string();
-        let names = || value.split("; ").map(str::to_string).collect::<Vec<_>>();
+        let mut names = || {
+            let mut kept = Vec::new();
+            for name in value.split("; ") {
+                match whole_name(name) {
+                    Some(name) => kept.push(name),
+                    None => problems.push(format!(
+                        "line {n}: `{name}` has no initials: write `Family, I. I.` as the work prints the name, or `{{{name}}}` for an organisation"
+                    )),
+                }
+            }
+            kept
+        };
         let slot = match field {
             "authors" => {
                 work.authors = names();
@@ -655,7 +698,7 @@ pub fn pages() -> &'static [Page] {
 mod tests {
     use super::*;
 
-    const FILE: &str = "# the works of a package\n[welch1947]\nauthors: Welch\nyear: 1947\ntitle: The generalization of \"Student's\" problem\njournal: Biometrika\nvolume: 34\npages: 28–35\n\n[abramowitz1964]\nauthors: Abramowitz, M.; Stegun, I. A.\nyear: 1964\ntitle: Handbook of Mathematical Functions\npublisher: National Bureau of Standards\n\n[hampel1974]\nauthors: Hampel, F. R.\nyear: 1974\ntitle: The influence curve and its role in robust estimation\njournal: Journal of the American Statistical Association\nvolume: 69\nissue: 346\npages: 383–393\n\n[stock2005]\nauthors: Stock, J. H.; Yogo, M.\nyear: 2005\ntitle: Testing for weak instruments in linear IV regression\nbook: Identification and Inference for Econometric Models\nbook_editors: Andrews, D. W. K.; Stock, J. H.\npublisher: Cambridge University Press\npages: 80–108\n\n[nist]\neditors: Olver, F. W. J.; others\ntitle: NIST Digital Library of Mathematical Functions\n\n[ieee754]\nauthors: IEEE Std 754-2019\ntitle: IEEE Standard for Floating-Point Arithmetic\n\n[language_reference]\ntitle: Language Reference\n";
+    const FILE: &str = "# the works of a package\n[welch1947]\nauthors: Welch, B. L.\nyear: 1947\ntitle: The generalization of \"Student's\" problem\njournal: Biometrika\nvolume: 34\npages: 28–35\n\n[abramowitz1964]\nauthors: Abramowitz, M.; Stegun, I. A.\nyear: 1964\ntitle: Handbook of Mathematical Functions\npublisher: National Bureau of Standards\n\n[hampel1974]\nauthors: Hampel, F. R.\nyear: 1974\ntitle: The influence curve and its role in robust estimation\njournal: Journal of the American Statistical Association\nvolume: 69\nissue: 346\npages: 383–393\n\n[stock2005]\nauthors: Stock, J. H.; Yogo, M.\nyear: 2005\ntitle: Testing for weak instruments in linear IV regression\nbook: Identification and Inference for Econometric Models\nbook_editors: Andrews, D. W. K.; Stock, J. H.\npublisher: Cambridge University Press\npages: 80–108\n\n[nist]\neditors: Olver, F. W. J.; others\ntitle: NIST Digital Library of Mathematical Functions\n\n[ieee754]\nauthors: {IEEE Std 754-2019}\ntitle: IEEE Standard for Floating-Point Arithmetic\n\n[language_reference]\ntitle: Language Reference\n";
 
     #[test]
     fn a_work_is_written_in_one_way() {
@@ -665,7 +708,7 @@ mod tests {
         };
         assert_eq!(
             line("welch1947", None),
-            "Welch (1947), The generalization of \"Student's\" problem, Biometrika 34, 28–35."
+            "Welch, B. L. (1947), The generalization of \"Student's\" problem, Biometrika 34, 28–35."
         );
         assert_eq!(
             line("abramowitz1964", Some("chapter 6")),
@@ -772,8 +815,7 @@ mod tests {
             ))
         );
         // A reference written out, as every page had them before this step, is refused.
-        let written =
-            "Welch (1947), The generalization of \"Student's\" problem, Biometrika 34, 28–35.";
+        let written = "Welch, B. L. (1947), The generalization of \"Student's\" problem, Biometrika 34, 28–35.";
         assert_eq!(
             parse_reference(written),
             Err(ReferenceError::FreeText(written.to_string()))
@@ -806,7 +848,7 @@ mod tests {
         assert_eq!(
             shown,
             [
-                "Welch (1947), The generalization of \"Student's\" problem, Biometrika 34, 28–35.",
+                "Welch, B. L. (1947), The generalization of \"Student's\" problem, Biometrika 34, 28–35.",
                 "IEEE Std 754-2019, IEEE Standard for Floating-Point Arithmetic, section 4.3.",
                 "Nothing is estimated."
             ]
@@ -824,7 +866,7 @@ mod tests {
     #[test]
     fn a_file_with_a_fault_says_where() {
         let problems = parse_works(
-            "authors: A\n[Bad Key]\ntitle: T\n[k]\nyear: 1\nyear: 2\nvolume: 3\ncolour: red\nno colon here\n[k]\ntitle: U\n",
+            "authors: A\n[Bad Key]\ntitle: T\n[k]\nyear: 1\nyear: 2\nvolume: 3\ncolour: red\nno colon here\n[k]\ntitle: U\nauthors: Welch; Hodges, J. L.; Lehmann, Erich\neditors: {}\n",
         )
         .unwrap_err();
         let all = problems.join("\n");
@@ -837,9 +879,46 @@ mod tests {
             "line 10: the key `k` is written twice",
             "`k` has no title",
             "`k` has a volume or an issue and no journal",
+            "line 12: `Welch` has no initials: write `Family, I. I.` as the work prints the name, or `{Welch}` for an organisation",
+            "line 12: `Lehmann, Erich` has no initials",
+            "line 13: `{}` has no initials",
         ] {
             assert!(all.contains(part), "{part}\n{all}");
         }
+    }
+
+    /// A name is the family name and its initials, an organisation in braces, or `others`.
+    #[test]
+    fn a_name_has_its_initials_or_is_an_organisation() {
+        for (written, read) in [
+            ("Welch, B. L.", Some("Welch, B. L.")),
+            ("van der Zander, B.", Some("van der Zander, B.")),
+            ("Brown, B. C.", Some("Brown, B. C.")),
+            ("Lévy, J.-P.", Some("Lévy, J.-P.")),
+            ("Šidák, Z.", Some("Šidák, Z.")),
+            ("Tchebychev, Ch.", Some("Tchebychev, Ch.")),
+            ("{R Core Team}", Some("R Core Team")),
+            ("{Student}", Some("Student")),
+            ("others", Some("others")),
+            ("Welch", None),
+            ("Welch,B. L.", None),
+            ("Welch, B L.", None),
+            ("Welch, Bernard", None),
+            ("Welch, Ber.", None),
+            ("Welch, b.", None),
+            ("Welch, ", None),
+            (", B.", None),
+            ("{}", None),
+            ("{R Core Team", None),
+            ("R Core Team}", None),
+            ("{a {b}}", None),
+        ] {
+            assert_eq!(whole_name(written).as_deref(), read, "{written}");
+        }
+        let works = parse_works("[r]\nauthors: {R Core Team}\ntitle: R\n").unwrap();
+        assert_eq!(works[0].authors, ["R Core Team"]);
+        assert_eq!(works[0].line(None), "R Core Team, R.");
+        assert!(works[0].bibtex().contains("author = {{R Core Team}}"));
     }
 
     #[test]

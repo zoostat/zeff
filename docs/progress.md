@@ -177,3 +177,13 @@ At 63, open decision #367: `reg`'s table names `reghdfe`, `report`'s names `star
 **For the owner.** Nothing to decide. The download of the Unicode table was his ("Yes, download it").
 
 **Next.** Step 64e, `[function]` (model 2 · high): the authors' initials in the reference files (#418, A3).
+
+## 24 December 2026, release 0.11.0, step 64e: the authors' initials in the reference files
+
+**Done.** Every author in the packages' reference files has initials, as the work or its publisher's record prints them: `cite(t_test)` now prints "Welch, B. L. (1947)" and its BibTeX `author = {Welch, B. L.}`. 96 entries of 93 works changed; R Core Team, the IEEE and ISO standards and "Student" are written in braces as organisations or names given alone. The reader of the files refuses a name without initials.
+
+**Green.** Format, both lints, the full routine, the house style, the grammar check; the renewed stored outputs each checked to differ only by the initials; fault trial of nine faults, all caught; the web side. Once, under the full load, the stored listing of `zeff runs show` gained "read from the cache" on the first dataset: the test passes alone every time, and the race is older than this step.
+
+**For the owner.** Three works could not be read as first printed (Kolmogorov 1933, the viridis talk of 2015, the Okabe and Ito colour guide): the initials used and their sources are in the decisions, his to overturn.
+
+**Next.** Step 64f, `[function]` (model 2 · high).

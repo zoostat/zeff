@@ -10,7 +10,7 @@ title: Handbook of Mathematical Functions
 publisher: National Bureau of Standards
 
 [ieee754]
-authors: IEEE Std 754-2019
+authors: {IEEE Std 754-2019}
 title: IEEE Standard for Floating-Point Arithmetic
 
 [johnson1995]
@@ -28,7 +28,7 @@ editors: Olver, F. W. J.; others
 title: NIST Digital Library of Mathematical Functions
 
 [r_core2026]
-authors: R Core Team
+authors: {R Core Team}
 year: 2026
 title: R: A Language and Environment for Statistical Computing
 

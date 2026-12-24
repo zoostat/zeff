@@ -4,7 +4,7 @@
 # with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
 
 [cronbach1951]
-authors: Cronbach
+authors: Cronbach, L. J.
 year: 1951
 title: Coefficient alpha and the internal structure of tests
 journal: Psychometrika
@@ -12,7 +12,7 @@ volume: 16
 pages: 297–334
 
 [duhachek2004]
-authors: Duhachek; Iacobucci
+authors: Duhachek, A.; Iacobucci, D.
 year: 2004
 title: Alpha's standard error (ASE): an accurate and precise confidence interval estimate
 journal: Journal of Applied Psychology
@@ -20,7 +20,7 @@ volume: 89
 pages: 792–808
 
 [feldt1965]
-authors: Feldt
+authors: Feldt, L. S.
 year: 1965
 title: The approximate sampling distribution of Kuder–Richardson reliability coefficient twenty
 journal: Psychometrika

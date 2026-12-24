@@ -192,7 +192,7 @@ edition: 2nd edition
 publisher: MIT Press
 
 [fox2019]
-authors: Fox; Weisberg
+authors: Fox, J.; Weisberg, S.
 year: 2019
 title: An R Companion to Applied Regression
 edition: third edition

@@ -141,9 +141,10 @@ ACCURACY
     `unequal`, on wooldridge::wage1 and R's sleep data. Last run: 0.7.0, build 2 017, 36 of 36 passed.
 
 REFERENCES
-    Welch (1947), The generalization of "Student's" problem when several different population variances
-    are involved, Biometrika 34, 28–35.
-    Hedges (1981), Distribution theory for Glass's estimator of effect size, J. Educational Statistics 6, 107–128.
+    Welch, B. L. (1947), The generalization of "Student's" problem when several different population
+    variances are involved, Biometrika 34, 28–35.
+    Hedges, L. V. (1981), Distribution theory for Glass's estimator of effect size, J. Educational
+    Statistics 6, 107–128.
 
 SEE ALSO
     wilcoxon_test, anova, proportion_test, reg, power.t_test (from 1.17)

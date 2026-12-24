@@ -9,7 +9,7 @@ expression: all
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
-    (and 124 lines more)
+    (and 125 lines more)
 ----
 > let d = import("data/small.csv")
 > d.me|an(a)
@@ -18,7 +18,7 @@ expression: all
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
-    (and 124 lines more)
+    (and 125 lines more)
 ----
 > let d = import("data/small.csv")
 > d.mean|(a)
@@ -27,7 +27,7 @@ expression: all
     
     IN BRIEF
         - `d.mean(wage)`: the mean of a variable, one value.
-    (and 124 lines more)
+    (and 125 lines more)
 ----
 > let d = import("data/small.csv")
 > d.summ|ary

@@ -12,7 +12,7 @@ volume: 32
 pages: 501–510
 
 [student1908]
-authors: Student
+authors: {Student}
 year: 1908
 title: The probable error of a mean
 journal: Biometrika

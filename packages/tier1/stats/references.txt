@@ -4,7 +4,7 @@
 # with the place in it, `key, chapter 6`; the line the reader sees is written from the entry.
 
 [agresti2002]
-authors: Agresti
+authors: Agresti, A.
 year: 2002
 title: Categorical Data Analysis
 edition: 2nd edition
@@ -20,7 +20,7 @@ issue: 901
 pages: 268–282
 
 [benjamini1995]
-authors: Benjamini; Hochberg
+authors: Benjamini, Y.; Hochberg, Y.
 year: 1995
 title: Controlling the false discovery rate: a practical and powerful approach to multiple testing
 journal: Journal of the Royal Statistical Society B
@@ -28,7 +28,7 @@ volume: 57
 pages: 289–300
 
 [benjamini2001]
-authors: Benjamini; Yekutieli
+authors: Benjamini, Y.; Yekutieli, D.
 year: 2001
 title: The control of the false discovery rate in multiple testing under dependency
 journal: Annals of Statistics
@@ -60,7 +60,7 @@ edition: 2nd edition
 publisher: Duxbury
 
 [clopper1934]
-authors: Clopper; Pearson
+authors: Clopper, C. J.; Pearson, E. S.
 year: 1934
 title: The use of confidence or fiducial limits illustrated in the case of the binomial
 journal: Biometrika
@@ -68,7 +68,7 @@ volume: 26
 pages: 404–413
 
 [dallal1986]
-authors: Dallal; Wilkinson
+authors: Dallal, G. E.; Wilkinson, L.
 year: 1986
 title: An analytic approximation to the distribution of Lilliefors's test statistic for normality
 journal: The American Statistician
@@ -76,7 +76,7 @@ volume: 40
 pages: 294–296
 
 [dunn1961]
-authors: Dunn
+authors: Dunn, O. J.
 year: 1961
 title: Multiple comparisons among means
 journal: Journal of the American Statistical Association
@@ -84,7 +84,7 @@ volume: 56
 pages: 52–64
 
 [dunnett1980]
-authors: Dunnett
+authors: Dunnett, C. W.
 year: 1980
 title: Pairwise multiple comparisons in the unequal variance case
 journal: Journal of the American Statistical Association
@@ -92,13 +92,13 @@ volume: 75
 pages: 796–800
 
 [fisher1925]
-authors: Fisher
+authors: Fisher, R. A.
 year: 1925
 title: Statistical Methods for Research Workers
 publisher: Oliver and Boyd
 
 [fisher1935]
-authors: Fisher
+authors: Fisher, R. A.
 year: 1935
 title: The logic of inductive inference
 journal: Journal of the Royal Statistical Society
@@ -106,14 +106,14 @@ volume: 98
 pages: 39–82
 
 [fox2019]
-authors: Fox; Weisberg
+authors: Fox, J.; Weisberg, S.
 year: 2019
 title: An R Companion to Applied Regression
 edition: third edition
 publisher: Sage
 
 [games1976]
-authors: Games; Howell
+authors: Games, P. A.; Howell, J. F.
 year: 1976
 title: Pairwise multiple comparison procedures with unequal n's and/or variances: a Monte Carlo study
 journal: Journal of Educational Statistics
@@ -121,13 +121,13 @@ volume: 1
 pages: 113–125
 
 [hays1963]
-authors: Hays
+authors: Hays, W. L.
 year: 1963
 title: Statistics for Psychologists
 publisher: Holt, Rinehart and Winston
 
 [hayter1984]
-authors: Hayter
+authors: Hayter, A. J.
 year: 1984
 title: A proof of the conjecture that the Tukey–Kramer multiple comparisons procedure is conservative
 journal: Annals of Statistics
@@ -135,7 +135,7 @@ volume: 12
 pages: 61–75
 
 [hedges1981]
-authors: Hedges
+authors: Hedges, L. V.
 year: 1981
 title: Distribution theory for Glass's estimator of effect size and related estimators
 journal: Journal of Educational Statistics
@@ -143,13 +143,13 @@ volume: 6
 pages: 107–128
 
 [hedges1985]
-authors: Hedges; Olkin
+authors: Hedges, L. V.; Olkin, I.
 year: 1985
 title: Statistical Methods for Meta-Analysis
 publisher: Academic Press
 
 [hochberg1988]
-authors: Hochberg
+authors: Hochberg, Y.
 year: 1988
 title: A sharper Bonferroni procedure for multiple tests of significance
 journal: Biometrika
@@ -157,7 +157,7 @@ volume: 75
 pages: 800–802
 
 [hodges1963]
-authors: Hodges; Lehmann
+authors: Hodges, J. L.; Lehmann, E. L.
 year: 1963
 title: Estimates of location based on rank tests
 journal: Annals of Mathematical Statistics
@@ -172,7 +172,7 @@ edition: 3rd edition
 publisher: Wiley
 
 [holm1979]
-authors: Holm
+authors: Holm, S.
 year: 1979
 title: A simple sequentially rejective multiple test procedure
 journal: Scandinavian Journal of Statistics
@@ -180,7 +180,7 @@ volume: 6
 pages: 65–70
 
 [hommel1988]
-authors: Hommel
+authors: Hommel, G.
 year: 1988
 title: A stagewise rejective multiple test procedure based on a modified Bonferroni test
 journal: Biometrika
@@ -188,13 +188,13 @@ volume: 75
 pages: 383–386
 
 [hsu1996]
-authors: Hsu
+authors: Hsu, J. C.
 year: 1996
 title: Multiple Comparisons: Theory and Methods
 publisher: Chapman and Hall
 
 [kelley1935]
-authors: Kelley
+authors: Kelley, T. L.
 year: 1935
 title: An unbiased correlation ratio measure
 journal: Proceedings of the National Academy of Sciences
@@ -209,7 +209,7 @@ edition: 4th edition
 publisher: Griffin
 
 [kolmogorov1933]
-authors: Kolmogorov
+authors: Kolmogorov, A. N.
 year: 1933
 title: Sulla determinazione empirica di una legge di distribuzione
 journal: Giornale dell'Istituto Italiano degli Attuari
@@ -217,7 +217,7 @@ volume: 4
 pages: 83–91
 
 [kramer1956]
-authors: Kramer
+authors: Kramer, C. Y.
 year: 1956
 title: Extension of multiple range tests to group means with unequal numbers of replications
 journal: Biometrics
@@ -225,7 +225,7 @@ volume: 12
 pages: 307–310
 
 [kruskal1952]
-authors: Kruskal; Wallis
+authors: Kruskal, W. H.; Wallis, W. A.
 year: 1952
 title: Use of ranks in one-criterion variance analysis
 journal: Journal of the American Statistical Association
@@ -233,7 +233,7 @@ volume: 47
 pages: 583–621
 
 [lenth2016]
-authors: Lenth
+authors: Lenth, R. V.
 year: 2016
 title: Least-squares means: the R package lsmeans
 journal: Journal of Statistical Software
@@ -251,7 +251,7 @@ pages: 278–292
 publisher: Stanford University Press
 
 [lilliefors1967]
-authors: Lilliefors
+authors: Lilliefors, H. W.
 year: 1967
 title: On the Kolmogorov–Smirnov test for normality with mean and variance unknown
 journal: Journal of the American Statistical Association
@@ -259,7 +259,7 @@ volume: 62
 pages: 399–402
 
 [mann1947]
-authors: Mann; Whitney
+authors: Mann, H. B.; Whitney, D. R.
 year: 1947
 title: On a test of whether one of two random variables is stochastically larger than the other
 journal: Annals of Mathematical Statistics
@@ -267,7 +267,7 @@ volume: 18
 pages: 50–60
 
 [marsaglia2003]
-authors: Marsaglia; Tsang; Wang
+authors: Marsaglia, G.; Tsang, W. W.; Wang, J.
 year: 2003
 title: Evaluating Kolmogorov's distribution
 journal: Journal of Statistical Software
@@ -276,7 +276,7 @@ issue: 18
 pages: 1–4
 
 [mcnemar1947]
-authors: McNemar
+authors: McNemar, Q.
 year: 1947
 title: Note on the sampling error of the difference between correlated proportions or percentages
 journal: Psychometrika
@@ -284,7 +284,7 @@ volume: 12
 pages: 153–157
 
 [nelder1977]
-authors: Nelder
+authors: Nelder, J. A.
 year: 1977
 title: A reformulation of linear models
 journal: Journal of the Royal Statistical Society A
@@ -292,7 +292,7 @@ volume: 140
 pages: 48–77
 
 [newcombe1998]
-authors: Newcombe
+authors: Newcombe, R. G.
 year: 1998
 title: Interval estimation for the difference between independent proportions: comparison of eleven methods
 journal: Statistics in Medicine
@@ -300,7 +300,7 @@ volume: 17
 pages: 873–890
 
 [olejnik2003]
-authors: Olejnik; Algina
+authors: Olejnik, S.; Algina, J.
 year: 2003
 title: Generalized eta and omega squared statistics: measures of effect size for some common research designs
 journal: Psychological Methods
@@ -308,7 +308,7 @@ volume: 8
 pages: 434–447
 
 [pearson1900]
-authors: Pearson
+authors: Pearson, K.
 year: 1900
 title: On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling
 journal: Philosophical Magazine
@@ -316,7 +316,7 @@ volume: 50
 pages: 157–175
 
 [royston1992]
-authors: Royston
+authors: Royston, P.
 year: 1992
 title: Approximating the Shapiro–Wilk W-test for non-normality
 journal: Statistics and Computing
@@ -324,7 +324,7 @@ volume: 2
 pages: 117–119
 
 [royston1995]
-authors: Royston
+authors: Royston, P.
 year: 1995
 title: Remark AS R94: a remark on algorithm AS 181: the W-test for normality
 journal: Applied Statistics
@@ -332,7 +332,7 @@ volume: 44
 pages: 547–551
 
 [sarkar1998]
-authors: Sarkar
+authors: Sarkar, S. K.
 year: 1998
 title: Some probability inequalities for ordered MTP2 random variables: a proof of the Simes conjecture
 journal: Annals of Statistics
@@ -340,7 +340,7 @@ volume: 26
 pages: 494–504
 
 [scheffe1953]
-authors: Scheffé
+authors: Scheffé, H.
 year: 1953
 title: A method for judging all contrasts in the analysis of variance
 journal: Biometrika
@@ -348,7 +348,7 @@ volume: 40
 pages: 87–104
 
 [searle1980]
-authors: Searle; Speed; Milliken
+authors: Searle, S. R.; Speed, F. M.; Milliken, G. A.
 year: 1980
 title: Population marginal means in the linear model: an alternative to least squares means
 journal: The American Statistician
@@ -356,7 +356,7 @@ volume: 34
 pages: 216–221
 
 [shapiro1965]
-authors: Shapiro; Wilk
+authors: Shapiro, S. S.; Wilk, M. B.
 year: 1965
 title: An analysis of variance test for normality (complete samples)
 journal: Biometrika
@@ -364,7 +364,7 @@ volume: 52
 pages: 591–611
 
 [sidak1967]
-authors: Šidák
+authors: Šidák, Z.
 year: 1967
 title: Rectangular confidence regions for the means of multivariate normal distributions
 journal: Journal of the American Statistical Association
@@ -372,7 +372,7 @@ volume: 62
 pages: 626–633
 
 [simes1986]
-authors: Simes
+authors: Simes, R. J.
 year: 1986
 title: An improved Bonferroni procedure for multiple tests of significance
 journal: Biometrika
@@ -388,7 +388,7 @@ volume: 5
 pages: 99–114
 
 [welch1947]
-authors: Welch
+authors: Welch, B. L.
 year: 1947
 title: The generalization of "Student's" problem when several different population variances are involved
 journal: Biometrika
@@ -396,7 +396,7 @@ volume: 34
 pages: 28–35
 
 [welch1951]
-authors: Welch
+authors: Welch, B. L.
 year: 1951
 title: On the comparison of several mean values: an alternative approach
 journal: Biometrika
@@ -404,7 +404,7 @@ volume: 38
 pages: 330–336
 
 [wilcoxon1945]
-authors: Wilcoxon
+authors: Wilcoxon, F.
 year: 1945
 title: Individual comparisons by ranking methods
 journal: Biometrics Bulletin
@@ -412,7 +412,7 @@ volume: 1
 pages: 80–83
 
 [wilson1927]
-authors: Wilson
+authors: Wilson, E. B.
 year: 1927
 title: Probable inference, the law of succession, and statistical inference
 journal: Journal of the American Statistical Association
@@ -420,7 +420,7 @@ volume: 22
 pages: 209–212
 
 [wright1992]
-authors: Wright
+authors: Wright, S. P.
 year: 1992
 title: Adjusted p-values for simultaneous inference
 journal: Biometrics
@@ -428,7 +428,7 @@ volume: 48
 pages: 1005–1013
 
 [yates1934]
-authors: Yates
+authors: Yates, F.
 year: 1934
 title: The analysis of multiple classifications with unequal numbers in the different classes
 journal: Journal of the American Statistical Association
@@ -436,7 +436,7 @@ volume: 29
 pages: 51–66
 
 [yates1934b]
-authors: Yates
+authors: Yates, F.
 year: 1934
 title: Contingency tables involving small numbers and the χ² test
 journal: Supplement to the Journal of the Royal Statistical Society

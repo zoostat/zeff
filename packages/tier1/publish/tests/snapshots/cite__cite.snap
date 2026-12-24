@@ -4,16 +4,16 @@ expression: all
 ---
 > cite(t_test)
 references of `t_test`: 3 works
-Welch (1947), The generalization of "Student's" problem when several different population variances are involved, Biometrika 34, 28–35.
-Hedges (1981), Distribution theory for Glass's estimator of effect size and related estimators, Journal of Educational Statistics 6, 107–128.
-Hedges and Olkin (1985), Statistical Methods for Meta-Analysis, Academic Press, chapter 5.
+Welch, B. L. (1947), The generalization of "Student's" problem when several different population variances are involved, Biometrika 34, 28–35.
+Hedges, L. V. (1981), Distribution theory for Glass's estimator of effect size and related estimators, Journal of Educational Statistics 6, 107–128.
+Hedges, L. V. and Olkin, I. (1985), Statistical Methods for Meta-Analysis, Academic Press, chapter 5.
 --- messages ---
 [exit 0]
 
 > cite(t_test, format: bibtex)
 references of `t_test`: 3 works, BibTeX
 @article{welch1947,
-  author = {Welch},
+  author = {Welch, B. L.},
   title = {{The generalization of "Student's" problem when several different population variances are involved}},
   journal = {Biometrika},
   year = {1947},
@@ -22,7 +22,7 @@ references of `t_test`: 3 works, BibTeX
 }
 
 @article{hedges1981,
-  author = {Hedges},
+  author = {Hedges, L. V.},
   title = {{Distribution theory for Glass's estimator of effect size and related estimators}},
   journal = {Journal of Educational Statistics},
   year = {1981},
@@ -31,7 +31,7 @@ references of `t_test`: 3 works, BibTeX
 }
 
 @book{hedges1985,
-  author = {Hedges and Olkin},
+  author = {Hedges, L. V. and Olkin, I.},
   title = {{Statistical Methods for Meta-Analysis}},
   year = {1985},
   publisher = {Academic Press},
@@ -42,7 +42,7 @@ references of `t_test`: 3 works, BibTeX
 > cite(t_test, format: ris)
 references of `t_test`: 3 works, RIS
 TY  - JOUR
-AU  - Welch
+AU  - Welch, B. L.
 PY  - 1947
 TI  - The generalization of "Student's" problem when several different population variances are involved
 JO  - Biometrika
@@ -53,7 +53,7 @@ ID  - welch1947
 ER  - 
 
 TY  - JOUR
-AU  - Hedges
+AU  - Hedges, L. V.
 PY  - 1981
 TI  - Distribution theory for Glass's estimator of effect size and related estimators
 JO  - Journal of Educational Statistics
@@ -64,8 +64,8 @@ ID  - hedges1981
 ER  - 
 
 TY  - BOOK
-AU  - Hedges
-AU  - Olkin
+AU  - Hedges, L. V.
+AU  - Olkin, I.
 PY  - 1985
 TI  - Statistical Methods for Meta-Analysis
 PB  - Academic Press
@@ -303,7 +303,7 @@ ER  -
 > cite(adjustment_sets, format: bibtex)
 references of `adjustment_sets`: 4 works, BibTeX
 @inproceedings{shpitser2010,
-  author = {Shpitser and VanderWeele and Robins},
+  author = {Shpitser, I. and VanderWeele, T. and Robins, J. M.},
   title = {{On the validity of covariate adjustment for estimating causal effects}},
   booktitle = {Proceedings of the 26th Conference on Uncertainty in Artificial Intelligence},
   year = {2010},
@@ -311,7 +311,7 @@ references of `adjustment_sets`: 4 works, BibTeX
 }
 
 @article{perkovic2018,
-  author = {Perković and Textor and Kalisch and Maathuis},
+  author = {Perković, E. and Textor, J. and Kalisch, M. and Maathuis, M. H.},
   title = {{Complete graphical characterization and construction of adjustment sets in Markov equivalence classes of ancestral graphs}},
   journal = {Journal of Machine Learning Research},
   year = {2018},
@@ -321,7 +321,7 @@ references of `adjustment_sets`: 4 works, BibTeX
 }
 
 @inproceedings{vanderzander2014,
-  author = {{van der Zander} and Liśkiewicz and Textor},
+  author = {van der Zander, B. and Liśkiewicz, M. and Textor, J.},
   title = {{Constructing separators and adjustment sets in ancestral graphs}},
   booktitle = {Proceedings of the 30th Conference on Uncertainty in Artificial Intelligence},
   year = {2014},
@@ -329,7 +329,7 @@ references of `adjustment_sets`: 4 works, BibTeX
 }
 
 @article{textor2016,
-  author = {Textor and {van der Zander} and Gilthorpe and Liśkiewicz and Ellison},
+  author = {Textor, J. and van der Zander, B. and Gilthorpe, M. S. and Liśkiewicz, M. and Ellison, G. T. H.},
   title = {{Robust causal inference using directed acyclic graphs: the R package dagitty}},
   journal = {International Journal of Epidemiology},
   year = {2016},

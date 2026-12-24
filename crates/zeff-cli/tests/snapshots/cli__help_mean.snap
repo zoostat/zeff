@@ -85,8 +85,9 @@ ACCURACY
     function does on each. The 5 examples of this page give the same output on every target.
 
 REFERENCES
-    Neumaier (1974), Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen, ZAMM 54, 39–51.
-    Higham (2002), Accuracy and Stability of Numerical Algorithms, second edition, chapter 4.
+    Neumaier, A. (1974), Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen, ZAMM 54,
+        39–51.
+    Higham, N. J. (2002), Accuracy and Stability of Numerical Algorithms, second edition, chapter 4.
 
 SEE ALSO
     sd, summary, describe
