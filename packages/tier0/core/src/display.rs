@@ -472,8 +472,14 @@ pub struct EstimateCells {
 /// would print as zeros, `0.0000` for a coefficient of 0.000012, is written to two
 /// significant digits with its sign, and its standard error and the limits of its interval
 /// follow its decimals; below one in a million the estimate is written with an exponent,
-/// and what stands beside it at the table's decimals. A standard error or a limit that would
-/// be zeros again is given its own two digits.
+/// and what stands beside it at the table's decimals. A standard error or a limit that is
+/// not zero and would print as zeros is given its own two digits, under an estimate that
+/// shows as under one that does not (open decision #319): `(0.000)` under a coefficient of
+/// 0.022 read as no uncertainty at all, where the standard error was 0.00046. A number no
+/// larger than the rounding of the arithmetic on the largest number of its row is that
+/// rounding and nothing more, and prints as the zeros it is: the standard error of an
+/// essentially perfect fit, 3.6e-17 beside a coefficient of 5, and the end of an interval
+/// a solver finds at -2.2e-16 where it is 0.
 pub fn estimate_cells(
     value: f64,
     std_error: Option<f64>,
@@ -481,31 +487,53 @@ pub fn estimate_cells(
     decimals: usize,
 ) -> EstimateCells {
     let plain = fixed(value, decimals);
+    // The largest number of the row, for what is rounding beside it.
+    let scale = [Some(value), std_error]
+        .into_iter()
+        .flatten()
+        .chain(limits.into_iter().flat_map(|(lower, upper)| [lower, upper]))
+        .filter(|x| x.is_finite())
+        .fold(0.0_f64, |most, x| most.max(x.abs()));
+    let written = |x: f64, text: String| -> String {
+        if x.abs() <= ROUNDING * scale {
+            text
+        } else {
+            never_zeros(x, text)
+        }
+    };
     let shows =
         value == 0.0 || !value.is_finite() || plain.chars().any(|c| ('1'..='9').contains(&c));
     if shows {
+        let beside = |x: f64| written(x, fixed(x, decimals));
         return EstimateCells {
             estimate: plain,
-            std_error: std_error.map(|e| fixed(e, decimals)),
-            limits: limits.map(|(lower, upper)| (fixed(lower, decimals), fixed(upper, decimals))),
+            std_error: std_error.map(beside),
+            limits: limits.map(|(lower, upper)| (beside(lower), beside(upper))),
         };
     }
     let (estimate, taken) = two_significant(value);
     // What stands beside it: at the estimate's decimals where the estimate is written
     // plainly, and at the table's own where it has an exponent; a number that would be
     // zeros again there is given its own two digits.
-    let beside = |x: f64| -> String {
-        let text = fixed(x, taken.unwrap_or(decimals));
-        if x != 0.0 && x.is_finite() && !text.chars().any(|c| ('1'..='9').contains(&c)) {
-            two_significant(x).0
-        } else {
-            text
-        }
-    };
+    let beside = |x: f64| written(x, fixed(x, taken.unwrap_or(decimals)));
     EstimateCells {
         estimate,
         std_error: std_error.map(beside),
         limits: limits.map(|(lower, upper)| (beside(lower), beside(upper))),
+    }
+}
+
+/// The part of the largest number of a row below which a number beside it is the rounding of
+/// the arithmetic and nothing more: 64 times the spacing of Floats at one, about 1.4e-14.
+const ROUNDING: f64 = 64.0 * f64::EPSILON;
+
+/// A number as `text` writes it, or to two significant digits where it is not zero and `text`
+/// is zeros: `0.000` for 0.00046 is written `0.00046`, and `-0.000` for -0.0002 `-0.00020`.
+fn never_zeros(x: f64, text: String) -> String {
+    if x != 0.0 && x.is_finite() && !text.chars().any(|c| ('1'..='9').contains(&c)) {
+        two_significant(x).0
+    } else {
+        text
     }
 }
 
@@ -1168,6 +1196,63 @@ mod tests {
         assert_eq!(estimate_cells(0.0, Some(0.0), None, 4).estimate, "0.0000");
         // An estimate that is rounding beside a standard error of ordinary size: the
         // standard error and the limits are written as the table writes any other.
+        // A standard error or a limit too small for the decimals has two digits of its own
+        // under an estimate that shows (open decision #319), down to an exponent; one that is
+        // the rounding of the row's arithmetic prints as zeros.
+        let small = estimate_cells(0.0223, Some(0.000_455_7), Some((0.0214, 0.0232)), 3);
+        assert_eq!(small.std_error.as_deref(), Some("0.00046"));
+        assert_eq!(
+            small.limits,
+            Some(("0.021".to_string(), "0.023".to_string()))
+        );
+        let limit = estimate_cells(-0.0004, Some(0.0002), Some((-0.0007, -0.000_014)), 4);
+        assert_eq!(
+            limit.limits,
+            Some(("-0.0007".to_string(), "-0.000014".to_string()))
+        );
+        let tiny = estimate_cells(2.5, Some(3.0e-9), None, 3);
+        assert_eq!(tiny.std_error.as_deref(), Some("3.0e-9"));
+        let perfect = estimate_cells(5.0, Some(3.6e-17), Some((5.0, 5.0)), 4);
+        assert_eq!(perfect.std_error.as_deref(), Some("0.0000"));
+        let solver = estimate_cells(-2.0, None, Some((-4.0, -2.2e-16)), 3);
+        assert_eq!(
+            solver.limits,
+            Some(("-4.000".to_string(), "0.000".to_string()))
+        );
+        // A one-sided interval: its infinite end is no part of the row's size, so the other
+        // end keeps its two digits.
+        let one_sided = estimate_cells(0.0012, None, Some((0.0002, f64::INFINITY)), 3);
+        assert_eq!(
+            one_sided.limits,
+            Some(("0.00020".to_string(), "Inf".to_string()))
+        );
+        // The standard error is part of the row's size: beside a standard error of 1, a
+        // limit of 1e-15 is its rounding.
+        let wide = estimate_cells(0.0005, Some(1.0), Some((1e-15, 0.001)), 3);
+        assert_eq!(wide.limits.unwrap().0, "0.000");
+        assert_eq!(
+            estimate_cells(0.0005, None, Some((1e-15, 0.001)), 3)
+                .limits
+                .unwrap()
+                .0,
+            "1.0e-15"
+        );
+        // At the edge: 64 times the spacing of Floats at one, of the largest number.
+        let edge = 64.0 * f64::EPSILON * 4.0;
+        assert_eq!(
+            estimate_cells(-2.0, None, Some((-4.0, edge)), 3)
+                .limits
+                .unwrap()
+                .1,
+            "0.000"
+        );
+        assert_ne!(
+            estimate_cells(-2.0, None, Some((-4.0, edge * 1.01)), 3)
+                .limits
+                .unwrap()
+                .1,
+            "0.000"
+        );
         let noise = estimate_cells(-3.1e-7, Some(0.043), Some((-0.0842, 0.0842)), 4);
         assert_eq!(noise.estimate, "-3.1e-7");
         assert_eq!(noise.std_error.as_deref(), Some("0.0430"));

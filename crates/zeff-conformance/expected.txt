@@ -116,7 +116,7 @@ regress/clustered/stdout 2984be14fa5e3499
 regress/clustered/stderr 87dd24d632bfd4d4
 regress/weighted/stdout 8d65b5a8f8ed1c2c
 regress/weighted/stderr 0379ea182b39c370
-regress/fe/stdout a7d243a59efc4392
+regress/fe/stdout e31933ed8bc0ce49
 regress/fe/stderr 78a97e49bae3d223
 regress/event/stdout 45d78d67aa748a09
 regress/event/stderr 193c97e59fc200c0
@@ -130,11 +130,11 @@ models/ivreg/stdout 73391860afd1c7fe
 models/ivreg/stderr 5a7884a4310d86d2
 models/instruments_checked/stdout 5540232b24a3a712
 models/instruments_checked/stderr 05604b5644852025
-models/glm/stdout e7264f95a42123d6
+models/glm/stdout 313028156f7bcd4a
 models/glm/stderr 4323efeb84564aa8
 models/glm_checked/stdout cbf29ce484222325
 models/glm_checked/stderr 871778f3121da7e5
-models/margins/stdout 924f837b4157c065
+models/margins/stdout 58a6820ca47b75ea
 models/margins/stderr 44d1baed462ab058
 control/check/stdout cbf29ce484222325
 control/check/stderr 78f09813226bf7ad
@@ -146,7 +146,7 @@ control/modules/stdout 3ee7113f7493d4a6
 control/modules/stderr cbf29ce484222325
 control/methods/stdout bd5a7e82a01b4bb2
 control/methods/stderr cbf29ce484222325
-control/share_missing/stdout 9947d744465ced2e
+control/share_missing/stdout 28ed7c8e0c9828d0
 control/share_missing/stderr cbf29ce484222325
 control/attempt/stdout d96f524fdd0fe239
 control/attempt/stderr 4756d7f085aa3b72
@@ -446,7 +446,7 @@ results/print_15/result.json 67187017503aabed
 results/print_15/table-0.arrow fec0372cc39997cb
 results/print_16/result.json 3b8c2b86e2171b81
 results/print_16/table-0.arrow 1e0b9708bc9e98fa
-results/print_16/table-1.arrow c8e1c2badf369133
+results/print_16/table-1.arrow 09da86d4abb1fa93
 results/print_16/state.json cd6af77334b8986f
 results/print_16/state-0.arrow 1427e79a7129a795
 results/print_16/state-1.arrow ce7fd7a33974a595
@@ -921,24 +921,24 @@ simulation/stderr cbf29ce484222325
 simulation/exit_code a8c7f832281a39c5
 # simulation/exit_code bits 0000000000000000
 simulation/results e9199e0909432ff2
-regression/stdout a342bb7d8308a02e
+regression/stdout 5c87b47e28bb33cc
 regression/stderr 808c2f789507082a
 regression/exit_code a8c7f832281a39c5
 # regression/exit_code bits 0000000000000000
-regression/results 8edff943d26a114f
+regression/results 7dff151fd923f8d1
 regression/output/model5.tex aea927aa4ccfeeb7
-regression/output/table1.docx 11f869de63d45d80
-regression/output/table1.tex 846128cf7eaa3da6
-user_functions/stdout 6305de7216f6833b
+regression/output/table1.docx 5df408e9bb7902ac
+regression/output/table1.tex e2a0d9a9cd32497e
+user_functions/stdout 444cb27952c56c58
 user_functions/stderr da23624f3fce3dc2
 user_functions/exit_code a8c7f832281a39c5
 # user_functions/exit_code bits 0000000000000000
-user_functions/results 19c8bbd5afa16516
-panel/stdout b6d5a28f89a04cb6
+user_functions/results 9c3480b42987c237
+panel/stdout 7062f797007534d6
 panel/stderr 6feabcdcdf04d301
 panel/exit_code a8c7f832281a39c5
 # panel/exit_code bits 0000000000000000
-panel/results 83e24319d9821532
+panel/results a2db2480861175d2
 panel/output/industry_year.csv 4a627b56e0a02c82
 plots/stdout b93cb5b4d9e7990b
 plots/stderr 2938742938bd87f3

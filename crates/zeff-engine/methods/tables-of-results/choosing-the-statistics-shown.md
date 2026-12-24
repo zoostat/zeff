@@ -27,15 +27,15 @@ again, not by editing a document.
 >     stars: false,
 >     labels: {educ: "Years of schooling"},
 > )
-                             (1)         (2)
-  (intercept)              2.46        1.90
-                          (0.02)      (0.02)
-  Years of schooling       0.05        0.08
-                          (0.00)      (0.00)
-  exper                                0.02
-                                      (0.00)
-  female                              -0.13
-                                      (0.01)
+                           (1)        (2)
+  (intercept)            2.46       1.90
+                        (0.02)     (0.02)
+  Years of schooling     0.05       0.08
+                        (0.0014)   (0.0014)
+  exper                             0.02
+                                   (0.00045)
+  female                           -0.13
+                                   (0.01)
   ──────────────────────────────────────────
   SEs                  classical   classical
   N                       18,201      18,179

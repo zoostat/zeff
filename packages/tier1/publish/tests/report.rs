@@ -55,7 +55,9 @@ fn the_numbers_are_the_fits_rounded_as_r_gives_them() {
         panic!("not a table");
     };
     let headings: Vec<&str> = t.columns.iter().map(|(h, _)| h.as_str()).collect();
-    assert_eq!(headings, ["", "(1)  ", "(2)  "]);
+    // The standard error of `exper^2`, `(0.000050)`, runs three decimals past the column's,
+    // so the headings hang three places further, to keep the decimal points one under another.
+    assert_eq!(headings, ["", "(1)     ", "(2)     "]);
     let terms: Vec<&str> = a["terms"].as_array().unwrap().iter().map(text).collect();
     assert_eq!(t.rows.len(), 2 * terms.len() + 5);
     // For the validation record: every cell below is R's figure, rounded as the table rounds,
@@ -68,9 +70,11 @@ fn the_numbers_are_the_fits_rounded_as_r_gives_them() {
         for (k, case) in [a, b].iter().enumerate() {
             let column = &case["columns"][*term];
             let star = stars(number(&column["p_value"]));
+            // Each cell is compared without the room a column makes on its right so that its
+            // decimal points stand one under another; that room is asserted below.
             assert_eq!(
-                estimates[k + 1],
-                format!("{}{star:<3}", fixed(number(&column["estimate"]), 3)),
+                estimates[k + 1].trim_end(),
+                format!("{}{star}", fixed(number(&column["estimate"]), 3)),
                 "{term} ({})",
                 k + 1
             );
@@ -79,20 +83,36 @@ fn the_numbers_are_the_fits_rounded_as_r_gives_them() {
                     "({}) {term}: the estimate at three decimals, with its stars",
                     k + 1
                 ),
-                &estimates[k + 1],
-                &format!("{}{star:<3}", fixed(number(&column["estimate"]), 3)),
+                estimates[k + 1].trim_end(),
+                &format!("{}{star}", fixed(number(&column["estimate"]), 3)),
             );
+            // R's standard error at three decimals, or at two significant digits where three
+            // decimals give zeros (open decision #319): that of `exper^2`, 0.0000504, was
+            // printed `(0.000)` until release 0.11.0.
+            let error = shown_error(number(&column["std_error"]), 3);
             assert_eq!(
-                errors[k + 1],
-                format!("({})  ", fixed(number(&column["std_error"]), 3)),
+                errors[k + 1].trim_end(),
+                format!("({error})"),
                 "{term} ({})",
                 k + 1
             );
             record.same(
-                &format!("({}) {term}: the standard error at three decimals", k + 1),
-                &errors[k + 1],
-                &format!("({})  ", fixed(number(&column["std_error"]), 3)),
+                &format!(
+                    "({}) {term}: the standard error at three decimals, or two significant digits where those are zeros",
+                    k + 1
+                ),
+                errors[k + 1].trim_end(),
+                &format!("({error})"),
             );
+        }
+    }
+    // The decimal points of a column one under another: in every cell of a term, as many
+    // characters stand after the point, the column's room included.
+    for k in 1..=2 {
+        let after = |cell: &str| cell.chars().count() - cell.find('.').unwrap() - 1;
+        let want = after(&t.rows[0][k]);
+        for row in &t.rows[..2 * terms.len()] {
+            assert_eq!(after(&row[k]), want, "{row:?}");
         }
     }
     let base = 2 * terms.len();
@@ -155,6 +175,49 @@ fn the_stars_and_the_standard_error_labels() {
     edge.edge("a p-value of exactly 0.05", "no star");
     edge.edge("a p-value of exactly 0.01", "one star");
     edge.edge("a p-value of exactly 0.001", "two stars");
+}
+
+/// A standard error as a table of estimates shows R's figure (open decision #319): at
+/// `decimals` decimals, or, where those are zeros and the figure is not zero, at two
+/// significant digits, the decimals that takes counted from the figure itself.
+fn shown_error(se: f64, decimals: usize) -> String {
+    let plain = fixed(se, decimals);
+    if se == 0.0 || plain.chars().any(|c| ('1'..='9').contains(&c)) {
+        return plain;
+    }
+    let first = -se.abs().log10().floor() as usize;
+    format!("{se:.*}", first + 1)
+}
+
+#[test]
+fn a_standard_error_too_small_for_the_decimals_is_never_zeros() {
+    // R 4.6.0, `sqrt(diag(sandwich::vcovHC(lm(log(wage) ~ educ + exper, wages), type =
+    // "HC1")))` and `sqrt(diag(vcov(lm(log(wage) ~ educ + exper + female, wages))))`, run
+    // for this test: the standard errors of `exper` are 0.000455695 and 0.000451384, which
+    // `signif(, 2)` gives as 0.00046 and 0.00045. The owner's example of open decision #319.
+    assert_eq!(shown_error(0.000_455_694_984_607_216_4, 3), "0.00046");
+    assert_eq!(shown_error(0.000_451_384_318_259_963, 3), "0.00045");
+    assert_eq!(shown_error(0.0014, 3), "0.001");
+    let out = printed(
+        "let wages = dataset(wages)\nlet m1 = wages.reg(log(wage) ~ educ + exper, se: robust)\nlet m2 = wages.reg(log(wage) ~ educ + exper + female)\nreport([m1, m2])\n",
+        &[],
+    );
+    let lines: Vec<&str> = out.lines().collect();
+    let at = lines
+        .iter()
+        .position(|l| l.trim_start().starts_with("exper "))
+        .unwrap();
+    assert_eq!(lines[at], "  exper          0.022***      0.022***");
+    // The two digits, and the decimal points one under another: the parenthesis of a shorter
+    // standard error stands two places in from the column's right edge.
+    assert_eq!(lines[at + 1], "                (0.00046)     (0.00045)");
+    assert_eq!(lines[at - 1], "                (0.001)       (0.001)");
+    assert_eq!(lines[at + 3], "                              (0.006)");
+    let point = |line: &str, k: usize| line.match_indices('.').nth(k).unwrap().0;
+    for k in 0..2 {
+        assert_eq!(point(lines[at], k), point(lines[at + 1], k));
+        assert_eq!(point(lines[at - 1], k), point(lines[at + 1], k));
+    }
 }
 
 // ----- the printed layout and every message, through the engine -----

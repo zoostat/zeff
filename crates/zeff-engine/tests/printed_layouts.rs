@@ -51,12 +51,14 @@ fn a_coefficient_too_small_for_its_decimals_prints_by_significant_digits() {
         stdout.contains("0.596***") && stdout.contains("(0.013)"),
         "{stdout}"
     );
-    // And so is its standard error, zeros or not: only a coefficient printed as zeros moves.
+    // Its standard error is never zeros either (open decision #319, release 0.11.0): under a
+    // coefficient that shows, one that would print as `(0.000)` has two digits of its own.
+    // R 4.6.0 gives 0.000451384 for the standard error of `exper`, `signif(, 2)` 0.00045.
     let (code, stdout, stderr) =
         go("let wages = dataset(wages)\nreport([wages.reg(log(wage) ~ educ + exper + female)])\n");
     assert_eq!(code, 0, "{stderr}");
     assert!(
-        stdout.contains("0.022***") && stdout.contains("(0.000)"),
+        stdout.contains("0.022***") && stdout.contains("(0.00045)") && !stdout.contains("(0.000)"),
         "{stdout}"
     );
     // A coefficient that is exactly zero is `0.000`: there are no digits to show.
@@ -65,6 +67,23 @@ fn a_coefficient_too_small_for_its_decimals_prints_by_significant_digits() {
     );
     assert_eq!(code, 0, "{stderr}");
     assert!(stdout.contains("1.000"), "{stdout}");
+}
+
+/// A limit of an interval that is not zero is never printed as zeros either (open decision
+/// #319): in the fit's own table, at four decimals, the upper limit for `exper^3` was
+/// `0.0000`. R 4.6.0, `confint(lm(log(wage) ~ exper + I(exper^2) + I(exper^3) + I(exper^4) +
+/// I(exper^5), wages))`, run for this test: -7.020697525e-04 to -1.406872556e-05, which
+/// `signif(, 2)` gives as -0.00070 and -0.000014.
+#[test]
+fn a_limit_too_small_for_its_decimals_prints_by_significant_digits() {
+    let (code, stdout, stderr) =
+        go("dataset(wages).reg(log(wage) ~ exper + exper^2 + exper^3 + exper^4 + exper^5)\n");
+    assert_eq!(code, 0, "{stderr}");
+    let row = stdout
+        .lines()
+        .find(|l| l.trim_start().starts_with("exper^3 "))
+        .unwrap();
+    assert!(row.ends_with("[-0.0007, -0.000014]"), "{row}");
 }
 
 // ----- 2. labels on the parts of an interaction -----

@@ -1,6 +1,5 @@
 ---
 source: crates/zeff-engine/tests/script_tests.rs
-assertion_line: 359
 expression: "format!(\"{}{}---- output/table_iv.tex\\n{}\", outcome.output.stdout,\noutcome.output.stderr, String::from_utf8(table).unwrap())"
 ---
 first stage: educ ~ exper + exper^2 + black + nearc4, fe: region
@@ -30,16 +29,16 @@ note: 13 values of libcrd14 read as NA: 13 empty cells (line 3)
 % 
 \begin{tabular}{lrr}
 \toprule
- & (1)   & (2)   \\
+ & (1)     & (2)     \\
 \midrule
-exper & 0.088*** & 0.148*** \\
- & (0.007)   & (0.019)   \\
-exper\textasciicircum{}2 & -0.002*** & -0.003*** \\
- & (0.000)   & (0.000)   \\
-black & -0.183*** & -0.052    \\
- & (0.019)   & (0.043)   \\
-educ & 0.079*** & 0.225*** \\
- & (0.004)   & (0.043)   \\
+exper & 0.088***   & 0.148***   \\
+ & (0.007)     & (0.019)     \\
+exper\textasciicircum{}2 & -0.002***   & -0.003***   \\
+ & (0.00032)   & (0.00044)   \\
+black & -0.183***   & -0.052      \\
+ & (0.019)     & (0.043)     \\
+educ & 0.079***   & 0.225***   \\
+ & (0.004)     & (0.043)     \\
 \midrule
 Fixed effects & region & region \\
 Instruments &  & nearc4 \\

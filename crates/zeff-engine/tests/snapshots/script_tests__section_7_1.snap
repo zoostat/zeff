@@ -106,12 +106,12 @@ frame: 4 rows × 9 variables
   exper            0.043***         0.042***
                   (0.002)          (0.003)
   exper^2         -0.001***        -0.001***
-                  (0.000)          (0.000)
-  ──────────────────────────────────────────
-  Fixed effects        none       firm, year
-  SEs                robust     cluster firm
-  N                  18,179           18,179
-  R²                  0.192   0.164 (within)
+                  (0.000050)       (0.000080)
+  ─────────────────────────────────────────────
+  Fixed effects           none       firm, year
+  SEs                   robust     cluster firm
+  N                     18,179           18,179
+  R²                     0.192   0.164 (within)
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 note: data/counties.csv read as CSV: 160 rows × 5 variables, types guessed. CSV carries no labels, value labels or categories (line 15)

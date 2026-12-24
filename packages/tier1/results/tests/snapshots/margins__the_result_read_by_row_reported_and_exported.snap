@@ -34,17 +34,17 @@ report([m.margins([exper, female], at: {industry: "Mining", exper: [5, 20]})], s
 report([m.margins()], stats: [n_obs, r_squared, aic])
 let t = wages.add(twice = educ * 2).reg(log(wage) ~ educ + twice + female)
 report([t, t.margins([educ, twice, female])]) ===
-                                       (1)         (2)
+                                       (1)            (2)
   (intercept)                       1.639***
                                    (0.029)
-  educ                              0.076***    0.076***
-                                   (0.001)     (0.001)
-  exper                             0.042***    0.022***
-                                   (0.002)     (0.000)
+  educ                              0.076***       0.076***
+                                   (0.001)        (0.001)
+  exper                             0.042***       0.022***
+                                   (0.002)        (0.00044)
   exper^2                          -0.001***
-                                   (0.000)
-  female                           -0.132***   -0.132***
-                                   (0.006)     (0.006)
+                                   (0.000049)
+  female                           -0.132***      -0.132***
+                                   (0.006)        (0.006)
   industry=Mining                   0.150***
                                    (0.032)
   industry=Utilities                0.187***
@@ -67,10 +67,10 @@ report([t, t.margins([educ, twice, female])]) ===
                                    (0.021)
   industry=Public administration    0.238***
                                    (0.021)
-  ──────────────────────────────────────────────────────
-  SEs                                 robust      robust
-  N                                   18,179      18,179
-  R²                                   0.227
+  ───────────────────────────────────────────────────────────
+  SEs                                    robust        robust
+  N                                      18,179        18,179
+  R²                                      0.227
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) margins: m, average marginal effects

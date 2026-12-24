@@ -46,7 +46,10 @@ given, as section 3.8 of the Language Reference says. R² keeps three decimals, 
 and N is a count. A coefficient that is not zero and would print as zeros at those decimals,
 `0.000***`, is written to two significant digits with its sign, `-0.00048`, and its standard
 error to the same decimals. Below one in a million both are written with an exponent,
-`2.4e-9`. The stars are `*` below 0.05, `**` below 0.01 and `***` below 0.001, and
+`2.4e-9`. A standard error that is not zero and would still print as zeros is written to two
+significant digits too, `(0.00046)` under a coefficient of `0.022`, since `(0.000)` reads as
+no uncertainty at all. The column then makes room on its right, so that its decimal points
+stay one under another. The stars are `*` below 0.05, `**` below 0.01 and `***` below 0.001, and
 hang to the right of the estimates so that the numbers align on their decimal points. The
 footer carries the legend, then every note and statistical warning a fit raised (a dropped
 term, few clusters, an observation that drives a coefficient), numbered as the fit's column is.
@@ -110,21 +113,21 @@ export, reg, summary, estimates
 > let m1 = wages.reg(log(wage) ~ educ + exper + female)
 > let m2 = wages.reg(log(wage) ~ educ + exper + exper^2 + female, se: robust)
 > report([m1, m2])
-                    (1)         (2)
-  (intercept)    1.900***    1.787***
-                (0.022)     (0.023)
-  educ           0.076***    0.076***
-                (0.001)     (0.001)
-  exper          0.022***    0.042***
-                (0.000)     (0.002)
-  female        -0.133***   -0.132***
-                (0.006)     (0.006)
-  exper^2                   -0.001***
-                            (0.000)
-  ───────────────────────────────────
-  SEs           classical      robust
-  N                18,179      18,179
-  R²                0.203       0.210
+                    (1)           (2)
+  (intercept)    1.900***      1.787***
+                (0.022)       (0.023)
+  educ           0.076***      0.076***
+                (0.001)       (0.001)
+  exper          0.022***      0.042***
+                (0.00045)     (0.002)
+  female        -0.133***     -0.132***
+                (0.006)       (0.006)
+  exper^2                     -0.001***
+                              (0.000049)
+  ────────────────────────────────────────
+  SEs             classical         robust
+  N                  18,179         18,179
+  R²                  0.203          0.210
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 
@@ -137,14 +140,14 @@ export, reg, summary, estimates
   educ             0.076***         0.074***
                   (0.001)          (0.001)
   exper            0.022***         0.020***
-                  (0.000)          (0.000)
+                  (0.00045)        (0.00049)
   female          -0.133***        -0.133***
                   (0.006)          (0.006)
-  ──────────────────────────────────────────
-  Fixed effects        none   industry, year
-  SEs             classical        classical
-  N                  18,179           18,179
-  R²                  0.203   0.178 (within)
+  ────────────────────────────────────────────
+  Fixed effects          none   industry, year
+  SEs               classical        classical
+  N                    18,179           18,179
+  R²                    0.203   0.178 (within)
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 
@@ -157,36 +160,36 @@ export, reg, summary, estimates
 > )
 Table 1
 
-                           (1)         (2)
-  (intercept)           1.900***    1.787***
-                       (0.022)     (0.023)
-  Years of schooling    0.076***    0.076***
-                       (0.001)     (0.001)
-  exper                 0.022***    0.042***
-                       (0.000)     (0.002)
-  female               -0.133***   -0.132***
-                       (0.006)     (0.006)
-  exper^2                          -0.001***
-                                   (0.000)
-  ──────────────────────────────────────────
-  SEs                  classical      robust
-  N                       18,179      18,179
-  R²                       0.203       0.210
-  AIC                    21137.5     20968.9
+                           (1)           (2)
+  (intercept)           1.900***      1.787***
+                       (0.022)       (0.023)
+  Years of schooling    0.076***      0.076***
+                       (0.001)       (0.001)
+  exper                 0.022***      0.042***
+                       (0.00045)     (0.002)
+  female               -0.133***     -0.132***
+                       (0.006)       (0.006)
+  exper^2                            -0.001***
+                                     (0.000049)
+  ───────────────────────────────────────────────
+  SEs                    classical         robust
+  N                         18,179         18,179
+  R²                         0.203          0.210
+  AIC                      21137.5        20968.9
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 
 // Two decimals and no stars.
 > report(fits: [m1, m2], digits: 2, stars: false)
-                      (1)      (2)
-  (intercept)       1.90     1.79
-                   (0.02)   (0.02)
-  educ              0.08     0.08
-                   (0.00)   (0.00)
-  exper             0.02     0.04
-                   (0.00)   (0.00)
-  female           -0.13    -0.13
-                   (0.01)   (0.01)
+                   (1)         (2)
+  (intercept)    1.90        1.79
+                (0.02)      (0.02)
+  educ           0.08        0.08
+                (0.0014)    (0.0014)
+  exper          0.02        0.04
+                (0.00045)   (0.0015)
+  female        -0.13       -0.13
+                (0.01)      (0.01)
   exper^2                   -0.00066
                             (0.00005)
   ───────────────────────────────────

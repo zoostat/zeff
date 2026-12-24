@@ -29,17 +29,17 @@ summary: by age_group
 (3) note: not directly comparable with (2): (2) explains hours, (3) explains union
 (3) note: 18,390 rows, against 18,355 in (2): 35 rows have NA in hours, which only (2) holds
 0
-                    (1)              (2)         (3)
-  (intercept)    1.832***         1.832***    1.980***
-                (0.022)          (0.041)     (0.029)
-  educ           0.076***         0.076***    0.072***
-                (0.001)          (0.003)     (0.002)
-  exper          0.022***         0.022***    0.018***
-                (0.000)          (0.001)     (0.001)
-  ────────────────────────────────────────────────────
-  SEs              robust   cluster worker      robust
-  N                18,179           18,179      11,176
-  R²                0.184            0.184       0.147
+                    (1)                (2)         (3)
+  (intercept)    1.832***           1.832***    1.980***
+                (0.022)            (0.041)     (0.029)
+  educ           0.076***           0.076***    0.072***
+                (0.001)            (0.003)     (0.002)
+  exper          0.022***           0.022***    0.018***
+                (0.00046)          (0.001)     (0.001)
+  ──────────────────────────────────────────────────────
+  SEs                robust   cluster worker      robust
+  N                  18,179           18,179      11,176
+  R²                  0.184            0.184       0.147
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) note: 33 of the 3,911 clusters hold one observation

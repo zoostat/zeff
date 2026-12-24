@@ -81,17 +81,17 @@ Table 1. The wage equation with and without fixed effects
   exper            0.042***         0.040***       0.041***
                   (0.002)          (0.003)        (0.003)
   exper2          -0.001***        -0.001***      -0.001***
-                  (0.000)          (0.000)        (0.000)
+                  (0.000049)       (0.000083)     (0.000080)
   female          -0.132***        -0.132***      -0.035
                   (0.006)          (0.012)        (0.070)
   educ:female                                     -0.007
                                                   (0.005)
-  ─────────────────────────────────────────────────────────
-  Fixed effects        none   industry, year     firm, year
-  SEs                robust   cluster worker   cluster firm
-  N                  18,179           18,179         18,179
-  R²                  0.210            0.234          0.293
-  R² within                            0.186          0.183
+  ────────────────────────────────────────────────────────────
+  Fixed effects           none   industry, year     firm, year
+  SEs                   robust   cluster worker   cluster firm
+  N                     18,179           18,179         18,179
+  R²                     0.210            0.234          0.293
+  R² within                               0.186          0.183
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) note: 33 of the 3,911 clusters hold one observation

@@ -414,14 +414,14 @@ adjusted_within: 0.1862666
   exper            0.042***         0.040***
                   (0.002)          (0.003)
   exper^2         -0.001***        -0.001***
-                  (0.000)          (0.000)
+                  (0.000049)       (0.000083)
   female          -0.132***        -0.132***
                   (0.006)          (0.012)
-  ──────────────────────────────────────────
-  Fixed effects        none   industry, year
-  SEs                robust   cluster worker
-  N                  18,179           18,179
-  R²                  0.210   0.186 (within)
+  ─────────────────────────────────────────────
+  Fixed effects           none   industry, year
+  SEs                   robust   cluster worker
+  N                     18,179           18,179
+  R²                     0.210   0.186 (within)
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) note: 33 of the 3,911 clusters hold one observation
@@ -433,15 +433,15 @@ adjusted_within: 0.1862666
   exper            0.042***         0.040***
                   (0.002)          (0.003)
   exper^2         -0.001***        -0.001***
-                  (0.000)          (0.000)
+                  (0.000049)       (0.000083)
   female          -0.132***        -0.132***
                   (0.006)          (0.012)
-  ──────────────────────────────────────────
-  Fixed effects        none   industry, year
-  SEs                robust   cluster worker
-  N                  18,179           18,179
-  R²                  0.210            0.234
-  R² within                            0.186
+  ─────────────────────────────────────────────
+  Fixed effects           none   industry, year
+  SEs                   robust   cluster worker
+  N                     18,179           18,179
+  R²                     0.210            0.234
+  R² within                               0.186
 
 * p < 0.05, ** p < 0.01, *** p < 0.001
 (2) note: 33 of the 3,911 clusters hold one observation

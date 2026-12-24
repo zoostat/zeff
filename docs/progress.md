@@ -164,4 +164,12 @@ Step 55 was split into 55a, 55a2, 55b, 55c and 55d. At 55a item 1 of open decisi
 
 **For the owner.** Nothing to decide now. #451 lists what is yours to change: text in a list without quotes, or quoted only where needed, and whether a record's field of text should be quoted too. For the release notes: every printed list changes its layout, so the stored outputs of a user's project change; a test that read a list one item to a line reads it in brackets. Still open: #449, #447, #446, #445, #444, #439, #440, #441.
 
-**Next.** Step 55c, `[function]` (model 2 · high): a standard error or a limit that is not zero never printed as zeros (#319).
+## 24 December 2026, release 0.11.0, step 55c: a standard error or a limit never printed as zeros
+
+**Done.** Open decision #319, option A: a standard error or a limit of an interval that is not zero and would print as zeros is written to two significant digits, `(0.00046)` under `0.022***` in the owner's example, in every table of estimates, since all of them take their cells from one place. The columns make room so that the decimal points stay one under another. Section 3.8's row of a result (logged) and the page of `report` say so.
+
+**Green.** Format, both lints, the full routine (4,242 tests in 499 programs; the validation record: 286 functions, no gap), the house style, the grammar check, the browser side. Held to R 4.6.0 at the digits shown: the standard errors of `exper` in the owner's two fits (0.00046 robust, 0.00045 classical), those of `exper^2` in the reference fits (0.000049 and 0.000050), and a limit of `-0.000014` in a polynomial fit. A fault trial of 13 planted faults, every one caught after two cases were added. Fourteen snapshots, five help examples, three method pages, three sample projects and thirteen conformance cases changed, each read: only figures that printed as zeros, and the room their columns make.
+
+**For the owner.** Nothing to decide now. Two points in #319 are yours to change: a figure no larger than the arithmetic's rounding of its row (about 1.4e-14 of its largest number) still prints as zeros, so an essentially perfect fit keeps `0.0000` where R prints `2.2e-16`; and `report(digits: 2)` writes a standard error of 0.0014 as `(0.0014)`, not `(0.00)`. For the release notes: every `report` with a squared term or a very precise coefficient changes its stored output. Still open: #449, #447, #446, #445, #444, #439, #440, #441.
+
+**Next.** Step 55d, `[function]` (model 2 · high): small values and whole numbers in `summary` and `aggregate` (#334, item 3; #307).
