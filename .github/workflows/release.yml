@@ -209,8 +209,10 @@ jobs:
   # section 2.4, item 5; release 0.9.0, step 24): on a clean machine of each of the four kinds,
   # with nothing of the build on it, the archive is unpacked by hand as a user unpacks it; its
   # launcher refuses a copy of the archive with one byte changed (Z0711) and installs the
-  # archive itself; and the installed engine proves itself against the published results
-  # (`zeff selftest`). Nothing is published unless every one of these passes.
+  # archive itself; the installed engine proves itself against the published results
+  # (`zeff selftest`); and, from release 0.11.0 (step 68a), a replication package of each sample
+  # project, made by the installed engine, verifies as identical (`zeff export replication`,
+  # then `zeff verify`). Nothing is published unless every one of these passes.
   install-check:
     name: installation check (${{ matrix.name }})
     needs: sign
@@ -274,7 +276,7 @@ jobs:
           fi
           cat refused.txt
           grep -q '^error\[Z0711\]' refused.txt
-          grep -q 'nothing was unpacked' refused.txt
+          grep -q 'Nothing was unpacked' refused.txt
           "$LAUNCHER" engine list | grep -q 'no engine is installed'
 
       - name: Fetch the signature another key made
@@ -308,6 +310,32 @@ jobs:
           "$LAUNCHER" selftest
           "$LAUNCHER" doctor || true
           "$LAUNCHER" doctor | grep -q 'conformant, '
+
+      # The sample projects alone are taken from the repository: nothing of the build.
+      - name: Check out the sample projects
+        uses: actions/checkout@v4
+        with:
+          path: source
+          sparse-checkout: samples
+
+      - name: A replication package of every sample verifies as identical (zeff verify)
+        run: |
+          mkdir trip
+          count=0
+          for sample in source/samples/*/; do
+            name=$(basename "$sample")
+            cp -R "$sample" "trip/$name"
+            (cd "trip/$name" && "$LAUNCHER" run > /dev/null 2> run.txt) || { cat "trip/$name/run.txt"; exit 1; }
+            (cd "trip/$name" && "$LAUNCHER" export replication > /dev/null)
+            mkdir "trip/$name-elsewhere"
+            cp "trip/$name/replication.zip" "trip/$name-elsewhere/"
+            (cd "trip/$name-elsewhere" && "$LAUNCHER" verify replication.zip > verdict.txt) || { cat "trip/$name-elsewhere/verdict.txt"; exit 1; }
+            verdict=$(head -n 1 "trip/$name-elsewhere/verdict.txt")
+            echo "$name: $verdict"
+            [ "$verdict" = "identical" ]
+            count=$((count + 1))
+          done
+          [ "$count" -ge 12 ]
 
   publish:
     name: attach to the release

@@ -69,6 +69,9 @@
 #                an entry's header, which the zip reader makes whatever is asked, a fresh run
 #                in a working folder that holds nothing an earlier run kept, and keys for the
 #                statements of one script run twice, which pair the same by their places
+# The scheduled run of 21 December 2026 (50787812973) left two of the random-number stream's
+# state, written at step 27c of release 0.11.0 and read at step 68a: one has its test, and the
+# two halves of a seed joined by `|`, which share no bit, are recorded as an identity.
 kernel/zeff-kernels/src/demean.rs	delete ! in without_singletons	2	hang
 kernel/zeff-kernels/src/demean.rs	replace && with || in demean	1	earlier
 kernel/zeff-kernels/src/demean.rs	replace < with <= in demean	4	earlier
@@ -770,3 +773,4 @@ kernel/zeff-zip/src/lib.rs	replace read::ZipReadOptions<'a>::enforce_header_cons
 crates/zeff-engine/src/verify.rs	delete field result_keys from struct RunOptions expression in verify	1	idle
 crates/zeff-engine/src/verify.rs	delete field fresh from struct RunOptions expression in verify	1	idle
 crates/zeff-engine/src/verify.rs	replace match guard !differences.is_empty() with true in verify	1	fence
+kernel/zeff-numeric/src/random.rs	replace | with ^ in Stream::state	1	identity

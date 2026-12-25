@@ -49,6 +49,59 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   `type:` cuts at these quantiles. The quantile under `weights:` compares exactly, with no
   allowance. Type 7, the default, is R's to the bit. One rule for the eight types is proposed for
   0.12.0 (open decision #446). (Since 0.2.0; found at 0.11.0.)
+- **A damaged Arrow file can end the engine in a browser.** On a computer a file of Arrow that
+  is not as the format says is refused as damaged (Z0612), a stop inside the Arrow crate among
+  the refusals. The engine built for the browser cannot catch such a stop: it ends, and the page
+  starts it again. Parquet files and workbooks are read there by the readers' file, whose stop
+  the engine does catch, and an Arrow file is not. No result is wrong. The browser's engine
+  reads Arrow files through the readers' file from 0.12.0 (open decision #454). (Since 0.11.0,
+  the release that reads Arrow files. Found by the new fuzz target.)
+- **A project function's declared types are not held to a value the checker could not type.**
+  The checker holds an argument to its parameter's type wherever it knows the argument's type. A
+  column read by name from a frame whose variables are not known before the run, a field of a
+  record and an item of a list are not known, and nothing holds them when the script runs:
+  `fn f(x: Column<Float>) -> Column<Float> { x }` given a column of text gives it back. Where the
+  body computes with the value the script stops inside the body, at the first operator that
+  meets it, and not at the call. No wrong number was found. A check at the function's boundary
+  is proposed for 0.12.0 (open decision #439). (Since 0.5.0; found at 0.11.0.)
+- **An Int joined with a Float in a list, an `if` or a `case` stays an Int.** `[3000000, 2.5]`
+  is a `List<Float>` to the checker and its first item an Int to the engine, so
+  `xs[1] * xs[1] * xs[1]` stops with an Int overflow (Z0211) where section 3.7 gives a Float. A
+  column made of the same list is a `Column<Float>`, rightly, and a `List<Float>` parameter of a
+  project function holds Floats. No wrong number was found. Written `3000000.0`, the item is a
+  Float. The rule of section 3.7 at every join is proposed for 0.12.0 (open decision #440).
+  (Since 0.1.0; found at 0.11.0.)
+- **An estimator written as a project function is told its outcome twice.** Handed
+  `union ~ educ + exper`, a function can fit the same terms on a working outcome with
+  `with_outcome`, and cannot read which variable the outcome is, so its caller names it beside
+  the formula: `wages.logit_fit(union ~ educ + exper, y: union)`. `f.outcome()` is proposed for
+  0.12.0 (open decision #441). (Since 0.11.0.)
+- **`anova` under `type: 3` does not warn of a Bool in an interaction, nor of a labelled code of
+  three or more values.** A variable with value labels and two values that enters a type 3
+  interaction as a number is warned of from this release (W0513). A Bool, which enters as 1 and
+  0, is not: in `productivity ~ region * trained` the F of `region` is then the test among the
+  untrained alone. A labelled code of three or more values enters as one slope under every type,
+  which the column of degrees of freedom shows. Each table is that of the model as written.
+  `category(to(trained, Str))` and `category(band)` give the tables of the groups. The warning
+  for both is proposed for 0.12.0 (open decision #447). (Since 0.7.0; found at 0.11.0.)
+- **`describe([wage, hours])` groups by the two variables and does not describe them.**
+  `describe` has one argument beside the frame, `by:`, and a list written without a name is
+  given to it, where `summary([wage, hours])` summarises the two. On the shipped wages it prints
+  some 200,000 lines. `select([wage, hours]).describe()` describes the two. From 0.12.0
+  `describe` takes the variables first, as `summary` does (open decision #436, decided by the
+  owner). (Since 0.1.0; found at 0.11.0.)
+- **`suggest_kinds` reads a code of two values other than 0 and 1, and a short scale, as
+  measurements.** It suggests yes / no for the values 0 and 1 alone. Two groups coded 1 and 2,
+  as `group` of `sleep` read from its CSV file, an item answered 1 to 5, and a number of a site
+  come out as measurements. It suggests and never applies, so nothing changes unseen. Two whole
+  values as a code of two groups come at 0.12.0 (open decision #438, decided by the owner).
+  (Since 0.11.0.)
+- **The two groups of the dataset `sleep` carry Student's headings, which are mistaken.** The
+  groups are labelled `dextro-hyoscyamine` and `laevo-hyoscyamine`, as Student printed them in
+  1908. Senn and Richardson (1994) show that the two columns are laevo-hyoscyamine and
+  laevo-hyoscine. The figures are right, and the page of the dataset says so from this release.
+  What the labels should be is open (open decision #434, deadline 0.15.0). (Since 0.2.0; found
+  at 0.11.0.)
 
 ## As of 0.10.0
 

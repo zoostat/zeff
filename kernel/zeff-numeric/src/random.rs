@@ -168,6 +168,18 @@ mod tests {
         assert_eq!(Stream::from_state([1, 0, u64::MAX, 0, 0]), None);
         assert_eq!(Stream::from_state([1, 0, 0, 1 << 40, 0]), None);
         assert_eq!(Stream::from_state([1, 0, 0, 0, u64::MAX]), None);
+        // The blocks of a stream are numbered in 32 bits. A stream standing anywhere in the
+        // last block is a stream, and the word after that block belongs to none.
+        let last = 4 * u64::from(u32::MAX);
+        for position in [last + 1, last + 4] {
+            let state = [7, 2, 1, 3, position];
+            let stream = Stream::from_state(state).expect("a state in the last block");
+            assert_eq!(stream.state(), state);
+        }
+        assert_eq!(Stream::from_state([7, 2, 1, 3, last + 5]), None);
+        // The seed is kept whole, its two halves side by side.
+        let seed = 0xFFFF_FFFF_0000_0001;
+        assert_eq!(Stream::for_call(seed, 0, 0, 0).state()[0], seed);
     }
 
     /// The known-answer vectors of the Random123 library (kat_vectors, philox4x32-10).
