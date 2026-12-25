@@ -102,6 +102,37 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   laevo-hyoscine. The figures are right, and the page of the dataset says so from this release.
   What the labels should be is open (open decision #434, deadline 0.15.0). (Since 0.2.0; found
   at 0.11.0.)
+- **What the new readers and writers do not take.** Each refuses by name what it cannot read
+  whole, and none reads a part of a file as the whole. `import` refuses a Parquet file that is
+  encrypted or packed with LZO, a workbook protected by a password, a Stata file of version 120 or
+  121, a column of an Arrow type Zeff has no type for (Z0613), a file packed twice, and a zip
+  archive packed by another method than deflate. Of a Stata file its notes, its sort order and its
+  time stamp are not read, and a note says so. A file is unpacked up to a fifth of the memory
+  budget, or 4.3 GB without one. `save` writes CSV, TSV, Parquet, Arrow, Stata and Excel files;
+  OpenDocument, JSON and fixed-width files are read and not written. A Parquet file is written
+  packed with gzip, since no packer of zstd in Rust did better (open decision #406). SPSS and SAS
+  files come at 0.12.0. (Since 0.11.0; by design and by the build order.)
+- **A date of a workbook that is no day of the calendar is read as `NA`, where R reads a date.**
+  A cell shown as a date whose number is below zero, or past 31 December 9999, the last day of
+  the calendar of the language, is read as `NA`, with a note that counts such cells, as Excel
+  shows such a cell as no date. R's `readxl` reads a moment past the year 9999. One cell of the
+  reference workbooks differs from R for this reason, and the test lists it (open decision #453).
+  (Since 0.11.0; by decision.)
+- **In a browser the large readers come apart from the engine.** The readers of Parquet files, of
+  Arrow files packed with zstd and of workbooks are a second file of the same build, fetched the
+  first time such a file is put into a project, and a script that imports one before they have
+  arrived is told so (Z0723). The writers of Parquet and Excel files are in that file too. The
+  full help pages and the sample datasets are files of the same build as well, fetched after the
+  start, and a script that asks for a dataset before it has arrived is told so (Z0721). On a
+  computer nothing is fetched. (Since 0.11.0; by design, for the size of what a browser loads,
+  risk R4.)
+- **The readers are held to R and Python, not to the programs that own the formats.** Excel and
+  OpenDocument workbooks are held to `readxl`, `writexl`, `openxlsx` and `readODS`, Parquet and
+  Arrow files to R's `arrow` and to `pyarrow`, Stata files to `haven` and `foreign`, JSON to
+  `jsonlite`. No file written by Excel itself or by Stata itself stands in the reference library:
+  neither program is where the references are made. The value labels of Stata files of versions
+  102 to 105 are read by the format's own description, since no program at hand writes them.
+  (Since 0.11.0.)
 
 ## As of 0.10.0
 
@@ -174,12 +205,14 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   is counted by its rows while its `N` shows the weighted count. Exported to LaTeX the notes are
   sentences; in Word and Typst they keep their codes and backticks (open decisions #188, #297 and
   #335). (Since 0.10.0.)
-- **`cite` gives what the help pages held, and no more.** No reference carries a DOI yet, and some
-  carry family names without initials. `cite(m)` reads `m` as the name of a function and is refused:
+- **`cite` gives what the help pages held, and no more.** No reference carries a DOI yet.
+  `cite(m)` reads `m` as the name of a function and is refused:
   a fit is cited by `m.cite()`. Only `reg` ties a cited work to the option that uses it. Zeff's own
-  reference has no DOI until its archive is linked, and the command `zeff cite` is of 0.11.0.
+  reference has no DOI until its archive is linked.
   `export` writes `.bib` and `.ris` from a table of `cite` alone, and named values to a `.typ` file
-  alone, a number at seven significant digits (six until 0.11.0). (Since 0.10.0.)
+  alone, a number at seven significant digits (six until 0.11.0). (Since 0.10.0. At 0.11.0 the 92
+  works that named authors by family name alone were given their initials, and the command
+  `zeff cite` came: see "Resolved at 0.11.0".)
 - **The theme `screen` is new, and three things of its design are not drawn.** Lines have no round
   ends or joins, the whiskers of a box no caps, and the point of a coefficient is not larger than
   another (open decision #364). Its dark form is `screen`'s alone: `mode: dark` with `journal`,
@@ -192,8 +225,9 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   2^53 (9,007,199,254,740,992), the largest count that is exact, is refused by every function that
   takes weights. `wilcoxon_test` and `kruskal_test` write every row out and refuse weights that
   stand for more than ten million rows, naming `t_test` and `anova`; Fisher's test of a 2 × 2 table
-  refuses beyond a million tables. The bound of the rank tests is lifted at 0.11.0, with ranks taken
-  from the counts (open decision #318). (Since 0.10.0; before it, see "Resolved at 0.10.0".)
+  refuses beyond a million tables. The bound of the rank tests is lifted at 0.13.0, with ranks taken
+  from the counts (open decision #318; planned for 0.11.0 and moved by the owner on 13 December
+  2026). (Since 0.10.0; before it, see "Resolved at 0.10.0".)
 - **`glm` on a nearly singular design is held to a thousandth.** Where the estimates cancel in a
   design with a condition number near 7e10, they agree with the exact answer to 7.2e-5 at worst,
   wider than the 1e-4 of their class allows for; R meets the design no better. The validation record
@@ -220,13 +254,19 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   messages, `n_distinct` counts `NA` as a value, and the like). A standard error printed as
   `(0.000)` and an interval that seems to touch nought (#319), the width of East Asian text in a
   table (#334), six messages of `import` (#326) and the ties of `round` (#338) stay as they are.
-  None is a wrong figure; each is taken at 0.11.0. (Since 0.10.0 and before.)
+  None is a wrong figure. Each was planned for 0.11.0. Done there: the standard error and the limit
+  never printed as zeros (#319), the messages of `import` (#326) and the page of `round`, which
+  keeps its rule and names C and Python as its model (#338, #418). Moved to 0.12.0 by the owner on
+  13 December 2026: the thirteen wordings of the samples' readers (#369), the twenty-six small ones
+  (#374) and the width of East Asian text (#334, items 4 to 7). (Since 0.10.0 and before.)
 - **Four things of the language and its help.** A block whose value begins with a minus sign, `{
   -1.0 }`, is refused (Z0305; open decision #273, for 0.11.0). `y ~ .` builds no formula of every
   other variable (#292). `facet(by: wage)` on a variable of many values draws a panel for each and
   can run for minutes; a refusal above 200 panels is proposed for 0.11.0 (#314). And hover and F1 in
   an editor do not use the chooser that `zeff help` prints for a name of two functions (#215).
-  (Since 0.10.0 and before.)
+  (Since 0.10.0 and before. At 0.11.0 the first and the third were done: a value that begins with
+  a minus sign is read directly after its `{`, and a plot of more than 200 panels is refused
+  (Z0423). `y ~ .` moved to 0.13.0.)
 
 ## As of 0.9.0
 
@@ -341,7 +381,8 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   0.9.0 to 0.11.0, and run with readers he chooses on an alpha of Zemp Lite that carries a
   newer engine, so that every script's output can be seen. The sheet of ten scripts and its
   key are ready. Until it is run, that a script reads as it computes is the project's own
-  judgement. (Since 0.8.0; to be run at 0.11.0.)
+  judgement. It was not run at 0.11.0 either: on 13 December 2026, at the opening of that release,
+  the owner moved it to 0.14.0 (open decision #230). (Since 0.8.0; to be run at 0.14.0.)
 
 ## As of 0.8.0
 
@@ -455,8 +496,9 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   the subscript digits are there) is drawn as an empty box; the note that names it is made with
   the drawing and is not yet shown to the reader (open decision #374). (Since 0.7.0; the two faces
   since 0.10.0, open
-  decisions #222 and #234; italic by open decision #119, after 1.0; wider coverage with the
-  fetch store of 0.11.0.)
+  decisions #222 and #234; italic by open decision #119, after 1.0. Wider coverage, by the fonts
+  of other scripts fetched on first use that section 7.6 of the Language Reference names, was
+  expected here at 0.11.0 and is not built: it comes with `fetch`, at 1.1, open decision #455.)
 - **A figure file is plain.** SVG: the text is drawn as outlines, so a dense figure is large
   (0.85 to 3 MB for 18,201 points) and has no title or description for a screen reader. PDF:
   version 1.4, one page, each face embedded whole (a small figure is about 35 kB; 91 kB until 0.9.0), no tagging.
@@ -552,7 +594,8 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 - **`save` writes CSV and TSV only.** Parquet, Arrow, Stata, Excel and JSON are refused with
   Z0716, which names 0.11.0, the release of the reader and writer interface (SPSS 1.1); an
   opaque column is refused with the advice to drop it. What is written reads back bit for bit.
-  (Since 0.6.0; by the build order.)
+  (Since 0.6.0; by the build order. From 0.11.0 `save` writes Parquet, Arrow, Stata and Excel
+  files too: see "Resolved at 0.11.0".)
 - **Under several effects in `fe:` a fit has no leverage.** `se: hc2` and `se: hc3` are refused
   (Z0410), `influence` is refused (Z0304) and W1006 is not judged, because an observation's
   leverage in the full design cannot be had from the columns with two or more effects projected
@@ -643,7 +686,8 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   Reference: Z0507 (`event`'s `ref:`), Z0601 and Z0602 (the panel declaration and the panel
   functions), Z0609, Z0610 and Z0611 (`append`, `to_long`, `to_wide`), W0210 (`bin`) and W0701
   (a data root's file changed since the last run). W0701 compares hashes kept in the project's
-  cache, which stand in for the run record until 0.11.0. (Since 0.6.0.)
+  cache, which stand in for the run record until 0.11.0. (Since 0.6.0. The run record of
+  0.11.0, version 1, keeps the hash of every file a run read and wrote.)
 
 ## As of 0.5.0
 
@@ -690,7 +734,8 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   of zero or of the wrong sign (Z0418), where R counts down by itself; `drop_missing` names its
   variables, the whole frame being `[first..last]`. (Since 0.5.0; by design.)
 - **`iterate` prints its number of passes as a note** under the result, since no run record keeps
-  it before 0.11.0. (Since 0.5.0.)
+  it before 0.11.0. (Since 0.5.0. At 0.11.0 the note stays where `done:` is given. Without
+  `done:`, which is new, the passes are exactly `max:` and nothing is said.)
 
 ## As of 0.4.0
 
@@ -815,10 +860,14 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   fixed width, Excel, OpenDocument, Parquet and Arrow, Stata and JSON at 0.11.0; SPSS, SAS, R and
   HTML tables at 1.1; local databases after 1.1. The `zeff:` data root holds the two shipped
   datasets as CSV and Arrow IPC; their Parquet copies arrive with the reader and writer of 0.11.0.
-  (Since 0.1.0; the formats narrowed at 0.2.0; the releases corrected at 0.3.0.)
+  (Since 0.1.0; the formats narrowed at 0.2.0; the releases corrected at 0.3.0. From 0.11.0
+  `import` reads the formats named for it: see "Resolved at 0.11.0". No Parquet copy of a
+  dataset is shipped: `dataset(wages).save("wages.parquet")` writes one. SPSS and SAS files are
+  now of 0.12.0, R's own files after 1.0, and no release is planned to read a web page.)
 - **The console's `:undo` re-runs the whole session** without its last statement, so a long
   session with large imports takes a moment to undo; the result cache that makes it immediate is
-  0.11.0. (Since 0.2.0.)
+  0.11.0. (Since 0.2.0. The result cache of 0.11.0 serves `zeff run`, an interface that keeps the
+  last run, and the browser. The console does not use it yet, and `:undo` is as it was.)
 - **The build a browser loads is 2.5 MB compressed** (2,535 kB with Brotli, 3,659 kB with gzip,
   13.4 MB before compression), measured from 0.7.0 on the engine's worker build, which is what
   an interface loads; until 0.6.0 the measure was the conformance build's (1.65 MB at 0.6.0,
@@ -1031,6 +1080,46 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   0.3.0 to 0.10.0; found at step 50a of 0.11.0.) Below a probability of about 1e-150 the search
   gave the place it had reached. No function of the engine asked for it there, so no result was
   affected. It arrives now, by the search in logarithms on the mirrored tail (step 50c).
+- **`import` read delimited text only, and `save` wrote CSV and TSV only.** (Since 0.1.0 and
+  0.6.0; by the build order.) `import` now reads Arrow and Feather files, Parquet files, Excel and
+  OpenDocument workbooks, Stata files of versions 102 to 119, JSON and JSON Lines, fixed-width
+  text, and any of them packed with gzip or as a zip archive. A file whose bytes are of another
+  kind than its name says is refused by its real kind (Z0612) and never read as text. `save`
+  writes Parquet, Arrow, Stata and Excel files. A column of lists, of records or of bytes is kept
+  in an Arrow file. What each does not take is under "As of 0.11.0".
+- **The record of a run was provisional.** (Since 0.6.0.) The run record is of version 1: the
+  seeds, the clock's readings, every file read and written with its hash, each statement's result
+  hash, every message with those silenced and the reason, each pass of a loop, and the most memory
+  held. `zeff runs` lists, shows and compares runs, `zeff run --replay` gives the clock's readings
+  of the last run again, `zeff export replication` packs a project and `zeff verify` runs a
+  package again and compares.
+- **A script could write over its own inputs.** (Since 0.1.0; open decision #231.) A script
+  writes into `output/` and the folders `zeff.toml` declares writable, and nowhere else. A file a
+  run has read is not overwritten (Z0718), `.zeff/` is not read (Z0719), and a data root that
+  opens the whole disk, the home folder or the project is refused (Z0720).
+- **Calls that ended in an internal error.** `map`, `filter` or `reduce` given a value that is
+  no function, as `map(xs, k)` after `let k = 3`, stopped the run with an internal error (from
+  0.7.0). It is refused at the check (Z0401). Two runs that started together could each try to
+  make `output/`, and the second stopped with Z0707. Each now takes the folder the other made.
+- **Advice and messages that were not right, none of them a figure.** W0213 of `reliability`
+  named the items to reverse by each item's correlation with the others, which on a scale of one
+  strong item and several weak ones named the wrong items: it names the items whose loading on
+  the first principal component is negative, as `psych` does, and following the advice once
+  leaves nothing to advise (#329). `plot` on a result of `margins`, `confusion`, `calibration` or
+  `reliability` called the result a test and sent the user to `reg`. A refused argument of a
+  call was followed by a second error about the call's result, and the run showed the second.
+  `fit.check` did not name a path that a regressor opens when the regressor is a mediator too.
+  A note raised by a step inside a project function was printed under the call, as if the
+  script had such a step: it is kept in the record under the function's name and not printed
+  (#284). The pages of `coef` and its
+  kin read as if `educ:female` could be written bare. Six help pages said of R, Stata or SPSS
+  what the program does not do, the ties of `round` among them (#418).
+- **A printed figure that read as nought.** (Open decisions #319, #334 and #307.) A standard
+  error or a limit that is not nought is never printed as zeros: it is written to two significant
+  digits, `(0.000050)`. So is a small value in `summary` and `aggregate`. The least and the
+  greatest of a variable of whole numbers print whole in `summary`.
+- **92 of the 173 works the functions cite named their authors by family name alone** (since
+  0.10.0; #418). Each has its initials, and `zeff cite` writes the references of a project.
 
 ## Resolved at 0.10.0
 
