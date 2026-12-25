@@ -2681,3 +2681,7 @@ Three corrections found while the fuzz targets of the readers and of a package's
 ## 25 December 2026 — zeff_open_decisions.md, #455, new (release 0.11.0, step 68c)
 
 A new entry of the register, raised while the known-issues list was brought up to date for the release. Section 7.6 of the Language Reference says that text in non-Latin scripts in a figure uses fonts fetched on first use, and names no release. The known-issues list had expected them at 0.11.0, which built no store of fetched files. #455 places them at 1.1, with `fetch` and the datasets fetched on first use, by the recommended option. No normative text changes.
+
+## 25 December 2026 — zeff_open_decisions.md: Zemp Lite's version at the foot, loading the newest version, and an unchanged Scratch project removed (#456, new; #433 amended)
+
+The owner found, in his own Chrome after Zemp Lite 0.4.1, no version at the foot, no notice of a newer version, and the Scratch project still listed, which a private window did not show. The site was found to serve 0.4.1; inside a project the version stands in the top bar, and the Scratch project of 0.4 is kept as its user's by #433, point 4. At his word ("Record all three") #456 records three changes for Zemp Lite 0.5: the version at the foot of every screen; **Load the newest version** in Settings, which touches the app's own copies and never a project; and a Scratch project with nothing of its user's in it removed at the first start of 0.5. #433 gains a paragraph and its row a clause saying that point 4 is so amended. No normative text changed.
