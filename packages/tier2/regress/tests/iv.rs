@@ -2279,6 +2279,95 @@ fn the_joint_variance_names_a_lost_square_by_its_place_in_one_stage() {
     .unwrap_or_else(|e| panic!("{e}"));
 }
 
+/// Two first stages on one design, the second of a regressor near 1e-149 on instruments near
+/// 1e-147: the products of an instrument and that stage's residuals have lost their digits, so
+/// no robust variance of the two stages together can be formed. The refusal names the place
+/// among one stage's columns, as that stage's own variance does, whichever stage comes first
+/// (release 0.11.0, step 68b: a survivor of the weekly mutation run).
+#[test]
+fn the_joint_variance_names_scores_too_small_by_their_place_in_one_stage() {
+    let t = small();
+    let column = |name: &str| -> Vec<f64> {
+        t.column(name)
+            .unwrap()
+            .as_floats()
+            .unwrap()
+            .flatten()
+            .collect()
+    };
+    let scaled =
+        |name: &str, by: f64| -> Vec<f64> { column(name).iter().map(|v| v * by).collect() };
+    let q: Vec<f64> = column("x")
+        .iter()
+        .zip(column("z2"))
+        .map(|(x, z)| x * z * 1e-149)
+        .collect();
+    let u = table(vec![
+        ("y", column("y")),
+        ("x", column("x")),
+        ("q", q),
+        ("w", column("w")),
+        ("z1", scaled("z1", 1e-147)),
+        ("z2", scaled("z2", 1e-147)),
+    ]);
+    in_context(
+        &u,
+        &model("y ~ w + x + q", "x + q", "z1 + z2"),
+        |ctx, fit, _| {
+            let stages = fit.first_stages(ctx)?;
+            assert_eq!(stages.len(), 2);
+            let fits: Vec<&zeff_results::estimator::Fitted> =
+                stages.iter().map(|s| &s.fitted).collect();
+            assert!(fits[0].residuals_count() && fits[1].residuals_count());
+            let bread = Ols.bread(&stages[0].fitted);
+            let k = stages[0].fitted.kept.len();
+            let together = |kind: Kind, order: [usize; 2]| {
+                zeff_results::variance::joint_variance(
+                    kind,
+                    &Ols,
+                    &stages[0].design,
+                    &[fits[order[0]], fits[order[1]]],
+                    &bread,
+                    None,
+                    0,
+                )
+                .map(|_| ())
+            };
+            // The classical variance needs no such product, and is given.
+            assert_eq!(together(Kind::Classical, [0, 1]), Ok(()));
+            for kind in [Kind::Hc1, Kind::Hc2, Kind::Hc3] {
+                let own = |stage: usize| {
+                    zeff_results::variance::variance(
+                        kind,
+                        &Ols,
+                        &stages[stage].design,
+                        &stages[stage].fitted,
+                        &bread,
+                        None,
+                        0,
+                    )
+                    .map(|_| ())
+                };
+                assert_eq!(own(0), Ok(()), "{kind:?}");
+                let lost = own(1).expect_err("scores that have lost their digits");
+                let VarianceError::ScoresVanished(at) = lost else {
+                    panic!("{kind:?}: {lost:?}");
+                };
+                assert!(at < k, "{kind:?}: {at}");
+                for order in [[0, 1], [1, 0]] {
+                    assert_eq!(
+                        together(kind, order),
+                        Err(lost.clone()),
+                        "{kind:?}, {order:?}"
+                    );
+                }
+            }
+            Ok(())
+        },
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+}
+
 fn super_fit(table: &Table, asked: &Model<'_>) -> (TwoStage, Vec<String>) {
     fit(table, asked).unwrap_or_else(|e| panic!("{e}"))
 }

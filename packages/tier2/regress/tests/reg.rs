@@ -1701,6 +1701,135 @@ fn an_outcome_too_small_against_its_regressors_is_refused() {
     );
 }
 
+/// The variance layer's refusals under clustered standard errors, which the tests of step 52a
+/// reached under the other kinds alone (release 0.11.0, step 68b: survivors of the weekly
+/// mutation run). Scores that have lost their digits are refused in the words of the kind asked
+/// for. A standard error whose square no number holds is refused as one, at either end. The
+/// level of a category that holds one observation has a standard error of nought exactly,
+/// which is not a lost one.
+#[test]
+fn clustered_standard_errors_are_refused_or_nought_as_the_robust_ones_are() {
+    let base: [(f64, f64); 12] = [
+        (1.0, 0.5),
+        (2.5, 1.0),
+        (2.0, 1.5),
+        (4.5, 2.0),
+        (4.0, 2.5),
+        (6.5, 3.0),
+        (6.0, 3.5),
+        (8.5, 4.0),
+        (8.0, 4.5),
+        (10.5, 5.0),
+        (10.0, 5.5),
+        (12.5, 6.5),
+    ];
+    let framed = |by_y: f64, by_x: f64| {
+        table(vec![
+            (
+                "y",
+                floats(&base.iter().map(|v| v.0 * by_y).collect::<Vec<_>>()),
+            ),
+            (
+                "x",
+                floats(&base.iter().map(|v| v.1 * by_x).collect::<Vec<_>>()),
+            ),
+            (
+                "g",
+                floats(&(0..base.len()).map(|i| (i % 4) as f64).collect::<Vec<_>>()),
+            ),
+        ])
+    };
+    let kinds = [
+        (
+            Options {
+                se: Some("robust"),
+                ..Options::default()
+            },
+            "robust",
+        ),
+        (
+            Options {
+                se: Some("hc2"),
+                ..Options::default()
+            },
+            "robust",
+        ),
+        (
+            Options {
+                se: Some("hc3"),
+                ..Options::default()
+            },
+            "robust",
+        ),
+        (
+            Options {
+                cluster: Some("g"),
+                ..Options::default()
+            },
+            "clustered",
+        ),
+    ];
+    // An outcome near 1e-150 beside a regressor near 1e-145: their products are near 1e-295.
+    fit_with(&framed(1e-150, 1e-145), "y ~ x", &Options::default()).expect("classical");
+    for (options, word) in &kinds {
+        let refused = fit_with(&framed(1e-150, 1e-145), "y ~ x", options).expect_err("refused");
+        assert!(
+            refused.contains(&format!(
+                "error[Z0803]: `x` times the residuals is too small to compute with (below 1.6e-291 in size), so no {word} standard error can be formed"
+            )),
+            "{word}: {refused}"
+        );
+    }
+    // A standard error is as the outcome over its regressor: near 1e160 and near 1e-160 here,
+    // with squares beyond either end.
+    for (by_y, by_x, which) in [
+        (1e140, 1e-20, "too large to compute with (above 1.8e308)"),
+        (1e-140, 1e20, "too small to compute with (below 2.2e-308)"),
+    ] {
+        for (options, word) in &kinds {
+            let refused = fit_with(&framed(by_y, by_x), "y ~ x", options).expect_err("refused");
+            assert!(
+                refused.contains(&format!(
+                    "error[Z0803]: the standard error of `x` has a square {which}"
+                )),
+                "{word}, {by_y:e}: {refused}"
+            );
+            assert!(!refused.contains("Z9001"), "{word}, {by_y:e}: {refused}");
+        }
+    }
+    // Three levels in columns that do not overlap, the last with one observation: its residual
+    // is nought, so no score stands beside its estimate and its standard error is nought.
+    // (`hc2` and `hc3` refuse such an observation for its leverage of one.)
+    let level = |which: usize| -> Vec<f64> {
+        (0..base.len())
+            .map(|i| {
+                let at = if i == 11 { 2 } else { i % 2 };
+                if at == which { 1.0 } else { 0.0 }
+            })
+            .collect()
+    };
+    let levels = table(vec![
+        ("y", floats(&base.iter().map(|v| v.0).collect::<Vec<_>>())),
+        ("a", floats(&level(0))),
+        ("b", floats(&level(1))),
+        ("c", floats(&level(2))),
+        (
+            "g",
+            floats(&(0..base.len()).map(|i| (i % 4) as f64).collect::<Vec<_>>()),
+        ),
+    ]);
+    for (options, word) in [&kinds[0], &kinds[3]] {
+        let (fit, _) = fit_with(&levels, "y ~ a + b + c - 1", options)
+            .unwrap_or_else(|e| panic!("{word}: {e}"));
+        assert_eq!(fit.std_errors[2], 0.0, "{word}: {:?}", fit.std_errors);
+        assert!(
+            fit.std_errors[..2].iter().all(|s| *s > 0.0),
+            "{word}: {:?}",
+            fit.std_errors
+        );
+    }
+}
+
 /// The boundary of that rule belongs to the accepted side: an estimate of exactly the smallest
 /// normal number, 2.2250738585072014e-308, is a normal number that computes fully, and the fit
 /// is accepted. Two rows of that outcome on a constant regressor without an intercept give the

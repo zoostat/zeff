@@ -72,6 +72,23 @@
 # The scheduled run of 21 December 2026 (50787812973) left two of the random-number stream's
 # state, written at step 27c of release 0.11.0 and read at step 68a: one has its test, and the
 # two halves of a seed joined by `|`, which share no bit, are recorded as an identity.
+# The weekly run on the code of release 0.11.0 (51695811277, 25 December 2026, on `01bbe1d5`)
+# is read under the same keys at step 68b (docs/decisions.md). The incomplete beta function and
+# its inverse were written anew at steps 50a to 50c and mended at step 68b, and their survivors
+# are those of the numeric kernel's 24 shards on the mended code (51730741223, on `f8ab110e`):
+# comparisons at a value never met exactly, the start and the slope of a search that a bracket
+# holds, the finishing steps of the inverse and their stopping rule, two guards of those steps
+# that the next line repeats, the choice between two continued fractions that give the same
+# value (a test of the corner where they part is owed with open decision #444), and two loops
+# that never end. Each of the inverse's was planted by hand and its roots compared with the
+# unmutated ones at 464 places, second parameters to 1e100: three units in the last place at
+# most. The lines of the continued fraction as it was before, and of a routine that is gone,
+# are struck.
+# Of the results package the same run left four that are recorded, in the variance layer's
+# refusals of step 52a: whether the variance was divided by degrees of freedom, at as many
+# parameters as observations, which the fit refuses first; the shortcut past a scaling by
+# powers of two, which is exact; the size of the outcome from the fitted value less the
+# residual; and R's rule for an exact fit at its bound. Six more have tests (step 68b).
 kernel/zeff-kernels/src/demean.rs	delete ! in without_singletons	2	hang
 kernel/zeff-kernels/src/demean.rs	replace && with || in demean	1	earlier
 kernel/zeff-kernels/src/demean.rs	replace < with <= in demean	4	earlier
@@ -151,69 +168,92 @@ kernel/zeff-numeric/src/order.rs	replace + with - in quantile	1	earlier
 kernel/zeff-numeric/src/order.rs	replace < with <= in quantile	1	earlier
 kernel/zeff-numeric/src/order.rs	replace > with >= in weighted_sum	1	earlier
 kernel/zeff-numeric/src/special.rs	delete - in normal_quantile	2	hang
+kernel/zeff-numeric/src/special.rs	delete - in upper_tail_root_in_logs	1	margin
 kernel/zeff-numeric/src/special.rs	replace != with == in newton_with_bracket	2	earlier
 kernel/zeff-numeric/src/special.rs	replace && with || in incomplete_beta_inverse	1	earlier
+kernel/zeff-numeric/src/special.rs	replace && with || in incomplete_beta_inverse	1	fence
+kernel/zeff-numeric/src/special.rs	replace && with || in incomplete_beta_inverse	1	margin
 kernel/zeff-numeric/src/special.rs	replace && with || in lower_tail_root_in_logs	2	fence
 kernel/zeff-numeric/src/special.rs	replace && with || in newton_with_bracket	6	earlier
+kernel/zeff-numeric/src/special.rs	replace * with + in beta_below_the_mean	1	margin
+kernel/zeff-numeric/src/special.rs	replace * with + in incomplete_beta_inverse	3	margin
 kernel/zeff-numeric/src/special.rs	replace * with + in lower_tail_root_in_logs	3	margin
 kernel/zeff-numeric/src/special.rs	replace * with + in newton_with_bracket	1	earlier
 kernel/zeff-numeric/src/special.rs	replace * with + in normal_quantile	2	hang
+kernel/zeff-numeric/src/special.rs	replace * with + in upper_tail_root_in_logs	1	margin
+kernel/zeff-numeric/src/special.rs	replace * with / in beta_below_the_mean	1	margin
+kernel/zeff-numeric/src/special.rs	replace * with / in incomplete_beta_inverse	3	margin
 kernel/zeff-numeric/src/special.rs	replace * with / in lower_tail_root_in_logs	4	margin
 kernel/zeff-numeric/src/special.rs	replace * with / in newton_with_bracket	1	earlier
 kernel/zeff-numeric/src/special.rs	replace * with / in normal_quantile	1	hang
 kernel/zeff-numeric/src/special.rs	replace * with / in stirling_remainder	1	hang
 kernel/zeff-numeric/src/special.rs	replace *= with /= in stirling_remainder	1	hang
-kernel/zeff-numeric/src/special.rs	replace + with * in incomplete_beta_inverse	2	margin
+kernel/zeff-numeric/src/special.rs	replace + with * in beta_below_the_mean	2	margin
+kernel/zeff-numeric/src/special.rs	replace + with * in incomplete_beta_inverse	4	margin
 kernel/zeff-numeric/src/special.rs	replace + with * in incomplete_gamma	1	edge
 kernel/zeff-numeric/src/special.rs	replace + with * in incomplete_gamma_inverse	2	margin
 kernel/zeff-numeric/src/special.rs	replace + with * in lower_tail_root_in_logs	1	margin
 kernel/zeff-numeric/src/special.rs	replace + with * in newton_with_bracket	1	earlier
+kernel/zeff-numeric/src/special.rs	replace + with - in beta_below_the_mean	1	margin
 kernel/zeff-numeric/src/special.rs	replace + with - in incomplete_beta_inverse	2	earlier
-kernel/zeff-numeric/src/special.rs	replace + with - in incomplete_beta_inverse	2	margin
+kernel/zeff-numeric/src/special.rs	replace + with - in incomplete_beta_inverse	3	margin
 kernel/zeff-numeric/src/special.rs	replace + with - in incomplete_gamma	1	edge
 kernel/zeff-numeric/src/special.rs	replace + with - in incomplete_gamma_inverse	2	margin
 kernel/zeff-numeric/src/special.rs	replace + with - in lower_tail_root_in_logs	1	margin
 kernel/zeff-numeric/src/special.rs	replace + with - in newton_with_bracket	2	earlier
 kernel/zeff-numeric/src/special.rs	replace + with - in normal_quantile	1	hang
 kernel/zeff-numeric/src/special.rs	replace += with *= in choose	1	hang
+kernel/zeff-numeric/src/special.rs	replace - with + in beta_below_the_mean	1	margin
 kernel/zeff-numeric/src/special.rs	replace - with + in newton_with_bracket	1	earlier
 kernel/zeff-numeric/src/special.rs	replace - with / in newton_with_bracket	1	earlier
 kernel/zeff-numeric/src/special.rs	replace - with / in normal_quantile	1	hang
-kernel/zeff-numeric/src/special.rs	replace / with % in incomplete_beta_inverse	1	margin
+kernel/zeff-numeric/src/special.rs	replace -= with += in log_excess	1	hang
+kernel/zeff-numeric/src/special.rs	replace -= with /= in log_excess	1	hang
+kernel/zeff-numeric/src/special.rs	replace / with % in incomplete_beta_inverse	2	margin
 kernel/zeff-numeric/src/special.rs	replace / with % in incomplete_gamma_inverse	1	margin
 kernel/zeff-numeric/src/special.rs	replace / with % in normal_quantile	1	hang
-kernel/zeff-numeric/src/special.rs	replace / with * in incomplete_beta_inverse	1	margin
+kernel/zeff-numeric/src/special.rs	replace / with % in upper_tail_root_in_logs	2	margin
+kernel/zeff-numeric/src/special.rs	replace / with * in incomplete_beta_inverse	2	margin
 kernel/zeff-numeric/src/special.rs	replace / with * in incomplete_gamma_inverse	1	margin
 kernel/zeff-numeric/src/special.rs	replace / with * in normal_quantile	1	hang
 kernel/zeff-numeric/src/special.rs	replace / with * in stirling_remainder	1	hang
-kernel/zeff-numeric/src/special.rs	replace < with <= in beta_fraction	6	earlier
+kernel/zeff-numeric/src/special.rs	replace / with * in upper_tail_root_in_logs	2	margin
+kernel/zeff-numeric/src/special.rs	replace < with <= in beta_below_the_mean	1	edge
 kernel/zeff-numeric/src/special.rs	replace < with <= in deviance	1	earlier
 kernel/zeff-numeric/src/special.rs	replace < with <= in gamma	1	earlier
 kernel/zeff-numeric/src/special.rs	replace < with <= in incomplete_beta_inverse	4	earlier
+kernel/zeff-numeric/src/special.rs	replace < with <= in incomplete_beta_inverse	2	edge
 kernel/zeff-numeric/src/special.rs	replace < with <= in incomplete_gamma	1	edge
 kernel/zeff-numeric/src/special.rs	replace < with <= in incomplete_gamma	4	earlier
 kernel/zeff-numeric/src/special.rs	replace < with <= in incomplete_gamma_inverse	1	earlier
 kernel/zeff-numeric/src/special.rs	replace < with <= in log_beta	1	earlier
+kernel/zeff-numeric/src/special.rs	replace < with <= in log_excess	1	edge
+kernel/zeff-numeric/src/special.rs	replace < with <= in log_scaled	1	edge
 kernel/zeff-numeric/src/special.rs	replace < with <= in lower_tail_root_in_logs	1	fence
 kernel/zeff-numeric/src/special.rs	replace < with <= in lower_tail_root_in_logs	2	edge
 kernel/zeff-numeric/src/special.rs	replace < with <= in newton_with_bracket	1	earlier
 kernel/zeff-numeric/src/special.rs	replace < with <= in normal_quantile	1	earlier
-kernel/zeff-numeric/src/special.rs	replace < with == in beta_fraction	5	earlier
 kernel/zeff-numeric/src/special.rs	replace < with == in gamma	1	earlier
 kernel/zeff-numeric/src/special.rs	replace < with == in incomplete_gamma	2	earlier
 kernel/zeff-numeric/src/special.rs	replace <= with > in choose	1	hang
+kernel/zeff-numeric/src/special.rs	replace <= with > in incomplete_beta_inverse	1	margin
 kernel/zeff-numeric/src/special.rs	replace <= with > in lower_tail_root_in_logs	1	margin
 kernel/zeff-numeric/src/special.rs	replace == with != in normal_quantile	1	hang
+kernel/zeff-numeric/src/special.rs	replace > with < in upper_tail_root_in_logs	1	margin
 kernel/zeff-numeric/src/special.rs	replace > with == in choose	1	earlier
-kernel/zeff-numeric/src/special.rs	replace > with >= in beta_prefix	2	earlier
+kernel/zeff-numeric/src/special.rs	replace > with == in upper_tail_root_in_logs	1	margin
+kernel/zeff-numeric/src/special.rs	replace > with >= in beta_exponent	2	edge
 kernel/zeff-numeric/src/special.rs	replace > with >= in choose	1	earlier
 kernel/zeff-numeric/src/special.rs	replace > with >= in gamma	1	earlier
 kernel/zeff-numeric/src/special.rs	replace > with >= in incomplete_beta_inverse	2	earlier
+kernel/zeff-numeric/src/special.rs	replace > with >= in incomplete_beta_inverse	2	fence
 kernel/zeff-numeric/src/special.rs	replace > with >= in incomplete_gamma_inverse	1	earlier
+kernel/zeff-numeric/src/special.rs	replace > with >= in log_excess	1	edge
 kernel/zeff-numeric/src/special.rs	replace > with >= in lower_tail_root_in_logs	1	edge
 kernel/zeff-numeric/src/special.rs	replace > with >= in lower_tail_root_in_logs	1	fence
 kernel/zeff-numeric/src/special.rs	replace > with >= in lower_tail_root_in_logs	1	identity
 kernel/zeff-numeric/src/special.rs	replace > with >= in newton_with_bracket	2	earlier
+kernel/zeff-numeric/src/special.rs	replace > with >= in upper_tail_root_in_logs	1	margin
 kernel/zeff-numeric/src/special.rs	replace >= with < in newton_with_bracket	1	earlier
 kernel/zeff-numeric/src/special.rs	replace erfc -> f64 with -1.0	1	hang
 kernel/zeff-numeric/src/special.rs	replace erfc -> f64 with 0.0	1	hang
@@ -406,6 +446,7 @@ packages/tier1/results/src/design.rs	replace == with != in Design::coding	1	earl
 packages/tier1/results/src/design.rs	replace > with >= in Builder<'_, '_>::refuse_infinite_products	1	earlier
 packages/tier1/results/src/design.rs	replace Design::has_outcome -> bool with true	1	earlier
 packages/tier1/results/src/design.rs	replace match guard (name == "category" || name == "base") && matches!(args.first(), Some(Some(ColumnExpr::Var(_)))) with true in Builder<'_, '_>::expression	1	earlier
+packages/tier1/results/src/estimator.rs	replace + with - in Fitted::residuals_count	1	margin
 packages/tier1/results/src/export.rs	delete ! in export	1	earlier
 packages/tier1/results/src/export.rs	delete match arm Value::Float(x) in export_plot	1	earlier
 packages/tier1/results/src/export.rs	replace && with || in export_plot	2	earlier
@@ -476,6 +517,7 @@ packages/tier1/results/src/summary.rs	replace - with / in deviations	1	earlier
 packages/tier1/results/src/summary.rs	replace / with * in deviations	1	hang
 packages/tier1/results/src/summary.rs	replace < with <= in level_heading	1	earlier
 packages/tier1/results/src/summary.rs	replace < with <= in likelihood_fit	1	edge
+packages/tier1/results/src/summary.rs	replace < with <= in rounding_alone	1	edge
 packages/tier1/results/src/summary.rs	replace > with >= in deviations	1	hang
 packages/tier1/results/src/summary.rs	replace > with >= in linear_fit	1	earlier
 packages/tier1/results/src/variance.rs	replace * with + in layered	1	hang
@@ -485,7 +527,9 @@ packages/tier1/results/src/variance.rs	replace * with / in term_magnitudes	1	ear
 packages/tier1/results/src/variance.rs	replace += with *= in layered	1	hang
 packages/tier1/results/src/variance.rs	replace += with -= in layered	2	earlier
 packages/tier1/results/src/variance.rs	replace < with <= in symmetrised	1	earlier
+packages/tier1/results/src/variance.rs	replace > with >= in layered	2	fence
 packages/tier1/results/src/variance.rs	replace > with >= in symmetrised	1	earlier
+packages/tier1/results/src/variance.rs	replace || with && in layered	1	identity
 packages/tier1/stats/src/anova.rs	replace && with || in sums_of_squares	1	earlier
 packages/tier1/stats/src/anova.rs	replace - with + in welch	2	identity
 packages/tier1/stats/src/anova.rs	replace > with >= in sums_of_squares	1	earlier
