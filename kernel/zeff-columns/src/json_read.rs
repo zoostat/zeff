@@ -1546,4 +1546,160 @@ mod tests {
         assert_eq!(r.table.column("x").unwrap().ty().name(), "Int");
         assert_eq!(r.facts.na_cells, [(0, 2), (1, 1)]);
     }
+
+    /// The text of a cell, as it is.
+    fn text(read: &Read, name: &str, row: usize) -> String {
+        match read.table.column(name).expect("a column").get(row) {
+            Some(Value::Str(s)) => s.to_string(),
+            other => panic!("not text: {other:?}"),
+        }
+    }
+
+    fn what(text: &str) -> String {
+        match error(text) {
+            JsonError::Damaged { what, .. } => what,
+            other => panic!("{text}: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn every_escape_of_text_is_read_as_its_character() {
+        // Each of the eight escapes of one letter, with text before, between and after.
+        let r = read_text(r#"[{"x":"a\"b\\c\/d\be\ff\ng\rh\ti"}]"#);
+        assert_eq!(text(&r, "x", 0), "a\"b\\c/d\u{8}e\u{c}f\ng\rh\ti");
+        // `\u` and four digits, in either case of the letters, with text after it, and the
+        // characters on each side of the two ranges that halves are written in.
+        let r =
+            read_text(r#"[{"a":"\u0041\u00e9z","b":"\u00E9\u4e2d!","c":"\ud7ff|\ue000|\uffff"}]"#);
+        assert_eq!(text(&r, "a", 0), "A\u{e9}z");
+        assert_eq!(text(&r, "b", 0), "\u{e9}\u{4e2d}!");
+        assert_eq!(text(&r, "c", 0), "\u{d7ff}|\u{e000}|\u{ffff}");
+        // A character beyond the first 65,536, written as its two halves: the first and the
+        // last there are, and ones whose halves are both away from the start of their range.
+        let r = read_text(
+            r#"[{"a":"\ud83d\ude00!","b":"\ud800\udc00","c":"\udbff\udfff","d":"x\ud834\udd1ey\ud83d\ude00"}]"#,
+        );
+        assert_eq!(text(&r, "a", 0), "\u{1f600}!");
+        assert_eq!(text(&r, "b", 0), "\u{10000}");
+        assert_eq!(text(&r, "c", 0), "\u{10ffff}");
+        assert_eq!(text(&r, "d", 0), "x\u{1d11e}y\u{1f600}");
+    }
+
+    #[test]
+    fn what_is_wrong_in_text_is_named_as_it_stands() {
+        assert_eq!(what(r#"[{"x":"a\qz"}]"#), "`\\q` is not an escape of JSON");
+        assert_eq!(
+            what(r#"[{"x":"\ud83dz"}]"#),
+            "an escape `\\u` holds the first half of a character, and the second half does not follow"
+        );
+        assert_eq!(
+            what(r#"[{"x":"\ud83d\u0041"}]"#),
+            "an escape `\\u` holds the first half of a character, and the second half does not follow"
+        );
+        assert_eq!(
+            what(r#"[{"x":"\ude00"}]"#),
+            "an escape `\\u` holds the second half of a character without the first"
+        );
+        assert_eq!(
+            what(r#"[{"x":"\u00g9"}]"#),
+            "an escape `\\u` is followed by four hexadecimal digits"
+        );
+        // A word that is no value is named whole, with an underscore inside it.
+        assert_eq!(
+            what(r#"[{"x":nul_l}]"#),
+            "`nul_l` is not a value of JSON, which has numbers, text, true, false and null"
+        );
+        // A control character is named by its number, and any other character is shown.
+        assert_eq!(
+            what("[{\"x\":\u{1}}]"),
+            "a value is wanted, and the character U+0001 stands there"
+        );
+        assert_eq!(
+            what("[{\"x\":?}]"),
+            "a value is wanted, and `?` stands there"
+        );
+    }
+
+    #[test]
+    fn the_depth_counted_is_that_of_the_place_and_not_of_what_was_read_before() {
+        // Three hundred arrays, or objects, side by side are no deeper than one of them: more
+        // than the deepest nesting allowed, were each one counted and never left.
+        for one in ["[]", "[1]", "{}", "{\"a\":1}", "[[]]", "{\"a\":{}}"] {
+            let side_by_side = format!("[{}]", vec![one; 300].join(","));
+            let read = values(&side_by_side).unwrap_or_else(|e| panic!("{one}: {e:?}"));
+            match &read[0].0 {
+                J::Arr(items) => assert_eq!(items.len(), 300, "{one}"),
+                other => panic!("{one}: {other:?}"),
+            }
+        }
+        // At the limit, with neighbours before it at every level.
+        let deepest = format!(
+            "{}{}",
+            "[[],".repeat(DEEPEST - 1) + "[]",
+            "]".repeat(DEEPEST - 1)
+        );
+        assert!(values(&deepest).is_ok());
+        let deeper = format!("{}{}", "[[],".repeat(DEEPEST) + "[]", "]".repeat(DEEPEST));
+        assert!(matches!(values(&deeper), Err(JsonError::TooDeep { .. })));
+    }
+
+    #[test]
+    fn a_value_kept_as_text_is_written_as_json_writes_it() {
+        // A list whose items are of more than one kind keeps each as text: text as it is,
+        // and anything else as JSON writes it, with no space and every mark escaped.
+        let written = |value: &str| {
+            let parsed = values(value).unwrap();
+            text_of(&parsed[0].0)
+        };
+        assert_eq!(written(r#""a b""#), "a b");
+        assert_eq!(written("[2, 3 ,4]"), "[2,3,4]");
+        assert_eq!(written("[ ]"), "[]");
+        assert_eq!(written("[7]"), "[7]");
+        assert_eq!(
+            written(r#"{"k": true, "m": [], "n": null}"#),
+            r#"{"k":true,"m":[],"n":null}"#
+        );
+        assert_eq!(written("{ }"), "{}");
+        assert_eq!(written(r#"{"k":1.50}"#), r#"{"k":1.50}"#);
+        // Inside JSON, text is in quotes, with a quote, a backslash and the characters below
+        // a space escaped, and a space and every other character as it is.
+        assert_eq!(
+            written(r#"["a b~\u00e9", "q\"b\\s", "n\nr\rt\t", "\u0001\u001f\u0020\u007f"]"#),
+            "[\"a b~\u{e9}\",\"q\\\"b\\\\s\",\"n\\nr\\rt\\t\",\"\\u0001\\u001f \u{7f}\"]"
+        );
+        // A list of a frame whose items are of more than one kind is a list of such text.
+        let r = read_text(r#"[{"x":[1,"a b",[2,3],{"k":"v\u0001","m":[]},true]}]"#);
+        assert_eq!(cell(&r, "x", 0), "<list 5>");
+        assert_eq!(r.facts.lists, [(0, "Str")]);
+        assert_eq!(r.facts.mixed_lists, [0]);
+        // A list of whole numbers is a list of Int where an Int holds each of them, and of
+        // Float where one is written whole and is beyond an Int.
+        let r = read_text(
+            r#"[{"a":[1,9223372036854775807],"b":[1,12345678901234567890],"c":[1,1e2]}]"#,
+        );
+        assert_eq!(r.facts.lists, [(0, "Int"), (1, "Float"), (2, "Float")]);
+    }
+
+    #[test]
+    fn an_object_with_no_records_names_at_most_five_arrays_inside_it() {
+        let fields: Vec<String> = "abcdefg"
+            .chars()
+            .map(|key| format!("\"{key}\":[{{\"x\":1}}]"))
+            .collect();
+        match error(&format!("{{{}}}", fields.join(","))) {
+            JsonError::NoRecords { holds, arrays } => {
+                assert_eq!(holds, "an object");
+                assert_eq!(arrays, ["a", "b", "c", "d", "e"]);
+            }
+            other => panic!("{other:?}"),
+        }
+        // The same inside an object inside it, where the count goes on from the outer one.
+        let text = format!("{{\"p\":[{{\"x\":1}}],\"in\":{{{}}}}}", fields.join(","));
+        match error(&text) {
+            JsonError::NoRecords { arrays, .. } => {
+                assert_eq!(arrays, ["p", "in.a", "in.b", "in.c", "in.d"]);
+            }
+            other => panic!("{other:?}"),
+        }
+    }
 }

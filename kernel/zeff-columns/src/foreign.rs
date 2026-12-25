@@ -485,10 +485,31 @@ mod tests {
     }
 
     #[test]
+    fn a_column_that_cannot_be_read_says_why() {
+        assert_eq!(
+            ForeignError::NoType("a list of structs".to_owned()).to_string(),
+            "Zeff has no type for a list of structs"
+        );
+        assert_eq!(
+            ForeignError::OutOfRange {
+                row: 4,
+                value: "18446744073709551615".to_owned(),
+                ty: "Int",
+            }
+            .to_string(),
+            "row 5 holds 18446744073709551615, which no Int holds"
+        );
+    }
+
+    #[test]
     fn a_decimal_is_the_nearest_float() {
         assert_eq!(decimal_value(12_345, 2), 123.45);
         assert_eq!(decimal_value(-5, 3), -0.005);
         assert_eq!(decimal_value(0, 4), 0.0);
+        // Zero has no sign, whatever its scale.
+        assert!(decimal_value(0, 4).is_sign_positive());
+        assert!(decimal_value(0, 0).is_sign_positive());
+        assert!(decimal_value(0, -3).is_sign_positive());
         assert_eq!(decimal_value(7, 0), 7.0);
         assert_eq!(decimal_value(7, -2), 700.0);
         assert_eq!(decimal_value(1, 1), 0.1);

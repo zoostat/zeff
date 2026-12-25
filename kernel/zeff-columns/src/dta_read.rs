@@ -1328,6 +1328,7 @@ pub fn read(bytes: &[u8], decode: Option<Decode<'_>>) -> Result<Read, DtaError> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Value;
 
     fn at(version: u16) -> Layout {
         Layout { version }
@@ -1588,6 +1589,380 @@ mod tests {
             } else {
                 assert_eq!(back, Some(byte));
             }
+        }
+    }
+
+    /// A file of version 115, low byte first: its variables, each a name, a type, a display
+    /// format and the name of its value labels; the bytes of its rows; and its sets of value
+    /// labels, each a name and the bytes of its table.
+    fn file_115(
+        variables: &[(&str, u8, &str, &str)],
+        rows: &[Vec<u8>],
+        sets: &[(&str, Vec<u8>)],
+    ) -> Vec<u8> {
+        let field = |text: &str, width: usize| {
+            let mut field = text.as_bytes().to_vec();
+            field.resize(width, 0);
+            field
+        };
+        let mut out = vec![115, 2, 1, 0];
+        out.extend((variables.len() as u16).to_le_bytes());
+        out.extend((rows.len() as u32).to_le_bytes());
+        out.extend(field("", 81 + 18));
+        out.extend(variables.iter().map(|v| v.1));
+        for v in variables {
+            out.extend(field(v.0, 33));
+        }
+        out.extend(vec![0; 2 * (variables.len() + 1)]);
+        for v in variables {
+            out.extend(field(v.2, 49));
+        }
+        for v in variables {
+            out.extend(field(v.3, 33));
+        }
+        out.extend(field("", 81 * variables.len()));
+        out.extend([0u8; 5]);
+        for row in rows {
+            out.extend(row);
+        }
+        for (name, table) in sets {
+            out.extend((table.len() as u32).to_le_bytes());
+            out.extend(field(name, 33));
+            out.extend([0u8; 3]);
+            out.extend(table);
+        }
+        out
+    }
+
+    /// The table of a set of value labels: the codes and their texts.
+    fn labels_115(labels: &[(i32, &str)]) -> Vec<u8> {
+        let mut offsets = Vec::new();
+        let mut texts = Vec::new();
+        for (_, label) in labels {
+            offsets.push(texts.len() as u32);
+            texts.extend(label.as_bytes());
+            texts.push(0);
+        }
+        let mut out = (labels.len() as u32).to_le_bytes().to_vec();
+        out.extend((texts.len() as u32).to_le_bytes());
+        for offset in offsets {
+            out.extend(offset.to_le_bytes());
+        }
+        for (code, _) in labels {
+            out.extend(code.to_le_bytes());
+        }
+        out.extend(texts);
+        out
+    }
+
+    fn cells(read: &Read, name: &str) -> Vec<String> {
+        let column = read.table.column(name).expect("a column");
+        (0..read.table.rows())
+            .map(|row| match column.get(row) {
+                None | Some(Value::Na) => "NA".to_owned(),
+                Some(Value::Int(i)) => format!("{i}"),
+                Some(Value::Date(day)) => format!("day {day}"),
+                Some(Value::DateTime(micros)) => format!("micros {micros}"),
+                Some(other) => format!("{other:?}"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_count_of_time_too_large_not_whole_or_outside_the_calendar_is_counted() {
+        // One number in each row, read as a day, a time, a quarter and a month.
+        let numbers = [
+            0.0, 2.5, 1.0e19, -1.0e19, 9.0e18, -9.0e18, 8.9e18, 1.0e15, 1.0e7,
+        ];
+        let rows: Vec<Vec<u8>> = numbers
+            .iter()
+            .map(|x: &f64| x.to_le_bytes().repeat(4))
+            .collect();
+        let file = file_115(
+            &[
+                ("day", 255, "%td", ""),
+                ("at", 255, "%tc", ""),
+                ("qtr", 255, "%tq", ""),
+                ("mon", 255, "%tm", ""),
+            ],
+            &rows,
+            &[],
+        );
+        let read = read(&file, None).unwrap();
+        let met = |at: usize| {
+            let m = &read.facts.met[at];
+            (m.not_whole, m.beyond, m.out_of_calendar)
+        };
+        // A day: 9.0e18 in size or more is beyond a count, and so is one beyond the days a
+        // date can count, where ten million days from 1960 is a day outside the calendar.
+        assert_eq!(met(0), (1, 6, 1));
+        assert_eq!(
+            cells(&read, "day"),
+            [
+                "day -3653",
+                "day -3651",
+                "NA",
+                "NA",
+                "NA",
+                "NA",
+                "NA",
+                "NA",
+                "day 9996347"
+            ]
+        );
+        // A time in milliseconds: one whose microseconds are beyond a count is beyond, and
+        // 1.0e15 milliseconds from 1960 is a time outside the calendar.
+        assert_eq!(met(1), (1, 5, 1));
+        assert_eq!(
+            cells(&read, "at"),
+            [
+                "micros -315619200000000",
+                "micros -315619199998000",
+                "NA",
+                "NA",
+                "NA",
+                "NA",
+                "NA",
+                "micros 999684380800000000",
+                "micros -315609200000000"
+            ]
+        );
+        // A quarter and a month: beyond only at 9.0e18 in size or more, and outside the
+        // calendar from there down to the last period of the year 9999.
+        assert_eq!(met(2), (1, 4, 3));
+        assert_eq!(met(3), (1, 4, 3));
+        for name in ["qtr", "mon"] {
+            let cells = cells(&read, name);
+            assert_eq!(cells[2..6], ["NA", "NA", "NA", "NA"], "{name}");
+            assert!(cells[6..].iter().all(|cell| cell != "NA"), "{name}");
+        }
+    }
+
+    #[test]
+    fn the_first_and_the_last_period_of_stata_s_calendar_are_inside_it() {
+        // The quarters, months and years of the years 100 to 9999, as Stata counts them from
+        // 1960, with the count before the first and the one after the last.
+        let counts: [[i32; 3]; 4] = [
+            [-7_441, -22_321, 99],
+            [-7_440, -22_320, 100],
+            [32_159, 96_479, 9_999],
+            [32_160, 96_480, 10_000],
+        ];
+        let rows: Vec<Vec<u8>> = counts
+            .iter()
+            .map(|row| row.iter().flat_map(|count| count.to_le_bytes()).collect())
+            .collect();
+        let file = file_115(
+            &[
+                ("qtr", 253, "%tq", ""),
+                ("mon", 253, "%tm", ""),
+                ("yr", 253, "%ty", ""),
+            ],
+            &rows,
+            &[],
+        );
+        let whole = read(&file, None).unwrap();
+        for at in 0..3 {
+            assert_eq!(whole.facts.met[at].out_of_calendar, 2, "variable {at}");
+        }
+        // Each row inside alone has nothing outside the calendar.
+        for inside in [&rows[1], &rows[2]] {
+            let file = file_115(
+                &[
+                    ("qtr", 253, "%tq", ""),
+                    ("mon", 253, "%tm", ""),
+                    ("yr", 253, "%ty", ""),
+                ],
+                std::slice::from_ref(inside),
+                &[],
+            );
+            let one = read(&file, None).unwrap();
+            for at in 0..3 {
+                assert_eq!(one.facts.met[at].out_of_calendar, 0, "variable {at}");
+            }
+        }
+        // The counts are kept as counts from 1970, 40 quarters and 120 months later, so
+        // that each is the period Stata shows for it.
+        let shown = |name: &str, row: usize| match whole.table.column(name).unwrap().get(row) {
+            Some(Value::Opaque(period)) => period,
+            other => panic!("{name}: {other:?}"),
+        };
+        assert_eq!(
+            [shown("qtr", 1), shown("mon", 1), shown("yr", 1)],
+            ["100Q1", "100-01", "100"]
+        );
+        assert_eq!(
+            [shown("qtr", 2), shown("mon", 2), shown("yr", 2)],
+            ["9999Q4", "9999-12", "9999"]
+        );
+    }
+
+    #[test]
+    fn value_labels_are_kept_on_a_number_and_on_nothing_else() {
+        let one = labels_115(&[(1, "one"), (2, "two")]);
+        let none = labels_115(&[]);
+        assert_eq!(none.len(), 8);
+        let row: Vec<u8> = [1i32, 1, 1, 1]
+            .iter()
+            .flat_map(|v| v.to_le_bytes())
+            .collect();
+        let file = file_115(
+            &[
+                ("kept", 253, "%9.0g", "one"),
+                ("day", 253, "%td", "one"),
+                ("empty", 253, "%9.0g", "none"),
+                ("absent", 253, "%9.0g", "nowhere"),
+            ],
+            &[row],
+            &[("one", one), ("none", none)],
+        );
+        let read = read(&file, None).unwrap();
+        let labels = |name: &str| {
+            read.table
+                .column(name)
+                .unwrap()
+                .metadata()
+                .get(MetadataKey::ValueLabels)
+                .map(str::to_owned)
+        };
+        let met = &read.facts.met;
+        // On a whole number, the labels are kept.
+        assert_eq!(
+            labels("kept").as_deref(),
+            Some("{\"1\": \"one\", \"2\": \"two\"}")
+        );
+        assert!(!met[0].labels_dropped);
+        // On a date they are dropped, and the reader says so.
+        assert_eq!(labels("day"), None);
+        assert!(met[1].labels_dropped);
+        // A set of no labels is a set, and gives the variable none.
+        assert_eq!(labels("empty"), None);
+        assert!(!met[2].labels_dropped);
+        assert_eq!(met[2].labels_absent, None);
+        // A set the file does not hold is named.
+        assert_eq!(labels("absent"), None);
+        assert_eq!(met[3].labels_absent.as_deref(), Some("nowhere"));
+    }
+
+    #[test]
+    fn a_section_that_is_not_where_it_should_be_is_damage_and_a_file_that_ends_is_cut() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/reference/dta/built_118.dta");
+        let whole = std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        assert!(read(&whole, None).is_ok());
+        let find = |tag: &str| {
+            whole
+                .windows(tag.len())
+                .rposition(|w| w == tag.as_bytes())
+                .unwrap_or_else(|| panic!("{tag} is in the file"))
+        };
+        // Cut anywhere inside a section's name, or just before it: the file ends there.
+        for tag in [
+            "<map>",
+            "</varnames>",
+            "<data>",
+            "</value_labels>",
+            "</stata_dta>",
+        ] {
+            let at = find(tag);
+            for end in at..at + tag.len() {
+                assert_eq!(
+                    read(&whole[..end], None).err(),
+                    Some(DtaError::Cut(tag)),
+                    "{tag} cut at {end}"
+                );
+            }
+        }
+        // A name with a byte changed is damage, said with the byte the name should be at:
+        // near the start of the file and at its end, and where the file ends with the name.
+        for tag in ["<map>", "</varnames>", "</value_labels>", "</stata_dta>"] {
+            let at = find(tag);
+            let mut changed = whole.clone();
+            changed[at + 1] = b'#';
+            let damaged = DtaError::Damaged(format!(
+                "the section `{tag}` is not at byte {at}, where the sections before it end"
+            ));
+            assert_eq!(read(&changed, None).err(), Some(damaged.clone()), "{tag}");
+            assert_eq!(
+                read(&changed[..at + tag.len()], None).err(),
+                Some(damaged),
+                "{tag}, and nothing after it"
+            );
+        }
+    }
+
+    #[test]
+    fn a_number_below_what_its_type_holds_in_stata_is_counted_and_missing() {
+        // A byte, an int and a long, each with the one number below its range, its least
+        // number, a number inside, and its first missing value.
+        let rows: Vec<Vec<u8>> = [
+            (-128i8, -32_768i16, -2_147_483_648i32),
+            (-127, -32_767, -2_147_483_647),
+            (5, 5, 5),
+            (101, 32_741, 2_147_483_621),
+        ]
+        .iter()
+        .map(|(byte, int, long)| {
+            let mut row = byte.to_le_bytes().to_vec();
+            row.extend(int.to_le_bytes());
+            row.extend(long.to_le_bytes());
+            row
+        })
+        .collect();
+        let file = file_115(
+            &[
+                ("b", 251, "%8.0g", ""),
+                ("i", 252, "%8.0g", ""),
+                ("l", 253, "%12.0g", ""),
+            ],
+            &rows,
+            &[],
+        );
+        let read = read(&file, None).unwrap();
+        for (at, name, least) in [
+            (0, "b", "-127"),
+            (1, "i", "-32767"),
+            (2, "l", "-2147483647"),
+        ] {
+            let met = &read.facts.met[at];
+            assert_eq!((met.outside, met.extended), (1, 0), "{name}");
+            assert_eq!(cells(&read, name), ["NA", least, "5", "NA"], "{name}");
+        }
+    }
+
+    #[test]
+    fn a_long_text_laid_out_as_version_118_is_known_from_every_row() {
+        // A file of version 119 whose references to its long texts are written as version
+        // 118 writes them, as Stata's own files of many variables are: two bytes for the
+        // variable and six for the row, where version 119 has three and five. The first
+        // row's text is empty, and its reference is the same eight zero bytes either way,
+        // so the layout is known from the rows after it.
+        let long = |letter: &str| letter.repeat(3_000);
+        let table = Table::new(vec![(
+            "note".to_owned(),
+            Column::strs([Some(String::new()), Some(long("a")), Some(long("b"))]),
+        )])
+        .unwrap();
+        let written = crate::dta_write::write(&table, 119).unwrap();
+        let described = describe(&written, None).unwrap();
+        assert_eq!(described.variables[0].storage, Storage::StrL);
+        let as_119 = read(&written, None).unwrap();
+        assert!(!as_119.facts.long_text_as_118);
+        let mut as_118 = written.clone();
+        for row in 0..3 {
+            let field = &mut as_118[described.data_at + 8 * row..][..8];
+            let (variable, observation) = reference(field, false, 3);
+            field[..2].copy_from_slice(&(variable as u16).to_le_bytes());
+            field[2..].copy_from_slice(&observation.to_le_bytes()[..6]);
+        }
+        assert_ne!(as_118, written);
+        let read_118 = read(&as_118, None).unwrap();
+        assert!(read_118.facts.long_text_as_118);
+        for read in [&as_119, &read_118] {
+            let note = read.table.column("note").unwrap();
+            assert_eq!(note.get(0), Some(Value::Str("")));
+            assert_eq!(note.get(1), Some(Value::Str(&long("a"))));
+            assert_eq!(note.get(2), Some(Value::Str(&long("b"))));
         }
     }
 }

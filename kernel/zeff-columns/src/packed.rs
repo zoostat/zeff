@@ -194,5 +194,77 @@ mod tests {
             members(b"PK\x03\x04 cut"),
             Err(PackError::Damaged(_))
         ));
+        // A file of exactly the limit is unpacked, and one byte more is past it.
+        assert_eq!(unzip(&archive, files[1].index, 6).unwrap(), b"y\n2\n3\n");
+        assert_eq!(unzip(&archive, files[0].index, 4).unwrap(), b"x\n1\n");
+        assert_eq!(
+            unzip(&archive, files[0].index, 3),
+            Err(PackError::PastLimit)
+        );
+    }
+
+    #[test]
+    fn damage_is_said_by_what_the_unpacking_met() {
+        const CHECKSUM: PackError =
+            PackError::Damaged("unpacks to bytes whose checksum does not match");
+        const LENGTH: PackError = PackError::Damaged("unpacks to another length than it says");
+        const OTHER: PackError = PackError::Damaged("holds packed data that cannot be unpacked");
+        const ENDS: PackError = PackError::Damaged("ends before its packed data do");
+        // The words of an error of reading, each alone.
+        let said = |text: &str| damage(&std::io::Error::other(text.to_owned()));
+        assert_eq!(said("Invalid checksum"), CHECKSUM);
+        assert_eq!(
+            said("the crc of the file is not that of its bytes"),
+            CHECKSUM
+        );
+        assert_eq!(said("the file is shorter than its header says"), LENGTH);
+        assert_eq!(said("the file is longer than its header says"), LENGTH);
+        assert_eq!(said("invalid stored block lengths"), OTHER);
+        assert_eq!(
+            damage(&std::io::Error::from(std::io::ErrorKind::UnexpectedEof)),
+            ENDS
+        );
+        // And what a damaged file is said to be: cut short, its checksum changed, its
+        // length changed, and its packed bytes changed.
+        let whole = gz(b"x\n1\n2\n3\n");
+        // A file of fewer than eighteen bytes is too short to be looked into. One of
+        // eighteen is, and is said to be what the unpacking finds it to be.
+        const SHORT: PackError = PackError::Damaged("is too short, or not packed with deflate");
+        assert_eq!(gunzip(&whole[..17], 1_000).err(), Some(SHORT));
+        let eighteen = gunzip(&whole[..18], 1_000).err();
+        assert!(
+            eighteen.is_some() && eighteen != Some(SHORT),
+            "{eighteen:?}"
+        );
+        let n = whole.len();
+        let with = |at: usize| {
+            let mut changed = whole.clone();
+            changed[at] ^= 0xFF;
+            gunzip(&changed, 1 << 20)
+        };
+        assert_eq!(gunzip(&whole[..n - 6], 1 << 20), Err(ENDS));
+        assert_eq!(with(n - 6), Err(CHECKSUM));
+        assert_eq!(with(n - 2), Err(CHECKSUM));
+        // The first packed byte names a kind of block the method does not have.
+        let mut no_block = whole.clone();
+        no_block[10] = 0x07;
+        assert_eq!(gunzip(&no_block, 1 << 20), Err(OTHER));
+        // A file of an archive whose head says another checksum, or another length, than its
+        // bytes have. Each is written in the file's own head and in the list of files: the
+        // checksum 14 and 16 bytes in, and the length it unpacks to 22 and 24 bytes in.
+        let whole = zip::pack::archive(&[("a.csv", b"x\n1\n2\n".as_slice())]).unwrap();
+        let with_field = |places: [usize; 2], value: u32| {
+            let mut archive = whole.clone();
+            for (mark, at) in [b"PK\x03\x04", b"PK\x01\x02"].into_iter().zip(places) {
+                let head = archive.windows(4).position(|w| w == mark).unwrap();
+                archive[head + at..head + at + 4].copy_from_slice(&value.to_le_bytes());
+            }
+            unzip(&archive, 0, 100)
+        };
+        assert_eq!(with_field([14, 16], 0x1234_5678), Err(CHECKSUM));
+        let saying = |size: u32| with_field([22, 24], size);
+        assert_eq!(saying(6).unwrap(), b"x\n1\n2\n");
+        assert_eq!(saying(7), Err(LENGTH));
+        assert_eq!(saying(5), Err(LENGTH));
     }
 }

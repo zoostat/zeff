@@ -12,10 +12,14 @@ use arrow_schema::{DataType, Field, Schema};
 use parquet::arrow::ArrowWriter;
 use parquet::arrow::arrow_writer::ArrowWriterOptions;
 use parquet::basic::{BrotliLevel, Compression, GzipLevel, ZstdLevel};
+use parquet::data_type::{ByteArray, FixedLenByteArray, FixedLenByteArrayType, Int96, Int96Type};
 use parquet::file::metadata::{
-    ParquetMetaDataBuilder, ParquetMetaDataReader, ParquetMetaDataWriter,
+    ColumnChunkMetaData, ParquetMetaData, ParquetMetaDataBuilder, ParquetMetaDataReader,
+    ParquetMetaDataWriter, RowGroupMetaData,
 };
 use parquet::file::properties::{WriterProperties, WriterVersion};
+use parquet::file::writer::SerializedFileWriter;
+use parquet::schema::parser::parse_message_type;
 use std::sync::Arc;
 use zeff_columns::parquet::{ReadError, facts, names, read, schema_columns_asked};
 use zeff_columns::{Change, IpcError, Table, Value};
@@ -567,6 +571,277 @@ fn a_dictionary_that_says_it_holds_more_than_its_bytes_is_refused() {
     assert_eq!(others.contents.table.rows(), 24);
     assert!(read(&damaged, Some(&["x".to_owned()])).is_err());
     assert!(read(&whole, None).is_ok());
+}
+
+/// Where a file writes the number of values of the dictionary of one column of one row
+/// group, with the number: the byte to change to make the dictionary say another number.
+fn dictionary_count(whole: &[u8], group: usize, leaf: usize) -> (usize, u8) {
+    let metadata = ParquetMetaDataReader::new()
+        .parse_and_finish(&bytes::Bytes::from(whole.to_vec()))
+        .unwrap();
+    let column = metadata.row_group(group).column(leaf);
+    let mut at = column
+        .dictionary_page_offset()
+        .unwrap_or_else(|| column.data_page_offset()) as usize;
+    // The head of the page, as in the test above.
+    while whole[at] == 0x15 {
+        at += 1;
+        while whole[at] >= 0x80 {
+            at += 1;
+        }
+        at += 1;
+    }
+    assert_eq!(
+        whole[at], 0x4C,
+        "the head of a dictionary and of no other page"
+    );
+    assert_eq!(whole[at + 1], 0x15, "the number of its values");
+    assert!(whole[at + 2] < 0x7E, "a number of one byte");
+    (at + 2, whole[at + 2] / 2)
+}
+
+/// The bound is held for a column of each physical type a dictionary is written for: the
+/// file is read with the number its dictionary has, and refused with one more than its bytes
+/// can be.
+#[test]
+fn the_bound_on_a_dictionary_is_that_of_the_type_of_its_values() {
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("n", DataType::Int32, false),
+        Field::new("f", DataType::Float32, false),
+        Field::new("s", DataType::Utf8, false),
+        Field::new("u", DataType::FixedSizeBinary(3), false),
+    ]));
+    let rows = 30usize;
+    let texts: Vec<String> = (0..rows).map(|i| format!("t{}", i % 5)).collect();
+    let fixed: Vec<[u8; 3]> = (0..rows)
+        .map(|i| [b'a' + (i % 7) as u8, b'b', b'c'])
+        .collect();
+    let batch = RecordBatch::try_new(
+        schema,
+        vec![
+            Arc::new(Int32Array::from(
+                (0..rows).map(|i| (i % 6) as i32).collect::<Vec<i32>>(),
+            )),
+            Arc::new(arrow_array::Float32Array::from(
+                (0..rows)
+                    .map(|i| (i % 4) as f32 + 0.5)
+                    .collect::<Vec<f32>>(),
+            )),
+            Arc::new(StringArray::from(
+                texts.iter().map(String::as_str).collect::<Vec<&str>>(),
+            )),
+            Arc::new(arrow_array::FixedSizeBinaryArray::try_from_iter(fixed.iter()).unwrap()),
+        ],
+    )
+    .unwrap();
+    // Values of a fixed length have a dictionary from the second version of the pages on.
+    let second = WriterProperties::builder()
+        .set_writer_version(WriterVersion::PARQUET_2_0)
+        .build();
+    let whole = file(&[batch], second, true);
+    // The values each dictionary has, and the most its bytes can be: 6 whole numbers and 4
+    // numbers of four bytes, 5 texts of two letters after a length of four bytes, which are
+    // 30 bytes and so 7 values at most, and 7 values of three bytes.
+    for (leaf, name, has, most) in [
+        (0, "n", 6u8, 6u8),
+        (1, "f", 4, 4),
+        (2, "s", 5, 7),
+        (3, "u", 7, 7),
+    ] {
+        let (at, count) = dictionary_count(&whole, 0, leaf);
+        assert_eq!(count, has, "{name}");
+        let asked = [name.to_owned()];
+        let short = ReadError::Damaged(zeff_columns::parquet::DICTIONARY_SHORT.to_owned());
+        for says in has..=most + 1 {
+            let mut changed = whole.clone();
+            changed[at] = 2 * says;
+            let refused = read(&changed, Some(&asked)).err();
+            if says > most {
+                assert_eq!(refused, Some(short.clone()), "{name} says {says}");
+            } else {
+                assert_ne!(refused, Some(short.clone()), "{name} says {says}");
+            }
+        }
+    }
+    let read_whole = read(
+        &whole,
+        Some(&["n".to_owned(), "f".to_owned(), "s".to_owned()]),
+    )
+    .unwrap();
+    assert_eq!(read_whole.contents.table.rows(), rows);
+
+    // A time of twelve bytes, as the first writers of the format wrote one: 5 values, which
+    // are 60 bytes.
+    let schema = Arc::new(parse_message_type("message m { REQUIRED INT96 t; }").unwrap());
+    let mut times = Vec::new();
+    let mut writer = SerializedFileWriter::new(
+        &mut times,
+        schema,
+        Arc::new(packed(Compression::UNCOMPRESSED)),
+    )
+    .unwrap();
+    let mut group = writer.next_row_group().unwrap();
+    let mut column = group.next_column().unwrap().unwrap();
+    let values: Vec<Int96> = (0..rows as u32)
+        .map(|i| {
+            let mut value = Int96::new();
+            value.set_data(i % 5, 0, 2_440_588);
+            value
+        })
+        .collect();
+    column
+        .typed::<Int96Type>()
+        .write_batch(&values, None, None)
+        .unwrap();
+    column.close().unwrap();
+    group.close().unwrap();
+    writer.close().unwrap();
+    let (at, count) = dictionary_count(&times, 0, 0);
+    assert_eq!(count, 5);
+    let short = ReadError::Damaged(zeff_columns::parquet::DICTIONARY_SHORT.to_owned());
+    assert_ne!(read(&times, None).err(), Some(short.clone()));
+    let mut changed = times.clone();
+    changed[at] = 2 * 6;
+    assert_eq!(read(&changed, None).err(), Some(short.clone()));
+
+    // Values of a fixed length of no bytes: the one value there can be, and no second.
+    let schema =
+        Arc::new(parse_message_type("message m { REQUIRED FIXED_LEN_BYTE_ARRAY (0) z; }").unwrap());
+    let second = WriterProperties::builder()
+        .set_writer_version(WriterVersion::PARQUET_2_0)
+        .build();
+    let mut empty = Vec::new();
+    let mut writer = SerializedFileWriter::new(&mut empty, schema, Arc::new(second)).unwrap();
+    let mut group = writer.next_row_group().unwrap();
+    let mut column = group.next_column().unwrap().unwrap();
+    let nothing: Vec<FixedLenByteArray> =
+        (0..3).map(|_| ByteArray::from(Vec::new()).into()).collect();
+    column
+        .typed::<FixedLenByteArrayType>()
+        .write_batch(&nothing, None, None)
+        .unwrap();
+    column.close().unwrap();
+    group.close().unwrap();
+    writer.close().unwrap();
+    let (at, count) = dictionary_count(&empty, 0, 0);
+    assert_eq!(count, 1);
+    assert_ne!(read(&empty, None).err(), Some(short.clone()));
+    let mut changed = empty.clone();
+    changed[at] = 2 * 2;
+    assert_eq!(read(&changed, None).err(), Some(short));
+}
+
+/// A file as the writers of the format's first years laid it out: the place of a column's
+/// dictionary is not written apart, and its values are said to begin where the dictionary
+/// does. The pages are where they were, and the footer alone is written again.
+fn as_an_early_writer_wrote(whole: &[u8]) -> Vec<u8> {
+    let metadata = ParquetMetaDataReader::new()
+        .parse_and_finish(&bytes::Bytes::from(whole.to_vec()))
+        .unwrap();
+    let footer = u32::from_le_bytes(whole[whole.len() - 8..whole.len() - 4].try_into().unwrap());
+    let pages_end = whole.len() - 8 - footer as usize;
+    let groups: Vec<RowGroupMetaData> = metadata
+        .row_groups()
+        .iter()
+        .map(|group| {
+            let columns: Vec<ColumnChunkMetaData> = group
+                .columns()
+                .iter()
+                .map(|column| match column.dictionary_page_offset() {
+                    Some(at) => column
+                        .clone()
+                        .into_builder()
+                        .set_dictionary_page_offset(None)
+                        .set_data_page_offset(at)
+                        .build()
+                        .unwrap(),
+                    None => column.clone(),
+                })
+                .collect();
+            group
+                .clone()
+                .into_builder()
+                .set_column_metadata(columns)
+                .build()
+                .unwrap()
+        })
+        .collect();
+    let rebuilt = ParquetMetaData::new(metadata.file_metadata().clone(), groups);
+    let mut out = whole[..pages_end].to_vec();
+    ParquetMetaDataWriter::new(&mut out, &rebuilt)
+        .finish()
+        .unwrap();
+    out
+}
+
+#[test]
+fn a_dictionary_whose_place_the_footer_does_not_give_is_found_and_held_to_its_bytes() {
+    let whole = file(
+        &[batch(0, 24, LABELS), batch(24, 24, LABELS)],
+        packed(Compression::UNCOMPRESSED),
+        true,
+    );
+    let early = as_an_early_writer_wrote(&whole);
+    assert_ne!(early, whole);
+    let metadata = ParquetMetaDataReader::new()
+        .parse_and_finish(&bytes::Bytes::from(early.clone()))
+        .unwrap();
+    assert!(
+        metadata
+            .row_groups()
+            .iter()
+            .flat_map(|group| group.columns())
+            .all(|column| column.dictionary_page_offset().is_none())
+    );
+    // The same table, with the levels of the dictionaries and nothing said of them.
+    let (now, then) = (read(&whole, None).unwrap(), read(&early, None).unwrap());
+    assert_eq!(values(&then.contents.table), values(&now.contents.table));
+    let g = then.contents.table.column("g").unwrap();
+    assert_eq!(g.levels(), now.contents.table.column("g").unwrap().levels());
+    assert!(g.levels().is_some());
+    assert!(now.contents.changes.is_empty());
+    assert!(then.contents.changes.is_empty());
+    // And a dictionary of it that says it holds more than its bytes is refused as in a file
+    // of today, in the second row group as in the first.
+    for group in 0..2 {
+        let (at, count) = dictionary_count(&early, group, 1);
+        let mut damaged = early.clone();
+        damaged[at] = 2 * (count + 1);
+        assert_eq!(
+            read(&damaged, None).unwrap_err(),
+            ReadError::Damaged(zeff_columns::parquet::DICTIONARY_SHORT.to_owned()),
+            "row group {group}"
+        );
+        assert!(read(&damaged, Some(&["id".to_owned()])).is_ok());
+    }
+}
+
+#[test]
+fn a_refusal_says_what_the_file_is() {
+    // The mark of an encrypted footer at either end is enough.
+    assert_eq!(
+        read(b"PARE\x08\0\0\0rest\x04\0\0\0PAR1", None).unwrap_err(),
+        ReadError::Encrypted
+    );
+    assert_eq!(
+        read(b"PAR1\x08\0\0\0rest\x04\0\0\0PARE", None).unwrap_err(),
+        ReadError::Encrypted
+    );
+    // The shortest file there can be has its two marks and the length of its footer: one
+    // byte fewer does not end as a Parquet file does, and that many are read as far as the
+    // footer, which is then what is wrong.
+    let ends = ReadError::Damaged("the file does not end as a Parquet file does".to_owned());
+    assert_eq!(read(b"PAR1\0\0\0PAR1", None).unwrap_err(), ends);
+    let shortest = read(b"PAR1\0\0\0\0PAR1", None).unwrap_err();
+    assert!(matches!(shortest, ReadError::Damaged(_)));
+    assert_ne!(shortest, ends);
+    // Each refusal in words.
+    assert_eq!(ReadError::NotParquet.to_string(), "not a Parquet file");
+    assert_eq!(ReadError::Encrypted.to_string(), "the file is encrypted");
+    assert_eq!(
+        ReadError::Damaged("a page is short".to_owned()).to_string(),
+        "not a whole Parquet file: a page is short"
+    );
 }
 
 /// The schema of one dictionary column `g`.

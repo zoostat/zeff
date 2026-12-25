@@ -67,21 +67,26 @@ impl Lab {
     /// Write `text` as `script` and run it whole, keeping its record as `zeff run` does; the
     /// clock then goes on a minute.
     fn run(&self, script: &str, text: &str) {
-        self.fs.add_file(Path::new("/p").join(script), text);
-        let project = self.project();
         let options = RunOptions {
             hash_results: true,
             ..RunOptions::default()
         };
+        self.run_with(script, text, &options);
+    }
+
+    /// A run of the author's with options of its own, as `zeff run` takes them.
+    fn run_with(&self, script: &str, text: &str, options: &RunOptions) {
+        self.fs.add_file(Path::new("/p").join(script), text);
+        let project = self.project();
         let registry = zeff_engine::registry::registry().expect("the registry builds");
-        let outcome = run_script_with(&self.fs, &project, script, text, &options);
+        let outcome = run_script_with(&self.fs, &project, script, text, options);
         let (mut record, _) = Record::with_facts(
             &self.fs,
             &project,
             script,
             text,
             &outcome,
-            &options,
+            options,
             Build::plain("source"),
             registry,
         );
@@ -173,6 +178,28 @@ impl Lab {
         }
         let mut found = Vec::new();
         walk(&self.fs, Path::new("/"), &mut found);
+        found
+    }
+
+    /// Every file under a folder, by its path.
+    fn outside_of(&self, folder: &str) -> Vec<(String, Vec<u8>)> {
+        fn walk(fs: &MemoryFileSystem, folder: &Path, found: &mut Vec<(String, Vec<u8>)>) {
+            let mut names = fs.list(folder).unwrap_or_default();
+            names.sort();
+            for name in names {
+                let path = folder.join(&name);
+                if fs.is_dir(&path) {
+                    walk(fs, &path, found);
+                } else {
+                    found.push((
+                        path.to_string_lossy().replace('\\', "/"),
+                        fs.read(&path).expect("a file reads"),
+                    ));
+                }
+            }
+        }
+        let mut found = Vec::new();
+        walk(&self.fs, Path::new(folder), &mut found);
         found
     }
 }
@@ -857,6 +884,186 @@ fn the_frozen_package_is_identical_on_every_target() {
     lab.fs.set_clock(A_SUNDAY + 30 * DAY);
     lab.export(Data::Checksums, Messages::Full);
     let report = lab.verify_with(ZIP, &[], true).expect("verified");
+    assert_eq!(sentences(&report), Vec::<String>::new());
+    assert_eq!(report.verdict, Verdict::Identical);
+}
+
+/// The new run is given what the author's run was given: the width of the page, warnings
+/// taken as errors, and the memory budget. Each changes what a script prints or whether it
+/// ends, so a new run without it would differ.
+#[test]
+fn a_script_is_run_again_with_the_width_the_warnings_and_the_memory_of_the_author() {
+    let wide = "let w = import(\"data/wages.csv\")\nprint(w.add(double = wage * 2, triple = wage * 3, fourfold = wage * 4, fivefold = wage * 5))\n";
+    let warned =
+        "let w = import(\"data/wages.csv\")\nlet wage = 3\nprint(w.where(wage > 11).mean(educ))\n";
+    let packed = "let z = import(\"data/zeros.csv.gz\")\nprint(z.n_rows())\n";
+    let given = |options: RunOptions, text: &str| {
+        let lab = Lab::new();
+        // A column of a million zeros, 2,000,002 bytes of text packed with gzip.
+        let zeros = std::fs::read(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/reference/packed/zeros.csv.gz"),
+        )
+        .unwrap();
+        lab.fs.add_file("/p/data/zeros.csv.gz", zeros);
+        lab.run_with("scripts/one.zeff", text, &options);
+        let record =
+            zeff_engine::run_record::last_of(&lab.fs, &lab.project().root, "scripts/one.zeff")
+                .expect("the author's record");
+        lab.export(Data::Checksums, Messages::Full);
+        (record, lab.verify())
+    };
+    let plain = RunOptions {
+        hash_results: true,
+        ..RunOptions::default()
+    };
+    // Each script under the plain options, and under the one that changes it.
+    for (text, changed) in [
+        (
+            wide,
+            RunOptions {
+                width: 44,
+                ..plain.clone()
+            },
+        ),
+        (
+            warned,
+            RunOptions {
+                deny_warnings: true,
+                ..plain.clone()
+            },
+        ),
+        (
+            packed,
+            RunOptions {
+                memory: Some(5_000_000),
+                ..plain.clone()
+            },
+        ),
+    ] {
+        let (usual, report) = given(plain.clone(), text);
+        assert_eq!(sentences(&report), Vec::<String>::new(), "{text}");
+        assert_eq!(report.verdict, Verdict::Identical);
+        let (other, report) = given(changed, text);
+        assert_eq!(sentences(&report), Vec::<String>::new(), "{text}");
+        assert_eq!(report.verdict, Verdict::Identical);
+        // The option does change the run, so a new run without it would not be the same.
+        let run = |record: &Record| {
+            format!(
+                "{} {:?} {:?}",
+                record.exit_code, record.statements, record.messages
+            )
+        };
+        assert_ne!(run(&usual), run(&other), "{text}");
+    }
+}
+
+/// The scripts of a package are run in the order their files join them, whatever their
+/// names and whichever was run last by the author: a script after every script that writes
+/// a file it reads, the second of them as much as the first.
+#[test]
+fn a_script_that_reads_what_others_wrote_is_run_after_each_of_them() {
+    let more = "let w = import(\"data/wages.csv\")\nw.where(educ > 12).save(\"output/more.csv\")\n";
+    let both = "let m = import(\"output/more.csv\")\nlet c = import(\"output/clean.csv\")\nprint(m.mean(educ))\nprint(c.mean(wage))\n";
+    let lab = Lab::new();
+    lab.run("scripts/y_more.zeff", more);
+    lab.run("scripts/z_clean.zeff", CLEAN_TEXT);
+    lab.run("scripts/a_report.zeff", both);
+    lab.run("scripts/z_clean.zeff", CLEAN_TEXT);
+    lab.export(Data::Checksums, Messages::Full);
+    let report = lab.verify();
+    assert_eq!(sentences(&report), Vec::<String>::new());
+    assert_eq!(report.verdict, Verdict::Identical);
+    let order: Vec<&str> = report.scripts.iter().map(|s| s.script.as_str()).collect();
+    assert_eq!(
+        order,
+        [
+            "scripts/y_more.zeff",
+            "scripts/z_clean.zeff",
+            "scripts/a_report.zeff"
+        ]
+    );
+    // One writer alone, whose name is after its reader's.
+    let lab = Lab::new();
+    lab.run("scripts/z_clean.zeff", CLEAN_TEXT);
+    lab.run("scripts/a_report.zeff", REPORT_TEXT);
+    lab.export(Data::Checksums, Messages::Full);
+    let report = lab.verify();
+    assert_eq!(report.verdict, Verdict::Identical);
+    let order: Vec<&str> = report.scripts.iter().map(|s| s.script.as_str()).collect();
+    assert_eq!(order, ["scripts/z_clean.zeff", "scripts/a_report.zeff"]);
+}
+
+/// A package unpacked into a folder is verified from the folder, and of what the engine
+/// keeps under `.zeff/` only the records, the data manifest and the copied data roots are
+/// taken: a cache, or a file put beside the records, is left where it is.
+#[test]
+fn a_package_in_a_folder_is_verified_and_only_its_own_files_are_taken() {
+    let lab = Lab::on_a_root();
+    let bytes = lab.export(Data::Copy, Messages::Full);
+    for (name, content) in entries(&bytes) {
+        lab.fs.add_file(Path::new("/unpacked").join(&name), content);
+    }
+    for extra in [
+        ".zeff/cache/results/junk.bin",
+        ".zeff/runs/notes.txt",
+        ".zeff/runs/2026-11-22T14-03-22/extra.txt",
+        ".zeff/elsewhere/run.json",
+        ".zeff/lock",
+    ] {
+        lab.fs
+            .add_file(Path::new("/unpacked").join(extra), "not of the package");
+    }
+    let report = lab.verify_with("/unpacked", &[], false).expect("verified");
+    assert_eq!(sentences(&report), Vec::<String>::new());
+    assert_eq!(report.verdict, Verdict::Identical);
+    let taken: Vec<String> = lab
+        .outside_of("/work")
+        .into_iter()
+        .map(|(name, _)| name)
+        .collect();
+    // The data manifest, the author's records and the copied data root are taken.
+    for kept in [
+        "/.zeff/data.json",
+        "/.zeff/runs/2026-11-22T14-03-22/run.json",
+        "/.zeff/runs/2026-11-22T14-05-22/run.json",
+        "/staff.csv",
+    ] {
+        assert!(
+            taken.iter().any(|name| name.ends_with(kept)),
+            "{kept} is not among {taken:#?}"
+        );
+    }
+    // And nothing else the engine keeps for itself.
+    for left in ["junk.bin", "notes.txt", "extra.txt", "/elsewhere/", "/lock"] {
+        assert!(
+            taken.iter().all(|name| !name.contains(left)),
+            "{left} is among {taken:#?}"
+        );
+    }
+}
+
+/// The author's run of a project keeps a key for each statement (section 8.7), and the
+/// new run is given keys too, so that the two records are compared like with like.
+#[test]
+fn a_run_whose_statements_have_keys_is_run_again_with_keys() {
+    let lab = Lab::new();
+    let options = RunOptions {
+        hash_results: true,
+        result_keys: true,
+        ..RunOptions::default()
+    };
+    lab.run_with(CLEAN, CLEAN_TEXT, &options);
+    lab.run_with(REPORT, REPORT_TEXT, &options);
+    let record = zeff_engine::run_record::last_of(&lab.fs, &lab.project().root, REPORT)
+        .expect("the author's record");
+    assert!(
+        record
+            .statements
+            .iter()
+            .all(|statement| statement.key.is_some())
+    );
+    lab.export(Data::Checksums, Messages::Full);
+    let report = lab.verify();
     assert_eq!(sentences(&report), Vec::<String>::new());
     assert_eq!(report.verdict, Verdict::Identical);
 }

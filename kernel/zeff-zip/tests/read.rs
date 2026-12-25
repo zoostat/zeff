@@ -102,6 +102,18 @@ fn what_this_crate_writes_and_the_workbooks_of_save_are_read_back() {
         assert_eq!(name.as_slice(), given_name.as_bytes());
         assert_eq!(data.as_slice(), *given_data);
     }
+    // An archive of two thousand small entries, some 300 kB in all: the bound of 32 bits is
+    // on the place where the archive ends, and it is far from it.
+    let names: Vec<String> = (0..2_000).map(|i| format!("part/{i:04}.txt")).collect();
+    let many: Vec<(&str, &[u8])> = names
+        .iter()
+        .map(|name| (name.as_str(), name.as_bytes()))
+        .collect();
+    let packed = archive(&many).unwrap();
+    assert!(packed.len() < 400_000, "{}", packed.len());
+    let read = entries(&packed).unwrap();
+    assert_eq!(read.len(), 2_000);
+    assert!(read.iter().all(|(name, data)| name == data));
     let exports =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/reference/exports");
     for name in ["sample.xlsx", "edges.xlsx", "empty.xlsx"] {
@@ -156,4 +168,45 @@ fn a_damaged_archive_is_refused_and_says_why() {
     let mut changed = good;
     changed[directory + 24] -= 1;
     assert!(refusal(&changed).contains("longer than its directory says"));
+}
+
+/// The small things the archive says of itself, and the place its end is looked for.
+#[test]
+fn an_archive_says_whether_it_is_empty_and_what_went_wrong_beneath() {
+    let none: [(&str, &[u8]); 0] = [];
+    let empty = ZipArchive::new(Cursor::new(archive(&none).unwrap())).unwrap();
+    assert!(empty.is_empty());
+    assert_eq!(empty.len(), 0);
+    let one = archive(&[("a.txt", b"text".as_slice())]).unwrap();
+    let full = ZipArchive::new(Cursor::new(one.clone())).unwrap();
+    assert!(!full.is_empty());
+    assert_eq!(full.len(), 1);
+    // An error of the reader beneath is kept as the source of the archive's error, and an
+    // error of the archive itself has none.
+    use std::error::Error;
+    let beneath = ZipError::Io(std::io::Error::other("the disk went away"));
+    assert_eq!(
+        beneath.source().map(ToString::to_string),
+        Some("the disk went away".to_owned())
+    );
+    assert!(ZipError::FileNotFound.source().is_none());
+    assert!(
+        ZipError::InvalidArchive("no end record".into())
+            .source()
+            .is_none()
+    );
+    assert_eq!(
+        zip::pack::TooLarge.to_string(),
+        "the archive would be larger than a zip archive of 32 bits holds"
+    );
+    // The end record is looked for in the last 22 bytes and the longest comment there can
+    // be after them, 65,535 bytes, and no further: an archive with more than that after it
+    // has no end record.
+    let followed_by = |extra: usize| {
+        let mut bytes = one.clone();
+        bytes.extend(vec![b' '; extra]);
+        ZipArchive::new(Cursor::new(bytes)).map(|archive| archive.len())
+    };
+    assert!(followed_by(65_536).is_err());
+    assert!(followed_by(200_000).is_err());
 }

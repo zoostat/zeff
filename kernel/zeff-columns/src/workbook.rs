@@ -976,4 +976,241 @@ mod tests {
         assert_eq!(iso_duration_micros("-PT1M"), Some(-60_000_000));
         assert_eq!(iso_duration_micros("9H"), None);
     }
+
+    /// A workbook of Excel with one sheet, whose rows are these, as the format writes them.
+    fn book(rows: &str) -> Vec<u8> {
+        let sheet = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData>{rows}</sheetData></worksheet>"
+        );
+        let parts: [(&str, &str); 6] = [
+            ("[Content_Types].xml", TYPES),
+            ("_rels/.rels", RELS),
+            ("xl/workbook.xml", WORKBOOK),
+            ("xl/_rels/workbook.xml.rels", WORKBOOK_RELS),
+            ("xl/worksheets/sheet1.xml", &sheet),
+            ("xl/styles.xml", STYLES),
+        ];
+        let files: Vec<(&str, &[u8])> = parts
+            .iter()
+            .map(|(name, text)| (*name, text.as_bytes()))
+            .collect();
+        crate::packed::zip_of(&files).expect("a small workbook")
+    }
+
+    const TYPES: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/><Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/></Types>";
+    const RELS: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>";
+    const WORKBOOK: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheets><sheet name=\"Sheet1\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>";
+    const WORKBOOK_RELS: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/><Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>";
+    const STYLES: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><fonts count=\"1\"><font/></fonts><fills count=\"1\"><fill/></fills><borders count=\"1\"><border/></borders><cellStyleXfs count=\"1\"><xf/></cellStyleXfs><cellXfs count=\"2\"><xf numFmtId=\"0\"/><xf numFmtId=\"14\" applyNumberFormat=\"1\"/></cellXfs></styleSheet>";
+
+    /// One row of a sheet: its number, and its cells, each a column letter and what is
+    /// inside the cell's element.
+    fn row(r: u32, cells: &[(&str, &str)]) -> String {
+        let cells: String = cells
+            .iter()
+            .map(|(column, inside)| format!("<c r=\"{column}{r}\">{inside}</c>"))
+            .collect();
+        format!("<row r=\"{r}\">{cells}</row>")
+    }
+
+    fn ask(range: Option<&str>, na: &[&str]) -> Ask {
+        Ask {
+            sheet: None,
+            range: range.map(str::to_owned),
+            header: false,
+            na: na.iter().map(|text| (*text).to_owned()).collect(),
+        }
+    }
+
+    #[test]
+    fn each_kind_of_workbook_and_each_refusal_has_its_words() {
+        assert_eq!(
+            [Kind::Xlsx, Kind::Xls, Kind::Xlsb, Kind::Ods].map(Kind::name),
+            ["Excel", "Excel 97", "Excel binary", "OpenDocument"]
+        );
+        assert_eq!(
+            WorkbookError::NotWorkbook("no parts".to_owned()).to_string(),
+            "not a workbook (no parts)"
+        );
+        assert_eq!(
+            WorkbookError::Password.to_string(),
+            "a workbook protected by a password"
+        );
+        assert_eq!(
+            WorkbookError::Range("A:".to_owned()).to_string(),
+            "`A:` is not a range"
+        );
+        assert_eq!(
+            WorkbookError::Damaged("a sheet ends early".to_owned()).to_string(),
+            "a damaged workbook (a sheet ends early)"
+        );
+    }
+
+    #[test]
+    fn a_whole_number_is_an_int_up_to_the_last_one_an_int_holds() {
+        // 2^63 is one more than an Int holds, and the number before it that a cell can
+        // hold is 1,024 less.
+        let top = 9_223_372_036_854_775_808.0_f64;
+        let below = 9_223_372_036_854_774_784.0_f64;
+        for beyond in [top, -top] {
+            let built = build(&[Got::Number(beyond), Got::Number(1.0)]);
+            assert_eq!(built.column.ty(), ColumnType::Float, "{beyond}");
+            assert_eq!(built.column.get(0), Some(Value::Float(beyond)));
+        }
+        let built = build(&[Got::Number(below), Got::Number(-below)]);
+        assert_eq!(built.column.ty(), ColumnType::Int);
+        assert_eq!(
+            built.column.get(0),
+            Some(Value::Int(9_223_372_036_854_774_784))
+        );
+        assert_eq!(
+            built.column.get(1),
+            Some(Value::Int(-9_223_372_036_854_774_784))
+        );
+    }
+
+    #[test]
+    fn a_column_of_times_alone_holds_no_day_of_the_calendar() {
+        // Serials below one are times of day. One is the calendar's first day, and a
+        // column that holds it holds moments.
+        let times = build(&[Got::Serial(0.5, false), Got::Serial(0.999, false)]);
+        assert!(times.time_of_day);
+        let moments = build(&[Got::Serial(0.5, false), Got::Serial(1.0, false)]);
+        assert!(!moments.time_of_day);
+        assert_eq!(moments.column.ty(), ColumnType::DateTime);
+    }
+
+    #[test]
+    fn a_length_of_time_in_days_is_read_in_microseconds() {
+        // A cell Excel shows as hours beyond 24 holds days: a day and a half, six hours,
+        // and a millionth of a second.
+        let built = build(&[
+            Got::Days(1.5),
+            Got::Days(0.25),
+            Got::Empty,
+            Got::Days(1.0 / 86_400_000_000.0),
+        ]);
+        assert_eq!(
+            built.column.ty(),
+            ColumnType::Opaque(crate::Opaque::Duration)
+        );
+        let shown: Vec<String> = (0..4)
+            .map(|row| format!("{:?}", built.column.get(row)))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                "Some(Opaque(\"1d 12:00\"))",
+                "Some(Opaque(\"06:00\"))",
+                "Some(Na)",
+                "Some(Opaque(\"00:00:00.000001\"))"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_workbook_under_a_password_is_known_from_one_that_is_no_workbook() {
+        // An OpenDocument file says in its list of parts that a part is encrypted.
+        let manifest = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\"><manifest:file-entry manifest:full-path=\"content.xml\" manifest:media-type=\"text/xml\"><manifest:encryption-data manifest:checksum-type=\"SHA1/1K\" manifest:checksum=\"x\"></manifest:encryption-data></manifest:file-entry></manifest:manifest>";
+        let mime: &[u8] = b"application/vnd.oasis.opendocument.spreadsheet";
+        let locked = crate::packed::zip_of(&[
+            ("mimetype", mime),
+            ("META-INF/manifest.xml", manifest.as_bytes()),
+            ("content.xml", b"\x01\x02\x03"),
+        ])
+        .unwrap();
+        assert_eq!(
+            read(&locked, Kind::Ods, &ask(None, &[])).unwrap_err(),
+            WorkbookError::Password
+        );
+        // The same file with nothing encrypted and no sheets inside is no workbook.
+        let open = manifest.replace(
+            "<manifest:encryption-data manifest:checksum-type=\"SHA1/1K\" manifest:checksum=\"x\"></manifest:encryption-data>",
+            "",
+        );
+        let unlocked = crate::packed::zip_of(&[
+            ("mimetype", mime),
+            ("META-INF/manifest.xml", open.as_bytes()),
+            ("content.xml", b"\x01\x02\x03"),
+        ])
+        .unwrap();
+        let refused = read(&unlocked, Kind::Ods, &ask(None, &[])).unwrap_err();
+        assert_ne!(refused, WorkbookError::Password);
+        assert!(matches!(
+            read(b"id,x\n1,2\n", Kind::Xlsx, &ask(None, &[])).unwrap_err(),
+            WorkbookError::NotWorkbook(_)
+        ));
+    }
+
+    #[test]
+    fn the_rectangle_read_is_that_of_the_cells_with_a_value() {
+        let number = |n: &str| format!("<v>{n}</v>");
+        let empty_text = "<is><t></t></is>";
+        // Values in B2:D3, and a cell of empty text far to the right and below, which is no
+        // value and does not widen the rectangle.
+        let rows = [
+            row(
+                2,
+                &[
+                    ("B", &number("1")),
+                    ("C", &number("5")),
+                    ("D", &number("-99")),
+                ],
+            ),
+            row(
+                3,
+                &[
+                    ("B", &number("2")),
+                    ("C", &number("6")),
+                    ("D", &number("4")),
+                ],
+            ),
+        ]
+        .concat()
+            + "<row r=\"9\"><c r=\"H9\" t=\"inlineStr\">"
+            + empty_text
+            + "</c></row>";
+        let got = read(&book(&rows), Kind::Xlsx, &ask(None, &["-99"])).unwrap();
+        assert_eq!(got.facts.range, "B2:D3");
+        assert_eq!((got.table.rows(), got.table.names().len()), (2, 3));
+        // A value read as missing is counted for its variable, the third of the rectangle,
+        // whose first column is the sheet's second.
+        assert_eq!(got.facts.na_cells, [(2, 1)]);
+        // A sheet of no values has no rectangle, no variables and no rows.
+        let nothing = read(&book(""), Kind::Xlsx, &ask(None, &[])).unwrap();
+        assert_eq!(nothing.facts.range, "");
+        assert_eq!((nothing.table.rows(), nothing.table.names().len()), (0, 0));
+    }
+
+    #[test]
+    fn the_formulas_counted_are_those_of_the_cells_read() {
+        let formula = |value: &str| format!("<f>1+1</f><v>{value}</v>");
+        let plain = "<v>7</v>";
+        // The rectangle asked for is B2:C3. A formula stands in two of its corners, and in
+        // four cells outside it: above, below, to the left and to the right.
+        let rows = [
+            row(1, &[("A", plain), ("B", &formula("2")), ("C", plain)]),
+            row(
+                2,
+                &[
+                    ("A", &formula("2")),
+                    ("B", &formula("2")),
+                    ("C", plain),
+                    ("D", &formula("2")),
+                ],
+            ),
+            row(3, &[("A", plain), ("B", plain), ("C", &formula("2"))]),
+            row(4, &[("B", &formula("2")), ("C", plain)]),
+        ]
+        .concat();
+        let file = book(&rows);
+        let got = read(&file, Kind::Xlsx, &ask(Some("B2:C3"), &[])).unwrap();
+        assert_eq!(got.facts.range, "B2:C3");
+        assert_eq!(got.facts.formulas, 2);
+        assert_eq!(got.facts.formulas_without_value, 0);
+        // The whole sheet has its six.
+        let whole = read(&file, Kind::Xlsx, &ask(None, &[])).unwrap();
+        assert_eq!(whole.facts.range, "A1:D4");
+        assert_eq!(whole.facts.formulas, 6);
+    }
 }

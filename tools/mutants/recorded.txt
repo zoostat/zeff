@@ -60,6 +60,15 @@
 # 49a2d: two of the start of that search, which costs steps and moves no digit a test could
 # hold, and two loops that never end, which older tests caught by failing before the tests of
 # step 49a2b met the loop.
+# From 25 December 2026 the readers and the package checker that release 0.11.0 added are read
+# under the same keys: the first run of their 25 shards (51656942126, on the kernel of the
+# readers, the zip kernel and three files of the engine; release 0.11.0, step 66b;
+# docs/decisions.md). One key is of that code alone.
+#   idle         a setting or a routine that is asked for and has nothing to change where it
+#                stands: the length of a Parquet file whose footer is read apart, the check of
+#                an entry's header, which the zip reader makes whatever is asked, a fresh run
+#                in a working folder that holds nothing an earlier run kept, and keys for the
+#                statements of one script run twice, which pair the same by their places
 kernel/zeff-kernels/src/demean.rs	delete ! in without_singletons	2	hang
 kernel/zeff-kernels/src/demean.rs	replace && with || in demean	1	earlier
 kernel/zeff-kernels/src/demean.rs	replace < with <= in demean	4	earlier
@@ -746,3 +755,18 @@ packages/tier1/publish/src/report.rs	replace < with <= in report	1	edge
 packages/tier1/publish/src/report.rs	replace + with - in tests_report	1	unused
 packages/tier1/publish/src/report.rs	replace + with * in tests_report	1	unused
 crates/zeff-ir/src/form.rs	replace += with *= in form	1	hang
+kernel/zeff-columns/src/dta_read.rs	replace | with ^ in unsigned	2	identity
+kernel/zeff-columns/src/json_read.rs	replace < with <= in whole_of	1	identity
+kernel/zeff-columns/src/json_read.rs	replace += with *= in Parser<'a>::space	1	hang
+kernel/zeff-columns/src/json_read.rs	replace += with *= in Parser<'a>::string	1	hang
+kernel/zeff-columns/src/json_read.rs	replace += with *= in Parser<'a>::number	1	hang
+kernel/zeff-columns/src/parquet.rs	replace match guard !buffer.is_empty() with true in <impl std::io::Read for ToTheEnd>::read	1	edge
+kernel/zeff-columns/src/parquet.rs	replace match guard !buffer.is_empty() with false in <impl std::io::Read for ToTheEnd>::read	1	hang
+kernel/zeff-columns/src/parquet.rs	delete ! in <impl std::io::Read for ToTheEnd>::read	1	hang
+kernel/zeff-columns/src/parquet.rs	replace <impl Length for Whole>::len -> u64 with 0	1	idle
+kernel/zeff-columns/src/parquet.rs	replace <impl Length for Whole>::len -> u64 with 1	1	idle
+kernel/zeff-columns/src/parquet.rs	replace of_dictionary -> bool with true	1	fence
+kernel/zeff-zip/src/lib.rs	replace read::ZipReadOptions<'a>::enforce_header_consistency -> ZipReadOptions<'a> with Default::default()	1	idle
+crates/zeff-engine/src/verify.rs	delete field result_keys from struct RunOptions expression in verify	1	idle
+crates/zeff-engine/src/verify.rs	delete field fresh from struct RunOptions expression in verify	1	idle
+crates/zeff-engine/src/verify.rs	replace match guard !differences.is_empty() with true in verify	1	fence

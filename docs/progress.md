@@ -179,3 +179,13 @@ At 64c (#418, A1) a count distribution's quantile takes the distribution functio
 **For the owner.** Two decisions were taken by the recommended option and can be changed: #453, a date cell of a workbook outside the calendar is read as NA with a note, where R reads a date past the year 9999; and #454, a damaged Arrow file can still end the engine in the browser, to be mended at 0.12.0. Four of the faults are in the Arrow project's own code, which Zeff now guards against: a report to that project is the owner's to send, if he wishes.
 
 **Next.** Step 66b, `[engine]` (model 1 · high): the fuzz, coverage, nightly and new mutation jobs started by hand and read. Then step 68, the pre-release routine, at the same setting.
+
+## 25 December 2026, release 0.11.0, step 66b: the jobs run by hand, and the readers' mutation shards read
+
+**Done.** The fuzz, nightly and weekly jobs were started by hand on the code of step 66a and read. Nightly: green, the benchmark digests among them. Fuzz: green in both groups, 10.9 million inputs to the ten file targets with nothing found. Coverage: failed, from two tests of deep nesting that ran out of stack in the job's unoptimised build; both now run on the stack a script has, and the job, started again, is green (the kernel 95.1 per cent of its lines, the estimators 94.4, against the 80 asked). It took 93 of its 120 minutes, so its limit is now 180. The validation record: 286 functions, none with a gap. The 25 new mutation shards (the readers' kernel, the zip kernel, three files of the engine): all green, 142 survivors and 5 timeouts, none showing a wrong result. Twenty-eight tests were written for them, each survivor was planted again here, and sixteen that no test can tell apart are recorded with their reasons (`tools/mutants/recorded.txt`, a new key `idle`).
+
+**Green.** Format, both lints, the full routine (4,296 tests), conformance, the samples, the house style and the validation check.
+
+**For the owner.** Nothing to decide.
+
+**Next.** Step 68, `[engine]` (model 1 · high): the pre-release routine, which ends with the owner's "Release 0.11.0".
