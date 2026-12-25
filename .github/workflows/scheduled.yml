@@ -334,8 +334,11 @@ jobs:
       github.event_name == 'workflow_dispatch' && (inputs.job == 'both' || inputs.job == 'weekly' || inputs.job == 'coverage')
       || github.event.schedule == '41 3 * * 1'
     runs-on: ubuntu-latest
-    # The run of 25 December 2026 (51683090657) took 93 minutes, that of 11 December 70.
-    timeout-minutes: 180
+    # The run of 25 December 2026 (51683090657) took 93 minutes, that of 11 December 70. A
+    # second run of 25 December, on the same code but for 28 tests (51695811277), took 166:
+    # every test program was slower by the same two thirds, so the machine was, and the limit
+    # leaves room for such a one.
+    timeout-minutes: 240
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4

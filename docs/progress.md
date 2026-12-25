@@ -172,4 +172,4 @@ At 65 the sample project `replication` reads a Stata survey, a Parquet register 
 
 **For the owner.** One decision was taken by the recommended option and can be changed: #455, fonts for text of other scripts in a figure come at 1.1, with `fetch`. The known-issues list had promised them for 0.11.0, and no plan held that. Four faults of the Arrow project's code, guarded against at step 66a, are still the owner's to report if he wishes.
 
-**Next.** Step 68b, `[engine]` (model 1 · high): the weekly run on the release's code (51695811277), which takes twelve hours to a day and a half. When it ends, its coverage figure and every surviving mutant are read. Then the owner's "Release 0.11.0".
+**Next.** Step 68b, `[engine]` (model 1 · high): the weekly run on the release's code (51695811277), which takes twelve hours to a day and a half. Its coverage job is read and green: the kernel 95.4 per cent of its lines, the estimators 94.4, the language tooling 95.2. It took 166 minutes on a slow machine, so its limit is now 240. When the mutation shards end, every surviving mutant is read. Then the owner's "Release 0.11.0".

@@ -12324,3 +12324,13 @@ A level that no row holds is shown in the table as a value of the variable would
 **Started, not yet read: step 68b.** The weekly job of run 51695811277: the coverage job and the 254 mutation shards with the job that compares each package's shards together. An hour and three quarters after the start three shards were done, fourteen were running and 237 were waiting for a machine. The run is on `01bbe1d5`. The two commits since changed a test of the random-number stream, the release workflow and documents, and no line that is mutated or covered otherwise, so the run stands for the release's code.
 
 **Reason.** The testing handbook, section 2.4, items 1 to 3, 5 and 7; the checklist's step 68a.
+
+## 25 December 2026: release 0.11.0, step 68b, first part — the coverage job on the release's code, and its time limit
+
+**The coverage job (in run 51695811277, on `01bbe1d5`): green, in 166 minutes.** 466 test programs, none failing. The kernel: 95.4 per cent of 21,985 lines, against the 80 asked (columns 93.4, dates 99.6, diagnostics 98.6, hash 97.9, kernels 99.2, numeric 97.9, registry 93.9, zip 96.6, zstd 90.5). The estimators, `results` and `regress`: 94.4 per cent of 13,871 lines, against the 80 asked. The language tooling, for risk R5: 95.2 per cent of 44,054 lines (the engine 95.5, the IR 94.7, the syntax 95.7, the language server 95.4, the web host 88.6). The other packages: 95.1 per cent of 67,719 lines. The kernel stood at 95.1 per cent of 21,361 lines at step 66b: the tests that step wrote for the readers are the difference.
+
+**The time, and the limit raised to 240 minutes.** The same job took 93 minutes on the evening of 24 December (51683090657, on the commit before the 28 tests of step 66b) and 166 now. The two logs were read program by program: the conformance suite took 1,599 seconds then and 2,635 now, the command line's tests 597 and 1,003, and the other long programs moved by the same two thirds. So no test is the cause: the machine was slower, or shared. At 166 minutes the job was within a quarter of an hour of the limit of 180 set at step 66b, and a machine a little slower again would have cut it off with nothing reported. *Choice.* 240 minutes. The job runs once a week and by hand before a release, a hosted job may run for 360, and a job cut off costs a second run of the same length. Making the job shorter, by leaving out the conformance suite or building it optimised, would change what is measured, and is not done before a release.
+
+**Still running.** The 254 mutation shards of the same run and the job that compares each package's shards together. The rest of step 68b is their reading.
+
+**Reason.** The testing handbook, section 2.3 (the weekly job) and section 2.4, item 2; risk R5.
