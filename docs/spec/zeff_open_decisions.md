@@ -500,6 +500,15 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 461 | Fisher's exact test of a table too large to enumerate: a 4 × 2 table of 1,089 rows is refused past 1,000,000 tables, where R's `fisher.test` gives the exact p-value in 2 ms | Recommended A: the network algorithm of Mehta and Patel within a limit of work, the enumeration kept where it is quicker, and past the limit the refusal pointing to `simulate:` (#99) | open; deadline 1.1 |
 | 462 | Messages that should name `name_of(v)` and `vars(...)`, and the `se:` line of `glm`'s help page on Stata's `robust` | Recommended A: the help lines of `to` and `format` on a `Var` name `name_of`; Z0101 for a name bound to text that names a variable shows the loop with `vars(...)`; `glm`'s line states Stata's N/(N − 1) | open; deadline 0.12.0 |
 | 463 | Interval regression (Stata `intreg`) and truncated regression (`truncreg`), in neither the catalogue nor the register; `tobit` takes bounds fixed for every row | Recommended A: on `tobit`, an outcome given by each row's two limits, and `kind: censored \| truncated = censored`, by the rule of #97 | open; deadline 1.2 |
+| 464 | Files that are not text, of kinds `import` does not know by their first bytes (shapefiles, a dBase table, netCDF, a program in a zip), refused as text "not valid UTF-8" with the advice to name an encoding; so advised, the dBase table is read as a frame of one cell of its bytes | Recommended A: a file with a NUL byte or other control characters in its first block is not text (a UTF-16 byte-order mark excepted); the kinds met named by their first bytes in Z0612, with the release that reads them where one is planned; Z0608's encoding help only for a file that may be text | open; deadline 0.12.0 |
+| 465 | The checker types `mean`, `median`, `sd`, `variance`, `quantile`, `min`, `max` and `sum` with `by:` as a number, though each gives a `Table`: `zeff check` passes `t * 2`, which the run refuses with "one side is a value no operator takes", and `save` names a Float | Recommended A: the checker's type is `Table` where `by:` is written, and a test holds each function's checker type to the types its help page's Value section names | open; deadline 0.12.0 |
+| 466 | Two columns of one name: Z0605's help, "read without names (`header: false`) and rename", reads the row of names as data and every column as text, and `names:` with a list is refused for delimited text | Recommended A: `names:` takes a list for delimited text too, replacing the header's names or naming a file without one; Z0605's help writes it, and `header: false, skip: 1` | open; deadline 0.12.0 |
+| 467 | A `DateTime` as a panel's time: refused (Z0601) with the help "`to(at, Int)` makes one", itself refused; an hourly series becomes a panel only by a count of hours made with `time_between`, which nothing names | Recommended A: Z0601's help for a `DateTime` writes the count of hours (or `date(at)` for days); B, `panel(time: at, every: hour)` as Stata's `tsset` with `delta()`, decided with the time series of 0.13.0 | open; deadline 0.12.0 (A); 0.13.0 (B) |
+| 468 | Z0802's help when a plain regression loses every regressor speaks of an event study's leads and lags and of never-treated units; the note on one absorbed regressor does not say which effect absorbs it | Recommended A: the event-study sentence only where the regressors are leads, lags or the terms of `did`; otherwise each regressor named with the effect within whose levels it is constant | open; deadline 0.12.0 |
+| 469 | R's and Stata's names (#213) answered only for functions already built and with one Zeff home: `lmer`, `fa` and `rq` unanswered, `Manova` met with "did you mean `anova`?", R's `names` (`variables`, `keys`) unanswered, and `zeff help lm` offering `lp` | Recommended A: every name the catalogue records answered, for a function of this release or a later one, with its release; a name with two homes answered with both; `zeff help` answering as Z0103 does | open; deadline 0.12.0 |
+| 470 | Python's `and`, `or` and `not`: "expected `,` or `)`, found the name `and`" and "no function is called `not`; did you mean `note`?", where R's `&` and `\|` already draw Z0315 | Recommended A: Z0315 for the three words where they stand as operators, "`and` is written `&&` in Zeff"; none reserved | open; deadline 0.12.0 |
+| 471 | Excel files called damaged that are not: a workbook whose row numbers past a million are written `1.000001e6`, which R's `readxl` reads, and Excel 2003 XML saved as `.xls`; both messages pass on the Excel library's words ("got 65") | Recommended A: a row number not written as a plain whole number read by its place, with a note; Excel 2003 XML named, with the advice to save it as `.xlsx`; the library's words kept for `--format json` | open; deadline 0.12.0 |
+| 472 | Two help pages: `to_long("")` stacks every column outside `id:`, the way to stack columns named by years, which the page does not say (the prefix `"20"` silently gives years 9 to 20); the pages of `sd` and `variance` do not say what each weight type divides by | Recommended A: `to_long`'s page shows `""` and its note says "every column outside `id:`"; the two pages give each weight type's divisor | open; deadline 0.12.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -7247,6 +7256,20 @@ The owner's Mac, the optimised builds, the file cache warm, the fastest of three
 
 What 0.11.0 gained is in reading the files, by the reader of #51 and the import cache. The join and the grouping are as they were, 19 and 21 times slower than `data.table` on one thread, and the run holds three times R's memory. These first measurements are the targets of option A. The examination of the join and grouping kernels left the step on 13 December 2026 by the owner's word, and is made if a later figure breaks a target, when it is entered here with its release.
 
+*Measured at ten times the size (26 December 2026, by the test of #464).* The whole M5 sales file of the owner's datasets folder, all ten shops, by the script of step 26: 30,490 series of 1,941 days stacked into 59,181,090 rows, joined to the calendar and to the 6,841,121 prices (46,881,677 rows kept), and summed by state, category and year. Zeff's optimised build of commit 2cf9383f, each statement timed by `timer`, the files read from the kept copies; R 4.6.0 with `data.table` on one thread; peak memory by `/usr/bin/time -l`, on the owner's Mac of 32 GB:
+
+| Statement | Zeff | `data.table`, one thread |
+| --- | --- | --- |
+| Read the three files | 0.36 s | 1.73 s |
+| Stack into 59,181,090 rows | 23.5 s | 1.90 s |
+| Join the calendar | 11.4 s | 4.11 s |
+| Join the prices | 45.6 s | 7.14 s |
+| Sum by state, category and year, and save | 53.6 s | 1.73 s |
+| The whole run | 145 s | 21 s |
+| Peak memory | 32.6 GB | 14.7 GB |
+
+The sums agree: units and counts exactly, the revenue exactly to the cent in Zeff and within 5.7e-12 of it in `data.table`. Group sums over the stacked rows alone took 25 to 40 s in Zeff, against 1.5 to 2.4 s, for 9, 3,049 and 30,490 groups. With the five label columns made categories before the stacking, the stacking took 14.3 s, the sums 15 to 16 s, and the run 48 s and 26.6 GB. Whether a target of option A is broken is not settled by these figures, since the suite's case is a tenth of this size. The memory is the new fact: the run's peak is the machine's memory, so a file a little larger would not run on it.
+
 ### 340. Canonical correlation
 
 The catalogue has no canonical correlation (R's `cancor`, Stata's `canon`), and the owner's folder holds a file prepared for it.
@@ -10507,6 +10530,8 @@ Under A or B, the refusal of a reducer or a model on a `Str` variable whose ever
 
 *Specification.* No normative text changes now (#40); the row Import of section 4.1 of the Language Reference is amended at the step that builds it, and logged.
 
+*More cases (26 December 2026, by the test of #464).* Thirteen columns of the National Sample Survey's enterprise survey (ASUSE) are read as text for the same cause, though every value is a number: ten in five files of 2025, whose first values stand at data rows 1,685 to 184,835 (one of them, `b10c4`, holds 466,445 values among 4,113,262 rows), and three in a file of 2021–22, at rows 1,038, 1,644 and 5,787. R's `fread` reads each as numbers.
+
 ### 459. A time written with `Z`: W0702 says it was converted
 
 *Raised* on 25 December 2026 by the same test. Section 3.8 of the Language Reference (the type `DateTime`) has ISO 8601 text with an offset converted to UTC and noted (W0702). A time that ends in `Z`, which is UTC already, draws the same warning: every one of the 1,019 sale times of the study's design file ends in `Z`, and each import says "1,019 values of ts had a time-zone offset and were converted to UTC", though no clock was moved. Under `--deny-warnings` the warning is an error, and a script that reads a file of plain UTC times does not run.
@@ -10578,3 +10603,152 @@ Under A or B, the refusal of a reducer or a model on a `Str` variable whose ever
 *Recommendation.* A, at 1.2 with `tobit`.
 
 *Specification.* The catalogue row of `tobit` amended when the entry is decided, and logged; no normative text changes now (#40).
+
+### 464. Files that are not text, of kinds `import` does not know
+
+*Raised* on 26 December 2026, when the test of #458 to #463 was extended to the 250 data files of the owner's datasets folder outside the IPL study (Zeff 0.11.0-dev, commit 2cf9383f, against R 4.6.0). #326, item 3, built at step 15 of 0.11.0, has `import` know a file that is not text by its first bytes: Excel, SPSS, zip, PDF and JPEG are named (Z0612), "or that the file is not a data file". Files of other kinds pass the check and are read as text: the shapefiles of district boundaries (`.shp`, and the dBase table `.dbf` beside it), twelve netCDF files of gridded rainfall (`.nc`, whose first bytes are `CDF` and 1), and a zip that holds one Windows program. Each is refused with Z0608, "line 2 of … is not valid UTF-8", and the help line "name the file's encoding, as in `encoding: "windows-1252"`". Done as the help says, the netCDF and `.shp` files stop with a count of fields (Z0607). The `.dbf` file is read: a frame of 1 row and 1 variable whose name and value are the table's bytes, with only W0603's hint that the values hold spaces.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. A file whose first block (64 KB) holds a NUL byte, or a control character other than tab, line feed, carriage return and form feed, is not text, unless it begins with a UTF-16 byte-order mark; the kinds met are named by their first bytes (dBase, shapefile, netCDF, HDF5, a program); Z0612 says that Zeff does not read the kind, with the release that does where one is planned (shapefiles at 2.4, #358), and Z0608's advice to name an encoding is given only to a file that may be text** | No file read as junk on a message's advice; the reader told what the file is | A short list of first bytes kept beside #415's; a test file of each kind |
+| B. The rule of the NUL byte alone, with "not a text file" and no kind named | Small | Says nothing of what the file is |
+| C. As now | Nothing to build | A binary file read as a frame of junk, on the advice of a message |
+
+*Recommendation.* A.
+
+*Release.* 0.12.0, with the reader's other steps (#458, #459).
+
+*Specification.* No normative text changes now (#40); the pages of Z0608 and Z0612 change at the step.
+
+### 465. The checker's type of a statistic by group
+
+*Raised* on 26 December 2026 by the same test. `mean`, `median`, `sd`, `variance`, `quantile`, `min`, `max` and `sum` with `by:` give a `Table`, as their help pages say ("A `Float`. A `Table` with `by:`") and as `type_of` shows at the run. The checker gives them the type of the statistic over the whole frame, a `Float`. So `zeff check` passes
+
+```
+let t = d.mean(cnt, by: [season])
+let u = t * 2
+```
+
+and the run stops at the second line with Z0221, "`*` needs numbers, but one side is a value no operator takes", which names no type. `t.save("…")` is refused with "`save` cannot be called on a Float".
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. The checker's type is `Table` where `by:` is written, and a `Float` (a `List<Float>` for `quantile` given a list) where it is not; a test holds each function's checker type to the types its help page's Value section names** | The check refuses what the run would refuse, and every message names the type the value has | A rule in the checker for an argument that changes the result's type |
+| B. Only the run's message names the `Table` | Smaller | The check still passes a script the run refuses |
+| C. As now | Nothing to build | A script checked clean that stops at the run, with a message that does not say why |
+
+*Recommendation.* A.
+
+*Release.* 0.12.0. Where #335 and #294 give tables their CSV and their values in that release, the messages of `save` and of arithmetic on a `Table` point to them.
+
+*Specification.* None; a fault of the checker against the help pages.
+
+### 466. Two columns of one name: Z0605's help, and names given for delimited text
+
+*Raised* on 26 December 2026 by the same test, on a file of Barbara Byrne's book on structural equation models (`Chap9/secind1l.txt`, tab-separated, 32 columns), whose header names its first two columns `RA1` (the second item of the scale is `RA2` in the book). `import` refuses it (Z0605), rightly: no column is dropped or renamed silently, where base R renames the second `RA1.1`, `readr` `RA1...2`, and `fread` keeps two columns of one name. The help line reads "rename one of them in the file, or read without names (`header: false`) and rename afterwards". Done as written, the row of names is read as the first row of data, and all 32 columns are read as text. The reading works only with `skip: 1` as well, which the help does not say, and then the 32 columns `v1` to `v32` are renamed one by one. `names:` with a list, which would name them in the call, is refused: "`names:` takes a list of names for fixed-width text, not for delimited text". R's `read.csv(col.names =)`, `readr`'s `col_names =` and `fread`'s `col.names =` take one.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. `names:` takes a list for delimited text too: with `header: true` it replaces the header's names, with `header: false` it names the columns of a file without one; a list of the wrong length is an error (Z0401) giving both counts; Z0605's help writes `names: [...]`, and `header: false, skip: 1` for a file with many columns** | Every way R offers is an option (#98, #99); the file read in one call | The rule of `names:` widened, with its tests |
+| B. Z0605's help gains `skip: 1`; `names:` as now | A help line | 32 renames by hand |
+| C. As now | Nothing to build | Advice that, followed, reads every column as text |
+
+*Recommendation.* A.
+
+*Release.* 0.12.0, with the reader's other steps.
+
+*Specification.* The catalogue's usage of `import` already has `names: keep | snake | List<Str>`; the row Import of section 4.1 of the Language Reference is amended at the step, and logged.
+
+### 467. A date and time as a panel's time
+
+*Raised* on 26 December 2026 by the same test, on 17,414 hourly counts of bicycle hires in London over two years, with 30 hours missing. Lags and leads need a panel (Z0602), and `panel(unit:, time:)` takes an `Int` or a `Date` (Z0601). For a `DateTime` time the help line says "a panel's time is a whole-number period or a calendar day. `to(at, Int)` makes one if the values are whole", and that call is refused in its turn: "to(Int) is not defined for a DateTime" (section 3.7 of the Language Reference has no such conversion). What works is said nowhere: a count of hours, `time_between(datetime("2015-01-04 00:00"), at, unit: hour)`, as the panel's time. With it `lag` gives `NA` after each of the 30 gaps, as R's count of the gaps confirms.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. Z0601's help for a `DateTime` time writes the count that works, `time_between(<the first time>, at, unit: hour)`, and `date(at)` for daily data; no rule changes** | The way found from the message | A help line |
+| B. A, and `panel` takes a `DateTime` time with its step, `panel(unit: u, time: at, every: hour)`, as Stata's `tsset` takes `delta(1 hour)` on a clock time; a time off the step is refused, and a gap gives `NA` from `lag` | Hourly, minute and second data as panels, with no count made by hand | A rule of time in the panel, to be settled with the time series of 0.13.0 (#357), which meet the same data |
+| C. As now | Nothing to build | A help line that leads to a refusal |
+
+*Recommendation.* A at 0.12.0; B decided at the opening of 0.13.0, with its time series.
+
+*Specification.* None for A; B amends section 6 of the Language Reference (panels) when decided, and is logged.
+
+### 468. Z0802's help when a plain regression loses every regressor
+
+*Raised* on 26 December 2026 by the same test, on a gravity regression of 77,582 export flows: `reg(lx ~ war + direct, fe: Reporting_Country_clean:Year + Partner_Country_clean:Year + Reporting_Country_clean:Partner_Country_clean)`. Every regressor is absorbed, which Z0802 rightly says. Its help line reads: "a regressor must vary within the levels of every effect. The leads and lags of units all treated at once are the time effects themselves, so drop the time effect or add never-treated units". The second sentence is for an event study; in a regression with no leads or lags it sends the reader to the wrong question. With fewer effects, one regressor of two is absorbed, and the note ("`direct` is absorbed by `fe: …` and was dropped") does not say by which effect. Here it is the exporter's effect alone: `direct` is constant within each exporter. Zeff's handling is right; R's `lm` with dummy columns reported −0.446 (t = −10.4) for `direct`, a contrast between exporters.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. The event-study sentence only where the absorbed regressors are leads, lags or the terms of `did`; otherwise each absorbed regressor named with the first effect of `fe:` within whose levels it is constant ("`direct` is constant within each `Reporting_Country_clean`"), or "by the effects together" where no one effect absorbs it** | The reader learns why | One projection on each effect alone, for the absorbed regressors only |
+| B. The event-study sentence removed; the rest as now | A line deleted | The reader not told which effect |
+| C. As now | Nothing to build | Advice for another model |
+
+*Recommendation.* A.
+
+*Release.* 0.12.0, one small step.
+
+*Specification.* None; the pages of Z0802 and of the note change at the step.
+
+### 469. R's and Stata's names for functions of later releases, names with two homes, and `zeff help`
+
+*Raised* on 26 December 2026 by the same test. #213, built at step 31 of 0.10.0, has Z0103 answer a call that names R's or Stata's word for a Zeff function: "R's `lm` is `reg` in Zeff". As built, the catalogue's column of equivalents is kept to the functions the engine already has, and a name is answered only where it is the equivalent of exactly one. Three gaps were met.
+
+1. R's names of functions of later releases are not answered. `lmer` (`mixed`), `fa` (`efa`) and `rq` (`quantile_reg`) draw "`zeff help` lists the functions of this release", though `mixed`, `efa` and `quantile_reg` themselves are answered with the release they arrive with. R's `Manova` (`car`; Zeff's `manova`) draws "did you mean `anova`?", another test.
+2. A name that is the equivalent of two functions is not answered: R's `names` is `variables` for a frame and `keys` for a record.
+3. The help command does not answer R's names: `zeff help lm` gives "Did you mean `lp`?".
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. Z0103 and `zeff help` answer every name the catalogue records as R's or Stata's, for a function of this release or a later one, with its release ("R's `lmer` is `mixed` in Zeff, which arrives with a release after 1.0"); a name with two homes is answered with both and what each takes ("R's `names` is `variables` on a frame and `keys` on a record"); no "did you mean" is offered for a recorded name** | The R or Stata user answered in their own words, as #213 meant | The test of #213 widened to later functions and to names with several homes |
+| B. Point 3 alone, the help command | Small | The commonest names of R's add-on packages still unanswered |
+| C. As now | Nothing to build | An R user's first words for a planned method met with the list of functions |
+
+*Recommendation.* A.
+
+*Release.* 0.12.0, one small step.
+
+*Specification.* None; the page of Z0103 and the help command change at the step.
+
+### 470. Python's `and`, `or` and `not`
+
+*Raised* on 26 December 2026 by the same test. Zeff writes `&&`, `||` and `!` (section 3.3 of the Language Reference). R's single `&` and `|` are answered: Z0315, "`|` is not used in Zeff expressions", with "write `||` for or, and `&&` for and". Python's words are not. `where(cnt > 100 and hum > 50)` and the same with `or` give Z0301, "expected `,` or `)`, found the name `and`", with "separate arguments with commas". `where(not (cnt > 100))` gives Z0103, "no function is called `not`", with "did you mean `note`?".
+
+*Recommendation.* A: Z0315 for `and`, `or` and `not` where they stand as operators, after a complete operand or before one: "`and` is written `&&` in Zeff". None of the three is reserved, so a variable so named, written in backticks, still reads. B, reserving the three words, is not recommended: reserving a word breaks every script that binds it, as #276 found for `trait` and `type`, and `and` and `or` are names a column may have.
+
+*Release.* 0.12.0, with #462.
+
+*Specification.* None; the page of Z0315 changes at the step.
+
+### 471. Excel files called damaged that are not
+
+*Raised* on 26 December 2026 by the same test, on two kinds of file.
+
+1. A workbook of the Reserve Bank of India (121 MB, 1.15 GB unpacked, three sheets) whose writer gives the numbers of the rows past 1,000,000 in exponent form, `<row r="1.000001e6">`. The format types the attribute as a whole number, so the file breaks it; but the attribute is optional, a reader may number the rows in order, and R's `readxl` reads the sheet, 1,048,573 rows in 8.6 s. Zeff refuses: "is not a whole file of an Excel workbook … the file is damaged, cut short, or of another kind", and "the Excel reader says: Xlsx error, Expecting alphanumeric character, got 65". The third sheet, under a million rows, is read in 3.2 s.
+2. Two files of India's Local Government Directory named `.xls` hold Excel 2003 XML (SpreadsheetML, which begins `<?xml` and `<?mso-application progid="Excel.Sheet"?>`). They are refused in the same words, with "Zip error, not a zip archive as the format says (no end record)". `readxl` cannot read them either.
+
+In both, the reader is told that the file is damaged when it is not, in the Excel library's words.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. A row number not written as a plain whole number is read by its place among the rows, with a note; Excel 2003 XML is named by its first lines, "an Excel 2003 XML spreadsheet, which Zeff does not read: save it as .xlsx from Excel" (Z0612); the library's words are kept for `--format json`, and the message says what they mean** | The workbook read as R reads it; each message true | A tolerance in the reader, with a test file of each kind |
+| B. The two messages alone; the workbook still refused | Messages that are true | A file R reads, refused |
+| C. As now | Nothing to build | Sound files called damaged |
+
+*Recommendation.* A.
+
+*Release.* 0.12.0, with the reader's other steps.
+
+*Specification.* None; the page of Z0612 changes at the step.
+
+### 472. Two help pages: `to_long`'s empty prefix, and the weights of `sd` and `variance`
+
+*Raised* on 26 December 2026 by the same test.
+
+1. Files of countries by year have one column for each year, named `2005`, `2006` and so on (an indicators file of the IMF; coffee exports). `to_long` stacks the columns whose names begin with its `stub`. `to_long("", id: [Countries], names_to: "year", names_type: Int)` stacks every column outside `id:` and gives the years, as such a file needs. The page does not say so, and the note reads "to_long: 12 columns of `` into 780 rows". The prefix a reader tries first, `"20"`, gives the years 9 to 20, without a note.
+2. The pages of `sd` and `variance` say what `weights:` is, but not what each `weight_type:` divides by. Zeff's results on the 2025 enterprise survey agree with R at every printed digit under Σw − 1 for frequency weights, and Σw scaled by n/(n − 1) for analytic and sampling weights.
+
+*Recommendation.* A: `to_long`'s page shows `""` for columns named by years, and its note then says "every column outside `id:`"; the pages of `sd` and `variance` give each weight type's divisor. No rule changes.
+
+*Release.* 0.12.0, beside the help-page work of that release.
+
+*Specification.* None.
