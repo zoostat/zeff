@@ -494,6 +494,12 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 455 | Text of other scripts in a figure: section 7.6 of the Language Reference says that text in non-Latin scripts uses fonts fetched on first use, and the known-issues list expected them at 0.11.0. Nothing fetches a font, and no release was named for it. A character neither embedded face has is drawn as an empty box | Decided: the fonts of other scripts come with `fetch` and the datasets fetched on first use, at 1.1, where the store they need is built. Until then the engine draws with its two embedded faces, and the known issue says so | decided 25 December 2026 by the recommended option; Zeff 1.1 |
 | 456 | Zemp Lite: its version not seen at the foot inside a project, no way to load the newest version by hand, and a Scratch project of 0.4 still listed after 0.4.1 | Decided: the foot of every screen names Zemp Lite's version beside the engine's; **Load the newest version** in Settings brings the app's kept copy up to date or, failing that, removes the app's copies and loads it afresh, never touching a project; a Scratch project of earlier releases with nothing of its user's in it is removed at the first start of 0.5, one line saying so, and one with anything of its user's stays with a one-line note (amends #433, point 4) | decided 25 December 2026 (the owner: "Record all three"); Zemp Lite 0.5 |
 | 457 | Zemp Lite's theme switch: since 0.4.1 the word Dark alone (#425, point 4), which in the light theme reads as a lone button with nothing that says Light | Decided: the sun-and-moon switch of 0.4 again (#300, point 8), a pill whose knob slides over the picture not in use, in the top bar, on the front page and on the projects screen; its focus by its own edge, as #425's point 3 has it; the one pill of Zemp Lite, the rest of #425 standing (amends #425, point 4) | decided 25 December 2026 (the owner: "B, the 0.4 switch"); Zemp Lite 0.5 |
+| 458 | A column with no value in the first 1,000 rows, from which `import` guesses types, is read as text without a note, though every later value is a number or a time; thirteen columns of an IPL auction study were read so | Recommended A: such a column guessed from the first 1,000 rows that hold a value, with a note naming the column and the row of its first value; a refusal on a `Str` variable whose every value reads as a number names `types:` | open; deadline 0.12.0 |
+| 459 | A time ending in `Z`, UTC already, draws W0702, "had a time-zone offset and were converted to UTC"; under `--deny-warnings` a file of UTC times does not run | Recommended A: `Z` and `+00:00` read as they stand, with a note that the values are UTC; W0702 only for an offset other than zero | open; deadline 0.12.0 |
+| 460 | The p-values of a correlation as numbers: `correlation(p_values: true)` prints "<0.001", and its table refuses `estimates()`, `save` and `to(c, Frame)`; #294 gives the coefficients only | Recommended A: the correlation answers `estimates()`, one row per pair with the coefficient, N, the statistic and the p-value (and the interval once #99's `level:` is built), beside #294 | open; deadline 0.12.0 |
+| 461 | Fisher's exact test of a table too large to enumerate: a 4 × 2 table of 1,089 rows is refused past 1,000,000 tables, where R's `fisher.test` gives the exact p-value in 2 ms | Recommended A: the network algorithm of Mehta and Patel within a limit of work, the enumeration kept where it is quicker, and past the limit the refusal pointing to `simulate:` (#99) | open; deadline 1.1 |
+| 462 | Messages that should name `name_of(v)` and `vars(...)`, and the `se:` line of `glm`'s help page on Stata's `robust` | Recommended A: the help lines of `to` and `format` on a `Var` name `name_of`; Z0101 for a name bound to text that names a variable shows the loop with `vars(...)`; `glm`'s line states Stata's N/(N − 1) | open; deadline 0.12.0 |
+| 463 | Interval regression (Stata `intreg`) and truncated regression (`truncreg`), in neither the catalogue nor the register; `tobit` takes bounds fixed for every row | Recommended A: on `tobit`, an outcome given by each row's two limits, and `kind: censored \| truncated = censored`, by the rule of #97 | open; deadline 1.2 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -10482,3 +10488,93 @@ What a figure does today: its text is set in Atkinson Hyperlegible Next, and a c
 *Release.* Zemp Lite 0.5, step 2b of its draft plan.
 
 *Specification.* No normative text changes now (#40); where the Zemp Specification describes the theme switch, it is amended at the opening of Zemp Lite 0.5, and logged.
+
+### 458. A column with no value in the rows the reader guesses from
+
+*Raised* on 25 December 2026, when Zeff 0.11.0-dev (commit 2cf9383f) was tested against R 4.6.0 on the 279 CSV files of an IPL auction study. `import` guesses each column's type from the first 1,000 rows (section 4.1 of the Language Reference, the row Import; #169). A column whose first 1,000 rows are all empty is read as `Str`, and every later value, numbers or times, stays text, with no note: the rule of section 4.1 stops the import only where a later value does not fit, and a number fits a text column. Thirteen columns of the study were read so, nine of them in one panel of players (the base price, the price paid and the number of bidders among them), and three columns of sale times. A file of 1,500 rows, empty in its first 1,200, shows it; R's `fread` and `read.csv` read both its columns as numbers. The fault shows only further down, where `mean(late)` is refused, "`mean` needs a Bool, Int or Float, but `late` is Str", with a help line that points to `describe()` and not to `types:`.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. A column with no value in the first 1,000 rows is guessed from the first 1,000 rows that hold one, the reader looking further down for them; a note names the column and the row of its first value** | The type the values have, as R's readers give here; nothing for the script to know | A second look at such columns while reading; a column with no value in any row stays `Str`, as today, with a note that says so |
+| B. The column stays `Str`, with a note naming it, saying that its later values read as numbers (or times) and giving the `types:` that reads it so | Nothing guessed beyond the window | The script runs again with `types:`; a user who misses the note meets the refusal further down |
+| C. As now | Nothing to build | A silent wrong type |
+
+Under A or B, the refusal of a reducer or a model on a `Str` variable whose every value reads as a number also names `types:` and `to(x, Float)` in its help line.
+
+*Recommendation.* A, with the help line.
+
+*Release.* Decided at the opening of 0.12.0, whose theme takes in data import (#357); one step of the reader.
+
+*Specification.* No normative text changes now (#40); the row Import of section 4.1 of the Language Reference is amended at the step that builds it, and logged.
+
+### 459. A time written with `Z`: W0702 says it was converted
+
+*Raised* on 25 December 2026 by the same test. Section 3.8 of the Language Reference (the type `DateTime`) has ISO 8601 text with an offset converted to UTC and noted (W0702). A time that ends in `Z`, which is UTC already, draws the same warning: every one of the 1,019 sale times of the study's design file ends in `Z`, and each import says "1,019 values of ts had a time-zone offset and were converted to UTC", though no clock was moved. Under `--deny-warnings` the warning is an error, and a script that reads a file of plain UTC times does not run.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. A time ending in `Z` or `+00:00` is read as it stands, with a note (not a warning) that the values are UTC; W0702 only for an offset other than zero, counting those alone** | A warning that means a clock was moved; `--deny-warnings` refuses only a real conversion | One more note in the reader |
+| B. No message for `Z` | Quieter | Nothing says the times were UTC |
+| C. As now | Nothing to build | A warning on every file of UTC times, soon learnt to be ignored |
+
+*Recommendation.* A.
+
+*Release.* 0.12.0, with #458; a small step of the reader.
+
+*Specification.* No normative text changes now (#40); the row `DateTime` of section 3.8 and the page of W0702 are amended at the step, and logged.
+
+### 460. The p-values of a correlation as numbers
+
+*Raised* on 25 December 2026 by the same test. `correlation(p_values: true)` prints each pair's p-value by the display rules ("<0.001"); the table it returns refuses `estimates()` and `save` (Z0401) and `to(c, Frame)` ("this table is printed only"). R's `cor.test` gives the number (3.2e-25 for Spearman's rho of the price and the age here). #294 (A, at 0.12.0) has a matrix `Table` give its values, `r.value(row, column)` and `to(r, Frame)`, which are the coefficients; it says nothing of the p-values, of the counts of rows behind each pair under `missing: pairwise`, or of the intervals that #99 adds.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. With `p_values: true` the correlation answers `estimates()`: a frame of one row per pair (the two variables, the coefficient, N, the statistic and the p-value, and the interval once #99's `level:` is built), as a test's `estimates()` does; #294's `value` and `to(r, Frame)` stay the matrix of coefficients** | Every number printed can be taken out and saved, in the shape of a test's estimates | A frame built beside the table |
+| B. `r.value(row, column, of: p)` | One accessor | A loop to make a frame of them |
+| C. #294 alone | Nothing more | The p-values read by eye |
+
+*Recommendation.* A, in the step of 0.12.0 that builds #294.
+
+*Specification.* The catalogue row of `correlation` and its help page at that step; no normative text changes before (#40).
+
+### 461. Fisher's exact test of a table too large to enumerate
+
+*Raised* on 25 December 2026 by the same test. `fisher_test` enumerates every table with the observed margins and refuses past 1,000,000 of them (Z0401), pointing to `chi2_test`. A 4 × 2 table of the 1,089 players sold (role by overseas) is refused; R's `fisher.test`, by the network algorithm of Mehta and Patel, gives p = 0.1775 in 2 ms, where the chi-squared test gives 0.1727. #99 lists for `fisher_test` a simulated p-value (`simulate: Int`, class B, so at 1.1), not the exact one.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. The exact p-value of a larger table by the network algorithm, within a limit of work; the enumeration kept where it is quicker; past the limit the refusal as today, pointing to `simulate:`** | What R's `fisher.test` and Stata's `tabulate, exact` give on the tables users meet | An [engine] piece, numerically delicate, matched against R |
+| B. `simulate:` alone (#99) | A p-value with its Monte Carlo error | Not the exact test R and Stata give |
+| C. As now | Nothing to build | The test refused on ordinary tables |
+
+*Recommendation.* A, at 1.1, in the step that builds #99's `simulate:`.
+
+*Specification.* The catalogue row and help page of `fisher_test` at that step; no normative text changes now (#40).
+
+### 462. Messages that should name `name_of` and `vars`, and `glm`'s line on Stata's errors
+
+*Raised* on 25 December 2026 by the same test, where a loop over variables was to name a file after each.
+
+1. `to(v, Str)` and `format(v)` on a `Var` are refused (Z0401) with help lines that name only the types they take; `name_of(v)` (#70), which gives the name, is not named.
+2. A loop over a list of texts, `for v in ["age", "n_bidders"] { d.aggregate(m = mean(v)) }`, is refused with "no variable `v` in `d`" and a list of `d`'s variables; nothing says that `v` holds text, or that a loop over variables is written `for v in vars(age, n_bidders)`.
+3. The `se:` line of `glm`'s help page reads "`robust` is HC1, as Stata's `robust`", which the page's own section Coming from R or Stata corrects: Stata's `logit, vce(robust)` uses N/(N − 1) where HC1 has N/(N − k) (#198).
+
+*Recommendation.* A: the help lines of (1) name `name_of(v)`; the message of (2), where the name is bound to text that names a variable of the frame, says so and shows the loop with `vars(...)`; the line of (3) reads "`robust` is HC1; Stata's `logit` uses N/(N − 1), as Coming from R or Stata says". No option changes.
+
+*Release.* 0.12.0, one small step.
+
+*Specification.* None; the messages' pages and `glm`'s help page change at the step.
+
+### 463. Interval and truncated regression
+
+*Raised* on 25 December 2026 by the same test, which mapped the study's methods against the catalogue: its second route knows each team's willingness to pay only between two bids (interval-censored), and its rival model fits a willingness truncated at the price. The catalogue has `tobit(y ~ x, lower: Float = 0, upper: Float = Inf)`, censored at bounds fixed for every row (1.7 in the catalogue, 1.2 under #357), and neither interval regression (Stata `intreg`; R `survival::survreg` with interval data) nor truncated regression (Stata `truncreg`; R `truncreg`); the register names neither.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. On `tobit`: an outcome given by each row's two limits, a row whose limits are equal being an exact value and a missing limit open on its side (interval regression), with bounds that may be variables; and `kind: censored \| truncated = censored`, `truncated` fitting a sample truncated at the bounds** | Stata's `tobit`, `intreg` and `truncreg` in one function, by the rule of #97 | The likelihoods and their derivatives, matched against Stata and R; the form of the outcome settled when it is built |
+| B. Two functions, `interval_reg` and `truncated_reg` | Stata's names | Three functions for one family, against #97 |
+| C. None; `mle` (1.11 under #357) writes either likelihood | Nothing to build | Every user writes the likelihood by hand |
+
+*Recommendation.* A, at 1.2 with `tobit`.
+
+*Specification.* The catalogue row of `tobit` amended when the entry is decided, and logged; no normative text changes now (#40).
