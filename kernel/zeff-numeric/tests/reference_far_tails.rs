@@ -100,7 +100,11 @@ fn the_inverse_of_the_incomplete_beta_function_deep_in_its_lower_tail() {
 /// 1 - I_x(a, b) = p, from 1e-30 to 1e-300. Until then the search on the tail itself crept and
 /// gave the place it had reached, `incomplete_beta_inverse(500, 500, 1e-300, true)` 0.855 for
 /// 0.932; it is now made in logarithms on the mirrored lower tail, as the lower one is. Where
-/// the root is within half a unit in the last place of one, it is one.
+/// the root is within half a unit in the last place of one, it is one. Five pairs have a second
+/// parameter from 5e13 to a million million million, whose roots lie from 7e-12 down to 1e-16
+/// (step 68b): one minus the mirrored root holds few of their digits or none, and until that
+/// step they came back wrong from the fourth digit, `incomplete_beta_inverse(30, 1e18, 1e-200,
+/// true)` 7.8e-16 for 5.7e-16. They are now searched for in x itself.
 #[test]
 fn the_inverse_of_the_incomplete_beta_function_deep_in_its_upper_tail() {
     let r = reference();
@@ -124,7 +128,7 @@ fn the_inverse_of_the_incomplete_beta_function_deep_in_its_upper_tail() {
             }
         }
     }
-    assert_eq!(compared, 8 * 7);
+    assert_eq!(compared, 13 * 7);
     assert!(
         failures.is_empty(),
         "{} of {compared}:\n{}",
@@ -217,17 +221,23 @@ fn the_incomplete_beta_function_at_a_large_parameter_is_within_its_class() {
             }
         }
     }
-    // Ten sets of seven steps each to a hundred million and ten beyond, less the steps that
-    // fall outside (0, 1) beside a small parameter; eleven sets of deviations near the mean
-    // and three of a minute second parameter.
+    // Ten sets of seven steps each to a hundred million and eleven beyond (the last at a
+    // million million million, where only the expansion about the mean answers near the mean:
+    // step 68b), less the steps that fall outside (0, 1) beside a small parameter; eleven sets
+    // of deviations near the mean, three of a minute second parameter, and four points a few
+    // doubles from the mean at a million million million.
     assert_eq!(
         compared,
-        [4 + 4 + 5 + 5 + 5 + 7 * 5, 7 * 6 + 6 + 5 + 4 + 4, 176 + 7]
+        [
+            4 + 4 + 5 + 5 + 5 + 7 * 5,
+            7 * 7 + 6 + 5 + 4 + 4,
+            176 + 7 + 4
+        ]
     );
 }
 
-/// The density of the beta distribution at the same parameters, to a million million: within
-/// the class. It is the factor x^a (1-x)^b / B(a, b) of the function above, over x (1-x), and
+/// The density of the beta distribution at the same parameters, to a million million and at
+/// one pair beyond: within the class. It is the factor x^a (1-x)^b / B(a, b) of the function above, over x (1-x), and
 /// the density `dist.beta` and `dist.f` read.
 #[test]
 fn the_beta_density_at_a_large_parameter_is_within_its_class() {
@@ -256,5 +266,5 @@ fn the_beta_density_at_a_large_parameter_is_within_its_class() {
             compared += 1;
         }
     }
-    assert_eq!(compared, 58 + 61);
+    assert_eq!(compared, 58 + 68);
 }

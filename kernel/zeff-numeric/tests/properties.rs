@@ -327,6 +327,34 @@ proptest! {
             );
         }
     }
+
+    /// The same in the upper tail of a beta function whose second parameter is very large, from
+    /// a thousand million to 1e100, with a first parameter from a tenth to a hundred thousand,
+    /// where the root is small, down to 1e-98 (release 0.11.0, step 68b: below a probability of
+    /// about 1e-150 and a root of about 1e-10 the root was one minus that of the mirrored lower
+    /// tail, which holds no digit of so small a number). The root is inside the interval, and
+    /// the probability comes back within 1e-11 of itself or the doubles on either side of the
+    /// root straddle it.
+    #[test]
+    fn the_inverse_of_the_beta_function_finds_a_small_root_of_its_upper_tail(
+        log_a in -1.0..5.0_f64, log_b in 9.0..100.0_f64, digits in 12.0..300.0_f64
+    ) {
+        use zeff_numeric::special::{incomplete_beta, incomplete_beta_inverse};
+        let (a, b, p) = (10f64.powf(log_a), 10f64.powf(log_b), 10f64.powf(-digits));
+        let x = incomplete_beta_inverse(a, b, p, true);
+        prop_assert!(x > 0.0 && x < 1.0, "a {a}, b {b}, p {p:e}: {x:e}");
+        let tail = |x: f64| incomplete_beta(a, b, x).upper;
+        let back = tail(x);
+        // As above: where the tail falls by thousands of times its own size across x, the
+        // doubles on either side of the root straddle the probability.
+        let width = 8.0 * f64::EPSILON * x;
+        let (below, above) = (tail(x - width), tail(x + width));
+        let straddled = above <= p && p <= below;
+        prop_assert!(
+            (back - p).abs() <= 1e-11 * p || straddled,
+            "a {a}, b {b}, p {p:e}: x {x:e} gives {back:e}"
+        );
+    }
 }
 
 // ----- the random stream (release 0.3.0, step 4) -----

@@ -516,6 +516,9 @@ const BETA_EXPANSION_TERMS: usize = 20;
 /// Just below the mean with the larger parameter first, the fraction needs about 85 / (b + λ)
 /// terms: it is used from this value of b + λ, and the mirrored fraction's complement below it.
 const BETA_FRACTION_FROM: f64 = 0.25;
+/// A root of an upper tail below this is not taken from one minus the root of the mirrored
+/// lower tail, which holds it to eight digits there and to fewer below.
+const BETA_UPPER_ROOT_IN_X: f64 = 1e-8;
 /// Below this exponent the factor is under the smallest Float and the tail is nought.
 const BETA_EXPONENT_FLOOR: f64 = -745.5;
 
@@ -913,10 +916,21 @@ pub fn incomplete_beta_inverse(a: f64, b: f64, p: f64, upper: bool) -> f64 {
             target,
         );
         x = 1.0 - y;
-        // Where x is small, 1 - y holds it to few digits: the last come from steps on the
-        // logarithm of the upper tail in x itself, whose slope is minus the density over the
-        // tail.
         let ln_target = maths::log(target);
+        if x < BETA_UPPER_ROOT_IN_X {
+            // One minus y is known to sixteen digits of one, not of itself: below a hundred
+            // millionth it holds eight digits or fewer, and none at all below 1e-16, where it
+            // may be nought. The root is then searched for in ln x, from wherever 1 - y stands.
+            x = upper_tail_root_in_logs(
+                x,
+                |x| incomplete_beta(a, b, x).upper,
+                |x| beta_density(a, b, x),
+                ln_target,
+            );
+        }
+        // Where x is small, neither 1 - y nor ln x holds its last digits: they come from steps
+        // on the logarithm of the upper tail in x itself, whose slope is minus the density over
+        // the tail.
         for _ in 0..4 {
             let tail = incomplete_beta(a, b, x).upper;
             let density = beta_density(a, b, x);
@@ -934,6 +948,54 @@ pub fn incomplete_beta_inverse(a: f64, b: f64, p: f64, upper: bool) -> f64 {
         }
     }
     x
+}
+
+/// The root of `tail(x) = target` for a decreasing upper tail whose root lies near nought, given
+/// the logarithm of the target: Newton's method on ln tail against ln x, between the smallest
+/// double and one, with a bracket kept at every step, as [`lower_tail_root_in_logs`] does for a
+/// lower tail. From the right of the root the steps arrive without overshooting, and a step
+/// that leaves the bracket halves it in ln x, so a root of any size is reached. Where the tail
+/// has underflowed to nought the root lies below. `start` is only a place to begin, and nought,
+/// which 1 - y gives when the root is below the spacing of the doubles under one, is replaced by
+/// half that spacing. ln x holds x to thirteen or fourteen digits: the caller takes the last
+/// ones by steps in x. Not-a-number when the search does not arrive: the place it stopped at is
+/// not given as a root.
+fn upper_tail_root_in_logs(
+    start: f64,
+    tail: impl Fn(f64) -> f64,
+    density: impl Fn(f64) -> f64,
+    ln_target: f64,
+) -> f64 {
+    let mut u = f64::NAN;
+    let arrived = newton_with_bracket(
+        maths::log(start.max(f64::EPSILON / 2.0)),
+        -745.0,
+        0.0,
+        |u| {
+            let above = tail(maths::exp(u));
+            if above > 0.0 {
+                maths::log(above) - ln_target
+            } else if above == 0.0 {
+                // Below any target: a finite number, so that the two ends say which way the
+                // function runs.
+                -f64::MAX
+            } else {
+                f64::NAN
+            }
+        },
+        |u| {
+            // The slope of ln tail against ln x is minus x times the density over the tail.
+            let x = maths::exp(u);
+            let above = tail(x);
+            if above > 0.0 {
+                -x * density(x) / above
+            } else {
+                0.0
+            }
+        },
+        &mut u,
+    );
+    if arrived { maths::exp(u) } else { f64::NAN }
 }
 
 /// Newton's method on an increasing or decreasing `f` with a bracket kept at every step: a step
@@ -1424,6 +1486,27 @@ mod tests {
         assert!((median - exact).abs() <= 1e-13 * exact, "{median:e}");
     }
 
+    /// A root of the upper tail too small for one minus the mirrored root to hold (step 68b).
+    /// With a first parameter of one the upper tail is (1 - x)^b, so the root is 1 - p^(1/b),
+    /// which is -ln(p) / b to every digit here: 160 ln(10) / 1e17, 170 ln(10) / 1e20 and
+    /// 200 ln(10) / 1e100, at the doubles nearest those numbers. The last two are below the
+    /// spacing of the doubles under one, where 1 - y is nought or a few of those spacings and
+    /// the tail at the place the search starts from has underflowed.
+    #[test]
+    fn the_beta_inverse_finds_a_root_of_the_upper_tail_too_small_for_its_mirror() {
+        for (b, p, want) in [
+            (1e17, 1e-160, 3.684_136_148_790_466e-15),
+            (1e20, 1e-170, 3.914_394_658_089_878e-18),
+            (1e100, 1e-200, 4.605_170_185_988_091e-98),
+        ] {
+            let x = incomplete_beta_inverse(1.0, b, p, true);
+            assert!(
+                (x - want).abs() <= 1e-14 * want,
+                "b = {b}, p = {p:e}: {x:e} against {want:e}"
+            );
+        }
+    }
+
     /// Loader's deviance x ln(x / m) + m − x, by its series near m and plainly away from it,
     /// against values computed exactly in decimal arithmetic; the plain form alone would lose
     /// digits to cancellation near m (2e-10 of the value at x = 1,000,001, m = 1,000,000).
@@ -1456,6 +1539,7 @@ mod tests {
         assert!(incomplete_beta(0.0, 1.0, 0.0).lower.is_nan());
         assert!(incomplete_beta(1.0, 0.0, 0.0).lower.is_nan());
         assert!(incomplete_beta(0.0, 1.0, 1.0).lower.is_nan());
+        assert!(incomplete_beta(1.0, 0.0, 1.0).lower.is_nan());
         assert!(incomplete_beta_inverse(0.0, 1.0, 0.0, false).is_nan());
         assert!(incomplete_beta_inverse(1.0, 0.0, 1.0, true).is_nan());
         assert!(incomplete_beta_inverse(0.0, 1.0, 1.0, false).is_nan());
@@ -1560,6 +1644,11 @@ mod tests {
                 .is_nan()
         );
         assert!(incomplete_beta_at(0.0, 3.0, 0.5, 0.5, 0.0).lower.is_nan());
+        // A shape of nought is refused before the ends of the interval are answered.
+        assert!(incomplete_beta_at(0.0, 3.0, 0.0, 1.0, 0.0).lower.is_nan());
+        assert!(incomplete_beta_at(3.0, 0.0, 0.0, 1.0, 3.0).lower.is_nan());
+        assert!(incomplete_beta_at(0.0, 3.0, 1.0, 0.0, -3.0).lower.is_nan());
+        assert!(incomplete_beta_at(3.0, 0.0, 1.0, 0.0, 0.0).lower.is_nan());
         // Forty standard deviations below the mean at a million million: nought, and one.
         let far = incomplete_beta(1e12, 1e12, 0.499_98);
         assert_eq!((far.lower, far.upper), (0.0, 1.0));

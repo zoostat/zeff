@@ -155,7 +155,11 @@ LARGEST_PAIRS = [("1000000000000", "1000000000000"), ("10000000000", "1000000000
                  ("1000000000000", "1000000"), ("1000", "1000000000000"),
                  ("1000000000000", "41"), ("3.3", "10000000000"),
                  ("1000000000000", "0.5"), ("0.5", "1000000000000"),
-                 ("10000000000", "10000000000"), ("1000000000", "3000000000")]
+                 ("10000000000", "10000000000"), ("1000000000", "3000000000"),
+                 # A million million million: there the fraction would need a thousand million
+                 # terms near the mean, and only the expansion about the mean answers (release
+                 # 0.11.0, step 68b).
+                 ("1000000000000000000", "3000000000000000000")]
 # The same function where its method changes: at deviations a - (a + b) x of x from the mean,
 # in units of 1 / (a + b), around a quarter (where the fraction gives way to the mirrored one
 # when the larger parameter is first) and around three parts in a hundred of the smaller
@@ -172,13 +176,25 @@ NEAR_PARTS = ["-0.45", "-0.2", "-0.031", "-0.029", "0.029", "0.031", "0.2", "0.4
 DIRECT_POINTS = [("100000", "0.000001", ["0.26", "0.5", "0.9"]),
                  ("1000000000000", "0.001", ["0.3", "0.7"]),
                  ("0.000001", "5000", ["-0.26", "-0.8"])]
+# Beside the mean at a million million million, a few doubles from it and a few hundredths of a
+# standard deviation: the fraction would need a thousand million terms there, and only the
+# expansion about the mean answers (release 0.11.0, step 68b). One double at a quarter is 222
+# of these deviations.
+BESIDE_THE_MEAN = [("1000000000000000000", "3000000000000000000",
+                    ["-40000000", "-888", "222", "4000000"])]
 
 
 # The inverse deep in an upper tail: the x with 1 - I_x(a, b) = p. And Student's t between the
 # tails and the centre, where the quantile is small beside the square root of the degrees of
 # freedom and comes from 1 - x = t^2 / (df + t^2).
 UPPER_PAIRS = [("500", "500"), ("50", "500"), ("0.5", "5000"), ("3", "1000000"),
-               ("2", "50000000"), ("50", "1000000"), ("0.5", "1000000"), ("500", "0.5")]
+               ("2", "50000000"), ("50", "1000000"), ("0.5", "1000000"), ("500", "0.5"),
+               # A second parameter so large that the root is below 1e-11, where one minus the
+               # root of the mirrored tail, taken in doubles, holds few of its digits or none
+               # (release 0.11.0, step 68b). Here the difference is taken at 70 digits.
+               ("2", "50000000000000"), ("2", "50000000000000000"),
+               ("0.5", "1000000000000000"), ("30", "1000000000000000000"),
+               ("1", "100000000000000000")]
 MIDDLE_DF = ["1", "2.5", "5", "30", "300", "1000", "3000", "5000", "9999", "10000"]
 MIDDLE_P = ["0.05", "0.1", "0.15", "0.2", "0.3", "0.35", "0.45", "0.49", "0.8", "0.9"]
 
@@ -552,7 +568,8 @@ def main():
         out["incomplete_beta_largest"].append(
             {"a": a_text, "b": b_text, "x": xs, "lower": lower, "upper": upper})
     out["incomplete_beta_near_the_mean"] = []
-    near = [(a_text, b_text, None) for a_text, b_text in NEAR_PAIRS] + DIRECT_POINTS
+    near = ([(a_text, b_text, None) for a_text, b_text in NEAR_PAIRS] + DIRECT_POINTS
+            + BESIDE_THE_MEAN)
     for a_text, b_text, own in near:
         a, b = exact(a_text), exact(b_text)
         smaller = min(a, b)

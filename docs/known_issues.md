@@ -1079,7 +1079,10 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 - **The inverse of the incomplete beta function did not arrive deep in an upper tail.** (From
   0.3.0 to 0.10.0; found at step 50a of 0.11.0.) Below a probability of about 1e-150 the search
   gave the place it had reached. No function of the engine asked for it there, so no result was
-  affected. It arrives now, by the search in logarithms on the mirrored tail (step 50c).
+  affected. It arrives now, by the search in logarithms on the mirrored tail (step 50c). Where the
+  root is below a hundred millionth, as it is beside a second parameter of a million million and
+  more, one minus the mirrored root holds few of its digits, and the search is made on the root
+  itself (step 68b, found when the surviving mutants of the pre-release run were read).
 - **`import` read delimited text only, and `save` wrote CSV and TSV only.** (Since 0.1.0 and
   0.6.0; by the build order.) `import` now reads Arrow and Feather files, Parquet files, Excel and
   OpenDocument workbooks, Stata files of versions 102 to 119, JSON and JSON Lines, fixed-width
