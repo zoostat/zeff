@@ -147,7 +147,12 @@ fn the_record_of_a_run_names_the_calls_of_the_script_and_of_its_functions() {
         .map(|made| made.package.as_str())
         .collect();
     assert_eq!(packages, ["regress"; 3]);
-    insta::assert_snapshot!(made.text().replace(VERSION, "<version>"));
+    // The engine's version is masked on its own line and nowhere else: the heading of the
+    // record names a release, which at that release is the engine's version too.
+    insta::assert_snapshot!(
+        made.text()
+            .replace(&format!("engine = \"{VERSION}\""), "engine = \"<version>\"")
+    );
 }
 
 #[test]
