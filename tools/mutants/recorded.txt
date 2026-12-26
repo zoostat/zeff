@@ -98,7 +98,8 @@
 # calibration table, which no place reaches; a node of the instruments' search that stands
 # for a common cause and is latent; and, where a scale's first component is turned, three
 # comparisons with the bound of rounding and two with nought inside them. One more, in the
-# check of a model against its graph, has a test.
+# check of a model against its graph, has a test. The run ended green, and of the readers, the
+# engine, the plots, the zip kernel and the intermediate form it left only what was recorded.
 kernel/zeff-kernels/src/demean.rs	delete ! in without_singletons	2	hang
 kernel/zeff-kernels/src/demean.rs	replace && with || in demean	1	earlier
 kernel/zeff-kernels/src/demean.rs	replace < with <= in demean	4	earlier

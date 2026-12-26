@@ -12406,3 +12406,19 @@ A level that no row holds is shown in the table as a value of the variable would
 **Still to come.** The 18 shards of the readers' kernel, the 5 of the engine, the 2 of the zip kernel, the one of the intermediate form, 19 of the 24 of `zeff-plot`, and the job that compares each package's shards together. The shards that hold the mutants given tests here are run again on the code with the tests.
 
 **Reason.** The testing handbook, section 1 and section 2.4, item 2; #362.
+
+## 26 December 2026: release 0.11.0, step 68b, fifth part — the weekly run ended, and step 68 is done
+
+**The run.** 51695811277, on `01bbe1d5`, started by hand on 25 December and ended on 26 December after 29 hours and 46 minutes: 259 jobs green and one skipped (the benchmark, which is no part of the weekly job). Every one of the 254 shards of the mutation job is green, and so are the job that compares each package's shards together and the coverage job. No log was empty at the last reading (254 logs, each with its line of comparison).
+
+**What was left to read.** `zeff-columns` (18 shards): 11 survivors and timeouts, all recorded. The mutant of `hex4` that was watched for is caught and is no timeout. `zeff-engine` (5): 3, recorded. `zeff-plot` (24): 44, recorded. `zip` (2): 1, recorded. `zeff-ir` (1): none.
+
+**The whole of it.** 962 survivors and timeouts in fourteen packages: the numeric kernel 388, stats 166, results 121, regress 120, the kernels and plot 44 each, identify 26, glm 18, the readers and publish 11 each, measure 9, the engine 3, zip 1, the intermediate form none. Of these 945 are the recorded list. The other 17 are those that tests written at step 68 now catch: 6 of the numeric kernel, 10 of the results package and 1 of the identify package. Each was planted by hand and caught, and each was run again on GitHub on the code with its test: the numeric kernel whole (51730741223, on `f8ab110e`: 390 survivors on the mended code, the recorded list exactly) and the thirteen shards that hold the other eleven (51890502138, on `00696f34`: 22 survivors, all recorded, and none of the eleven among them). One mutant ended by running out of memory, rightly (the fourth part).
+
+**What the run found.** One fault of the code: the inverse of the beta function lost a small root deep in an upper tail, where no function of the engine asks for it (mended in `f8ab110e`, no stored result moved). Four gaps of the tests where the code was right: the refusals of the variance layer under clustered errors, the place of a score too small in a joint variance of two stages, a clustered variance that cancels to nought in very small units, and a check of a model against its graph whose second search is cut short. The rest are comparisons at a value never met exactly, guards the line before or after repeats, and identities.
+
+**Coverage**, on the mended code (51730741223): the kernel 95.5 per cent of 22,042 lines, the estimators 94.4 of 13,871, the language tooling 95.2 of 44,054, the other packages 95.1 of 67,719, in 104 minutes of a limit of 240.
+
+**Step 68.** 68b is done by its own words: the run is green and its survivors are the recorded list. 68c, the documents, was written with 68a, and with 68b done the next word is the owner's "Release 0.11.0". Item 4 of section 2.4, the reader test, is not run (#230), and the notes will say so. Checked at the close against R 4.6.0 with sandwich 3.1.1: `reg(productivity ~ training + tenure, cluster: region)` on the `staff` dataset gives standard errors 0.9216, 0.3721 and 0.1002 and the interval 3.6994 to 6.0677 for training, R's to the digits printed. Three quantiles of the beta distribution, one of them at 5e13 for the second parameter, give R's seven digits.
+
+**Reason.** The testing handbook, section 2.4, items 1 and 2; the checklist of 0.11.0, step 68.
