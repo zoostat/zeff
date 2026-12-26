@@ -509,6 +509,8 @@ Date: 17 October 2026 · Source: Zeff Specification section 15, Zemp Specificati
 | 470 | Python's `and`, `or` and `not`: "expected `,` or `)`, found the name `and`" and "no function is called `not`; did you mean `note`?", where R's `&` and `\|` already draw Z0315 | Recommended A: Z0315 for the three words where they stand as operators, "`and` is written `&&` in Zeff"; none reserved | open; deadline 0.12.0 |
 | 471 | Excel files called damaged that are not: a workbook whose row numbers past a million are written `1.000001e6`, which R's `readxl` reads, and Excel 2003 XML saved as `.xls`; both messages pass on the Excel library's words ("got 65") | Recommended A: a row number not written as a plain whole number read by its place, with a note; Excel 2003 XML named, with the advice to save it as `.xlsx`; the library's words kept for `--format json` | open; deadline 0.12.0 |
 | 472 | Two help pages: `to_long("")` stacks every column outside `id:`, the way to stack columns named by years, which the page does not say (the prefix `"20"` silently gives years 9 to 20); the pages of `sd` and `variance` do not say what each weight type divides by | Recommended A: `to_long`'s page shows `""` and its note says "every column outside `id:`"; the two pages give each weight type's divisor | open; deadline 0.12.0 |
+| 473 | Partial and semi-partial correlation, in neither the catalogue nor the register, though `g.implied_independencies(data:)` computes partial correlations; the way round, the correlation of two fits' residuals, tests on n − 2 degrees of freedom where n − 2 − k is right | Recommended A: `given:` on `correlation`, the variables held fixed in every pair (`others` for all the rest of the list, as Stata's `pcorr` and R's `ppcor::pcor`), with t on n − 2 − k degrees of freedom; `semipartial: true` takes them out of the second variable only | open; deadline 0.12.0 |
+| 474 | Six messages: `join: right` refused without the allowed words; Z0603's help writing a call that does not run; a merge's note silent on unmatched `NA` keys; `by:` on `rank` without the word that it belongs on `add`; "`the frame`" quoted as a name; `zeff help quantile of a distribution` answered "not called on a distribution" | Recommended A: each message mended, no rule changed; `join: right` itself, as dplyr's `right_join`, is option B | open; deadline 0.12.0 |
 | 204 | `curve`: `type:` required, how the result is read, weights | Recommended A for each: `type:` has no default; the area by `statistic()`, the points by `estimates()`, the figure by `plot()`; rows counted by their weights, frequency or sampling | decided at 0.9.0, step 14, under the standing instruction (A); the owner's to overturn before 1.0 |
 | 203 | One layout of three panes on every page (Zemp Lite) | Every place (Script, Data, Plots, Help) has a left pane, the place in the middle and a right pane, each pane opened and closed by its own link; the Panes layout, the Margin link and the Objects panel are removed; Run unfolds every output; revises #174 and #176 (R2) | decided 21 November 2026 (the owner's ruling, given in the Zemp Lite session, passed on in the shared notes and confirmed by him in the Zeff session on 22 November 2026); Zemp Lite 0.2.1, on Zeff 0.8.0 |
 | 202 | `margins`: the average under weights, the call with no variable, the reference distribution, the printed table, a category under `type: mem` | Recommended A for each: the average weighted by the fit's weights; with no variable named, the adjusted prediction; Student's t on the fit's degrees of freedom after `reg`; the table of step 11a; a category held at the shares of its levels | (a), (c) and (d) decided at 0.9.0, step 11a, under the standing instruction (A), (d) shown to the owner; (b) and (e) built at step 11b (22 November 2026); the owner's to overturn before 1.0 |
@@ -10576,6 +10578,8 @@ Under A or B, the refusal of a reducer or a model on a `Str` variable whose ever
 
 *Specification.* The catalogue row and help page of `fisher_test` at that step; no normative text changes now (#40).
 
+*More evidence (26 December 2026, by the test of #473).* Two more ordinary tables are refused. One is a 3 × 3 table of 2,240 customers (children at home by teenagers at home), where R's `fisher.test` gives p = 0.00229 in 0.13 s. The other is a 2 × 7 table of 540 (two levels of education by marital status), where R gives p = 0.128 at once. And W0211, the warning of `chi2_test` on small expected counts, advises `fisher_test` for a 5 × 8 table of 2,240 rows that `fisher_test` then refuses; there R's network algorithm stops too (FEXACT error 501), and only a simulated p-value is to be had (0.448 by `chisq.test` with 100,000 draws, against 0.503 from chi-squared). Under option A, W0211 names `fisher_test` only for a table within its limit, and `simulate:` for the rest once #99 builds it.
+
 ### 462. Messages that should name `name_of` and `vars`, and `glm`'s line on Stata's errors
 
 *Raised* on 25 December 2026 by the same test, where a loop over variables was to name a file after each.
@@ -10752,3 +10756,46 @@ In both, the reader is told that the file is damaged when it is not, in the Exce
 *Release.* 0.12.0, beside the help-page work of that release.
 
 *Specification.* None.
+
+### 473. Partial and semi-partial correlation
+
+*Raised* on 26 December 2026 by a second test against R on the owner's datasets folder, on files the test of #464 had not used.
+
+Neither partial nor semi-partial correlation is offered, by a function or an option, and neither is in the catalogue or the register (canonical correlation is, #340). The engine computes partial correlations already: `g.implied_independencies(data:)` tests each statement by one (step 18 of 0.10.0, `identify::tested`), held to base R in `tests/reference/r/partial.R`. Both are standard: Stata's `pcorr` prints the partial and semi-partial correlation of one variable with each of the others, all the rest held fixed. R's `ppcor` gives the whole matrix (`pcor`, `spcor`) and the test of one pair given named variables (`pcor.test`). SPSS's partial correlations name the variables held fixed.
+
+On Field's exam-anxiety data (103 students), the correlation of exam score and anxiety with revision time held fixed is −0.2467. The way round open today, `correlation` of the residuals of two `reg` fits, gives that r but tests it on n − 2 = 101 degrees of freedom: p = 0.0120. The right test has n − 2 − k = 100, as `pcorr` and `ppcor` use: p = 0.0124. The gap grows with each variable held fixed. The semi-partial correlation, revision time taken out of anxiety alone, is −0.2264.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. `given:` on `correlation`: every pair with the variables given held fixed, t on n − 2 − k degrees of freedom; the word `others` holds fixed every other variable of the list, as `pcorr` and `ppcor::pcor`; `semipartial: true` takes them out of the second variable of each pair only, the matrix then not symmetric** | One function, by the rule of #97; the three conventions of Stata, R and SPSS | A function step on a kernel that exists; the table of `missing:` with `given:` to settle |
+| B. A function of its own, `partial_correlation` | The name readers search for | A family of names, against #97 |
+| C. As now, with the page of `correlation` showing the way through residuals and its degrees of freedom | Nothing to build | A wrong p-value for anyone who takes the way round without reading the page |
+
+*Recommendation.* A.
+
+*Release.* 0.12.0, beside #460, which reshapes the correlation's result.
+
+*Specification.* The catalogue row and help page of `correlation` at that step; no normative text changes now (#40).
+
+### 474. Six messages met in a test of joins, ranks, a fit's table and the help command
+
+*Raised* on 26 December 2026 by the same test. The joins, ranks and checks after a fit agreed with R row for row; the messages around them did not always help.
+
+1. `merge(join: right)` draws "`right` is not one of the allowed words" (Z0402) and names none of them, where `glm`'s Z0402 does ("expected one of binomial"). Nothing says that a right join is the left join with the two frames swapped, `b.merge(a, on: …)`.
+2. Z0603's help for a many-to-many merge writes `duplicates(conflict_id)`, which fails as written ("`duplicates` needs `vars`", Z0406). The help for a broken `relation: one_to_one` writes the call that runs, `bd.duplicates([conflict_id, year])`. Both say "remove them", where one row per key by `aggregate` is as often what is meant.
+3. A merge's note counts the unmatched rows without saying how many have an `NA` key: "162 rows matched, 3,270 left rows unmatched, 1 right row unmatched", where all 3,270, and the one on the right, have `NA` in the key. The page says that `NA` keys never match; dplyr's default matches them, so a reader from R sees no reason for the count.
+4. `rank(x, by: g)` draws Z0404, "`rank` has no argument called `by`", with the usage alone. Grouping is written on `add`, `add(r = rank(x), by: g)`, which the message does not say.
+5. Z0101 on the frame a result gives reads "no variable `studentized_residual` in `the frame`", with "the frame" in code quotes as if it were a binding's name; the help line repeats it ("the variables of `the frame` are: …").
+6. `zeff help quantile of a distribution` answers "`quantile` is not called on a distribution. Ask for `zeff help quantile of a frame` or `zeff help quantile of values`", though the usage of the second is `distribution.quantile(p)`. "Of values" is the name the help gives the quantile of `dist`, which no reader would guess.
+
+| Option | What it gives | What it costs |
+| --- | --- | --- |
+| **A. Each message mended: (1) the five words listed, and for `right` the swapped call written; (2) both helps write the call that runs, with the frame's name and a list, and name `aggregate` beside removal; (3) the note adds, on each side where there are any, how many unmatched rows have an `NA` key; (4) Z0404 for `by:` on a column function that `add` groups (`rank`, `running`, `lag` and the like) says that `by:` is written on `add`, with the call; (5) a result's frame named by the call that made it; (6) the help takes "of a distribution" and lists that home so** | Messages that lead to the next step | One small step; the messages' pages and the help command change |
+| B. A, and `join: right` itself, the right frame's rows kept in its order, as dplyr's `right_join` and Stata's `merge, keep(using match)` | The R and Stata word, by the rule of #98 and #99 | A word that does what swapping the frames does, with its own order to state and test |
+| C. As now | Nothing to build | Six places where a reader is stopped or misled |
+
+*Recommendation.* A; B is the owner's.
+
+*Release.* 0.12.0, one small step, beside #462.
+
+*Specification.* None; the messages' pages and the help command change at the step.
