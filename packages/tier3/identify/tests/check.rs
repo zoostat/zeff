@@ -794,6 +794,54 @@ fn a_graph_too_large_to_walk_is_said_and_the_open_path_is_still_warned_of() {
     );
 }
 
+/// The second search, in the graph itself with every regressor held, is made when a regressor
+/// takes away part of the effect, and a check is complete only when both searches are
+/// (release 0.11.0, step 68b: a survivor of the weekly mutation run). Here 300 mediators that
+/// are not held carry the effect beside the one that is: no back-door path is open, so the
+/// first search ends at once, and the second meets more open paths than it keeps.
+#[test]
+fn a_second_search_cut_short_is_said_as_the_first_is() {
+    let too_large = "the graph is too large to walk every path: the warnings name the paths found";
+    let graph_of = |mediators: usize| -> String {
+        let between: Vec<String> = (1..=mediators).map(|i| format!("a{i}")).collect();
+        let mut lines = vec![
+            "dag {".to_string(),
+            "    training -> productivity".to_string(),
+            "    training -> tenure -> productivity".to_string(),
+            format!("    training -> [{}]", between.join(", ")),
+        ];
+        for name in &between {
+            lines.push(format!("    {name} -> productivity"));
+        }
+        lines.push("}".to_string());
+        lines.join("\n")
+    };
+    let (stdout, _) = checked(
+        &graph_of(300),
+        "reg(productivity ~ training + tenure)",
+        "training",
+    );
+    assert!(
+        stdout.contains("  tenure      a mediator: removes part of the effect\n")
+            && stdout.contains(too_large),
+        "{stdout}"
+    );
+    // Without the mediator among the regressors there is no second search, and with a few
+    // mediators it is walked whole: neither says anything of the graph's size.
+    let (stdout, _) = checked(&graph_of(300), "reg(productivity ~ training)", "training");
+    assert!(!stdout.contains("too large"), "{stdout}");
+    let (stdout, _) = checked(
+        &graph_of(5),
+        "reg(productivity ~ training + tenure)",
+        "training",
+    );
+    assert!(
+        stdout.contains("  tenure      a mediator: removes part of the effect\n")
+            && !stdout.contains("too large"),
+        "{stdout}"
+    );
+}
+
 /// What the function refuses at the boundaries, each with its code and its reason, asserted
 /// here and entered in the validation record as an edge case (the record has no reference
 /// file of this function's own, and names the one of the package); the messages in full are

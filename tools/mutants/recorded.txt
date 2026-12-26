@@ -84,11 +84,21 @@
 # unmutated ones at 464 places, second parameters to 1e100: three units in the last place at
 # most. The lines of the continued fraction as it was before, and of a routine that is gone,
 # are struck.
-# Of the results package the same run left four that are recorded, in the variance layer's
-# refusals of step 52a: whether the variance was divided by degrees of freedom, at as many
-# parameters as observations, which the fit refuses first; the shortcut past a scaling by
-# powers of two, which is exact; the size of the outcome from the fitted value less the
-# residual; and R's rule for an exact fit at its bound. Six more have tests (step 68b).
+# Of the results package the same run left those that are recorded here, in the variance
+# layer's refusals of step 52a and in R's rule for an exact fit: whether the variance was
+# divided by degrees of freedom, at as many parameters as observations, which the fit refuses
+# first, as it does a fit with no residual degrees of freedom that the rule guards against;
+# the shortcut past a scaling by powers of two, which is exact; the size of the outcome from
+# the fitted value less the residual; the rule's early answer for fitted values of nought,
+# which its comparison gives as well; its sum of squares about the mean; and comparisons at
+# a bound never met exactly. Six more have tests (step 68b). Of the bound that says whether a
+# clustered variance of nought is a true one, four more: two have a test, and two that can
+# only raise the bound are recorded, with the two lines that were there for the same words.
+# Of the other packages the run left eight: the clamp of a place among the rows of a
+# calibration table, which no place reaches; a node of the instruments' search that stands
+# for a common cause and is latent; and, where a scale's first component is turned, three
+# comparisons with the bound of rounding and two with nought inside them. One more, in the
+# check of a model against its graph, has a test.
 kernel/zeff-kernels/src/demean.rs	delete ! in without_singletons	2	hang
 kernel/zeff-kernels/src/demean.rs	replace && with || in demean	1	earlier
 kernel/zeff-kernels/src/demean.rs	replace < with <= in demean	4	earlier
@@ -513,21 +523,26 @@ packages/tier1/results/src/summary.rs	replace - with + in deviations	1	hang
 packages/tier1/results/src/summary.rs	replace - with + in deviations	2	earlier
 packages/tier1/results/src/summary.rs	replace - with + in linear_fit	1	earlier
 packages/tier1/results/src/summary.rs	replace - with + in linear_fit	1	hang
+packages/tier1/results/src/summary.rs	replace - with + in rounding_alone	2	identity
 packages/tier1/results/src/summary.rs	replace - with / in deviations	1	earlier
 packages/tier1/results/src/summary.rs	replace / with * in deviations	1	hang
 packages/tier1/results/src/summary.rs	replace < with <= in level_heading	1	earlier
 packages/tier1/results/src/summary.rs	replace < with <= in likelihood_fit	1	edge
 packages/tier1/results/src/summary.rs	replace < with <= in rounding_alone	1	edge
 packages/tier1/results/src/summary.rs	replace > with >= in deviations	1	hang
+packages/tier1/results/src/summary.rs	replace > with >= in essentially_perfect	1	fence
 packages/tier1/results/src/summary.rs	replace > with >= in linear_fit	1	earlier
-packages/tier1/results/src/variance.rs	replace * with + in layered	1	hang
+packages/tier1/results/src/summary.rs	replace || with && in rounding_alone	1	fence
+packages/tier1/results/src/variance.rs	replace * with + in layered	1	margin
 packages/tier1/results/src/variance.rs	replace * with + in term_magnitudes	1	earlier
-packages/tier1/results/src/variance.rs	replace * with / in layered	1	earlier
+packages/tier1/results/src/variance.rs	replace * with / in layered	1	margin
 packages/tier1/results/src/variance.rs	replace * with / in term_magnitudes	1	earlier
 packages/tier1/results/src/variance.rs	replace += with *= in layered	1	hang
 packages/tier1/results/src/variance.rs	replace += with -= in layered	2	earlier
+packages/tier1/results/src/variance.rs	replace < with <= in lost_square	1	edge
+packages/tier1/results/src/variance.rs	replace < with <= in scores_too_small	1	edge
 packages/tier1/results/src/variance.rs	replace < with <= in symmetrised	1	earlier
-packages/tier1/results/src/variance.rs	replace > with >= in layered	2	fence
+packages/tier1/results/src/variance.rs	replace > with >= in layered	3	fence
 packages/tier1/results/src/variance.rs	replace > with >= in symmetrised	1	earlier
 packages/tier1/results/src/variance.rs	replace || with && in layered	1	identity
 packages/tier1/stats/src/anova.rs	replace && with || in sums_of_squares	1	earlier
@@ -676,6 +691,8 @@ packages/tier2/glm/src/binary.rs	replace > with >= in columns	1	edge
 packages/tier2/glm/src/binary.rs	replace > with >= in glm_with	1	fence
 packages/tier2/glm/src/binary.rs	replace > with >= in glm_with	2	edge
 packages/tier2/glm/src/calibration.rs	replace - with + in Group::contribution	2	identity
+packages/tier2/glm/src/calibration.rs	replace - with + in quantile	1	fence
+packages/tier2/glm/src/calibration.rs	replace - with / in quantile	1	fence
 packages/tier2/glm/src/calibration.rs	replace < with <= in quantile	1	edge
 packages/tier2/glm/src/confusion.rs	replace > with >= in share	1	identity
 packages/tier2/glm/src/curve.rs	replace += with *= in roc	1	hang
@@ -783,6 +800,7 @@ packages/tier3/identify/src/independencies.rs	replace > with < in implied_indepe
 packages/tier3/identify/src/independencies.rs	replace adjacent -> bool with false	1	fence
 packages/tier3/identify/src/independencies.rs	replace || with && in adjacent	2	fence
 packages/tier3/identify/src/instruments.rs	replace + with * in each_set	1	identity
+packages/tier3/identify/src/instruments.rs	replace < with <= in instruments_among	1	fence
 packages/tier3/identify/src/instruments.rs	replace < with <= in instruments_within	1	fence
 packages/tier3/identify/src/tested.rs	replace < with <= in on_frame	1	edge
 packages/tier3/identify/src/tested.rs	replace < with <= in on_frame	1	identity
@@ -792,6 +810,9 @@ packages/tier3/identify/src/tested.rs	replace > with >= in partial	1	fence
 packages/tier2/measure/src/reliability.rs	replace - with + in covariances	2	identity
 packages/tier2/measure/src/reliability.rs	replace && with || in scale	1	identity
 packages/tier2/measure/src/reliability.rs	replace > with >= in scale	3	identity
+packages/tier2/measure/src/reliability.rs	replace < with <= in against_the_scale	1	edge
+packages/tier2/measure/src/reliability.rs	replace < with <= in first_component	2	fence
+packages/tier2/measure/src/reliability.rs	replace > with >= in first_component	2	edge
 packages/tier1/publish/src/cite.rs	delete field doi from struct Work expression in zeff_itself	1	unused
 packages/tier1/publish/src/cite.rs	delete match arm ("weights", None) in used	1	unused
 packages/tier1/publish/src/cite.rs	delete match arm ("link", Some(word)) in used	1	unused

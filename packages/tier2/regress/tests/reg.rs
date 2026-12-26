@@ -1828,6 +1828,32 @@ fn clustered_standard_errors_are_refused_or_nought_as_the_robust_ones_are() {
             fit.std_errors
         );
     }
+    // Clusters whose residuals cancel, in units near 1e-140: the clustered variance of the
+    // mean is the square of a sum that is rounding alone, far below the smallest number, and
+    // it is a nought that is true, not a lost one. What says so is the size of the terms that
+    // cancelled, which is kept in the units the sandwich is formed in.
+    let two = |p: i32| f64::from_bits(((1023 + p) as u64) << 52);
+    let pairs: Vec<f64> = (0..12)
+        .map(|i| {
+            let size = (i / 2 + 1) as f64 * two(-465);
+            if i % 2 == 0 { size } else { -size }
+        })
+        .collect();
+    let cancelling = table(vec![
+        ("y", floats(&pairs)),
+        (
+            "g",
+            floats(&(0..12).map(|i| (i / 2) as f64).collect::<Vec<_>>()),
+        ),
+    ]);
+    let (fit, _) = fit_with(&cancelling, "y ~ 1", &kinds[3].0).unwrap_or_else(|e| panic!("{e}"));
+    assert!(
+        fit.std_errors[0] < 1e-10 * two(-465),
+        "{:?}",
+        fit.std_errors
+    );
+    let (robust, _) = fit_with(&cancelling, "y ~ 1", &kinds[0].0).unwrap_or_else(|e| panic!("{e}"));
+    assert!(robust.std_errors[0] > two(-465), "{:?}", robust.std_errors);
 }
 
 /// The boundary of that rule belongs to the accepted side: an estimate of exactly the smallest
