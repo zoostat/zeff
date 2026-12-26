@@ -12444,3 +12444,27 @@ A level that no row holds is shown in the table as a value of the variable would
 **On the release version.** The full routine: green, 4,301 tests in 502 programs. The release build, clean, in 201 seconds: an engine of 32.4 MB and a launcher of 2.8 MB, and its self-test says conformant, 1,023 of 1,023 cases.
 
 **Reason.** The standing instructions for closing a release, and the testing handbook, section 2.4.
+
+## 26 December 2026: the tag and the published release of 0.11.0
+
+**The release commit** is `d0f1e9af`, "Release 0.11.0", on top of the planning session's two commits of the day (`0f5f1119`, `f9b93b19`: the register and the change log only). Its checks (51927580626): green, fourteen jobs, in 35 minutes.
+
+**The tag.** `v0.11.0`, annotated, "Zeff 0.11.0: Help and formats", on `d0f1e9af`, made only after those checks were green.
+
+**The signing workflow** (51931507081), started by the tag: green in 18 minutes. The key of the run, the builds for the three targets, the checksums and signatures with the publisher's key, and the installation check on four clean machines (macOS on ARM64, Linux on x86-64, Linux on ARM64, Linux on x86-64 of an older system): each installs the signed archive with the launcher, says conformant at 1,023 of 1,023 cases, verifies the twelve replication packages as identical, and refuses a tampered archive and a stranger's signature. Nine files were attached to a draft release.
+
+**The checksums (SHA-256), as GitHub holds them.**
+
+- `zeff-0.11.0-macos-arm64.tar.zst` (9,984,971 bytes): `1dfcb51fc978ce115cf741f098c70c6f3fabf80218fcdf9593aabe13d40a4ef6`
+- `zeff-0.11.0-linux-x86-64.tar.zst` (11,473,497 bytes): `d6489471c13a36e26cb703223c4ce5d8097af03e3a69c7c6755f6377e01bd2c2`
+- `zeff-0.11.0-linux-arm64.tar.zst` (10,710,014 bytes): `75efc969ea4a059e0c2bd59413901514a68ca1dab2c2288ad09c5d756d490f5d`
+- `SHA256SUMS`: `60beee1db79a975c81435e893f7c99b8e7b96479ce1d7b90cef390b4e176fc9a`, and its signature `SHA256SUMS.minisig`
+- `index.toml`: `e36fd213645b4fb1732db983bca30b5fa6152750a50d3a24dc61b8c73016842e`, and its signature `index.toml.minisig`
+- `zeff-0.11.0-validation.md`: `309063c52ba4dc55deb69e25d6f02047f3f299f3fbb923b211a000872f087c48`
+- `zeff-0.11.0-validation.json`: `bd332415e4697ee7a9edeb9bf5789fb1a90c0f2f5e571728474750b2a8fe67a4`
+
+**Published** on 26 December 2026 at 10:18 UTC, as the latest release, with the notes of `docs/releases/0.11.0-notes.md`.
+
+**Choice: the notes name the releases of the plan as restated the same day.** Between the release commit and the publishing the owner had the releases before 1.0 restated as six, 0.12.0 to 0.17.0 (#479, the planning session's commit `aa5743a7`). The notes named later releases in eight lines under the plan before it: the reader test at 0.14.0, the owner's three items at the opening of 0.15.0, the labels of `sleep` at 0.15.0, the rank tests from the counts at 0.13.0, a part of #467 at 0.13.0, and #463 at 1.2. They are brought to #479 before publishing (0.16.0, 0.17.0, 0.17.0, 0.15.0, 0.16.0 and 0.16.0), with a sentence that says which plan the notes follow, and #475 is named among the entries open for 0.12.0. So the published notes and the file agree with each other and with the register, and differ in those lines from the file as the tag holds it. *Reason:* a reader of the notes plans by the releases they name. The register's status at the close is left as written: it is dated before #479, which says how an older entry is read.
+
+**Reason.** The standing instructions for closing a release: the tag after the checks, the publishing after the signing workflow.
