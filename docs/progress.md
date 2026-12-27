@@ -177,3 +177,13 @@ At 65 the sample project `replication` reads a Stata survey, a Parquet register 
 **Release 0.11.0 closed (26 December 2026)**, on the owner's word. By hand on `7ad650a9`: the nightly green (4,310 tests), the fuzzing (12.9 million inputs, no crash), the benchmark and the trial of the release workflow (four clean machines, 1,023 of 1,023, twelve packages verified). Written: the notes (`docs/releases/0.11.0-notes.md`, in the house style), the risk review (no rating changed), the register's status. The version set to 0.11.0 after the debug folder was cleaned (29.5 GB). The routine green on it, 4,301 tests in 502 programs. Then the release commit `d0f1e9af` (its checks green), the tag `v0.11.0`, the signing workflow (green, four clean machines, nine files) and the release published at 10:18 UTC. The record of each, with the checksums, is in docs/decisions.md. The notes name later releases by the plan restated the same day (#479). For the owner: twelve wrong results of earlier releases are corrected, #455 and #475 are his to overturn or decide, and the decisions due at 0.12.0 are listed in the notes.
 
 **Next.** "Start release 0.12.0", `[engine]` (model 1 · high): the planning of the release, "Data and lists", with the decisions due at it (the register's status of 26 December and the entries since, to #479) and section 14 and the catalogue brought to the register's plan of six releases, 0.12.0 to 0.17.0 (#479).
+
+## 27 December 2026, between releases: the size of the browser's engine audited, #481 recorded
+
+**Done.** The owner asked whether the engine should be cut into modules before its size and its time to load break their rules. The engine of 0.11.0 was measured part by part and built four ways in a scratch folder. Recorded as #481: two steps at the opening of 0.12.0 (the browser's builds made for small size with the names left out; the help-like text sent with the help file), which take the start file from 91 to about 70 per cent of its limit; the cut into files stays at step 2 of 0.13.0, after a trial of the cutting tool. Nothing is built. The figures and scripts are in the handbook folder `engine-size-audit-0.11.0/`.
+
+**Green.** The routine on the unchanged code. Only documents changed.
+
+**For the owner.** At the opening of 0.13.0: which limits hold what a visit fetches after the start, and whether later files are fetched quietly or on first use (#481).
+
+**Next.** "Start release 0.12.0", `[engine]` (model 1 · high), as above, with the plan of #480 and the two steps of #481 placed first among its steps of building.
