@@ -734,7 +734,7 @@ expression: shown
   "notes": [
     {
       "about": "later",
-      "text": "`matching` arrives with a release after 1.0, in the `adjust` package: Matching on observables"
+      "text": "`matching` arrives with release 0.15.0, in the `adjust` package: Matching on observables"
     }
   ],
   "page": null,

@@ -85,3 +85,13 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 **For the owner.** Nothing new. A patch 0.11.1 is yours to release if step 7a confirms a fault of the released readers.
 
 **Next.** Step 1a, `[engine]` (model 1 · high): the documents brought to the plan.
+
+## 31 December 2026, release 0.12.0, step 1a: the documents brought to the plan
+
+**Done.** Section 14 of the Engine Specification has the six rows of 0.12.0 to 0.17.0, the rows of 1.0.0 and 1.1 as #370, #371 and #479 leave them, and its lists after 1.0 less what now comes before 1.0. The catalogue: 93 rows placed before 1.0 as `planned` with their release, and nine rows entered (`cross` twice, `subsets`, `expand`, `rescale`, `values` for 0.12.0; `outer`, `apply`, `scalability` kept for later), 687 rows in all; sections 8.2 and 9.2 follow it, checked header by header. The Language Reference has SPSS, SAS and `unnest` at 0.12.0 and no reader of HTML tables. R4 has the note of this opening. `zeff help did` now answers "arrives with release 0.15.0". Rulings in `docs/decisions.md`: a method #480 names only in words keeps its row until its release opens; the row of a built function is amended at the step that builds its option; the table after 1.0 is redrawn when 1.1 is planned. No outside package is under a security notice, so none was upgraded.
+
+**Green.** The routine: 4,301 tests in 502 programs, format, both lints, the grammar, the house style and the validation record. Three stored answers about when a function arrives were renewed and read, and one case was added (a function that stays after 1.0).
+
+**For the owner.** Nothing now. At the openings of 0.13.0 to 0.15.0: the names of the methods #480 gives only in words (the wild cluster bootstrap, the interval of a median, the dot plot of single values, Dunn's test and others), and whether `outer` and `apply` come with the matrices of 0.13.0.
+
+**Next.** Step 2, `[engine]` (model 1 · high): the browser's engine built for size (#481).

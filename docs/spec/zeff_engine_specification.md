@@ -291,7 +291,7 @@ Counts are functions in 1.0 / proposed for 1.0 (none since 16 October 2026) / on
 
 | Package | Objective | Focus | 1.0 / proposed / roadmap |
 | --- | --- | --- | --- |
-| `core` | The language and the types every package shares | Values, types, collections, missing values, maths, program control; matrices from 1.15 | 75 / 0 / 4 |
+| `core` | The language and the types every package shares | Values, types, collections, missing values, maths, program control; matrices from 1.15 | 79 / 0 / 3 |
 
 **Tier 1: toolkit**, general machinery every method uses
 
@@ -299,14 +299,14 @@ Counts are functions in 1.0 / proposed for 1.0 (none since 16 October 2026) / on
 | --- | --- | --- | --- | --- |
 | 1 | `time` | Work with dates and times | Parsing, date parts, date arithmetic | 16 / 0 / 2 |
 | 2 | `text` | Work with text | Matching, replacing, splitting, formatting numbers and dates | 14 / 0 / 0 |
-| 3 | `data` | Make any dataset ready for analysis | Frames, verbs, panels, reducers, files | 58 / 0 / 17 |
+| 3 | `data` | Make any dataset ready for analysis | Frames, verbs, panels, reducers, files | 68 / 0 / 12 |
 | 4 | `dist` | Probability distributions | Fifteen families, the studentized range, truncation and mixtures; `pdf`, `cdf`, `quantile`, `draw` | 22 / 0 / 0 |
-| 5 | `results` | Every result looks and behaves the same | Result interface, estimator interface with marginal effects, export | 23 / 0 / 5 |
-| 6 | `stats` | Classical inference | Correlation, tests, post-hoc comparisons, power, effect sizes, smoothing | 15 / 0 / 17 |
+| 5 | `results` | Every result looks and behaves the same | Result interface, estimator interface with marginal effects, export | 25 / 0 / 3 |
+| 6 | `stats` | Classical inference | Correlation, tests, post-hoc comparisons, power, effect sizes, smoothing | 26 / 0 / 6 |
 | 7 | `optim` | Fit anything defined by an objective | Minimisers, MLE and GMM frameworks, mathematical programming | 0 / 0 / 11 |
-| 8 | `resample` | Uncertainty and validation by resampling | Bootstrap, jackknife, permutation, holdout splits and cross-validation folds | 0 / 0 / 7 |
+| 8 | `resample` | Uncertainty and validation by resampling | Bootstrap, jackknife, permutation, holdout splits and cross-validation folds | 2 / 0 / 5 |
 | 9 | `survey` | Design-correct estimates from survey data | Design declaration, replicate weights, calibration | 0 / 0 / 8 |
-| 10 | `plot` | Draw anything the same way | Layered plot grammar and renderer (section 7.6 of the Language Reference), shorthands, result plots | 36 / 0 / 94 |
+| 10 | `plot` | Draw anything the same way | Layered plot grammar and renderer (section 7.6 of the Language Reference), shorthands, result plots | 42 / 0 / 88 |
 | 11 | `datasets` | Data for examples, tests and users | Shipped public and synthetic datasets with help pages; the `zeff:` data root (section 8.5) | 2 / 0 / 0 |
 | 12 | `web` | Data from APIs, reproducibly | `fetch` with caching, pagination and recorded provenance; secrets kept out of projects (section 8.6) | 0 / 0 / 4 |
 | 13 | `publish` | Say what was found, and cite it | Citations of Zeff, of methods and of datasets; publication tables, moved here from `results` at release 0.10.0; reports written in Markdown after 1.0 (zeff_open_decisions.md, #135 and #141) | 2 / 0 / 0 |
@@ -315,33 +315,33 @@ Counts are functions in 1.0 / proposed for 1.0 (none since 16 October 2026) / on
 
 | # | Package | Objective | Focus | 1.0 / proposed / roadmap |
 | --- | --- | --- | --- | --- |
-| 1 | `regress` | Linear and IV regression | OLS, fixed effects, IV with the Anderson–Rubin test, event-study terms, linear-model diagnostics, wild bootstrap, quantile regression | 11 / 0 / 14 |
-| 2 | `glm` | Non-linear outcomes | Binary models with their classification table, ROC curve and calibration table; count, ordinal, multinomial, censored and selection models | 4 / 0 / 12 |
-| 3 | `multilevel` | Repeated and nested data | Random effects (`re:`), mixed and growth models, dynamic panels | 0 / 0 / 7 |
-| 4 | `explore` | Find structure before testing | Dimension reduction, missingness, imputation and outlier checks | 0 / 0 / 12 |
-| 5 | `series` | Time series and forecasting | ARIMA, ETS, VAR, state space, dynamic factors | 0 / 0 / 10 |
-| 6 | `latent` | Latent-variable models | EFA (1.3), CFA and SEM (1.12), latent classes and profiles (1.13), ESEM (1.25) | 0 / 0 / 19 |
-| 7 | `measure` | Reliability and validity of measures | Reliability, validity, invariance, IRT, agreement | 1 / 0 / 18 |
-| 8 | `learn` | Leakage-safe prediction | Recipes, model specifications, supervised learners, tuning, metrics, explanation | 0 / 0 / 38 |
-| 9 | `groups` | Hidden groupings | Clustering, mixtures, topic models, communities | 0 / 0 / 5 |
+| 1 | `regress` | Linear and IV regression | OLS, fixed effects, IV with the Anderson–Rubin test, event-study terms, linear-model diagnostics, wild bootstrap, quantile regression | 18 / 0 / 7 |
+| 2 | `glm` | Non-linear outcomes | Binary models with their classification table, ROC curve and calibration table; count, ordinal, multinomial, censored and selection models | 9 / 0 / 7 |
+| 3 | `multilevel` | Repeated and nested data | Random effects (`re:`), mixed and growth models, dynamic panels | 2 / 0 / 5 |
+| 4 | `explore` | Find structure before testing | Dimension reduction, missingness, imputation and outlier checks | 9 / 0 / 3 |
+| 5 | `series` | Time series and forecasting | ARIMA, ETS, VAR, state space, dynamic factors | 5 / 0 / 5 |
+| 6 | `latent` | Latent-variable models | EFA (0.16.0), CFA and SEM (0.17.0), latent classes and profiles (1.13), ESEM (1.25) | 12 / 0 / 7 |
+| 7 | `measure` | Reliability and validity of measures | Reliability, validity, invariance, IRT, agreement | 9 / 0 / 11 |
+| 8 | `learn` | Leakage-safe prediction | Recipes, model specifications, supervised learners, tuning, metrics, explanation | 1 / 0 / 37 |
+| 9 | `groups` | Hidden groupings | Clustering, mixtures, topic models, communities | 1 / 0 / 4 |
 
 **Tier 3: designs**, which use fitted models to answer a research question
 
 | # | Package | Objective | Focus | 1.0 / proposed / roadmap |
 | --- | --- | --- | --- | --- |
 | 1 | `identify` | Say what a causal question needs before anything is fitted | Causal graphs, adjustment sets, implied independencies, the instruments a graph allows, checks of fitted models and instruments against a graph, graph drawing | 7 / 0 / 1 |
-| 2 | `experiment` | Design and analyse randomised trials | Designed experiments, randomisation, balance, variance reduction, randomisation inference, non-compliance | 0 / 0 / 12 |
-| 3 | `quasi` | Natural-experiment designs | DiD and event studies, RDD, synthetic control, shift-share | 0 / 0 / 14 |
-| 4 | `adjust` | Selection on observables | Matching, weighting, double machine learning, sensitivity | 0 / 0 / 11 |
-| 5 | `mediate` | How and why an effect happens | Indirect effects, moderated mediation, front-door | 0 / 0 / 6 |
-| 6 | `hetero` | For whom and when | Moderation, conditional average treatment effects | 0 / 0 / 11 |
+| 2 | `experiment` | Design and analyse randomised trials | Designed experiments, randomisation, balance, variance reduction, randomisation inference, non-compliance | 3 / 0 / 9 |
+| 3 | `quasi` | Natural-experiment designs | DiD and event studies, RDD, synthetic control, shift-share | 2 / 0 / 12 |
+| 4 | `adjust` | Selection on observables | Matching, weighting, double machine learning, sensitivity | 4 / 0 / 7 |
+| 5 | `mediate` | How and why an effect happens | Indirect effects, moderated mediation, front-door | 3 / 0 / 3 |
+| 6 | `hetero` | For whom and when | Moderation, conditional average treatment effects | 2 / 0 / 9 |
 | 7 | `structural` | Counterfactual policy simulation | SMM, discrete choice and demand, dynamic models, simulation, welfare | 0 / 0 / 9 |
 | 8 | `decide` | What should be done | Policy learning, treatment regimes, bandits, operational decisions | 0 / 0 / 8 |
 | 9 | `meta` | What the evidence says | Meta-analysis, publication bias, specification curves | 0 / 0 / 16 |
 
 **Tier 4: extensions.** The project's own functions in `functions/` (they may call every package) and, from 2.0 at the earliest, third-party packages under rule 9.
 
-Totals: 286 functions in 1.0 (75 in tier 0, 188 in tier 1, 16 in tier 2, 7 in tier 3), of which 273 are written in Rust and 13 in Zeff; none remain proposed, and 392 are on the roadmap, 678 in all (at release 0.11.0 `suggest_kinds` and `with_outcome` were added, zeff_open_decisions.md, #305 and #274; at release 0.10.0 `cite`, `instruments` and the `calibration` of a binary fit were added, and `residual_plot` and `influence_plot` brought forward from 1.2, zeff_open_decisions.md, #135, #159 and #218; at release 0.9.0 `n_chars` and `row_number` were added, zeff_open_decisions.md, #165 and #167, and `glm` took the place of `logistic` and `probit` and `curve` that of `roc`, zeff_open_decisions.md, #112; at release 0.8.0 `time_between` took the place of `days_between` and `months_between`, and `hour`, `minute`, `second` and `start_of` were added, zeff_open_decisions.md, #96; `add_time` took the place of `add_days` and `add_months`, `bin` took in `quantile_group` as its option `n:`, and `fill_missing` took in `fill_forward` as its option `method:` and moved from `core` to `data`, and `variance_test` joined 1.0 in the place of the two variance tests planned for after it, #97; `running` took the place of `running_sum` and `running_product`, and `row` of `row_mean` and `row_sum`, #99; at release 0.8.0 the merges of the plan of releases after 1.0 took eighteen roadmap rows, zeff_open_decisions.md, #113, and the graphics and diagram proposals added 148, of which 41 are further options of functions that exist, #121 and #122; eight functions joined 1.0 on 7 November 2026, five of them from the roadmap; zeff_open_decisions.md, #88; six methods of a test's result joined `results` on 9 November 2026, #94, and `design` joined `regress` at release 0.7.0, #71). Eighteen packages have no function in 1.0 (four in tier 1, six in tier 2 and every tier-3 package but `identify`): they give the roadmap its structure and stay out of menus until they ship (rule 7). Most 1.0 functions are small; what limits the schedule is the seven hard engine pieces listed in section 14.
+Totals: 385 rows in 1.0 (79 in tier 0, 219 in tier 1, 66 in tier 2, 21 in tier 3): 286 functions built by 0.11.0, of which 273 are written in Rust and 13 in Zeff, and 99 rows planned for 0.12.0 to 0.17.0, two of them rows of further options (of `predict`, and the further families of `glm`); the planned count grows as each of those releases enters the functions its checklist names; none remain proposed, and 302 are on the roadmap, 687 in all (at the opening of release 0.12.0 nine rows were added, `cross` twice, `subsets`, `expand`, `rescale` and `values` for 0.12.0, and `outer`, `apply` and `scalability` as names kept for later releases, zeff_open_decisions.md, #233, #240, #241 and #253, and 93 rows of the roadmap were placed before 1.0, #357 and #480; at release 0.11.0 `suggest_kinds` and `with_outcome` were added, zeff_open_decisions.md, #305 and #274; at release 0.10.0 `cite`, `instruments` and the `calibration` of a binary fit were added, and `residual_plot` and `influence_plot` brought forward from 1.2, zeff_open_decisions.md, #135, #159 and #218; at release 0.9.0 `n_chars` and `row_number` were added, zeff_open_decisions.md, #165 and #167, and `glm` took the place of `logistic` and `probit` and `curve` that of `roc`, zeff_open_decisions.md, #112; at release 0.8.0 `time_between` took the place of `days_between` and `months_between`, and `hour`, `minute`, `second` and `start_of` were added, zeff_open_decisions.md, #96; `add_time` took the place of `add_days` and `add_months`, `bin` took in `quantile_group` as its option `n:`, and `fill_missing` took in `fill_forward` as its option `method:` and moved from `core` to `data`, and `variance_test` joined 1.0 in the place of the two variance tests planned for after it, #97; `running` took the place of `running_sum` and `running_product`, and `row` of `row_mean` and `row_sum`, #99; at release 0.8.0 the merges of the plan of releases after 1.0 took eighteen roadmap rows, zeff_open_decisions.md, #113, and the graphics and diagram proposals added 148, of which 41 are further options of functions that exist, #121 and #122; eight functions joined 1.0 on 7 November 2026, five of them from the roadmap; zeff_open_decisions.md, #88; six methods of a test's result joined `results` on 9 November 2026, #94, and `design` joined `regress` at release 0.7.0, #71). Eighteen packages have no function built at 0.11.0 (four in tier 1, six in tier 2 and every tier-3 package but `identify`). Twelve of them gain their first before 1.0, and six, `optim`, `survey`, `web`, `structural`, `decide` and `meta`, have none in 1.0: they give the roadmap its structure and stay out of menus until they ship (rule 7). Most 1.0 functions are small; what limits the schedule is the seven hard engine pieces listed in section 14.
 
 ### 8.3 Engine architecture
 
@@ -543,7 +543,7 @@ Zeff has no file format of its own. Data on disk is in one of two open formats, 
 | Working files: the import cache and the result cache in `.zeff/cache/`, read on every run and never shared | Arrow IPC | The in-memory layout written to disk. On the desktop and the command line the file is memory-mapped, so a frame of several gigabytes opens at once and only the columns a script reads are paged in, with nothing to decode; in the browser, where mapping is not available, the buffers are LZ4-compressed, which decodes at memory speed and keeps the private file system small |
 | Kept files: `save`, exports, replication packages, the shipped datasets | Parquet, packed with gzip | Several times smaller than Arrow IPC, which matters for disk, downloads and journal uploads; read directly by R, Python, DuckDB and Stata; decoded once per import, into the cache |
 
-**The import cache.** The first import of any file that is not Parquet or Arrow (delimited text, fixed width, Excel, OpenDocument, Stata, JSON, and from 1.1 SPSS, SAS, R and HTML) stores an Arrow IPC copy in `.zeff/cache/`, keyed by the file's hash and the import options; later runs read the copy, and a changed file or a changed option is parsed again. Parquet files are read in place, with column projection and the row-group skipping below. Stata, SPSS and SAS files are therefore parsed once: `save` still writes them, for colleagues who work in those programs, but Zeff never works from them.
+**The import cache.** The first import of any file that is not Parquet or Arrow (delimited text, fixed width, Excel, OpenDocument, Stata, JSON, from 0.12.0 SPSS and SAS, and from 1.1 R's own files) stores an Arrow IPC copy in `.zeff/cache/`, keyed by the file's hash and the import options; later runs read the copy, and a changed file or a changed option is parsed again. Parquet files are read in place, with column projection and the row-group skipping below. Stata, SPSS and SAS files are therefore parsed once: `save` still writes them, for colleagues who work in those programs, but Zeff never works from them.
 
 **Parquet writing.** Every file `save` writes is deterministic: fixed writer settings (gzip at level 6 in place of zstd at level 3, which has no packer in Rust at that setting (zeff_open_decisions.md, #406), row groups of 1,048,576 rows, dictionary encoding for text and categories, statistics and a page index for every column), so the same frame gives byte-identical files on every target and `zeff verify` compares output files by hash (section 2.1). A panel is written sorted by unit and time, and any other frame in the order it has, so the row-group statistics let a `where` on the sort key skip whole row groups: from 1.1, lazy chains read only the columns a chain uses and the row groups a `where` cannot rule out. The file carries the column metadata store and the extension types (section 4.3 of the Language Reference) under the profile below.
 
@@ -640,14 +640,15 @@ fn share_missing(data: Frame, var: Var) -> Float {
 
 ### 9.2 The functions by package
 
-#### `core` (tier 0) · 75 in 1.0, 0 proposed, 4 on the roadmap
+#### `core` (tier 0) · 79 in 1.0, 0 proposed, 3 on the roadmap
 
 - **Maths:** `abs`, `sign`, `sqrt`, `exp`, `log`, `log2`, `log10`, `log1p`, `expm1`, `round`, `floor`, `ceil`, `truncate`, `min`, `max`, `clamp`, `div`, `mod`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `logit`, `inv_logit`, `factorial`, `choose`, `gamma`, `log_gamma`, `beta`, `is_finite`, `PI`, `E`
 - **Types and categories:** `to`, `is`, `type_of`, `vars`, `with_outcome`, `category`, `levels`, `base`
 - **Collections:** `len`, `first`, `last`, `unique`, `sorted`, `reversed`, `any`, `all`, `append`, `keys`, `is_in`, `seq`, `equal`, `table`, `map`, `filter`, `reduce`
 - **Missing values:** `is_missing`, `coalesce`, `n_missing`
 - **Program:** `print`, `warn`, `note`, `error`, `assert`, `name_of`, `attempt`, `iterate`, `seed`, `timer`, `version`, `help`
-- **Roadmap, by release:** `diagram` (1.2); `matrix`, `vector`, `transpose` (1.15)
+- **Planned before 1.0, by release:** `cross` (0.12.0); `matrix`, `vector`, `transpose` (0.13.0)
+- **Roadmap, by release:** `diagram` (1.2); `outer`, `apply` (1.15)
 
 #### `time` (tier 1) · 16 in 1.0, 0 proposed, 2 on the roadmap
 
@@ -658,48 +659,53 @@ fn share_missing(data: Frame, var: Var) -> Float {
 
 - **Text:** `upper`, `lower`, `trim`, `contains`, `starts_with`, `ends_with`, `replace`, `extract`, `split`, `join`, `slice`, `pad`, `format`, `n_chars`
 
-#### `data` (tier 1) · 58 in 1.0, 0 proposed, 17 on the roadmap
+#### `data` (tier 1) · 68 in 1.0, 0 proposed, 12 on the roadmap
 
 - **Frames:** `frame`, `import`, `n_rows`, `n_cols`, `variables`, `describe`, `suggest_kinds`, `head`, `tail`, `where`, `select`, `drop`, `rename`, `add`, `update`, `sort`, `distinct`, `duplicates`, `sample`, `merge`, `append`, `to_long`, `to_wide`, `aggregate`, `panel`, `drop_missing`, `label`, `recode`, `save`
 - **Column functions:** `lag`, `lead`, `diff`, `running`, `row_number`, `rank`, `bin`, `standardize`, `center`, `between`, `row`, `winsorize`, `fill_missing`
 - **Reducers and summaries:** `mean`, `sd`, `variance`, `median`, `iqr`, `mad`, `quantile`, `min`, `max`, `sum`, `n`, `n_distinct`, `skewness`, `kurtosis`, `summary`, `tabulate`
-- **Roadmap, by release:** `external`, `unnest` (1.1); `moving_average`, `growth_rate`, `index_number`, `rolling`, and further options of `where`, `drop_missing`, `distinct`, `merge` (1.2); `gini`, `theil`, `atkinson`, `herfindahl`, `lorenz` (1.5); `stream` (1.8)
+- **Planned before 1.0, by release:** `unnest`, `cross`, `subsets`, `expand`, `rescale`, `values` (0.12.0); `moving_average`, `growth_rate`, `index_number`, `rolling` (0.15.0)
+- **Roadmap, by release:** `external` (1.1); further options of `where`, `drop_missing`, `distinct`, `merge` (1.2); `gini`, `theil`, `atkinson`, `herfindahl`, `lorenz` (1.5); `stream` (1.8)
 
 #### `dist` (tier 1) · 22 in 1.0, 0 proposed, 0 on the roadmap
 
 - **Distributions:** `dist.normal`, `dist.lognormal`, `dist.t`, `dist.chi2`, `dist.f`, `dist.binomial`, `dist.poisson`, `dist.negbinomial`, `dist.uniform`, `dist.exponential`, `dist.gamma`, `dist.beta`, `dist.weibull`, `dist.logistic`, `dist.hypergeometric`, `dist.tukey`, `dist.truncated`, `dist.mixture`
 - **Methods on a distribution:** `pdf`, `cdf`, `quantile`, `draw`
 
-#### `results` (tier 1) · 23 in 1.0, 0 proposed, 5 on the roadmap
+#### `results` (tier 1) · 25 in 1.0, 0 proposed, 3 on the roadmap
 
 - **Result interface:** `summary`, `estimates`, `std_errors`, `p_values`, `ci`, `n_obs`, `export`; on a `TestResult` alone, `statistic`, `df`, `effect_size`, `h0`, `h1`, `alternative` (open decision #94)
 - **Estimator interface:** `coef`, `vcov`, `fit_measures`, `predict`, `residuals`, `fitted`, `compare`, `test`, `derive`, `margins` (0.9.0; for `reg` and `glm` in 1.0)
-- **Roadmap, by release:** further options of `predict`, `export` (1.2); `contrasts` (1.6); further options of `export` (1.28)
+- **Planned before 1.0, by release:** `contrasts`, further options of `predict` (0.14.0)
+- **Roadmap, by release:** further options of `export` (1.2); further options of `export` (1.28)
 
-#### `stats` (tier 1) · 15 in 1.0, 0 proposed, 17 on the roadmap
+#### `stats` (tier 1) · 26 in 1.0, 0 proposed, 6 on the roadmap
 
 - **Association:** `correlation`, `covariance`
 - **Tests:** `t_test`, `wilcoxon_test`, `anova` (one-way and factorial, with `type:`), `posthoc`, `kruskal_test`, `variance_test`, `chi2_test`, `fisher_test`, `proportion_test`, `mcnemar_test`, `shapiro_test`, `ks_test`, `p_adjust`
-- **Roadmap, by release:** `effect_size`, `kernel_reg`, `normality_test` (1.2); `cov_test` (1.3); `ci_median`, `cochran_q_test`, `friedman_test`, `sign_test` (1.5); `spline` (1.6); `repeated_anova`, `manova`, `hotelling_test` (1.16); `power.t_test`, `power.proportion_test`, `power.anova`, `mde`, `tost` (1.17); `levene_test`, `bartlett_test` (after 1.0)
+- **Planned before 1.0, by release:** `power.t_test`, `power.proportion_test`, `power.anova`, `mde` (0.13.0); `spline`, `normality_test` (0.14.0); `repeated_anova`, `friedman_test`, `manova`, `hotelling_test`, `cov_test` (0.16.0)
+- **Roadmap, by release:** `effect_size`, `kernel_reg` (1.2); `ci_median`, `cochran_q_test`, `sign_test` (1.5); `tost` (1.17); `levene_test`, `bartlett_test` (after 1.0)
 
 #### `optim` (tier 1) · 0 in 1.0, 0 proposed, 11 on the roadmap
 
 - **Roadmap, by release:** `lp`, `mip` (1.5); `minimize`, `root`, `gradient`, `hessian`, `mle`, `gmm`, `nlp` (1.15); `stochastic_program`, `robust_program` (1.22)
 
-#### `resample` (tier 1) · 0 in 1.0, 0 proposed, 7 on the roadmap
+#### `resample` (tier 1) · 2 in 1.0, 0 proposed, 5 on the roadmap
 
-- **Roadmap, by release:** `holdout`, `folds`, `training`, `testing` (1.4); `bootstrap`, `jackknife`, `permutation_test` (1.6)
+- **Planned before 1.0, by release:** `bootstrap`, `permutation_test` (0.13.0)
+- **Roadmap, by release:** `holdout`, `folds`, `training`, `testing` (1.4); `jackknife` (1.6)
 
 #### `survey` (tier 1) · 0 in 1.0, 0 proposed, 8 on the roadmap
 
 - **Roadmap, by release:** `survey`, `total`, `ratio`, `replicate_weights`, `design_effect`, `poststratify`, `rake`, `calibrate` (1.17)
 
-#### `plot` (tier 1) · 36 in 1.0, 0 proposed, 94 on the roadmap
+#### `plot` (tier 1) · 42 in 1.0, 0 proposed, 88 on the roadmap
 
 - **Grammar (section 7.6 of the Language Reference):** `plot`; marks `points`, `lines`, `step`, `bars`, `area`, `ribbon`, `text`, `tile`, `rug`, `hline`, `vline`; statistical layers `histogram`, `density`, `boxplot`, `errorbars`; `scale_x`, `scale_y`, `scale`, `coord`, `facet`, `labels`, `legend`, `theme`, `annotate`
 - **Shorthands:** `histogram`, `scatter`, `line`, `bar`, `boxplot`, `density`, `qq_plot`, `heatmap`
 - **Result plots:** `plot`, `coef_plot`, `residual_plot` (0.10.0; for `reg` and `glm`, zeff_open_decisions.md, #218)
-- **Roadmap, by release:** `smooth`, `violin`, `aggregate`, `arrange`, `computed`, `paths`, `segments`, `rects`, `polygons`, `raster`, `brackets`, `highlight`, `callout`, `inset`, `margins`, `prediction_plot`, `sample_flow`, and further options of `plot`, `errorbars`, `text`, `points`, `area`, `histogram`, `aggregate`, `boxplot`, `scale_x`, `scale`, `facet`, `legend`, `annotate`, `labels`, `theme`, `arrange`, `coef_plot` (1.2); `scatter_matrix`, `ecdf`, `bins2d`, `mosaic`, `violin`, `hexbin`, `dotchart`, `dumbbell`, `likert`, and further options of `heatmap` (1.5); `slope_plot`, `comparison_plot`, and further options of `smooth` (1.6); `geometry`, and further options of `scale`, `coord`, `annotate`, `plot` (1.15); `qq`, `ridges`, `beeswarm`, `halfeye`, `raincloud`, `density2d`, `ellipse`, `curve`, and further options of `density` (1.16); `contour`, `trace_plot`, `posterior_plot`, `ppc_plot` (1.17); `dotplot`, `pointdensity`, `hull`, `magnify`, `parallel_coordinates`, `slopegraph`, `lollipop`, `bump`, `waffle`, `treemap`, `alluvial`, `upset`, `calendar`, `animate`, `surface`, and further options of `text`, `annotate`, `scale_y`, `scale`, `coord`, `facet` (1.28)
+- **Planned before 1.0, by release:** `ecdf`, `sample_flow` (0.13.0); `prediction_plot` (0.14.0); `scatter_matrix` (0.16.0)
+- **Roadmap, by release:** `smooth`, `violin`, `aggregate`, `arrange`, `computed`, `paths`, `segments`, `rects`, `polygons`, `raster`, `brackets`, `highlight`, `callout`, `inset`, `margins`, and further options of `plot`, `errorbars`, `text`, `points`, `area`, `histogram`, `aggregate`, `boxplot`, `scale_x`, `scale`, `facet`, `legend`, `annotate`, `labels`, `theme`, `arrange`, `coef_plot` (1.2); `bins2d`, `mosaic`, `violin`, `hexbin`, `dotchart`, `dumbbell`, `likert`, and further options of `heatmap` (1.5); `slope_plot`, `comparison_plot`, and further options of `smooth` (1.6); `geometry`, and further options of `scale`, `coord`, `annotate`, `plot` (1.15); `qq`, `ridges`, `beeswarm`, `halfeye`, `raincloud`, `density2d`, `ellipse`, `curve`, and further options of `density` (1.16); `contour`, `trace_plot`, `posterior_plot`, `ppc_plot` (1.17); `dotplot`, `pointdensity`, `hull`, `magnify`, `parallel_coordinates`, `slopegraph`, `lollipop`, `bump`, `waffle`, `treemap`, `alluvial`, `upset`, `calendar`, `animate`, `surface`, and further options of `text`, `annotate`, `scale_y`, `scale`, `coord`, `facet` (1.28)
 
 #### `datasets` (tier 1) · 2 in 1.0, 0 proposed, 0 on the roadmap
 
@@ -715,73 +721,87 @@ fn share_missing(data: Frame, var: Var) -> Float {
 - **Citations:** `cite` (0.10.0; zeff_open_decisions.md, #135)
 - **To come:** `render` and the reports written in Markdown follow after 1.0, and enter the catalogue when their release is planned
 
-#### `regress` (tier 2) · 11 in 1.0, 0 proposed, 14 on the roadmap
+#### `regress` (tier 2) · 18 in 1.0, 0 proposed, 7 on the roadmap
 
 - **Models:** `reg`, `ivreg`
 - **Linear-model methods:** `r_squared`, `influence`, `vif`, `design`, `first_stage`, `ar_test` (the generic result methods are in `results`)
 - **Formula terms:** `interact`, `event`
 - **Result plots:** `influence_plot` (0.10.0; zeff_open_decisions.md, #218)
-- **Roadmap, by release:** `het_test`, `spec_test`, `serial_test`, `binscatter`, `vif_plot`, `event_plot`, `first_stage_plot`, `ar_plot` (1.2); `partial_plot`, `component_plot` (1.6); `quantile_reg` (1.11); `power.reg` (1.17); `wild_bootstrap`, `ivreg` with `method: liml` (1.18)
+- **Planned before 1.0, by release:** `power.reg` (0.13.0); `quantile_reg`, `het_test`, `spec_test`, `binscatter` (0.14.0); `serial_test`, `event_plot` (0.15.0)
+- **Roadmap, by release:** `vif_plot`, `first_stage_plot`, `ar_plot` (1.2); `partial_plot`, `component_plot` (1.6); `wild_bootstrap`, `ivreg` with `method: liml` (1.18)
 
-#### `glm` (tier 2) · 4 in 1.0, 0 proposed, 12 on the roadmap
+#### `glm` (tier 2) · 9 in 1.0, 0 proposed, 7 on the roadmap
 
 - **Generalized linear models:** `glm` (`family: binomial`, with the logit and probit links)
 - **Methods on a binary fit:** `curve`, `confusion`, `calibration` (0.10.0; the table with the Hosmer–Lemeshow statistic, zeff_open_decisions.md, #218)
-- **Roadmap, by release:** `glm` with `family: poisson | negbin | gamma | quasibinomial`, `beta_reg`, `ordinal`, `multinomial`, `tobit`, `selection`, `zero_inflated`, `hurdle`, `rootogram_plot` (1.7); `surv`, `survival_plot`, `zph_plot` (1.10)
+- **Planned before 1.0, by release:** `glm` with `family: poisson | negbin | gamma | quasibinomial`, `ordinal`, `multinomial`, `tobit`, `selection` (0.14.0)
+- **Roadmap, by release:** `beta_reg`, `zero_inflated`, `hurdle`, `rootogram_plot` (1.7); `surv`, `survival_plot`, `zph_plot` (1.10)
 
-#### `multilevel` (tier 2) · 0 in 1.0, 0 proposed, 7 on the roadmap
+#### `multilevel` (tier 2) · 2 in 1.0, 0 proposed, 5 on the roadmap
 
-- **Roadmap, by release:** `panel_reg`, `hausman` (1.8); `mixed`, `growth`, `ranef_plot`, `trajectory_plot` (1.11); `dynamic_panel` (1.21)
+- **Planned before 1.0, by release:** `panel_reg`, `hausman` (0.15.0)
+- **Roadmap, by release:** `mixed`, `growth`, `ranef_plot`, `trajectory_plot` (1.11); `dynamic_panel` (1.21)
 
-#### `explore` (tier 2) · 0 in 1.0, 0 proposed, 12 on the roadmap
+#### `explore` (tier 2) · 9 in 1.0, 0 proposed, 3 on the roadmap
 
-- **Roadmap, by release:** `pca`, `scree_plot`, `biplot`, `loadings_plot` (1.3); `correspondence` (1.5); `mds`, `outliers` (1.16); `impute`, `missing_pattern`, `mcar_test`, `missing_plot` (1.17); `embed` (1.28)
+- **Planned before 1.0, by release:** `pca`, `correspondence`, `mds`, `missing_pattern`, `mcar_test`, `outliers`, `scree_plot`, `biplot`, `loadings_plot` (0.16.0)
+- **Roadmap, by release:** `impute`, `missing_plot` (1.17); `embed` (1.28)
 
-#### `series` (tier 2) · 0 in 1.0, 0 proposed, 10 on the roadmap
+#### `series` (tier 2) · 5 in 1.0, 0 proposed, 5 on the roadmap
 
-- **Roadmap, by release:** `arima`, `ets`, `forecast`, `acf_plot` (1.2); `vector_ar`, `seasonal_plot`, `lag_plot`, `irf_plot` (1.10); `state_space`, `dynamic_factor` (1.23)
+- **Planned before 1.0, by release:** `arima`, `ets`, `vector_ar`, `forecast`, `acf_plot` (0.15.0)
+- **Roadmap, by release:** `seasonal_plot`, `lag_plot`, `irf_plot` (1.10); `state_space`, `dynamic_factor` (1.23)
 
-#### `latent` (tier 2) · 0 in 1.0, 0 proposed, 19 on the roadmap
+#### `latent` (tier 2) · 12 in 1.0, 0 proposed, 7 on the roadmap
 
-- **Roadmap, by release:** `efa`, `kmo`, `factor_count` (1.3); `model`, `cfa`, `sem`, `effects`, `loadings`, `mod_indices`, `factor_scores`, `path_plot` (1.12); `lca`, `pick`, `profiles`, `lpa`, `profile_plot` (1.13); `latent_growth` (1.25); `lta`, `growth_mixture` (1.26)
+- **Planned before 1.0, by release:** `efa`, `kmo`, `factor_count` (0.16.0); `model`, `cfa`, `sem`, `effects`, `loadings`, `mod_indices`, `factor_scores`, `latent_growth`, `path_plot` (0.17.0)
+- **Roadmap, by release:** `lca`, `pick`, `profiles`, `lpa`, `profile_plot` (1.13); `lta`, `growth_mixture` (1.26)
 
-#### `measure` (tier 2) · 1 in 1.0, 0 proposed, 18 on the roadmap
+#### `measure` (tier 2) · 9 in 1.0, 0 proposed, 11 on the roadmap
 
 - **Reliability:** `reliability`
-- **Roadmap, by release:** `item_stats` (1.3); `bland_altman`, `agreement_plot` (1.11); `polychoric`, `composite_reliability`, `ave`, `fornell_larcker`, `htmt`, `invariance`, `icc`, `kappa` (1.12); `alignment` (1.25); `irt`, `dif`, `g_study`, `item_plot`, `information_plot`, `wright_map` (1.26)
+- **Planned before 1.0, by release:** `item_stats`, `icc`, `kappa` (0.16.0); `composite_reliability`, `ave`, `fornell_larcker`, `htmt`, `invariance` (0.17.0)
+- **Roadmap, by release:** `bland_altman`, `agreement_plot` (1.11); `polychoric` (1.12); `alignment` (1.25); `irt`, `dif`, `g_study`, `scalability`, `item_plot`, `information_plot`, `wright_map` (1.26)
 
-#### `learn` (tier 2) · 0 in 1.0, 0 proposed, 38 on the roadmap
+#### `learn` (tier 2) · 1 in 1.0, 0 proposed, 37 on the roadmap
 
-- **Roadmap, by release:** `tree`, `score`, `confusion_plot`, `gain_plot` (1.4); `penalized`, `penalty_plot` (1.6); `random_forest`, `boosting`, `svm`, `knn`, `naive_bayes`, `neural_net`, `tune`, `calibration`, `shap`, `feature_effects`, `recipe`, `impute`, `standardize`, `center`, `one_hot`, `bin`, `pca`, `winsorize`, `add`, `prepare`, `apply`, `spec.penalized`, `spec.random_forest`, `spec.boosting`, `spec.glm`, `spec.reg`, `learn`, `grid`, `best`, `calibration_plot`, `importance_plot`, `shap_plot` (1.14)
+- **Planned before 1.0, by release:** `penalized` (0.14.0)
+- **Roadmap, by release:** `tree`, `score`, `confusion_plot`, `gain_plot` (1.4); `penalty_plot` (1.6); `random_forest`, `boosting`, `svm`, `knn`, `naive_bayes`, `neural_net`, `tune`, `calibration`, `shap`, `feature_effects`, `recipe`, `impute`, `standardize`, `center`, `one_hot`, `bin`, `pca`, `winsorize`, `add`, `prepare`, `apply`, `spec.penalized`, `spec.random_forest`, `spec.boosting`, `spec.glm`, `spec.reg`, `learn`, `grid`, `best`, `calibration_plot`, `importance_plot`, `shap_plot` (1.14)
 
-#### `groups` (tier 2) · 0 in 1.0, 0 proposed, 5 on the roadmap
+#### `groups` (tier 2) · 1 in 1.0, 0 proposed, 4 on the roadmap
 
-- **Roadmap, by release:** `cluster`, `silhouette_plot`, `heatmap` (1.5); `topic_model`, `communities` (1.15)
+- **Planned before 1.0, by release:** `cluster` (0.16.0)
+- **Roadmap, by release:** `silhouette_plot`, `heatmap` (1.5); `topic_model`, `communities` (1.15)
 
 #### `identify` (tier 3) · 7 in 1.0, 0 proposed, 1 on the roadmap
 
 - **Causal graphs:** `dag`, `adjustment_sets`, `implied_independencies`, `instruments` (zeff_open_decisions.md, #159), `check`, `exclusion_check` (the exclusion-restriction check on an IV fit), `plot` (`g.plot()`, drawing the graph)
 - **Roadmap, by release:** further options of `plot` (1.9)
 
-#### `experiment` (tier 3) · 0 in 1.0, 0 proposed, 12 on the roadmap
+#### `experiment` (tier 3) · 3 in 1.0, 0 proposed, 9 on the roadmap
 
-- **Roadmap, by release:** `experiment` (1.9); `randomize`, `balance`, `factorial_design`, `fractional_design`, `response_surface`, `effects_plot`, `screening_plot`, `surface_plot`, `consort_plot` (1.17); `ri_test`, `bounds` (1.19)
+- **Planned before 1.0, by release:** `randomize`, `balance`, `experiment` (0.15.0)
+- **Roadmap, by release:** `factorial_design`, `fractional_design`, `response_surface`, `effects_plot`, `screening_plot`, `surface_plot`, `consort_plot` (1.17); `ri_test`, `bounds` (1.19)
 
-#### `quasi` (tier 3) · 0 in 1.0, 0 proposed, 14 on the roadmap
+#### `quasi` (tier 3) · 2 in 1.0, 0 proposed, 12 on the roadmap
 
-- **Roadmap, by release:** `did`, `pre_trends`, `rdd`, `rd_bandwidth`, `density_test`, `synth`, `treatment_plot`, `bandwidth_plot`, `synth_plot` (1.9); `combine`, `did` with `method: sa | dcdh | imputation`, `honest_did`, `shift_share`, `group_time_plot` (1.19)
+- **Planned before 1.0, by release:** `did`, `pre_trends` (0.15.0)
+- **Roadmap, by release:** `rdd`, `rd_bandwidth`, `density_test`, `synth`, `treatment_plot`, `bandwidth_plot`, `synth_plot` (1.9); `combine`, `did` with `method: sa | dcdh | imputation`, `honest_did`, `shift_share`, `group_time_plot` (1.19)
 
-#### `adjust` (tier 3) · 0 in 1.0, 0 proposed, 11 on the roadmap
+#### `adjust` (tier 3) · 4 in 1.0, 0 proposed, 7 on the roadmap
 
-- **Roadmap, by release:** `matching`, `weighting`, `doubly_robust`, `overlap`, `overlap_plot` (1.9); `double_lasso`, `selected` (1.18); `e_value`, `sensitivity`, `rosenbaum` (1.19); `dml` (1.20)
+- **Planned before 1.0, by release:** `matching`, `weighting`, `doubly_robust`, `overlap` (0.15.0)
+- **Roadmap, by release:** `overlap_plot` (1.9); `double_lasso`, `selected` (1.18); `e_value`, `sensitivity`, `rosenbaum` (1.19); `dml` (1.20)
 
-#### `mediate` (tier 3) · 0 in 1.0, 0 proposed, 6 on the roadmap
+#### `mediate` (tier 3) · 3 in 1.0, 0 proposed, 3 on the roadmap
 
-- **Roadmap, by release:** `mediate`, `moderated_mediation`, `path_plot` (1.12); `mediation_sensitivity` (1.19); `front_door`, `interventional` (1.25)
+- **Planned before 1.0, by release:** `mediate`, `moderated_mediation`, `path_plot` (0.17.0)
+- **Roadmap, by release:** `mediation_sensitivity` (1.19); `front_door`, `interventional` (1.25)
 
-#### `hetero` (tier 3) · 0 in 1.0, 0 proposed, 11 on the roadmap
+#### `hetero` (tier 3) · 2 in 1.0, 0 proposed, 9 on the roadmap
 
-- **Roadmap, by release:** `simple_slopes`, `johnson_neyman`, `subgroups` (1.6); `causal_forest`, `ate`, `importance`, `meta_learner`, `blp`, `gates`, `qte`, `cate_plot` (1.20)
+- **Planned before 1.0, by release:** `simple_slopes`, `johnson_neyman` (0.14.0)
+- **Roadmap, by release:** `subgroups` (1.6); `causal_forest`, `ate`, `importance`, `meta_learner`, `blp`, `gates`, `qte`, `cate_plot` (1.20)
 
 #### `structural` (tier 3) · 0 in 1.0, 0 proposed, 9 on the roadmap
 
@@ -900,9 +920,9 @@ Zeff ships a language server (`zeff lsp`, the Language Server Protocol), a forma
 
 Before 1.0 every release is a minor release and is written in full (0.7.0). After 1.0 a minor release is written as 1.2 and a patch as 1.2.1 in prose; pins, tags and `zeff engine` always carry three numbers (`zeff = "1.2.0"`). A version number never goes back to 0.0.x: the first release is 0.1.0. No version has been released: an earlier prototype engine (built as 0.0.1) was set aside on 17 October 2026, and the code starts afresh at 0.1.0, built on the architecture of section 8 from its first commit.
 
-The 286 functions of 1.0 arrive over eleven minor releases, 0.1.0 to 0.11.0; a twelfth, 0.12.0, builds the bridges to R and Python and adds none (zeff_open_decisions.md, #162); then 1.0.0 freezes the names. Each release is named for what it is for. A function waits for everything it uses; functions written in Zeff wait for `fn` in 0.5.0 (frame `summary` runs in Rust until then). By 0.7.0, 249 of the 277 functions have shipped and every release up to it lets someone run one more real analysis; the four releases after it are engine milestones, each with a hard engine piece of its own.
+The functions of 1.0 arrive over seventeen minor releases, 0.1.0 to 0.17.0; then 1.0.0 freezes the names. The first eleven, 0.1.0 to 0.11.0, built 286 functions. Six more, 0.12.0 to 0.17.0, each of one subject, were placed before 1.0 by the owner between 28 November and 26 December 2026 (zeff_open_decisions.md, #252, #357 and #479, as #480 restated them), so that 1.0 carries the methods of a first course in statistics, of an introductory course in econometrics and of the usual courses in multivariate methods and structural equations. The bridges to R and Python, once the whole of 0.12.0 (#162), follow 1.0 at 1.1 (#479). The count of functions in 1.0 is the catalogue's when 0.17.0 closes; section 8.2 gives it as each release leaves it. Each release is named for what it is for. A function waits for everything it uses; functions written in Zeff wait for `fn` in 0.5.0 (frame `summary` runs in Rust until then). By 0.7.0, 249 of the 277 functions then planned had shipped and every release up to it lets someone run one more real analysis; the four releases after it, 0.8.0 to 0.11.0, are engine milestones, each with a hard engine piece of its own; from 0.12.0 each release is a subject, and its steps are listed in the register (#480) and in its checklist under `docs/releases/`.
 
-**Why this scope.** The schedule is set by hard engine pieces, not by the number of functions. 1.0 has seven: the formula engine and model matrix with QR and robust and clustered SEs; fixed-effects demeaning; two-stage least squares with weak-instrument statistics; logistic and probit fitting; accurate special functions and distributions; the plot renderer; and the language server with the schema pass. Callaway–Sant'Anna DiD, PPML, the thread pool and bootstrap, SEM, mixed models, lasso and forests, WLSMV and ESEM, latent classes, streaming and lazy chains are each a project of their own, and come after 1.0, one per release. Causal graphs join 1.0 because their algorithms (cycle detection, d-separation, back-door adjustment sets) are small, exact and well documented, and checking a fitted model against a causal graph is something mainstream statistics packages do not do.
+**Why this scope.** The schedule is set by hard engine pieces, not by the number of functions. 1.0 has seven: the formula engine and model matrix with QR and robust and clustered SEs; fixed-effects demeaning; two-stage least squares with weak-instrument statistics; logistic and probit fitting; accurate special functions and distributions; the plot renderer; and the language server with the schema pass. Callaway–Sant'Anna DiD, PPML, the thread pool and bootstrap, SEM, mixed models, lasso and forests, WLSMV and ESEM, latent classes, streaming and lazy chains are each a project of their own, and come after 1.0, one per release. Causal graphs join 1.0 because their algorithms (cycle detection, d-separation, back-door adjustment sets) are small, exact and well documented, and checking a fitted model against a causal graph is something mainstream statistics packages do not do. Since the plan of 26 December 2026 (#480) the releases 0.12.0 to 0.17.0 bring some of these before 1.0, each in the form a textbook teaches: the thread pool and the bootstrap (0.13.0), Poisson with fixed effects and penalized regression (0.14.0), and structural equations for continuous items (0.17.0). Callaway–Sant'Anna DiD, mixed models, forests, WLSMV and ESEM, latent classes, streaming and lazy chains stay after 1.0.
 
 | Release | Name | Functions | Engine and language work | Unlocks |
 | --- | --- | --- | --- | --- |
@@ -917,8 +937,15 @@ The 286 functions of 1.0 arrive over eleven minor releases, 0.1.0 to 0.11.0; a t
 | 0.9.0 | Binary outcomes | 5: `glm` (logistic and probit regression, zeff_open_decisions.md, #112), `margins`, `curve`, `confusion`, `timer` | The likelihood trait and shared optimiser; IRLS and Newton fitting; separation checks; robust and clustered SEs from the variance layer; marginal effects with delta-method standard errors for `reg` and `glm`; patch releases begin, with the launcher and engine split, `zeff engine`, `zeff doctor` and signed engine downloads (section 2.1); the known-issues list and `zeff audit`, which patch releases need from their first day | Binary outcomes |
 | 0.10.0 | Causal graphs and validation | 16: `reliability`; `dag`, `adjustment_sets`, `implied_independencies`, `instruments`, `check`, `exclusion_check`, `g.plot`; `dist.weibull`, `dist.logistic`, `dist.hypergeometric`; `mcnemar_test`; `cite`; `residual_plot`, `influence_plot`, `calibration` (the last five by zeff_open_decisions.md, #135, #159 and #218) | `merge` gains `join: semi \| anti`; `dag { }` parser; cycle detection, d-separation and back-door adjustment sets; the engine's own layered layout for `g.plot()`, on one graph form under every diagram (#121, #190, #191); the package `publish`, with `report` moved into it (#141); the validation suite run in full for every function and published | Scale reliability; causal graphs; public validation results |
 | 0.11.0 | Help and formats | 2: `version`, `help` | Help built from `///`; the reader interface (section 6.1 of the Language Reference) and, through it, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, fixed-width and compressed files in `import`, and CSV, Parquet, Arrow, Stata and Excel in `save`, with opaque columns carried (section 4.3 of the Language Reference); versioned result and run-record schemas; the content-addressed result cache and the import cache, both Arrow IPC, deterministic Parquet writing and the Zeff Parquet profile (section 8.7); `zeff runs`, `zeff export replication` and `zeff verify` | Replication packages |
-| 0.12.0 | Bridges | None | An R package on CRAN and a Python wheel on PyPI, each running a script or a project and returning frames and results (zeff_open_decisions.md, #152 and #162); the browser playground with the article's examples and the page translating Zeff to R and Stata (#161); any change of name or layout that the bridges show to be needed, made before the names freeze | Zeff run from R and from Python |
-| 1.0.0 | Names frozen | None | Names frozen; edition 2027 declared; extension interfaces and the package manifest published; public benchmark suite; documentation; the installer script, signed archives, Homebrew, winget, Scoop, the container image, the GitHub Action, `zeff self update` and reproducible official builds (section 2.1) | Public release of the language, installable from a package manager |
+| 0.12.0 | Data and lists | The readers of SPSS and SAS files in `import`, SPSS in `save`, and `unnest` (zeff_open_decisions.md, #357 and #370); `values`, `cross`, `subsets`, `expand` and `rescale`; the functions for files and folders; and the options that #233 to #241, #351 and #352 give the data, list, text and date functions. A function not yet in the catalogue enters it at the step that builds it | The browser's engine built for size, with its help-like text fetched apart (#481); columns and lists printed across the line (#253); full results under every model and test (#452); reducers of an expression and tables as frames; variables chosen by pattern or type; joins on the nearest date and within a range; many files read by one `import`; several scripts run in a set order; the rules for files and folders changed from a script (#393); the Descriptive table (#352) | The everyday data work of a study; the engine for Zemp Lite 0.6 |
+| 0.13.0 | Foundations, tests and resampling | `study`, `interpret`, `health_check`, `what_next` and `lineage`; `bootstrap` and `permutation_test`; `matrix`, `vector` and `transpose`; the `power.` functions and `mde`; further distributions; `sample_flow` and `ecdf`; the tests and intervals of a first course (#416, #418, #478) | The model packages in files of their own for the browser (#481); `zeff app` and the offline bundle (#366); the thread pool with reproducible streams and `--threads`; the bootstrap in the variance layer, `se: bootstrap` on every model and the wild cluster bootstrap; the eigenvalue routine; the non-central t, F and chi-squared; results that carry draws; `y ~ .` | A first course in statistics; what every later model stands on |
+| 0.14.0 | Regression in full | `spline`, `quantile_reg`, `tobit`, `selection`, `ordinal`, `multinomial`, `penalized`, `gam`, `collinearity`, `het_test`, `spec_test`, `normality_test`, `simple_slopes`, `johnson_neyman`, `contrasts`, `prediction_plot` and `binscatter`; the Poisson, gamma, negative binomial and quasi-binomial families of `glm`; `predict` with standard errors and intervals | HC0, two-way clustered and Newey–West errors; feasible GLS; Poisson with fixed effects; the whole path of a penalty, chosen by cross-validation; smooth terms with their smoothing chosen from the data; Firth's method and profile-likelihood intervals | Every model of one outcome, with its errors, checks, effects and plots |
+| 0.15.0 | Designs, panels and time | `experiment`, `did` for two periods, `weighting`, `doubly_robust`, `matching`, `balance`, `randomize`, `pre_trends`, `event_plot` and `overlap`; `panel_reg`, `hausman` and `system`; `arima`, `ets`, `forecast`, `vector_ar`, `garch`, `unit_root` and `cointegration`; `moving_average`, `rolling`, `growth_rate`, `index_number`, `acf_plot` and `serial_test` | Signed setup files for Zemp Desktop (#23, #38); the state-space machinery behind `arima` and `ets`; a panel or a series timed by date and hour (#467); estimates from random, stratified and cluster samples | Experiments, panels, difference-in-differences and time series |
+| 0.16.0 | Measurement and multivariate methods | `pca`, `efa`, `kmo`, `factor_count`, `item_stats`, `icc`, `kappa` and `cov_test`; `cluster`, `discriminant`, `canonical`, `correspondence` and `mds`; `manova`, `repeated_anova`, `hotelling_test` and `friedman_test`; `mcar_test`, `missing_pattern`, `outliers` and `scatter_matrix`; `scree_plot`, `loadings_plot` and `biplot`; McDonald's omega in `reliability` | The rotations of factors; means and covariances by the EM method; the sums of squares and products of several outcomes; the reader test (#230) | Scales, factors and the multivariate methods |
+| 0.17.0 | Structural equations, and the last look | `cfa`, `sem`, `effects`, `loadings`, `mod_indices`, `invariance`, `latent_growth`, `factor_scores`, `mediate`, `moderated_mediation`, `composite_reliability`, `ave`, `fornell_larcker`, `htmt` and `path_plot` | The `model { }` block with its checks; maximum likelihood with robust errors, and full-information likelihood for missing values; whether a model can be estimated, said before it is run (#121); the page translating R, Stata and `lavaan` to Zeff (#161); the example studies published (#433); the last change of a name (#31, #151, #434) | Structural equation models; the names ready to freeze |
+| 1.0.0 | Names frozen | None | Names frozen; edition 2027 declared; public benchmark suite; documentation; the installer script, signed archives, Homebrew, winget, the container image, `zeff self update` and reproducible official builds (section 2.1). Scoop is dropped, the GitHub Action follows 1.0, and the extension interfaces and the package manifest are published with the packages of 2.0 (zeff_open_decisions.md, #370) | Public release of the language, installable from a package manager |
+
+The rows of 0.12.0 to 0.17.0 are those of zeff_open_decisions.md, #480, which lists every step of 0.13.0 to 0.17.0; the names in them are as that entry writes them, and a name the catalogue does not yet hold is confirmed by the owner at the opening of its release. Each row is written out in full when its release is planned.
 
 The ten functions once proposed for 1.0 were decided on 16 October 2026 (section 15): `iterate`, `event`, `posthoc` with factorial `anova` and `iv.check` (renamed `exclusion_check` on 17 October 2026) are in, and the five power functions and `survey()` form the Design release, 1.9.
 
@@ -926,34 +953,36 @@ The ten functions once proposed for 1.0 were decided on 16 October 2026 (section
 
 **After 1.0.** The plan is the owner's of 11 November 2026 (zeff_open_decisions.md, #113): twenty-nine minor releases, the basic methods first (1.1 to 1.5), then the advanced (1.6 to 1.17), then the research-grade ones (1.18 to 1.29), and within each level econometrics, then psychometrics, then machine learning, then the rest. The levels follow the curriculum map of the reference the plan was drawn from: basic is the bachelor's level, advanced the master's, research grade the doctoral level and above. Outputs are matched against R or Mplus only, so a method whose only reference implementation is in Stata waits in 1.29 until a Stata reference can be had. The first release is engine work alone, so that every method release after it is smaller and the 1.0 methods get faster at once. Each release's contents are confirmed when it is planned. The functions named are those of the catalogue (zeff_functions.csv), whose release column carries the same numbers; the plan's other methods join the catalogue as their releases are planned, each named by the rule of one function per kind of model with its variants as option words (#97). No third-party package ships before 2.0.0 (#123), which the plan does not place.
 
+**What has since left for a release before 1.0.** The table below is the plan of 11 November 2026 with one change: a function that the owner has placed before 1.0 (zeff_open_decisions.md, #357, #479 and #480) has left the list of its row, and stands in the table above and in the catalogue under its new release. A row's description still names the whole family, of which the form a textbook teaches now comes before 1.0 and the rest stays (#480, "How far each new family comes"). The owner has also regrouped these twenty-nine releases into fifteen, 1.1 to 1.15, with 2.0 after them (#357, as #371, #479 and #480 amended it); the table and the catalogue keep the numbers of 11 November 2026 for what stays after 1.0 until the release 1.1 is planned, when both are redrawn.
+
 | Release | Level | Domain | Contents | Functions in the catalogue | Engine work |
 | --- | --- | --- | --- | --- | --- |
-| 1.1 | Basic | Engine | `se: bootstrap` with `on_fail:` and `max_fail:` on every model; SPSS, SAS, R and HTML readers in `import` and SPSS in `save` (section 6.1 of the Language Reference); data from APIs (section 8.6); opaque columns unnested (section 4.3 of the Language Reference); the command `zeff graph`, which draws a script's steps as a graph with the stale ones marked (zeff_open_decisions.md, #121) | `external`, `fetch`, `secret`, `flatten`, `rate_limit`, `unnest` | Thread pool with reproducible streams and deterministic parallelism (`--threads`); bootstrap in the variance layer; lazy chains with projection and filter pushdown; the remaining language-server features (quick fixes, navigation, rename, inlay hints) |
-| 1.2 | Basic | Econometrics | Diagnostic tests and plots, model selection, Box–Cox, LOESS, time-series basics (moving averages, exponential smoothing, AR, forecasts); the plot layers of section 7.6 of the Language Reference | `duration`, `to_timezone`, `moving_average`, `growth_rate`, `index_number`, `effect_size`, `kernel_reg`, `het_test`, `spec_test`, `arima`, `ets`, `forecast`, `smooth`, `violin`, `aggregate`, `arrange`, `computed`, `normality_test`, `serial_test`, `rolling`, `paths`, `segments`, `rects`, `polygons`, `raster`, `brackets`, `highlight`, `callout`, `inset`, `margins`, `binscatter`, `prediction_plot`, `vif_plot`, `event_plot`, `first_stage_plot`, `ar_plot`, `acf_plot`, `diagram`, `sample_flow`, and further options of `plot`, `errorbars`, `text`, `points`, `area`, `histogram`, `aggregate`, `boxplot`, `scale_x`, `scale`, `facet`, `legend`, `annotate`, `labels`, `theme`, `arrange`, `coef_plot`, `predict`, `export`, `where`, `drop_missing`, `distinct`, `merge` | — |
-| 1.3 | Basic | Psychometrics | PCA, basic EFA, KMO and Bartlett, scale scores, item statistics | `pca`, `efa`, `kmo`, `factor_count`, `item_stats`, `cov_test`, `scree_plot`, `biplot`, `loadings_plot` | — |
+| 1.1 | Basic | Engine | The bridges to R and Python: an R package on CRAN and a Python wheel on PyPI, each running a script or a project and returning frames and results (zeff_open_decisions.md, #152, #162, #360, #370 and #479), with the page of the article's examples, each opening in Zemp Lite (#368); R's own files in `import` (section 6.1 of the Language Reference; #371); `render` and `zeff render` (#141, #371); data larger than memory; the command `zeff graph`, which draws a script's steps as a graph with the stale ones marked (#121). The readers of SPSS and SAS files and `unnest` came at 0.12.0, and the bootstrap with its thread pool at 0.13.0; data from APIs follow at 2.1 (#371) | `external`, `stream` | Lazy chains with projection and filter pushdown; the remaining language-server features (quick fixes, navigation, rename, inlay hints) |
+| 1.2 | Basic | Econometrics | Diagnostic tests and plots, model selection, Box–Cox, LOESS, time-series basics (moving averages, exponential smoothing, AR, forecasts); the plot layers of section 7.6 of the Language Reference | `duration`, `to_timezone`, `effect_size`, `kernel_reg`, `smooth`, `violin`, `aggregate`, `arrange`, `computed`, `paths`, `segments`, `rects`, `polygons`, `raster`, `brackets`, `highlight`, `callout`, `inset`, `margins`, `vif_plot`, `first_stage_plot`, `ar_plot`, `diagram`, and further options of `plot`, `errorbars`, `text`, `points`, `area`, `histogram`, `aggregate`, `boxplot`, `scale_x`, `scale`, `facet`, `legend`, `annotate`, `labels`, `theme`, `arrange`, `coef_plot`, `export`, `where`, `drop_missing`, `distinct`, `merge` | — |
+| 1.3 | Basic | Psychometrics | PCA, basic EFA, KMO and Bartlett, scale scores, item statistics | — | — |
 | 1.4 | Basic | Machine learning | Train/test split, k-fold cross-validation, the regression tree, error metrics | `holdout`, `folds`, `tree`, `score`, `training`, `testing`, `confusion_plot`, `gain_plot` | The leakage checker on column lineage (section 7.5 of the Language Reference) |
-| 1.5 | Basic | Other | Clustering, linear discriminant analysis, correspondence analysis, contingency plots, association rules, linear programming | `ci_median`, `lp`, `mip`, `scatter_matrix`, `correspondence`, `cluster`, `cochran_q_test`, `friedman_test`, `sign_test`, `gini`, `theil`, `atkinson`, `herfindahl`, `lorenz`, `ecdf`, `bins2d`, `mosaic`, `violin`, `hexbin`, `dotchart`, `dumbbell`, `likert`, `silhouette_plot`, `heatmap`, and further options of `heatmap` | — |
-| 1.6 | Advanced | Econometrics | Linear models and inference: GLS, constraints, splines, moderation, ridge and lasso, PCR and PLS, bootstrap intervals | `spline`, `bootstrap`, `jackknife`, `permutation_test`, `contrasts`, `penalized`, `simple_slopes`, `johnson_neyman`, `subgroups`, `slope_plot`, `comparison_plot`, `partial_plot`, `component_plot`, `penalty_plot`, and further options of `smooth` | Lasso with cross-validated penalties |
-| 1.7 | Advanced | Econometrics | GLM families, counts, ordinal, multinomial, choice, Tobit, Heckman, fractional and beta models | `glm` with `family: poisson \| negbin \| gamma \| quasibinomial`, `beta_reg`, `ordinal`, `multinomial`, `tobit`, `selection`, `zero_inflated`, `hurdle`, `discrete_choice`, `rootogram_plot` | PPML |
-| 1.8 | Advanced | Econometrics | Endogeneity, systems and panels: IV diagnostics, control functions, SUR, 3SLS, FE/RE/FD, Hausman, GEE; `stream` | `stream`, `panel_reg`, `hausman` | Streaming estimation by QR |
-| 1.9 | Advanced | Econometrics | Causal designs: experiments, matching, weighting, 2×2 DiD, sharp and fuzzy RD, synthetic control | `experiment`, `did`, `pre_trends`, `rdd`, `rd_bandwidth`, `density_test`, `synth`, `matching`, `weighting`, `doubly_robust`, `overlap`, `treatment_plot`, `bandwidth_plot`, `synth_plot`, `overlap_plot`, and further options of `plot` | — |
-| 1.10 | Advanced | Econometrics | Time series, forecasting and survival | `vector_ar`, `surv`, `survival_plot`, `zph_plot`, `seasonal_plot`, `lag_plot`, `irf_plot` | Censored-outcome likelihoods |
-| 1.11 | Advanced | Econometrics | Multilevel, quantile, robust and nonparametric models; cross-sectional frontier and DEA | `quantile_reg`, `mixed`, `growth`, `bland_altman`, `ranef_plot`, `trajectory_plot`, `agreement_plot` | REML and ML for linear mixed models; Satterthwaite and Kenward–Roger degrees of freedom |
-| 1.12 | Advanced | Psychometrics | Full EFA, CFA, SEM, reliability and validity (omega in `reliability`), basic invariance, mediation and conditional process | `model`, `cfa`, `sem`, `effects`, `loadings`, `mod_indices`, `factor_scores`, `polychoric`, `composite_reliability`, `ave`, `fornell_larcker`, `htmt`, `invariance`, `icc`, `kappa`, `mediate`, `moderated_mediation`, `path_plot` | `model { }` parser; ML and MLR with FIML; polychoric correlations |
+| 1.5 | Basic | Other | Clustering, linear discriminant analysis, correspondence analysis, contingency plots, association rules, linear programming | `ci_median`, `lp`, `mip`, `cochran_q_test`, `sign_test`, `gini`, `theil`, `atkinson`, `herfindahl`, `lorenz`, `bins2d`, `mosaic`, `violin`, `hexbin`, `dotchart`, `dumbbell`, `likert`, `silhouette_plot`, `heatmap`, and further options of `heatmap` | — |
+| 1.6 | Advanced | Econometrics | Linear models and inference: GLS, constraints, splines, moderation, ridge and lasso, PCR and PLS, bootstrap intervals | `jackknife`, `subgroups`, `slope_plot`, `comparison_plot`, `partial_plot`, `component_plot`, `penalty_plot`, and further options of `smooth` | — |
+| 1.7 | Advanced | Econometrics | GLM families, counts, ordinal, multinomial, choice, Tobit, Heckman, fractional and beta models | `beta_reg`, `zero_inflated`, `hurdle`, `discrete_choice`, `rootogram_plot` | — |
+| 1.8 | Advanced | Econometrics | Endogeneity, systems and panels: IV diagnostics, control functions, SUR, 3SLS, FE/RE/FD, Hausman, GEE; `stream` | `stream` | Streaming estimation by QR |
+| 1.9 | Advanced | Econometrics | Causal designs: experiments, matching, weighting, 2×2 DiD, sharp and fuzzy RD, synthetic control | `rdd`, `rd_bandwidth`, `density_test`, `synth`, `treatment_plot`, `bandwidth_plot`, `synth_plot`, `overlap_plot`, and further options of `plot` | — |
+| 1.10 | Advanced | Econometrics | Time series, forecasting and survival | `surv`, `survival_plot`, `zph_plot`, `seasonal_plot`, `lag_plot`, `irf_plot` | Censored-outcome likelihoods |
+| 1.11 | Advanced | Econometrics | Multilevel, quantile, robust and nonparametric models; cross-sectional frontier and DEA | `mixed`, `growth`, `bland_altman`, `ranef_plot`, `trajectory_plot`, `agreement_plot` | REML and ML for linear mixed models; Satterthwaite and Kenward–Roger degrees of freedom |
+| 1.12 | Advanced | Psychometrics | Full EFA, CFA, SEM, reliability and validity (omega in `reliability`), basic invariance, mediation and conditional process | `polychoric` | Polychoric correlations |
 | 1.13 | Advanced | Psychometrics | PLS-SEM, LCA, LPA | `lca`, `pick`, `profiles`, `lpa`, `profile_plot` | EM with many random starts and class-label alignment |
 | 1.14 | Advanced | Machine learning | The tuning workflow, forests, boosting, SVM, kernel ridge, neural networks, stacking, conformal prediction, interpretation | `random_forest`, `boosting`, `svm`, `knn`, `naive_bayes`, `neural_net`, `tune`, `calibration`, `shap`, `feature_effects`, `recipe`, `impute`, `standardize`, `center`, `one_hot`, `bin`, `pca`, `winsorize`, `add`, `prepare`, `apply`, `spec.penalized`, `spec.random_forest`, `spec.boosting`, `spec.glm`, `spec.reg`, `learn`, `grid`, `best`, `calibration_plot`, `importance_plot`, `shap_plot` | Recipes re-estimated inside every fold; forests on the thread pool |
-| 1.15 | Advanced | Other | User estimators and optimisation (`mle`, `gmm`, `minimize`, automatic differentiation, matrices), text, networks, spatial description; user-defined types (section 15) | `minimize`, `root`, `gradient`, `hessian`, `mle`, `gmm`, `nlp`, `topic_model`, `communities`, `newsvendor`, `pricing`, `matrix`, `vector`, `transpose`, `geometry`, and further options of `scale`, `coord`, `annotate`, `plot` | Forward-mode automatic differentiation on the typed IR, compiled into kernels (section 8.3) |
-| 1.16 | Advanced | Other | Multivariate methods: MANOVA, Hotelling, covariance tests, CCA, QDA, MDS, MCA, conjoint, log-linear models, anomaly detection | `mds`, `outliers`, `repeated_anova`, `manova`, `hotelling_test`, `qq`, `ridges`, `beeswarm`, `halfeye`, `raincloud`, `density2d`, `ellipse`, `curve`, and further options of `density` | Sphericity corrections |
-| 1.17 | Advanced | Other | Bayesian estimation of the built-in models and of `mle` objectives, with priors and posterior summaries; missing data, surveys, meta-analysis, design | `power.t_test`, `power.proportion_test`, `power.anova`, `mde`, `survey`, `total`, `ratio`, `replicate_weights`, `design_effect`, `poststratify`, `rake`, `calibrate`, `power.reg`, `impute`, `missing_pattern`, `mcar_test`, `randomize`, `balance`, `effect_convert`, `meta`, `meta_reg`, `forest_plot`, `funnel_plot`, `egger_test`, `trim_fill`, `pet_peese`, `p_curve`, `replication_test`, `factorial_design`, `fractional_design`, `response_surface`, `tost`, `contour`, `missing_plot`, `effects_plot`, `screening_plot`, `surface_plot`, `influence_plot`, `drapery_plot`, `trace_plot`, `posterior_plot`, `ppc_plot`, `consort_plot`, `prisma_plot` | Hamiltonian Monte Carlo (NUTS) on the automatic differentiation of 1.15; non-central t and F; design generators; design-based variance exposed through `survey` |
+| 1.15 | Advanced | Other | User estimators and optimisation (`mle`, `gmm`, `minimize`, automatic differentiation, matrices), text, networks, spatial description; user-defined types (section 15) | `minimize`, `root`, `gradient`, `hessian`, `mle`, `gmm`, `nlp`, `topic_model`, `communities`, `newsvendor`, `pricing`, `outer`, `apply`, `geometry`, and further options of `scale`, `coord`, `annotate`, `plot` | Forward-mode automatic differentiation on the typed IR, compiled into kernels (section 8.3) |
+| 1.16 | Advanced | Other | Multivariate methods: MANOVA, Hotelling, covariance tests, CCA, QDA, MDS, MCA, conjoint, log-linear models, anomaly detection | `qq`, `ridges`, `beeswarm`, `halfeye`, `raincloud`, `density2d`, `ellipse`, `curve`, and further options of `density` | Sphericity corrections |
+| 1.17 | Advanced | Other | Bayesian estimation of the built-in models and of `mle` objectives, with priors and posterior summaries; missing data, surveys, meta-analysis, design | `survey`, `total`, `ratio`, `replicate_weights`, `design_effect`, `poststratify`, `rake`, `calibrate`, `impute`, `effect_convert`, `meta`, `meta_reg`, `forest_plot`, `funnel_plot`, `egger_test`, `trim_fill`, `pet_peese`, `p_curve`, `replication_test`, `factorial_design`, `fractional_design`, `response_surface`, `tost`, `contour`, `missing_plot`, `effects_plot`, `screening_plot`, `surface_plot`, `influence_plot`, `drapery_plot`, `trace_plot`, `posterior_plot`, `ppc_plot`, `consort_plot`, `prisma_plot` | Hamiltonian Monte Carlo (NUTS) on the automatic differentiation of 1.15; non-central t and F; design generators; design-based variance exposed through `survey` |
 | 1.18 | Research | Econometrics | Inference and identification: few-cluster and multiway inference, weak IV, IV-free methods, post-double-selection | `wild_bootstrap`, `ivreg` with `method: liml`, `double_lasso`, `selected` | Lasso with plug-in penalties |
-| 1.19 | Research | Econometrics | Design-based inference: staggered DiD, synthetic DiD, RD variants, bunching, MTE, sensitivity | `ri_test`, `bounds`, `combine`, `did` with `method: sa \| dcdh \| imputation`, `honest_did`, `shift_share`, `e_value`, `sensitivity`, `rosenbaum`, `mediation_sensitivity`, `spec_curve`, `group_time_plot` | Callaway–Sant'Anna with doubly robust estimation and multiplier bootstrap, on the thread pool and bootstrap of 1.1 |
+| 1.19 | Research | Econometrics | Design-based inference: staggered DiD, synthetic DiD, RD variants, bunching, MTE, sensitivity | `ri_test`, `bounds`, `combine`, `did` with `method: sa \| dcdh \| imputation`, `honest_did`, `shift_share`, `e_value`, `sensitivity`, `rosenbaum`, `mediation_sensitivity`, `spec_curve`, `group_time_plot` | Callaway–Sant'Anna with doubly robust estimation and multiplier bootstrap, on the thread pool and bootstrap of 0.13.0 |
 | 1.20 | Research | Econometrics | Causal machine learning and policy learning | `dml`, `causal_forest`, `ate`, `importance`, `meta_learner`, `blp`, `gates`, `qte`, `policy_tree`, `ewm`, `q_learning`, `a_learning`, `cate_plot` | Honest forests on the thread pool |
 | 1.21 | Research | Econometrics | Advanced panel econometrics | `dynamic_panel` | — |
 | 1.22 | Research | Econometrics | Structural econometrics and efficiency | `stochastic_program`, `robust_program`, `smm`, `indirect_inference`, `demand`, `nfxp`, `ccp`, `entry_model`, `simulate`, `welfare`, `robust_decision` | — |
 | 1.23 | Research | Econometrics | Advanced time series; distributional and nonparametric econometrics | `state_space`, `dynamic_factor` | — |
 | 1.24 | Research | Econometrics | Spatial and network models, advanced survival, measurement and synthesis | `meta_3level`, `network_meta` | — |
-| 1.25 | Research | Psychometrics | The SEM frontier: ordinal CFA (WLSMV for ordered items), bifactor, ESEM (`efa()` blocks in `cfa` and `sem`), Bayesian and penalized SEM, alignment, latent interactions, RI-CLPM, multilevel SEM, MASEM | `latent_growth`, `alignment`, `front_door`, `interventional` | Robust weighted least squares; geomin and target rotation |
-| 1.26 | Research | Psychometrics | Latent transitions, mixtures, IRT and DIF, intensive longitudinal models, network psychometrics | `lta`, `growth_mixture`, `irt`, `dif`, `g_study`, `item_plot`, `information_plot`, `wright_map` | — |
+| 1.25 | Research | Psychometrics | The SEM frontier: ordinal CFA (WLSMV for ordered items), bifactor, ESEM (`efa()` blocks in `cfa` and `sem`), Bayesian and penalized SEM, alignment, latent interactions, RI-CLPM, multilevel SEM, MASEM | `alignment`, `front_door`, `interventional` | Robust weighted least squares; geomin and target rotation |
+| 1.26 | Research | Psychometrics | Latent transitions, mixtures, IRT and DIF, intensive longitudinal models, network psychometrics | `lta`, `growth_mixture`, `irt`, `dif`, `g_study`, `scalability`, `item_plot`, `information_plot`, `wright_map` | — |
 | 1.27 | Research | Machine learning | Nonconvex and grouped penalties, tree and kernel variants, explainable boosting, fairness, bandits | `bandit` | — |
 | 1.28 | Research | Other | Bayesian and multivariate frontier: model averaging, BART, Gaussian processes, robust and high-dimensional multivariate methods, copulas, graphical models | `embed`, `dotplot`, `pointdensity`, `hull`, `magnify`, `parallel_coordinates`, `slopegraph`, `lollipop`, `bump`, `waffle`, `treemap`, `alluvial`, `upset`, `calendar`, `animate`, `surface`, and further options of `text`, `annotate`, `scale_y`, `scale`, `coord`, `facet`, `export` | — |
 | 1.29 | Research | Stata only | The methods whose only reference implementation is in Stata, held until a Stata reference is available | — | — |

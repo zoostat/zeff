@@ -1241,11 +1241,22 @@ fn zeff_help_lists_a_package_and_says_when_a_function_arrives() {
     insta::assert_snapshot!("help_data", out(&o));
     let core = zeff(dir.path(), &["help", "core"]);
     assert!(
-        out(&core).starts_with("core: tier 0, 75 of 75 functions in this release"),
+        out(&core).starts_with("core: tier 0, 75 of 79 functions in this release"),
         "{}",
         out(&core)
     );
-    // Every function of 1.0 is here since release 0.11.0, so what is to come comes after it.
+    // A function placed in a release before 1.0 is named with that release (the releases
+    // 0.12.0 to 0.17.0, open decision #480), and its further options that stay after 1.0 follow.
+    let sooner = zeff(dir.path(), &["help", "did"]);
+    assert_eq!(code(&sooner), 0);
+    assert!(
+        out(&sooner).starts_with("`did` arrives with release 0.15.0, in the `quasi` package: ")
+            && out(&sooner)
+                .contains("\n`did` arrives with a release after 1.0, in the `quasi` package: "),
+        "{}",
+        out(&sooner)
+    );
+    // One that stays on the roadmap comes after 1.0.
     let later = zeff(dir.path(), &["help", "DidFit.combine"]);
     assert_eq!(code(&later), 0);
     assert!(

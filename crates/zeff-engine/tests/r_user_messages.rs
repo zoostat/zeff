@@ -140,10 +140,17 @@ fn a_function_of_a_later_release_is_named_with_its_release() {
         &format!("{WAGES}w.logistic(union ~ educ)\n"),
         // A name the catalogue does not have is a misspelling or nothing, as before.
         &format!("{WAGES}w.nosuchthing(wage)\n"),
+        // A function that stays on the roadmap is said to come after 1.0.
+        &format!("{WAGES}w.mixed(wage ~ educ)\n"),
     ]);
     insta::assert_snapshot!("later_release", text);
+    // `did` is placed at 0.15.0 since the opening of 0.12.0 (open decision #480).
     assert!(
-        text.contains("`did` arrives with a release after 1.0, in the `quasi` package. `zeff help did` says what it will do"),
+        text.contains("`did` arrives with release 0.15.0, in the `quasi` package. `zeff help did` says what it will do"),
+        "{text}"
+    );
+    assert!(
+        text.contains("`mixed` arrives with a release after 1.0, in the `multilevel` package. `zeff help mixed` says what it will do"),
         "{text}"
     );
     assert!(!text.contains("did you mean `div`"), "{text}");
