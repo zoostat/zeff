@@ -2753,3 +2753,7 @@ Each catalogue row that a table of #480 names is given its release, 0.13.0 to 0.
 ## 31 December 2026 — zeff_risk_register.md, R4: the note of the opening of 0.12.0
 
 R4 gains a dated note: the SPSS and SAS readers come at 0.12.0 and are the engine's own, in Rust, so ReadStat's path to the browser needs no spike; the two files' sizes at the opening; and the steps of 0.12.0 and 0.13.0 that make room. No rating changes.
+
+## 31 December 2026 — zeff_risk_register.md, R4: the figures after step 2 of 0.12.0
+
+The note of the opening of 0.12.0 gains a sentence with the sizes of the browser's two files as step 2 leaves them (3,689 kB and 1,885 kB, 74 and 75 per cent of their limits) and the speed given for them. No rating changes.

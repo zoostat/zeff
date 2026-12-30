@@ -110,8 +110,8 @@ jobs:
         env:
           RUSTFLAGS: -C target-feature=+simd128 -C link-arg=-zstack-size=8388608
         run: |
-          cargo build --release --locked -p zeff-web --target wasm32-unknown-unknown
-          wasm-bindgen --target nodejs --out-dir web-pkg target/wasm32-unknown-unknown/release/zeff_web.wasm
+          cargo build --profile browser --locked -p zeff-web --target wasm32-unknown-unknown
+          wasm-bindgen --target nodejs --remove-name-section --remove-producers-section --out-dir web-pkg target/wasm32-unknown-unknown/browser/zeff_web.wasm
 
       - name: Run the browser cases of the benchmark suite (10⁴ and 10⁶ rows)
         run: node crates/zeff-web/js/bench.mjs web-pkg browser-bench 2>&1 | tee browser-bench.log

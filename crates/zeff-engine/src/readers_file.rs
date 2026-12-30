@@ -14,6 +14,12 @@
 //! mark of its build, which the compiler put there. The second, added here at the file's very
 //! end, is the BLAKE3 hash of every byte before it, so that a file cut short or changed on
 //! its way is refused, and never started.
+//!
+//! The file is sent without two sections the compiler writes for tools and no browser reads:
+//! the list of its internal names, which serves a debugger and was a seventh of the file, and
+//! the note of the compilers that made it (open decision #481, point 1; release 0.12.0, step
+//! 2). They are left out here, where the file is finished, so that every host that finishes
+//! the file sends the same, however the module was built.
 
 use zeff_columns::readers::{self, Host};
 
@@ -22,6 +28,9 @@ const MARK_SECTION: &str = "zeff_readers_mark";
 
 /// The section that ends the file: the BLAKE3 hash of the bytes before it, 64 digits.
 const WHOLE_SECTION: &str = "zeff_readers_whole";
+
+/// The sections a tool reads and no browser does, which the finished file is without.
+const LEFT_OUT: [&str; 2] = ["name", "producers"];
 
 /// A WebAssembly file begins with these eight bytes: its mark and its version.
 const BEGINS: [u8; 8] = [0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00];
@@ -197,11 +206,18 @@ fn finished(module: &[u8], mark: &str) -> Result<Vec<u8>, Refused> {
     {
         return Err(Refused::Damaged);
     }
-    let mut file = module.to_vec();
-    file.extend_from_slice(&section(
-        WHOLE_SECTION,
-        zeff_hash::hash_hex(module).as_bytes(),
-    ));
+    // The module without the sections that only a tool reads.
+    let mut file = Vec::with_capacity(module.len());
+    let mut kept_from = 0;
+    for section in &named {
+        if LEFT_OUT.iter().any(|name| section.name == name.as_bytes()) {
+            file.extend_from_slice(&module[kept_from..section.begins]);
+            kept_from = section.holds_at + section.holds.len();
+        }
+    }
+    file.extend_from_slice(&module[kept_from..]);
+    let whole = section(WHOLE_SECTION, zeff_hash::hash_hex(&file).as_bytes());
+    file.extend_from_slice(&whole);
     Ok(file)
 }
 
@@ -260,14 +276,57 @@ pub fn wanted(path: &str, bytes: &[u8]) -> bool {
 mod tests {
     use super::*;
 
-    /// The smallest WebAssembly file that carries a mark: no code, one named section.
+    /// The smallest WebAssembly file that carries a mark: no code, and the named sections a
+    /// compiler writes, the mark among them.
     fn module(mark: &str) -> Vec<u8> {
         let mut module = BEGINS.to_vec();
         // A section of another kind first, as a real file has them: a type section of nothing.
         module.extend_from_slice(&[1, 1, 0]);
+        module.extend_from_slice(&section("target_features", b"some features"));
         module.extend_from_slice(&section("name", b"some names"));
         module.extend_from_slice(&section(MARK_SECTION, mark.as_bytes()));
+        module.extend_from_slice(&section("producers", b"some compilers"));
         module
+    }
+
+    #[test]
+    fn the_finished_file_is_without_the_names_and_the_compilers_note() {
+        let module = module(readers::MARK);
+        let file = file(&module).unwrap();
+        assert_eq!(check(&file), Ok(()));
+        let (named, last_is_named) = named_sections(&file).unwrap();
+        let names: Vec<&[u8]> = named.iter().map(|section| section.name).collect();
+        assert_eq!(
+            names,
+            [
+                b"target_features".as_slice(),
+                MARK_SECTION.as_bytes(),
+                WHOLE_SECTION.as_bytes()
+            ]
+        );
+        assert!(last_is_named);
+        // Every other byte is the module's, in its order.
+        let mut expected = BEGINS.to_vec();
+        expected.extend_from_slice(&[1, 1, 0]);
+        expected.extend_from_slice(&section("target_features", b"some features"));
+        expected.extend_from_slice(&section(MARK_SECTION, readers::MARK.as_bytes()));
+        assert_eq!(file[..expected.len()], expected[..]);
+        assert_eq!(
+            file.len(),
+            expected.len() + section(WHOLE_SECTION, &[b'0'; 64]).len()
+        );
+        // A module that has neither is finished with every byte of its own.
+        let mut plain = BEGINS.to_vec();
+        plain.extend_from_slice(&section(MARK_SECTION, readers::MARK.as_bytes()));
+        let finished = super::file(&plain).unwrap();
+        assert_eq!(finished[..plain.len()], plain[..]);
+        assert_eq!(check(&finished), Ok(()));
+        // A section whose name only begins like one of the two is kept.
+        let mut near = BEGINS.to_vec();
+        near.extend_from_slice(&section("names", b"kept"));
+        near.extend_from_slice(&section(MARK_SECTION, readers::MARK.as_bytes()));
+        let finished = super::file(&near).unwrap();
+        assert_eq!(finished[..near.len()], near[..]);
     }
 
     #[test]

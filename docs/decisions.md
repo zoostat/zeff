@@ -12537,3 +12537,43 @@ A level that no row holds is shown in the table as a value of the variable would
 **The outside packages.** Listed with `cargo update --dry-run`. Named in the workspace and behind their newest version: `arrow` and `parquet` 60.0.0 (60.3.0), `bytes` 1.12.1 (1.12.2), `calamine` 0.40.0 (0.41.0), `crc32fast` 1.5.5 (1.5.6), `flate2` 1.1.11 (1.2.0), `js-sys` 0.3.107 (0.3.108), `rustls` 0.23.46 (0.23.49), `serde_json` 1.0.157 (1.0.158), `tar` 0.4.46 (0.4.47), `ureq` 3.5.2 (3.6.1) and `wasm-bindgen` 0.2.130 (0.2.131); 59 packages that these bring have a newer compatible version. The public list of security notices was asked for each named package and for `zlib-rs`, `rand`, `brotli`, `uuid` and `http`: no version in use falls in the range of a notice (`tar` 0.4.46, `rustls` 0.23.46 and `bytes` 1.12.1 are the versions that mended theirs). *Choice:* no upgrade, as the plan ruled. Arrow stays at 60.0.0.
 
 **Reason.** Release 0.12.0, step 1a; #357, #368, #370, #371, #479 and #480, which place these amendments at this opening.
+
+## 31 December 2026: release 0.12.0, step 2, the browser's builds made for small size
+
+**Choice.** A build profile `browser` in the workspace's `Cargo.toml`: the release profile with `opt-level = "s"`, and `zeff-kernels`, `zeff-numeric` and `zeff-columns` kept at `opt-level = 3`. CI builds the three files of the WebAssembly target with it (`cargo build --profile browser`): the conformance build of the identity job, the engine's worker and the readers' file. The nightly browser benchmark builds the worker with it too. The native `zeff`, every native test and the native conformance build are built as before. *Reason:* #481, point 1; a browser must fetch and compile the whole file before the first line runs, and the three crates hold the loops in which a long run spends its time.
+
+**The names.** *Choice:* the list of internal names leaves the engine's file at the binding tool (`wasm-bindgen --remove-name-section --remove-producers-section`) and the readers' file where the engine finishes it (`zeff_engine::readers_file::file` drops the sections `name` and `producers` before it adds the section that vouches for the bytes). *Rejected:* `strip = true` in the profile, tried first. It also takes out the section that lists the processor features the build uses, and the binding tool then warns that it cannot tell which are on and advises against the setting. *Reason for the place:* the readers' file is not passed through the binding tool, and every host finishes it through the same function, so Zemp Lite sends it without the names with no change of its own. A test holds the finished file to the module less those two sections and nothing else.
+
+**Measured**, on the sources of this step (0.12.0-dev), by `tools/bundle/measure.cjs`; "low" is Brotli at setting 2, which this repository holds to the limit, "tight" Brotli at its highest, which is what Zemp Lite has sent since its 0.2.5.
+
+| File | Built | Unpacked | Low | Of its limit | Tight |
+| --- | --- | ---: | ---: | ---: | ---: |
+| The engine's worker (`zeff_web_bg.wasm` and its `.js`) | as before: for speed, names inside | 15,501 kB | 4,539 kB | 91 per cent | 3,270 kB |
+| | for size, names left out | 11,864 kB | 3,689 kB | 74 per cent | 2,726 kB |
+| The readers' file | as before | 8,731 kB | 2,186 kB | 87 per cent | 1,560 kB |
+| | for speed, names left out | 7,535 kB | 2,063 kB | 83 per cent | 1,457 kB |
+| | for size, names left out | 6,839 kB | 1,885 kB | 75 per cent | 1,361 kB |
+
+The engine's file is 850 kB smaller as this repository measures it and 543 kB smaller as a visitor receives it; the readers' file has 615 kB of room where it had 314. The cold start under Node was 62 ms for the new build and 78 ms for the old on the same busy machine (limit 1,000 ms). The conformance build of the target, for size, is 6,005 kB low (limit 8,000 kB).
+
+**The same answers.** The conformance cases run under Node on the build made for size give the stored report line for line: 0 of 1,072 lines differ. This is the mixed build, which the audit of 27 December had not run. The sixteen tests of the worker's messages pass on it, the readers' file read through it gives each of thirty files as the native engine reads it, and the worker runs in headless Chrome on a cross-origin isolated page.
+
+**The times.** The six cases of the browser benchmark at a million rows, each checked to the byte against the native engine. The machine was not quiet: other sessions' browser tests kept its load between 6 and 36 all day, and the first try, the two builds timed one after the other in five passes, gave the same case between 0.4 and 5 seconds and was thrown away. *Method kept:* both builds loaded in one process and run turn by turn on the same case, the order of each pair alternating, a warm-up run of each not counted; two such runs of 24 pairs a case, 48 pairs in all. Reported: the fastest run of each build, since a busy moment only ever adds time, and the median of the paired ratios, new over old.
+
+| Case | Old, fastest | New, fastest | Ratio | Median of paired ratios (quartiles) |
+| --- | ---: | ---: | ---: | --- |
+| `import` | 366 ms | 366 ms | 1.002 | 1.002 (1.001 to 1.005) |
+| `summary` by group | 487 ms | 491 ms | 1.008 | 1.009 (1.008 to 1.011) |
+| `mean` by group | 431 ms | 433 ms | 1.004 | 1.003 (1.001 to 1.006) |
+| `aggregate` by group | 808 ms | 827 ms | 1.024 | 1.025 (1.020 to 1.029) |
+| `reg` | 1,005 ms | 1,052 ms | 1.046 | 1.043 (1.037 to 1.045) |
+| a chain of six verbs | 604 ms | 640 ms | 1.059 | 1.073 (1.067 to 1.078) |
+| **The six together** | **3,701 ms** | **3,810 ms** | **1.029** | |
+
+Three per cent of the speed is lost over the six, and at most seven in one case. The rule was a tenth, so the setting is kept and the fall-back (the names alone) is not used. The two measures agree to a hundredth in five cases of six, which is the reason to trust figures taken on a busy machine. The script is kept outside the repository (`~/dev/zeff-session-tools/step2_pairs.mjs`).
+
+**For the Zemp Lite session, at its move to Zeff 0.12.0.** Zemp Lite builds its own worker on the engine's crates with a profile of its own, so this step changes nothing it sends until it does three things: give its release profile `opt-level = "s"` with `zeff-kernels`, `zeff-numeric` and `zeff-columns` at 3; pass `--remove-name-section --remove-producers-section` to the binding tool; and expect its measures to fall by about what the table shows. The readers' file loses its names by itself. Nothing is written in `~/dev/zemp-lite` from here.
+
+**Not changed.** No sentence of the specification: sections 2.1 and 8.1 say what the browser's files hold, not how the compiler is set. The nightly benchmark's times of the browser build will read about three per cent higher from this night on.
+
+**Reason.** Release 0.12.0, step 2; open decision #481, point 1; risk R4.

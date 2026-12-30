@@ -109,6 +109,34 @@ lto = "fat"
 overflow-checks = true
 debug-assertions = false
 
+# What a browser is sent (open decision #481, point 1; release 0.12.0, step 2): the engine's
+# worker, the readers' file and the conformance build of the WebAssembly target are built with
+# `--profile browser`. It is the release profile made for small size: a browser must fetch and
+# compile the whole file before the first line runs, so its size is a visitor's wait (risk R4).
+# The three crates that hold the numeric loops stay built for speed, since nearly all of a long
+# run's time is spent in them and they are a small part of the file. The compiler makes no
+# change to floating-point arithmetic at any level, and the identity job of CI runs the
+# conformance cases on this build: every stored digest is what it was. The native `zeff` and
+# every native test are built as before, by the profiles above and below.
+#
+# The list of internal names, which only a debugger reads, is left out of what is sent, but not
+# here: `strip = true` would also take out the list of the processor's features the build
+# uses, which the binding tool reads. The names leave the engine's file at the binding tool
+# (`wasm-bindgen --remove-name-section --remove-producers-section`) and the readers' file
+# where the engine finishes it (`zeff_engine::readers_file`).
+[profile.browser]
+inherits = "release"
+opt-level = "s"
+
+[profile.browser.package.zeff-kernels]
+opt-level = 3
+
+[profile.browser.package.zeff-numeric]
+opt-level = 3
+
+[profile.browser.package.zeff-columns]
+opt-level = 3
+
 [profile.dev]
 # Light optimisation in development and test builds. Unoptimised, the tests of the workspace
 # ran for 27 minutes and the engine took half a minute to start in each test program that

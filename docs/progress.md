@@ -95,3 +95,13 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 **For the owner.** Nothing now. At the openings of 0.13.0 to 0.15.0: the names of the methods #480 gives only in words (the wild cluster bootstrap, the interval of a median, the dot plot of single values, Dunn's test and others), and whether `outer` and `apply` come with the matrices of 0.13.0.
 
 **Next.** Step 2, `[engine]` (model 1 · high): the browser's engine built for size (#481).
+
+## 31 December 2026, release 0.12.0, step 2: the browser's builds made for small size
+
+**Done.** A build profile `browser` (for size, the three numeric kernel crates for speed) builds what a browser is sent, and CI's identity job, worker tests, measures and nightly benchmark use it. The internal names leave the engine's file at the binding tool and the readers' file where the engine finishes it. The engine's file: 4,539 to 3,689 kB as this repository measures it (91 to 74 per cent of 5,000 kB), 3,270 to 2,726 kB as a visitor receives it. The readers' file: 2,186 to 1,885 kB (87 to 75 per cent). The conformance report of the new build is the stored one, 0 of 1,072 lines differing. The six large benchmark cases take 3,810 ms against 3,701 ms, three per cent slower, timed in pairs because the machine was busy; the rule was a tenth, so the setting is kept.
+
+**Green.** The routine; the worker's sixteen tests and the Chrome test on the new build.
+
+**For the owner.** Nothing. Zemp Lite sends the smaller engine only once its own session copies the setting at its move to Zeff 0.12.0 (three lines, listed in `docs/decisions.md`).
+
+**Next.** Step 3, `[engine]` (model 1 · high): the help-like text leaves the start file.
