@@ -12497,3 +12497,25 @@ A level that no row holds is shown in the table as a value of the variable would
 **Found after the plan was committed, the same day: the nightly fuzzing of the file readers is red.** Reading the scheduled runs after the push, as is done after every push: the job "nightly (fuzzing, the files)" failed on 27, 29 and 30 December 2026 and passed twice on 28 December. The runs kept three inputs for the Parquet target, each named as asking for more memory than the fuzzer allows (`oom-e5861e43ac70`, `oom-1b1947fccf35`, `oom-2c6750c81dd5`), and one for the Arrow target that stops the reader (`crash-551cd8d71705`). The push checks do not run this job, and no session had read it since the close of 0.11.0. *Choice:* a new step, 7a, first among the steps on files, at model 1 · high, which makes 66 steps, 28 tagged engine and 30 at model 1. Nothing is mended in the planning, since no code is written before "go" and the inputs are first to be reproduced on the released engine. Whether a confirmed fault is published as a patch release 0.11.1 is the owner's, question 9, with the handbook's rule for a stop as the recommendation. *Reason:* the testing handbook, section 3; a fault of a released reader is mended before new readers are built beside it.
 
 **Reason.** The standing instructions for starting a release.
+
+## 31 December 2026: release 0.12.0, step 1, the release opened and the owner's answers
+
+**The owner's word.** "Go, as recommended. Start step 1 with all 66 steps and every recommended answer."
+
+**The step is split in two**, as its text allows: step 1 is the version and the answers; step 1a brings section 14, the two volumes, the catalogue and the risk register to the plan. The release has 67 steps.
+
+**The build folder.** It held 28 GB, 22 GB of it the debug build with 3,645 entries in its `deps` folder. `cargo clean --profile dev` removed 61,801 files (22.3 GiB) before the version changed, so that no build of 0.11.0 is linked into a test of 0.12.0-dev. The release and browser builds (5.6 GB together) were left.
+
+**The version.** `0.12.0-dev` in the workspace, in the three lock files (`cargo update --workspace --offline` in each place, which touches only Zeff's own packages) and in the pins of the twelve sample projects. `CITATION.cff` keeps 0.11.0, the release it cites, until the release commit, as at the last two openings.
+
+**The stored outputs that print the version.** Four, each written again and read: the three messages of a project file without its keys, its table or a known edition, and the file `zeff new` writes, whose comment column follows the version's length.
+
+**The stored outputs that follow the version, new at this opening.** A file the engine keeps or saves names the engine that wrote it, under the profile's key `zeff.engine`. So 69 of the 1,072 lines of the conformance report changed with the version and nothing else: the digests of the Arrow and Parquet files `save` writes (10), of the kept copies of Excel, fixed-width, JSON, packed and Stata imports (57), and two of the replication case. Every changed line is the digest of a file the engine wrote or of the replication's results. No digest of a value, a frame read from another program's file, a print or a model moved. The report was written again by `cargo run -p zeff-conformance`. One result hash of the sample `replication` changed too, statement 13, which reads back a file the script saved: this is the fault of #475, a frame's hash following the engine that saved its file, which step 15 mends. Until then each change of version renews these 70 values, and the release commit of 0.12.0 will renew them once more. *Reason:* the files are right to name their engine (ES section 8.7); the hash of the frame read from one is not, and has its step.
+
+**The validation report.** The report of the release is `docs/validation/0.12.0.json` and `0.12.0.md`, written by `xtask validation`: 286 functions, none with a gap, the same as those of 0.11.0 but for the version.
+
+**The routine.** After the clean it took 52 minutes on a machine busy with other sessions' browser tests: 4,295 tests passed and six failed, each a stored output named above. With those renewed the four programs that held them pass, 123 tests in all.
+
+**The answers.** Each recommendation of the nine questions is taken and recorded in the register: a status paragraph, the summary rows of the twenty-three entries due with the step that builds each, and one new entry, #482 (a table parted into very many groups is not refused). The standing instruction of 12 November 2026 carries over. A patch release 0.11.1 follows only if step 7a confirms a fault of the released readers, and then at the owner's "Release 0.11.1".
+
+**Reason.** The standing procedure for opening a release; the checklist's step 1.

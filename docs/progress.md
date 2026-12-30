@@ -75,3 +75,13 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 **For the owner.** The nine questions at the top of the checklist: whether your standing instruction carries over; the size of the release (66 steps, about nineteen days, and what would leave first); the twenty-three open decisions due, each as recommended; a table parted into very many groups; the words; SPSS and SAS files with no SPSS or SAS here; six steps placed a level above the draft; what only you can do; and whether a confirmed fault of the released readers is published as a patch, 0.11.1.
 
 **Next.** On "go": step 1, `[engine]` (model 1 · high): the release opened, the answers recorded, and section 14 and the catalogue brought to #480.
+
+## 31 December 2026, release 0.12.0, step 1: the release opened and the owner's answers
+
+**Done.** The owner's "Go, as recommended" takes every recommendation of the nine questions; the register holds them (a status paragraph, the rows of the twenty-three entries due, and the new #482: a table of very many groups is not refused). The step was split: step 1a brings section 14, the two volumes and the catalogue to the plan, so the release has 67 steps. The debug build folder was cleaned (22 GB). The version is `0.12.0-dev` in the workspace, the three lock files and the twelve sample pins. Renewed with it: four prints of the version, the validation report of 0.12.0, and 70 stored values that follow the engine's name in the files it writes (69 lines of the conformance report, one result hash of the sample `replication`), which is the fault of #475 and is mended at step 15.
+
+**Green.** Every test at the new version: 4,301 in 502 programs, the six that held a renewed output run again. Format and both lints.
+
+**For the owner.** Nothing new. A patch 0.11.1 is yours to release if step 7a confirms a fault of the released readers.
+
+**Next.** Step 1a, `[engine]` (model 1 · high): the documents brought to the plan.
