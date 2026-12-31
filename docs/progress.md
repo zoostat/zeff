@@ -156,3 +156,13 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 
 **Next.** Step 5, `[engine]` (model 1 · high), once the fuzzing of step 4b has ended.
 
+## 31 December 2026, release 0.12.0, step 5a: an Int joined with a Float becomes a Float
+
+**Done.** Step 5 split in three, a part for each decision. 5a builds #440: in a list written out, a comprehension, an `if`, a `case`, the values of a mapping and what `append` gives, an Int joined with a Float becomes a Float, so `type_of` of a list agrees with that of its items and `[3000000, 2.5][1]` cubed is `2.7e+19`. Section 3.7 says so; the known issue is moved to "Resolved at 0.12.0".
+
+**Green.** The routine: 4,332 tests. One stored print changed and was read: in a list of `attempt` values, `2 + 2` beside `log(1)` is now a Float.
+
+**For the owner.** Nothing.
+
+**Next.** Step 5b, `[engine]` (model 1 · high): a value the checker could not type, at a project function's boundary (#439).
+

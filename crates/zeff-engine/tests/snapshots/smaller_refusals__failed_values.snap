@@ -9,7 +9,7 @@ failed: Z0001 at line 1, the fit did not converge
 [true, false, true]
 [0, 4]
 0
-[true, false, false]
+[true, false, true]
 2
 ---
 warning[W0801]: 1 of 1 items failed (Z0001 at line 4) and was skipped (line 9)

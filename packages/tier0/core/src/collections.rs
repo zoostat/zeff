@@ -206,7 +206,88 @@ fn append(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     let mut items = list_arg(ctx, &mut args, "append")?;
     let x = args.take(1).unwrap_or(Value::Na);
     items.push(x);
-    Ok(Value::List(items))
+    // The list is of the join of its items' type and the item added (section 3.7, "Joining
+    // types"), so a Float added to Ints makes them Floats (open decision #440).
+    Ok(Value::List(joined(items)))
+}
+
+/// What a join reads of the numbers of a value (Language Reference, section 3.7, "Joining
+/// types" and "Conversions"): an Int joined with a Float is a Float, and lists join item by
+/// item.
+#[derive(Debug, Clone, PartialEq)]
+enum Numbers {
+    /// `NA`, a `Failed` value or an empty list, which join with anything.
+    Free,
+    Int,
+    Float,
+    List(Box<Numbers>),
+    /// Anything else, of which a join changes nothing.
+    Other,
+}
+
+impl Numbers {
+    fn of(value: &Value) -> Numbers {
+        match value {
+            Value::Na | Value::Failed(_) => Numbers::Free,
+            Value::Int(_) => Numbers::Int,
+            Value::Float(_) => Numbers::Float,
+            Value::List(items) => Numbers::List(Box::new(Numbers::of_all(items))),
+            _ => Numbers::Other,
+        }
+    }
+
+    fn of_all(items: &[Value]) -> Numbers {
+        let mut all = Numbers::Free;
+        for item in items {
+            all = all.join(Numbers::of(item));
+            // Nothing joined to what is no number makes it one.
+            if all == Numbers::Other {
+                break;
+            }
+        }
+        all
+    }
+
+    fn join(self, other: Numbers) -> Numbers {
+        match (self, other) {
+            (Numbers::Free, x) | (x, Numbers::Free) => x,
+            (Numbers::Int, Numbers::Int) => Numbers::Int,
+            (Numbers::Int | Numbers::Float, Numbers::Int | Numbers::Float) => Numbers::Float,
+            (Numbers::List(a), Numbers::List(b)) => Numbers::List(Box::new(a.join(*b))),
+            _ => Numbers::Other,
+        }
+    }
+
+    fn names_a_float(&self) -> bool {
+        match self {
+            Numbers::Float => true,
+            Numbers::List(inner) => inner.names_a_float(),
+            _ => false,
+        }
+    }
+
+    fn held(&self, value: Value) -> Value {
+        match (self, value) {
+            (Numbers::Float, Value::Int(i)) => Value::Float(i as f64),
+            (Numbers::List(inner), Value::List(items)) if inner.names_a_float() => {
+                Value::List(items.into_iter().map(|item| inner.held(item)).collect())
+            }
+            (_, value) => value,
+        }
+    }
+}
+
+/// The items of a list as their join holds them (Language Reference, section 3.7,
+/// "Conversions": Int to Float is implicit at a list join, exact up to 2^53; open decision
+/// #440): where an Int stands with a Float each Int becomes a Float, in lists of lists item by
+/// item, so that an item of a `List<Float>` is a Float. `NA` and `Failed` values stay, and a
+/// list that holds anything but numbers and lists of numbers is given back as it came.
+pub fn joined(items: Vec<Value>) -> Vec<Value> {
+    let numbers = Numbers::of_all(&items);
+    if !numbers.names_a_float() {
+        return items;
+    }
+    items.into_iter().map(|item| numbers.held(item)).collect()
 }
 
 /// `reversed(list)`: a new list with the items in the opposite order.

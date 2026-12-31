@@ -12679,3 +12679,20 @@ All three carry one help line, "Zeff writes `&&` for and, `||` for or, and `!` f
 
 **Reason.** Release 0.12.0, step 4 (4b); open decision #299; Engine Specification, section 12.
 
+## 31 December 2026: release 0.12.0, step 5 split in three; step 5a, an Int joined with a Float (#440)
+
+**The split.** *Choice:* step 5 named three decisions that share no code: #440 changes what the engine does at a join, #439 adds a check where a project function is entered and left, #449 changes what the checker hands on for an item of `interact`. Each is a part with its own tests and its own green commit: 5a, 5b, 5c, all at model 1 · high. The checklist then has 72 steps.
+
+**Where the Int becomes a Float.** In a list written out, a comprehension, an `if` with its `else`, a `case`, the values of a mapping written out, and the list `append` gives. #440 names the first four. The other two are joins by the same rule of section 3.7 ("Joining types" names `append`'s result as the join of the items and the item added), and without them an item of a `List<Float>` or a value of a `Mapping<Str, Float>` could still be an Int. `coalesce`, `min` and `max` already gave a Float.
+
+**By the type, and by the values.** The engine changes a value by the type the checker joined for the expression, with the function that step 42b of 0.11.0 wrote for a project function's boundary. Where the checker had no type for an item of a list (a number read from a column by name, a field of a record of no declared type), the list is joined by its values when the script runs: an Int with a Float is a Float, lists of lists item by item, `NA` and `Failed` values as they are, and a list that holds anything else as it came. The values are read only where the type leaves an item open, so a list of a known type costs one look at its type. *Not done:* an `if` or a `case` of which the checker has no type for a block gives what the block that ran gives, since the other is not run and its type is not known. #439 (step 5b) holds such a value where it enters a function that declares a Float.
+
+**The keys of a mapping** are left as written: `[1 => "a", 2.5 => "b"]` keeps the key `1` an Int. A key is looked up by value, where 1 and 1.0 are the same key, so nothing is read differently.
+
+**What prints.** A Float that is a whole number prints as the Int does, so no stored print changed: the routine's snapshots are as they were. What changes is arithmetic: `div`, `mod` and overflow follow Floats where the list or the `if` joined one.
+
+**For the notes of 0.12.0.** "An Int joined with a Float becomes a Float. `[3000000, 2.5][1]` is now a Float, as `type_of` of the list said it was; so is `if a { 1 } else { 0.5 }` whichever block runs, a `case` likewise, a value of a mapping and an item of what `append` gives. A script that relied on whole-number arithmetic on such an item (`div`, `mod`, an Int index) writes `to(x, Int)`, or keeps the decimals out of the list."
+
+**No new dependency.**
+
+**Reason.** Release 0.12.0, step 5 (5a); open decision #440; Language Reference, section 3.7.

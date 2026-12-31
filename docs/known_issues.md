@@ -64,13 +64,6 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   body computes with the value the script stops inside the body, at the first operator that
   meets it, and not at the call. No wrong number was found. A check at the function's boundary
   is proposed for 0.12.0 (open decision #439). (Since 0.5.0; found at 0.11.0.)
-- **An Int joined with a Float in a list, an `if` or a `case` stays an Int.** `[3000000, 2.5]`
-  is a `List<Float>` to the checker and its first item an Int to the engine, so
-  `xs[1] * xs[1] * xs[1]` stops with an Int overflow (Z0211) where section 3.7 gives a Float. A
-  column made of the same list is a `Column<Float>`, rightly, and a `List<Float>` parameter of a
-  project function holds Floats. No wrong number was found. Written `3000000.0`, the item is a
-  Float. The rule of section 3.7 at every join is proposed for 0.12.0 (open decision #440).
-  (Since 0.1.0; found at 0.11.0.)
 - **An estimator written as a project function is told its outcome twice.** Handed
   `union ~ educ + exper`, a function can fit the same terms on a working outcome with
   `with_outcome`, and cannot read which variable the outcome is, so its caller names it beside
@@ -884,6 +877,16 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 - **The function catalogue's status column** is updated at each release close, not per function,
   so between releases it lags the registry; `zeff help <package>` shows what is shipped. (Since
   0.1.0.)
+
+## Resolved at 0.12.0
+
+- **An Int joined with a Float in a list, an `if` or a `case` stayed an Int.** `[3000000, 2.5]`
+  was a `List<Float>` to the checker and its first item an Int to the engine, so
+  `xs[1] * xs[1] * xs[1]` stopped with an Int overflow (Z0211) where section 3.7 gives a Float.
+  From 0.12.0 each Int that a list, a comprehension, an `if`, a `case`, a mapping or `append`
+  joins with a Float becomes a Float, and `type_of` of a list agrees with that of its items
+  (open decision #440; step 5a). A list of whole numbers alone holds Ints as before. (From 0.1.0
+  to 0.11.0; found at 0.11.0.)
 
 ## Resolved at 0.11.0
 

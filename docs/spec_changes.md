@@ -2773,3 +2773,7 @@ The index rows of #353 and #470 gain what step 4a of 0.12.0 built: the word `fea
 ## 31 December 2026 — zeff_engine_specification.md, section 12: what completion offers after a dot, and how names are matched
 
 The row "Completion" of the table of the language server gains what #299 decided and step 4b of 0.12.0 built: what follows a dot after a name the script binds only further down and after a value of no type, that names are matched by their beginning and then by the starts of their words, and that a name is not offered inside its own `let`. The row said nothing of any of the four. The index row and the section of #299 in zeff_open_decisions.md gain that it is built.
+
+## 31 December 2026 — zeff_language_reference.md, section 3.7 (Conversions): an Int joined with a Float becomes a Float
+
+The row "Int → Float" gains a sentence saying that at a join the Int becomes a Float, as it does where a project function is entered: in a list written out, a comprehension, an `if`, a `case`, the values of a mapping and what `append` gives. The row called the change implicit at "list and `case` joins" and did not say that the value changes, and the engine kept each value as written (#440, taken as recommended at the opening of 0.12.0 and built at step 5a). The index row and the section of #440 in zeff_open_decisions.md gain that it is built.

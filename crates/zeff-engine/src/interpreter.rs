@@ -4069,12 +4069,15 @@ impl<'a> Interpreter<'a> {
                     text: rename_words(text, &renamed),
                 }
             }
+            // A list of Ints and Floats is a list of Floats (section 3.7, "Conversions": the
+            // change is implicit at a list join; open decision #440): by the type the checker
+            // joined, and by the values where it had none for an item.
             ExprKind::List(items) => {
                 let mut values = Vec::with_capacity(items.len());
                 for item in items {
                     values.push(self.eval(item, printed, messages)?.listed());
                 }
-                Value::List(values)
+                joined_as(Value::List(values), &expr.ty)
             }
             // A record literal: a spread copies a record's fields in their place, and a field
             // written out overrides one a spread supplies wherever it stands (the checker has
@@ -4142,7 +4145,18 @@ impl<'a> Interpreter<'a> {
                     }
                     values.push((k, v.listed()));
                 }
-                Value::Mapping(values)
+                // The values of a mapping join as the items of a list do.
+                let (keys, joined): (Vec<Value>, Vec<Value>) = values.into_iter().unzip();
+                let joined = match &expr.ty {
+                    Ty::Mapping(_, of) => {
+                        match joined_as(Value::List(joined), &Ty::List(of.clone())) {
+                            Value::List(joined) => joined,
+                            _ => unreachable!("a list stays a list"),
+                        }
+                    }
+                    _ => zeff_core::collections::joined(joined),
+                };
+                Value::Mapping(keys.into_iter().zip(joined).collect())
             }
             // Inside a frame method an expression over columns is compiled into a plan and run
             // as a fused pass (section 8.3, point 10 of the Engine and Project Specification);
@@ -4441,19 +4455,28 @@ impl<'a> Interpreter<'a> {
                 Value::Bool(true) => {
                     let value = self.eval_block(then, printed, messages)?;
                     // Without `else` an `if` is a statement and gives nothing (section 3.7).
+                    // With one it gives the join of its two blocks, so an Int where the
+                    // other block gives a Float is a Float (open decision #440).
                     if otherwise.is_some() {
-                        value
+                        as_declared(value, &expr.ty)
                     } else {
                         Value::Nothing
                     }
                 }
                 Value::Bool(false) => match otherwise {
-                    Some(block) => self.eval_block(block, printed, messages)?,
+                    Some(block) => {
+                        let value = self.eval_block(block, printed, messages)?;
+                        as_declared(value, &expr.ty)
+                    }
                     None => Value::Nothing,
                 },
                 other => return Err(self.not_one_bool("`if`", &other, condition)),
             },
-            ExprKind::Case(arms) => self.eval_case(arms, printed, messages)?,
+            // The arms of a `case` join as the blocks of an `if` do.
+            ExprKind::Case(arms) => {
+                let value = self.eval_case(arms, printed, messages)?;
+                as_declared(value, &expr.ty)
+            }
             // `attempt(expr)` (section 5.4): a script error becomes a `Failed` value holding the
             // error's code, message and line; an internal error (Z9xxx) stays an error, since it
             // is a bug and not the script's failure. Warnings raised before the failure stay.
@@ -4590,7 +4613,8 @@ impl<'a> Interpreter<'a> {
             } => {
                 let mut items = Vec::new();
                 self.run_for(*binding, iter, body, Some(&mut items), printed, messages)?;
-                Value::List(items)
+                // The items of a comprehension join as those of a list written out.
+                joined_as(Value::List(items), &expr.ty)
             }
             ExprKind::Error => {
                 return Err(self.internal(expr, "an expression that failed to check was run"));
@@ -7456,6 +7480,28 @@ fn as_declared(value: Value, ty: &Ty) -> Value {
                 .collect(),
         ),
         (_, value) => value,
+    }
+}
+
+/// A list as the join of its items holds it (section 3.7, "Conversions"; open decision #440):
+/// by the type the checker joined, where each Int of a `List<Float>` becomes a Float; and by
+/// the values themselves where the checker had no type for an item, so that a list of a number
+/// read from a record and a Float is a list of Floats too.
+fn joined_as(list: Value, ty: &Ty) -> Value {
+    match as_declared(list, ty) {
+        Value::List(items) if names_no_type(ty) => {
+            Value::List(zeff_core::collections::joined(items))
+        }
+        other => other,
+    }
+}
+
+/// Whether a type leaves the type of an item open: the checker could not type it.
+fn names_no_type(ty: &Ty) -> bool {
+    match ty {
+        Ty::Unknown | Ty::Any => true,
+        Ty::List(inner) => names_no_type(inner),
+        _ => false,
     }
 }
 
