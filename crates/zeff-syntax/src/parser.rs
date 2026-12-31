@@ -14,6 +14,10 @@ use crate::pragma::Allow;
 use crate::token::{Keyword, Token, TokenKind as K};
 use zeff_diagnostics::{Diagnostic, Diagnostics, Span};
 
+/// The help of the message that answers Python's `and`, `or` and `not` (open decision #470).
+const WORD_OPERATORS: &str =
+    "Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`";
+
 /// The deepest nesting of expressions and blocks (section 3.8, "Limits").
 const MAX_DEPTH: usize = 256;
 /// The most steps in one chain of calls, fields and indexes (section 3.8).
@@ -339,10 +343,47 @@ impl<'a> Parser<'a> {
             _ => {}
         }
         let found = describe(&kind);
+        // Python's `not` before an operand, `where(not done)`: the word was read as a name
+        // and the operand is what could not follow it (open decision #470). No word is
+        // reserved for it: `not` stays a name anywhere a name can stand.
+        if self.pos > 0
+            && self.bare_word(self.pos - 1) == Some("not")
+            && (self.pos < 2 || !matches!(self.tokens[self.pos - 2].kind, K::Dot | K::ColonColon))
+            && matches!(
+                kind,
+                K::Name(_)
+                    | K::Int(_)
+                    | K::Float(_)
+                    | K::Str(_)
+                    | K::RawStr(_)
+                    | K::Keyword(Keyword::True | Keyword::False | Keyword::Na | Keyword::Inf)
+            )
+        {
+            let word = self.tokens[self.pos - 1].span;
+            self.report(
+                Diagnostic::error("Z0315", "`not` is written `!` in Zeff")
+                    .primary(word, "not a Zeff operator")
+                    .help(WORD_OPERATORS),
+            );
+            return Abort;
+        }
         let diagnostic = match kind {
             K::Pipe => Diagnostic::error("Z0315", "`|` is not used in Zeff expressions")
                 .primary(span, "not a Zeff token")
                 .help("write `||` for or, and `&&` for and"),
+            // Python's `and` and `or` after a complete operand, `where(a > 1 and b > 2)`
+            // (open decision #470). Neither is reserved: after an operand no name can stand,
+            // so the word was meant as the operator.
+            K::Name(ref word)
+                if matches!(word.as_str(), "and" | "or")
+                    && self.bare_word(self.pos) == Some(word.as_str())
+                    && self.previous_ends_an_expression() =>
+            {
+                let operator = if word == "and" { "&&" } else { "||" };
+                Diagnostic::error("Z0315", format!("`{word}` is written `{operator}` in Zeff"))
+                    .primary(span, "not a Zeff operator")
+                    .help(WORD_OPERATORS)
+            }
             K::Assign if self.previous_ends_an_expression() => Diagnostic::error("Z0315", format!("expected {expected}, found `=`"))
                 .primary(span, "`=` binds a name and does not compare")
                 .help("write `==` to compare. `=` is for `let name = value` and for defining a column, as in `add(x = ...)`"),
@@ -378,6 +419,16 @@ impl<'a> Parser<'a> {
         };
         self.report(diagnostic);
         Abort
+    }
+
+    /// The name the token at `at` is, where it is written without backticks: a name in
+    /// backticks is longer in the source than its letters.
+    fn bare_word(&self, at: usize) -> Option<&str> {
+        let token = self.tokens.get(at)?;
+        match &token.kind {
+            K::Name(word) if token.span.end - token.span.start == word.len() => Some(word.as_str()),
+            _ => None,
+        }
     }
 
     /// Whether the token before the current one could end an expression, so that a `=` here was
@@ -483,7 +534,7 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// A name that sits before a colon: any of the 28 reserved words is allowed (section 3.1).
+    /// A name that sits before a colon: any of the 29 reserved words is allowed (section 3.1).
     fn option_name(&mut self) -> PResult<Ident> {
         match self.kind().clone() {
             K::Name(text) => {

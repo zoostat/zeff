@@ -342,3 +342,37 @@ error[Z0301]: `diagram` is reserved for later use
   = help: the `diagram { }` block comes in a later release. Today `dag { }` writes a causal graph, and `.plot()` draws it. A variable called `diagram` is written in backticks, as `` `diagram` ``
 
 ====
+features x {
+}
+---- exit code 1
+error[Z0301]: `features` is reserved for later use
+ --> scripts/main.zeff:1:1
+  |
+1 | features x {
+  | ^^^^^^^^ reserved word
+  |
+  = help: the `features { }` block, which prepares data for a model, comes in a later release. Today a preparation is written on the frame, as in `data.add(z = standardize(x))`. A variable called `features` is written in backticks, as `` `features` ``
+
+====
+let features = 1
+---- exit code 1
+error[Z0301]: `features` is a reserved word and cannot be a name
+ --> scripts/main.zeff:1:5
+  |
+1 | let features = 1
+  |     ^^^^^^^^ reserved word
+  |
+  = help: the `features { }` block, which prepares data for a model, comes in a later release. Today a preparation is written on the frame, as in `data.add(z = standardize(x))`. A variable called `features` is written in backticks, as `` `features` ``
+
+====
+let d = frame(a = [1.5]).add(features = a)
+---- exit code 1
+error[Z0301]: `features` is reserved for later use
+ --> scripts/main.zeff:1:30
+  |
+1 | let d = frame(a = [1.5]).add(features = a)
+  |                              ^^^^^^^^ reserved word
+  |
+  = help: the `features { }` block, which prepares data for a model, comes in a later release. Today a preparation is written on the frame, as in `data.add(z = standardize(x))`. A variable called `features` is written in backticks, as `` `features` ``
+
+====

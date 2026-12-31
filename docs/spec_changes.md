@@ -2761,3 +2761,11 @@ The note of the opening of 0.12.0 gains a sentence with the sizes of the browser
 ## 31 December 2026 — zeff_risk_register.md, R4: the figures after step 3 of 0.12.0
 
 The note of the opening of 0.12.0 gains a sentence with the size of the browser's start file as step 3 leaves it (3,548 kB, 71 per cent of its limit) and the size of the help file, which grew by what left the start file. No rating changes.
+
+## 31 December 2026 — zeff_language_reference.md, sections 3.1, 3.4 and 3.6: `features` reserved
+
+The word `features` joins the words reserved for later use, for the block that prepares data for a model (zeff_open_decisions.md, #353; release 0.12.0, step 4a). Section 3.1's rows on calls and on reserved words, the grammar's line on KEYWORD in section 3.4 and section 3.6's row on reserved names now count 29 words, eleven of them for later, and section 3.6 says from which release the word is reserved and why.
+
+## 31 December 2026 — zeff_open_decisions.md: #353 and #470 built
+
+The index rows of #353 and #470 gain what step 4a of 0.12.0 built: the word `features` reserved, and Python's `and`, `or` and `not` answered by Z0315. The specification has no text on the three words (#470 asked for none); the page of Z0315 names them.

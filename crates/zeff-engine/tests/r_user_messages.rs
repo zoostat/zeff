@@ -194,3 +194,82 @@ fn every_later_function_of_the_catalogue_is_answered() {
         assert!(!stderr.contains("did you mean"), "{name}: {stderr}");
     }
 }
+
+/// Python's `and`, `or` and `not` (release 0.12.0, step 4; open decision #470). Before:
+/// "expected `,` or `)`, found the name `and`" with "separate arguments with commas", and "no
+/// function is called `not`" with "did you mean `note`?". Now Z0315 with the operator of
+/// Zeff, where the word stands as an operator: after a complete operand, or before one.
+#[test]
+fn the_word_operators_of_python_are_answered_with_those_of_zeff() {
+    let text = all(&[
+        &format!("{WAGES}w.where(wage > 10 and educ > 12).n_rows()\n"),
+        &format!("{WAGES}w.where(wage > 10 or educ > 12).n_rows()\n"),
+        &format!("{WAGES}w.where(not (wage > 10)).n_rows()\n"),
+        &format!("{WAGES}w.where(not union).n_rows()\n"),
+        "let done = true\nif not done {\n    1\n}\n",
+        "let a = true\nlet b = a and not a\n",
+        "let a = true\nlet b = (a) or false\n",
+        "let x = 3\nlet big = x > 2 and\n    x < 9\n",
+    ]);
+    for answer in text.split("\n====\n") {
+        assert!(
+            answer.contains("---- exit code 1\nerror[Z0315]: `"),
+            "{answer}"
+        );
+        assert!(
+            answer.contains("= help: Zeff writes `&&` for and, `||` for or, and `!` for not"),
+            "{answer}"
+        );
+        assert!(!answer.contains("did you mean"), "{answer}");
+    }
+    insta::assert_snapshot!("word_operators_of_python", text);
+}
+
+/// None of the three words is reserved: each is a name wherever a name can stand, with or
+/// without backticks, a project may define a function called `not`, and a method of the name
+/// is asked for as any other.
+#[test]
+fn and_or_and_not_are_still_names() {
+    let outcome = run(concat!(
+        "let `and` = 2\n",
+        "let or = 3\n",
+        "let not = 4\n",
+        "`and` + or + not\n",
+        "[and, `or`, not].len()\n",
+        "let d = frame(and = [1.5, 2.5], or = [1.0, 3.0], not = [2.0, 4.0])\n",
+        "d.add(sum = and + or + not).mean(sum)\n",
+        "d.where(and > 2 && !(or < 2) || not > 9).n_rows()\n",
+        "let r = {and: 1, or: 2, not: 3}\n",
+        "r.and + r.or + r.not\n",
+    ));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout, "9\n3\n7\n1\n6\n");
+    let outcome = run(concat!(
+        "/// The opposite.\n",
+        "fn not(x: Bool) -> Bool { !x }\n",
+        "not(true)\n",
+        "false.not()\n",
+    ));
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout, "false\ntrue\n");
+    // A method of the name on a value is no operator, and is answered as any other name.
+    let outcome = run("let x = 1\nx.not()\n");
+    assert!(
+        outcome
+            .output
+            .stderr
+            .starts_with("error[Z0103]: no function is called `not`"),
+        "{}",
+        outcome.output.stderr
+    );
+    // In backticks after an operand the word is a name out of place, not an operator.
+    let outcome = run("let a = true\nlet b = a `and` a\n");
+    assert!(
+        outcome
+            .output
+            .stderr
+            .starts_with("error[Z0301]: expected the end of the line, found the name `and`"),
+        "{}",
+        outcome.output.stderr
+    );
+}

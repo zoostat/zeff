@@ -1,7 +1,8 @@
 //! The words and names reserved before the freeze (release 0.11.0, step 37; open decisions
 //! #80, #84, #119 and #342): `each` and `diagram` join the words reserved for later use,
 //! `Diagram` and `RichText` the names of `core`, and every word reserved for later use is
-//! refused with a line that says what to write today.
+//! refused with a line that says what to write today. `features` joins them at release
+//! 0.12.0, step 4, for the block that prepares data for a model (open decision #353).
 
 use zeff_syntax::{Keyword, TokenKind};
 use zeff_testkit::run;
@@ -22,15 +23,16 @@ fn later() -> Vec<Keyword> {
 }
 
 #[test]
-fn the_words_reserved_for_later_are_these_ten() {
+fn the_words_reserved_for_later_are_these_eleven() {
     let words: Vec<&str> = later().into_iter().map(Keyword::as_str).collect();
     assert_eq!(
         words,
         [
-            "type", "while", "match", "mut", "pub", "loop", "trait", "impl", "each", "diagram"
+            "type", "while", "match", "mut", "pub", "loop", "trait", "impl", "each", "diagram",
+            "features"
         ]
     );
-    assert_eq!(Keyword::ALL.len(), 28);
+    assert_eq!(Keyword::ALL.len(), 29);
     // A word in use has no such line, and a word for later has its own: no two share one.
     let mut lines: Vec<&str> = Vec::new();
     for keyword in Keyword::ALL {
@@ -44,7 +46,7 @@ fn the_words_reserved_for_later_are_these_ten() {
     }
     lines.sort_unstable();
     lines.dedup();
-    assert_eq!(lines.len(), 10);
+    assert_eq!(lines.len(), 11);
 }
 
 /// Each word where a statement begins, where a name is bound and where a variable is defined:
@@ -112,9 +114,11 @@ fn what_the_help_lines_say_to_write_runs() {
         "let graph = dag {\n    a -> b\n}\n",
         "let drawn = graph.plot()\n",
         "drawn.is(Plot)\n",
+        "let prepared = data.add(z = standardize(wage))\n",
+        "prepared.n_cols() - data.n_cols()\n",
     ));
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-    assert_eq!(outcome.output.stdout, "up\n4\n2\n8\n2\ntrue\n");
+    assert_eq!(outcome.output.stdout, "up\n4\n2\n8\n2\ntrue\n1\n");
 }
 
 /// `Diagram` and `RichText` belong to `core`: no binding and no function takes them, a
@@ -151,7 +155,7 @@ fn writes_a_new_word(text: &str) -> bool {
     tokens.windows(2).any(|pair| {
         matches!(
             pair[0].kind,
-            TokenKind::Keyword(Keyword::Each | Keyword::Diagram)
+            TokenKind::Keyword(Keyword::Each | Keyword::Diagram | Keyword::Features)
         ) && pair[1].kind != TokenKind::Colon
     })
 }
@@ -208,6 +212,8 @@ fn nothing_that_comes_with_the_engine_has_a_reserved_name() {
     // The search finds the words where they are written.
     assert!(writes_a_new_word("let x = each\n"));
     assert!(writes_a_new_word("diagram {\n}\n"));
+    assert!(writes_a_new_word("let f = features {\n}\n"));
+    assert!(!writes_a_new_word("d.learn(y ~ x, features: f)\n"));
     assert!(!writes_a_new_word(
         "// each diagram\nf(each: \"diagram\", `each`)\n"
     ));

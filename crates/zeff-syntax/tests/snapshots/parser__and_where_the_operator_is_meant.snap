@@ -1,0 +1,11 @@
+---
+source: crates/zeff-syntax/tests/parser.rs
+expression: render(text)
+---
+error[Z0315]: `and` is written `&&` in Zeff
+ --> scripts/main.zeff:1:15
+  |
+1 | let a = x > 1 and y > 2
+  |               ^^^ not a Zeff operator
+  |
+  = help: Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`

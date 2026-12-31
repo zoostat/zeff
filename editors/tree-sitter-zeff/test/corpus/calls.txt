@@ -288,3 +288,20 @@ f(each: 1, diagram: 2)
       (named_argument
         (identifier)
         (number)))))
+
+================================================================================
+The word reserved at release 0.12.0 as the name of an argument
+================================================================================
+
+f(features: 1)
+
+--------------------------------------------------------------------------------
+
+(script
+  (call
+    (qualified_name
+      (identifier))
+    (arguments
+      (named_argument
+        (identifier)
+        (number)))))

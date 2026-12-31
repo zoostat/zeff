@@ -214,8 +214,8 @@ fn argument_forms() {
     );
     // The two reserved at release 0.11.0 as well, and a name in backticks is a name.
     assert_eq!(
-        expr("f(each: x, diagram: 1, `each`, `diagram`)"),
-        "(f each:x diagram:1 each diagram)"
+        expr("f(each: x, diagram: 1, features: f, `each`, `diagram`, `features`)"),
+        "(f each:x diagram:1 features:f each diagram features)"
     );
 }
 
@@ -547,7 +547,17 @@ fn messages() {
         ("reserved_for_later", "while x {\n}\n"),
         ("each_is_reserved", "wages.t_test(each(lwage, educ))\n"),
         ("diagram_is_reserved", "let d = diagram {\n    a -> b\n}\n"),
+        (
+            "features_is_reserved",
+            "let f = features {\n    z = standardize(x)\n}\n",
+        ),
         ("reserved_for_later_as_name", "let mut total = 0\n"),
+        (
+            "and_where_the_operator_is_meant",
+            "let a = x > 1 and y > 2\n",
+        ),
+        ("or_where_the_operator_is_meant", "f(x > 1 or y)\n"),
+        ("not_before_an_operand", "let a = not x\n"),
         (
             "line_begins_with_operator",
             "let m = wages.reg(y ~ a +\n    b)\n+ c\n",

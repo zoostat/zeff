@@ -7085,6 +7085,17 @@ impl Checker<'_> {
                         "not a function of Zeff"
                     },
                 );
+            // Python's `not (x > 1)`, which reads as a call (open decision #470). A project
+            // that defines a function `not` has been answered above, and `x.not()` is no
+            // operator.
+            if bare && receiver.is_none() && name == "not" {
+                self.report(
+                    Diagnostic::error("Z0315", "`not` is written `!` in Zeff")
+                        .primary(callee_span, "not a Zeff operator")
+                        .help("Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`"),
+                );
+                return Expr::error(span);
+            }
             // What an R user writes inside a formula (open decision #196; release 0.9.0, step
             // 35): the Zeff form of the term, and no near name, which could only mislead.
             if bare

@@ -1,0 +1,101 @@
+---
+source: crates/zeff-engine/tests/r_user_messages.rs
+expression: text
+---
+let w = dataset(wages).where(year == 2019)
+w.where(wage > 10 and educ > 12).n_rows()
+---- exit code 1
+error[Z0315]: `and` is written `&&` in Zeff
+ --> scripts/main.zeff:2:19
+  |
+2 | w.where(wage > 10 and educ > 12).n_rows()
+  |                   ^^^ not a Zeff operator
+  |
+  = help: Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`
+
+====
+let w = dataset(wages).where(year == 2019)
+w.where(wage > 10 or educ > 12).n_rows()
+---- exit code 1
+error[Z0315]: `or` is written `||` in Zeff
+ --> scripts/main.zeff:2:19
+  |
+2 | w.where(wage > 10 or educ > 12).n_rows()
+  |                   ^^ not a Zeff operator
+  |
+  = help: Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`
+
+====
+let w = dataset(wages).where(year == 2019)
+w.where(not (wage > 10)).n_rows()
+---- exit code 1
+error[Z0315]: `not` is written `!` in Zeff
+ --> scripts/main.zeff:2:9
+  |
+2 | w.where(not (wage > 10)).n_rows()
+  |         ^^^ not a Zeff operator
+  |
+  = help: Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`
+
+====
+let w = dataset(wages).where(year == 2019)
+w.where(not union).n_rows()
+---- exit code 1
+error[Z0315]: `not` is written `!` in Zeff
+ --> scripts/main.zeff:2:9
+  |
+2 | w.where(not union).n_rows()
+  |         ^^^ not a Zeff operator
+  |
+  = help: Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`
+
+====
+let done = true
+if not done {
+    1
+}
+---- exit code 1
+error[Z0315]: `not` is written `!` in Zeff
+ --> scripts/main.zeff:2:4
+  |
+2 | if not done {
+  |    ^^^ not a Zeff operator
+  |
+  = help: Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`
+
+====
+let a = true
+let b = a and not a
+---- exit code 1
+error[Z0315]: `and` is written `&&` in Zeff
+ --> scripts/main.zeff:2:11
+  |
+2 | let b = a and not a
+  |           ^^^ not a Zeff operator
+  |
+  = help: Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`
+
+====
+let a = true
+let b = (a) or false
+---- exit code 1
+error[Z0315]: `or` is written `||` in Zeff
+ --> scripts/main.zeff:2:13
+  |
+2 | let b = (a) or false
+  |             ^^ not a Zeff operator
+  |
+  = help: Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`
+
+====
+let x = 3
+let big = x > 2 and
+    x < 9
+---- exit code 1
+error[Z0315]: `and` is written `&&` in Zeff
+ --> scripts/main.zeff:2:17
+  |
+2 | let big = x > 2 and
+  |                 ^^^ not a Zeff operator
+  |
+  = help: Zeff writes `&&` for and, `||` for or, and `!` for not, as in `a > 1 && !(b > 2)`

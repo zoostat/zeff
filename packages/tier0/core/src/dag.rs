@@ -133,10 +133,10 @@ impl PartialEq for Dag {
 
 /// The words a name cannot be written as without backticks: the reserved words of section 3.1
 /// of the Language Reference.
-const RESERVED: [&str; 28] = [
+const RESERVED: [&str; 29] = [
     "let", "fn", "if", "else", "case", "for", "in", "break", "continue", "return", "use", "model",
     "dag", "as", "true", "false", "NA", "Inf", "type", "while", "match", "mut", "pub", "loop",
-    "trait", "impl", "each", "diagram",
+    "trait", "impl", "each", "diagram", "features",
 ];
 
 /// The reserved words, for the test that holds them to the lexer's own list.

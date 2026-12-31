@@ -1,0 +1,11 @@
+---
+source: crates/zeff-syntax/tests/parser.rs
+expression: render(text)
+---
+error[Z0301]: `features` is reserved for later use
+ --> scripts/main.zeff:1:9
+  |
+1 | let f = features {
+  |         ^^^^^^^^ reserved word
+  |
+  = help: the `features { }` block, which prepares data for a model, comes in a later release. Today a preparation is written on the frame, as in `data.add(z = standardize(x))`. A variable called `features` is written in backticks, as `` `features` ``

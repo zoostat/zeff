@@ -2,7 +2,7 @@
 
 use zeff_diagnostics::Span;
 
-/// The 28 reserved words of section 3.1: the 18 in use and the 10 reserved for later.
+/// The 29 reserved words of section 3.1: the 18 in use and the 11 reserved for later.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Keyword {
     Let,
@@ -35,11 +35,14 @@ pub enum Keyword {
     // Reserved at release 0.11.0, before the names freeze (open decisions #84 and #119).
     Each,
     Diagram,
+    // Reserved at release 0.12.0 for the block that prepares data for a model (open
+    // decision #353).
+    Features,
 }
 
 impl Keyword {
-    /// All 28, the 18 in use first.
-    pub const ALL: [Keyword; 28] = [
+    /// All 29, the 18 in use first.
+    pub const ALL: [Keyword; 29] = [
         Keyword::Let,
         Keyword::Fn,
         Keyword::If,
@@ -68,6 +71,7 @@ impl Keyword {
         Keyword::Impl,
         Keyword::Each,
         Keyword::Diagram,
+        Keyword::Features,
     ];
 
     /// The word as written (`NA` and `Inf` keep their capitals).
@@ -101,6 +105,7 @@ impl Keyword {
             Keyword::Impl => "impl",
             Keyword::Each => "each",
             Keyword::Diagram => "diagram",
+            Keyword::Features => "features",
         }
     }
 
@@ -109,7 +114,7 @@ impl Keyword {
         Keyword::ALL.into_iter().find(|k| k.as_str() == word)
     }
 
-    /// One of the ten reserved so that a later release can give them a meaning.
+    /// One of the eleven reserved so that a later release can give them a meaning.
     pub fn is_reserved_for_later(self) -> bool {
         self.written_today().is_some()
     }
@@ -148,6 +153,9 @@ impl Keyword {
             }
             Keyword::Diagram => {
                 "the `diagram { }` block comes in a later release. Today `dag { }` writes a causal graph, and `.plot()` draws it"
+            }
+            Keyword::Features => {
+                "the `features { }` block, which prepares data for a model, comes in a later release. Today a preparation is written on the frame, as in `data.add(z = standardize(x))`"
             }
             _ => return None,
         })

@@ -1849,6 +1849,10 @@
             {
               "type": "STRING",
               "value": "diagram"
+            },
+            {
+              "type": "STRING",
+              "value": "features"
             }
           ]
         },

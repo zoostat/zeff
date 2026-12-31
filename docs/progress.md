@@ -135,3 +135,14 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 **For the owner.** Nothing.
 
 **Next.** Step 4, `[engine]` (model 1 · high): words and operators (`features` reserved, completion after a dot, Python's `and`, `or`, `not`).
+
+## 31 December 2026, release 0.12.0, step 4a: words and operators
+
+**Done.** Step 4 was split in two (70 steps). `features` is reserved for the block that prepares data for a model, with a help line that says what to write today. Python's `and`, `or` and `not` are answered with Zeff's `&&`, `||` and `!` (Z0315) where they stand as operators; none is reserved, and a variable of any of the three names still reads.
+
+**Green.** The routine.
+
+**For the owner.** Nothing.
+
+**Next.** Step 4b, `[engine]` (model 1 · high): completion after a dot (#299).
+
