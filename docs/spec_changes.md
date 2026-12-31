@@ -2826,3 +2826,7 @@ The sentence after the table of formats gave "ReadStat for SPSS and SAS" as an e
 ## 31 December 2026 — zeff_open_decisions.md, #485: which variables of an SPSS file are read as a Category
 
 New entry, decided by the recommended option under the owner's standing rule: a Category where the level is nominal or ordinal, the variable has value labels and every value in the file has one, the labels distinct; the levels in the order of their codes, ordered where the level is ordinal; any other variable keeps its codes with its labels and its level in the metadata.
+
+## 1 January 2027 — zeff_open_decisions.md, #486: the website redrawn, its home page a study the reader changes
+
+New entry, decided by the owner ("Record it") on the second mockup: the home page is a study on the dataset `staff`, changed by pressing the variables of its causal graph, and one number is followed from the graph to the paper, to R and to `zeff verify`; ten main pages and one for each function; built at 1.0.0. The index rows and the sections of #221 (its layout replaced, its headline and its rule of true output kept, its line on Stata not used, being untrue) and of #146 (no watermark on the website) say so. No normative text changes.
