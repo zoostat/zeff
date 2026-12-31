@@ -27,6 +27,7 @@ pub mod packed;
 pub mod parquet;
 pub mod parquet_write;
 pub mod readers;
+pub mod sav_read;
 mod table;
 mod thrift;
 mod weights;

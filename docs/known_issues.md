@@ -865,6 +865,12 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.12.0
 
+- **A table of very many columns was slow to build.** Each column's name was compared with
+  the name of every column before it, so a file of 100,000 columns took 19 seconds to become a
+  table after it was read, whatever its format. From 0.12.0 the names of a table of more than
+  32 columns are looked up, and the same file takes under a tenth of a second (step 8a). No
+  result was wrong. (In every release to 0.11.0. Found at step 8a by timing the SPSS reader on
+  a made-up file of 100,000 variables.)
 - **A Parquet file whose schema nested its columns thousands of levels deep stopped the
   engine.** The Parquet crate builds the schema of a file by a function that calls itself once
   for each level of nesting, with no limit. A damaged or made-up file of 100 kilobytes whose

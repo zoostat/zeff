@@ -1,0 +1,783 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "haven": "2.5.5",
+  "note": "numbers with 17 significant digits; dates in days and datetimes in milliseconds since 1970; times in seconds; no SPSS wrote or read a file"
+ },
+ "files": {
+  "haven_codes.sav": {
+   "names": [
+    "id",
+    "x",
+    "sex",
+    "agree",
+    "income",
+    "name",
+    "day",
+    "when",
+    "span",
+    "long",
+    "code",
+    "a_long_variable_name_of_more_than_eight"
+   ],
+   "rows": 6,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "F8.0",
+     "label": "Identifier",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "x": {
+     "class": "numeric",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3"
+     ]
+    },
+    "sex": {
+     "class": "haven_labelled",
+     "format": "F8.2",
+     "label": "Sex of the respondent",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Male"
+      },
+      {
+       "code": "2",
+       "label": "Female"
+      }
+     ],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1",
+      "2",
+      "2",
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "agree": {
+     "class": "haven_labelled",
+     "format": "F8.2",
+     "label": "Agreement",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Strongly disagree"
+      },
+      {
+       "code": "5",
+       "label": "Strongly agree"
+      },
+      {
+       "code": "9",
+       "label": "Refused"
+      }
+     ],
+     "missing_values": [
+      "9"
+     ],
+     "missing_range": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      null,
+      "5",
+      "4"
+     ]
+    },
+    "income": {
+     "class": "haven_labelled",
+     "format": "F8.2",
+     "label": "",
+     "labels": [
+      {
+       "code": "998",
+       "label": "DK"
+      },
+      {
+       "code": "999",
+       "label": "NA_"
+      }
+     ],
+     "missing_values": [
+      "-1"
+     ],
+     "missing_range": [
+      "998",
+      "999"
+     ],
+     "values": [
+      "100",
+      "200",
+      null,
+      "400",
+      null,
+      null
+     ]
+    },
+    "name": {
+     "class": "character",
+     "format": "A25",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "Ann",
+      "Bé",
+      "",
+      "a rather longer name here",
+      "x",
+      "Zoë"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "DATE11",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "when": {
+     "class": "POSIXct",
+     "format": "DATETIME20",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1577882096000.000",
+      "-1000.000",
+      null,
+      "1000000000000.000",
+      "2147483648000.000",
+      "500.000"
+     ]
+    },
+    "span": {
+     "class": "hms",
+     "format": "TIME8",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "long": {
+     "class": "character",
+     "format": "A1000",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "e"
+     ]
+    },
+    "code": {
+     "class": "haven_labelled",
+     "format": "A1",
+     "label": "",
+     "labels": [
+      {
+       "code": "M",
+       "label": "Male"
+      },
+      {
+       "code": "F",
+       "label": "Female"
+      }
+     ],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "M",
+      "F",
+      "F",
+      "M",
+      "",
+      "F"
+     ]
+    },
+    "a_long_variable_name_of_more_than_eight": {
+     "class": "numeric",
+     "format": "F8.0",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0"
+     ]
+    }
+   }
+  },
+  "haven_plain.sav": {
+   "names": [
+    "id",
+    "x",
+    "sex",
+    "agree",
+    "income",
+    "name",
+    "day",
+    "when",
+    "span",
+    "long",
+    "code",
+    "a_long_variable_name_of_more_than_eight"
+   ],
+   "rows": 6,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "F8.0",
+     "label": "Identifier",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "x": {
+     "class": "numeric",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3"
+     ]
+    },
+    "sex": {
+     "class": "haven_labelled",
+     "format": "F8.2",
+     "label": "Sex of the respondent",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Male"
+      },
+      {
+       "code": "2",
+       "label": "Female"
+      }
+     ],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1",
+      "2",
+      "2",
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "agree": {
+     "class": "haven_labelled",
+     "format": "F8.2",
+     "label": "Agreement",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Strongly disagree"
+      },
+      {
+       "code": "5",
+       "label": "Strongly agree"
+      },
+      {
+       "code": "9",
+       "label": "Refused"
+      }
+     ],
+     "missing_values": [
+      "9"
+     ],
+     "missing_range": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      null,
+      "5",
+      "4"
+     ]
+    },
+    "income": {
+     "class": "haven_labelled",
+     "format": "F8.2",
+     "label": "",
+     "labels": [
+      {
+       "code": "998",
+       "label": "DK"
+      },
+      {
+       "code": "999",
+       "label": "NA_"
+      }
+     ],
+     "missing_values": [
+      "-1"
+     ],
+     "missing_range": [
+      "998",
+      "999"
+     ],
+     "values": [
+      "100",
+      "200",
+      null,
+      "400",
+      null,
+      null
+     ]
+    },
+    "name": {
+     "class": "character",
+     "format": "A25",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "Ann",
+      "Bé",
+      "",
+      "a rather longer name here",
+      "x",
+      "Zoë"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "DATE11",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "when": {
+     "class": "POSIXct",
+     "format": "DATETIME20",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1577882096000.000",
+      "-1000.000",
+      null,
+      "1000000000000.000",
+      "2147483648000.000",
+      "500.000"
+     ]
+    },
+    "span": {
+     "class": "hms",
+     "format": "TIME8",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "long": {
+     "class": "character",
+     "format": "A1000",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "e"
+     ]
+    },
+    "code": {
+     "class": "haven_labelled",
+     "format": "A1",
+     "label": "",
+     "labels": [
+      {
+       "code": "M",
+       "label": "Male"
+      },
+      {
+       "code": "F",
+       "label": "Female"
+      }
+     ],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "M",
+      "F",
+      "F",
+      "M",
+      "",
+      "F"
+     ]
+    },
+    "a_long_variable_name_of_more_than_eight": {
+     "class": "numeric",
+     "format": "F8.0",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0"
+     ]
+    }
+   }
+  },
+  "haven_zlib.zsav": {
+   "names": [
+    "id",
+    "x",
+    "sex",
+    "agree",
+    "income",
+    "name",
+    "day",
+    "when",
+    "span",
+    "long",
+    "code",
+    "a_long_variable_name_of_more_than_eight"
+   ],
+   "rows": 6,
+   "variables": {
+    "id": {
+     "class": "numeric",
+     "format": "F8.0",
+     "label": "Identifier",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "x": {
+     "class": "numeric",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3"
+     ]
+    },
+    "sex": {
+     "class": "haven_labelled",
+     "format": "F8.2",
+     "label": "Sex of the respondent",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Male"
+      },
+      {
+       "code": "2",
+       "label": "Female"
+      }
+     ],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1",
+      "2",
+      "2",
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "agree": {
+     "class": "haven_labelled",
+     "format": "F8.2",
+     "label": "Agreement",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Strongly disagree"
+      },
+      {
+       "code": "5",
+       "label": "Strongly agree"
+      },
+      {
+       "code": "9",
+       "label": "Refused"
+      }
+     ],
+     "missing_values": [
+      "9"
+     ],
+     "missing_range": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      null,
+      "5",
+      "4"
+     ]
+    },
+    "income": {
+     "class": "haven_labelled",
+     "format": "F8.2",
+     "label": "",
+     "labels": [
+      {
+       "code": "998",
+       "label": "DK"
+      },
+      {
+       "code": "999",
+       "label": "NA_"
+      }
+     ],
+     "missing_values": [
+      "-1"
+     ],
+     "missing_range": [
+      "998",
+      "999"
+     ],
+     "values": [
+      "100",
+      "200",
+      null,
+      "400",
+      null,
+      null
+     ]
+    },
+    "name": {
+     "class": "character",
+     "format": "A25",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "Ann",
+      "Bé",
+      "",
+      "a rather longer name here",
+      "x",
+      "Zoë"
+     ]
+    },
+    "day": {
+     "class": "Date",
+     "format": "DATE11",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "when": {
+     "class": "POSIXct",
+     "format": "DATETIME20",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1577882096000.000",
+      "-1000.000",
+      null,
+      "1000000000000.000",
+      "2147483648000.000",
+      "500.000"
+     ]
+    },
+    "span": {
+     "class": "hms",
+     "format": "TIME8",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "long": {
+     "class": "character",
+     "format": "A1000",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "e"
+     ]
+    },
+    "code": {
+     "class": "haven_labelled",
+     "format": "A1",
+     "label": "",
+     "labels": [
+      {
+       "code": "M",
+       "label": "Male"
+      },
+      {
+       "code": "F",
+       "label": "Female"
+      }
+     ],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "M",
+      "F",
+      "F",
+      "M",
+      "",
+      "F"
+     ]
+    },
+    "a_long_variable_name_of_more_than_eight": {
+     "class": "numeric",
+     "format": "F8.0",
+     "label": "",
+     "labels": [],
+     "missing_values": [],
+     "missing_range": [],
+     "values": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0"
+     ]
+    }
+   }
+  }
+ }
+}

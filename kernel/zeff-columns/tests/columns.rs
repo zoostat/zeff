@@ -363,6 +363,71 @@ fn a_table_refuses_what_is_not_a_table() {
     );
 }
 
+/// A table of many columns reports the same fault first as a table of few: the first column,
+/// in order, whose name an earlier one has or whose length is not the first column's.
+#[test]
+fn a_wide_table_reports_the_first_fault_as_a_narrow_one_does() {
+    let build = |columns: usize, repeated: Option<usize>, short: Option<usize>| {
+        Table::new(
+            (0..columns)
+                .map(|at| {
+                    let name = if repeated == Some(at) {
+                        "c0".to_owned()
+                    } else {
+                        format!("c{at}")
+                    };
+                    let rows = if short == Some(at) { 1 } else { 2 };
+                    (name, Column::ints((0..rows).map(Some)))
+                })
+                .collect(),
+        )
+    };
+    for columns in [3, 32, 33, 40, 500] {
+        let last = columns - 1;
+        assert_eq!(build(columns, None, None).unwrap().n_cols(), columns);
+        assert_eq!(
+            build(columns, Some(last), None).err(),
+            Some(TableError::DuplicateName("c0".into()))
+        );
+        assert_eq!(
+            build(columns, Some(1), Some(last)).err(),
+            Some(TableError::DuplicateName("c0".into()))
+        );
+        assert_eq!(
+            build(columns, Some(last), Some(1)).err(),
+            Some(TableError::LengthMismatch {
+                name: "c1".into(),
+                expected: 2,
+                found: 1
+            })
+        );
+        // A column at fault in both ways is reported by its name.
+        assert_eq!(
+            build(columns, Some(last), Some(last)).err(),
+            Some(TableError::DuplicateName("c0".into()))
+        );
+    }
+    // The names of a wide table are looked up, not compared one with another, which took
+    // 19 seconds for the 100,000 columns of a file in the released build, and takes longer in
+    // this one. The names are of one length, as a file's often are, so that none is told
+    // from another by its length alone.
+    let named: Vec<(String, Column)> = (0..100_000)
+        .map(|at| {
+            (
+                format!("a_longer_name_for_variable_{at:06}"),
+                Column::ints([Some(1)]),
+            )
+        })
+        .collect();
+    let begun = std::time::Instant::now();
+    assert_eq!(Table::new(named).unwrap().n_cols(), 100_000);
+    assert!(
+        begun.elapsed() < std::time::Duration::from_secs(10),
+        "{:?}",
+        begun.elapsed()
+    );
+}
+
 #[test]
 fn an_empty_table_and_a_table_of_empty_columns() {
     let none = Table::new(Vec::new()).unwrap();

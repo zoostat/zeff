@@ -70,76 +70,9 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 
 The owner's "Start release 0.12.0": release 0.11.0 tagged, the tree clean but for the untracked `docs/releases/0.10.0.html`, which is left alone; section 14, the register (#480 and #481 in full, the twenty-three decisions due), the catalogue, the testing handbook and the risk register read; `docs/releases/0.12.0.md` written, "Data and lists", 66 steps in nine blocks with nine questions. The owner said "Go, as recommended", taking every recommendation, and then "continue steps with same model and effort. stop if it needs change". Step 1: the answers recorded (a status paragraph, the rows of the twenty-three entries, the new #482), the version `0.12.0-dev`, the build folder cleaned. Step 1a: section 14 with the six rows of 0.12.0 to 0.17.0, the catalogue at 687 rows (93 placed before 1.0, nine entered), both volumes following. Step 2 (#481): a build profile `browser` for what a browser is sent, and the internal names out of the two files; the engine's file 4,539 to 3,689 kB, the readers' 2,186 to 1,885 kB, the conformance report unchanged. Steps 3a to 3c: the help file carries texts after its pages, and the pages of the 175 explained codes, the 98 method pages, the 18 language pages and the catalogue's long columns leave the start file, which stands at 3,548 kB, 71 per cent of the limit (2,607 kB as a visitor receives it); the native build prints what it printed. Step 4a: `features` reserved (#353), and Python's `and`, `or` and `not` answered with `&&`, `||` and `!` by Z0315 where they stand as operators (#470), none of the three reserved. Each step green by the routine (4,317 tests at 4a), with the worker's sixteen tests and the Chrome test where the browser's build changed. Splits made as the steps were met: 1 and 1a, 3a to 3c, 4a and 4b. For the owner, standing: a patch 0.11.1 is yours to release if step 7a confirms a fault of the released readers; at the openings of 0.13.0 to 0.15.0, the names of the methods #480 gives only in words. Zemp Lite sends the smaller engine once its own session copies the build setting (`docs/decisions.md`, step 2).
 
-## 31 December 2026, release 0.12.0, step 4b: completion after a dot
+## 31 December 2026, release 0.12.0, steps 4b to 7 (folded)
 
-**Done.** The four points of #299: a name bound only further down is offered the methods of its type there; a value of no type is offered nothing; names are matched by their beginning and then by the starts of their words (`ft` brings `fisher_test`); a name is not offered inside its own `let`. Section 12's row on completion says so.
-
-**Green.** The routine. The fuzz targets of the parser, the checker and the language server ran three hours each and ended clean: 10.6 million, 230 thousand and 371 thousand inputs, no crash and no input over the limit of time. The step is ticked.
-
-**For the owner.** Nothing.
-
-**Next.** Step 5, `[engine]` (model 1 · high), once the fuzzing of step 4b has ended.
-
-## 31 December 2026, release 0.12.0, step 5a: an Int joined with a Float becomes a Float
-
-**Done.** Step 5 split in three, a part for each decision. 5a builds #440: in a list written out, a comprehension, an `if`, a `case`, the values of a mapping and what `append` gives, an Int joined with a Float becomes a Float, so `type_of` of a list agrees with that of its items and `[3000000, 2.5][1]` cubed is `2.7e+19`. Section 3.7 says so; the known issue is moved to "Resolved at 0.12.0".
-
-**Green.** The routine: 4,332 tests. One stored print changed and was read: in a list of `attempt` values, `2 + 2` beside `log(1)` is now a Float.
-
-**For the owner.** Nothing.
-
-**Next.** Step 5b, `[engine]` (model 1 · high): a value the checker could not type, at a project function's boundary (#439).
-
-## 31 December 2026, release 0.12.0, step 5b: declared types held when the script runs
-
-**Done.** #439: where a project function is entered each argument is held to its parameter's declared type by what the value is (Z0401 at the call), and what the body gives to the declared result (Z0225 at the call). A fault found beside it and mended: three messages about an argument of a module's function (Z0218, Z0220, Z0406) were shown in the module's file at the caller's line; they now show the caller's line in the caller's file. Section 5.3 and the pages of the two codes say so.
-
-**Green.** The routine: 4,342 tests. No script of the tests, the samples or the help examples was refused by the new checks.
-
-**For the owner.** Nothing.
-
-**Next.** Step 5c, `[engine]` (model 1 · high): a term that `interact` makes is named from its item as written (#449).
-
-## 31 December 2026, release 0.12.0, step 5c: a term of `interact` named as it is written
-
-**Done.** #449: an item of `interact` that is an expression is named as the script has it, so `interact([w, ((x + z) * 2)], order: 2)` names `((x + z) * 2)` and `w:((x + z) * 2)`, the names of the same model written out. The text is read from the term's own written form; what a checked script and a stored fit hold does not change. The help page of `interact` says how its terms are named. Step 5 is complete, and the three known issues are moved to "Resolved at 0.12.0", each with its line for the notes in `docs/decisions.md`.
-
-**Green.** The routine: 4,346 tests, the twenty reference designs of the model matrix among them.
-
-**For the owner.** Nothing.
-
-**Next.** Step 6, `[engine]` (model 1 · high): columns and lists printed across the line, and `f.values(x)` (#253).
-
-## 31 December 2026, release 0.12.0, step 6a: a column printed across the line
-
-**Done.** #253: a column prints as R prints a vector. Under its heading each line begins with the position of its first value, numbers are set to the right, decimal numbers are written to one number of decimals, text is in double quotes, and up to 100 values show where 20 did. A list keeps its brackets and its quotes and shows up to 100 plain items (#483, recorded by the recommended option where #253 met #334 and #451). Step 6 was split: 6b is `f.values(x)`. The layout is R's to the letter on 39 cases of a new reference file. Sixty-odd stored outputs, 64 expected texts in tests, 25 examples of 18 help pages and 13 conformance cases were renewed, each proved by a tool to hold the same lines and the same values in the new layout; five that the tool could not prove were read by eye.
-
-**Green.** The routine, the benchmark digests in the release build, and the web host's tests.
-
-**For the owner.** #483 is yours to change: a list still prints `[1, 2, 3]` and `["a", "b"]`, not as the mockup of 30 November drew it.
-
-**Next.** Step 6b, `[function]` (model 1 · high): `f.values(x)` (#253).
-
-## 31 December 2026, release 0.12.0, step 6b: `f.values(x)`
-
-**Done.** #253: `f.values(x)` takes a variable out of a frame as a column, the name written bare. It gives the column `f["x"]` gives, held so on every type of column, and agrees with R's `d$x` on two files. The first function of the release: 287 functions are built. Its catalogue row said "Stata none", which the engine read as a Stata command called `none`. Corrected and logged.
-
-**Green.** The routine, with the validation record rebuilt (287 functions, none with a gap), and the web host's tests.
-
-**For the owner.** Nothing.
-
-**Next.** Step 7, `[engine]` (model 1 · high): one line for each kind of warning or note of a statement (#420, point 6).
-
-
-## 31 December 2026, release 0.12.0, step 7: one line for each kind of warning or note
-
-**Done.** #420, point 6: a statement that raises three or more warnings or notes of one kind prints one line, with the range of each number that differs and the count. The audit's loop of 999 passes prints 2 lines for 1,010. A message of every pass of a loop ends ", in each of N passes" where it ended ", the same for each of N passes". The run record keeps every message. Notes inside a function of the project were already kept out of the print (#284) and a test now holds it. Twelve planted faults are all caught.
-
-**Green.** The routine, the web host's tests and the benchmark digests.
-
-**For the owner.** #484 is yours to change: the line is used from three messages of a kind, and its words are "1 to 9 rows ..., 894 times in 999 passes".
-
-**Next.** Step 7a, `[engine]` (model 1 · high): the readers' faults the nightly fuzzing found after the release.
+Step 4b (#299): completion after a dot offers a name bound further down the methods of its type, a value of no type nothing, and matches by the starts of words; the parser's, the checker's and the language server's fuzz targets ran three hours each and ended clean. Step 5a (#440): an Int joined with a Float becomes a Float in a list, a comprehension, an `if`, a `case` and `append`. Step 5b (#439): at a project function each argument is held to its declared type when the script runs (Z0401), and the result to the declared result (Z0225); three messages of a module's function now show the caller's file. Step 5c (#449): a term of `interact` is named as the script writes it. Step 6a (#253, #483): a column prints as R prints a vector, to the letter on 39 cases, and a list keeps its brackets and shows up to 100 plain items; every stored print was renewed and proved by a tool or read. Step 6b: `f.values(x)`, the 287th function. Step 7 (#420, point 6; #484): three or more messages of one kind of one statement print as one line with the range and the count; the loop of 999 passes prints two lines for 1,010. Each ended on a green routine. **For the owner:** #483 and #484 are yours to change.
 
 ## 31 December 2026, release 0.12.0, step 7a: the readers' faults the nightly fuzzing found
 
@@ -174,3 +107,13 @@ The owner's "Start release 0.12.0": release 0.11.0 tagged, the tree clean but fo
 **For the owner.** Question 9 stands: the patch 0.11.1 waits for your "Release 0.11.1"; steps 7a, 7c and 7d would all be in it.
 
 **Next.** Step 7b closes when the Parquet fuzz target, built again from this step, and the next nightly run are read. Then step 8, `[engine]` (model 1 · high): the SPSS reader.
+
+## 31 December 2026, release 0.12.0, step 8a: SPSS system files read in the kernel
+
+**Done.** Step 8 split in three. 8a: the kernel reads a `.sav` or a `.zsav` into a table, in either order of bytes and each packing, with labels, declared missing values as `NA` and kept in `missing_codes`, levels, formats, long names, wide texts, dates, times, spans and periods. A nominal or ordinal variable with a label for every value is a Category (#485, by the recommended option). Every value, label and missing code of six files agrees with `haven`; where the reading departs (periods, weeks, whole numbers, categories) is recorded. A fault of the kernel's table was found by timing and mended: 100,000 columns took 19 seconds to become a table, and now take under a tenth of one. The evening's Arrow fuzz run ended clean after three hours and 26.8 million inputs. The Parquet run on the code of step 7d ended after 34 minutes on a new fault, which is step 7e: a text column cut inside a character is read, and its working copy cannot be read back.
+
+**Green.** The routine: 4,441 tests. The web host's tests and the benchmark digests in the release build. The property of damaged SPSS files at 300 times its cases.
+
+**For the owner.** #485 is yours to change. Question 9 stands, and step 7e would be in the patch too.
+
+**Next.** Step 7e, `[engine]` (model 1 · high): the Parquet reader refuses text that is not UTF-8 value by value. Then 7b is closed by a new run, and 8b puts the SPSS reader behind `import`.

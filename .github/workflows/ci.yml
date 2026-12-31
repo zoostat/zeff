@@ -585,6 +585,7 @@ jobs:
           Rscript tests/reference/r/ods_read.R
           Rscript tests/reference/r/dta_save.R
           Rscript tests/reference/r/dta_read.R
+          Rscript tests/reference/r/sav_read.R
           Rscript tests/reference/r/json_read.R
           Rscript tests/reference/r/fwf_read.R
           Rscript tests/reference/r/packed_read.R

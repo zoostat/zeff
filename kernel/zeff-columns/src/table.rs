@@ -259,12 +259,33 @@ impl Table {
         bytes
     }
 
+    /// The most columns whose names are compared one with another; above it they are looked
+    /// up.
+    const NAMES_COMPARED: usize = 32;
+
     pub fn new(columns: Vec<(String, Column)>) -> Result<Table, TableError> {
         let rows = columns.first().map_or(0, |(_, c)| c.len());
+        // The first column whose name an earlier one has. A table of many columns is looked
+        // through once: comparing each name with every earlier one took 19 seconds for the
+        // 100,000 variables of a wide file.
+        let looked_up = columns.len() > Self::NAMES_COMPARED;
+        let repeated = if looked_up {
+            let mut seen = std::collections::HashSet::with_capacity(columns.len());
+            columns
+                .iter()
+                .position(|(name, _)| !seen.insert(name.as_str()))
+        } else {
+            None
+        };
         let mut names: Vec<String> = Vec::with_capacity(columns.len());
         let mut data = Vec::with_capacity(columns.len());
-        for (name, column) in columns {
-            if names.contains(&name) {
+        for (at, (name, column)) in columns.into_iter().enumerate() {
+            let is_repeated = if looked_up {
+                repeated == Some(at)
+            } else {
+                names.contains(&name)
+            };
+            if is_repeated {
                 return Err(TableError::DuplicateName(name));
             }
             if column.len() != rows {

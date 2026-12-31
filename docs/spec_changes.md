@@ -2818,3 +2818,11 @@ The row said only that a warning raised many times "prints once with its count a
 ## 31 December 2026 — zeff_open_decisions.md, #484: the one line a statement prints for a kind of warning or note
 
 New entry, decided by the recommended option under the owner's standing rule: from three messages of a kind, the range as "1 to 9", the count as "894 times in 999 passes", and "in each of 999 passes" where a loop's message read "the same for each of 999 passes". The index row and the section of #420 gain that point 6 is built at step 7 of 0.12.0, and that the way to leave out the notes of a function's own body is #284, built at 0.11.0.
+
+## 31 December 2026 — Language Reference, section 6.1: the readers of SPSS and SAS files are the engine's own, and which SPSS variables are categories
+
+The sentence after the table of formats gave "ReadStat for SPSS and SAS" as an example of a permissively licensed reader. The readers are the engine's own, written in Rust (the opening of 0.12.0, `docs/releases/0.12.0.md`; #406 keeps C code out of the engine), so the sentence now names `calamine` alone and says that the readers of Stata, SPSS and SAS files are the engine's own. The row of SPSS said "nominal and ordinal measurement levels as categories"; it now says a nominal or ordinal variable is a category where every one of its values has a label, and that the others keep their codes with the labels and the level beside them (#485). The sentence is corrected because it was no longer true; the row because it did not say what a nominal text without labels becomes.
+
+## 31 December 2026 — zeff_open_decisions.md, #485: which variables of an SPSS file are read as a Category
+
+New entry, decided by the recommended option under the owner's standing rule: a Category where the level is nominal or ordinal, the variable has value labels and every value in the file has one, the labels distinct; the levels in the order of their codes, ordered where the level is ordinal; any other variable keeps its codes with its labels and its level in the metadata.
