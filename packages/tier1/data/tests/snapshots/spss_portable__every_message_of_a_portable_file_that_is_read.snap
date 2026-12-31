@@ -1,0 +1,421 @@
+---
+source: packages/tier1/data/tests/spss_portable.rs
+expression: out
+---
+import("data/built.por").describe().print()
+---
+frame: 6 rows × 26 variables
+
+  variable   type          non-missing   missing   example
+  ID         Int                     6         0   1
+  X          Float                   5         1   1.5
+  SEX        Int (lab)               5         1   Male
+  AGREE      Int (lab)               5         1   Strongly disagree
+  INCOME     Float (lab)             3         3   100
+  REGION     Int (lab)               6         0   North
+  AREA       Int (lab)               5         1   South
+  DEPTH      Int                     3         3   10
+  HEIGHT     Float                   4         2   150.5
+  NAME       Str                     6         0   Ann
+  CODE       Str (lab)               6         0   Male
+  TOWN       Str (lab)               5         1   A city
+  DAY        Date                    5         1   2020-01-01
+  USDAY      Date                    5         1   2020-01-01
+  EUDAY      Date                    5         1   2020-01-01
+  JULIAN     Date                    5         1   2020-01-01
+  SORTED     Date                    5         1   2020-01-01
+  WHEN       DateTime                5         1   2020-01-01T12:34:56
+  SPAN       Duration                5         1   00:00
+  DSPAN      Duration                5         1   00:00
+  MONTH      Period                  5         1   2020-01
+  QUARTER    Period                  5         1   2020Q1
+  WEEK       Date                    5         1   2020-01-01
+  HALF       Float                   6         0   1
+  WRITTEN    Float                   6         0   0.3333333
+  WT         Float                   5         1   1
+note: data/built.por read as SPSS: 6 rows × 26 variables. The file carries labels for 6 variables, value labels for 7 variables, missing codes for 5 variables, dates in 6 variables, times in 1 variable, spans of time in 2 variables and periods in 2 variables (line 1)
+note: 9 values of AGREE, INCOME, DEPTH, HEIGHT and TOWN are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of MONTH and QUARTER hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: the file names WT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: WT` (line 1)
+
+import("data/built.por").select([ID, SEX, AGREE, INCOME, HEIGHT, TOWN, DAY, WHEN, SPAN, MONTH, QUARTER, WEEK, WRITTEN]).print()
+---
+frame: 6 rows × 13 variables
+
+      ID   SEX      AGREE               INCOME   HEIGHT   TOWN                     DAY
+  1    1   Male     Strongly disagree   100       150.5   A city                   2020-01-01
+  2    2   Female   Disagree            200          NA   A town of the Midlands   1969-12-31
+  3    3   Female   Neither             NA          171   NA                       NA
+  4    4   Male     NA                  400          NA   A city                   1582-10-14
+  5    5   NA       Strongly agree      NA            0   A city                   2100-02-28
+  6    6   Female   Agree               NA        899.5   A town of the Midlands   2000-02-29
+
+      WHEN                         SPAN         MONTH     QUARTER   WEEK            WRITTEN
+  1   2020-01-01T12:34:56          00:00        2020-01   2020Q1    2020-01-01    0.3333333
+  2   1969-12-31T23:59:59          01:00        1969-12   1969Q4    1969-12-31          0.1
+  3   NA                           NA           NA        NA        NA             24300000
+  4   2001-09-09T01:46:40          23:59:59     2000-02   2000Q1    1582-10-14        -45.8
+  5   2038-01-19T03:14:08          1d 01:00     1582-10   1582Q4    2100-02-28        28.38
+  6   1970-01-01T00:00:00.500000   00:00:01.5   2100-02   2100Q1    2000-02-29   0.08333333
+note: data/built.por read as SPSS: 6 rows × 26 variables. The file carries labels for 6 variables, value labels for 7 variables, missing codes for 5 variables, dates in 6 variables, times in 1 variable, spans of time in 2 variables and periods in 2 variables (line 1)
+note: 9 values of AGREE, INCOME, DEPTH, HEIGHT and TOWN are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of MONTH and QUARTER hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: the file names WT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: WT` (line 1)
+
+import("data/notes.por", names: snake).select([id, casewt]).print()
+---
+frame: 3 rows × 2 variables
+
+      id   casewt
+  1    1        1
+  2    2      2.5
+  3    3        1
+note: data/notes.por read as SPSS: 3 rows × 10 variables. The file carries missing codes for 7 variables and dates in 1 variable (line 1)
+note: `names: snake` renamed 10 columns: `ID` to `id`, `D1` to `d1`, `M1` to `m1`, `M2` to `m2`, `M3` to `m3`, `M4` to `m4`, `M5` to `m5`, `M6` to `m6`, `M7` to `m7`, `CASEWT` to `casewt` (line 1)
+note: 7 values of m1, m2, m3, m4, m5, m6 and 1 more are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 1 value of d1 is beyond what a Date, a DateTime, a Duration or a Period holds, and is read as NA (line 1)
+note: 1 value of d1 holds more than the format shows, a time of day or a day within the month, and is read as the day or the period it lies in (line 1)
+note: the value labels of d1 are not kept, as dates, times, spans of time and periods hold none (line 1)
+note: the file names casewt as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: casewt` (line 1)
+note: the file holds 1 line of documents, the notes SPSS keeps with a file. It is not read (line 1)
+
+import("data/odd.por", names: snake).print()
+---
+frame: 3 rows × 3 variables
+
+      id   r1    r2
+  1    1   Yes   No
+  2    2   No    No
+  3    3   Yes   Yes
+note: data/odd.por read as SPSS: 3 rows × 3 variables. The file carries value labels for 2 variables (line 1)
+note: `names: snake` renamed 3 columns: `ID` to `id`, `R1` to `r1`, `R2` to `r2` (line 1)
+
+import("data/cut.por").select([ID, X, NAME]).print()
+---
+frame: 6 rows × 3 variables
+
+      ID             X   NAME
+  1    1           1.5   Ann
+  2    2         -2.25   Bea
+  3    3            NA
+  4    4   10000000000   a rather longer name here
+  5    5             0   x
+  6    6             3   Zoe
+note: data/cut.por read as SPSS: 6 rows × 26 variables. The file carries labels for 6 variables, value labels for 7 variables, missing codes for 5 variables, dates in 6 variables, times in 1 variable, spans of time in 2 variables and periods in 2 variables (line 1)
+note: 9 values of AGREE, INCOME, DEPTH, HEIGHT and TOWN are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of MONTH and QUARTER hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: the file names WT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: WT` (line 1)
+note: the file holds 2 lines of documents, the notes SPSS keeps with a file. They are not read (line 1)
+
+import("data/ebcdic.por").select([ID, X, NAME]).print()
+---
+frame: 6 rows × 3 variables
+
+      ID             X   NAME
+  1    1           1.5   Ann
+  2    2         -2.25   Bea
+  3    3            NA
+  4    4   10000000000   a rather longer name here
+  5    5             0   x
+  6    6             3   Zoe
+note: data/ebcdic.por read as SPSS: 6 rows × 26 variables. The file carries labels for 6 variables, value labels for 7 variables, missing codes for 5 variables, dates in 6 variables, times in 1 variable, spans of time in 2 variables and periods in 2 variables (line 1)
+note: 9 values of AGREE, INCOME, DEPTH, HEIGHT and TOWN are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of MONTH and QUARTER hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: the file names WT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: WT` (line 1)
+
+import("data/ebcdic.por", encoding: "utf-8").select([ID]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      ID
+  1    1
+  2    2
+note: data/ebcdic.por read as SPSS: 6 rows × 26 variables. The file carries labels for 6 variables, value labels for 7 variables, missing codes for 5 variables, dates in 6 variables, times in 1 variable, spans of time in 2 variables and periods in 2 variables (line 1)
+note: 9 values of AGREE, INCOME, DEPTH, HEIGHT and TOWN are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of MONTH and QUARTER hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: the file names WT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: WT` (line 1)
+
+import("data/accents.por").select([ID, NAME, TOWN]).print()
+---
+frame: 6 rows × 3 variables
+
+      ID   NAME                        TOWN
+  1    1   Ann                         Une ville
+  2    2   Bé                          A town of the Midlands
+  3    3                               NA
+  4    4   a rather longer name here   Une ville
+  5    5   x                           Une ville
+  6    6   Zoë                         A town of the Midlands
+note: data/accents.por read as SPSS: 6 rows × 26 variables. The file carries labels for 6 variables, value labels for 7 variables, missing codes for 5 variables, dates in 6 variables, times in 1 variable, spans of time in 2 variables and periods in 2 variables (line 1)
+note: 9 values of AGREE, INCOME, DEPTH, HEIGHT and TOWN are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of MONTH and QUARTER hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: the file names WT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: WT` (line 1)
+
+import("data/accents.por", encoding: "windows-1251").select([ID, NAME]).print()
+---
+frame: 6 rows × 2 variables
+
+      ID   NAME
+  1    1   Ann
+  2    2   Bй
+  3    3
+  4    4   a rather longer name here
+  5    5   x
+  6    6   Zoл
+note: data/accents.por read as SPSS: 6 rows × 26 variables. The file carries labels for 6 variables, value labels for 7 variables, missing codes for 5 variables, dates in 6 variables, times in 1 variable, spans of time in 2 variables and periods in 2 variables (line 1)
+note: 9 values of AGREE, INCOME, DEPTH, HEIGHT and TOWN are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of MONTH and QUARTER hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: the file names WT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: WT` (line 1)
+
+import("data/accents.por", encoding: "utf-8")
+---
+error[Z0608]: the label of `NAME` in `data/accents.por` cannot be decoded as UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/accents.por", encoding: "utf-8")
+  | ^^^^^^ bytes the encoding does not have
+  |
+  = help: name the encoding the file was written in. Without `encoding:` an SPSS file is read in the encoding it names, and as Windows-1252 where it names none
+
+import("data/newer.por").print()
+---
+frame: 6 rows × 3 variables
+
+      ID   STAMP                        MINUTES
+  1    1   2020-01-01T12:34:56          00:00
+  2    2   1969-12-31T23:59:59          01:00
+  3    3   NA                           NA
+  4    4   2001-09-09T01:46:40          23:59:59
+  5    5   2038-01-19T03:14:08          1d 01:00
+  6    6   1970-01-01T00:00:00.500000   00:00:01.5
+note: data/newer.por read as SPSS: 6 rows × 3 variables. The file carries times in 1 variable and spans of time in 1 variable (line 1)
+note: the file holds 2 lines of documents, the notes SPSS keeps with a file. They are not read (line 1)
+
+import("data/notes.por").print()
+---
+frame: 3 rows × 10 variables
+
+      ID   D1           M1   M2   M3   M4   M5   M6   M7   CASEWT
+  1    1   2020-01-01    1    1    1    1    1    1    1        1
+  2    2   NA           NA   NA   NA   NA   NA   NA   NA      2.5
+  3    3   2000-02-29    2    2    2    2    2    2    2        1
+note: data/notes.por read as SPSS: 3 rows × 10 variables. The file carries missing codes for 7 variables and dates in 1 variable (line 1)
+note: 7 values of M1, M2, M3, M4, M5, M6 and 1 more are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 1 value of D1 is beyond what a Date, a DateTime, a Duration or a Period holds, and is read as NA (line 1)
+note: 1 value of D1 holds more than the format shows, a time of day or a day within the month, and is read as the day or the period it lies in (line 1)
+note: the value labels of D1 are not kept, as dates, times, spans of time and periods hold none (line 1)
+note: the file names CASEWT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: CASEWT` (line 1)
+note: the file holds 1 line of documents, the notes SPSS keeps with a file. It is not read (line 1)
+
+import("data/odd.por").describe().print()
+---
+frame: 3 rows × 3 variables
+
+  variable   type        non-missing   missing   example
+  ID         Int                   3         0   1
+  R1         Int (lab)             3         0   Yes
+  R2         Int (lab)             3         0   No
+note: data/odd.por read as SPSS: 3 rows × 3 variables. The file carries value labels for 2 variables (line 1)
+
+import("data/portable.bin").select([ID]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      ID
+  1    1
+  2    2
+note: data/portable.bin read as SPSS: 6 rows × 26 variables. The file carries labels for 6 variables, value labels for 7 variables, missing codes for 5 variables, dates in 6 variables, times in 1 variable, spans of time in 2 variables and periods in 2 variables (line 1)
+note: 9 values of AGREE, INCOME, DEPTH, HEIGHT and TOWN are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of MONTH and QUARTER hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: the file names WT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: WT` (line 1)
+
+import("data/portable.bin", format: "spss").select([ID]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      ID
+  1    1
+  2    2
+note: data/portable.bin read as SPSS: 6 rows × 26 variables. The file carries labels for 6 variables, value labels for 7 variables, missing codes for 5 variables, dates in 6 variables, times in 1 variable, spans of time in 2 variables and periods in 2 variables (line 1)
+note: 9 values of AGREE, INCOME, DEPTH, HEIGHT and TOWN are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of MONTH and QUARTER hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: the file names WT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: WT` (line 1)
+
+import("data/portable.sav").select([ID]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      ID
+  1    1
+  2    2
+note: data/portable.sav read as SPSS: 6 rows × 26 variables. The file carries labels for 6 variables, value labels for 7 variables, missing codes for 5 variables, dates in 6 variables, times in 1 variable, spans of time in 2 variables and periods in 2 variables (line 1)
+note: 9 values of AGREE, INCOME, DEPTH, HEIGHT and TOWN are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of MONTH and QUARTER hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: the file names WT as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: WT` (line 1)
+
+import("data/portable.csv")
+---
+error[Z0612]: `data/portable.csv` is an SPSS file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/portable.csv")
+  |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "sav"`, or give the file the extension `.sav`
+
+import("data/cut_short.por")
+---
+error[Z0612]: `data/cut_short.por` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cut_short.por")
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the file ends inside the dictionary
+
+import("data/cut_data.por")
+---
+error[Z0612]: `data/cut_data.por` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cut_data.por")
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the file ends inside the data
+
+import("data/text.por")
+---
+error[Z0612]: `data/text.por` is not an SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/text.por")
+  | ^^^^^^ it begins neither as an SPSS system file nor as a portable file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`, and a portable file, `.por`, by SPSS or by PSPP
+
+import("data/nothing.por")
+---
+error[Z0612]: `data/nothing.por` is an empty file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/nothing.por")
+  | ^^^^^^ a file of no bytes
+  |
+  = help: write the file again from the program that made it
+
+import("data/no_record.por")
+---
+error[Z0612]: `data/no_record.por` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/no_record.por")
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the dictionary does not begin with the version of the format
+
+import("data/bad_count.por")
+---
+error[Z0612]: `data/bad_count.por` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/bad_count.por")
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the dictionary holds what is not a count
+
+import("data/bad_number.por")
+---
+error[Z0612]: `data/bad_number.por` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/bad_number.por")
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the data holds what is not a number
+
+import("data/too_large.por")
+---
+error[Z0612]: `data/too_large.por` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/too_large.por")
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the data holds a number beyond what a double holds
+
+import("data/fewer.por")
+---
+error[Z0612]: `data/fewer.por` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/fewer.por")
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the dictionary does not hold as many variables as it says
+
+import("data/twice.por")
+---
+error[Z0605]: `data/twice.por` has two variables called `R1`
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/twice.por")
+  | ^^^^^^ column names must be distinct
+  |
+  = help: rename one of them in the program that made the file
+
+import("data/off_table.por")
+---
+error[Z0608]: the label of `ID` in `data/off_table.por` holds a byte that is no character of the file's own table of characters
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/off_table.por")
+  | ^^^^^^ a byte the file's table of characters does not have
+  |
+  = help: a portable file begins with a table of the characters it is written in, and this one is not written as ASCII is, so its text is read through the table. Write the file again from the program that made it, as a system file, `.sav`, and import that
+
+import("data/built.por", sheet: 1)
+---
+error[Z0401]: `sheet:` does not apply to an SPSS file
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/built.por", sheet: 1)
+  |                                 ^ an option for Excel and OpenDocument
+  |
+  = help: leave `sheet:` out. It chooses the cells of a workbook, and an SPSS file has no sheets
+
+import("data/built.por", na_values: ["x"])
+---
+error[Z0401]: `na_values:` does not apply to an SPSS file
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/built.por", na_values: ["x"])
+  |                                     ^^^^^ not applied to SPSS files
+  |
+  = help: leave `na_values:` out. SPSS files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+import("data/built.por", columns: [ID])
+---
+error[Z0401]: `columns:` does not apply to an SPSS file
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/built.por", columns: [ID])
+  |                                   ^^^^ an option for Parquet and Arrow
+  |
+  = help: leave `columns:` out, and keep the columns wanted with `select`. An SPSS file is read whole

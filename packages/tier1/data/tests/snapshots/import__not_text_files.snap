@@ -239,9 +239,9 @@ error[Z0612]: `data/text.sav` is not an SPSS file
  --> scripts/main.zeff:1:1
   |
 1 | import("data/text.sav")
-  | ^^^^^^ it does not begin as an SPSS system file does
+  | ^^^^^^ it begins neither as an SPSS system file nor as a portable file does
   |
-  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`, and a portable file, `.por`, by SPSS or by PSPP
 
 > import("data/text.xpt")
 error[Z0612]: `import` reads SAS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON and SPSS
@@ -268,9 +268,9 @@ error[Z0612]: `data/text.sav` is not an SPSS file
  --> scripts/main.zeff:2:1
   |
 2 | import("data/text.sav", format: kind)
-  | ^^^^^^ it does not begin as an SPSS system file does
+  | ^^^^^^ it begins neither as an SPSS system file nor as a portable file does
   |
-  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`, and a portable file, `.por`, by SPSS or by PSPP
 
 > let kind = "sas"
 > import("data/text.sav", format: kind)

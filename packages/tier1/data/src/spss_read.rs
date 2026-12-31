@@ -1,13 +1,18 @@
-//! SPSS files in `import` (Language Reference, sections 4.3 and 6.1; release 0.12.0, step 8b;
-//! zeff_open_decisions.md, #485): the system files, `.sav` and `.zsav`.
+//! SPSS files in `import` (Language Reference, sections 4.3 and 6.1; release 0.12.0, steps 8b
+//! and 8c; zeff_open_decisions.md, #485): the system files, `.sav` and `.zsav`, and the
+//! portable files, `.por`.
 //!
-//! The kernel reads the file (`zeff_columns::sav_read`), each variable by its width, its print
-//! format and its measurement level, and says what it met on the way: values the dictionary
-//! declares missing, dates beyond what a Date holds, variables with value labels that stay
-//! their codes. This module is the reader's place behind the interface of `reader.rs`: the
-//! cleaning options `encoding:` and `names:`, the decoder of a file that names an encoding
-//! other than UTF-8 and Windows-1252, the one note of the import, the further notes and the
-//! refusals.
+//! The kernel reads the file (`zeff_columns::sav_read`, and `zeff_columns::por_read` for a
+//! portable file), each variable by its width, its print format and its measurement level,
+//! and says what it met on the way: values the dictionary declares missing, dates beyond what
+//! a Date holds, variables with value labels that stay their codes. This module is the
+//! reader's place behind the interface of `reader.rs`: the cleaning options `encoding:` and
+//! `names:`, the decoder of a file that names an encoding other than UTF-8 and Windows-1252,
+//! the one note of the import, the further notes and the refusals.
+//!
+//! A portable file is known by its mark, whatever its name. It names no encoding: its text
+//! is read as Windows-1252, or in the encoding the call names, and a file from a machine
+//! with another character set is read through the table of characters it carries.
 
 use crate::arrow::damaged;
 use crate::csv::{listed, name_columns, shown};
@@ -15,11 +20,12 @@ use crate::reader::{FileRead, FileSchema, Format, Kind, OptionSpec, Place, ReadO
 use crate::reader::{Sniff, format, kind_of_bytes};
 use encoding_rs::Encoding;
 use zeff_columns::dta_read::Decode;
+use zeff_columns::por_read;
 use zeff_columns::sav_read::{self, Facts, KeptAsCodes, Met, SavError};
 use zeff_columns::{ColumnType, MetadataKey, Opaque, Table};
 use zeff_diagnostics::{Diagnostic, count};
 
-/// The reader of SPSS system files.
+/// The reader of SPSS files: system files and portable files.
 pub struct SpssFile;
 
 /// Of the cleaning options, an SPSS file takes `encoding:`, for a file that names no encoding
@@ -56,8 +62,14 @@ impl Reader for SpssFile {
         place: &Place<'_>,
     ) -> Result<FileSchema, Box<Diagnostic>> {
         let how = decoder(bytes, options).map_err(|e| refusal(&e, bytes, options, place))?;
-        let columns = with_decoder(how.encoding, |decode| sav_read::schema(bytes, decode))
-            .map_err(|e| refusal(&e, bytes, options, place))?;
+        let columns = with_decoder(how.encoding, |decode| {
+            if por_read::begins(bytes) {
+                por_read::schema(bytes, decode)
+            } else {
+                sav_read::schema(bytes, decode)
+            }
+        })
+        .map_err(|e| refusal(&e, bytes, options, place))?;
         let originals: Vec<String> = columns.iter().map(|(name, _)| name.clone()).collect();
         let mut messages = Vec::new();
         let names = name_columns(&originals, &options.text, &mut messages)
@@ -78,9 +90,14 @@ impl Reader for SpssFile {
         place: &Place<'_>,
     ) -> Result<FileRead, Box<Diagnostic>> {
         let how = decoder(bytes, options).map_err(|e| refusal(&e, bytes, options, place))?;
-        let sav_read::Read { table, facts } =
-            with_decoder(how.encoding, |decode| sav_read::read(bytes, decode))
-                .map_err(|e| refusal(&e, bytes, options, place))?;
+        let sav_read::Read { table, facts } = with_decoder(how.encoding, |decode| {
+            if por_read::begins(bytes) {
+                por_read::read(bytes, decode)
+            } else {
+                sav_read::read(bytes, decode)
+            }
+        })
+        .map_err(|e| refusal(&e, bytes, options, place))?;
         let originals: Vec<String> = table.names().to_vec();
         let mut messages = Vec::new();
         let names = name_columns(&originals, &options.text, &mut messages)
@@ -176,11 +193,18 @@ fn of_name(name: &str) -> Option<&'static Encoding> {
 }
 
 /// The decoder of a file: that of `encoding:` where the call has it; or that of the encoding
-/// the file names, where it is not one the kernel reads by itself; or none.
+/// the file names, where it is not one the kernel reads by itself; or none. A portable file
+/// names none.
 fn decoder(bytes: &[u8], options: &ReadOptions) -> Result<Decoder, SavError> {
     if let Some(encoding) = options.text.encoding {
         return Ok(Decoder {
             encoding: Some(encoding),
+            named: None,
+        });
+    }
+    if por_read::begins(bytes) {
+        return Ok(Decoder {
+            encoding: None,
             named: None,
         });
     }
@@ -452,7 +476,7 @@ fn part(place: &sav_read::Place) -> String {
     }
 }
 
-/// The refusal of a file the kernel could not read as an SPSS system file.
+/// The refusal of a file the kernel could not read as an SPSS file.
 fn refusal(
     error: &SavError,
     bytes: &[u8],
@@ -467,14 +491,28 @@ fn refusal(
                 .help("write the file again from the program that made it")
         }
         SavError::NotSpss => Diagnostic::error("Z0612", format!("`{path}` is not an SPSS file"))
-            .primary(place.span, "it does not begin as an SPSS system file does")
-            .help("a file of delimited text is read with `format: \"csv\"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`"),
+            .primary(
+                place.span,
+                "it begins neither as an SPSS system file nor as a portable file does",
+            )
+            .help("a file of delimited text is read with `format: \"csv\"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`, and a portable file, `.por`, by SPSS or by PSPP"),
         SavError::Unread(kind) => Diagnostic::error(
             "Z0612",
             format!("`{path}` is an SPSS file {kind}, which `import` does not read"),
         )
-        .primary(place.span, "a system file of a kind that is not read")
+        .primary(place.span, "an SPSS file of a kind that is not read")
         .help("write the file again from the program that made it, as a system file of today or as delimited text, and import that"),
+        SavError::Text(at) if por_read::through_its_table(bytes) => {
+            Diagnostic::error(
+                "Z0608",
+                format!(
+                    "{} in `{path}` holds a byte that is no character of the file's own table of characters",
+                    part(at)
+                ),
+            )
+            .primary(place.span, "a byte the file's table of characters does not have")
+            .help("a portable file begins with a table of the characters it is written in, and this one is not written as ASCII is, so its text is read through the table. Write the file again from the program that made it, as a system file, `.sav`, and import that")
+        }
         SavError::Text(at) => {
             let (encoding, help) = match (options.text.encoding, sav_read::encoding(bytes)) {
                 (Some(encoding), _) => (

@@ -1,0 +1,3726 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "haven": "2.5.5",
+  "foreign": "0.8.91",
+  "note": "numbers with 17 significant digits; dates in days and datetimes in milliseconds since 1970; times in seconds; as foreign reads, every date and time in seconds since 14 October 1582; no SPSS wrote or read a file"
+ },
+ "files": {
+  "built.por": {
+   "haven": {
+    "names": [
+     "ID",
+     "X",
+     "SEX",
+     "AGREE",
+     "INCOME",
+     "REGION",
+     "AREA",
+     "DEPTH",
+     "HEIGHT",
+     "NAME",
+     "CODE",
+     "TOWN",
+     "DAY",
+     "USDAY",
+     "EUDAY",
+     "JULIAN",
+     "SORTED",
+     "WHEN",
+     "SPAN",
+     "DSPAN",
+     "MONTH",
+     "QUARTER",
+     "WEEK",
+     "HALF",
+     "WRITTEN",
+     "WT"
+    ],
+    "rows": 6,
+    "variables": {
+     "ID": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "Identifier",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "X": {
+      "class": "numeric",
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1.5",
+       "-2.25",
+       null,
+       "10000000000",
+       "0",
+       "3"
+      ]
+     },
+     "SEX": {
+      "class": "haven_labelled",
+      "format": "F1.0",
+      "label": "Sex of the respondent",
+      "labels": [
+       {
+        "code": "1",
+        "label": "Male"
+       },
+       {
+        "code": "2",
+        "label": "Female"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "2",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "AGREE": {
+      "class": "haven_labelled",
+      "format": "F1.0",
+      "label": "Agreement",
+      "labels": [
+       {
+        "code": "9",
+        "label": "Refused"
+       },
+       {
+        "code": "5",
+        "label": "Strongly agree"
+       },
+       {
+        "code": "4",
+        "label": "Agree"
+       },
+       {
+        "code": "3",
+        "label": "Neither"
+       },
+       {
+        "code": "2",
+        "label": "Disagree"
+       },
+       {
+        "code": "1",
+        "label": "Strongly disagree"
+       }
+      ],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       null,
+       "5",
+       "4"
+      ]
+     },
+     "INCOME": {
+      "class": "haven_labelled",
+      "format": "F8.2",
+      "label": "",
+      "labels": [
+       {
+        "code": "998",
+        "label": "DK"
+       },
+       {
+        "code": "999",
+        "label": "No answer"
+       }
+      ],
+      "missing_values": [
+       "-1"
+      ],
+      "missing_range": [
+       "998",
+       "999"
+      ],
+      "values": [
+       "100",
+       "200",
+       null,
+       "400",
+       null,
+       null
+      ]
+     },
+     "REGION": {
+      "class": "haven_labelled",
+      "format": "F2.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "North"
+       },
+       {
+        "code": "2",
+        "label": "South"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "AREA": {
+      "class": "haven_labelled",
+      "format": "F2.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "North"
+       },
+       {
+        "code": "2",
+        "label": "South"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "2",
+       "2",
+       "1",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "DEPTH": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [
+       "-Inf",
+       "-1"
+      ],
+      "values": [
+       "10",
+       null,
+       null,
+       "0",
+       "25",
+       null
+      ]
+     },
+     "HEIGHT": {
+      "class": "numeric",
+      "format": "F8.1",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [
+       "900",
+       "Inf"
+      ],
+      "values": [
+       "150.5",
+       null,
+       "171",
+       null,
+       "0",
+       "899.5"
+      ]
+     },
+     "NAME": {
+      "class": "character",
+      "format": "A25",
+      "label": "Name, as given",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "Ann",
+       "Bea",
+       "",
+       "a rather longer name here",
+       "x",
+       "Zoe"
+      ]
+     },
+     "CODE": {
+      "class": "haven_labelled",
+      "format": "A1",
+      "label": "",
+      "labels": [
+       {
+        "code": "M",
+        "label": "Male"
+       },
+       {
+        "code": "F",
+        "label": "Female"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "M",
+       "F",
+       "F",
+       "M",
+       "F",
+       "M"
+      ]
+     },
+     "TOWN": {
+      "class": "haven_labelled",
+      "format": "A12",
+      "label": "",
+      "labels": [
+       {
+        "code": "Northampton",
+        "label": "A town of the Midlands"
+       },
+       {
+        "code": "York",
+        "label": "A city"
+       }
+      ],
+      "missing_values": [
+       "unknown"
+      ],
+      "missing_range": [],
+      "values": [
+       "York",
+       "Northampton",
+       null,
+       "York",
+       "York",
+       "Northampton"
+      ]
+     },
+     "DAY": {
+      "class": "Date",
+      "format": "DATE11",
+      "label": "A day",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "USDAY": {
+      "class": "Date",
+      "format": "ADATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "EUDAY": {
+      "class": "Date",
+      "format": "EDATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "JULIAN": {
+      "class": "Date",
+      "format": "JDATE7",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "SORTED": {
+      "class": "Date",
+      "format": "SDATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "WHEN": {
+      "class": "POSIXct",
+      "format": "DATETIME20",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1577882096000.000",
+       "-1000.000",
+       null,
+       "1000000000000.000",
+       "2147483648000.000",
+       "500.000"
+      ]
+     },
+     "SPAN": {
+      "class": "hms",
+      "format": "TIME8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "DSPAN": {
+      "class": "hms",
+      "format": "DTIME12",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "MONTH": {
+      "class": "numeric",
+      "format": "MOYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12216700800",
+       null,
+       "13168742400",
+       "0",
+       "16324502400"
+      ]
+     },
+     "QUARTER": {
+      "class": "numeric",
+      "format": "QYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12211430400",
+       null,
+       "13166064000",
+       "0",
+       "16321824000"
+      ]
+     },
+     "WEEK": {
+      "class": "numeric",
+      "format": "WKYR10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "HALF": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "2.5",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "WRITTEN": {
+      "class": "numeric",
+      "format": "F8.4",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0.33333333333333331",
+       "0.10000000000000001",
+       "24300000",
+       "-45.799999999999997",
+       "28.379999999999999",
+       "0.083333333333333329"
+      ]
+     },
+     "WT": {
+      "class": "numeric",
+      "format": "F8.3",
+      "label": "The weight",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "1",
+       "2",
+       "0.5",
+       "1.25",
+       null
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "names": [
+     "ID",
+     "X",
+     "SEX",
+     "AGREE",
+     "INCOME",
+     "REGION",
+     "AREA",
+     "DEPTH",
+     "HEIGHT",
+     "NAME",
+     "CODE",
+     "TOWN",
+     "DAY",
+     "USDAY",
+     "EUDAY",
+     "JULIAN",
+     "SORTED",
+     "WHEN",
+     "SPAN",
+     "DSPAN",
+     "MONTH",
+     "QUARTER",
+     "WEEK",
+     "HALF",
+     "WRITTEN",
+     "WT"
+    ],
+    "rows": 6,
+    "variables": {
+     "ID": {
+      "class": "numeric",
+      "label": "Identifier",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "X": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1.5",
+       "-2.25",
+       null,
+       "10000000000",
+       "0",
+       "3"
+      ]
+     },
+     "SEX": {
+      "class": "numeric",
+      "label": "Sex of the respondent",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "2",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "AGREE": {
+      "class": "numeric",
+      "label": "Agreement",
+      "missing_type": "one",
+      "missing_values": [
+       "9"
+      ],
+      "values": [
+       "1",
+       "2",
+       "3",
+       null,
+       "5",
+       "4"
+      ]
+     },
+     "INCOME": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "range+1",
+      "missing_values": [
+       "998",
+       "999",
+       "-1"
+      ],
+      "values": [
+       "100",
+       "200",
+       null,
+       "400",
+       null,
+       null
+      ]
+     },
+     "REGION": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "AREA": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "2",
+       "2",
+       "1",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "DEPTH": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "low",
+      "missing_values": [
+       "-1"
+      ],
+      "values": [
+       "10",
+       null,
+       null,
+       "0",
+       "25",
+       null
+      ]
+     },
+     "HEIGHT": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "high",
+      "missing_values": [
+       "900"
+      ],
+      "values": [
+       "150.5",
+       null,
+       "171",
+       null,
+       "0",
+       "899.5"
+      ]
+     },
+     "NAME": {
+      "class": "character",
+      "label": "Name, as given",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "Ann",
+       "Bea",
+       "",
+       "a rather longer name here",
+       "x",
+       "Zoe"
+      ]
+     },
+     "CODE": {
+      "class": "character",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "M",
+       "F",
+       "F",
+       "M",
+       "F",
+       "M"
+      ]
+     },
+     "TOWN": {
+      "class": "character",
+      "label": "",
+      "missing_type": "one",
+      "missing_values": [
+       "unknown"
+      ],
+      "values": [
+       "York",
+       "Northampton",
+       "unknown",
+       "York",
+       "York",
+       "Northampton"
+      ]
+     },
+     "DAY": {
+      "class": "numeric",
+      "label": "A day",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "USDAY": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "EUDAY": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "JULIAN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "SORTED": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "WHEN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797261296",
+       "12219379199",
+       null,
+       "13219379200",
+       "14366862848",
+       "12219379200.5"
+      ]
+     },
+     "SPAN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "DSPAN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "MONTH": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12216700800",
+       null,
+       "13168742400",
+       "0",
+       "16324502400"
+      ]
+     },
+     "QUARTER": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12211430400",
+       null,
+       "13166064000",
+       "0",
+       "16321824000"
+      ]
+     },
+     "WEEK": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "HALF": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "2.5",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "WRITTEN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0.33333333333333331",
+       "0.10000000000000001",
+       "24300000",
+       "-45.799999999999997",
+       "28.379999999999999",
+       "0.083333333333333329"
+      ]
+     },
+     "WT": {
+      "class": "numeric",
+      "label": "The weight",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "1",
+       "2",
+       "0.5",
+       "1.25",
+       null
+      ]
+     }
+    }
+   }
+  },
+  "built_1252.por": {
+   "haven": {
+    "names": [
+     "ID",
+     "X",
+     "SEX",
+     "AGREE",
+     "INCOME",
+     "REGION",
+     "AREA",
+     "DEPTH",
+     "HEIGHT",
+     "NAME",
+     "CODE",
+     "TOWN",
+     "DAY",
+     "USDAY",
+     "EUDAY",
+     "JULIAN",
+     "SORTED",
+     "WHEN",
+     "SPAN",
+     "DSPAN",
+     "MONTH",
+     "QUARTER",
+     "WEEK",
+     "HALF",
+     "WRITTEN",
+     "WT"
+    ],
+    "rows": 6,
+    "variables": {
+     "ID": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "Identifier",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "X": {
+      "class": "numeric",
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1.5",
+       "-2.25",
+       null,
+       "10000000000",
+       "0",
+       "3"
+      ]
+     },
+     "SEX": {
+      "class": "haven_labelled",
+      "format": "F1.0",
+      "label": "Sex of the respondent",
+      "labels": [
+       {
+        "code": "1",
+        "label": "Male"
+       },
+       {
+        "code": "2",
+        "label": "Female"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "2",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "AGREE": {
+      "class": "haven_labelled",
+      "format": "F1.0",
+      "label": "Agreement",
+      "labels": [
+       {
+        "code": "9",
+        "label": "Refused"
+       },
+       {
+        "code": "5",
+        "label": "Strongly agree"
+       },
+       {
+        "code": "4",
+        "label": "Agree"
+       },
+       {
+        "code": "3",
+        "label": "Neither"
+       },
+       {
+        "code": "2",
+        "label": "Disagree"
+       },
+       {
+        "code": "1",
+        "label": "Strongly disagree"
+       }
+      ],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       null,
+       "5",
+       "4"
+      ]
+     },
+     "INCOME": {
+      "class": "haven_labelled",
+      "format": "F8.2",
+      "label": "",
+      "labels": [
+       {
+        "code": "998",
+        "label": "DK"
+       },
+       {
+        "code": "999",
+        "label": "No answer"
+       }
+      ],
+      "missing_values": [
+       "-1"
+      ],
+      "missing_range": [
+       "998",
+       "999"
+      ],
+      "values": [
+       "100",
+       "200",
+       null,
+       "400",
+       null,
+       null
+      ]
+     },
+     "REGION": {
+      "class": "haven_labelled",
+      "format": "F2.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "North"
+       },
+       {
+        "code": "2",
+        "label": "South"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "AREA": {
+      "class": "haven_labelled",
+      "format": "F2.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "North"
+       },
+       {
+        "code": "2",
+        "label": "South"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "2",
+       "2",
+       "1",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "DEPTH": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [
+       "-Inf",
+       "-1"
+      ],
+      "values": [
+       "10",
+       null,
+       null,
+       "0",
+       "25",
+       null
+      ]
+     },
+     "HEIGHT": {
+      "class": "numeric",
+      "format": "F8.1",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [
+       "900",
+       "Inf"
+      ],
+      "values": [
+       "150.5",
+       null,
+       "171",
+       null,
+       "0",
+       "899.5"
+      ]
+     },
+     "NAME": {
+      "class": "character",
+      "format": "A25",
+      "label": "Name, as given: pr�nom",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "Ann",
+       "B�",
+       "",
+       "a rather longer name here",
+       "x",
+       "Zo�"
+      ]
+     },
+     "CODE": {
+      "class": "haven_labelled",
+      "format": "A1",
+      "label": "",
+      "labels": [
+       {
+        "code": "M",
+        "label": "Male"
+       },
+       {
+        "code": "F",
+        "label": "Female"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "M",
+       "F",
+       "F",
+       "M",
+       "F",
+       "M"
+      ]
+     },
+     "TOWN": {
+      "class": "haven_labelled",
+      "format": "A12",
+      "label": "",
+      "labels": [
+       {
+        "code": "Northampton",
+        "label": "A town of the Midlands"
+       },
+       {
+        "code": "Orl�ans",
+        "label": "Une ville"
+       }
+      ],
+      "missing_values": [
+       "unknown"
+      ],
+      "missing_range": [],
+      "values": [
+       "Orl�ans",
+       "Northampton",
+       null,
+       "Orl�ans",
+       "Orl�ans",
+       "Northampton"
+      ]
+     },
+     "DAY": {
+      "class": "Date",
+      "format": "DATE11",
+      "label": "A day",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "USDAY": {
+      "class": "Date",
+      "format": "ADATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "EUDAY": {
+      "class": "Date",
+      "format": "EDATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "JULIAN": {
+      "class": "Date",
+      "format": "JDATE7",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "SORTED": {
+      "class": "Date",
+      "format": "SDATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "WHEN": {
+      "class": "POSIXct",
+      "format": "DATETIME20",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1577882096000.000",
+       "-1000.000",
+       null,
+       "1000000000000.000",
+       "2147483648000.000",
+       "500.000"
+      ]
+     },
+     "SPAN": {
+      "class": "hms",
+      "format": "TIME8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "DSPAN": {
+      "class": "hms",
+      "format": "DTIME12",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "MONTH": {
+      "class": "numeric",
+      "format": "MOYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12216700800",
+       null,
+       "13168742400",
+       "0",
+       "16324502400"
+      ]
+     },
+     "QUARTER": {
+      "class": "numeric",
+      "format": "QYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12211430400",
+       null,
+       "13166064000",
+       "0",
+       "16321824000"
+      ]
+     },
+     "WEEK": {
+      "class": "numeric",
+      "format": "WKYR10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "HALF": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "2.5",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "WRITTEN": {
+      "class": "numeric",
+      "format": "F8.4",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0.33333333333333331",
+       "0.10000000000000001",
+       "24300000",
+       "-45.799999999999997",
+       "28.379999999999999",
+       "0.083333333333333329"
+      ]
+     },
+     "WT": {
+      "class": "numeric",
+      "format": "F8.3",
+      "label": "The weight",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "1",
+       "2",
+       "0.5",
+       "1.25",
+       null
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "names": [
+     "ID",
+     "X",
+     "SEX",
+     "AGREE",
+     "INCOME",
+     "REGION",
+     "AREA",
+     "DEPTH",
+     "HEIGHT",
+     "NAME",
+     "CODE",
+     "TOWN",
+     "DAY",
+     "USDAY",
+     "EUDAY",
+     "JULIAN",
+     "SORTED",
+     "WHEN",
+     "SPAN",
+     "DSPAN",
+     "MONTH",
+     "QUARTER",
+     "WEEK",
+     "HALF",
+     "WRITTEN",
+     "WT"
+    ],
+    "rows": 6,
+    "variables": {
+     "ID": {
+      "class": "numeric",
+      "label": "Identifier",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "X": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1.5",
+       "-2.25",
+       null,
+       "10000000000",
+       "0",
+       "3"
+      ]
+     },
+     "SEX": {
+      "class": "numeric",
+      "label": "Sex of the respondent",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "2",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "AGREE": {
+      "class": "numeric",
+      "label": "Agreement",
+      "missing_type": "one",
+      "missing_values": [
+       "9"
+      ],
+      "values": [
+       "1",
+       "2",
+       "3",
+       null,
+       "5",
+       "4"
+      ]
+     },
+     "INCOME": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "range+1",
+      "missing_values": [
+       "998",
+       "999",
+       "-1"
+      ],
+      "values": [
+       "100",
+       "200",
+       null,
+       "400",
+       null,
+       null
+      ]
+     },
+     "REGION": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "AREA": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "2",
+       "2",
+       "1",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "DEPTH": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "low",
+      "missing_values": [
+       "-1"
+      ],
+      "values": [
+       "10",
+       null,
+       null,
+       "0",
+       "25",
+       null
+      ]
+     },
+     "HEIGHT": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "high",
+      "missing_values": [
+       "900"
+      ],
+      "values": [
+       "150.5",
+       null,
+       "171",
+       null,
+       "0",
+       "899.5"
+      ]
+     },
+     "NAME": {
+      "class": "character",
+      "label": "Name, as given: pr",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "Ann",
+       "B",
+       "",
+       "a rather longer name here",
+       "x",
+       "Zo"
+      ]
+     },
+     "CODE": {
+      "class": "character",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "M",
+       "F",
+       "F",
+       "M",
+       "F",
+       "M"
+      ]
+     },
+     "TOWN": {
+      "class": "character",
+      "label": "",
+      "missing_type": "one",
+      "missing_values": [
+       "unknown"
+      ],
+      "values": [
+       "Orl",
+       "Northampton",
+       "unknown",
+       "Orl",
+       "Orl",
+       "Northampton"
+      ]
+     },
+     "DAY": {
+      "class": "numeric",
+      "label": "A day",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "USDAY": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "EUDAY": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "JULIAN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "SORTED": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "WHEN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797261296",
+       "12219379199",
+       null,
+       "13219379200",
+       "14366862848",
+       "12219379200.5"
+      ]
+     },
+     "SPAN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "DSPAN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "MONTH": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12216700800",
+       null,
+       "13168742400",
+       "0",
+       "16324502400"
+      ]
+     },
+     "QUARTER": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12211430400",
+       null,
+       "13166064000",
+       "0",
+       "16321824000"
+      ]
+     },
+     "WEEK": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "HALF": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "2.5",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "WRITTEN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0.33333333333333331",
+       "0.10000000000000001",
+       "24300000",
+       "-45.799999999999997",
+       "28.379999999999999",
+       "0.083333333333333329"
+      ]
+     },
+     "WT": {
+      "class": "numeric",
+      "label": "The weight",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "1",
+       "2",
+       "0.5",
+       "1.25",
+       null
+      ]
+     }
+    }
+   }
+  },
+  "built_cut.por": {
+   "haven": {
+    "names": [
+     "ID",
+     "X",
+     "SEX",
+     "AGREE",
+     "INCOME",
+     "REGION",
+     "AREA",
+     "DEPTH",
+     "HEIGHT",
+     "NAME",
+     "CODE",
+     "TOWN",
+     "DAY",
+     "USDAY",
+     "EUDAY",
+     "JULIAN",
+     "SORTED",
+     "WHEN",
+     "SPAN",
+     "DSPAN",
+     "MONTH",
+     "QUARTER",
+     "WEEK",
+     "HALF",
+     "WRITTEN",
+     "WT"
+    ],
+    "rows": 6,
+    "variables": {
+     "ID": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "Identifier",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "X": {
+      "class": "numeric",
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1.5",
+       "-2.25",
+       null,
+       "10000000000",
+       "0",
+       "3"
+      ]
+     },
+     "SEX": {
+      "class": "haven_labelled",
+      "format": "F1.0",
+      "label": "Sex of the respondent",
+      "labels": [
+       {
+        "code": "1",
+        "label": "Male"
+       },
+       {
+        "code": "2",
+        "label": "Female"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "2",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "AGREE": {
+      "class": "haven_labelled",
+      "format": "F1.0",
+      "label": "Agreement",
+      "labels": [
+       {
+        "code": "9",
+        "label": "Refused"
+       },
+       {
+        "code": "5",
+        "label": "Strongly agree"
+       },
+       {
+        "code": "4",
+        "label": "Agree"
+       },
+       {
+        "code": "3",
+        "label": "Neither"
+       },
+       {
+        "code": "2",
+        "label": "Disagree"
+       },
+       {
+        "code": "1",
+        "label": "Strongly disagree"
+       }
+      ],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       null,
+       "5",
+       "4"
+      ]
+     },
+     "INCOME": {
+      "class": "haven_labelled",
+      "format": "F8.2",
+      "label": "",
+      "labels": [
+       {
+        "code": "998",
+        "label": "DK"
+       },
+       {
+        "code": "999",
+        "label": "No answer"
+       }
+      ],
+      "missing_values": [
+       "-1"
+      ],
+      "missing_range": [
+       "998",
+       "999"
+      ],
+      "values": [
+       "100",
+       "200",
+       null,
+       "400",
+       null,
+       null
+      ]
+     },
+     "REGION": {
+      "class": "haven_labelled",
+      "format": "F2.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "North"
+       },
+       {
+        "code": "2",
+        "label": "South"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "AREA": {
+      "class": "haven_labelled",
+      "format": "F2.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "North"
+       },
+       {
+        "code": "2",
+        "label": "South"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "2",
+       "2",
+       "1",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "DEPTH": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [
+       "-Inf",
+       "-1"
+      ],
+      "values": [
+       "10",
+       null,
+       null,
+       "0",
+       "25",
+       null
+      ]
+     },
+     "HEIGHT": {
+      "class": "numeric",
+      "format": "F8.1",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [
+       "900",
+       "Inf"
+      ],
+      "values": [
+       "150.5",
+       null,
+       "171",
+       null,
+       "0",
+       "899.5"
+      ]
+     },
+     "NAME": {
+      "class": "character",
+      "format": "A25",
+      "label": "Name, as given",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "Ann",
+       "Bea",
+       "",
+       "a rather longer name here",
+       "x",
+       "Zoe"
+      ]
+     },
+     "CODE": {
+      "class": "haven_labelled",
+      "format": "A1",
+      "label": "",
+      "labels": [
+       {
+        "code": "M",
+        "label": "Male"
+       },
+       {
+        "code": "F",
+        "label": "Female"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "M",
+       "F",
+       "F",
+       "M",
+       "F",
+       "M"
+      ]
+     },
+     "TOWN": {
+      "class": "haven_labelled",
+      "format": "A12",
+      "label": "",
+      "labels": [
+       {
+        "code": "Northampton",
+        "label": "A town of the Midlands"
+       },
+       {
+        "code": "York",
+        "label": "A city"
+       }
+      ],
+      "missing_values": [
+       "unknown"
+      ],
+      "missing_range": [],
+      "values": [
+       "York",
+       "Northampton",
+       null,
+       "York",
+       "York",
+       "Northampton"
+      ]
+     },
+     "DAY": {
+      "class": "Date",
+      "format": "DATE11",
+      "label": "A day",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "USDAY": {
+      "class": "Date",
+      "format": "ADATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "EUDAY": {
+      "class": "Date",
+      "format": "EDATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "JULIAN": {
+      "class": "Date",
+      "format": "JDATE7",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "SORTED": {
+      "class": "Date",
+      "format": "SDATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "WHEN": {
+      "class": "POSIXct",
+      "format": "DATETIME20",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1577882096000.000",
+       "-1000.000",
+       null,
+       "1000000000000.000",
+       "2147483648000.000",
+       "500.000"
+      ]
+     },
+     "SPAN": {
+      "class": "hms",
+      "format": "TIME8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "DSPAN": {
+      "class": "hms",
+      "format": "DTIME12",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "MONTH": {
+      "class": "numeric",
+      "format": "MOYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12216700800",
+       null,
+       "13168742400",
+       "0",
+       "16324502400"
+      ]
+     },
+     "QUARTER": {
+      "class": "numeric",
+      "format": "QYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12211430400",
+       null,
+       "13166064000",
+       "0",
+       "16321824000"
+      ]
+     },
+     "WEEK": {
+      "class": "numeric",
+      "format": "WKYR10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "HALF": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "2.5",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "WRITTEN": {
+      "class": "numeric",
+      "format": "F8.4",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0.33333333333333331",
+       "0.10000000000000001",
+       "24300000",
+       "-45.799999999999997",
+       "28.379999999999999",
+       "0.083333333333333329"
+      ]
+     },
+     "WT": {
+      "class": "numeric",
+      "format": "F8.3",
+      "label": "The weight",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "1",
+       "2",
+       "0.5",
+       "1.25",
+       null
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "refused": true
+   }
+  },
+  "built_ebcdic.por": {
+   "haven": {
+    "names": [
+     "ID",
+     "X",
+     "SEX",
+     "AGREE",
+     "INCOME",
+     "REGION",
+     "AREA",
+     "DEPTH",
+     "HEIGHT",
+     "NAME",
+     "CODE",
+     "TOWN",
+     "DAY",
+     "USDAY",
+     "EUDAY",
+     "JULIAN",
+     "SORTED",
+     "WHEN",
+     "SPAN",
+     "DSPAN",
+     "MONTH",
+     "QUARTER",
+     "WEEK",
+     "HALF",
+     "WRITTEN",
+     "WT"
+    ],
+    "rows": 6,
+    "variables": {
+     "ID": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "Identifier",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "X": {
+      "class": "numeric",
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1.5",
+       "-2.25",
+       null,
+       "10000000000",
+       "0",
+       "3"
+      ]
+     },
+     "SEX": {
+      "class": "haven_labelled",
+      "format": "F1.0",
+      "label": "Sex of the respondent",
+      "labels": [
+       {
+        "code": "1",
+        "label": "Male"
+       },
+       {
+        "code": "2",
+        "label": "Female"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "2",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "AGREE": {
+      "class": "haven_labelled",
+      "format": "F1.0",
+      "label": "Agreement",
+      "labels": [
+       {
+        "code": "9",
+        "label": "Refused"
+       },
+       {
+        "code": "5",
+        "label": "Strongly agree"
+       },
+       {
+        "code": "4",
+        "label": "Agree"
+       },
+       {
+        "code": "3",
+        "label": "Neither"
+       },
+       {
+        "code": "2",
+        "label": "Disagree"
+       },
+       {
+        "code": "1",
+        "label": "Strongly disagree"
+       }
+      ],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       null,
+       "5",
+       "4"
+      ]
+     },
+     "INCOME": {
+      "class": "haven_labelled",
+      "format": "F8.2",
+      "label": "",
+      "labels": [
+       {
+        "code": "998",
+        "label": "DK"
+       },
+       {
+        "code": "999",
+        "label": "No answer"
+       }
+      ],
+      "missing_values": [
+       "-1"
+      ],
+      "missing_range": [
+       "998",
+       "999"
+      ],
+      "values": [
+       "100",
+       "200",
+       null,
+       "400",
+       null,
+       null
+      ]
+     },
+     "REGION": {
+      "class": "haven_labelled",
+      "format": "F2.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "North"
+       },
+       {
+        "code": "2",
+        "label": "South"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "AREA": {
+      "class": "haven_labelled",
+      "format": "F2.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "North"
+       },
+       {
+        "code": "2",
+        "label": "South"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "2",
+       "2",
+       "1",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "DEPTH": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [
+       "-Inf",
+       "-1"
+      ],
+      "values": [
+       "10",
+       null,
+       null,
+       "0",
+       "25",
+       null
+      ]
+     },
+     "HEIGHT": {
+      "class": "numeric",
+      "format": "F8.1",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [
+       "900",
+       "Inf"
+      ],
+      "values": [
+       "150.5",
+       null,
+       "171",
+       null,
+       "0",
+       "899.5"
+      ]
+     },
+     "NAME": {
+      "class": "character",
+      "format": "A25",
+      "label": "Name, as given",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "Ann",
+       "Bea",
+       "",
+       "a rather longer name here",
+       "x",
+       "Zoe"
+      ]
+     },
+     "CODE": {
+      "class": "haven_labelled",
+      "format": "A1",
+      "label": "",
+      "labels": [
+       {
+        "code": "M",
+        "label": "Male"
+       },
+       {
+        "code": "F",
+        "label": "Female"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "M",
+       "F",
+       "F",
+       "M",
+       "F",
+       "M"
+      ]
+     },
+     "TOWN": {
+      "class": "haven_labelled",
+      "format": "A12",
+      "label": "",
+      "labels": [
+       {
+        "code": "Northampton",
+        "label": "A town of the Midlands"
+       },
+       {
+        "code": "York",
+        "label": "A city"
+       }
+      ],
+      "missing_values": [
+       "unknown"
+      ],
+      "missing_range": [],
+      "values": [
+       "York",
+       "Northampton",
+       null,
+       "York",
+       "York",
+       "Northampton"
+      ]
+     },
+     "DAY": {
+      "class": "Date",
+      "format": "DATE11",
+      "label": "A day",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "USDAY": {
+      "class": "Date",
+      "format": "ADATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "EUDAY": {
+      "class": "Date",
+      "format": "EDATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "JULIAN": {
+      "class": "Date",
+      "format": "JDATE7",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "SORTED": {
+      "class": "Date",
+      "format": "SDATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "-1",
+       null,
+       "-141428",
+       "47540",
+       "11016"
+      ]
+     },
+     "WHEN": {
+      "class": "POSIXct",
+      "format": "DATETIME20",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1577882096000.000",
+       "-1000.000",
+       null,
+       "1000000000000.000",
+       "2147483648000.000",
+       "500.000"
+      ]
+     },
+     "SPAN": {
+      "class": "hms",
+      "format": "TIME8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "DSPAN": {
+      "class": "hms",
+      "format": "DTIME12",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "MONTH": {
+      "class": "numeric",
+      "format": "MOYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12216700800",
+       null,
+       "13168742400",
+       "0",
+       "16324502400"
+      ]
+     },
+     "QUARTER": {
+      "class": "numeric",
+      "format": "QYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12211430400",
+       null,
+       "13166064000",
+       "0",
+       "16321824000"
+      ]
+     },
+     "WEEK": {
+      "class": "numeric",
+      "format": "WKYR10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "HALF": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "2.5",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "WRITTEN": {
+      "class": "numeric",
+      "format": "F8.4",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0.33333333333333331",
+       "0.10000000000000001",
+       "24300000",
+       "-45.799999999999997",
+       "28.379999999999999",
+       "0.083333333333333329"
+      ]
+     },
+     "WT": {
+      "class": "numeric",
+      "format": "F8.3",
+      "label": "The weight",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "1",
+       "2",
+       "0.5",
+       "1.25",
+       null
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "names": [
+     "ID",
+     "X",
+     "SEX",
+     "AGREE",
+     "INCOME",
+     "REGION",
+     "AREA",
+     "DEPTH",
+     "HEIGHT",
+     "NAME",
+     "CODE",
+     "TOWN",
+     "DAY",
+     "USDAY",
+     "EUDAY",
+     "JULIAN",
+     "SORTED",
+     "WHEN",
+     "SPAN",
+     "DSPAN",
+     "MONTH",
+     "QUARTER",
+     "WEEK",
+     "HALF",
+     "WRITTEN",
+     "WT"
+    ],
+    "rows": 6,
+    "variables": {
+     "ID": {
+      "class": "numeric",
+      "label": "Identifier",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "X": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1.5",
+       "-2.25",
+       null,
+       "10000000000",
+       "0",
+       "3"
+      ]
+     },
+     "SEX": {
+      "class": "numeric",
+      "label": "Sex of the respondent",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "2",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "AGREE": {
+      "class": "numeric",
+      "label": "Agreement",
+      "missing_type": "one",
+      "missing_values": [
+       "9"
+      ],
+      "values": [
+       "1",
+       "2",
+       "3",
+       null,
+       "5",
+       "4"
+      ]
+     },
+     "INCOME": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "range+1",
+      "missing_values": [
+       "998",
+       "999",
+       "-1"
+      ],
+      "values": [
+       "100",
+       "200",
+       null,
+       "400",
+       null,
+       null
+      ]
+     },
+     "REGION": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "AREA": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "2",
+       "2",
+       "1",
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "DEPTH": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "low",
+      "missing_values": [
+       "-1"
+      ],
+      "values": [
+       "10",
+       null,
+       null,
+       "0",
+       "25",
+       null
+      ]
+     },
+     "HEIGHT": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "high",
+      "missing_values": [
+       "900"
+      ],
+      "values": [
+       "150.5",
+       null,
+       "171",
+       null,
+       "0",
+       "899.5"
+      ]
+     },
+     "NAME": {
+      "class": "character",
+      "label": "Name, as given",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "Ann",
+       "Bea",
+       "",
+       "a rather longer name here",
+       "x",
+       "Zoe"
+      ]
+     },
+     "CODE": {
+      "class": "character",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "M",
+       "F",
+       "F",
+       "M",
+       "F",
+       "M"
+      ]
+     },
+     "TOWN": {
+      "class": "character",
+      "label": "",
+      "missing_type": "one",
+      "missing_values": [
+       "unknown"
+      ],
+      "values": [
+       "York",
+       "Northampton",
+       "unknown",
+       "York",
+       "York",
+       "Northampton"
+      ]
+     },
+     "DAY": {
+      "class": "numeric",
+      "label": "A day",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "USDAY": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "EUDAY": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "JULIAN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "SORTED": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "WHEN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797261296",
+       "12219379199",
+       null,
+       "13219379200",
+       "14366862848",
+       "12219379200.5"
+      ]
+     },
+     "SPAN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "DSPAN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     },
+     "MONTH": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12216700800",
+       null,
+       "13168742400",
+       "0",
+       "16324502400"
+      ]
+     },
+     "QUARTER": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12211430400",
+       null,
+       "13166064000",
+       "0",
+       "16321824000"
+      ]
+     },
+     "WEEK": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "13797216000",
+       "12219292800",
+       null,
+       "0",
+       "16326835200",
+       "13171161600"
+      ]
+     },
+     "HALF": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "2.5",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "WRITTEN": {
+      "class": "numeric",
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0.33333333333333331",
+       "0.10000000000000001",
+       "24300000",
+       "-45.799999999999997",
+       "28.379999999999999",
+       "0.083333333333333329"
+      ]
+     },
+     "WT": {
+      "class": "numeric",
+      "label": "The weight",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "1",
+       "2",
+       "0.5",
+       "1.25",
+       null
+      ]
+     }
+    }
+   }
+  },
+  "built_newer.por": {
+   "haven": {
+    "names": [
+     "ID",
+     "STAMP",
+     "MINUTES"
+    ],
+    "rows": 6,
+    "variables": {
+     "ID": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ]
+     },
+     "STAMP": {
+      "class": "numeric",
+      "format": "YMDHMS19",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "13797261296",
+       "12219379199",
+       null,
+       "13219379200",
+       "14366862848",
+       "12219379200.5"
+      ]
+     },
+     "MINUTES": {
+      "class": "numeric",
+      "format": "MTIME5",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       null,
+       "86399",
+       "90000",
+       "1.5"
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "refused": true
+   }
+  },
+  "built_notes.por": {
+   "haven": {
+    "names": [
+     "ID",
+     "D1",
+     "M1",
+     "M2",
+     "M3",
+     "M4",
+     "M5",
+     "M6",
+     "M7",
+     "CASEWT"
+    ],
+    "rows": 3,
+    "variables": {
+     "ID": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "D1": {
+      "class": "Date",
+      "format": "DATE11",
+      "label": "",
+      "labels": [
+       {
+        "code": "0",
+        "label": "The start"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "18262",
+       "1157407265979",
+       "11016"
+      ]
+     },
+     "M1": {
+      "class": "numeric",
+      "format": "F1.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "M2": {
+      "class": "numeric",
+      "format": "F1.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "M3": {
+      "class": "numeric",
+      "format": "F1.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "M4": {
+      "class": "numeric",
+      "format": "F1.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "M5": {
+      "class": "numeric",
+      "format": "F1.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "M6": {
+      "class": "numeric",
+      "format": "F1.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "M7": {
+      "class": "numeric",
+      "format": "F1.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       null,
+       "2"
+      ]
+     },
+     "CASEWT": {
+      "class": "numeric",
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2.5",
+       "1"
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "refused": true
+   }
+  },
+  "built_odd.por": {
+   "haven": {
+    "names": [
+     "ID",
+     "R1",
+     "R2"
+    ],
+    "rows": 3,
+    "variables": {
+     "ID": {
+      "class": "numeric",
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "R1": {
+      "class": "haven_labelled",
+      "format": "F1.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "Yes"
+       },
+       {
+        "code": "2",
+        "label": "No"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "1"
+      ]
+     },
+     "R2": {
+      "class": "haven_labelled",
+      "format": "F1.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "Yes"
+       },
+       {
+        "code": "2",
+        "label": "No"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "2",
+       "2",
+       "1"
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "refused": true
+   }
+  }
+ }
+}

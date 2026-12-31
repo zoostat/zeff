@@ -14,7 +14,7 @@ Read a data file into a frame
 - `import("data/wages.parquet", columns: [worker, year, wage])`: a Parquet file, and only the columns named.
 - `import("data/survey.xlsx", sheet: "Wave 2", range: "A3:F500")`: one sheet of an Excel workbook, and the cells named.
 - `import("data/survey.dta")`: a Stata file of any version from 102 to 119, with its labels, value labels and dates.
-- `import("data/survey.sav")`: an SPSS file, `.sav` or `.zsav`, with its labels and dates, the values it declares missing as `NA`, and a nominal or ordinal variable as a category.
+- `import("data/survey.sav")`: an SPSS file, `.sav`, `.zsav` or `.por`, with its labels and dates, the values it declares missing as `NA`, and a nominal or ordinal variable as a category.
 - `import("data/api.json", records: "data.items")`: the records of a JSON file, where they lie inside an object.
 - `import("data/census.txt", widths: [5, 2, -3, 8], names: ["id", "age", "income"])`: fixed-width text, each field cut at the same characters of every line.
 - `import("data/tables.zip", file: "wages.csv")`: one file of a zip archive, and `import("data/wages.csv.gz")` a file packed with gzip, each read as the file inside.
@@ -150,11 +150,27 @@ window, and the day the file was written. The variable a file weights its cases 
 by it. A file from a mainframe, written in EBCDIC or with numbers that are not IEEE doubles, is
 refused (Z0612). Of the options, an SPSS file takes `format:`, `encoding:` and `names:`.
 
+An SPSS portable file, `.por`, is the older kind, written as text in lines of 80 characters so
+that it could pass from one kind of machine to another. It is known by its mark whatever its
+name, and is read into the same table as a system file. The names, the labels, the print
+formats, the value labels, the values declared missing, the dates and the notes are as above.
+Its numbers are written in base 30, and each is read as the double nearest to what is written.
+A portable file gives no measurement level, so no variable of it is a category. A variable
+with value labels keeps its codes, with the labels beside them. The file names no encoding.
+Its text is read as Windows-1252, or in the encoding `encoding:` names. A file from a machine
+with another character set, such as a mainframe, is read through the table of characters it
+carries. Lines that have lost the blanks at their ends are read as if they had them.
+
 The checks of this reader read files that R's `haven` 2.5.5 wrote and files built byte by byte
 from the published layout of the format, in either order of bytes and each packing. R reads
 each as `import` does, but for the cases named under "Coming from R or Stata". Two files that
 SPSS itself wrote, which ship with R's `foreign` and not with Zeff, were read once and agree
-with `haven` in every column.
+with `haven` in every column. No program at hand writes a portable file, so every portable
+file of the checks is built character by character, and is read by `haven` and by `foreign`
+0.8.91 too. Three portable files that SPSS wrote ship with `foreign`, and were read once.
+Every text and every whole number agrees with both packages. Of the 8,360 numbers of one
+file, `haven` reads 20 and `foreign` 44 as a double one unit in the last place away from the
+nearest, which is the one `import` gives.
 
 Fixed-width text, `.fwf`, holds each field at the same characters of every line, with no
 delimiter between them. A text file of any other name is read so when `widths:` or `positions:`
@@ -275,7 +291,8 @@ but the time of the next import.
   for Unicode text exported by Excel, `"shift_jis"`. A byte the encoding cannot decode stops the
   import naming the row (Z0608). A Stata file before version 118 is read as Windows-1252 when
   this is omitted, and the option names another encoding for it. An SPSS file names its own
-  encoding and is read in it, and the option is for a file that names the wrong one.
+  encoding and is read in it, and the option is for a file that names the wrong one. A
+  portable SPSS file names none, and is read as Windows-1252 when this is omitted.
 - na_values: Values read as missing besides the empty cell, `NA` and `.`, as numbers or text:
   `na_values: [-99, -98]`. A code given as a number is matched as that number, to its last
   digit, and `-99` also names a cell written `-99.0`. A code and a cell that are both written
@@ -359,7 +376,11 @@ It leaves a month, a quarter or a week of a year, and a `YMDHMS` or an `MTIME` t
 seconds SPSS counts, where each is a Period, a Date, a DateTime or a Duration here. `haven`
 keeps a value declared missing when asked with `user_na = TRUE`. Here it is `NA`, and
 `missing_codes` says what was declared. `haven` 2.5.5 does not open a file in a code page of
-Windows whose variables have names beyond ASCII, which is read here.
+Windows whose variables have names beyond ASCII, which is read here. A portable file is read
+in R with `haven::read_por` or with `foreign::read.spss`. `haven` gives a letter beyond ASCII
+as the mark of a character it could not read, and `foreign` cuts the text at that letter. Here
+the text is read as Windows-1252. `foreign` gives every date and time as the seconds SPSS
+counts, and leaves a text that is declared missing as it is, where it is `NA` here.
 
 A JSON file is read in R with
 `jsonlite::fromJSON(path, flatten = TRUE)`, and JSON Lines with `jsonlite::stream_in`. Both

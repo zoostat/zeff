@@ -2961,6 +2961,92 @@ fn spss_cases() -> Vec<Line> {
     lines
 }
 
+/// SPSS portable files read (release 0.12.0, step 8c; Language Reference, sections 4.3 and
+/// 6.1): files laid out character by character, with lines whole and cut, in ASCII, in EBCDIC
+/// and with letters of Windows-1252, and a file of numbers at the edge of what a double holds,
+/// each saved as an Arrow file, whose bytes hold every value, type, label and missing code
+/// read. The notes of each import are in the standard error. The four targets prove the bytes
+/// identical, which holds the reading of each number from its digits in base 30 to one form.
+fn spss_portable_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/x/zeff.toml",
+        format!(
+            "[project]\nname = \"x\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    let project = match Project::open(&fs, Path::new("/x")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("spss/portable", "the project did not open")],
+    };
+    let given: [(&str, &[u8]); 7] = [
+        (
+            "built.por",
+            include_bytes!("../../../tests/reference/por/built.por"),
+        ),
+        (
+            "built_cut.por",
+            include_bytes!("../../../tests/reference/por/built_cut.por"),
+        ),
+        (
+            "built_ebcdic.por",
+            include_bytes!("../../../tests/reference/por/built_ebcdic.por"),
+        ),
+        (
+            "built_1252.por",
+            include_bytes!("../../../tests/reference/por/built_1252.por"),
+        ),
+        (
+            "built_newer.por",
+            include_bytes!("../../../tests/reference/por/built_newer.por"),
+        ),
+        (
+            "built_notes.por",
+            include_bytes!("../../../tests/reference/por/built_notes.por"),
+        ),
+        (
+            "numbers.por",
+            include_bytes!("../../../tests/reference/por/numbers.por"),
+        ),
+    ];
+    let mut read = String::new();
+    for (name, contents) in given {
+        fs.add_file(format!("/x/data/{name}"), contents);
+        let stem = name.split('.').next().unwrap_or(name);
+        read.push_str(&format!(
+            "import(\"data/{name}\").save(\"por_{stem}.arrow\")\n"
+        ));
+    }
+    read.push_str(
+        "import(\"data/built_1252.por\", encoding: \"windows-1251\").save(\"por_1251_named.arrow\")\n",
+    );
+    read.push_str(
+        "import(\"data/built_notes.por\", names: snake).save(\"por_notes_snake.arrow\")\n",
+    );
+    let back = run_script(&fs, &project, "scripts/main.zeff", &read);
+    let file = |name: &str| {
+        zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{name}")))
+            .unwrap_or_else(|_| b"(not written)".to_vec())
+    };
+    let mut lines = vec![
+        text("spss/portable/stdout", &back.output.stdout),
+        text("spss/portable/stderr", &back.output.stderr),
+    ];
+    for line in read.lines() {
+        if let Some(name) = line
+            .rsplit_once("save(\"")
+            .and_then(|(_, rest)| rest.strip_suffix("\")"))
+        {
+            lines.push(bytes(&format!("spss/portable/{name}"), &file(name)));
+        }
+    }
+    lines
+}
+
 /// Excel workbooks written (release 0.11.0, step 21; Language Reference, section 6.1,
 /// "Saving"): a frame of every computable type with the values a workbook holds otherwise
 /// (an infinity, a day before 1900, a datetime with microseconds), the same with its codes, the
@@ -5668,6 +5754,7 @@ fn all_cases_before_the_suite() -> Vec<Line> {
     lines.extend(stata_cases());
     lines.extend(json_cases());
     lines.extend(spss_cases());
+    lines.extend(spss_portable_cases());
     lines.extend(fixed_cases());
     lines.extend(packed_cases());
     lines.extend(result_cases());

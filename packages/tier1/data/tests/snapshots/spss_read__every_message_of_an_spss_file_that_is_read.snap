@@ -310,7 +310,7 @@ error[Z0612]: `data/ebcdic.sav` is an SPSS file written in EBCDIC, which `import
  --> scripts/main.zeff:1:1
   |
 1 | import("data/ebcdic.sav")
-  | ^^^^^^ a system file of a kind that is not read
+  | ^^^^^^ an SPSS file of a kind that is not read
   |
   = help: write the file again from the program that made it, as a system file of today or as delimited text, and import that
 
@@ -393,9 +393,9 @@ error[Z0612]: `data/text.sav` is not an SPSS file
  --> scripts/main.zeff:1:1
   |
 1 | import("data/text.sav")
-  | ^^^^^^ it does not begin as an SPSS system file does
+  | ^^^^^^ it begins neither as an SPSS system file nor as a portable file does
   |
-  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`, and a portable file, `.por`, by SPSS or by PSPP
 
 import("data/nothing.sav")
 ---

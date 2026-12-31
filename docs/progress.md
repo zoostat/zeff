@@ -137,3 +137,15 @@ Step 4b (#299): completion after a dot offers a name bound further down the meth
 **Open.** The fuzz target runs for three hours on the mended code; step 8b is ticked when it ends without a find. The Parquet run of step 7b is read when it ends.
 
 **Next.** Step 8c, `[engine]` (model 1 · high): SPSS portable files, `.por`.
+
+## 1 January 2027, release 0.12.0, step 8c: SPSS portable files
+
+**Done.** `import("data/survey.por")` reads an SPSS portable file, the older format written as text in lines of 80 characters with its numbers in base 30, into the same table as a system file: names, labels, print formats, value labels, the values declared missing, dates and notes. A file is known by its mark whatever its name. Each number is the double nearest to what the file writes, by whole-number arithmetic; on a file SPSS itself wrote, `haven` is one unit in the last place away in 20 numbers of 8,360 and `foreign` in 44. A file in EBCDIC is read through the table of characters it carries; one written as ASCII is read as Windows-1252 or by `encoding:`. The portable format keeps no level of measurement, so no Category is made. `haven` writes no portable file, so the seven test files are laid out by a script and held to what `haven` and `foreign` read from them; the checklist's line is corrected. The three files `foreign` ships were read where they lie, once, and are not copied.
+
+**Green.** The routine: 10 parts in 15.2 minutes beside a fuzz run, 4,481 tests passed, 20 ignored, 512 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,625.9 kB as sent (73 per cent of its limit, 11.9 kB more than at step 8b, which is the portable reader), the readers' file unchanged at 1,908.3 kB, nothing asked of the host. One hundred and forty-four planted faults: 143 caught after twelve new tests, and one that no file can reach. CI of step 8b (2b0c9228) is green in every job. The three-hour fuzz run of the SPSS target on the code of step 8b: 19.4 million runs, nothing found, so 8b is ticked.
+
+**Open.** 7b: the Parquet run on the code of step 7e ended after 28.9 million runs with nothing found (one input marked slow is the fuzz build's own cost on a Brotli page; the engine as released refuses the file in 0.06 seconds); the nightly run of 1 January is still to be read. The fuzz target of SPSS files, rebuilt with the portable reader and its seeds, runs for an evening.
+
+**For the owner.** Question 9 stands (the patch 0.11.1 would carry steps 7a, 7c, 7d and 7e). #485 is yours to change.
+
+**Next.** Step 9, `[engine]` (model 1 · high): the SAS reader, `.sas7bdat` and `.xpt`.

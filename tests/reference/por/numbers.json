@@ -1,0 +1,6425 @@
+{
+"reference": {
+"software": "Python fractions module (standard library): the double nearest to each number written in base 30, a tie to the even one, by exact arithmetic",
+"python": "3.14.8",
+"note": "each double as its 64 bits in hexadecimal; `beyond` where the number is beyond what a double holds"
+},
+"numbers": [
+{
+"text": "0",
+"double": "0000000000000000"
+},
+{
+"text": "-0",
+"double": "8000000000000000"
+},
+{
+"text": "1",
+"double": "3ff0000000000000"
+},
+{
+"text": "T",
+"double": "403d000000000000"
+},
+{
+"text": "10",
+"double": "403e000000000000"
+},
+{
+"text": "-9",
+"double": "c022000000000000"
+},
+{
+"text": ".F",
+"double": "3fe0000000000000"
+},
+{
+"text": "-.F",
+"double": "bfe0000000000000"
+},
+{
+"text": "1.F",
+"double": "3ff8000000000000"
+},
+{
+"text": "2B.5",
+"double": "4051caaaaaaaaaab"
+},
+{
+"text": ".A",
+"double": "3fd5555555555555"
+},
+{
+"text": ".3",
+"double": "3fb999999999999a"
+},
+{
+"text": "1+5",
+"double": "41772c9e00000000"
+},
+{
+"text": "5+2",
+"double": "40b1940000000000"
+},
+{
+"text": "1-1",
+"double": "3fa1111111111111"
+},
+{
+"text": "3-1",
+"double": "3fb999999999999a"
+},
+{
+"text": "1F.O",
+"double": "4046e66666666666"
+},
+{
+"text": "S.BBTTTTTTTT",
+"double": "403c6147ae147ae1"
+},
+{
+"text": "A09.NTTTTTTT",
+"double": "40c198e666666666"
+},
+{
+"text": "1Q.DBK3",
+"double": "404c39205bc01a37"
+},
+{
+"text": "4H.SF",
+"double": "40613e6666666666"
+},
+{
+"text": "0.0",
+"double": "0000000000000000"
+},
+{
+"text": "00012.300",
+"double": "40400ccccccccccd"
+},
+{
+"text": "1+0",
+"double": "3ff0000000000000"
+},
+{
+"text": "1-0",
+"double": "3ff0000000000000"
+},
+{
+"text": "0+T",
+"double": "0000000000000000"
+},
+{
+"text": "0-TTT",
+"double": "0000000000000000"
+},
+{
+"text": "F7IBOFTROD1",
+"double": "433fffffffffffff"
+},
+{
+"text": "F7IBOFTROD2",
+"double": "4340000000000000"
+},
+{
+"text": "F7IBOFTROD3",
+"double": "4340000000000000"
+},
+{
+"text": "F7IBOFTROD4",
+"double": "4340000000000001"
+},
+{
+"text": "F7IBOFTROD5",
+"double": "4340000000000002"
+},
+{
+"text": "10F6NJ1TPIQ6",
+"double": "4350000000000000"
+},
+{
+"text": "10F6NJ1TPIQA",
+"double": "4350000000000002"
+},
+{
+"text": "14L9LKMO30O40F",
+"double": "43f0000000000000"
+},
+{
+"text": "14L9LKMO30O40G",
+"double": "43f0000000000000"
+},
+{
+"text": "14L9LKMO30O68O",
+"double": "43f0000000000000"
+},
+{
+"text": "14L9LKMO30O68P",
+"double": "43f0000000000001"
+},
+{
+"text": "1M1THG464G674S",
+"double": "43f8000000000000"
+},
+{
+"text": "3J20OTQSCLCG1364CNLQO",
+"double": "4630000000000000"
+},
+{
+"text": "3J20OTQSCLCG1364CNLQP",
+"double": "4630000000000001"
+},
+{
+"text": "1.00000000001T01IKNJS0AC88BM1SA8QE3KFKI0T68R8RIO7M0S3MF",
+"double": "3ff0000000000000"
+},
+{
+"text": "1.00000000005R04Q2ATO116OP565P0QJCB1H1O2RIQLQMQCN62OB7F",
+"double": "3ff0000000000002"
+},
+{
+"text": "A9E17IR6IFL31DNPGTG4LAPP3QHK6L1NH7C4MDI062R8A18S621NF8EGGLOFLA4K42ADA266F0MPHIT393Q79Q1FQB06N88E66H6+3J",
+"double": "7fefffffffffffff"
+},
+{
+"text": "A9E17IR6IFL31DNPGTG4LAPP3QHK6L1NH7C4MDI062R8A18S621NF8EGGLOFLA4K42ADA266F0MPHIT393Q79Q1FQB06N88E66H7+3J",
+"double": "7fefffffffffffff"
+},
+{
+"text": "A9E17IR6IFLD5NBDLG1BF22DFG9LNLHE7837RKF9M7C6HQ53FOS1BQBFEK1JD85Q8K9MK1OM8MEJDPFGIJ4ITLC3QIT9E4MLATP9+3J",
+"double": "7fefffffffffffff"
+},
+{
+"text": "A9E17IR6IFLD5NBDLG1BF22DFG9LNLHE7837RKF9M7C6HQ53FOS1BQBFEK1JD85Q8K9MK1OM8MEJDPFGIJ4ITLC3QIT9E4MLATPA+3J",
+"double": "beyond"
+},
+{
+"text": "A9E17IR6IFLNA2T1Q2GI8N91R61NAM34R8OB2RCJ8BR4PL18PHO98E8ECI8N5672D89201D82E6DA21TS4D0JGMLQQSC516SFN3B+3J",
+"double": "beyond"
+},
+{
+"text": "A9E17IR6IFLNA2T1Q2GI8N91R61NAM34R8OB2RCJ8BR4PL18PHO98E8ECI8N5672D89201D82E6DA21TS4D0JGMLQQSC516SFN3C+3J",
+"double": "beyond"
+},
+{
+"text": "1+6T",
+"double": "beyond"
+},
+{
+"text": "1+6S",
+"double": "7fb8d11854a93bef"
+},
+{
+"text": "T+6S",
+"double": "beyond"
+},
+{
+"text": "1+70",
+"double": "beyond"
+},
+{
+"text": "1+TT",
+"double": "beyond"
+},
+{
+"text": "1-7B",
+"double": "0000000000000000"
+},
+{
+"text": "1-79",
+"double": "0000000000000001"
+},
+{
+"text": "1-7A",
+"double": "0000000000000000"
+},
+{
+"text": "8-7A",
+"double": "0000000000000000"
+},
+{
+"text": "1-70",
+"double": "00000bbca30941da"
+},
+{
+"text": "1-6T",
+"double": "0001601b1b15b781"
+},
+{
+"text": "1-TT",
+"double": "0000000000000000"
+},
+{
+"text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"double": "5e99cbb4039ce341"
+},
+{
+"text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT-B0",
+"double": "0000000000000000"
+},
+{
+"text": ".TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+"double": "3ff0000000000000"
+},
+{
+"text": "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+"double": "5e4b83f3370dbf34"
+},
+{
+"text": "15.2JE3",
+"double": "40418b4d6a161e4f"
+},
+{
+"text": "1A.62A6",
+"double": "404419eecbfb15b5"
+},
+{
+"text": "1A.R0LI",
+"double": "4044734d6a161e4f"
+},
+{
+"text": "1G.BL2L",
+"double": "404731eecbfb15b5"
+},
+{
+"text": "1H.5D7O",
+"double": "404797381d7dbf48"
+},
+{
+"text": "1I.PBC",
+"double": "40486c49ba5e353f"
+},
+{
+"text": "1J.ONEL",
+"double": "4048e9bda5119ce0"
+},
+{
+"text": "1M.L",
+"double": "404a59999999999a"
+},
+{
+"text": "1M.LMSF",
+"double": "404a5cdd2f1a9fbe"
+},
+{
+"text": "1Q.98DO",
+"double": "404c279a6b50b0f2"
+},
+{
+"text": "2.FR",
+"double": "40043d70a3d70a3d"
+},
+{
+"text": "2.KC",
+"double": "400570a3d70a3d71"
+},
+{
+"text": "2.OI",
+"double": "40068f5c28f5c28f"
+},
+{
+"text": "2.T3",
+"double": "4007c28f5c28f5c3"
+},
+{
+"text": "22.017O",
+"double": "404f002de00d1b71"
+},
+{
+"text": "22.HB5L",
+"double": "404f4a1ff2e48e8a"
+},
+{
+"text": "22.JA9I",
+"double": "404f5288ce703afb"
+},
+{
+"text": "27.R669",
+"double": "4050fa0aa64c2f83"
+},
+{
+"text": "2B.QNQC",
+"double": "4051f92a30553261"
+},
+{
+"text": "3.FR",
+"double": "400c3d70a3d70a3d"
+},
+{
+"text": "3.KC",
+"double": "400d70a3d70a3d71"
+},
+{
+"text": "3.L",
+"double": "400d99999999999a"
+},
+{
+"text": "3.LI",
+"double": "400dc28f5c28f5c3"
+},
+{
+"text": "3.NC",
+"double": "400e3d70a3d70a3d"
+},
+{
+"text": "3.OI",
+"double": "400e8f5c28f5c28f"
+},
+{
+"text": "3.T3",
+"double": "400fc28f5c28f5c3"
+},
+{
+"text": "3F.C",
+"double": "405a59999999999a"
+},
+{
+"text": "40.R",
+"double": "405e39999999999a"
+},
+{
+"text": "5F.PETTTTTTT",
+"double": "4064bb3333333331"
+},
+{
+"text": "70.O",
+"double": "406a59999999999a"
+},
+{
+"text": "A09.NTTTTTTT",
+"double": "40c198e666666666"
+},
+{
+"text": "AS.I00000001",
+"double": "407489999999999a"
+},
+{
+"text": "BGG.NTTTTTTT",
+"double": "40c44e6666666666"
+},
+{
+"text": "C86.I0000001",
+"double": "40c5934cccccccce"
+},
+{
+"text": "D.9",
+"double": "402a99999999999a"
+},
+{
+"text": "D.O",
+"double": "402b99999999999a"
+},
+{
+"text": "H.3000000001",
+"double": "403119999999999a"
+},
+{
+"text": "L.I000000001",
+"double": "403599999999999a"
+},
+{
+"text": "Q.AF00000001",
+"double": "403a59999999999a"
+},
+{
+"text": "D6GS0PFHSJ.GP0NBTT53B-50",
+"double": "14ece62411a11b50"
+},
+{
+"text": ".Q",
+"double": "3febbbbbbbbbbbbc"
+},
+{
+"text": "2EJJF7C9OPAAO64BH83ENB4BBG3JH9N27FLRB61209K8OS6LF6C20ST20SP12JBIASJ3C8MM80DEHP1R71J9KJ.3QA4OG1DQ4MPBN+29",
+"double": "6f3f7b3dbc2a13f6"
+},
+{
+"text": "MDLL0E6L7E5OARH5OP618OSFFLL4JEGGDEFOOS8D",
+"double": "4c2cff5a315fd921"
+},
+{
+"text": "-587L.ILBK3QPC0O+6",
+"double": "c2d79bdb1c3f6f36"
+},
+{
+"text": "L9N3EL685KIM.7",
+"double": "4394f88cc10d7deb"
+},
+{
+"text": "TSQ6B81J.Q8TM5A+5I",
+"double": "75e86fa00293b132"
+},
+{
+"text": "NDF9QPD2N0.3M+6",
+"double": "44d1d0403d594af7"
+},
+{
+"text": "JD7Q21ABDLPLCQC4TTIQI7P9H9O6QGGKTG6S2QGJ1PNQ.0M049DI0T0R6SCG5O2NKOSJH9CQ4NOQH92D298OJRJ594L17DPBLOMGL-2",
+"double": "4cc61064b0296b4c"
+},
+{
+"text": "KMCNI1SIF5OF0HQ8G0FG7AEJDO652NN1RSDET5E0DNL4AMK.5P6E555CBAD8K03HIPS3NSII1C12JK2H60852740TJK462O4FOOI9",
+"double": "4e510d36247d72c2"
+},
+{
+"text": "-JPOBGE.9BIAF4J",
+"double": "c1bcc4050a501a56"
+},
+{
+"text": "69TR.APJGCSBA",
+"double": "4104dfaae509cd1f"
+},
+{
+"text": "D8.K",
+"double": "4078eaaaaaaaaaab"
+},
+{
+"text": "GKS4RPR6",
+"double": "425541abe71f0000"
+},
+{
+"text": "-.H5",
+"double": "bfe24fa4fa4fa4fa"
+},
+{
+"text": "GBCHD5M85FDAOF4EGAKGQT.5FPP48MN8JDFR31S3N+1D",
+"double": "53d0da52ad12e1a2"
+},
+{
+"text": ".TR3ONQRS-6J",
+"double": "02e702708a01a335"
+},
+{
+"text": "SLRB77C6IOAPCKPIOH65760IAA.QOANOH32AQO0AG",
+"double": "47e6e45a66ca967f"
+},
+{
+"text": "1RF.23BQ2G51P-B",
+"double": "3d3b69056d4314b8"
+},
+{
+"text": "TGMM84.R73B1K4",
+"double": "41c567fefe743626"
+},
+{
+"text": "-C8RREA2QDTBKA3I3J0N9QIO3R9ND5.NMLRF5923JA",
+"double": "c8c025cbc24b396d"
+},
+{
+"text": "04MR3BE0TPE57I7O68.MS",
+"double": "44fb23684a02deee"
+},
+{
+"text": "2R7CB6NPI41NPIT7G.6QJ+72",
+"double": "beyond"
+},
+{
+"text": "-.8GH+4",
+"double": "c10c2ff000000000"
+},
+{
+"text": ".5-2",
+"double": "3f2845c8a0ce5129"
+},
+{
+"text": "-KP.OIA-97",
+"double": "8000000000000000"
+},
+{
+"text": "-D.-8M",
+"double": "8000000000000000"
+},
+{
+"text": "-FMGIRNP2.OF9QD2A2MQFF",
+"double": "c2540d553025344a"
+},
+{
+"text": "-RL.1BNPPO",
+"double": "c089f85f1b95cf51"
+},
+{
+"text": "M2M7N0BL8HFDO5B54PB5.9Q4P1TC1SHNPRT4QB1J1-1F",
+"double": "383d92f186b0786b"
+},
+{
+"text": "-MG5RS71NRAR.0",
+"double": "c347a48151579cd6"
+},
+{
+"text": "-PNNTR79MOD97MQ.KCH6ARBH5479HINL0846TK257RBQ2OTPTNOMNJDB4OJLCCRJ50KBLH7SHP6FLKEN2SL8PT6FCQP6O9DHBR36ST+3L",
+"double": "e641abed5af112bb"
+},
+{
+"text": "OJ.TEQ-7",
+"double": "3e622a521bf106ed"
+},
+{
+"text": "FQ0NONDGDFMM4C1G2CHHFRPQ3SLD07P2BP8NMHQ5519RB3MK1LDO59HJ.OR4EEI0082R0PSEF8G09L59PBTLOJ8OR3MG789TNSB7J-6",
+"double": "4f357da463c869bb"
+},
+{
+"text": "8LF9.LDROMKMA",
+"double": "410cbafdb94af600"
+},
+{
+"text": "2LJQ7N2QTE.JQ9D",
+"double": "42c85d63dc412e55"
+},
+{
+"text": "NLG80KOM4.M17EF915PRD",
+"double": "42ac4e5ae417b178"
+},
+{
+"text": "QO9NTAGG.LA9S6S0DR828-5P",
+"double": "0cb4ecb18ab27708"
+},
+{
+"text": "-36.K9ES09-0",
+"double": "c0582b5791922f15"
+},
+{
+"text": "SPKTHSTQEL9Q35OJ2S03O7.7AKIBTLGP8CLFIH2L6",
+"double": "46adc3c8e1fa4c89"
+},
+{
+"text": "OT1OI2S2FJD47MRMDP57742CIT6MTNSH8EI96A24NH3.ROQQESN8JBRN34JMEH8DB0ORT3D4LTTMFAK9668B3TSTT9LQ1J28RIABR-6H",
+"double": "10b0d7983db4718c"
+},
+{
+"text": "TGBG7C5L.BI9GK4RQIGEE+2O",
+"double": "5c2549a1826eafb8"
+},
+{
+"text": "-2K.FT93PH",
+"double": "c054221577d82314"
+},
+{
+"text": "S80C5N296BQ8EGG6TOHS15KQCCGF4NEG3FHD5IM7EEE2LJOIQR4EJLA3183DODG2H1QI87F006GIMEP8AA4IFA8G070059E.3HI1H",
+"double": "5d10c7f8d8986cde"
+},
+{
+"text": "IJ.SD98FI+B",
+"double": "43e1350f5383d70a"
+},
+{
+"text": "IRMIDOBMKGRO74A.95A6G+5T",
+"double": "7b63523d147036a9"
+},
+{
+"text": "TO+1",
+"double": "40da310000000000"
+},
+{
+"text": "RCPP5I8ASDPCA3HJ.JM7O+6G",
+"double": "beyond"
+},
+{
+"text": "-N.53",
+"double": "c0372b851eb851ec"
+},
+{
+"text": "-26.BFQ+3",
+"double": "c13b597800000000"
+},
+{
+"text": "T2.S+0",
+"double": "408b477777777777"
+},
+{
+"text": "PLS.1JQ1MFF1HI1",
+"double": "40d69d838bd4933f"
+},
+{
+"text": "AEP.4BBG3E2J5KL-9F",
+"double": "0000000000000000"
+},
+{
+"text": "9R252J3RT3D.-A",
+"double": "4023ce08c5416d21"
+},
+{
+"text": ".DQC6B7S4RG1D5+1",
+"double": "402bc2ae4f5712e1"
+},
+{
+"text": "-PB.5+6A",
+"double": "facd78e09c2384d7"
+},
+{
+"text": "-.0PB8O6HLMFGCKQ1PFE5M-7",
+"double": "bd76ae4c8881d6fd"
+},
+{
+"text": "-85R.",
+"double": "c0bcd10000000000"
+},
+{
+"text": ".2-A",
+"double": "3ca0454be1743b5a"
+},
+{
+"text": "ES",
+"double": "407c000000000000"
+},
+{
+"text": "L64H9",
+"double": "4170616370000000"
+},
+{
+"text": "R5OTD77E3.JG633",
+"double": "42b03a39a77e3ba7"
+},
+{
+"text": "-OP7",
+"double": "c0d5d54000000000"
+},
+{
+"text": "HCSOHKDB.T78",
+"double": "425630e4c4567e62"
+},
+{
+"text": "I01EB.B5B3M7SS-A5",
+"double": "0000000000000000"
+},
+{
+"text": "J8J.",
+"double": "40d0f3c000000000"
+},
+{
+"text": "0I7EJ0I.S2O75",
+"double": "41ba6ebd9eefbb67"
+},
+{
+"text": "13S.F1MTLEP928B",
+"double": "408fd40404f9739d"
+},
+{
+"text": ".RT19DSHR+28",
+"double": "54c7b595461a26b7"
+},
+{
+"text": "L6NM2GMPQ6R26T3LAI5AQ3E3MC.E49C61NBBISI11TEIF9RTJ4D666PS4QP5SBQB9BT7E0D3MASNA4EOKMHFADJQ2NRRTNDLSH755-4",
+"double": "46a5e4f5e95bd142"
+},
+{
+"text": "OON7H57J6QO6LI89CSEH.",
+"double": "460d229d008f855c"
+},
+{
+"text": "J3E02MCM5.2Q",
+"double": "42a6d03151c47231"
+},
+{
+"text": "-E.-H",
+"double": "baf4f82baa42efb6"
+},
+{
+"text": ".K-34",
+"double": "2311f7b120158939"
+},
+{
+"text": "-3KCACL381RR.",
+"double": "c31ee22b3d73d064"
+},
+{
+"text": "-423.",
+"double": "c0ac9e0000000000"
+},
+{
+"text": "LS3JL7SDJ.1CF-8F",
+"double": "0000000000000000"
+},
+{
+"text": "GKCR6M0IIBHC6.ORJ8KN3I18RESBOSINNB37GKICBTPCPCP9TPHHCCOS3P47K847QJ91CM2FNA2KR91S51EL5E9TTF7TT61S4FP38",
+"double": "43dec1ad35009bbd"
+},
+{
+"text": ".L-2D",
+"double": "298375ab2c1655d6"
+},
+{
+"text": "5.HEDE4HJJBR",
+"double": "401654b4dc2eb21b"
+},
+{
+"text": "42GHPT.KCG0C-99",
+"double": "0000000000000000"
+},
+{
+"text": "ND.Q-A",
+"double": "3d74f84f7be1bd3f"
+},
+{
+"text": "MACKN+17",
+"double": "4cc95c786c88e0a9"
+},
+{
+"text": "-3K1L5D6MNS4LT46.E0AR9IE6G1DLOO15CGI1TFDOI-3",
+"double": "c36cdc389a3601a5"
+},
+{
+"text": "-S3EDNC7NIEHHLK7.6O1LE",
+"double": "c486c810bc83a0eb"
+},
+{
+"text": "-CE8O.5+2P",
+"double": "db25d1a5065f578e"
+},
+{
+"text": "P198D8.SKQBRN",
+"double": "41c222f2eb7a6fae"
+},
+{
+"text": "ALK5E.",
+"double": "416090cd80000000"
+},
+{
+"text": "R+53",
+"double": "6f26c577ede2591c"
+},
+{
+"text": "REP3O.+2M",
+"double": "5a9b5a8f8039f6d9"
+},
+{
+"text": "A4GAB5CF5J.0T5-86",
+"double": "0000000000000000"
+},
+{
+"text": "P",
+"double": "4039000000000000"
+},
+{
+"text": "G2CQHF6B58QHE1G3BNGPOC8.RG5L486BQIQG7IHM3",
+"double": "46ef19ca016b5316"
+},
+{
+"text": "1E5CE2MT4PQA.NO",
+"double": "43572bc28fb5dcdb"
+},
+{
+"text": "I",
+"double": "4032000000000000"
+},
+{
+"text": "-5P34QO4P-7",
+"double": "c01758eea87004d4"
+},
+{
+"text": "-0LT5H2S5JH11PKEE.JA09",
+"double": "c481cdca4a478abe"
+},
+{
+"text": "GI",
+"double": "407f200000000000"
+},
+{
+"text": "JBKB4EL.4+3Q",
+"double": "659e3a84a5811481"
+},
+{
+"text": "8KOC2PQ3DH2I1.FA43FFE+1G",
+"double": "51ea592aa30739c4"
+},
+{
+"text": "-FEHD.JJ9JI2D",
+"double": "c119852e9e8468ef"
+},
+{
+"text": "P87",
+"double": "40d636c000000000"
+},
+{
+"text": ".II447",
+"double": "3fe3d84be3bd6e02"
+},
+{
+"text": "-D.LPH5-7",
+"double": "be05918e05a4f355"
+},
+{
+"text": "LT.-2",
+"double": "3fe76e5d4c3b2a19"
+},
+{
+"text": "BB8Q7.F446CBTSF",
+"double": "416193817025aff8"
+},
+{
+"text": "3PBPQF.P26MRD",
+"double": "419648f95f57dd8c"
+},
+{
+"text": "43IP2",
+"double": "4149777000000000"
+},
+{
+"text": "-H022L856IPL.",
+"double": "c341d5871337ec56"
+},
+{
+"text": "AHL346.M7",
+"double": "41aead63657b72ea"
+},
+{
+"text": "JF8580DTN1EKTSQAETJATIQJQO991LIES0NM77CQEOHH5.047O44KOEOJ1TR9QFG3E5FNKQ3TIIJO633I9FGA65DFMQCL6FOQNSQC+2S",
+"double": "68afe73d37cec9ef"
+},
+{
+"text": "RMRHFT56FDKBKNPCANR6BC15MGP11DEBD54RGG2K4DOSE80802R3C.QH36N39IG894IPT18KAB09PMGR44E2JB36RL1STCLBA737G-5",
+"double": "4ea5645b3c8eab4c"
+},
+{
+"text": "-2.EM",
+"double": "c003edcba9876543"
+},
+{
+"text": "FFN.QJC8D",
+"double": "40cb4af1b19b6096"
+},
+{
+"text": "M8DBOH.TPSF64L",
+"double": "41c022df32ff6c8d"
+},
+{
+"text": "JS.3AT1R9",
+"double": "4082b0e5c29528d7"
+},
+{
+"text": "-SSCC0.97DLDDFS1BA902D-4",
+"double": "c03cf275e6129049"
+},
+{
+"text": "6P6L.0G000RGGJ",
+"double": "41068be82468b204"
+},
+{
+"text": "DMH",
+"double": "40c82c8000000000"
+},
+{
+"text": "8BMON7.5S-AJ",
+"double": "0000000000000000"
+},
+{
+"text": "-684.N9F2O7ETH",
+"double": "c0b60cc6f8434527"
+},
+{
+"text": "-65GENERRQGPR85.D0OFF48668M6SOJB0L57NNF6CHNHCNJ688MEEE8N4K11GALEHJGJ5O9IABGJH7HFEH2P69PA9PNI9BCRTEBALC",
+"double": "c41561e29d1cb134"
+},
+{
+"text": ".A",
+"double": "3fd5555555555555"
+},
+{
+"text": "Q1N0.GO5HMORM1QN3ADL6-8R",
+"double": "0000000000000000"
+},
+{
+"text": "K.7+23",
+"double": "5386344f79823b42"
+},
+{
+"text": "2M3NHH9F79H0I6NQ6B5NQRPICHAJ71DEL84FMJGLFQLDO9165K85ELTKP4JEMBQ3D26T.CTLIR66J5IPJRKCOIBOD6EHS47K83R46-L",
+"double": "4e21ffc0adc7302b"
+},
+{
+"text": "-PBMOTDT3J57N.CHR7I3S1",
+"double": "c398f837a3ad24f7"
+},
+{
+"text": "57.",
+"double": "4063a00000000000"
+},
+{
+"text": "-20G",
+"double": "c09c600000000000"
+},
+{
+"text": "C2RG3PJJJQ89095N.DMJG",
+"double": "44c260f6aa2290a8"
+},
+{
+"text": ".4R048-0",
+"double": "3fc4e8477e5acce7"
+},
+{
+"text": "G2.SOPI0Q2F7S9",
+"double": "407e2f600b33f1f4"
+},
+{
+"text": "-DF91C3720.S4",
+"double": "c2a01f98994f41e0"
+},
+{
+"text": "7AGTGED61IT.DIS6GG4CR49NSNQM97CH7N94NLS2E",
+"double": "432ed8f7b400b63b"
+},
+{
+"text": "5HN1SIL.071LDCH0S3QR0-8N",
+"double": "0000000000000000"
+},
+{
+"text": "3J02P7P0RFAK47TJJ4ES50PCI53JFD65R5T0BL0B3A31GKBG2MSG.FSAC9B66SPJC99TEDFFR5IBK9FF3I1ESKEG8HL04PBB467QJ-69",
+"double": "15ba2e44372f3ac9"
+},
+{
+"text": "12BCO.1309H18Q",
+"double": "412aae5812c78589"
+},
+{
+"text": "LRK9NEOH7N1.Q9",
+"double": "4346febc22c935a4"
+},
+{
+"text": "F",
+"double": "402e000000000000"
+},
+{
+"text": "J.E+B",
+"double": "4393248f0593d480"
+},
+{
+"text": "-ESL1CT90E7.5+8",
+"double": "c563f8ac453bfda4"
+},
+{
+"text": "N.SS2NI98NQS01DDPSJPG-4",
+"double": "3eff05e4e8945694"
+},
+{
+"text": "BLC2.0+14",
+"double": "4b8135599d21aec1"
+},
+{
+"text": "5HBDAN0753B8.-3N",
+"double": "20cf7feaa8857b45"
+},
+{
+"text": "-5BFE6D2SN5I.+53",
+"double": "f2130d19acda3e8a"
+},
+{
+"text": ".KBF7M9NM8H15JG1SC9TO+5",
+"double": "416f7de18a71b675"
+},
+{
+"text": ".0PGB56I9O7NI+24",
+"double": "533de7387edcc4f2"
+},
+{
+"text": "-LKQ94AP4T.5PG9S",
+"double": "c2a9e489a4039264"
+},
+{
+"text": "-R6C5BNLL30RF2OS.IB5H020J5FF30AEMEI20IPFCNGSTCS5H76OFR88641E1T20F7TR5KS9OTFQGQQIPB37C55G747ACMT2AGLPBT-99",
+"double": "8000000000000000"
+},
+{
+"text": "LA1IT5EHJ86-4R",
+"double": "163203e8e3712bdf"
+},
+{
+"text": "S0J4L03CD7FTT8QOI1872E0G7.K2DBJ5L12MPM820",
+"double": "4797d0c0e93c55b5"
+},
+{
+"text": "L2T0E31NAKOQ.JT3N7DQE385CJMO60KG813CSGKC8",
+"double": "4394bf75da4592fc"
+},
+{
+"text": "-C.4G",
+"double": "c0284d5e6f8091a3"
+},
+{
+"text": "L7PEC1HTOTDG6N8E574T5I.OFS21323HSNDKRJ4T5",
+"double": "46a5ee462cd5d62a"
+},
+{
+"text": "7CM35.K6OJAE0KM-1",
+"double": "41087879835ca35e"
+},
+{
+"text": ".A7BMR4JQ0320",
+"double": "3fd5dbe71846861b"
+},
+{
+"text": "KFJF61J73.8D6K",
+"double": "42a87dca1bf5b290"
+},
+{
+"text": "2BHPRI4PRIGCROK55S8K10GB9T9SMO.2I3J0TJMRK+13",
+"double": "530659481f3e6cc0"
+},
+{
+"text": "O.IG7TK9D29K2PG4MF0Q6JJ77CFPE9QPGDD1SE3L2",
+"double": "40389e3a138ec517"
+},
+{
+"text": "-E2BET9QKC.RI57M87IAITTTRFQS5H2QR0PFF1A293-8H",
+"double": "8000000000000000"
+},
+{
+"text": "-O94NECE9BO12A6LQ16K6KFS2R2FI4QRRCPE7J5LCRMBK5ERD6EDGPL0EBN1073Q2IC4DN7L3E6IH7.N8AP55CB1A922O496LEP8RF-9",
+"double": "d4c49aafe0f1b2f3"
+},
+{
+"text": "2A.R74P5F8CA4N8",
+"double": "4051ba1bf7bf619d"
+},
+{
+"text": "5N9RQCN9.",
+"double": "423d6b8a64eb0000"
+},
+{
+"text": "-E9OB2DATM4.L5C23I3614M6POQIK84SD43PITSSD5",
+"double": "c2f007a3563638cb"
+},
+{
+"text": "BAHD3M6DK7RCO.P",
+"double": "43d4eea461f18626"
+},
+{
+"text": "-3M94ET8AK9GS45.PS51IA+25",
+"double": "d7f8f720034e4515"
+},
+{
+"text": "QO.-4H",
+"double": "1685372491790627"
+},
+{
+"text": "OH3T9-2Q",
+"double": "2713140b90f44413"
+},
+{
+"text": "-ON6-3",
+"double": "bfea6cc584aa3629"
+},
+{
+"text": "EG36P07P.8O1+63",
+"double": "7a7202ff1d6b91af"
+},
+{
+"text": "22M.AJEEL8AD+5L",
+"double": "750f0d50ac7b29d9"
+},
+{
+"text": "I.+0",
+"double": "4032000000000000"
+},
+{
+"text": "-ADO5LR898.NN",
+"double": "c298f79da7743b2b"
+},
+{
+"text": "2GDOP49BSE47POGA.ETLRJM3I4Q7JS2ITNNE10S4CI2FK8AC7HPS4SJKHO1IMJ8NJ61SF4SC9N8IEO2METES3BCK14H4D92A11N4S+2S",
+"double": "5f9b1617fd5f298f"
+},
+{
+"text": "Q7E17GOSE5TGNBLD2CMF11AGCF5RI500IQSI97THKR22M503KFMKJOEB.T69FSJ3F837MJ3854DCT15225L2LTN3AIM89KE853954",
+"double": "5118230d440c0189"
+},
+{
+"text": "JEO0QAOF26.50",
+"double": "42f5cf64e35ad9e3"
+},
+{
+"text": ".OI+7",
+"double": "4210b3a7df000000"
+},
+{
+"text": ".1P1QCE4CJGJ+B",
+"double": "430ecdac99794ef8"
+},
+{
+"text": "-QILQKDPTB48LKF4LQB9P0SMLTGPTH5153DPDQ753.GONRTNQJFMQ8LCODAMG01L2FB3TEPREAL341D5HEPLRMTJK59RCI9TCPM4JC+6K",
+"double": "beyond"
+},
+{
+"text": "-4-8",
+"double": "bd9ad0326c296b4f"
+},
+{
+"text": "5K0.HG0QHQ10T",
+"double": "40b3ec95a04d8c76"
+},
+{
+"text": "24E5C.ENT9G6SC+7",
+"double": "4360e81cabc78eb7"
+},
+{
+"text": "OMR53OL2TR.BM21+4P",
+"double": "6f73946fcdf90047"
+},
+{
+"text": ".M",
+"double": "3fe7777777777777"
+},
+{
+"text": "782NOLJ0D6GGCPB80E34LJ.98TLDQI803G2CCT66N",
+"double": "468dfe8506279c37"
+},
+{
+"text": "TDODQ.",
+"double": "4176c1ee80000000"
+},
+{
+"text": "-TML",
+"double": "c0da274000000000"
+},
+{
+"text": ".S+8",
+"double": "4261d27002400000"
+},
+{
+"text": "E1",
+"double": "407a500000000000"
+},
+{
+"text": ".MR",
+"double": "3fe86d3a06d3a06d"
+},
+{
+"text": "EA4LK.Q60RB5DE0E59HR8-A",
+"double": "3e551e8746fc0e8a"
+},
+{
+"text": "ACD",
+"double": "40c24e8000000000"
+},
+{
+"text": "GJ6QHS9.J4ALI6+8",
+"double": "447af79ea3a6062e"
+},
+{
+"text": "-67M.BCHEC4RKB",
+"double": "c0b60061721be320"
+},
+{
+"text": "F.PJHGR7GM8D-AJ",
+"double": "0000000000000000"
+},
+{
+"text": "C9.GO9+4C",
+"double": "68f2e2bf44d8dbe7"
+},
+{
+"text": "8FHF4TG.20GPCH",
+"double": "41f722f72be1139f"
+},
+{
+"text": "S.QC6QRFS",
+"double": "403ce1586be2dcf9"
+},
+{
+"text": "TOKF414AJ0IRJG.",
+"double": "4439c67e0c4cce4c"
+},
+{
+"text": "61F.",
+"double": "40b5450000000000"
+},
+{
+"text": "EHA5M-8L",
+"double": "0000000000000000"
+},
+{
+"text": "-S.",
+"double": "c03c000000000000"
+},
+{
+"text": "817M0.",
+"double": "4158d94a00000000"
+},
+{
+"text": "-S6K76.-E",
+"double": "bd2ae7fd796b005f"
+},
+{
+"text": "45.I-A",
+"double": "3d4def7e9bccd933"
+},
+{
+"text": "BBBQ.C-A",
+"double": "3e01e0f8b173fe6d"
+},
+{
+"text": "LCFOI.8JN9BHCB-3H",
+"double": "20a01f53c349a342"
+},
+{
+"text": "3DHSS.COAOMTTF",
+"double": "4145573836aa26cc"
+},
+{
+"text": "IK3K.F8LQPD6G",
+"double": "411ec4ba09eebf64"
+},
+{
+"text": "QK+65",
+"double": "794562e5e4c73d53"
+},
+{
+"text": "-7.-B1",
+"double": "8000000000000000"
+},
+{
+"text": "-AHIA6HE40.KN53-6A",
+"double": "8854651b172fde9f"
+},
+{
+"text": "J.2",
+"double": "4033111111111111"
+},
+{
+"text": "FN557CDJMR.LB+2D",
+"double": "5954503bbe47ad20"
+},
+{
+"text": "-F09CPKDE4NA9R4LQ.NC0NBH6H7PNEG4B653EB1RDG-8R",
+"double": "8000000000000000"
+},
+{
+"text": "6TGN3.DKM299",
+"double": "4155957b5d353808"
+},
+{
+"text": "DQCF49OJ6SC2C.+5H",
+"double": "77117d4aa818dc29"
+},
+{
+"text": "ELISP2.507G8G-6A",
+"double": "07713560e27e0f2c"
+},
+{
+"text": "EMN.MQG4B+1N",
+"double": "510b24f163795490"
+},
+{
+"text": "22.HOKR7KHNB8-4H",
+"double": "164a6d52fdc67f08"
+},
+{
+"text": "PBTHT5.IB-2",
+"double": "4124edb7f22045be"
+},
+{
+"text": "D7988TD.MR3GS6",
+"double": "4201fbadc21e1b94"
+},
+{
+"text": "SK7.-5A",
+"double": "0fc7794afa9a1f3a"
+},
+{
+"text": "1M6QBA8KSC.E9I545JJHDKJBR411QHQQFBC7DLBAG+15",
+"double": "4d7a0c352abc659c"
+},
+{
+"text": "9EP24.NCM8G3",
+"double": "415d565131f90ae8"
+},
+{
+"text": "7ICB12N.5P1ODD+3C",
+"double": "613d4c993f405a2b"
+},
+{
+"text": "7C.",
+"double": "406bc00000000000"
+},
+{
+"text": "-ODR233M5E7JDR7P81G3OP7604CSSB1N9CN.HECAE2E4SER8CEC966KH97FSFSTFAIGI48F8DDQFEGD1E3O4EIO9JN6R0JQBK5DIRP-6",
+"double": "c88121b9b3ba8e6a"
+},
+{
+"text": "-NHF8J94TB2LN.",
+"double": "c39730f921810017"
+},
+{
+"text": "-BF6CLB10D9OC6Q26QSLTG47JO4NHQGNJM0NMCSSBBN2MTLRDG2KNLER9L.F2JC4064TFFELIEI5IP3BD2SQQ21GGJNG5KFLPOIL1B",
+"double": "d153d70184a33434"
+},
+{
+"text": "II31R4T9.D9A4HFI102KK-A",
+"double": "3f4693e05be1d575"
+},
+{
+"text": "-5.I",
+"double": "c016666666666666"
+},
+{
+"text": "4FLSTB8C.6D8O",
+"double": "423709ce752036fb"
+},
+{
+"text": "-PFH3.E",
+"double": "c12506eaeeeeeeef"
+},
+{
+"text": "0LG.RKCDG48TO2SQ20153",
+"double": "40843761a7d2fa7d"
+},
+{
+"text": "6OKNF.-6E",
+"double": "05d606f4fe98c1bc"
+},
+{
+"text": "-B9.63A+3",
+"double": "c16177ec80000000"
+},
+{
+"text": "-89RHR5F263O.F",
+"double": "c33179f64988f60a"
+},
+{
+"text": "D2EBRNEPRLBCT81Q1B41MC7OR3GBOP3IQR.KO5CTS",
+"double": "4a48e18aef6c8430"
+},
+{
+"text": "-9.5",
+"double": "c022555555555555"
+},
+{
+"text": "HQ9RB8AEET31JJ2HQK7031B22T6PNM2M9PAAON590HP62GM1K5E49JC83CP78T1N8J65IDE3FA4O.RBR0922LEITSLJQD6R4ICCQ2",
+"double": "573216468bb63998"
+},
+{
+"text": "I.",
+"double": "4032000000000000"
+},
+{
+"text": "MJ.LB6",
+"double": "40853db31612a8d9"
+},
+{
+"text": ".0A-6R",
+"double": "000dc10f0ed92b07"
+},
+{
+"text": "8",
+"double": "4020000000000000"
+},
+{
+"text": "-K.GCG8+6H",
+"double": "fca03459bcf115e4"
+},
+{
+"text": "H8.JLF+B",
+"double": "43dfe074d6472e68"
+},
+{
+"text": "D55E0O.KI2GKH6+64",
+"double": "7a2168d7ba0c32d4"
+},
+{
+"text": "-.G-2",
+"double": "bf436b06e70b7421"
+},
+{
+"text": "GEIENIEFFGHF8RK35TEGIOOARHRTS22FE7EEE4JO2D987OBKTKJSETCO5ML2H61RBF3PN19R3F27AM1BGJ7Q29.4584K1598DGNTT",
+"double": "5a417f0c444ea54e"
+},
+{
+"text": "2T",
+"double": "4056400000000000"
+},
+{
+"text": "-8CK7GGR4738TG7K4L2KOPI6M8.QB971T60LRDSTNO-9C",
+"double": "8000000000000000"
+},
+{
+"text": "-OLEKEHACF.2GPM1",
+"double": "c2ad7f566699ee2c"
+},
+{
+"text": "D.+1Q",
+"double": "515669ec78873c9d"
+},
+{
+"text": "70G.ISIEP+4K",
+"double": "6ba813e160591af3"
+},
+{
+"text": "-3K.7OS155",
+"double": "c05b90b4dac22f98"
+},
+{
+"text": "-.6",
+"double": "bfc999999999999a"
+},
+{
+"text": "T.",
+"double": "403d000000000000"
+},
+{
+"text": "498M1",
+"double": "414aa21680000000"
+},
+{
+"text": "3IE.-2",
+"double": "400ceca8641fdb97"
+},
+{
+"text": "-R8A.KS",
+"double": "c0d7f9aca8641fdc"
+},
+{
+"text": "-O.",
+"double": "c038000000000000"
+},
+{
+"text": "2RHD2F.R9LPH640+2G",
+"double": "58e00acb63e20d7c"
+},
+{
+"text": "IE7",
+"double": "40d03cc000000000"
+},
+{
+"text": "73H.1O4175GLQFOMSD34T-5I",
+"double": "0d3388657ba5da21"
+},
+{
+"text": "A6FDTNKARBH6P.",
+"double": "43d2d6a8a02345d3"
+},
+{
+"text": "7LQJ3M.I0-7",
+"double": "3f8196d116352ef9"
+},
+{
+"text": "1.2O+2I",
+"double": "57dd2a69f57be1f6"
+},
+{
+"text": "E+2K",
+"double": "58b483d2ae1e493b"
+},
+{
+"text": "GIFF7.LGMQ3E5P+2",
+"double": "420690631ed6194b"
+},
+{
+"text": "H55CQC669NAG.B0+3N",
+"double": "663787e2d73d6c9f"
+},
+{
+"text": "7OI51IJFOJ26PSJ0.D2Q933422520NMQ94I80NS1G9MLEEBTSA2Q7RJ8GOEGQ825KHJKJ3LQEPK4GHSSSH37B8GMLFLSHBF0I7QF8",
+"double": "44b7c2fa5f46e3a4"
+},
+{
+"text": "-MTA8J28S57SJ.L+1T",
+"double": "d5b00ce1097a88e7"
+},
+{
+"text": ".LH9QS",
+"double": "3fe704240de2a126"
+},
+{
+"text": "D20AJ4.4OD6RCAI-9S",
+"double": "0000000000000000"
+},
+{
+"text": "585BAJ5ETR23HC9A.R4OP0JIKDKETIBRKI6G377ICSE0K57INT4MB8BQ0NOI1KD5HLKD2LK0H4QEKL6500HDNNGEEPJLM2N8377BS-4B",
+"double": "1c825e841e21b848"
+},
+{
+"text": "6L4H98OHNIIGOA7K9F.IF-7D",
+"double": "00ee65496d2e76db"
+},
+{
+"text": "-.CAFB479OHRSTI777EFHBT4K16AFSKKO10OB73GH1-2",
+"double": "bf3dfa477f2a250b"
+},
+{
+"text": "S93TA9H3CM3ES.EA77OR0+7",
+"double": "46109bdaf4193f0e"
+},
+{
+"text": ".G0BI8+5",
+"double": "4168bd3a00000000"
+},
+{
+"text": "CN.",
+"double": "4077f00000000000"
+},
+{
+"text": "KP3AFPTF2DCP7.-AF",
+"double": "0000000000000000"
+},
+{
+"text": "1B3J.S892RD5J+20",
+"double": "5348117aa87d3c83"
+},
+{
+"text": "RB6QKGD9J.1HP10",
+"double": "42b055b4d9e7550e"
+},
+{
+"text": "-4.7PNHPGP+4S",
+"double": "ed73da89fc3cdb14"
+},
+{
+"text": "A5Q1.DCR478ECA0",
+"double": "4110cd45ca6a80f7"
+},
+{
+"text": "S0KO5PRTCQSNEB.4QSKP1-3",
+"double": "434d64df89d5c6e0"
+},
+{
+"text": "KO2K.PGMTSIPR4",
+"double": "41212421b4347b6a"
+},
+{
+"text": "N5",
+"double": "4085b80000000000"
+},
+{
+"text": "-JPELC3NK4.C0+3",
+"double": "c39384fab0defef1"
+},
+{
+"text": "0H.",
+"double": "4031000000000000"
+},
+{
+"text": "AF0PPR1DCP.5OH3",
+"double": "42e77f7b24e5cfa6"
+},
+{
+"text": "-6HH2LPLQH.CC6FCH6EDC5LOIM3DEQ8TM12IL8DN17-1G",
+"double": "b47320541cb9c295"
+},
+{
+"text": "0EQ5F9CN.E3M9",
+"double": "420431fe7ddbc440"
+},
+{
+"text": "69LF7C932H31L7TO.AFB2JA6PQIDT6M8P8I7KM6HJ+6B",
+"double": "7f4651f75ccf4140"
+},
+{
+"text": "EO51J.9B7B1QI",
+"double": "4166dfbca9fff5ce"
+},
+{
+"text": "HQK4SRH3RIKD3E3S83QIOODR7QB2I88O92A2D1KOTDA73OT912JM16659P73LN8O1ESH0GMTAA38FA99L9OO.3Q1TDS3EJP1THR2C-5E",
+"double": "275a0b36f3290722"
+},
+{
+"text": ".9",
+"double": "3fd3333333333333"
+},
+{
+"text": "8.L85PI43+4E",
+"double": "693908ea34f5c2b2"
+},
+{
+"text": "5MO8N6F9PBMK1.-7",
+"double": "41a0afb9b10599fc"
+},
+{
+"text": "2KDFT6ERCK6B0RJBMDCCS6DJS2C48NA5MRIH4114P9THC1PF6G5FS6GGOIQI95O7HD7DL4JK6TC9.PAIQR175MQEN7OCA9C7N2K2R",
+"double": "5705b46f851a0e2e"
+},
+{
+"text": "M.",
+"double": "4036000000000000"
+},
+{
+"text": ".0+62",
+"double": "0000000000000000"
+},
+{
+"text": "-CFD8KO90LG2R",
+"double": "c3889cf5d87637f2"
+},
+{
+"text": ".8AHRDN461ED",
+"double": "3fd1d1fb7d5a008f"
+},
+{
+"text": "6OQQ8DKTS7R9CC04MFAF0D8CJ0927ORS3GHPCNT0QAQBI01TJC552QQ93GJ8ELIK12.R0CFKTLTA9H5K777MPM4AM01BMOSQ3H8SG-27",
+"double": "3f7f155dc6c661f2"
+},
+{
+"text": "GA9G067E6ISKO9ILGT4AME91MISQMOOAPJD19PS6S4HO3HRQ88FIGP82J02CEC17KGQ8EMIC749BC5DTB4H269.1NAHNA6KTSEHHL-5",
+"double": "58b7f319ba1345fa"
+},
+{
+"text": "J5RCRMD7FQA-B",
+"double": "3fe47a19ba0ccb2a"
+},
+{
+"text": ".402",
+"double": "3fc1137e71edf280"
+},
+{
+"text": "ISLCB.07LL3M78HBLO0GR+5",
+"double": "42f535cd10403b5c"
+},
+{
+"text": "RKJKOSMN499.S",
+"double": "434d0b089125bce8"
+},
+{
+"text": "L9.2KR+D",
+"double": "448142d7ae217e7a"
+},
+{
+"text": "Q.",
+"double": "403a000000000000"
+},
+{
+"text": "3T+A",
+"double": "436f3494fb108b80"
+},
+{
+"text": "-KJC8HSBKS.89BJH",
+"double": "c2a8a4131567a08e"
+},
+{
+"text": "-G.KH",
+"double": "c030af8091a2b3c5"
+},
+{
+"text": "C1.",
+"double": "4076900000000000"
+},
+{
+"text": "2HKM3TM95GOGST7NEC0EQR0IL00LDJ0H4QMDD.F1M",
+"double": "4b103ba116394557"
+},
+{
+"text": "-TICNP",
+"double": "c176e053b0000000"
+},
+{
+"text": "-.26EJI-7J",
+"double": "8000000000000000"
+},
+{
+"text": "IJ4H4FP.4A21",
+"double": "42094efa8a1927fa"
+},
+{
+"text": "RDIL81TEQB6D35QDQ4OF4EGO3EI28E51G.QNN8TSJ-5M",
+"double": "154c226d555d7dfe"
+},
+{
+"text": "5GRP.5I0LECR",
+"double": "410256d97e58ff50"
+},
+{
+"text": "LT37PFJC7F3+74",
+"double": "beyond"
+},
+{
+"text": "-CHEB8R6S4JRBKT",
+"double": "c425bffd195746a5"
+},
+{
+"text": "P.KQ",
+"double": "4039b20fedcba987"
+},
+{
+"text": "61.KGKN986N1GP4C0CGHOICK0BRKOFL5NKA8LALI4+3N",
+"double": "630fa5482f60c3b9"
+},
+{
+"text": "-I1PG0HIGPB8J4JQTC2II5SEB7HREI776T553TI2CBCDLBKKKR80378NDEQOKT6B5Q93EOMEJHTQ70HSIE1TSE3SBTR0L.DIGSJ95R",
+"double": "dc1a06c512b1355a"
+},
+{
+"text": "J8T.",
+"double": "40d0f64000000000"
+},
+{
+"text": "E3ALQJQ.I96M6-7Q",
+"double": "0000000000000000"
+},
+{
+"text": "R4NJT06NK2C.",
+"double": "434c7d0170c448c0"
+},
+{
+"text": "-APN.HQNP6",
+"double": "c0c316cc5818ed8e"
+},
+{
+"text": "EELQR9O8O211.F",
+"double": "438c7ff4f1acfaa5"
+},
+{
+"text": "Q7NRTE.7J+3J",
+"double": "633126f44d468e3e"
+},
+{
+"text": "-.7+H",
+"double": "c503f0adc1858e92"
+},
+{
+"text": ".ON",
+"double": "3fea6af37c048d16"
+},
+{
+"text": "-A4J.+8",
+"double": "c3354d6b555e3300"
+},
+{
+"text": "0.0QF1",
+"double": "3f9e2702117755cf"
+},
+{
+"text": "CKM0Q2C.0NIPQ",
+"double": "42013b9f6c8035c5"
+},
+{
+"text": "A3LCD709CTIIT3MSMD3HE7S3D1HMC71OD9F4809QAC96GSI53CB9DT21CI50FJAI15M1GO8QMTAKNGNP7FG1MFFOGMFPQ47MHBK1.",
+"double": "5e8168f800a3e2d6"
+},
+{
+"text": "-51S8BARKD.CALF",
+"double": "c2882d8b03398b4c"
+},
+{
+"text": "OPD2JG6LST.O1J",
+"double": "42fbcd0fbf18da9d"
+},
+{
+"text": "PMBPO54S23.ESR+1P",
+"double": "53da7d191499d756"
+},
+{
+"text": "BQ.G00",
+"double": "4076488888888889"
+},
+{
+"text": "-T174.9T52AMP-2K",
+"double": "a8a0547dd3408287"
+},
+{
+"text": "NSAPQ0.7Q4I02C1I9E859-Q",
+"double": "39c736fe87c84840"
+},
+{
+"text": "R.8-94",
+"double": "0000000000000000"
+},
+{
+"text": "I7.OCJ1HK",
+"double": "40811e8326e0e637"
+},
+{
+"text": "OHD6.RS2JTO0I+53",
+"double": "7011150e6984aa40"
+},
+{
+"text": "3KQKOP.GILQIQ+3",
+"double": "4281a53676ed4f1a"
+},
+{
+"text": "15P.",
+"double": "4090cc0000000000"
+},
+{
+"text": "R03GE6JTKISNHMC4G3N.T+T",
+"double": "4ea4ce70ec19e51a"
+},
+{
+"text": ".3",
+"double": "3fb999999999999a"
+},
+{
+"text": "K.",
+"double": "4034000000000000"
+},
+{
+"text": "OIKI1C7KIM8.5",
+"double": "4349d3d4ccfcccba"
+},
+{
+"text": "-BSQHAO7MD4QSHPNJT.E8OPJD8E9GR2GBJIHTT8HI8NJIQA1QCK678N55MTKG40NPIBE51N823QIJ8QB73DLK6RGKNLS0MB2AGAKEI-B",
+"double": "c1b153b198421dad"
+},
+{
+"text": "HD8B4CQ4.8PLR3HM37LKSA8KQDIF9MHBHC2EP2DFT",
+"double": "4256345a346412e5"
+},
+{
+"text": "-1ES1.T13S0E56",
+"double": "c0e3bf3ef93aa76e"
+},
+{
+"text": "EIH.L0ACCBI44G",
+"double": "40c9b2d9a63d0b28"
+},
+{
+"text": ".L",
+"double": "3fe6666666666666"
+},
+{
+"text": "KIJHEGG3S95A",
+"double": "43944757bd8dc56e"
+},
+{
+"text": "G-5O",
+"double": "0ad2647317658ace"
+},
+{
+"text": "5J6.1P",
+"double": "40b3d40fa4fa4fa5"
+},
+{
+"text": "-IR05OLHCP6O.8I0",
+"double": "c343d328342fe220"
+},
+{
+"text": ".1PDEH5T032I55",
+"double": "3faf8b6c29744a07"
+},
+{
+"text": "7DJ.+10",
+"double": "49ee3e962a8fc4dc"
+},
+{
+"text": "M9N.KK-6C",
+"double": "05f204e82c219d5a"
+},
+{
+"text": "ESHB1BNKLI3",
+"double": "433f5e460fe61723"
+},
+{
+"text": "HKO6EL4G.DMIGT",
+"double": "425686215e331d57"
+},
+{
+"text": "L63CCRN.2EP7E",
+"double": "420ccabdde08aa4e"
+},
+{
+"text": "DN.HF090L27GGD74CD0EC",
+"double": "4079d9556103b5b9"
+},
+{
+"text": "PD4932E7O4HT.E-4T",
+"double": "15e6e96a70b818fc"
+},
+{
+"text": "776DSB.MHPA13AM",
+"double": "41a4f966cf819e42"
+},
+{
+"text": "41QS586KL9E",
+"double": "43210c556aeb45e0"
+},
+{
+"text": "-3.AD+6G",
+"double": "fc26879ed3ea6cf0"
+},
+{
+"text": "-PE.LT69KJ",
+"double": "c087e5dc121a7e38"
+},
+{
+"text": "JSL406MHHGH.OH",
+"double": "4344eee10c163527"
+},
+{
+"text": "-948.RKD052RSF+43",
+"double": "e6777dacb98c4d78"
+},
+{
+"text": "3Q",
+"double": "405d000000000000"
+},
+{
+"text": "QM.AKN",
+"double": "408912d9ec2076f0"
+},
+{
+"text": "RQ.B7F-97",
+"double": "0000000000000000"
+},
+{
+"text": "H1FHMGHN9NF+5C",
+"double": "74f0e05dc3d4b39d"
+},
+{
+"text": "2AC5P2P.GMRSH",
+"double": "41d97e7ae463c398"
+},
+{
+"text": "Q4DBLP.KPHA2",
+"double": "41c2efbaa9d8f898"
+},
+{
+"text": "O3211.OOD+4P",
+"double": "6dea508e2b780c77"
+},
+{
+"text": "GC83R74F8CT.-3",
+"double": "4254e3837dbed1fd"
+},
+{
+"text": "K5MLGK8JB0O.1-9",
+"double": "4082ee0eeb130e30"
+},
+{
+"text": "1",
+"double": "3ff0000000000000"
+},
+{
+"text": "J6.22DIP5S2C",
+"double": "4082008e1e3f4b77"
+},
+{
+"text": "8H25KHEHPJ85HRIKRMNM9PJCAFSDP1RGCSSESO496RN1SFOKIICDF8KBI5Q0.A2JNSRTJDR6ONQ0A1GKA5C91HNPE1B2PS9SKAMSM+59",
+"double": "beyond"
+},
+{
+"text": "A.T6CR5C2RRTKS+6",
+"double": "41fdcd4ea6e19031"
+},
+{
+"text": "3DQLN4.8D2DB5",
+"double": "41941034a91ff356"
+},
+{
+"text": ".FP-5Q",
+"double": "09e616ca3115b337"
+},
+{
+"text": "-5.D",
+"double": "c015bbbbbbbbbbbc"
+},
+{
+"text": ".FC",
+"double": "3fe06d3a06d3a06d"
+},
+{
+"text": "6.RBB7O9GMSK6R-5G",
+"double": "0d32f77a80e007c6"
+},
+{
+"text": "F",
+"double": "402e000000000000"
+},
+{
+"text": "ES81IB6NH51.67M",
+"double": "433f58b72ec29f23"
+},
+{
+"text": "H.-12",
+"double": "3660c299aabee723"
+},
+{
+"text": "-C5LM.669O+3R",
+"double": "e4f59fdf6416b2fb"
+},
+{
+"text": "AG4J0DSPB.CD+4O",
+"double": "6ec2f6064c80a6a0"
+},
+{
+"text": "NDPSLM.5L0D7L8NCON73N8R3GOD3LNQR94HR0TF10A14M7OC81JFN96BJ4MBFC5ETL1H5MR68CHJTLJON02O47E98PGK7AF4TMOC2+4A",
+"double": "699f9d343f66e13c"
+},
+{
+"text": "-ENRT.6LLC-90",
+"double": "8000000000000000"
+},
+{
+"text": "-FNSEL+4",
+"double": "c2a2dab592142000"
+},
+{
+"text": "C6",
+"double": "4076e00000000000"
+},
+{
+"text": "-ME3LT.+5A",
+"double": "f282a2dff7e25263"
+},
+{
+"text": "R9GS628J9O7S7431JIQ0GFRL1MRDJCSQ3.RR8C77B+3T",
+"double": "6e8a36f59e49c719"
+},
+{
+"text": ".L6+2",
+"double": "4083e00000000000"
+},
+{
+"text": "JFFLP.",
+"double": "416e275060000000"
+},
+{
+"text": "RDK5NFDFG.KC8Q2-2",
+"double": "4212a402498e12fa"
+},
+{
+"text": "QJ27N3KTPFF329HNK5TPBH81.CAMLD22A802OC11H+3G",
+"double": "67ca6e73c65c34f8"
+},
+{
+"text": "FLKCFIAAE1N5470AIFAL785QMJDR3SAM70QDPSJDF3Q5S5N4BB9ME286GD49RB309MF25Q5OG8M0KBTTRO1J7MRQD74JH1M62.OBP",
+"double": "5da0684a0d244757"
+},
+{
+"text": "-TMPER6KO0OH.+B",
+"double": "c6aeb2c240381157"
+},
+{
+"text": "DN4MJER9KI7B7R.",
+"double": "4427ce462eb734e0"
+},
+{
+"text": "T.RM10LEO",
+"double": "403decaae0579dc1"
+},
+{
+"text": "4HKR565OG46L5HE1MJ8DNC1QHQR63CCHJ9IGS1DLT0A5G3KH2JKN1IOISCFJC.I82F8BNP5CP2J1DMAQGSCGP81L7QM4PF3M9NH0J+2R",
+"double": "6d26ce7ca2f48be4"
+},
+{
+"text": ".E2TRE-1O",
+"double": "2f4eaad6784ae808"
+},
+{
+"text": "-.OTT-2O",
+"double": "a6278e9f9a916782"
+},
+{
+"text": "-64C6M5EJNP0M38558JNPDONED4GM456ERH6ORMDHRRP020EAPSJCKD7L9.3F7TTEJ1NTC3LSEEIOMSEH798KIP7S45DG6C02PCPT2-8Q",
+"double": "80004825404fb0db"
+},
+{
+"text": "-9N+6Q",
+"double": "ffa028921e17b817"
+},
+{
+"text": "-BFMAAIQ4TN0LTN72L.QNN",
+"double": "c5106a2e853a40c5"
+},
+{
+"text": "-.1-89",
+"double": "8000000000000000"
+},
+{
+"text": "4.G37LEH7BDI+I",
+"double": "4596b7c4df98fcbc"
+},
+{
+"text": "20EI.0-B2",
+"double": "0000000000000000"
+},
+{
+"text": "TRB.+4",
+"double": "42144ef53a400000"
+},
+{
+"text": "AGC.-2",
+"double": "402517e4b17e4b18"
+},
+{
+"text": "-88OGHK79Q.JMA-0",
+"double": "c293cbf0a270d2a2"
+},
+{
+"text": "KPG941QNRKH.GQ",
+"double": "4345df1c13d9308f"
+},
+{
+"text": "81.ISP8M0S65-9L",
+"double": "0000000000000000"
+},
+{
+"text": "9.05O1+3G",
+"double": "60a3b786e8e50d27"
+},
+{
+"text": "I.QN7R1MI",
+"double": "4032e47bdb0ab8fe"
+},
+{
+"text": "6",
+"double": "4018000000000000"
+},
+{
+"text": "K.S86G8QL4505",
+"double": "4034f1455b8d5c10"
+},
+{
+"text": "-26S1DN6DDP65JOTKODJC9N2O31L4EAM7GGP3S1TO672DI957IOONQ5Q5G3MD99R679E.PLJJB1DQG6H25TR8BAQ40AG144Q82R3GE+3M",
+"double": "f697fd474f064ad9"
+},
+{
+"text": "4ERQTB.K8PJ3",
+"double": "419a0ebb86b4bdbe"
+},
+{
+"text": "Q.HLNE-6",
+"double": "3e639532a5b1a904"
+},
+{
+"text": "N.OC7A2C2L3560",
+"double": "4037d0486b727744"
+},
+{
+"text": "M3.J",
+"double": "4084bd1111111111"
+},
+{
+"text": "Q8IJJ6HTON7.0-1A",
+"double": "3706c7379e1bf589"
+},
+{
+"text": "R2.400ECA",
+"double": "408961111a650030"
+},
+{
+"text": "3.G3+4",
+"double": "4145db1e00000000"
+},
+{
+"text": "-RM.T-B",
+"double": "bd2a7878885f2df6"
+},
+{
+"text": "1GPLOMIOSJ5GAG6GE88T",
+"double": "45cd5425e23eecf6"
+},
+{
+"text": "QOH.H2",
+"double": "40d7926468acf135"
+},
+{
+"text": "-F.HCC4N372JK+4I",
+"double": "ea814c645aac8409"
+},
+{
+"text": "3.H47OOJOJ0CG",
+"double": "400c923ab1fd3e13"
+},
+{
+"text": "SR3OKFRT",
+"double": "426265c788a86000"
+},
+{
+"text": "E.1",
+"double": "402c111111111111"
+},
+{
+"text": "-JQ0QB.9S7",
+"double": "c16eb1ceea9a9609"
+},
+{
+"text": "EQNKSEPRI7SL0NK1I5DKO6EDQ93R.L7N26TGLCKFF+J",
+"double": "4e487adf1e0d9679"
+},
+{
+"text": "K70.",
+"double": "40d1c88000000000"
+},
+{
+"text": "JK.15JFRALIG4J+5G",
+"double": "736ae17f691b274b"
+},
+{
+"text": "00M3L.CHAASLO1GGQPBF7-8L",
+"double": "0000000000000000"
+},
+{
+"text": "C7.",
+"double": "4076f00000000000"
+},
+{
+"text": "M.HBD5",
+"double": "40369452056927ec"
+},
+{
+"text": "TIPO04F107CLGNTT2M7BI5LR9ESBPGREEK3KQEEM8ISB0FBMR6HIO661I29B4TOLTPOOJNBR3.RDL2CJ6QM0RTDM04H33HBKIM9FS+2O",
+"double": "701496fa26a783e5"
+},
+{
+"text": "-H.T",
+"double": "c031f77777777777"
+},
+{
+"text": "5OH1CR3HIICET1.KC9I2Q",
+"double": "44141debc3b82d6a"
+},
+{
+"text": "NGBMAEBPTI.H-2",
+"double": "425df97e39f2ff30"
+},
+{
+"text": "-6F1BNN3AA4R2Q520278GDJBSCHE4G65NC3FSK7HOGL9QOKL7BMNIJGLQAEONM96BL5I8J1TG2M1KL6F2AQ7P6GH34E6I5TP.176N5",
+"double": "dceee0b91f86b259"
+},
+{
+"text": "TEPEJ.SDGQAD94M-71",
+"double": "00c1d3e0d849b90c"
+},
+{
+"text": "BBK+51",
+"double": "6f1335dd460ce933"
+},
+{
+"text": "16TI1HSGMNT1RAK84GHL739RJ.C3FLHIQA4HIHG4N+12",
+"double": "5121015fe56474de"
+},
+{
+"text": "-4D",
+"double": "c060a00000000000"
+},
+{
+"text": "INK6P8M.5RSKE0TDI4AB3S7SS36KK25LM7371KRGB",
+"double": "4209835fd4d194f3"
+},
+{
+"text": "ONGJ.1+4",
+"double": "425f8d314b9a0000"
+},
+{
+"text": "N0O53REA6.JAHJQLMO169+4H",
+"double": "6cb045cfd19236a0"
+},
+{
+"text": "C98IS81I4H3F9LKB6R2GGH072BBJI9173FPQIJ1A1PIMN2278SM92QN5INNSNG1KDELGTKB606.NHENP7KK86NO4D93HQF7E9GR7F",
+"double": "568c56d238691de1"
+},
+{
+"text": "ONLM34TQLMC.-8",
+"double": "40d5c9ef28941ab5"
+},
+{
+"text": "RBFE.G15DADH77E+F",
+"double": "45c123cf4a6c356b"
+},
+{
+"text": "-S3K9964I8P.6QMG",
+"double": "c2ff770418a32b14"
+},
+{
+"text": "6.8",
+"double": "4019111111111111"
+},
+{
+"text": "DG3A4QGKRQ6.733K9T9CG",
+"double": "433c66091636c41e"
+},
+{
+"text": "147LFA0L.+6",
+"double": "43ef94f4595f181b"
+},
+{
+"text": "LJN.7NH2LNNH5-23",
+"double": "2d8158ba24251520"
+},
+{
+"text": "5.0+27",
+"double": "54a0f45b6551b269"
+},
+{
+"text": "-2SF.SJ7TTJM5EQC+8",
+"double": "c318c3708daa62b6"
+},
+{
+"text": "RLKJ58.MHRHOB",
+"double": "41c413ac5d606a4e"
+},
+{
+"text": "RITK.S1IR5AJET-2",
+"double": "4089e7eb5f56ca99"
+},
+{
+"text": "1O4ED677.-6",
+"double": "404b131ed21e63bd"
+},
+{
+"text": "8RJBO.OPF1JLQSJ",
+"double": "415b9115b5037266"
+},
+{
+"text": "TRHQ2P185MKHFD.",
+"double": "4439dbf86852db1c"
+},
+{
+"text": "IQ22T2RE.3QMKF+3E",
+"double": "623dea4423fedd1d"
+},
+{
+"text": ".SB-1J",
+"double": "30e6573076ae3bd8"
+},
+{
+"text": "-BMMHDRP5T483F1JAS.MI6",
+"double": "c510bf5b1029ddd0"
+},
+{
+"text": "9H2.+1B",
+"double": "4d5316b51bbf1852"
+},
+{
+"text": "8OG.C5+O",
+"double": "481a5931cae7bfe1"
+},
+{
+"text": "-3TNOM490.42T72-5M",
+"double": "8d748b01e6844dbe"
+},
+{
+"text": ".SFOA1M1BL4E-9T",
+"double": "0000000000000000"
+},
+{
+"text": "HM1C5M97CEODHCAP79O2+2",
+"double": "46a24b037280792e"
+},
+{
+"text": ".I",
+"double": "3fe3333333333333"
+},
+{
+"text": "OOEEM90PE.R5+9",
+"double": "457091755dea5cde"
+},
+{
+"text": "H2TG6RKI0.E1+41",
+"double": "67c0f7e10b3ce76a"
+},
+{
+"text": "L23S2B6.N",
+"double": "420c9c9835462222"
+},
+{
+"text": "ATDO22.PP+8",
+"double": "4422fbaf4789534f"
+},
+{
+"text": "JJO822B16T2M6E36SMM3NPHS6NJJ18AKRBBD48SGELE412GPJ33O7DLP50RL.JQNL5HFRS019KSEL2K9TIG8CJBCMKR19BFN0CO93",
+"double": "524bee274873df29"
+},
+{
+"text": ".MPQQOE2T968NJA8DQOPH-7N",
+"double": "0000000000000000"
+},
+{
+"text": "22B",
+"double": "409d3c0000000000"
+},
+{
+"text": ".D-8",
+"double": "3d673cf87fdfa145"
+},
+{
+"text": "0J7.-29",
+"double": "2b5833609184b373"
+},
+{
+"text": "M.",
+"double": "4036000000000000"
+},
+{
+"text": "E02E8DJJOKT5RAANKLJQIR0CFJOJ8J7SMPK365B0CRBBGD9I9DR3MB90R0HOSH1DQIIH8CB3R6TMKFFHK89QN9CSQEO7SMD3IL6.J+14",
+"double": "68a6e6149083b6a1"
+},
+{
+"text": "-T1.H7T",
+"double": "c08b3c9aa973fa3c"
+},
+{
+"text": "459522220IO4ABM5AQ8R76JH27P702GM8M1SAN.AN",
+"double": "4b688b9216e0cd46"
+},
+{
+"text": "JNGS1GLAM.P09Q+7",
+"double": "44ce0f20679da800"
+},
+{
+"text": "PAJJSR05A.NI8",
+"double": "42ae428670dcd193"
+},
+{
+"text": "5B4R0.42IR8JHK",
+"double": "4150996c88b86ab7"
+},
+{
+"text": ".6H6LE33NCS5G94LIMK88",
+"double": "3fcc0cb39226760a"
+},
+{
+"text": "-.91GB9",
+"double": "bfd34f57907bce70"
+},
+{
+"text": "-H1E054MSSR7P.7BJGDKK730N8KDGAJK0FDE9ER9FT92M0KATAA1M0MCDAGOLRB5OT9RPC9HGQ567DMC6MPJROMJ5AKR81B9HOB0IR",
+"double": "c390c3e80b1132aa"
+},
+{
+"text": "JP6J43E7P8JGH4BB5JME1C2TKN42JNGC.7O83GD21+A",
+"double": "4cc68434a2460a4f"
+},
+{
+"text": "J5G3BF5.E21CJK2KESP13",
+"double": "420a0cd49fdbc064"
+},
+{
+"text": "P5D797Q09D7TFSQSO.AR9KIKL8KHH986JCARKNR39",
+"double": "4521eed10b49c5b6"
+},
+{
+"text": "RND.",
+"double": "40d86ac000000000"
+},
+{
+"text": "-1O5+2",
+"double": "c13650e400000000"
+},
+{
+"text": "-3.KL8KH4NG4GQ8L-20",
+"double": "ada62aa18460bd89"
+},
+{
+"text": "-H.",
+"double": "c031000000000000"
+},
+{
+"text": "R26NSMAJKEE9G.3",
+"double": "43e8f5b61d662740"
+},
+{
+"text": "H.H-4P",
+"double": "13b8db9ef7ce283e"
+},
+{
+"text": "HARO0J4NL28RBJ2EAG7P5JR1PTMCJ0DA1.CNP75N8-83",
+"double": "000006cb1b2ca74a"
+},
+{
+"text": "S.DT1C",
+"double": "403c77320c0b9715"
+},
+{
+"text": "-T",
+"double": "c03d000000000000"
+},
+{
+"text": "-BC.",
+"double": "c075600000000000"
+},
+{
+"text": "41.7KN13H8TK7ESICFGS2LHJ637TDO2OF1DPA1IPC",
+"double": "405e50690068f71a"
+},
+{
+"text": "DP3Q2N.3Q+2",
+"double": "42519d8626d00000"
+},
+{
+"text": "QDFP.P50J5J9K+3S",
+"double": "6555fe5aca52e7b8"
+},
+{
+"text": "-1ET.",
+"double": "c095140000000000"
+},
+{
+"text": "PBS3K2RT.6O9T",
+"double": "42602a7152d3e744"
+},
+{
+"text": "BONGM.ROF9TLQL4K9628E+1F",
+"double": "4f300467e42e3460"
+},
+{
+"text": "TGPGALQ6B.QC+5",
+"double": "44398cbad41093e5"
+},
+{
+"text": "JOLLC8B4M6Q3+52",
+"double": "7231898aac280ce2"
+},
+{
+"text": "D0L8A8PTFL.T5K-3O",
+"double": "1ff64f1526e1972e"
+},
+{
+"text": ".48M9S",
+"double": "3fc24f70817dd87c"
+},
+{
+"text": "-T.KGJ37RP",
+"double": "c03daf662215b6a4"
+},
+{
+"text": "686-0",
+"double": "40b60e0000000000"
+},
+{
+"text": ".KH",
+"double": "3fe5f0123456789b"
+},
+{
+"text": "T9DQ.FB89",
+"double": "412827b9066a489b"
+},
+{
+"text": "P-5",
+"double": "3eb142b0cd5f83ac"
+},
+{
+"text": "IIDH.CEGJ92JTE+5E",
+"double": "7369711b46e47ac6"
+},
+{
+"text": "6KD.3QLEG27G94",
+"double": "40b77d213302bff2"
+},
+{
+"text": "-L7D.1KHJ20PT-5E",
+"double": "8e868473c65f25c5"
+},
+{
+"text": "N0L.2L4CB8L1S6",
+"double": "40d43c45c53cd32f"
+},
+{
+"text": "R83H6M9.SJFLFN6A7TBLBR0ORLQ982PJHOGO5J2TB3RI6N2FH91SIOQS5KCJ4LCD3D6KATMG5223PB0N9M82K100GSGFFDJA5O5CP",
+"double": "421283d4ea77d1f2"
+},
+{
+"text": "83AD6N9FGQK.+71",
+"double": "beyond"
+},
+{
+"text": ".G0ET4",
+"double": "3fe1159be8413188"
+},
+{
+"text": ".TH42B",
+"double": "3fef8ae89f011dbf"
+},
+{
+"text": "FB2I5391.KS98L65EC60K5PL3L3544T6J8N18OOJH",
+"double": "425390c308c4ecae"
+},
+{
+"text": "E933R8GR7F.IH7CPS1J19+7",
+"double": "45145f553919f02a"
+},
+{
+"text": "TIOLFD8KIO81SO7GKB6LRENJ0.K49F6ICGHGF3NL3",
+"double": "47992e381676a337"
+},
+{
+"text": "-GGR0K0AQLN.0",
+"double": "c2f2882a6388ca50"
+},
+{
+"text": "D.J-2I",
+"double": "28405ab4cc2e548e"
+},
+{
+"text": "IB.TGN28428GMSN-9",
+"double": "3dbed59dc46cc925"
+},
+{
+"text": "IHFMHSS9E.LL5G2",
+"double": "42a62dd7b5007972"
+},
+{
+"text": "R.8",
+"double": "403b444444444444"
+},
+{
+"text": "TF08RB4IL96HBK2RGQ468GQDKF7O1K0QLOJ5H2I8MQDORR878SJQ6SCHPE81L8JHA4HB0IHMP4ET1TQMT.740H8PO09613C0HC7FH",
+"double": "58c59d3b87d74707"
+},
+{
+"text": "OQ4J.30SDSRI98",
+"double": "41247e6633bd62da"
+},
+{
+"text": "9KJJ.6NCDI1PH1LQ4RLPSO90C83IOGC37OHODKNATA7GRO06AMKG23TOA1S35GFSRAHRL33KGTGD464OACFQN7IBS29A1FD5CR692-31",
+"double": "2526290344ef5623"
+},
+{
+"text": "QN6TSC6PCAK6R6SPM0.DC6KDF4A79N7D5BLHPCL92",
+"double": "4571e02b601f4c57"
+},
+{
+"text": "2R32KHID.INELSD",
+"double": "422d918f7d9b4090"
+},
+{
+"text": "FM4PQRS3GI.5E9M+1N",
+"double": "53326c61bc5876ae"
+},
+{
+"text": "I27R6F98P7I-1F",
+"double": "3575a09df3e6d7c2"
+},
+{
+"text": "-BA7MPOFBGCI.FTBGBCG0PDDN6PP24O045CT9PN626+3E",
+"double": "e31da202bc07d757"
+},
+{
+"text": "H7FIT40.F93NJH9948ERGIL562BD6PA33LK1HBNEO-43",
+"double": "1c5006c5d373be72"
+},
+{
+"text": "3AT8NQ2EPMBSON1HA37D2FNPPRBO7P3GM57PO271Q1L9PIF5JQPEJ8D8DSJQ11H1ADLHOEIK5AJOCEE5AS5.FHTL210QK7FKD43M1",
+"double": "593156fb656e37e3"
+},
+{
+"text": "-IEN0MND5.D9EO",
+"double": "c2578a68e815dc69"
+},
+{
+"text": "-MD4BT6HM.-9",
+"double": "bf99879b0b0e0fed"
+},
+{
+"text": "6BKH4BP.AP15S3S2NK3FN+3C",
+"double": "61389692a8671f5a"
+},
+{
+"text": "OP8DQQ.4T8L3T1642QA97TH0RNCBRRGACGSR8NOR5-8R",
+"double": "0000000000000000"
+},
+{
+"text": "ONTKCK7CN3.R2-9K",
+"double": "0000000000000000"
+},
+{
+"text": "CNN3HL2S4HTK7P87NCA5C88TE3PA12L7OTI6FJ8B1O144M7B6.4DH555F5RNHSA2G5MNGOJGRPPF7CB74PT2C5GGOAF7MOA5O5TNK-A",
+"double": "4bd19e70c6420b32"
+},
+{
+"text": "-EP.NJC+4M",
+"double": "ec07e54cbfc2f07a"
+},
+{
+"text": "5KLM14KF14.9DEORAKHT1-9L",
+"double": "0000000000000000"
+},
+{
+"text": "-N.8S+2I",
+"double": "d8236beb1c826dd1"
+},
+{
+"text": "09A0GITE.A7IFA",
+"double": "41f9593a73c57800"
+},
+{
+"text": "11IIGLLRK.S189",
+"double": "426420657e755de9"
+},
+{
+"text": "K8ADETS592335",
+"double": "43e2b1d1e0e476bf"
+},
+{
+"text": "R230KG783FMS8S1BMTQQ1QE5PMCMFPGDSMG7GFO51ABOD6G96A0TALN8PCF2HAM0ES5A517NH65OSC7.NOAPDOFCBOO4BJ1QMOHIJ-1",
+"double": "57d81212d6a3c58f"
+},
+{
+"text": "F05B09D9.08C3I",
+"double": "42531a44f1f0c099"
+},
+{
+"text": "19.TD633NBF2G",
+"double": "4043fd9c750637cf"
+},
+{
+"text": "-M180IDMCSAKEQMCG891BBO7MLQ1SAL4OP0N.OMC19+2F",
+"double": "e1a3e16144c1ea51"
+},
+{
+"text": "F.4+5G",
+"double": "73160fe4541dfd92"
+},
+{
+"text": "9AO.",
+"double": "40c0740000000000"
+},
+{
+"text": "1GPST.D47K3OHSSJD7Q7N",
+"double": "41334ed97024d2e0"
+},
+{
+"text": "E.ITAJ-AL",
+"double": "0000000000000000"
+},
+{
+"text": "9H0OK3F.TC6B1S1",
+"double": "41f9fba7c19faf0c"
+},
+{
+"text": "-.2-13",
+"double": "b591f2967fd3fdbd"
+},
+{
+"text": "F2R-22",
+"double": "2dc6ab8f539939c9"
+},
+{
+"text": "146TK25A7NL.CBCTFNDBQ-8L",
+"double": "0000000000000000"
+},
+{
+"text": "-66.P8GAJ1+1K",
+"double": "cfbda7b8705eb3f2"
+},
+{
+"text": "TD1F1F2HK2AG.H",
+"double": "439cf1ff647ad20b"
+},
+{
+"text": "C7RML4J76QHF.",
+"double": "43881ecaab316407"
+},
+{
+"text": "-L88JE5FKGB.KD+4",
+"double": "c432638526ea25d5"
+},
+{
+"text": "BBM9FFOLI.NAPN-2",
+"double": "41feefabc8eb88aa"
+},
+{
+"text": "AKATB2.TD8RL5CL4S2FH5+1C",
+"double": "4e9074be6cf54b30"
+},
+{
+"text": ".H",
+"double": "3fe2222222222222"
+},
+{
+"text": "96MPC3Q4N6OJR6EM8O8DO930LNDQO8NQASC.OBP8E+8",
+"double": "4d03a15ecb821f2a"
+},
+{
+"text": "PHL4K4STI.94R+2P",
+"double": "5cc034696a2cd7c0"
+},
+{
+"text": "-1J1N0.763C3BTO",
+"double": "c134362e3d78e6e0"
+},
+{
+"text": "LCN8KQ.LGOKLANO",
+"double": "41bf08787ab7fc37"
+},
+{
+"text": "-.L",
+"double": "bfe6666666666666"
+},
+{
+"text": "S1JGLPID-5K",
+"double": "0e3fb6a3a26b9d79"
+},
+{
+"text": ".IA2KAJLP-7I",
+"double": "0000000000000000"
+},
+{
+"text": "SJM8BMKNNI1.4N8ALI19241KC5HR63A30981L12LS+8",
+"double": "45c1effb567dc876"
+},
+{
+"text": "0F3.ISJ8IM32B",
+"double": "407c5a1bf5041dd6"
+},
+{
+"text": "K5NL8IS.8JJ5B5C+23",
+"double": "555e1729b297e09b"
+},
+{
+"text": "PCISJ4ROBTN97KFF.H31IKRTMQOBEA8RE2QK3ENDECCDI2B5PCSBBSTNHAC628AR8QDGSD5DT36DBSDJKOFS4376RQ9GK17DCM82J",
+"double": "44d34f7adc2186fa"
+},
+{
+"text": "2.+3Q",
+"double": "63925ed0d40682be"
+},
+{
+"text": "A54DC+2",
+"double": "41fb9f9796800000"
+},
+{
+"text": "-BS8RD7OCQFP6.9O+3S",
+"double": "e7b7b403effa3ad1"
+},
+{
+"text": "FLIO82.3C9GEER3ELOAM8BSSNPFNNTJBO6NG85CRG",
+"double": "41b6c521321d1a98"
+},
+{
+"text": "-K1NKS8OGTAAPEQERR25K64P8CS1MC20TRMLF4IQ7.+3G",
+"double": "ecac5a0735a6a73d"
+},
+{
+"text": "-0HJ+8",
+"double": "c2f3baa235591000"
+},
+{
+"text": "7.P3-3R",
+"double": "1c3d1f3f3f206904"
+},
+{
+"text": "-8",
+"double": "c020000000000000"
+},
+{
+"text": "-T.61KSAKB1TF",
+"double": "c03d33aedb71d3c8"
+},
+{
+"text": "7PCE0TABICHR0JGF15FR8HIHKS3C85HHNSAEDE.242I89FAMO055ENR6HQAP8RM33N7TCIP1NISLQIN07TQ3CGDRSC2845N5JH13F+21",
+"double": "5e2cca0673f92dbe"
+},
+{
+"text": "-O5RKO5SS77AFB.7",
+"double": "c3e64ec50e901f5a"
+},
+{
+"text": "OD.2-8",
+"double": "3e1331fa7f2a2f4a"
+},
+{
+"text": ".4RFROKA21L1MM+4",
+"double": "4100354e94acc1a6"
+},
+{
+"text": "-9.R",
+"double": "c023cccccccccccd"
+},
+{
+"text": "-9HM1AGSD9.LOL5J",
+"double": "c296e4971a2ffee9"
+},
+{
+"text": "2.DN+5",
+"double": "418c7dd2c0000000"
+},
+{
+"text": ".8+D",
+"double": "43cd803b18605040"
+},
+{
+"text": "L.",
+"double": "4035000000000000"
+},
+{
+"text": "RSB469IO5.4HM0ST2J1O980P0EMGH8BHG8MJSQ7TB-A",
+"double": "3f9fcbc747f172b7"
+},
+{
+"text": "P63SF7G4E8FO6P77541CLDP5B4NF6J4TIS589RQ7IKRJBNBS6NHH3OSKRLDI.8EAND5CGJCG8S08F90EIEFLTKL84N9H4LO9EI7B1",
+"double": "5251e73a46b349f5"
+},
+{
+"text": "6BOTC.O4EC8LR+44",
+"double": "675b12d215f2eb01"
+},
+{
+"text": "-MFF5M2.B5ISK8RTQJ58GF-2",
+"double": "c1228da778d10c7f"
+},
+{
+"text": "IBT9R0.RSSACFM",
+"double": "41baa63bd6eea21b"
+},
+{
+"text": "-FA.O",
+"double": "c07ccccccccccccd"
+},
+{
+"text": "9NAAPM9HFQTM.M3L3SL6Q",
+"double": "43833b235ce11b6f"
+},
+{
+"text": "L63RR1OCLJP8SH.",
+"double": "4432539c0b2035b0"
+},
+{
+"text": "J3JHK40R6F0781SMBC2P0CGEN5R82LNK9I0F1JL9IJNS1204TN0.D92FMP9B6T34O7OCT1F43MTLNHDEF3LS7H93J9088M3E6LPD7+51",
+"double": "7dd74c5e33672f2f"
+},
+{
+"text": ".L",
+"double": "3fe6666666666666"
+},
+{
+"text": ".NFM38+66",
+"double": "78f41fc8abb8199f"
+},
+{
+"text": "-0LPP.BPCEJLIM",
+"double": "c0d336d94627f1bc"
+},
+{
+"text": "BD41NR2OQ7FLPKAOSQOJ03BP4NDJI6D33J3.JALG12DDM0RR9E048BO8JOPGKET1F2D4DFT1561BNMRPSS72O65C3JKC8C8T328N6+A",
+"double": "4da564161a063cdc"
+},
+{
+"text": "9HL7.R",
+"double": "410f9bcf33333333"
+},
+{
+"text": "-.19-0",
+"double": "bfa62fc962fc9630"
+},
+{
+"text": "AIFQJ.J9JP6IBR2M4FCR4-9I",
+"double": "0000000000000000"
+},
+{
+"text": "R9PQ.E18KEOJ9NMI89HCL",
+"double": "412684a8efaab8a9"
+},
+{
+"text": "-JP.IFKD9KKR08",
+"double": "c0829cf07beb1ae5"
+},
+{
+"text": "KP5K.GP4F68IEQ-67",
+"double": "07c6d6a147e6af65"
+},
+{
+"text": "47MGNKHA.QFHFD8-P",
+"double": "3a8b36cd07ec03a8"
+},
+{
+"text": "7.8NAPSH2+4D",
+"double": "68e65c50a529a93c"
+},
+{
+"text": "9KOS.IHPGNHKB",
+"double": "410ff3a4f56c55bb"
+},
+{
+"text": "CL7.M1+71",
+"double": "beyond"
+},
+{
+"text": "T9P3P2C.H7BPGG-AT",
+"double": "0000000000000000"
+},
+{
+"text": "A7B0I24CPI7.SGG+3A",
+"double": "61e1538af8b64458"
+},
+{
+"text": ".E",
+"double": "3fddddddddddddde"
+},
+{
+"text": "-00EO2ARE5NF.5EG",
+"double": "c2a1aa810207aa5e"
+},
+{
+"text": "611.-7",
+"double": "3e90aa4b7ecac443"
+},
+{
+"text": "0AMC.7SSA+2J",
+"double": "58fd8714cda37732"
+},
+{
+"text": ".7NP",
+"double": "3fd0a0ce512956da"
+},
+{
+"text": "2BJEKE0K.",
+"double": "4228529c39d80000"
+},
+{
+"text": "5F0E.AC2BFNFR2",
+"double": "41022112c6277852"
+},
+{
+"text": ".6-76",
+"double": "0000000000000dd4"
+},
+{
+"text": "-I.NR0H63OD390DPBG1L24-1C",
+"double": "b351aacda7de8242"
+},
+{
+"text": "-8EA0HCC4GBI3LA.P02RFR1O77S2A1PO9NP011K2OJ+5",
+"double": "c5a539b47b81f75d"
+},
+{
+"text": "S.A",
+"double": "403c555555555555"
+},
+{
+"text": "-B3Q5150RPOFM71049TK3P4TEOJE9.36PS53Q3BQ94+40",
+"double": "ed3ba64303f38e85"
+},
+{
+"text": "9BG-73",
+"double": "000003abe519ab9a"
+},
+{
+"text": "-PPFNF.AFS6MK5RD",
+"double": "c173f81c559de1c2"
+},
+{
+"text": "MT.C6H+2L",
+"double": "595d98af4a2312e2"
+},
+{
+"text": "62+37",
+"double": "5e2641c5df29d6f7"
+},
+{
+"text": ".4JA58NG0",
+"double": "3fc3d12f9bab723f"
+},
+{
+"text": "MIINMEH0NF5RP218E9MLDII1T10FCR8.1L29T4751FM6GPSBGAL54HDPNLB34R7OFHKNAP5SM5GTCCBGONKS9GRSN9N72ODDFFM0O+6B",
+"double": "beyond"
+},
+{
+"text": "KK+2T",
+"double": "5bcfc3f5c69ea669"
+},
+{
+"text": "-HDJSSNI70RD.M96+3Q",
+"double": "e6d505a013c3eccd"
+},
+{
+"text": "L.DFD2TP091S7511I64Q1",
+"double": "40357352ff244de5"
+},
+{
+"text": ".2",
+"double": "3fb1111111111111"
+},
+{
+"text": "0BPBL2.PR1DI052",
+"double": "41624d519ba0de1c"
+},
+{
+"text": "5C838DBQ4P8SQON7AGDCL0K7HCATLF.HMAM9NCHPTD0EIC9MNS1C723J970T6ACIHQBF87Q13S18I11H6E8D9BPH28I464NI7234N-4",
+"double": "47c13d42fbb8c56a"
+},
+{
+"text": "GTCC8JGOP6.Q69IBMFO8F4A769IDOO12IQ8FTI7S0HPI41O58QOII4H746PNN15LE042S9J03EAJ1NFJ4ST35EP6TC7B11K5N7AQ0",
+"double": "42f2ffa1fc80d04e"
+},
+{
+"text": "B2HP3.4TM900M7F",
+"double": "416120caa552ff42"
+},
+{
+"text": "HO7ME202KP3KCFTBME.68JKPCBCB05O9RNHD6F3PLTC0KHDRI1233J78ELL8F9PJ4GF3HHHG5IPAOCNRJKGK0JFCMFO35H2LES4A0+J",
+"double": "4b3be83cf4980b89"
+},
+{
+"text": "GL0LFBAD.K3HL8",
+"double": "425542988a1f6aec"
+},
+{
+"text": "1HL8D.0HLCMN7",
+"double": "4133a7d90509e831"
+},
+{
+"text": ".TJ-E",
+"double": "3ba381579dbf8339"
+},
+{
+"text": "2T79GF559MIL6OCFGG.75-7S",
+"double": "0000000000000000"
+},
+{
+"text": "32RK.Q3L240F",
+"double": "40f46aedeeb77107"
+},
+{
+"text": "-.C4Q-3",
+"double": "beef7d2a2410fb0c"
+},
+{
+"text": ".BO",
+"double": "3fd92c5f92c5f92c"
+},
+{
+"text": "-2GJPQLPSTA0LJ3J3HBH8LS.N62E6PMTRA61LQDQ0F",
+"double": "c675162a6b0e80f5"
+},
+{
+"text": "O0I0BF3F.R52-6P",
+"double": "03803e70fc29134f"
+},
+{
+"text": "S1J8GTQQ.4P3TNECA12EN",
+"double": "4261db5c52df4529"
+},
+{
+"text": "34O4HII857805M",
+"double": "4405d9abf4a00a69"
+},
+{
+"text": "-8LM0O3P91.1G-9",
+"double": "bfd29cb9e7da24d6"
+},
+{
+"text": "MRCLTC8LDH52E6QKM90HIGQ9PFPERGHT1PTK7440TO3ROBR59HT560DRF9B3MFS0.GJATNN71G0TOCHIR1J7A7229QDSK57KQ4BQM",
+"double": "53892573e84ce5a2"
+},
+{
+"text": "0M8NPNF7.NCHH",
+"double": "420e456d4a6e3ec6"
+},
+{
+"text": "-2QEL3O5R.",
+"double": "c22d5c4d5d120000"
+},
+{
+"text": ".O5K",
+"double": "3fe9cd2de3ef5006"
+},
+{
+"text": ".A44QTTNA88IO",
+"double": "3fd5a11fdf25daa7"
+},
+{
+"text": "OKR919O1O28QN0BIHK8LC82JHGN11M.B64NAQRKMA-9",
+"double": "465b2c2995c64973"
+},
+{
+"text": "M2G.-73",
+"double": "000008a3db9cbc62"
+},
+{
+"text": "JBRDEQ2IEGNRJ5GA5KGK6F.BG68RG4F3RFOFFH63M-1B",
+"double": "3a11a148e8db14c3"
+},
+{
+"text": "M1ADI5TR+2",
+"double": "42f8aa3b6491ad40"
+},
+{
+"text": "5.",
+"double": "4014000000000000"
+},
+{
+"text": "9FL.P05AR-6C",
+"double": "05debf575823d03d"
+},
+{
+"text": "-4A.C",
+"double": "c0604ccccccccccd"
+},
+{
+"text": ".FHE+7",
+"double": "4205289a64000000"
+},
+{
+"text": "-AS27J.HL9RC1CS-6Q",
+"double": "823325c9221b70bf"
+},
+{
+"text": "32.94RJS6+12",
+"double": "4a276816ba480608"
+},
+{
+"text": "-6IRF00ERMK8K.",
+"double": "c37a14bb4420ce89"
+},
+{
+"text": "D+5G",
+"double": "7312f3b69bb6853e"
+},
+{
+"text": "EAI3RED2.C42J5",
+"double": "425245a1ccf619e4"
+},
+{
+"text": ".2-2L",
+"double": "26d8d8b4b3eb69f4"
+},
+{
+"text": "41QRERGSB.EC0S2IS4CLS9230AHL07N0M2L0O29CL",
+"double": "4283659c7405dbd7"
+},
+{
+"text": "3P49R1OQ2IFABJP4F6I8LM7CADN34FELFCP33PJA.+6L",
+"double": "beyond"
+},
+{
+"text": "H.JCQS89J9GM",
+"double": "4031a5cd57e1fbfe"
+},
+{
+"text": "Q0ORBK1ICSJ7I1.5I0Q19",
+"double": "44367ecceaf43a2a"
+},
+{
+"text": "89.LKCJGQ",
+"double": "406f3720487e5109"
+},
+{
+"text": "F6IBCO.LE",
+"double": "41b60b8f1cb72ea6"
+},
+{
+"text": "103F868D.SAEFL",
+"double": "4214728b6f97c7a9"
+},
+{
+"text": ".K996A7L3",
+"double": "3fe5aa0c52da6bf6"
+},
+{
+"text": "-AFGI.HJKIPFH",
+"double": "c111557a5aaab301"
+},
+{
+"text": "17MLPRS5C2IID.5+5J",
+"double": "77764ceccf8238ae"
+},
+{
+"text": "FGJIR.TC3",
+"double": "4168082e7f5d11fa"
+},
+{
+"text": "7GGBJ3.LM3BQR3KBFIROL-5G",
+"double": "0ebe02a26d179806"
+},
+{
+"text": "-413DQ8O5I7.0",
+"double": "c2d211674780bdc0"
+},
+{
+"text": "-.D-B",
+"double": "bc7c33d8dc1ecd47"
+},
+{
+"text": "-FB0NKMT.HHD6HO4",
+"double": "c204ddfa594cb038"
+},
+{
+"text": "FKM80CMMMPEG.S04TOPQO-B",
+"double": "402f620038742abc"
+},
+{
+"text": "-20REFQ.M2-5F",
+"double": "8eee42b41f6bf070"
+},
+{
+"text": "DB8617C.6+5N",
+"double": "7710da7857717156"
+},
+{
+"text": "-DS0IRMS.50JP",
+"double": "c202ebab5e6156d6"
+},
+{
+"text": "C3.FO5CMLKRHPK",
+"double": "4076b86e0cb8ef72"
+},
+{
+"text": "92HT9DS5K4.K",
+"double": "42e45549ee363015"
+},
+{
+"text": "N0A28QMEH8.2106R2NSJO",
+"double": "42f9befd67319ae1"
+},
+{
+"text": "-AOJ106EL7P9.F717ODB3A",
+"double": "c336b37892c8c90c"
+},
+{
+"text": "C.",
+"double": "4028000000000000"
+},
+{
+"text": "5B5.NSEM4A1C7PSGF0KHD6DE7EG7M31BIP1OGI1FB+6R",
+"double": "beyond"
+},
+{
+"text": "-PFS7.7+B",
+"double": "c484afedaa5e6b4a"
+},
+{
+"text": "R4D9FP285C.BGB-60",
+"double": "0bc9b6d0d67fad16"
+},
+{
+"text": "NCTGSPNCTD4D.A",
+"double": "43970b028632d20c"
+},
+{
+"text": "-4.AF-AD",
+"double": "8000000000000000"
+},
+{
+"text": "-1G5PPQ2MF1P66TI98GEKI9R3BCL7AMCL5E7NIF.P3+2H",
+"double": "e2f017acb3bc81db"
+},
+{
+"text": "PI3.QFCJ8E6E3+1",
+"double": "412518e907313bd6"
+},
+{
+"text": ".FFIO59GL",
+"double": "3fe08e3d3b442618"
+},
+{
+"text": "JH6GGNANT.KMQD",
+"double": "42a75c3d4b657f62"
+},
+{
+"text": "BLR088CEPOE53FCE8H7B2FT.7M0K3CI8DJK20A856-85",
+"double": "0000000000000000"
+},
+{
+"text": "OA3S5LB1I6T.B5E",
+"double": "43498740f133cbf1"
+},
+{
+"text": "-D7490B7.R",
+"double": "c201f9c1b94f3333"
+},
+{
+"text": "DH6.PAHEKR7Q4-4",
+"double": "3f8ee396363c5e78"
+},
+{
+"text": "1I3M9.+4",
+"double": "426ea1a73ed20000"
+},
+{
+"text": "PG525TNQBCE6MPC608803R39.TN1JBPBAT2RJFBPO",
+"double": "4747271b2629d67b"
+},
+{
+"text": "JCP5S0DA53DCP6OMHT5KKJTCH2QD595JHL6H6QJAR0B8951R05RMM4RRQR3PTAR0NET1CENKCMONG0A03QTS3O0HF39L171KN08P.",
+"double": "5e90b48ec17e1f20"
+},
+{
+"text": "PTO4HNJI2TDS528OE1R6M98FRQ0HHRKT4EEI9DEL9P8E3NO5J5RA6R4O.1DEP1P37DS095A9O5FO07DRCSI2ID4AP62KJOO8BG9BG+2C",
+"double": "672d590f42477f78"
+},
+{
+"text": ".B",
+"double": "3fd7777777777777"
+},
+{
+"text": "FE138229TKT.OF",
+"double": "4340397f97b55981"
+},
+{
+"text": "6QR0H.A1B1G43MG",
+"double": "41554f63556e3e6d"
+},
+{
+"text": "B.EEP9+2H",
+"double": "57c46bed9455f0f1"
+},
+{
+"text": "8ETFA6.7J",
+"double": "41a89f00cc82468b"
+},
+{
+"text": "3O5J.O0GALJ5R6C-1",
+"double": "40aac351ee2aba61"
+},
+{
+"text": "E9.GG4",
+"double": "407ad8d1f53aa22c"
+},
+{
+"text": "-DGK5TRN3GM.02NIJOSROS",
+"double": "c2ee556fc969f340"
+},
+{
+"text": "7LO0KIT0FHSEHDORNSQBL9F4BRG88TLP1KH3.KJ3L",
+"double": "4ad9d4b0e24b292f"
+},
+{
+"text": "-GSN",
+"double": "c0cdcf8000000000"
+},
+{
+"text": "1.6",
+"double": "3ff3333333333333"
+},
+{
+"text": "-H3IILDNPM.1HHLL-1",
+"double": "c255cb6f6a9def0c"
+},
+{
+"text": "-B7.IHDNSQKSPJ",
+"double": "c07519e90fed2f1f"
+},
+{
+"text": "7R.IPH9TNR0S",
+"double": "406db41c03b9777d"
+},
+{
+"text": "11.Q-2N",
+"double": "26ca647bae0c442c"
+},
+{
+"text": "LFD.HMRSLE0SC+E",
+"double": "451ea4d5ae006f10"
+},
+{
+"text": "8.",
+"double": "4020000000000000"
+},
+{
+"text": "B-86",
+"double": "0000000000000000"
+},
+{
+"text": ".1T",
+"double": "3fb0c83fb72ea61e"
+},
+{
+"text": "-OM.A",
+"double": "c08732aaaaaaaaab"
+},
+{
+"text": "R159E1LN3R.P5HP-R",
+"double": "3ab5999249416ade"
+},
+{
+"text": "OIO5DBI27E.4E-AO",
+"double": "0000000000000000"
+},
+{
+"text": "-19N5SR46N35O2BN1E78JDK1RP8JN9FJ9K2BMGD2697EL7ISE8O0EB8F5KSFI9FK3TEA0J72F5NCRFNFF3.2NOPHE8TRT96R071MBO",
+"double": "d87f156bb0da7762"
+},
+{
+"text": "N3H9TF2OROD2ASH135TKC65DC10CT1PA4N801B1E841K212HJ22T.J1NET4MEMS5JQB740TKKH212KF03PO75ISCTRTF8MCDTOTFB",
+"double": "4fdb854a87251689"
+},
+{
+"text": "OS978I3SR.KI38Q9O5KN3RQ7C93K4SESN28FL5K6HCE9JT24FGLI3IORGQ1I522SQIG7M69DT0Q4H165LQS2CHDL46IMM51H3JODD+4",
+"double": "43e6fedecbbca749"
+},
+{
+"text": "-FF9.JTE6F1290",
+"double": "c0cb43d5422da27f"
+},
+{
+"text": "-8ISLMQE2N461C.-3F",
+"double": "a39b433f2b3ab2fc"
+},
+{
+"text": "B.IIQ0MA9FT5S",
+"double": "40273deefa5e60b2"
+},
+{
+"text": "MLGBC.+2",
+"double": "420ed92bc1c00000"
+},
+{
+"text": "D4GML.",
+"double": "416451b320000000"
+},
+{
+"text": "-.DJNEE963JSP",
+"double": "bfdd23de0a51d344"
+},
+{
+"text": "7ADIB.+2",
+"double": "41f3f4dba6c00000"
+},
+{
+"text": "8BS5JGLID6N.7C7",
+"double": "43319e1e42945c7f"
+},
+{
+"text": "-QQPAH6P5S4460.-A9",
+"double": "8000000000000000"
+},
+{
+"text": "J4N2D29JE8O.093",
+"double": "434418a423b0d5dc"
+},
+{
+"text": ".N6H3CG73P1M",
+"double": "3fe8c456d34540f9"
+},
+{
+"text": "JMOF6NRHBJHJ5FE6ABT65E3Q14T1DEJMN4TP6701T.7SNGQQ25B3E6F22OEAM9F4GOA76HC7AAH39FHI4FFTPSGD6LF8PR59Q56MP",
+"double": "4c77eba65257202b"
+},
+{
+"text": "0.+6N",
+"double": "0000000000000000"
+},
+{
+"text": "EAEPAB5APHOKKBNCGSDTJ8SBENRPN8TNBEJHTNQE7HTQT0HJ8CILJ6F2Q2NT0ECKSECI5BFSBRH2JFT460M9.MN4A7NHST0SA9KJT+58",
+"double": "beyond"
+},
+{
+"text": "F6N1ASBA8DAT5-4O",
+"double": "17b29f02ba6027a4"
+},
+{
+"text": "7.-3L",
+"double": "1e11a93a3fd05b54"
+},
+{
+"text": "O.-A",
+"double": "3d26e172b50b7377"
+},
+{
+"text": "G35NS.N79LAPD98+3A",
+"double": "60140f23e47bd08a"
+},
+{
+"text": "-RD356GGKIKK.0QJ",
+"double": "c34cc772e9f3ad0a"
+},
+{
+"text": "8CNE1R7.8CL9QMT+6N",
+"double": "beyond"
+},
+{
+"text": "-OPODNTB.2RJ5-15",
+"double": "b754320788cf65d7"
+},
+{
+"text": ".FL",
+"double": "3fe0bf258bf258bf"
+},
+{
+"text": "F.F+6",
+"double": "42050c057f000000"
+},
+{
+"text": "8PFNA5F7NF.N",
+"double": "42e3ce394d4bf6b9"
+},
+{
+"text": "JKKPBA737PC7OPN4KCNPRG109GOTTI039C870N0EECD636L.J675200ADL2SBNBCC93514C095AHQ2MQPR59QIPA44FFMAA3P2HOE",
+"double": "4e502eac29cdf244"
+},
+{
+"text": "6B932PRK6.6Q-B4",
+"double": "0000000000000000"
+},
+{
+"text": "0N.CNGBRL4N0+A",
+"double": "4348927b3dc6ae36"
+},
+{
+"text": ".AC29A-4Q",
+"double": "1310bf9648aeee93"
+},
+{
+"text": "-GQ784L81CSP6.LL+6I",
+"double": "beyond"
+},
+{
+"text": "K6IP1.K91",
+"double": "416f3d88f5a78e87"
+},
+{
+"text": "SEE3P8B2QQF6H7RERLRB4GRM8DKGOID7BO1D.D8M3GKB909CR5R4Q3JEN62SQT7S469EOPA6344MMC5A0KL9N5IJJ18BRNBO88DLO",
+"double": "4af7cdf998619651"
+},
+{
+"text": "AB.D+4O",
+"double": "6c9d583a9ef7163f"
+},
+{
+"text": "-FB.-80",
+"double": "8000000000000000"
+},
+{
+"text": "F.P",
+"double": "402faaaaaaaaaaab"
+},
+{
+"text": "556O8MSBE.IA-8R",
+"double": "0000000000000000"
+},
+{
+"text": "2GMO0HS0F83.NM+1M",
+"double": "5307f5fcd8e1eeb3"
+},
+{
+"text": "L785MBLDARJQSGTHR03SHTNJ1QFL7C319QQ6QE1.O-0",
+"double": "4bdd41d7f78079a6"
+},
+{
+"text": "-1KF45T7.D",
+"double": "c1d249a3645bbbbc"
+},
+{
+"text": "7.KTCAD4H-55",
+"double": "1094c61820044728"
+},
+{
+"text": "-.LP5",
+"double": "bfe74b78fbd40184"
+},
+{
+"text": "D9RF2QLB88059O.-8E",
+"double": "0000000000000000"
+},
+{
+"text": "B8O14PKOM4LI1POH249B.",
+"double": "45fa81e899e6ccc5"
+},
+{
+"text": "-O10QA",
+"double": "c17290e0e0000000"
+},
+{
+"text": "DEOF1NR952E.D51+4D",
+"double": "6c05b3123b329b70"
+},
+{
+"text": "D6G4RI9EOSHP.2AF4LEKI",
+"double": "4389ff0174836564"
+},
+{
+"text": "1LO.91R2O1NTDN-5",
+"double": "3f10c47cd4d076c2"
+},
+{
+"text": "AA8IA1.JMP7P4R4",
+"double": "41adf60f2b5142e1"
+},
+{
+"text": "4.-9",
+"double": "3d4c99cf624e5055"
+},
+{
+"text": "56.HSIB307KG7+7",
+"double": "4288eb33d8f4dd7a"
+},
+{
+"text": "-KQLLPM9.5",
+"double": "c20c5df1a3495555"
+},
+{
+"text": ".AC",
+"double": "3fd62fc962fc9630"
+},
+{
+"text": "NO",
+"double": "4086500000000000"
+},
+{
+"text": "BFRMA.GI4-6J",
+"double": "0459b37b1af566ee"
+},
+{
+"text": "9S3KHFJF.-1A",
+"double": "3604e697bba7a97d"
+},
+{
+"text": "J.GP049H46CHAR",
+"double": "40338fa553c5129a"
+},
+{
+"text": "MBS4.H2ALIGNTC",
+"double": "41227491237972aa"
+},
+{
+"text": "DG1.IBHRI",
+"double": "40c7cace730bc804"
+},
+{
+"text": "-2.+6Q",
+"double": "ff2c3c690d448875"
+},
+{
+"text": "4TE30LD.HHG07HJ9Q2P4QE18051L2OM43D1GKHEME",
+"double": "41eb0fb8e572c1ba"
+},
+{
+"text": "1PF3O1SPQIM4EKND.GF7H-95",
+"double": "0000000000000000"
+},
+{
+"text": "4JOQ0FOP5.DS-3",
+"double": "419b00ed9f4fda08"
+},
+{
+"text": ".PJN9QM0LOB1HHE",
+"double": "3feb5eaff28131d9"
+},
+{
+"text": "-A7.4OS-1N",
+"double": "b0325968fe828194"
+},
+{
+"text": "2C9R8.1HGA1S",
+"double": "413dcc960d861604"
+},
+{
+"text": "NNJ3OH89HH9ANJ240SM.G",
+"double": "45bdc73c8404521b"
+},
+{
+"text": "EQ8FO51NM5I56TFONKQ4EG7CPIK19561BBO6A83IQ7S7202EG6JM5GTAC23.043D8FHAO4R67TLQKT2NFC3INJRO6FO6C05492P4Q",
+"double": "51f68ae8cd746c31"
+},
+{
+"text": "P2.8NBNPHD0G1LB4DHIGD-5",
+"double": "3f003b2f874a7921"
+},
+{
+"text": "26HTA9OC8JKDH3O1HTQG4MHDGK9NIP5LI17C1Q2C5PNCNJSKCOKCSA63R6HB46M546EHCHF112ODN6CGRC2ORA3QO878EF.6SGROE",
+"double": "5c867e1195ca0a7e"
+},
+{
+"text": "6.S4MJHG7GE96S",
+"double": "401bc124c1403a74"
+},
+{
+"text": "-PEA.D8T2S2B8T2T+D",
+"double": "c4d35a9aea06b313"
+},
+{
+"text": "I3HM2C.33",
+"double": "41ba3e94881a740e"
+},
+{
+"text": "DS80T.",
+"double": "41658a45a0000000"
+},
+{
+"text": "MI7HG2I2N0M4R279L8I9SDBJ.Q080PK9IM65T3357+53",
+"double": "76314938648bddad"
+},
+{
+"text": "RPGFJPJ49S8LC5LA8.LAQS844C9L2OEITQQR3D4CO-6C",
+"double": "0a4236b1cc62b775"
+},
+{
+"text": "-F.EPHB+2",
+"double": "c0cb3cca1907f6e6"
+},
+{
+"text": ".9",
+"double": "3fd3333333333333"
+},
+{
+"text": ".2+3L",
+"double": "61bb0ec33aa97892"
+},
+{
+"text": ".8-5B",
+"double": "0e70f4bc10c880e3"
+},
+{
+"text": "RN6-2R",
+"double": "262a2beb1b7ad81a"
+},
+{
+"text": "4.ED61D8RROD",
+"double": "4011ece31cc7a030"
+},
+{
+"text": "O-2N",
+"double": "26c3e0908fef87f6"
+},
+{
+"text": "NCDGAKPNN5K15T2HGONC2DFC3.FRL9P3APA8L8TRE-0",
+"double": "4793e68c5d885b16"
+},
+{
+"text": "S.E",
+"double": "403c777777777777"
+},
+{
+"text": "5.1",
+"double": "4014222222222222"
+},
+{
+"text": "55-26",
+"double": "2c256d4357e57000"
+},
+{
+"text": "-IT8H0.S21SF0-6",
+"double": "bf959737025fecfc"
+},
+{
+"text": "0.E-A",
+"double": "3ccc7944ca8b67de"
+},
+{
+"text": ".J2PDH-5",
+"double": "3e5c1ff8a3ccf424"
+},
+{
+"text": "-C1KLA.MNF9MIBQ3FSDJL92ESBGN7I7M4PKDA1S06H",
+"double": "c162a061184d77b0"
+},
+{
+"text": "PJEG.6EGB26OTL",
+"double": "412522706eacc318"
+},
+{
+"text": "-AR4EFPM089RAIMHJ0P53T8ABS.0A55QCLR7I5H8S36EN5OR9240SSKRE0G68PB8L7O4M9LAB8S5L002T01AI9FNJFGKKSET24LDS4+4I",
+"double": "f1d4948e7b26effd"
+},
+{
+"text": "SMSAFBIHT5PMCKDNI0.77-3J",
+"double": "24054afa6b03027f"
+},
+{
+"text": "-2BBI1PAH01RL46SD50C349J726H3P3TIH71HB4Q0SKI78TN0HD4QJQC53HS7LNO6HCAB.KT9LSMSBPK5I7NRSDNKP512FN3QJMRTE",
+"double": "d490234091143bed"
+},
+{
+"text": "-M6FI64.5JTRJ2R",
+"double": "c1c016f7d4182d6a"
+},
+{
+"text": "-0Q7BA972GTI.+3",
+"double": "c3e8323b04c8eba3"
+},
+{
+"text": "1QMCN7445CN1.1",
+"double": "435dc307a0bada8f"
+},
+{
+"text": "LPIJ.H400JAI-6H",
+"double": "04b6d544ea2061bc"
+},
+{
+"text": "NF-3O",
+"double": "1d90dd69d9234965"
+},
+{
+"text": "PQ+46",
+"double": "672d3466323ed7bd"
+},
+{
+"text": "R7JO.5-23",
+"double": "2dd476d6a273f321"
+},
+{
+"text": "-T1J17INMRJ6I1.Q",
+"double": "c3eac911c716e8f7"
+},
+{
+"text": "GBRSLPDLC4QF48Q12PJ96MN9OD8AOJ0G.2OGKMSK6+T",
+"double": "5295d6e19d55b386"
+},
+{
+"text": "-LC0AE7LL45NB-8",
+"double": "c121a224f353bf76"
+},
+{
+"text": ".LH8E5-1",
+"double": "3f988c7d266243c1"
+},
+{
+"text": "-D+5M",
+"double": "f4e9bbfcdee2f9b0"
+},
+{
+"text": "78KC1.+22",
+"double": "545a5d81cfd0e27a"
+},
+{
+"text": "GENI.ITSM+5O",
+"double": "7677a4e5357befb9"
+},
+{
+"text": "M.07S2GBR86IOOP17JFN46NJRK9MSIJO340LRSGR0",
+"double": "40360241e4cc554a"
+},
+{
+"text": "0JA.3O-8T",
+"double": "0000000000000000"
+},
+{
+"text": "3.QKLTNLAC9RL6B24PBE96AE5FK03KJ7P5QDOH8A0",
+"double": "400f1e1cd6f89381"
+},
+{
+"text": "NS.53GOLEINST1",
+"double": "4086715d6fa5b251"
+},
+{
+"text": "8HCB.376395KO",
+"double": "410c47b8dd313e7c"
+},
+{
+"text": "9DMFJAOGQ6.A8",
+"double": "42e52a39fcddd24b"
+},
+{
+"text": "-K1FNG26.T56E382",
+"double": "c20b39f830d7c79a"
+},
+{
+"text": "-R8IPALIC43K.",
+"double": "c34c9f5ee00d3a4f"
+},
+{
+"text": "AFG044GH1.OK8E+23",
+"double": "55eb8cda0ea505a5"
+},
+{
+"text": "L125ASQH7J.J4NT+E",
+"double": "474311feedccd05b"
+},
+{
+"text": "-4JH.2QM542QLER+38",
+"double": "debe00a684971192"
+},
+{
+"text": "0M-9",
+"double": "3d73a9be9395d73a"
+},
+{
+"text": "-HH.P",
+"double": "c0807eaaaaaaaaab"
+},
+{
+"text": "PGSGO31F6E.HGRRTSLF17+B",
+"double": "465c20a96ed3772e"
+},
+{
+"text": "-07+P",
+"double": "c7c64f5d6147b13b"
+},
+{
+"text": "H87GSME63O593GFKI0HSFP0TP7Q1S3H7KOIE5F3.N",
+"double": "4bd7caff08d80494"
+},
+{
+"text": "A5SBPSGTH9TGT8F5A3N89LSHF9S5J8.F3RTQ2I3C3",
+"double": "49091ba29ddfccde"
+},
+{
+"text": "M.",
+"double": "4036000000000000"
+},
+{
+"text": "TP1A938K03.G2NN",
+"double": "4300b0b9a760411c"
+},
+{
+"text": "E.Q-B",
+"double": "3cce3c82584d54b2"
+},
+{
+"text": "G.HG3CF7EJ0Q",
+"double": "403095a671e647e4"
+},
+{
+"text": "5AQ9A.M3B",
+"double": "415091e02f2c38bd"
+},
+{
+"text": "PJC89M09.91PGR0",
+"double": "42605306983b29aa"
+},
+{
+"text": "1GN6S",
+"double": "4133453c00000000"
+},
+{
+"text": "TFO3Q061.477B8O",
+"double": "4262cb38ebaaa486"
+},
+{
+"text": "AKF8Q7MSK27DQDJ9BJ.DD3331G0RJBF900I1TGLNRC68FTN528HP4923NN7LQI60KAMQ7QQDTNBRFGRDM6PNQQCENRLJR1P88L0K6-14",
+"double": "3af0008d2b20e41a"
+},
+{
+"text": "4.Q+7",
+"double": "4238c7f5f4800000"
+},
+{
+"text": "C5N.9S9DHHQ1EEL",
+"double": "40c56eaa6d523971"
+},
+{
+"text": "6S4C7CBKK1C.-0",
+"double": "432d1c51eb2d0d94"
+},
+{
+"text": "M4.G9JRFP",
+"double": "4084c45a41e86fbd"
+},
+{
+"text": "-CKIPI7P.3CE5-2S",
+"double": "a703b3e302653b14"
+},
+{
+"text": "QFD4J6L5D5AJ1DPJ6FL1QILI7N7J.JGJ7HCOLM9MJ",
+"double": "488291758b38998c"
+},
+{
+"text": "2CBKQKH0KBPHRGJ0DN0CC4OGC52A2MF0K8Q0M93BMK82.FM26GKIKTHF3D54R66EA9H5LT96JEPM6944PQSGTFRKNCPTECJJDFECG",
+"double": "4d33412492a34687"
+},
+{
+"text": ".BM",
+"double": "3fd907f6e5d4c3b3"
+},
+{
+"text": "DMBILBQ1DTND60DK3NQCHBT.6R7BNMGNMIL1ADDIT-E",
+"double": "42a067c24c5f17fc"
+},
+{
+"text": "A1GPDKJR.GKS7D892PFS563552BHP4CMICM35IAH1FHBH06HP51P51OGQ5P9EN8Q2PCPNI2M3LATKJH8KPJQNB2C3H2GJM02F7PNA",
+"double": "424997b20946c73f"
+},
+{
+"text": "S6.K2N",
+"double": "408a755ba108923e"
+},
+{
+"text": ".FR4AQLJE42DO52+54",
+"double": "6f1ad3e9698e5b46"
+},
+{
+"text": "3NNCB29J3O.GO29",
+"double": "42d0f94775ab6da4"
+},
+{
+"text": "SNQ6NBQ79AS7BCHFA.AN00IRP8KG2FTPOL6KC2P6F-7",
+"double": "43001beca9aad9a8"
+},
+{
+"text": "-R2M6HB7KTI69JS0LSAQMHIOOSL0TG.RK6NA3J1NIBS96Q13MJ2BQ8J639FPA41PJAO49EL68NFSP6LN66ORTK1SJNEB40LJNQTOTS",
+"double": "c8d1c94d36d2c9e0"
+},
+{
+"text": ".25+0",
+"double": "3fb27d27d27d27d2"
+},
+{
+"text": "I1+1",
+"double": "40cfb30000000000"
+},
+{
+"text": "EPDND8T1QE87RPFHCQQNKA05Q97F4CDOQ9PSJ7QSI5Q4FN2OBN220L7PLQTIK1TRK1A2AE6DF3NF1RM9A23M6GBO6O1KD61047G2-43",
+"double": "38d1788f699f972b"
+},
+{
+"text": "4KETF.4DO-9N",
+"double": "0000000000000000"
+},
+{
+"text": "-ST31QQLH2AJ5KJK7JBQ.Q",
+"double": "c5c221f8be6d3b4e"
+},
+{
+"text": "T",
+"double": "403d000000000000"
+},
+{
+"text": "-IAFDBR9.2A7L3-8",
+"double": "bf94e0f82b78d5e1"
+},
+{
+"text": "HTIJ7MCCBQ8IESBHRKMR68ID2ECBQ963243AQK.7B",
+"double": "4b8a6cf52933a71e"
+},
+{
+"text": "NC4TJ6P77SDK.ELL7DI3GEI3A2PK17Q0O3MDEFTSI-AB",
+"double": "0000000000000000"
+},
+{
+"text": "0.N1LSCG95TS",
+"double": "3fe8984b65aa368e"
+},
+{
+"text": "I0CE3OMJCDTFKLFIBE91AOJ659P2STMMD372AD0.N",
+"double": "4bd8cf7bb11f8b8b"
+},
+{
+"text": "BTGQ.54FE38M8",
+"double": "4113c058afcdf3fc"
+},
+{
+"text": "HEI",
+"double": "40cebd0000000000"
+},
+{
+"text": "9EQ6.8CNDOGT29TDIP5K4",
+"double": "410f4c123f383342"
+},
+{
+"text": "BE8BJSB7Q8791.I+5D",
+"double": "75d2b7f62cff04e5"
+},
+{
+"text": "M.M2QO2GDI02NH",
+"double": "4036bc8e6d22a83d"
+},
+{
+"text": "PO1ANK8J3DMQSOFIOJCKR3JAOE9I3234T3.GI534P",
+"double": "4a5888fa21fe7cf2"
+},
+{
+"text": "-.8-8J",
+"double": "8000000000000000"
+},
+{
+"text": "6.+3G",
+"double": "609a45382f9c3623"
+},
+{
+"text": "E062H.LRE6P4L",
+"double": "4165a3c8b7607a14"
+},
+{
+"text": "3.KB",
+"double": "400d6e5d4c3b2a19"
+},
+{
+"text": "-1CFR9DPONDOG19PL9KKFGN5P3TQLGE8PBIA.KSK63",
+"double": "ca6438ad395c1138"
+},
+{
+"text": "1TA.FNMCMRCB6B+J",
+"double": "46705331f62f4f6a"
+},
+{
+"text": "J7K.R535N-3O",
+"double": "1dd9e964e4973230"
+},
+{
+"text": "5F8T2.",
+"double": "4151067800000000"
+},
+{
+"text": ".T1",
+"double": "3feef8091a2b3c4d"
+},
+{
+"text": "D54GNJPOD8P6ATO1E.HFN1BLJ3T526FE09NAQQ6T6GKOH9236B0SOEOMPB0IAAI8C398AI471JN77T9RRF333A3423GLJKEOQMP6N",
+"double": "4512c2ad1296ec68"
+},
+{
+"text": "-SJO5GALD.-7N",
+"double": "8000000000000000"
+},
+{
+"text": "ESI2ED.4FTFM1DT",
+"double": "41b5a88f2926ae10"
+},
+{
+"text": "2.4L0B6DA-1F",
+"double": "3233ae59a2ee69bb"
+},
+{
+"text": "3F149EFI124JITJD7NKL5LSQRT1TJ1GINIL23QL30JA5H0EJT81.RR9RB7BLKJHP5179MT42I6MEDBC7ROIAJ5C4AITOAAI4Q18LG-3",
+"double": "4e7594ea651abf78"
+},
+{
+"text": "RSN9DROJ.",
+"double": "4261cbcbbbc2e000"
+},
+{
+"text": ".2Q-2S",
+"double": "24bbf9d2b09c6cb6"
+},
+{
+"text": "IG",
+"double": "4081600000000000"
+},
+{
+"text": "-56C9NGOG4L.9NNE7KB20SDS6FPI9FFRIEN97M7BSQ+1L",
+"double": "d27bc688a0502d13"
+},
+{
+"text": "A.HF",
+"double": "40252aaaaaaaaaab"
+},
+{
+"text": "K5I.FLO18",
+"double": "40d1be218ce1ec2c"
+},
+{
+"text": "-CS.I-22",
+"double": "ad74bf944bbe3350"
+},
+{
+"text": "P.Q+2",
+"double": "40d6bc0000000000"
+},
+{
+"text": "BA29855A7A41.F3",
+"double": "43864b6bf628cd51"
+},
+{
+"text": "6.NI+47",
+"double": "670ea65d879a19d6"
+},
+{
+"text": "-9FDD1M.GK241RQ4E2EC0J",
+"double": "c1ab900da11c7c25"
+},
+{
+"text": "DJF.1F",
+"double": "40c7fe8666666666"
+},
+{
+"text": "31-4T",
+"double": "12a4d658c519978a"
+},
+{
+"text": "D807.RCC8HNJ3E0-6B",
+"double": "0682d26288051a70"
+},
+{
+"text": "46GI4.-J",
+"double": "3b76369cdfacaa1e"
+},
+{
+"text": "O49POQH.C88ITJ",
+"double": "421064733915a308"
+},
+{
+"text": "R.3+1T",
+"double": "52533fee1d5af1b4"
+},
+{
+"text": "-1.",
+"double": "bff0000000000000"
+},
+{
+"text": "N0M8.LI7F95I",
+"double": "4122f8c970c84c67"
+},
+{
+"text": "-I.",
+"double": "c032000000000000"
+},
+{
+"text": "DH3AGA0I63.CN",
+"double": "42ee5dcec208d3ee"
+},
+{
+"text": "-69.9CJK1L77J6",
+"double": "c067aa0ccb5448e3"
+},
+{
+"text": "-4IJL20P2OOIJJ8F3DNINGMELSJ7BK5M3946L5P7R3.H1CTLK9HC8L5IBIFEFCQ92CBC776S0KI7OSOS0LFI5IG8087LRIBQ1TCQL8",
+"double": "cc56612837b80681"
+},
+{
+"text": "RT1KGC.9L",
+"double": "41c44135122962fd"
+},
+{
+"text": "LBGKEAH.QKTB",
+"double": "420d09cd55af1eac"
+},
+{
+"text": "NSN4KDLRETT.KQC-3",
+"double": "425e7ffaf9216000"
+},
+{
+"text": "ERHGF6GI2S2AM.",
+"double": "43db823829398002"
+},
+{
+"text": "MN8FNKSCRIF4PEFDLOR1I0G0L25OEEA6NS6MS.FFMIM6Q7FNDD2NCA5KSOTT97IN8R1IOH3LNMTII9J1DPLKPII3SPA3D8Q2D6AC2+0",
+"double": "4b41d88679675f96"
+},
+{
+"text": "-C5SG1EPNKOB3L.9LDL9FB",
+"double": "c3d67dcec4083a30"
+},
+{
+"text": "4.1P",
+"double": "40103e93e93e93e9"
+},
+{
+"text": "B47.KH-75",
+"double": "000000013d6a0ad3"
+},
+{
+"text": "-C0AAOLNDGEB2B97.DQ1NIRDF69505RF11433EI7ETQ8H8JGHQBCORQSDR9PRKT7TQRDBT2GIANEDF6NS4HG93HJTBSFAPS6BKS366",
+"double": "c473770d912282cc"
+},
+{
+"text": "KC3TT5IT.KIC-T",
+"double": "397519c6e581394d"
+},
+{
+"text": "T.",
+"double": "403d000000000000"
+},
+{
+"text": "JB15RB4OEBEB+4L",
+"double": "6ed16c730e95c90c"
+},
+{
+"text": "5RMDK3G.Q+36",
+"double": "5f60ca9414a6a2de"
+},
+{
+"text": "047.C5F2D",
+"double": "405fd9fdc60ed5d5"
+},
+{
+"text": "-B3BLHC.JR",
+"double": "c1b01894d6a9d037"
+},
+{
+"text": "7S",
+"double": "406dc00000000000"
+},
+{
+"text": "B9G-2B",
+"double": "2afe61602cad2009"
+},
+{
+"text": "DO1F3H03B3PN05G7L4A86I0BNCT2.9E2FSFRC0CGO",
+"double": "487354a4805304f4"
+},
+{
+"text": ".MPEL52CA+8",
+"double": "425d167178a88000"
+},
+{
+"text": "ASSIT8G9.RI9-Q",
+"double": "3a52afc4d38d9a43"
+},
+{
+"text": "8.KM662O4NFE1+6O",
+"double": "7eb173868b830879"
+},
+{
+"text": "45BSO-A0",
+"double": "0000000000000000"
+},
+{
+"text": "-MD",
+"double": "c085080000000000"
+},
+{
+"text": "-3C1M5PBBHOFJ.H-8",
+"double": "c0f66cc31e2bfbf3"
+},
+{
+"text": "H8S6KNN2.5NBFS8582607T5NK895ITNGOBGAMGE26L30RI83NLOGLMN2C4G4FAFFSHB18S4K760FIEK7BLC49ALM7K3E1QHPBOR4G",
+"double": "42560539cfd40c54"
+},
+{
+"text": "-B.",
+"double": "c026000000000000"
+},
+{
+"text": "383.01CPDGL11DN1ERL6G+5S",
+"double": "773ee6bfcd3fc17d"
+},
+{
+"text": "GL.R-7I",
+"double": "0000000000000000"
+},
+{
+"text": "KPP4NNRLTFMJR6T8OJ.R1F2N0G9QGOAIPCSL0M97GPDLRRQ3JQ3P2J41I0OOQ4TS3HC48PJNBO626M2KKS3GP3O2LMQLBP6J2NL2A",
+"double": "456bdb09e1ee9e5a"
+},
+{
+"text": "A96.HHSLRDROBCEJE87N7QB52BDEH0DIK024DAKC3LHTPJ000OJ4H5SCESMSSSJNHB5I79E9SC30OORDI0ECTHR5DSO0Q38CDJ5CK",
+"double": "40c21e4b165a4740"
+},
+{
+"text": "-3D2TM.3JJ80M21GC3O9P8-8D",
+"double": "8000000000000000"
+},
+{
+"text": "32HPO.QIK0DSCA+4C",
+"double": "69bf311ee6398343"
+},
+{
+"text": "75R3JSBL7K30M.EF2GQON-2",
+"double": "432e320cc378767e"
+},
+{
+"text": ".K+3",
+"double": "40d1940000000000"
+},
+{
+"text": "M9",
+"double": "4084e80000000000"
+},
+{
+"text": "SM.",
+"double": "408af00000000000"
+},
+{
+"text": "-4IHAQLADSGP8TP5SITMJNC082JNTQ66BF42T5NPJG2N3FLBDF0RGMHEMNDI1EO9MO3JMBA1T7RJ67OB323I5JJECHT.IMM3O52L6H",
+"double": "db5e4b20b374c439"
+},
+{
+"text": "4L.OG831DQSD+6K",
+"double": "7db70a06f6391470"
+},
+{
+"text": "-GRPDE.MH50SR",
+"double": "c16a27441813bb32"
+},
+{
+"text": "8OTG28O16HDD69.+64",
+"double": "7c8bdd23313f1f78"
+},
+{
+"text": "D8JJK5LKH.PF",
+"double": "429fb7d19d38d766"
+},
+{
+"text": "-5960GDAL2MBGD8MDJ9A7M7A3D41D23EI8Q.3KLJ47",
+"double": "ca342f5276337e72"
+},
+{
+"text": "H.+13",
+"double": "4a502a62d01110b3"
+},
+{
+"text": ".4ALOR4SCQ85+6Q",
+"double": "7ef067cad32b518e"
+},
+{
+"text": "27MNDOLC39RPKR4DK4423L5EA578.MO0REGFOAEQC",
+"double": "48494ec5a9c2f464"
+},
+{
+"text": "NP3-0",
+"double": "40d4f34000000000"
+},
+{
+"text": "TG.7+12",
+"double": "4a5c175320f9fb55"
+},
+{
+"text": "-KEN",
+"double": "c0d202c000000000"
+},
+{
+"text": "BE1RGGFCG.C5-46",
+"double": "1bf6bafc641c10d6"
+},
+{
+"text": "5839QNBL.TKI",
+"double": "423ad6347a1bfd54"
+},
+{
+"text": "ESB.R99KTN4PS",
+"double": "40ca45f486a6e2ec"
+},
+{
+"text": ".94BQC+2",
+"double": "4071265604189375"
+},
+{
+"text": ".M2A3H",
+"double": "3fe78cbdc3040a82"
+},
+{
+"text": "4I.97HG78-34",
+"double": "238d1f30756f09c5"
+},
+{
+"text": "MD13CNN6P2.AS-4",
+"double": "41c03f3dc9e31b06"
+},
+{
+"text": "B.J",
+"double": "4027444444444444"
+},
+{
+"text": "-H2HE4AK.5RIS4L",
+"double": "c207335d87819436"
+},
+{
+"text": "-2GTS6KK288SLSFJGG9LLCRMMHE5J317CHK7S5D8BCINJPR9D0A39QH7MFMS0K3A1KP.6B29DG0N10JR4QT7S580H98OQTA0LRBJHG+1F",
+"double": "e1c15c8f073be9dd"
+},
+{
+"text": "0.TL96ME64QB7M9SBNK4A",
+"double": "3fefb0e101309494"
+},
+{
+"text": "QS00OCM.L",
+"double": "42124936037acccd"
+},
+{
+"text": "-M9DCBFQ.M75NJN",
+"double": "c20e4cfaaac5ee3c"
+},
+{
+"text": "ACR2NGSG7BS.CP",
+"double": "4335e1760b101902"
+},
+{
+"text": "-AR.I",
+"double": "c07479999999999a"
+},
+{
+"text": ".7H24I216OEP3J",
+"double": "3fd025b7322c3959"
+},
+{
+"text": "E7LP.7S16SPNK3",
+"double": "41177eed0ed67c93"
+},
+{
+"text": "GOSJMET8C7E.I+6I",
+"double": "beyond"
+},
+{
+"text": "E10FEH330CI.",
+"double": "433d70dffe5503f2"
+},
+{
+"text": "-6D.P0R",
+"double": "c0683ab2dbd19423"
+},
+{
+"text": "AKDGBRJB.4441",
+"double": "424b32189d5c91a8"
+},
+{
+"text": ".FBM+69",
+"double": "79d5b28fe3883d17"
+},
+{
+"text": "EAQ39B8QQMTKF.+9",
+"double": "469da0f074f43c87"
+},
+{
+"text": ".53",
+"double": "3fc5c28f5c28f5c3"
+},
+{
+"text": "COKF.H",
+"double": "4115219e44444444"
+},
+{
+"text": "-6T-A",
+"double": "bd58e81387bdcc5b"
+},
+{
+"text": "GBPM9EAK4.NG+2",
+"double": "434132851562e1a9"
+},
+{
+"text": ".5+J",
+"double": "4599095597d6d594"
+},
+{
+"text": "N8.",
+"double": "4085d00000000000"
+},
+{
+"text": "0L45LDJOC15.TQ9+2L",
+"double": "5bd03f0ab5338225"
+},
+{
+"text": "FBO.+5R",
+"double": "7713653fc4c2e79c"
+},
+{
+"text": "FJMTF7NI8G.4+1P",
+"double": "53d01c38e8f22c1a"
+},
+{
+"text": "GPA.6RR7FBMD+1A",
+"double": "4d11ebee4e290323"
+},
+{
+"text": "-.EK+2D",
+"double": "d64202218312f937"
+},
+{
+"text": "-MM3GB9IGMMHHGHG5TREN1MD634.AO868GEL61GD0D",
+"double": "c7e21de34d77aefb"
+},
+{
+"text": "L+3A",
+"double": "5ee0edae225ef523"
+},
+{
+"text": "61LA63RG0F.1-5O",
+"double": "0d7f2931d294a9d4"
+},
+{
+"text": "6H00C0J03IBF.MA+6M",
+"double": "beyond"
+},
+{
+"text": "C.AE",
+"double": "4028b2a1907f6e5d"
+},
+{
+"text": "NSO4IO5IKGB240IS6SR.TTE03A06966SP12Q4LHHQ71P1TA14L314L0CA16D0MDNLROGMA3IM94B8BHD4GHE4NBLJFDQQKBRK9BRR",
+"double": "45bdfe6ffdc6e1c3"
+},
+{
+"text": ".G9QR6",
+"double": "3fe16b267d3fa448"
+},
+{
+"text": "-.A-3A",
+"double": "a12a76df306dccd1"
+},
+{
+"text": "-587SK.",
+"double": "c1504d0200000000"
+},
+{
+"text": ".66",
+"double": "3fca740da740da74"
+},
+{
+"text": "-1.8A81NTIEOT",
+"double": "bff4730021420384"
+},
+{
+"text": "-R19C3T.H1N7C44-1",
+"double": "c174e4037fc51ad5"
+},
+{
+"text": "DGR5.GPR4AIN",
+"double": "41165a1e3f9b76db"
+},
+{
+"text": "JJFKLPE60JTBBKI424JLBB1KK4H58P20SS9T4MEHK7I87FOKS564M380A7P15.BSBJH0SJBBK227FB2F32C9CNF0PG5MP5P0F80A9",
+"double": "529a2c04e856bfee"
+},
+{
+"text": ".7-8F",
+"double": "0000000000000000"
+},
+{
+"text": "-MM3M4",
+"double": "c171906d40000000"
+},
+{
+"text": "7HHIRQ8EHFB6QB27F2HSOPL5HLRE6P04B8PE8TQK8B.0M6D4575Q3A5F57279T8A4Q3G4IRB71O94AEK7A837HRP23O2JFQD6IROI",
+"double": "4cb137fb606955b1"
+},
+{
+"text": ".G6-2T",
+"double": "24951459b121531a"
+},
+{
+"text": "25O8KQDE4G7J7AB.L19J0",
+"double": "444c706a9aa9f4e5"
+},
+{
+"text": "EK31FTK4CSI.T",
+"double": "433ec684884c894b"
+},
+{
+"text": "Q5F.81+1D",
+"double": "4e06f4359432db08"
+},
+{
+"text": "5GTS.N8RH+25",
+"double": "54f1b235f444cfbc"
+},
+{
+"text": "-MJPBGDQF+1",
+"double": "c2ab0b8fce914400"
+},
+{
+"text": "KC80JIOL60F",
+"double": "4345684735206600"
+},
+{
+"text": "C+8",
+"double": "429ca47d28300000"
+},
+{
+"text": "ROH.F9TK2TASR",
+"double": "40d87360b5d81c44"
+},
+{
+"text": "-R7M85GIHPIT.T8",
+"double": "c34c977145b425bb"
+},
+{
+"text": "EB0THND.4-5",
+"double": "407af086ae01276b"
+},
+{
+"text": "OT.FJMCIE9LTD9J3PST3DMES464KMLFKG2RGDH71GE43IFDO805QAAK7B8FHL43OTERONEMDLO2KSHK096EI7DPONQHGS0F8D0I2R+44",
+"double": "66900c1d5eda39e3"
+},
+{
+"text": ".21+2S",
+"double": "5aae58017b26859d"
+},
+{
+"text": "GFNSMRD.7I7HLA",
+"double": "420670e3b9fa0767"
+},
+{
+"text": "-04FB2GN.HHMMI-83",
+"double": "8000000000000000"
+},
+{
+"text": "7P.",
+"double": "406d600000000000"
+},
+{
+"text": "4KM.G35SF572G7",
+"double": "40b07e89716de892"
+},
+{
+"text": "F",
+"double": "402e000000000000"
+},
+{
+"text": "RS.+70",
+"double": "beyond"
+},
+{
+"text": "Q06LO3K9N.3O",
+"double": "42af09d02b807a41"
+},
+{
+"text": ".16FDC+4J",
+"double": "6a459f37eaf02783"
+},
+{
+"text": "L.-2",
+"double": "3f97e4b17e4b17e5"
+},
+{
+"text": "LQC0GIC2N3IQ6BOK32281CEIICF74M9LPMQQGP2RM877RCJQ11LPTSGI5FLB2BBOL2A780.7TQJ2933BG4BBM72DAA0N7FB9S75H7",
+"double": "55604d5be174a101"
+},
+{
+"text": "3M.+5",
+"double": "41e4470a40000000"
+},
+{
+"text": "14E.F9F9RDHNS",
+"double": "40902a0ad248d022"
+},
+{
+"text": "-EIJ.+73",
+"double": "beyond"
+},
+{
+"text": ".FI8",
+"double": "3fe0a6446b1a5212"
+},
+{
+"text": "-7.B-21",
+"double": "ad67997a2a252678"
+},
+{
+"text": "NHLO1H2.FTMBJ0+3",
+"double": "42fa650773308986"
+},
+{
+"text": "1HFJGPLP9MI69E5PD0NTDR67QNQP36D3GFBNN0186Q7BO4LCO4PB7PMAFO7RJTG9N5B4C3QOK4BLI3883I8ET3B7FMQSD.H9DTR00",
+"double": "5c311e90acecdbd0"
+},
+{
+"text": "5OD82.+9",
+"double": "44141a347d716841"
+},
+{
+"text": "F.TRND4RHOOS22-16",
+"double": "35246ad085cf66ea"
+},
+{
+"text": ".JT",
+"double": "3fe54c3b2a1907f7"
+},
+{
+"text": "DNA-6",
+"double": "3ef1d5faf65a2a31"
+},
+{
+"text": "4RLLRTDH.QETN2-6A",
+"double": "07f43c914a571d73"
+},
+{
+"text": "CEF0R-AH",
+"double": "0000000000000000"
+},
+{
+"text": "P80GONOM6H7N3ODT6FH2RKP6DR60O1HK94NDKD50C3K425T8OOKTJHJT4CEAL.0LLMD06B1H9LFRDC7I92LJPQA3B9PL27BNN09HM+3",
+"double": "538bba8a29556ff2"
+},
+{
+"text": "1FN.",
+"double": "4095740000000000"
+},
+{
+"text": "-2OE6J.CIR",
+"double": "c14166afb5e353f8"
+},
+{
+"text": "LC.LFQK0M91EOEF82I2QKB8MTJJDFTP8TOMA7H5QI-14",
+"double": "3616879f6002e868"
+},
+{
+"text": "DI7ODA59P.TT",
+"double": "42a03dbadbb1f7ff"
+},
+{
+"text": "JJJ4C9IQ7JF7NLI208R4RBKL91A2CN84BJJBPHP3RG9ST4A8BFS3T4HPJHJQI2LQ19NIC9QQL09F2TRR7NP2G.F1P1QCASGFQE6J7+4M",
+"double": "beyond"
+},
+{
+"text": "-ROCOHA8S181AFH62Q0M0KKACQT0GA9.2CKQE298T4+4K",
+"double": "f410b4a44672efeb"
+},
+{
+"text": "0A8104BFN.1J",
+"double": "424a244d82a286f8"
+},
+{
+"text": "-.2-89",
+"double": "8000000000000000"
+},
+{
+"text": "JSSFEM3.C",
+"double": "420b1c2026bb3333"
+},
+{
+"text": "7R4SGK2R2C6.9+2",
+"double": "43cd2705a5bb1419"
+},
+{
+"text": "-8JM6CQS4",
+"double": "c2460b18055a0000"
+},
+{
+"text": "8OR",
+"double": "40bf0b0000000000"
+},
+{
+"text": "PMO9D51I4BNFBL-2M",
+"double": "2b1149837930929c"
+},
+{
+"text": "-4DF627ONLF1688EQN1EER.6KIKKBC1T7JGHDH5RMP-R",
+"double": "bdebf78142e3db69"
+},
+{
+"text": "-LPCGBI43P8QL.N2-10",
+"double": "ba629da8b86a7f5e"
+},
+{
+"text": "3GGH5DLDC4KGP.-2J",
+"double": "2b80c249f9cd9982"
+},
+{
+"text": "-2R27O.HTR-AT",
+"double": "8000000000000000"
+},
+{
+"text": ".9",
+"double": "3fd3333333333333"
+},
+{
+"text": "G7ROTL32TI5I.AE+4A",
+"double": "6b6dc20e5028dc17"
+},
+{
+"text": "S.IL02",
+"double": "403c9f92ef6607e6"
+},
+{
+"text": "-ACB4GN1.IOLFE+2",
+"double": "c298da65291b02de"
+},
+{
+"text": "J9ESF3.CL",
+"double": "41bbfa60f56c5f93"
+},
+{
+"text": "B.",
+"double": "4026000000000000"
+},
+{
+"text": "2OSGP.-7T",
+"double": "0000000000000000"
+},
+{
+"text": "0NR",
+"double": "4086680000000000"
+},
+{
+"text": "B2LD.TB25+22",
+"double": "541564e61c4c3377"
+},
+{
+"text": "NAT88OI.KIF0",
+"double": "420fba4ec8957f6e"
+},
+{
+"text": "-T1QT.9-A9",
+"double": "8000000000000000"
+},
+{
+"text": "3MNB1",
+"double": "41473b5380000000"
+},
+{
+"text": "-.9H+49",
+"double": "e76440958ca85cc8"
+},
+{
+"text": "6FDLLBIS59DP7JKO07HCLMOKQ9PQMOC.1IA6R4STN",
+"double": "494e13710c6f67aa"
+},
+{
+"text": "NEC.+4",
+"double": "420fe1fbc6000000"
+},
+{
+"text": "EMO6I.RG7+5",
+"double": "42f083b55e2770c0"
+},
+{
+"text": "MSTO3.2K8",
+"double": "4171bdb4716d4d72"
+},
+{
+"text": "O.NG0O4Q5",
+"double": "4038c8d34e59dc9b"
+},
+{
+"text": "J5R1J1CM.PH542Q",
+"double": "42586ffd99d6b68e"
+},
+{
+"text": "-QOKGKG.0L0HM5",
+"double": "c1c36ccd2402fd4e"
+},
+{
+"text": "H.KC2O+5",
+"double": "41b99b9498000000"
+},
+{
+"text": "-N8M9AF3SQF5",
+"double": "c3486e4f4ec1db50"
+},
+{
+"text": "J3D6D66L4B51.T",
+"double": "4392cbf32f61f963"
+},
+{
+"text": ".P",
+"double": "3feaaaaaaaaaaaab"
+},
+{
+"text": "-O.46TO0GAB8IE4JC953P1526LL3EPPEFD2163KPSG",
+"double": "c038241f5fb10e17"
+},
+{
+"text": "38IPR0JJT.D5H5",
+"double": "427f637e5c533708"
+},
+{
+"text": ".2C+2L",
+"double": "588c228004bbd225"
+},
+{
+"text": "O6.",
+"double": "4086b00000000000"
+},
+{
+"text": "-0EDHO",
+"double": "c117d16800000000"
+},
+{
+"text": "HN.7CP8SMTFQ2H1",
+"double": "4080a9fb179fbd8f"
+},
+{
+"text": "-MK3.FM",
+"double": "c0d3ece1907f6e5d"
+},
+{
+"text": "N.N+5",
+"double": "41c1363448000000"
+},
+{
+"text": "539.E7H1J",
+"double": "40b1f7799e962ff6"
+},
+{
+"text": ".GPDMKMQ6MIT",
+"double": "3fe1f8cbc7c05dde"
+},
+{
+"text": "-S.I05B",
+"double": "c03c99a6a054a164"
+},
+{
+"text": "-.4",
+"double": "bfc1111111111111"
+},
+{
+"text": "RP4L27R.JAC0K2R-2B",
+"double": "2c4cdccc2b612361"
+},
+{
+"text": "Q.",
+"double": "403a000000000000"
+},
+{
+"text": "-P9EE9PMRTSEF",
+"double": "c398e518facdb556"
+},
+{
+"text": "F.A",
+"double": "402eaaaaaaaaaaab"
+},
+{
+"text": "2PQ33I5OLFRT1IB6IB.QN",
+"double": "453e937d7632b36e"
+},
+{
+"text": "KMR9TFT1I6L4QAEP6E23BNC7I1F8SCGALKBRD6GP4L5PSET0794G5B1GGJTP5MGROJ0AN9.QQ5BQTN8AL4HRNKIS0P48ENR5E7LOG-92",
+"double": "01f363b3daf8dcdf"
+},
+{
+"text": "-P.1",
+"double": "c039088888888889"
+},
+{
+"text": "-10THNN172.QFDL-6E",
+"double": "86e49b3fcce2fd97"
+},
+{
+"text": "-8L7.",
+"double": "c0be9d0000000000"
+},
+{
+"text": "C32PT-T",
+"double": "387e61477db7bf32"
+},
+{
+"text": "C.29+32",
+"double": "5c605084cc1e5c51"
+},
+{
+"text": "QIE6P8I2MG0BRM",
+"double": "443700ed806a71e1"
+},
+{
+"text": "5P8SL6O8I.8C2Q",
+"double": "428be4f89114123e"
+},
+{
+"text": ".CL4B9",
+"double": "3fdb1a8c95b7a74d"
+},
+{
+"text": "-RPEI676.G5K5",
+"double": "c212e873fb822896"
+},
+{
+"text": ".NT+5",
+"double": "4172838080000000"
+},
+{
+"text": "-GKC.PCBB0GITGJ",
+"double": "c0cd526c6d5e7713"
+},
+{
+"text": "-RR21.MBC9G382D+59",
+"double": "f1ea5441dfcfe723"
+},
+{
+"text": "S4QPQJ5E6M0H",
+"double": "439bb1d401688ed5"
+},
+{
+"text": "-A80CMC617G6MNASAD0RDAPI4TC3EP58GR44HPN9IL54892BR86I35CNSO24N.KK1GQBOO21P9N81B9I6KBG5H3D26RKC9HBRL590L-84",
+"double": "876801053c85f844"
+},
+{
+"text": "-2.-1C",
+"double": "b31e13bec3a07d8c"
+},
+{
+"text": "3OB4GBB.H11N+2",
+"double": "4282330d4c589879"
+},
+{
+"text": "PSS.O3KD836SJ5S+1",
+"double": "412565103ed454f2"
+},
+{
+"text": "0.-G",
+"double": "0000000000000000"
+},
+{
+"text": "-T",
+"double": "c03d000000000000"
+},
+{
+"text": "-C.-8",
+"double": "bdb41c25d11f107b"
+},
+{
+"text": "-SHBA5KP.S4038R4+18",
+"double": "cdbab96f46fd2a02"
+},
+{
+"text": "PQ",
+"double": "4088400000000000"
+},
+{
+"text": "7SN66DNA.ND6N-2N",
+"double": "28d0c86eb4cc75fb"
+},
+{
+"text": "27OI78O9SI4KB.1ATRP9L-8",
+"double": "413bf0eb4b300d96"
+},
+{
+"text": "44CS0D3F3S.R",
+"double": "42d29007cfe6daba"
+},
+{
+"text": "8DO",
+"double": "40bdbe0000000000"
+},
+{
+"text": "L.7+1T",
+"double": "524e2a3e0795c14b"
+},
+{
+"text": "-172.+1N",
+"double": "d0d22da2cdd2d6a5"
+},
+{
+"text": "-F3IHB6QC18E.97E",
+"double": "c33fb88112599d42"
+},
+{
+"text": "G.H",
+"double": "4030911111111111"
+},
+{
+"text": "M.+60",
+"double": "7769fcc465201673"
+},
+{
+"text": "-JF7J8IJ.S",
+"double": "c20a7d6e3c3f7777"
+},
+{
+"text": "PT7J0QDFIMGLDIS0F18GOD20.JM1KJKKLCEO7Q06C",
+"double": "47478c55b68db63f"
+},
+{
+"text": ".92RQL3QI1DAR2T7KPJ4FPQ58L84M19RQGRSRPD91O9D125JKP3M50OTJORRH9O3IOD1M7H8QJO8NQPO3C20FAS4TEM6MHL72EBGA",
+"double": "3fd36888756726da"
+},
+{
+"text": "-DEJ7KDE6IJP246APT1J4N4F8JBQ4GTKK0OA8RM55I4B3EJ3GE9T.9EE4Q9IQ831ES8QOB46TCAD0LFF3160ONPTC31G0LPGPNC619",
+"double": "cf812054b7284969"
+},
+{
+"text": ".52T-4H",
+"double": "15c25eb924512008"
+},
+{
+"text": "-7Q49IC3QGH6ILG.TC3DRD+5A",
+"double": "f52d3764c7c430af"
+},
+{
+"text": "P48-A",
+"double": "3dc5112952c715c5"
+},
+{
+"text": ".0L",
+"double": "3f97e4b17e4b17e5"
+},
+{
+"text": "6EAI3AJS9.OJIKJ0M5HIPTCGA6AQSS9N05PQ6SP76-3B",
+"double": "23947615092d1b28"
+},
+{
+"text": "BFP31LKTQDO3R03SCIQOD5B.7TTDBLAI0F30DN52H+B",
+"double": "4a45ec927392e729"
+},
+{
+"text": "J.K",
+"double": "4033aaaaaaaaaaab"
+},
+{
+"text": "4M67CQQG4.0231B",
+"double": "4286a100a51ee005"
+},
+{
+"text": "CH.1N5IR8N5SP9QLFLQAI+6L",
+"double": "7e1cb6a6fd15f231"
+},
+{
+"text": "G8IC2K3JS.MQ-45",
+"double": "1c4e43336cbbb2bf"
+},
+{
+"text": "-C47FN86NE5.8H-1",
+"double": "c29cfb121003a0b4"
+},
+{
+"text": "-G6PHHERG446N87OFLFB1R.OLEEO631F531O8TGSRF",
+"double": "c651dae70f183883"
+},
+{
+"text": "PA6R1C6A.LDF0S-8",
+"double": "3feb07c86a740af1"
+},
+{
+"text": "-7PB.SM-4M",
+"double": "953015076e12a372"
+},
+{
+"text": "LAJS48CL1J3J22HJC7I4NN6.DL5M1G1RTT7M0BQAG",
+"double": "46f4a69ce7d8b440"
+},
+{
+"text": ".C",
+"double": "3fd999999999999a"
+},
+{
+"text": "BL674IFRIIAH50KDB3O9R2POS8LCDNL62FMOR73Q6230QHMC0KQJ46EB555O9SPK7T46SE2L1J5C38BNKKKINJ92D0F555J739.G9-67",
+"double": "248e7758a4585e6a"
+},
+{
+"text": "-2IGGJB9.M-1",
+"double": "c18e56f72a987654"
+},
+{
+"text": "-HS0ONMKQI.A3R2TGM24L2+2J",
+"double": "dae0ba2c5a428e18"
+},
+{
+"text": "9.N-6F",
+"double": "0455c4da1a4fc5af"
+},
+{
+"text": ".H",
+"double": "3fe2222222222222"
+},
+{
+"text": ".24-1N",
+"double": "2f716667dad50c85"
+},
+{
+"text": "-MSHJRHA6C44MAHS2STL2LNF8RQ.DBHFBAA6S2CM9E",
+"double": "c7e249e212f8e234"
+},
+{
+"text": ".77",
+"double": "3fcedcba98765432"
+},
+{
+"text": "LF.HKN5SJ+0",
+"double": "40842cb7cdd8fcf1"
+},
+{
+"text": "779N3Q44GE.148HI3E1FLKDEPRH1QDKN5R9OKE7D29ICC1ECCFN2C46Q4STT5QHJGSMJNBQR9EPPDOJGPR0KMN7FMAT9T2Q0SK53P",
+"double": "42e035d6d96aebc1"
+},
+{
+"text": "-T4FT7FN5STEEH6.+44",
+"double": "ea4142f438859d7e"
+},
+{
+"text": "Q9P0BJMJ095A.7O+64",
+"double": "7c079fbdd8df55cb"
+},
+{
+"text": "BF.",
+"double": "4075900000000000"
+},
+{
+"text": "K.2O88",
+"double": "403417f8c238a03d"
+},
+{
+"text": "QK5P6152OPHFGB.+5",
+"double": "45c0b1ede73bd32d"
+},
+{
+"text": "RI.3-2A",
+"double": "2b128621469e9096"
+},
+{
+"text": ".00+8",
+"double": "0000000000000000"
+},
+{
+"text": ".AQ4PABQS-O",
+"double": "387b4a2cf2028188"
+},
+{
+"text": ".F",
+"double": "3fe0000000000000"
+},
+{
+"text": ".BOABT6J5OHEPE-4T",
+"double": "122714578acd286c"
+},
+{
+"text": "E55JQ8AQ.H53O3G",
+"double": "42520acd7b19a4a2"
+},
+{
+"text": "3QQ48FOSSBFG.OO+A",
+"double": "468012c0f2642bf9"
+},
+{
+"text": "-9S.",
+"double": "c072a00000000000"
+},
+{
+"text": "A0.CRNBAB522+6S",
+"double": "beyond"
+},
+{
+"text": "HMKQE+5",
+"double": "42f3ddec0408ac00"
+},
+{
+"text": "7979.2KLB+A",
+"double": "441943e10422f0d9"
+},
+{
+"text": "9.95",
+"double": "40229c71c71c71c7"
+},
+{
+"text": "0E.25T",
+"double": "402c258717970563"
+},
+{
+"text": ".CC50CAA14F45-81",
+"double": "0000000000000000"
+},
+{
+"text": "OPRPBN3GITDND.GF4M62L",
+"double": "43e6ec25e201e36a"
+},
+{
+"text": "0.BT",
+"double": "3fd987654320fedd"
+},
+{
+"text": "FP3.2NOEJ1IH0C-10",
+"double": "37981f328bb11d2b"
+},
+{
+"text": "-CEDCD0TFQAKHK.R+5",
+"double": "c560aa97160120b7"
+},
+{
+"text": "BQC1D3F3EQ7D02BEO6HOLAA.940GC0R6GOSSG7AF4",
+"double": "46e6f9e22e384583"
+},
+{
+"text": "GIN.7GL7ROJCK7320ADRNF80EL1EL0EI30H7QHTPG",
+"double": "40cd39a03e373f34"
+},
+{
+"text": "HBPH0GJF3A16-A0",
+"double": "0000000000000000"
+},
+{
+"text": "LPPBB2Q3N.C881",
+"double": "42aa1724b77db2d2"
+},
+{
+"text": "M91RDPP4K47IFMAD.679E",
+"double": "44d0f0f5c1bcc5e1"
+},
+{
+"text": "-BBNA8S300M51ACRM32KP1A0BAH04CHJ.ORN323A85+3H",
+"double": "ea2afbed64247871"
+},
+{
+"text": "26",
+"double": "4050800000000000"
+},
+{
+"text": "4KBH.TRK0",
+"double": "40fed8bff561783a"
+},
+{
+"text": "T.N8+2J",
+"double": "5877452dcd8e0257"
+},
+{
+"text": "ENAAA.NCIG0661",
+"double": "4166d4e0d8fb621b"
+},
+{
+"text": "HPHF2ODS67D",
+"double": "4342b9e560aac674"
+},
+{
+"text": ".LDQ-5",
+"double": "3e5f9c94722494d3"
+},
+{
+"text": "4N75D0KB3K41MJI7HJ91IPDQNO609RPGMTTC0TKP.M9SS4LLI22CDGGKQ0KBAFA6F378S3TBC2LPGPCG0QTG1S71315939BMBABOM-4F",
+"double": "22a24d348508599c"
+},
+{
+"text": ".TK+4J",
+"double": "6a90780a73fdf4b3"
+},
+{
+"text": "JB0HOTT.97H8FQLLO8A3O+A",
+"double": "451b95b68c43c895"
+},
+{
+"text": "-D1HA5J.LGTJKADEPIDS3P",
+"double": "c1b2e7c139b80844"
+},
+{
+"text": "-4A9DB3B8ARPJ6TN19O3F7CI0OHDLTTTERRR8CFRD96L0JF.A83LTTS4L4L0BJF7A9T49N1IF30GENAQICHRJ4QDE1JFE1B35N4N1N",
+"double": "cdde76d734e76f8d"
+},
+{
+"text": "-HQFMQODQNC4J1CE2A54NIQBRT84MH4BEBMQ1J.5KK",
+"double": "cb3c068e0ba9cc77"
+},
+{
+"text": "TRODL3SNP1.9CM",
+"double": "4300bdf35d1a05db"
+},
+{
+"text": "IA06.MDK2AR3BHL-2",
+"double": "4081300f5b4c75eb"
+},
+{
+"text": "R.",
+"double": "403b000000000000"
+},
+{
+"text": "CM4.-79",
+"double": "0000000000001d5c"
+},
+{
+"text": "-KRPFB.LF7NGBO-60",
+"double": "8a3b5f4b3c4f40a6"
+},
+{
+"text": "G-0",
+"double": "4030000000000000"
+},
+{
+"text": "-.MITPS25FJ0RFKKLHD9BQ+4C",
+"double": "e863bd63a669c311"
+},
+{
+"text": ".AHI-5",
+"double": "3e4f2fa6a54d2c90"
+},
+{
+"text": "00.",
+"double": "0000000000000000"
+},
+{
+"text": "2",
+"double": "4000000000000000"
+},
+{
+"text": "LM4KR.",
+"double": "4170cae230000000"
+},
+{
+"text": ".C1KEN+6N",
+"double": "7e1b8ae6c2875740"
+},
+{
+"text": "EJ95FQNN-2",
+"double": "41b535a818cacf13"
+},
+{
+"text": "JE54AH.QIQPJRMP",
+"double": "41bc342325e33dc6"
+},
+{
+"text": "5.+5",
+"double": "419cf7c580000000"
+},
+{
+"text": ".SBPA7JMS",
+"double": "3fee49ae15665228"
+},
+{
+"text": "-I.8OG3S2899TJGF-77",
+"double": "8000000000002a2b"
+},
+{
+"text": "-OPBL7ICI9ADLB1I7IO1TCP7MCA7I8K0NBGRL34R1.",
+"double": "cc300a80e93a2907"
+},
+{
+"text": ".1-2A",
+"double": "2a286ee2a27f78ea"
+},
+{
+"text": "-D7MGE26.GQR1HSG+6P",
+"double": "beyond"
+},
+{
+"text": "IPT18QPS9012P55BI3SFTHGPBL5HO0JDSJOHL68.T2NGLAIDFHHTCC3LABKHPCQBLGRTL0TSH3KOS53GRJ3SHHJHAO0AQMG6FHMLB+3O",
+"double": "6ed0f8bf9068365b"
+},
+{
+"text": "0GJK53P1OF72LIO.CMORT-4B",
+"double": "1c00815b8dd62c9e"
+},
+{
+"text": "C.C8OTNRT-4",
+"double": "3ef010a285c90e5f"
+},
+{
+"text": "9A3B3S2.89TD41SHN6FFM",
+"double": "41f95b6772e471b1"
+},
+{
+"text": "G2L.4DJHQPILN",
+"double": "40cc4893022a455c"
+},
+{
+"text": "-C36CME7BFRH9B3O7S612NKDK6.ANPCD80T1F6NMQL-3",
+"double": "c698f9ef991286db"
+},
+{
+"text": "QQP6HTN1BQ1OA1.0P8C41-A",
+"double": "41262919331171b7"
+},
+{
+"text": "DJRMRJ1D.",
+"double": "425164ff9937c000"
+},
+{
+"text": "OHA28TC9I0568G9KH6F2",
+"double": "460cd81ce4c5ab11"
+},
+{
+"text": ".1ERO9ONR-8T",
+"double": "0000000000000000"
+},
+{
+"text": "8RK4L7ILKFNLT163MO4N1FL24GN7C4F6LQMFG8SIM1D7D7198JSSR0E8J6A8T706EDS.BSJF77ICRBGNFMB5QB3GP4ANB23PSM264",
+"double": "546022d088819005"
+},
+{
+"text": "2G0.-2",
+"double": "4004444444444444"
+},
+{
+"text": "0SO9GKB5E6MISB.D3EJ5LTFH2AFHH74N0RER6HLFD-2N",
+"double": "2a75ff78df9abbc3"
+},
+{
+"text": "J0.CETPGTTSFT2TN5R0RQ+7",
+"double": "42a6b1215ced17e7"
+},
+{
+"text": "8DMI.JSQD5DPG+14",
+"double": "4b78da5ec70ed4b9"
+},
+{
+"text": "CICO1.5ER7POR270IGT72",
+"double": "41637d0625dd0934"
+},
+{
+"text": "09FHBJP.7QJ8F",
+"double": "41ab934f8e869f9a"
+},
+{
+"text": "6E.03J-5I",
+"double": "0ce2ed23fb1bef93"
+},
+{
+"text": "RSBS0T.A4851HE-A",
+"double": "3eb34b7e7cbb422c"
+},
+{
+"text": "42FQME.3NK9FEC9KL3TM45IR2G8QTCITDATBJJR7H-5",
+"double": "401056590a67f66d"
+},
+{
+"text": "HJN.K826N90F+I",
+"double": "46536e0483ca7d74"
+},
+{
+"text": "CLF8SCPLPMTT513GH288.+9",
+"double": "48c0b2beee331531"
+},
+{
+"text": "T.8",
+"double": "403d444444444444"
+},
+{
+"text": "C.B-22",
+"double": "2d252114ccd90e71"
+},
+{
+"text": "2FO9RLLC4.AECRFBFB601+3",
+"double": "4363e143fb487af3"
+},
+{
+"text": "4ST.26AMC+3T",
+"double": "653083f201932c3e"
+},
+{
+"text": "DF7O5QN9.",
+"double": "42513251f056c000"
+},
+{
+"text": "525TNN6RIG9TOPJEFHMRS9EC658L2A78TR7TOH4.L-3T",
+"double": "273d8b43ef0311d7"
+},
+{
+"text": "TNDHP6JOQ35.N",
+"double": "434f3d1d0bbed01c"
+},
+{
+"text": "A8L.6EQRAQ0997SP5KTNI",
+"double": "40c2169bb7fc5928"
+},
+{
+"text": "-3T6T6.GBGMER3",
+"double": "c1488fa645e917b5"
+},
+{
+"text": "21P8M-5E",
+"double": "0eeeb893981cc6a5"
+},
+{
+"text": "-T.ED+5D",
+"double": "f23a148b99ca7a24"
+},
+{
+"text": "STJ77C.HFEBT91T",
+"double": "41c4fe37d94abc24"
+},
+{
+"text": "R3NLABK7FN6D.I-3",
+"double": "42b02fd35ed699c6"
+},
+{
+"text": "-DB.JP846HL827T+41",
+"double": "e594df9b54aa9458"
+},
+{
+"text": "D.TJ",
+"double": "402bf9be02468acf"
+},
+{
+"text": "-60Q0BP2RLQM6NQHS5CFDP67.0IN1PQABB86JFIBMP",
+"double": "c6d751e3f440e903"
+},
+{
+"text": ".9N-1T",
+"double": "2dbd5521e7c9408a"
+},
+{
+"text": "B0JJFSDLE8N.",
+"double": "43371f3fbbae53a7"
+},
+{
+"text": "S3GPS",
+"double": "4175b89720000000"
+},
+{
+"text": "F2RSM.KCK",
+"double": "4167534555c8a0ce"
+},
+{
+"text": "4SDBR390NO9O085LDFLTEQ20N0GPMGST6S0ASOAKNAQRQKDMHOB82.3P8M1OMDCPBCIQ9DES9CS7RCMQ2I6E21DCBPQEENMFK8J77-21",
+"double": "3d51b0bd5a6fed9b"
+},
+{
+"text": ".4AI-3A",
+"double": "21170aa7b30a4413"
+},
+{
+"text": ".B36HNJD8JORC+2H",
+"double": "577511f1abf64314"
+},
+{
+"text": "-OD1K0RM7DICI03I.G0G1F-7D",
+"double": "8020cde2ec3b42f0"
+},
+{
+"text": "PL6G62NC2PE35.1-A",
+"double": "40d69822910c08cc"
+},
+{
+"text": "7PJRL6OIK0.B",
+"double": "42e1940306b49c0c"
+},
+{
+"text": "N5F.FFJ6HOKJM28",
+"double": "40d460611cbac259"
+},
+{
+"text": "DQ9.APQ1ALPGMS-6",
+"double": "3ef1f6e2b6d23b89"
+},
+{
+"text": "9+9",
+"double": "42e423a80041c000"
+},
+{
+"text": "2.+7",
+"double": "42245e36de000000"
+},
+{
+"text": "HFQOMTQMTJQGK.DO8DGFE+4I",
+"double": "6e31f156bacf9c51"
+},
+{
+"text": "IRDIGAI26C.BOLC76K7IP",
+"double": "42f529c5e6e85d86"
+},
+{
+"text": "C.1I",
+"double": "40281b4e81b4e81b"
+},
+{
+"text": ".HT0+2J",
+"double": "581df470888435d5"
+},
+{
+"text": "FB9T.2HQS1NOPD6+3G",
+"double": "619bbd32e3eabb6b"
+},
+{
+"text": "SE73R.653SP6GK6",
+"double": "4175fef6134a8e77"
+},
+{
+"text": "-.3H",
+"double": "bfbe6f8091a2b3c5"
+},
+{
+"text": "1.M-B",
+"double": "3c9c33d8dc1ecd47"
+},
+{
+"text": "-KP2.R4-AL",
+"double": "8000000000000000"
+},
+{
+"text": "211OD.H1910OO",
+"double": "413927f9916fd01b"
+},
+{
+"text": "4P.SDFRB82TS86I",
+"double": "40623e5906063ca6"
+},
+{
+"text": "7343.K",
+"double": "41076a7d55555555"
+},
+{
+"text": "32.MOH-8",
+"double": "3de36e6e76e0914c"
+},
+{
+"text": "TL9ESID.8MP5JBBN4L0J4",
+"double": "42142be811652b0e"
+},
+{
+"text": "N",
+"double": "4037000000000000"
+},
+{
+"text": "LNAH1E2G.0508H",
+"double": "425bb954b183005b"
+},
+{
+"text": "0QTKPO2G3BOGMJQH070EF610EO4GLSO89O6ASO3G+6P",
+"double": "beyond"
+},
+{
+"text": "K8F5I0CSBCMST.5JJSPHGHK51PPDCBF5ALTJB4ARI01NHOG00O8FGO08CHQ1F6F23ATICAMBT4PK3QTDIJI0LC929LL02HOJQ6RD8",
+"double": "43e2b30fdb4a1ef2"
+},
+{
+"text": "P.8RR6PK82JF",
+"double": "40394c346ff72045"
+},
+{
+"text": "P0F8D6D221M6AM80.5QRRCJNH2S0OJRRM45GKS08RPSBK0QESFPH4A0D0ST6SKODR61RE26RBRS4L1OP8BT6IHHF5182A63C0N590",
+"double": "44d300e6911d5f5f"
+},
+{
+"text": "-PKBLBR.7I607D67",
+"double": "c1c298ddc0a07485"
+},
+{
+"text": "CO.P",
+"double": "40780d5555555555"
+},
+{
+"text": "-RI00.8P38REEG",
+"double": "c126bde096d16db6"
+},
+{
+"text": "HKN7RRT286GABP.-A",
+"double": "411d2807b96c37cf"
+},
+{
+"text": "-.5",
+"double": "bfc5555555555555"
+},
+{
+"text": "NORH8MQBG8G8LHTOOBNS83RKMJ81LEGJ6EMD9M62KIB7K4KIAESSB2FR4QJO6JRB8IDLIBG7G2RF089MSRFBA1LQO3JH8TIIIT9G.-5G",
+"double": "2bac1c7b26b50f48"
+},
+{
+"text": "MT97T",
+"double": "4171bfc8b0000000"
+},
+{
+"text": ".PO8B5M4BO0N",
+"double": "3feb87a912cca1a5"
+},
+{
+"text": "AT.9GD-1",
+"double": "4025f45d6de39c76"
+},
+{
+"text": ".MTM-B",
+"double": "3c88f051caf60a6b"
+},
+{
+"text": "-A.LEDCJ0LQNIF",
+"double": "c0256e9e7370e586"
+},
+{
+"text": "-Q3J3MJFT695AIH1GJGHGE7.AL9IDPFBBMS58H1JEM",
+"double": "c6aaf17bfa4c83c6"
+},
+{
+"text": "7B.LF1",
+"double": "406bb6ef3c9b0a8b"
+},
+{
+"text": "EO01E3NRT.BN99+30",
+"double": "5e3b260e6a233c4d"
+},
+{
+"text": "-CO.HJ5FHM-2T",
+"double": "a52d52684622f9fc"
+},
+{
+"text": "16.L",
+"double": "404259999999999a"
+},
+{
+"text": "MQR.",
+"double": "40d41fc000000000"
+},
+{
+"text": "4.3MHMJ65",
+"double": "4010801abec6c75f"
+},
+{
+"text": "DN0CKFOCJ0D.8T51C9AIOJKMMTOE6ISQ97LMJ987C",
+"double": "433ce19b48bacf19"
+},
+{
+"text": "4M6H9.-6L",
+"double": "03a80b6408fea1e9"
+},
+{
+"text": "ON8KEIR5M533",
+"double": "43985d370039a4db"
+},
+{
+"text": "S4H75G.EO4S9OL+6H",
+"double": "7e30142e710d0ace"
+},
+{
+"text": "-F76E6M6.395R4",
+"double": "c204b1d32c10e1ba"
+},
+{
+"text": "A",
+"double": "4024000000000000"
+},
+{
+"text": "T.D5GCGB1-6",
+"double": "3e65ae407e3e2294"
+},
+{
+"text": "JD5L62MFSEH.4",
+"double": "43446403b43772a7"
+},
+{
+"text": "01.47GH99GDH+3F",
+"double": "602554294573aa5b"
+},
+{
+"text": "-F-7",
+"double": "be0790fc51106751"
+},
+{
+"text": "7S.JQ6AHOPSC6A45Q48C6GL54A4KTT37P9CDP87DD",
+"double": "406dd532da1ef97f"
+},
+{
+"text": "KC7BDB5HR3OQC6FE4LD9F7EMKMFAC3CGH4TD6Q9QP0KOP9FLAHO7J5P32FS28RF2JO2GBBTJMGELLI1CBD9TTCJ9.TF4DJOHH56HR-O",
+"double": "53866570069545a6"
+},
+{
+"text": "1PQEQ8FAIG1QOD.TNGEO1+2P",
+"double": "5e0b560446b43040"
+},
+{
+"text": "-R1IAF.",
+"double": "c174e5fab0000000"
+},
+{
+"text": "-HSPBOF.6O+2M",
+"double": "dae0c0b0e73fda0d"
+},
+{
+"text": "GCQ.SGSM64RN",
+"double": "40cce179e0e38a17"
+},
+{
+"text": "8OOR7JRP.L137FM+5M",
+"double": "77063ee1dfb04a53"
+},
+{
+"text": "-.3",
+"double": "bfb999999999999a"
+},
+{
+"text": "9LE6JI0AASCRB12CEGC56PE7H4TM45RFJMD738L22C147MR1ECND4.L1P4BH22OILFHL4BHK5OQJ52PD9ELM8Q64B8IA28BI8068C+37",
+"double": "6dd5371c9b436c03"
+},
+{
+"text": "JK8PESR03QAGI1S52.NGMM2I7PM2TN5QLG01Q1QE41O539A6AP47SGR4NBDBMIBJ6D8OOKD7IP8M624HADDC7DD7QMPA141KBNR24",
+"double": "451c067192062511"
+},
+{
+"text": "-SEDNT78HRS865+6E",
+"double": "ff6921bc9ddc206d"
+},
+{
+"text": "6.MSLG36RJ4SJSNJ4PQ7PM6NO4B6IIKN8OIK3SKC8",
+"double": "401b0f9ba091fd48"
+},
+{
+"text": "-.1",
+"double": "bfa1111111111111"
+},
+{
+"text": "-Q69-AG",
+"double": "8000000000000000"
+},
+{
+"text": "-B3.-AP",
+"double": "8000000000000000"
+},
+{
+"text": "PI4604TR99MGK71H2CTPQBNQ6HGK536R.2SSF46HK30K4TNK2A1KL9CN6CN7I8R24BTM2OQQ5E81QPQRBJCF0NBAIGKBRG0P3HEM3+7",
+"double": "4be1a1f5702ae40e"
+},
+{
+"text": "2E.RR7873T2AF15",
+"double": "4052bb8988c9d796"
+},
+{
+"text": ".FIJNPHO8D02O3MA9I7PI",
+"double": "3fe0a9d892395075"
+},
+{
+"text": "5R8P38GPGTFI0.H-H",
+"double": "3e90522f9106db05"
+},
+{
+"text": "-45AL9R8R5R8RQ5D4SMLDJIQT4HCND50L4DJ.TI024+3J",
+"double": "ebeae0d09b7448d0"
+},
+{
+"text": "041J07T3GREIJ3HL5JI6I2D.O9MANO08JBTFJA9HS",
+"double": "4680ba6b45969147"
+},
+{
+"text": "31CF9QB.2",
+"double": "41e08d0c84622222"
+},
+{
+"text": "EP9-4P",
+"double": "145275f2aed4e78e"
+},
+{
+"text": "4.68I326GQPMGH-36",
+"double": "22a022b447bdb247"
+},
+{
+"text": "-Q77RQ-0",
+"double": "c174457c80000000"
+},
+{
+"text": "-.C3",
+"double": "bfd9d0369d0369d0"
+},
+{
+"text": "-A.AJ+18",
+"double": "cbcc85b8a399a2f6"
+},
+{
+"text": "1S",
+"double": "404d000000000000"
+},
+{
+"text": ".B2AQ3Q31O7A",
+"double": "3fd7a278e35bf1a2"
+},
+{
+"text": "BI5O742SLCLTLA72SC21KN4KBRHDCTMRK52K.5F0CER0KPK2LR2CAHJCIK96206MRQA56410RSJJFT0947AJ5JKAK33O74HC68D5E",
+"double": "4ae3668adb931d73"
+},
+{
+"text": "6J0GG1S4A.NRLT",
+"double": "428fab38e67f5661"
+},
+{
+"text": "AEIL.1E9B-4",
+"double": "3fd65f8b42d47324"
+},
+{
+"text": "-0CLJC.Q5L363",
+"double": "c114f6eb7df4bfab"
+},
+{
+"text": "-D2Q84+4R",
+"double": "ee792214d95b61f4"
+},
+{
+"text": "7M5TADAGNET3",
+"double": "437e71e0bf34edb7"
+},
+{
+"text": "-GB2OI.ITC7B8M",
+"double": "c1694a62543ee143"
+},
+{
+"text": "LCBD9RDJNA.JR9N",
+"double": "42f7f52504c5ef0b"
+},
+{
+"text": "J.LA43-A",
+"double": "3d22cabccae28bdf"
+},
+{
+"text": "-278ORN1CQ8PBGN2PJDOS8IFG79NNOD0LBIE84A5DH2L77JJFMP1ET5MLKARS2L1A0503EQM98A89.316KNBIK7S5PA7MCP89K1NOD",
+"double": "d70227c0dddfb631"
+},
+{
+"text": "OI4HLJ60LI7AESK4PLSTOGQ5HQCLL064FER7K.9E1",
+"double": "4b43476299fb0393"
+},
+{
+"text": "F.",
+"double": "402e000000000000"
+},
+{
+"text": "8DB6O7LGFP4KL8QHF4S1Q4E46E4KIG4N0A6DCGCAKPCQ071SOSGT741NE4.9R0K6R5K5E1OQG6CNPLNJ8I7J1904CLFMJQANQDJ84",
+"double": "519b4da0041155ba"
+},
+{
+"text": "GE.921RGCE67C4+59",
+"double": "7141b09db0f58f81"
+},
+{
+"text": "AB1C3LMS1A7603I1O307JPI5DGEKLIEG7LTSHDK1S337SO00B2B829ES9CMCDH5Q9RQHFB5070218TF81KJAN5RH74.971QC618LN-6L",
+"double": "1dcbe72dd723882a"
+},
+{
+"text": "-ELNEQBRSQ20.I900K27FDEBM2CJ02L9Q9ENPJ4MKEKTQIBD9RLNIT0339SMOREG9GFQFDR8PICT0M45IMQKKA3PRS5KHSC4A491R4+31",
+"double": "df26420e8fa4ae87"
+},
+{
+"text": "0SGPDD9.D61N",
+"double": "41c4af28bdb85410"
+},
+{
+"text": "QOH3QIGB37PBTHPEHPQQ6D5NIIH2LGI2G4EK7R5S8E.HGG7M9JI00MI8Q8TKTDNS9MEIJ8N40HDRD82BDL2MB7DLAR97G72G3N21B+45",
+"double": "73238c8c64edc797"
+},
+{
+"text": "NEKPCRN1ITHH0NT4F0SE1SFLDEHQDD2ACQKGHMHNIDMDG0EC6M3B548R29J9C9SRD3ENJ5.HLDKHP54IKKI9J5T52JERSF7G6PHS7+9",
+"double": "582394e76856db1d"
+},
+{
+"text": "PDKGJ1O6PFG7.M5",
+"double": "4399085ce24d4ace"
+},
+{
+"text": ".IO4KA4K9M4CF17M1SQTK-B",
+"double": "3c8465f2bb403e60"
+},
+{
+"text": ".T+6P",
+"double": "7ecd1d4b5315bda1"
+},
+{
+"text": ".EK+6",
+"double": "41b53e3b80000000"
+},
+{
+"text": "LA2J6T2.K",
+"double": "420cf8caa4455555"
+},
+{
+"text": "4A2O0G.A39J9T",
+"double": "41991f9e01591cc9"
+},
+{
+"text": "I75BBT.GMR00C",
+"double": "41ba6aed9b8f0c10"
+},
+{
+"text": "68",
+"double": "4067800000000000"
+},
+{
+"text": ".G8+5O",
+"double": "753e303767ecb898"
+},
+{
+"text": "KRSFNNLI9ILQ2Q2JF5ATLA3TAGLOM59TSGC.S40TQ",
+"double": "4aa2a9071e630e9b"
+},
+{
+"text": "IQG77GFHN3.5-4",
+"double": "41bb5a3c5e850dfc"
+},
+{
+"text": "EOMO5.HBF9RM8L",
+"double": "4166e789b28ae8c6"
+},
+{
+"text": "T5RSD66.S4H9S8L-6",
+"double": "403d329dc74ea4b8"
+},
+{
+"text": "BQ.4P4P2I-6",
+"double": "3ea064b5f84136d8"
+},
+{
+"text": "RRO3ELLCKLRJS.J70M0LL-82",
+"double": "0000000000000000"
+},
+{
+"text": "-.0",
+"double": "8000000000000000"
+},
+{
+"text": "-488GCRB5F.573",
+"double": "c28469d229bdc965"
+},
+{
+"text": ".MI",
+"double": "3fe81b4e81b4e81b"
+},
+{
+"text": ".4",
+"double": "3fc1111111111111"
+},
+{
+"text": "S48CPATA.R4C9TF",
+"double": "4261e9b078c21cf5"
+},
+{
+"text": "5.N",
+"double": "4017111111111111"
+},
+{
+"text": "5F77.O-0",
+"double": "4102276e66666666"
+},
+{
+"text": "4KQO6MS1.",
+"double": "4237ea13eeb10000"
+},
+{
+"text": "REM85N.RLJTAKFG-1",
+"double": "41753c88dcc26ef8"
+},
+{
+"text": "0.B-80",
+"double": "0000000000000000"
+},
+{
+"text": "JE.5GEM4R5EA1LJF73T83-1",
+"double": "4033790b958e0c89"
+},
+{
+"text": "-FNIB.D-2B",
+"double": "ab53dd48eba1ea6a"
+},
+{
+"text": "GAH74G4SSCF0ABS6PRIFNECDC78P9S.7D9BRSASPH82OT2KHG7J4C7L2H5OFTF9MRSSOT0IOAE343COMHEDTGJHIKEPS7M9P6BQML",
+"double": "4914213eb2369857"
+},
+{
+"text": "SQ.8",
+"double": "408b122222222222"
+},
+{
+"text": "-PCO5.F",
+"double": "c124f37b00000000"
+},
+{
+"text": ".FJ",
+"double": "3fe0acf13579be02"
+},
+{
+"text": "8BKLQHK.8DT0",
+"double": "41f6c8c2432483d5"
+},
+{
+"text": "7E",
+"double": "406c000000000000"
+},
+{
+"text": "O",
+"double": "4038000000000000"
+},
+{
+"text": "OC3L0KH6G9E2CQQE.HB2G",
+"double": "44d289b85541efd2"
+},
+{
+"text": "LHMT6D67Q5KM",
+"double": "43953ba411d9babd"
+},
+{
+"text": "-O0E11MS.R-2R",
+"double": "a7617b470285d7d7"
+},
+{
+"text": "-QT.+5O",
+"double": "f5e5fe284848af37"
+},
+{
+"text": "9KFNK",
+"double": "415dec5c80000000"
+},
+{
+"text": "O6SNOFHT0IOJJL-6H",
+"double": "07ca8e5ccf3ba971"
+},
+{
+"text": "MACJA7MO4R8GH8035GMR67I96QT55ARA9RCOGP97PA4K3AGIKP1IP721IBDHM7DTOED5P9KH.M113NCP283K6L2N4ECN1OPNJANE5+1T",
+"double": "6814ca375d5cc355"
+},
+{
+"text": "49.J",
+"double": "4060344444444444"
+},
+{
+"text": "F1QMMGS.O1FMG",
+"double": "42047422f72669df"
+},
+{
+"text": "K.6JL0S86-35",
+"double": "23122ab922f4336c"
+},
+{
+"text": "NPHJLP.963B26+H",
+"double": "46f710de302794aa"
+},
+{
+"text": "2CQTO8BTQ158C+15",
+"double": "4e6df4eeccc934d3"
+},
+{
+"text": "-0R3",
+"double": "c089680000000000"
+},
+{
+"text": "CNID0KJDA0.SB",
+"double": "42ec9d208f74a91e"
+},
+{
+"text": "H5EH.8MF7JO18K8",
+"double": "411c51052aad254e"
+},
+{
+"text": "1KF966RND6M1HETGHS614MPNHLDC.6IIEF10R73HM",
+"double": "4842dd80f04812a0"
+},
+{
+"text": "1F.FF3-2E",
+"double": "299516cc37cf1646"
+},
+{
+"text": "ROE.JAGH2+6R",
+"double": "beyond"
+},
+{
+"text": "-D25MTR.IS1S3E8K",
+"double": "c1b2ef58b1a19533"
+},
+{
+"text": "-.N8",
+"double": "bfe8d159e26af37c"
+},
+{
+"text": "LQ6K66803.6M-2",
+"double": "420db3be4ca00756"
+},
+{
+"text": "-8A98G7RJQHDM267LN883PF5JPCSJIM8QF3P6BFEB9JB8370J08NS3OJBHI0C7NJG73J0L4O5MP1.D1IJA94SLNND2AE2O1F9A2QA2",
+"double": "d6d20219dfe3d626"
+},
+{
+"text": "3F.1J57BJ+1A",
+"double": "4c9fcae8f60f84f3"
+},
+{
+"text": "4.+1O",
+"double": "509f630e0cd15524"
+},
+{
+"text": "J01HN025P.8HEK",
+"double": "42a6ad6d73e08e92"
+},
+{
+"text": "O",
+"double": "4038000000000000"
+}
+]
+}

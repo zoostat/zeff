@@ -298,6 +298,11 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
     if zeff_columns::sav_read::begins(bytes) && bytes[4..].starts_with(b"@(#)") {
         return of("sav");
     }
+    // An SPSS portable file is text, and its mark, `SPSSPORT`, stands after the 456
+    // characters that begin it, of which the last 256 are the table of its characters.
+    if zeff_columns::por_read::begins(bytes) {
+        return of("sav");
+    }
     if bytes.len() >= 32
         && bytes[..12].iter().all(|&b| b == 0)
         && bytes[12..16] == [0xC2, 0xEA, 0x81, 0x60]
@@ -878,6 +883,18 @@ mod tests {
         assert_eq!(name_of(&at_start), Some("a Word document"));
     }
 
+    /// The beginning of a portable SPSS file: 200 characters that say what it is, the table
+    /// of its characters, as ASCII has them, and what stands where the mark does.
+    fn portable(mark: &[u8]) -> Vec<u8> {
+        let mut bytes = b"ASCII SPSS PORT FILE                    ".repeat(5);
+        let mut table = [b'0'; 256];
+        let set = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz .";
+        table[64..64 + set.len()].copy_from_slice(set);
+        bytes.extend(table);
+        bytes.extend(mark);
+        bytes
+    }
+
     #[test]
     fn the_first_bytes_of_each_kind_of_file_are_known() {
         let mut sas = vec![0u8; 12];
@@ -918,6 +935,7 @@ mod tests {
             (b"\x66\x00\x01\x00\x03\x00".to_vec(), "a Stata file"),
             (b"$FL2@(#) IBM SPSS STATISTICS".to_vec(), "an SPSS file"),
             (b"$FL3@(#) IBM SPSS STATISTICS".to_vec(), "an SPSS file"),
+            (portable(b"SPSSPORT"), "an SPSS file"),
             (sas, "a SAS file"),
             (b"RDX3\nX\n".to_vec(), "an R data file"),
             (b"SQLite format 3\0\x10\0".to_vec(), "an SQLite database"),
@@ -948,6 +966,18 @@ mod tests {
     #[test]
     fn text_says_nothing_of_itself_whatever_it_begins_with() {
         // A file whose first column, or first value, is the mark of a format.
+        // The mark of a portable SPSS file anywhere but after its 456 characters, and after
+        // them where the characters before it are no table of characters.
+        assert_eq!(kind_of_bytes(b"SPSSPORT,x\n1,2\n"), None);
+        assert_eq!(kind_of_bytes(&portable(b"SPSSPORt")), None);
+        assert_eq!(kind_of_bytes(&portable(b"")), None);
+        let mut shifted = portable(b"SPSSPORT");
+        shifted.remove(0);
+        assert_eq!(kind_of_bytes(&shifted), None);
+        let mut text = b"id,note\n".to_vec();
+        text.resize(456, b'x');
+        text.extend(b"SPSSPORT\n");
+        assert_eq!(kind_of_bytes(&text), None);
         let marks_as_names: [&[u8]; 18] = [
             // A name that begins with the letter a version of Stata's format is the number of.
             b"q,r\n1,2\n",

@@ -418,6 +418,17 @@ spss/read/haven_codes.arrow 6a70bb87f5cf945e
 spss/read/haven_zlib.arrow 486bf4511b2b6a5a
 spss/read/cp1250_named.arrow 7153f2e3838370e1
 spss/read/notes_snake.arrow bf70fa25f2f78f0e
+spss/portable/stdout cbf29ce484222325
+spss/portable/stderr 1809cffdafe19514
+spss/portable/por_built.arrow 4079d35ed974444b
+spss/portable/por_built_cut.arrow dbaa1a0ea005e7c6
+spss/portable/por_built_ebcdic.arrow 82a16be13093eaae
+spss/portable/por_built_1252.arrow 690671dab12f2f5d
+spss/portable/por_built_newer.arrow 235e7c0315334ec4
+spss/portable/por_built_notes.arrow 40dfc2c10bcc0e69
+spss/portable/por_numbers.arrow 80dd81955805e6d4
+spss/portable/por_1251_named.arrow aacbc59cc7d32abc
+spss/portable/por_notes_snake.arrow be7bb9e5ba7deda9
 fwf/read/stdout cbf29ce484222325
 fwf/read/stderr 803045f9b94609f3
 fwf/read/people.arrow 1891a006d73f8041

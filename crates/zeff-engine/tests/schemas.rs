@@ -454,6 +454,9 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
     fs.add_file("/p/data/built.zsav", reference("sav/built_zlib_msf.zsav"));
     fs.add_file("/p/data/czech.sav", reference("sav/built_cp1250.sav"));
     fs.add_file("/p/data/notes.sav", reference("sav/built_notes.sav"));
+    fs.add_file("/p/data/built.por", reference("por/built.por"));
+    fs.add_file("/p/data/ebcdic.por", reference("por/built_ebcdic.por"));
+    fs.add_file("/p/data/accents.por", reference("por/built_1252.por"));
     fs.add_file("/p/data/several.zip", reference("packed/several.zip"));
     fs.add_file("/p/data/people.csv.gz", reference("packed/people.csv.gz"));
     fs.add_file("/p/data/people.fwf", reference("fwf/people.fwf"));
@@ -495,6 +498,24 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
             "import(\"data/czech.sav\", encoding: \"windows-1250\")",
             "knd",
             "kind",
+        ),
+        // A portable SPSS file, by its extension, by `format:` and with each option it takes.
+        ("import(\"data/built.por\")", "INCOM", "INCOME"),
+        ("import(\"data/ebcdic.por\")", "QUARTR", "QUARTER"),
+        (
+            "import(\"data/built.por\", format: \"spss\")",
+            "WRITEN",
+            "WRITTEN",
+        ),
+        (
+            "import(\"data/accents.por\", encoding: \"windows-1251\")",
+            "TOWM",
+            "TOWN",
+        ),
+        (
+            "import(\"data/built.por\", names: snake)",
+            "heigt",
+            "height",
         ),
         ("import(\"data/notes.sav\")", "CaseWeigt", "CaseWeight"),
         ("import(\"data/notes.sav\", names: snake)", "rnk1", "rank1"),

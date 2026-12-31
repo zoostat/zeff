@@ -111,6 +111,8 @@ pub enum Packing {
     Codes,
     /// The codes, packed again by zlib in blocks: a `.zsav`.
     Zlib,
+    /// Not packed at all: a portable file, whose numbers are written out as text.
+    Portable,
 }
 
 /// Why a variable with value labels and a nominal or ordinal level is not a Category.
@@ -244,7 +246,7 @@ fn trimmed(bytes: &[u8]) -> &[u8] {
 }
 
 /// A value of text without the blanks at its end, as SPSS pads one.
-fn unpadded(bytes: &[u8]) -> &[u8] {
+pub(crate) fn unpadded(bytes: &[u8]) -> &[u8] {
     let end = bytes
         .iter()
         .rposition(|byte| *byte != b' ')
@@ -256,10 +258,10 @@ fn unpadded(bytes: &[u8]) -> &[u8] {
 
 /// A print format: what it shows, in how many places, with how many decimals.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Format {
-    kind: u8,
-    width: u8,
-    decimals: u8,
+pub(crate) struct Format {
+    pub(crate) kind: u8,
+    pub(crate) width: u8,
+    pub(crate) decimals: u8,
 }
 
 impl Format {
@@ -710,13 +712,17 @@ pub fn encoding(bytes: &[u8]) -> Result<Option<String>, SavError> {
 }
 
 /// The reader of the file's text.
-struct Text<'a> {
-    decode: Option<Decode<'a>>,
-    utf8: bool,
+pub(crate) struct Text<'a> {
+    pub(crate) decode: Option<Decode<'a>>,
+    pub(crate) utf8: bool,
 }
 
 impl Text<'_> {
-    fn read(&self, bytes: &[u8], place: impl FnOnce() -> Place) -> Result<String, SavError> {
+    pub(crate) fn read(
+        &self,
+        bytes: &[u8],
+        place: impl FnOnce() -> Place,
+    ) -> Result<String, SavError> {
         match self.decode {
             Some(decode) => decode(bytes).ok_or_else(|| SavError::Text(place())),
             None if self.utf8 => std::str::from_utf8(bytes)
@@ -731,7 +737,7 @@ impl Text<'_> {
 
 /// What a variable declares missing.
 #[derive(Debug, Clone, PartialEq)]
-enum Declared {
+pub(crate) enum Declared {
     Nothing,
     Numbers {
         values: Vec<f64>,
@@ -741,20 +747,21 @@ enum Declared {
 }
 
 /// A variable, a text wider than 255 bytes put together from its records.
-struct Variable {
-    name: String,
-    label: String,
+pub(crate) struct Variable {
+    pub(crate) name: String,
+    pub(crate) label: String,
     /// The bytes of its text; 0 for a number.
-    width: usize,
+    pub(crate) width: usize,
     /// Where its bytes lie in a case: the first eight of each piece, and the bytes of it
     /// that are the variable's.
-    pieces: Vec<(usize, usize)>,
-    print: Format,
-    declared: Declared,
-    measure: i32,
-    /// The labels of its values: of numbers, or of texts.
-    number_labels: Vec<(f64, String)>,
-    text_labels: Vec<(String, String)>,
+    pub(crate) pieces: Vec<(usize, usize)>,
+    pub(crate) print: Format,
+    pub(crate) declared: Declared,
+    pub(crate) measure: i32,
+    /// The labels of its values, in the order of their codes and each code once: of
+    /// numbers, or of texts.
+    pub(crate) number_labels: Vec<(f64, String)>,
+    pub(crate) text_labels: Vec<(String, String)>,
 }
 
 /// The pairs of an extension that maps names: `KEY=value`, one after another, tabs between.
@@ -1237,7 +1244,7 @@ fn blocks(all: &[u8], d: &Dictionary<'_>) -> Result<Vec<(usize, usize, usize)>, 
 }
 
 /// The values of a variable as they are gathered.
-enum Gathered {
+pub(crate) enum Gathered {
     /// Numbers, `NaN` where the value is missing.
     Numbers(Vec<f64>),
     Texts {
@@ -1248,7 +1255,7 @@ enum Gathered {
 }
 
 impl Declared {
-    fn number(&self, value: f64) -> bool {
+    pub(crate) fn number(&self, value: f64) -> bool {
         match self {
             Declared::Numbers { values, range } => {
                 values.contains(&value)
@@ -1258,7 +1265,7 @@ impl Declared {
         }
     }
 
-    fn text(&self, value: &str) -> bool {
+    pub(crate) fn text(&self, value: &str) -> bool {
         matches!(self, Declared::Texts(texts) if texts.iter().any(|text| text == value))
     }
 }
@@ -1392,19 +1399,19 @@ fn code(number: f64) -> String {
 
 /// What a variable declares missing, as `missing_codes` keeps it: each value, and a range as
 /// `97..99`, an open end as `lowest` or `highest`.
-fn missing_codes(variable: &Variable, d: &Dictionary<'_>) -> Vec<String> {
+fn missing_codes(variable: &Variable, lowest: f64, highest: f64) -> Vec<String> {
     match &variable.declared {
         Declared::Nothing => Vec::new(),
         Declared::Texts(texts) => texts.clone(),
         Declared::Numbers { values, range } => {
             let mut codes = Vec::new();
             if let Some((low, high)) = range {
-                let low = if *low <= d.lowest {
+                let low = if *low <= lowest {
                     "lowest".to_owned()
                 } else {
                     code(*low)
                 };
-                let high = if *high >= d.highest {
+                let high = if *high >= highest {
                     "highest".to_owned()
                 } else {
                     code(*high)
@@ -1552,7 +1559,14 @@ fn category(
     Ok(column.with_ordered(ordinal))
 }
 
-fn column(variable: &Variable, gathered: Gathered, d: &Dictionary<'_>, met: &mut Met) -> Column {
+/// The column of a variable and its values. `lowest` and `highest` are the numbers that
+/// stand for the open ends of a range of missing values.
+pub(crate) fn column(
+    variable: &Variable,
+    gathered: Gathered,
+    (lowest, highest): (f64, f64),
+    met: &mut Met,
+) -> Column {
     let levelled = matches!(variable.measure, 1 | 2);
     let ordinal = variable.measure == 2;
     let mut value_labels: Vec<(String, &str)> = Vec::new();
@@ -1662,7 +1676,7 @@ fn column(variable: &Variable, gathered: Gathered, d: &Dictionary<'_>, met: &mut
     if !value_labels.is_empty() {
         made = made.with_entry(MetadataKey::ValueLabels, format_value_labels(&value_labels));
     }
-    let codes = missing_codes(variable, d);
+    let codes = missing_codes(variable, lowest, highest);
     if !codes.is_empty() {
         made = made.with_entry(MetadataKey::MissingCodes, format_json_strings(&codes));
     }
@@ -1703,7 +1717,10 @@ pub fn read(bytes: &[u8], decode: Option<Decode<'_>>) -> Result<Read, SavError> 
     });
     let mut columns = Vec::with_capacity(variables.len());
     for ((variable, gathered), met) in variables.iter().zip(gathered).zip(&mut met) {
-        columns.push((variable.name.clone(), column(variable, gathered, &d, met)));
+        columns.push((
+            variable.name.clone(),
+            column(variable, gathered, (d.lowest, d.highest), met),
+        ));
     }
     let table = Table::new(columns).map_err(|_| {
         SavError::Damaged("the variables of the file do not make a table".to_owned())
