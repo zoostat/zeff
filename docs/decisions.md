@@ -12728,3 +12728,10 @@ All three carry one help line, "Zeff writes `&&` for and, `||` for or, and `!` f
 **No new dependency.**
 
 **Reason.** Release 0.12.0, step 5 (5c); open decision #449; Language Reference, section 7.2.
+
+## 31 December 2026: release 0.12.0, step 4b, the fuzzing read
+
+**The three runs.** The targets of the parser, the checker and the language server ran for three hours each on the code of step 4b, with the dictionary that step widened, beside the routines of steps 5a to 5c: 10,638,601, 230,300 and 371,033 inputs. None crashed and none passed the limit of twenty seconds for one input. The checker's run wrote two reports of a slow input, of 13 and 20 seconds, both while a routine shared the machine; run again alone, in the same instrumented build, each takes between one and a half and three seconds, and as a project through the ordinary engine a quarter of a second (10 and 13 kB of text, 147 and 175 errors reported). They are slow inputs on a loaded machine and no fault, and are not kept.
+
+**Reason.** Release 0.12.0, step 4b, whose tests name the three targets for three hours each.
+
