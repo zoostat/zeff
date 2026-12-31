@@ -489,7 +489,7 @@ pub fn find_name<'a>(registry: &'a Registry, name: &str) -> Result<Found<'a>, St
                 .rows_named(name)
                 .iter()
                 .filter(|row| !shipped.contains(&row.package.as_str()))
-                .map(|row| arrives(row, true)),
+                .map(|row| arrives(catalogue, row, true)),
         );
         return Ok(if let [function] = registered[..] {
             Found::Function {
@@ -525,7 +525,10 @@ pub fn find_name<'a>(registry: &'a Registry, name: &str) -> Result<Found<'a>, St
     let later = catalogue.rows_named(name);
     if !later.is_empty() {
         return Ok(Found::Notice(
-            later.iter().map(|row| arrives(row, false)).collect(),
+            later
+                .iter()
+                .map(|row| arrives(catalogue, row, false))
+                .collect(),
         ));
     }
     let packages: Vec<&str> = {
@@ -628,25 +631,61 @@ fn find_package<'a>(registry: &'a Registry, name: &str) -> Option<Found<'a>> {
 /// The line that says when a catalogued function arrives and where; `another` when it follows
 /// the page of a function of the same name that has shipped, so that the line does not read as
 /// though the function at hand were unavailable (open decision #103).
-fn arrives(row: &zeff_registry::CatalogueRow, another: bool) -> Note {
+///
+/// What the function will do is the row's description. A build that keeps the catalogue's
+/// long columns apart (`catalogue` is then the kept one) reads it from the whole catalogue
+/// its help file gives, and until then says where it is.
+fn arrives(
+    catalogue: &zeff_registry::Catalogue,
+    row: &zeff_registry::CatalogueRow,
+    another: bool,
+) -> Note {
+    let description = if catalogue.is_kept() {
+        crate::texts_apart::whole_catalogue().and_then(|whole| {
+            whole
+                .rows()
+                .iter()
+                .find(|one| one.id == row.id)
+                .map(|one| one.description.as_str())
+        })
+    } else {
+        Some(row.description.as_str())
+    };
+    Note::new("later", arrives_text(row, another, description))
+}
+
+/// The words of [`arrives`]: with the function's description, or, where the engine is still
+/// without it, with where it is.
+fn arrives_text(
+    row: &zeff_registry::CatalogueRow,
+    another: bool,
+    description: Option<&str>,
+) -> String {
     let when = if row.status != "roadmap" {
         format!("release {}", row.release)
     } else {
         "a release after 1.0".to_string()
     };
-    let text = if another {
+    let head = if another {
         format!(
-            "Another `{}`, of the `{}` package, arrives with {when}: {}",
-            row.name, row.package, row.description
+            "Another `{}`, of the `{}` package, arrives with {when}",
+            row.name, row.package
         )
     } else {
         format!(
-            "`{}` arrives with {when}, in the `{}` package: {}",
-            row.name, row.package, row.description
+            "`{}` arrives with {when}, in the `{}` package",
+            row.name, row.package
         )
     };
-    Note::new("later", text)
+    match description {
+        Some(description) => format!("{head}: {description}"),
+        None => format!("{head}. {LATER_APART}"),
+    }
 }
+
+/// What stands for a later function's description until the help file is given.
+pub const LATER_APART: &str =
+    "What it will do is in the help file of this build, which the engine has not been given yet.";
 
 /// The page of a function of the project, from its `///` lines (section 9.1 of the Engine and
 /// Project Specification; Language Reference, section 5.3): the parts a built-in page has,
@@ -946,4 +985,58 @@ fn own_pages(functions: &[zeff_ir::Function], name: &str) -> Vec<OwnPage> {
         .filter(|f| module.is_none_or(|m| f.module.as_deref() == Some(m)))
         .map(OwnPage::of)
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A build that keeps the catalogue's long columns apart says when a later function
+    /// arrives from its start, and what it will do once its help file is given (release
+    /// 0.12.0, step 3c).
+    #[test]
+    fn a_later_function_is_named_with_its_release_before_its_description_is_there() {
+        let catalogue = zeff_registry::Catalogue::compiled().expect("the catalogue reads");
+        let row = catalogue
+            .rows()
+            .iter()
+            .find(|row| row.name == "did" && !row.is_option())
+            .expect("`did` is in the catalogue");
+        assert_eq!(
+            arrives_text(row, false, None),
+            format!(
+                "`did` arrives with release {}, in the `{}` package. What it will do is in the help file of this build, which the engine has not been given yet.",
+                row.release, row.package
+            )
+        );
+        assert_eq!(
+            arrives_text(row, true, None),
+            format!(
+                "Another `did`, of the `{}` package, arrives with release {}. {LATER_APART}",
+                row.package, row.release
+            )
+        );
+        // With its description the line is what it was, and that is the line of a build
+        // that has the catalogue whole.
+        assert_eq!(
+            arrives_text(row, false, Some(&row.description)),
+            format!(
+                "`did` arrives with release {}, in the `{}` package: {}",
+                row.release, row.package, row.description
+            )
+        );
+        assert_eq!(
+            arrives(&catalogue, row, false).text,
+            arrives_text(row, false, Some(&row.description))
+        );
+        let roadmap = catalogue
+            .rows()
+            .iter()
+            .find(|row| row.status == "roadmap")
+            .expect("the catalogue has rows after 1.0");
+        assert!(
+            arrives_text(roadmap, false, None)
+                .contains(" arrives with a release after 1.0, in the `")
+        );
+    }
 }

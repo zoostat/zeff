@@ -417,9 +417,11 @@ impl Registry {
             };
             // The catalogue's usage names a function's own parameters; it does not repeat the
             // shared arguments of section 6, and writes a formula as `y ~ x`, so those are not checked.
+            // A build that keeps of a usage only its beginning has nothing to hold the
+            // parameters to; the native build of the same sources held them.
             let listed = row.usage_parameters();
             for param in &spec.params {
-                let exempt = param.is_shared() || param.ty == "Formula";
+                let exempt = catalogue.is_kept() || param.is_shared() || param.ty == "Formula";
                 if !exempt && !listed.iter().any(|p| p == param.name) {
                     errors.push(RegistryError::NotInCatalogueUsage {
                         package: package.clone(),

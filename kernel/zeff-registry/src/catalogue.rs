@@ -155,6 +155,9 @@ fn form_parameters(function: &str, usage: &str) -> Vec<String> {
 #[derive(Debug, Clone)]
 pub struct Catalogue {
     rows: Vec<CatalogueRow>,
+    /// Whether the rows are what a build for the browser keeps of them: no description, no
+    /// notes, and of a usage its beginning (see [`Catalogue::is_kept`]).
+    kept: bool,
 }
 
 /// Why the catalogue file could not be read.
@@ -195,8 +198,137 @@ const COLUMNS: [&str; 16] = [
     "notes",
 ];
 
-/// The text of the catalogue, compiled in.
-pub const CATALOGUE_CSV: &str = include_str!("../../../docs/spec/zeff_functions.csv");
+/// The text of the catalogue as it is written, whatever the build.
+const WRITTEN: &str = include_str!("../../../docs/spec/zeff_functions.csv");
+
+/// The columns a build for the browser leaves out of its first load (open decision #481,
+/// point 2): the description and the notes of every row, and of a usage all that follows its
+/// first bracket. What is kept of a usage is what says on which type a function is called;
+/// a block's usage is kept whole, since its page prints it.
+const KIND: usize = 6;
+const USAGE: usize = 7;
+const DESCRIPTION: usize = 8;
+const NOTES: usize = 15;
+
+/// One pass over the catalogue's text that keeps what a first load needs of it, and says how
+/// long that is. With `write` the bytes go to `out`; without, they are only counted. The
+/// first line, the names of the columns, is kept as it is.
+const fn keep_rows(text: &[u8], out: &mut [u8], write: bool) -> usize {
+    const BLOCK: &[u8] = b"block";
+    let mut at = 0;
+    let mut i = 0;
+    let mut line = 0;
+    let mut field = 0;
+    let mut quoted = false;
+    // Whether the row's kind has read as `block` so far, and how many of its letters were read.
+    let mut kind_read = 0;
+    let mut kind_is_block = true;
+    let mut block = false;
+    // Whether the usage's first bracket was kept, after which nothing of the usage is.
+    let mut usage_ended = false;
+    while i < text.len() {
+        let byte = text[i];
+        i += 1;
+        let keep = if byte == b'\n' {
+            line += 1;
+            field = 0;
+            quoted = false;
+            kind_read = 0;
+            kind_is_block = true;
+            block = false;
+            usage_ended = false;
+            true
+        } else if line == 0 {
+            true
+        } else if byte == b'"' {
+            // A quote opens or closes a field; a doubled quote inside one opens and closes
+            // it, which leaves it as it was. A field that is cut loses its quotes too, and
+            // what is kept of it has no comma to need them.
+            quoted = !quoted;
+            !(field == DESCRIPTION || field == NOTES || (field == USAGE && !block))
+        } else if byte == b',' && !quoted {
+            if field == KIND {
+                block = kind_is_block && kind_read == BLOCK.len();
+            }
+            field += 1;
+            true
+        } else if field == KIND {
+            if kind_read >= BLOCK.len() || BLOCK[kind_read] != byte {
+                kind_is_block = false;
+            }
+            kind_read += 1;
+            true
+        } else if field == USAGE && !block {
+            if usage_ended || byte == b',' {
+                usage_ended = true;
+                false
+            } else {
+                if byte == b'(' {
+                    usage_ended = true;
+                }
+                true
+            }
+        } else {
+            !(field == DESCRIPTION || field == NOTES)
+        };
+        if keep {
+            if write {
+                out[at] = byte;
+            }
+            at += 1;
+        }
+    }
+    at
+}
+
+/// How long the kept form of the catalogue is: its rows as [`keep_rows`] keeps them, and the
+/// mark of the whole text as `apart` writes the mark of a page.
+pub const fn kept_len(text: &str) -> usize {
+    keep_rows(text.as_bytes(), &mut [], false) + crate::apart::MARK_LEN
+}
+
+/// The kept form of the catalogue as the compiler works it out: `N` is [`kept_len`] of the
+/// text, or 0 in a build that has the catalogue whole, which is given nothing.
+pub const fn kept<const N: usize>(text: &str) -> [u8; N] {
+    let mut out = [0u8; N];
+    if N > 0 {
+        let at = keep_rows(text.as_bytes(), &mut out, true);
+        crate::apart::write_mark(text, &mut out, at);
+    }
+    out
+}
+
+/// The kept form of a catalogue, worked out while the engine runs: what the tests compare
+/// with, and what a native build makes of the catalogue to try the browser's side.
+pub fn kept_text(text: &str) -> String {
+    let mut out = vec![0u8; kept_len(text)];
+    let at = keep_rows(text.as_bytes(), &mut out, true);
+    crate::apart::write_mark(text, &mut out, at);
+    String::from_utf8(out).expect("the catalogue is cut only between its characters")
+}
+
+const KEPT_LEN: usize = if crate::apart::APART {
+    kept_len(WRITTEN)
+} else {
+    0
+};
+// The pass reads every byte of the catalogue twice, which is more steps than the compiler
+// gives a constant unasked.
+#[allow(long_running_const_eval)]
+const KEPT: [u8; KEPT_LEN] = kept::<KEPT_LEN>(WRITTEN);
+
+/// The text of the catalogue, compiled in: the file as it is written, or in a build that
+/// keeps its help apart (the feature `pages-apart`) its kept form, which ends with the mark
+/// of the whole file. The whole file then travels in the help file, and
+/// [`Catalogue::given`] reads it.
+pub const CATALOGUE_CSV: &str = if KEPT_LEN == 0 {
+    WRITTEN
+} else {
+    match core::str::from_utf8(&KEPT) {
+        Ok(text) => text,
+        Err(_) => panic!("the catalogue is cut only between its characters"),
+    }
+};
 
 /// A field-splitter for the catalogue's own CSV: RFC 4180 quoting, one record per line (the
 /// catalogue has no line breaks inside quotes).
@@ -286,17 +418,40 @@ impl Catalogue {
                 notes: fields[15].trim().to_string(),
             });
         }
-        Ok(Catalogue { rows })
+        Ok(Catalogue { rows, kept: false })
+    }
+
+    /// Read a catalogue from the text compiled into a build: the file as it is written, or
+    /// its kept form ([`kept_text`]), which ends with the mark of the whole file.
+    pub fn parse_compiled(text: &str) -> Result<Catalogue, CatalogueError> {
+        match crate::apart::read_kept(text) {
+            Some(kept) => Catalogue::parse(kept.text).map(|read| Catalogue {
+                rows: read.rows,
+                kept: true,
+            }),
+            None => Catalogue::parse(text),
+        }
     }
 
     /// The catalogue compiled into this engine.
     pub fn compiled() -> Result<Catalogue, CatalogueError> {
-        Catalogue::parse(CATALOGUE_CSV)
+        Catalogue::parse_compiled(CATALOGUE_CSV)
     }
 
-    /// The text of the compiled catalogue, for a test that adds a fixture row to it.
+    /// The rows of the compiled catalogue as text, for a test that adds a fixture row to it.
     pub fn compiled_text() -> &'static str {
-        CATALOGUE_CSV
+        match crate::apart::read_kept(CATALOGUE_CSV) {
+            Some(kept) => kept.text,
+            None => CATALOGUE_CSV,
+        }
+    }
+
+    /// Whether this is what a build for the browser keeps of the catalogue: every row with
+    /// its name, package, kind, release, status and the names R and Stata give it, which is
+    /// what the checker, a message and the head of a page read, and without its description,
+    /// its notes and the arguments of its usage, which arrive with the help file.
+    pub fn is_kept(&self) -> bool {
+        self.kept
     }
 
     /// The names R and Stata give what the catalogue's functions do, read from the column of

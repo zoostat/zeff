@@ -305,7 +305,10 @@ fn a_shared_argument_needs_no_entry_and_may_add_a_sentence() {
 
 #[test]
 fn the_registry_refuses_what_the_catalogue_does_not_know() {
-    let catalogue = Catalogue::compiled().unwrap();
+    // The catalogue as it is written, since one of the refusals reads a row's usage, which
+    // a build that keeps its help apart has only the beginning of.
+    let written = include_str!("../../../docs/spec/zeff_functions.csv");
+    let catalogue = Catalogue::parse(written).unwrap();
     let mut unknown = where_spec(GOOD);
     unknown.name = "wher";
     let errors = Registry::build_with(vec![unknown], catalogue.clone()).unwrap_err();
@@ -331,6 +334,18 @@ fn the_registry_refuses_what_the_catalogue_does_not_know() {
     extra.params.push(ParamSpec::option("verbose", "Bool"));
     let errors = Registry::build_with(vec![extra], catalogue.clone()).unwrap_err();
     assert!(errors.iter().any(|e| matches!(e, RegistryError::NotInCatalogueUsage { parameter, .. } if parameter == "verbose")), "{errors:?}");
+    // What a build for the browser keeps of the catalogue has no arguments to hold a
+    // function's parameters to, and the check is the native build's (release 0.12.0, step 3c).
+    let kept = Catalogue::parse_compiled(&zeff_registry::catalogue::kept_text(written)).unwrap();
+    let mut extra = where_spec(GOOD);
+    extra.params.push(ParamSpec::option("verbose", "Bool"));
+    let errors = Registry::build_with(vec![extra], kept).unwrap_err();
+    assert!(
+        !errors
+            .iter()
+            .any(|e| matches!(e, RegistryError::NotInCatalogueUsage { .. })),
+        "{errors:?}"
+    );
 
     let broken = Registry::build_with(
         vec![where_spec(variant("- data: The frame to filter.\n", ""))],

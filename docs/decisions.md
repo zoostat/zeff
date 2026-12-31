@@ -12609,3 +12609,34 @@ Three per cent of the speed is lost over the six, and at most seven in one case.
 **For the Zemp Lite session.** A method's page or a page of the language asked for before the help file is there has `page.waiting` set, and `about`, `example.code` and `example.output` empty; its Help place should ask again once the file is given, as it does for a function's page.
 
 **Reason.** Release 0.12.0, step 3 (3b); open decision #481, point 2.
+
+## 31 December 2026: release 0.12.0, step 3c, the catalogue's long columns sent with the help file
+
+**What a build for the browser keeps of the catalogue.** Every row, with every column but three: the description and the notes are left out, and of a usage all that follows its first bracket (`data.reg(`). A block's usage (`for`, `if`, `fn`) stays whole, since its page prints it. The whole file travels in the help file as a text of kind `catalogue`, held to its mark like the others.
+
+**The equivalents stay in the start file.** #481 and the step's own line name them among what moves. *Choice:* they stay. *Reason:* the answer to a name of R or Stata (`lm`, `regress`: "in Zeff it is `reg`") is read from that column by the checker, and is part of the message a script's check prints. A message may not be one thing before a file arrives and another after, the same ground on which the reference lists stayed at 3a. The column is 18 kB of the catalogue's 206, about 7 kB as sent. *Rejected:* working the list of names out at compile time, which would put the reading of R's and Stata's names in two places.
+
+**Why a usage keeps its beginning.** The registry finds the row of a function that a package gives to two types (`plot` on a frame and on a fit, `cross`) by the receiver its usage is written on. The beginning, as far as the bracket, says that and nothing more.
+
+**What reads the columns that left.** The notes: nothing while the engine runs. The usage: the registry's check that a function's parameters are those its row lists, which a build with the kept catalogue skips, the native build of the same sources having held it. The description: the line `zeff help <name>` gives of a function of a later release. That line says when the function arrives from the start, as the checker's Z0103 does; what it will do follows once the help file is given, and until then the line ends "What it will do is in the help file of this build, which the engine has not been given yet." The engine reads the description from the whole catalogue (`texts_apart::whole_catalogue`); the registry's own catalogue stays the kept one, and says so (`Catalogue::is_kept`).
+
+**The keeping is done by the compiler.** One pass over the file's bytes that follows its quoting, as a constant function, twice (once to count, once to write). It needs more steps than the compiler gives a constant unasked, so the one constant is marked for a long evaluation. *Rejected:* a build script that writes a second file, which would be a second copy of the catalogue to keep in step.
+
+**Checked.** Natively: the kept form of the compiled catalogue has every row equal to the whole one in every other column, the same receiver, the same names of R and Stata, and the same row found for every function; a catalogue of three written rows with quoted commas and doubled quotes is kept to the byte expected; a registry built on the kept catalogue and the kept pages prints, for every name and every package of the catalogue, what the native registry prints, and answers the same 100 and more names of R and Stata. In the browser's build: the worker's sixteen tests, where each of the 200 and more lines about a later function ends with the waiting sentence before the file and equals the native record after it; the worker in headless Chrome; the conformance cases under Node, 0 of 1,072 lines apart from the expected report.
+
+**The registry's tests run both ways.** The routine tests the registry a second time as a browser's build compiles it (the feature `pages-apart`), and there the compiled catalogue is the kept one. That run holds what the compiler made of the file equal, to the byte, to the kept form worked out while the test runs. Two older tests read a row's usage from the compiled catalogue and failed in that run; they now read the file as it is written, and the refusal of a parameter the catalogue does not list is tried on the whole catalogue and shown not to be made on the kept one. The full routine ran before that mending with its other nine parts green (4,315 tests); after it, the format check, the lint and the three commands of the tenth part were run again and pass.
+
+**Measured, for step 3 as a whole.** The engine's file for the browser, as this repository measures it and as a visitor receives it:
+
+| | this repository's measure | of the limit | as a visitor receives it |
+|---|---|---|---|
+| after step 2 | 3,689 kB | 74 % | 2,726 kB |
+| 3a, the explained codes | 3,638 kB | 73 % | 2,693 kB |
+| 3b, the method and language pages | 3,584 kB | 72 % | 2,638 kB |
+| 3c, the catalogue | 3,548 kB | 71 % | 2,607 kB |
+
+The help file, fetched after the start, grew from 1,504 to 2,116 kB, 405 to 591 kB as sent. #481 looked for "about 70 per cent" from its points 1 and 2 together; 71 is what they give with the reference lists and the equivalents kept, which are together under half of one per cent of the limit. The conformance build, which has everything inside, is 6,014 kB of its 8,000.
+
+**For the Zemp Lite session.** `zeff help` of a function of a later release, asked before the help file is there, ends with the waiting sentence in its note of kind `later`; asked again after, it has the description. Nothing else of an answer changes.
+
+**Reason.** Release 0.12.0, step 3 (3c); open decision #481, point 2; Engine Specification, section 8.3.

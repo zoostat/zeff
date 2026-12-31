@@ -25,14 +25,61 @@ fn kept_registry() -> Registry {
             f
         })
         .collect();
+    // And what such a build keeps of the catalogue (release 0.12.0, step 3c).
+    let catalogue = Catalogue::parse_compiled(&zeff_registry::catalogue::kept_text(
+        Catalogue::compiled_text(),
+    ))
+    .expect("the kept catalogue reads");
+    assert!(catalogue.is_kept());
     build(
         &kept,
         &zeff_sources(),
-        Catalogue::compiled().expect("the catalogue reads"),
+        catalogue,
         zeff_datasets::dataset_specs(),
     )
     .unwrap_or_else(|errors| panic!("the kept pages are registered: {errors:?}"))
     .registry
+}
+
+/// A build that keeps the catalogue's long columns apart says the same of every name of the
+/// catalogue as a build that has them, once it has the whole catalogue: when a function of a
+/// later release arrives and what it will do, a package's page, and the answer to a name of R
+/// or Stata. (This build has the whole catalogue from its start, so it stands for a
+/// browser's build that was given its help file; the words before that are tried in the
+/// engine's own tests and in the worker's.)
+#[test]
+fn a_kept_catalogue_says_of_every_name_what_the_whole_one_says() {
+    let ours = kept_registry();
+    let native = registry().expect("the registry builds");
+    assert!(ours.catalogue().is_kept() && !native.catalogue().is_kept());
+    assert!(
+        ours.catalogue()
+            .rows()
+            .iter()
+            .all(|row| row.description.is_empty() && row.notes.is_empty())
+    );
+    help_file::supply(&ours, help_file::text().unwrap().as_bytes()).expect("the file is taken");
+    let mut names: Vec<&str> = native
+        .catalogue()
+        .rows()
+        .iter()
+        .flat_map(|row| [row.name.as_str(), row.package.as_str()])
+        .collect();
+    names.sort_unstable();
+    names.dedup();
+    let mut later = 0;
+    for name in names {
+        let (kept, whole) = (help_text(&ours, name), help_text(native, name));
+        assert_eq!(kept, whole, "zeff help {name}");
+        later += usize::from(whole.is_ok_and(|text| text.contains(" arrives with ")));
+    }
+    assert!(later > 200, "{later} names of later releases");
+    // The names R and Stata give a function are answered alike.
+    assert_eq!(
+        zeff_registry::foreign_answers(&ours),
+        zeff_registry::foreign_answers(native)
+    );
+    assert!(zeff_registry::foreign_answers(native).len() > 100);
 }
 
 /// What is kept of every page of the engine reads exactly as those parts of the whole page
@@ -174,7 +221,7 @@ fn a_help_file_of_another_build_is_refused_and_nothing_of_it_is_taken() {
     // the other texts of Help begin (release 0.12.0, step 3).
     let last_page = pages.last().expect("the file has pages").text;
     let pages_end = last_page.as_ptr() as usize - file.as_ptr() as usize + last_page.len();
-    assert!(file[pages_end..].starts_with("text code "));
+    assert!(file[pages_end..].starts_with("text catalogue functions "));
     let at = file[..pages_end]
         .rfind("## Summary\n")
         .expect("a page has its Summary")

@@ -130,7 +130,17 @@ const fn write_kept_of(page: &str, parts: &[&[u8]], out: &mut [u8]) {
         at = copy(bytes, start, end, out, at);
         i += 1;
     }
-    at = copy(WHOLE.as_bytes(), 0, WHOLE.len(), out, at);
+    write_mark(page, out, at);
+}
+
+/// How long the mark of a whole text is as a kept form ends with it: the heading, the
+/// digits and the line break.
+pub(crate) const MARK_LEN: usize = WHOLE.len() + MARK_DIGITS + 1;
+
+/// End a kept form in `out` at `at` with the mark of the whole text, `page`: the last
+/// [`MARK_LEN`] bytes of `out`.
+pub(crate) const fn write_mark(page: &str, out: &mut [u8], at: usize) {
+    let mut at = copy(WHOLE.as_bytes(), 0, WHOLE.len(), out, at);
     let hash = mark(page);
     let mut digit = 0;
     while digit < MARK_DIGITS {

@@ -21,6 +21,14 @@ pub const METHOD: &str = "method";
 /// The kind of a page of the language; its name is its file name.
 pub const LANGUAGE: &str = "language";
 
+/// The kind of the function catalogue, of which there is one, named [`FUNCTIONS`]. A build
+/// for the browser keeps of each row what the checker, a message and the head of a page
+/// read (`zeff_registry::Catalogue::is_kept`).
+pub const CATALOGUE: &str = "catalogue";
+
+/// The name of the function catalogue among the texts.
+pub const FUNCTIONS: &str = "functions";
+
 /// One text as the build holds it: whole, or its kept form.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Compiled {
@@ -57,8 +65,26 @@ pub fn compiled() -> Vec<Compiled> {
                 text,
             }),
     );
+    all.push(Compiled {
+        kind: CATALOGUE,
+        name: FUNCTIONS.to_string(),
+        text: zeff_registry::catalogue::CATALOGUE_CSV,
+    });
     all.sort_by(|a, b| (a.kind, &a.name).cmp(&(b.kind, &b.name)));
     all
+}
+
+/// The function catalogue with every column of every row: read from the text the build
+/// holds whole, or from what a help file gave, and `None` while the engine is still without
+/// it. The registry's own catalogue is then what the build keeps of the rows.
+pub fn whole_catalogue() -> Option<&'static zeff_registry::Catalogue> {
+    static WHOLE: OnceLock<zeff_registry::Catalogue> = OnceLock::new();
+    if let Some(read) = WHOLE.get() {
+        return Some(read);
+    }
+    let text = whole(zeff_registry::catalogue::CATALOGUE_CSV)?;
+    let read = zeff_registry::Catalogue::parse(text).ok()?;
+    Some(WHOLE.get_or_init(|| read))
 }
 
 /// The name a text begins with: its first line, without the `# ` before it.
@@ -264,7 +290,8 @@ mod tests {
     fn this_build_holds_every_text_whole_and_waits_for_none() {
         let all = compiled();
         assert!(all.len() >= 175, "{} texts", all.len());
-        for kind in [CODE, METHOD, LANGUAGE] {
+        assert!(whole_catalogue().is_some_and(|read| !read.is_kept()));
+        for kind in [CATALOGUE, CODE, METHOD, LANGUAGE] {
             assert!(all.iter().any(|one| one.kind == kind), "{kind}");
         }
         assert!(all.iter().all(|one| !one.name.contains(' ')));

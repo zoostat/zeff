@@ -125,3 +125,13 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 **For the owner.** Nothing.
 
 **Next.** Step 3c, `[engine]` (model 1 · high): the catalogue's long columns sent with the help file.
+
+## 31 December 2026, release 0.12.0, step 3c: the catalogue's long columns sent with the help file
+
+**Done.** The browser's build keeps of each catalogue row what the checker, a message and a page's head read; the descriptions, the notes and the arguments of the usages arrive with the help file. The names R and Stata give a function stay, because the checker's message reads them. Step 3 is complete: the start file went from 3,689 to 3,548 kB, 71 per cent of the limit (2,607 kB as a visitor receives it). The native build prints what it printed.
+
+**Green.** The routine (4,315 tests; its part that tests the registry as the browser's build found two older tests that read a usage from the compiled catalogue, mended and run again both ways); the worker's sixteen tests and the Chrome test on the browser's build; the conformance cases under Node, 0 of 1,072 lines apart.
+
+**For the owner.** Nothing.
+
+**Next.** Step 4, `[engine]` (model 1 · high): words and operators (`features` reserved, completion after a dot, Python's `and`, `or`, `not`).

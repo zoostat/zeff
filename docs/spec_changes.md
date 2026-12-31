@@ -2757,3 +2757,7 @@ R4 gains a dated note: the SPSS and SAS readers come at 0.12.0 and are the engin
 ## 31 December 2026 — zeff_risk_register.md, R4: the figures after step 2 of 0.12.0
 
 The note of the opening of 0.12.0 gains a sentence with the sizes of the browser's two files as step 2 leaves them (3,689 kB and 1,885 kB, 74 and 75 per cent of their limits) and the speed given for them. No rating changes.
+
+## 31 December 2026 — zeff_risk_register.md, R4: the figures after step 3 of 0.12.0
+
+The note of the opening of 0.12.0 gains a sentence with the size of the browser's start file as step 3 leaves it (3,548 kB, 71 per cent of its limit) and the size of the help file, which grew by what left the start file. No rating changes.

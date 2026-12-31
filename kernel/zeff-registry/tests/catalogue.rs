@@ -2,6 +2,11 @@
 
 use zeff_registry::Catalogue;
 
+/// The catalogue as it is written. A build that keeps its help apart (the feature
+/// `pages-apart`, which the routine also tests this package with) compiles in the kept form,
+/// so a test of what the file says reads the file.
+const WRITTEN: &str = include_str!("../../../docs/spec/zeff_functions.csv");
+
 #[test]
 fn the_compiled_catalogue_reads_in_full() {
     let catalogue = Catalogue::compiled().unwrap();
@@ -167,7 +172,7 @@ fn statistical_methods_and_accuracy_words() {
 
 #[test]
 fn the_parameters_of_a_usage() {
-    let catalogue = Catalogue::compiled().unwrap();
+    let catalogue = Catalogue::parse(WRITTEN).unwrap();
     let params =
         |package: &str, name: &str| catalogue.find(package, name).unwrap().usage_parameters();
     assert_eq!(params("data", "n_rows"), ["data"]);
@@ -247,4 +252,119 @@ fn a_broken_catalogue_is_refused_with_its_line() {
     let row = &parsed.rows()[0];
     assert_eq!(row.usage, "print(x, ...)");
     assert_eq!(row.purpose, ["general", "descriptive"]);
+}
+
+/// What a build for the browser keeps of the catalogue (release 0.12.0, step 3c; open
+/// decision #481, point 2): every row, with every column but its description, its notes and
+/// the arguments of its usage, and the mark of the whole file.
+#[test]
+fn the_kept_catalogue_has_every_row_without_its_long_columns() {
+    use zeff_registry::{apart, catalogue};
+    let text = WRITTEN;
+    let whole = Catalogue::parse(text).unwrap();
+    assert!(!whole.is_kept());
+    let short = catalogue::kept_text(text);
+    // What the compiler made of the file is this build's catalogue: the file itself, or in
+    // a build that keeps its help apart the kept form, to the byte.
+    if apart::APART {
+        assert_eq!(catalogue::CATALOGUE_CSV, short);
+        assert!(Catalogue::compiled().unwrap().is_kept());
+        assert_eq!(
+            Catalogue::compiled_text(),
+            apart::read_kept(&short).unwrap().text
+        );
+    } else {
+        assert_eq!(catalogue::CATALOGUE_CSV, text);
+        assert!(!Catalogue::compiled().unwrap().is_kept());
+        assert_eq!(Catalogue::compiled_text(), text);
+    }
+    assert_eq!(short.len(), catalogue::kept_len(text));
+    assert!(
+        short.len() < text.len() * 6 / 10,
+        "{} of {}",
+        short.len(),
+        text.len()
+    );
+    let read = apart::read_kept(&short).expect("the kept form ends with the mark");
+    assert_eq!(read.mark, apart::mark(text));
+    assert_eq!(read.text.lines().next(), text.lines().next());
+    // One line for each line of the file, and the empty line the mark's heading follows.
+    assert_eq!(read.text.lines().count(), text.lines().count() + 1);
+    assert_eq!(read.text.lines().last(), Some(""));
+
+    let kept = Catalogue::parse_compiled(&short).expect("the kept form reads");
+    assert!(kept.is_kept());
+    assert_eq!(kept.rows().len(), whole.rows().len());
+    let mut blocks = 0;
+    for (short, long) in kept.rows().iter().zip(whole.rows()) {
+        let mut expected = long.clone();
+        expected.description = String::new();
+        expected.notes = String::new();
+        if long.kind == "block" {
+            blocks += 1;
+        } else {
+            // The usage as far as its first bracket, which is what names the receiver.
+            expected.usage = match long.usage.find('(') {
+                Some(at) => long.usage[..=at].to_string(),
+                None => long.usage.clone(),
+            };
+            assert!(!expected.usage.contains(','), "{}", long.usage);
+        }
+        assert_eq!(short, &expected, "row {}", long.id);
+        assert_eq!(short.receiver(), long.receiver(), "row {}", long.id);
+        assert_eq!(short.is_option(), long.is_option());
+    }
+    assert_eq!(blocks, 3);
+    // What a message reads is the same: the names R and Stata give a function, and the row
+    // a function of a package is found by, whatever type it is called on.
+    let names = |catalogue: &Catalogue| -> Vec<(&'static str, String, u32)> {
+        catalogue
+            .foreign_names()
+            .into_iter()
+            .map(|(from, name, row)| (from, name, row.id))
+            .collect()
+    };
+    assert_eq!(names(&kept), names(&whole));
+    for row in whole.rows().iter().filter(|row| !row.is_option()) {
+        let receiver = row.receiver();
+        assert_eq!(
+            kept.find_for(&row.package, &row.name, receiver.as_deref())
+                .map(|found| found.id),
+            whole
+                .find_for(&row.package, &row.name, receiver.as_deref())
+                .map(|found| found.id),
+            "row {}",
+            row.id
+        );
+    }
+    // A text that is no kept form is read as it is written.
+    assert!(!Catalogue::parse_compiled(text).unwrap().is_kept());
+}
+
+/// The keeping reads the catalogue's own quoting: a quoted field with commas and doubled
+/// quotes is left out whole, a quoted usage keeps its beginning, a block's usage stays.
+#[test]
+fn the_keeping_reads_quoted_fields() {
+    use zeff_registry::catalogue;
+    let header = WRITTEN.lines().next().unwrap();
+    let text = format!(
+        "{header}\n\
+         1,reg,models,1,1,Fits,frame method,\"data.reg(formula, se: classical | robust)\",\"Fits, by \"\"OLS\"\", a line\",\"lm(); Stata regress\",fit;test,0.2.0,implemented,closed_form,Rust,\"a, b\"\n\
+         2,for,core,0,1,Program,block,\"for name in list {{ a, b }}\",Loops,None,general,0.1.0,implemented,exact,Rust,\n\
+         3,pi,core,0,1,Maths,constant,pi,\"The number, pi\",pi,general,0.1.0,implemented,exact,Rust,note\n"
+    );
+    let short = catalogue::kept_text(&text);
+    let read = zeff_registry::apart::read_kept(&short).unwrap().text;
+    assert_eq!(
+        read,
+        format!(
+            "{header}\n\
+             1,reg,models,1,1,Fits,frame method,data.reg(,,\"lm(); Stata regress\",fit;test,0.2.0,implemented,closed_form,Rust,\n\
+             2,for,core,0,1,Program,block,\"for name in list {{ a, b }}\",,None,general,0.1.0,implemented,exact,Rust,\n\
+             3,pi,core,0,1,Maths,constant,pi,,pi,general,0.1.0,implemented,exact,Rust,\n\n"
+        )
+    );
+    let kept = Catalogue::parse_compiled(&short).unwrap();
+    assert_eq!(kept.rows()[0].equivalent, "lm(); Stata regress");
+    assert_eq!(kept.rows()[1].usage, "for name in list { a, b }");
 }

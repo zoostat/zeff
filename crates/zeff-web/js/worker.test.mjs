@@ -730,6 +730,34 @@ test("the help file is asked for by name, refused from another build, and gives 
     assert.equal(loop.kind, "language_page");
     assert.match(loop.page.waiting, /^The rest of this page/);
 
+    // A function of a later release is named with its release from the start, as the
+    // checker names it; what it will do is a row's description, which the catalogue of this
+    // build is without until its help file is given (release 0.12.0, step 3c).
+    assert.ok(printed.later.length > 200, "the names of later releases");
+    let described = 0;
+    for (const one of printed.later) {
+      const got = await ask({ type: "help", name: one.ask }, "help");
+      assert.equal(got.kind, one.record.kind, `the kind of ${one.ask}`);
+      assert.equal(got.notes.length, one.record.notes.length, one.ask);
+      got.notes.forEach((note, at) => {
+        const whole = one.record.notes[at];
+        assert.equal(note.about, whole.about);
+        // The line of a function has its description after a colon; a package's line, which
+        // says when its first function arrives, has none and is whole from the start.
+        const line = whole.text.match(
+          /^(.* arrives with (?:release \d+\.\d+(?:\.\d+)?|a release after 1\.0)(?:, in the `\w+` package)?): ./,
+        );
+        if (note.about !== "later" || !line) return assert.deepEqual(note, whole);
+        described += 1;
+        assert.equal(
+          note.text,
+          `${line[1]}. What it will do is in the help file of this build, which the engine has not been given yet.`,
+          one.ask,
+        );
+      });
+    }
+    assert.ok(described > 200, `${described} lines wait for a description`);
+
     // A file whose page of a code is another: one letter of its Meaning. Nothing is taken.
     const otherText = Uint8Array.from(file);
     const inText = file.indexOf("## Meaning\n") + "## Meaning\n".length;
@@ -798,6 +826,11 @@ test("the help file is asked for by name, refused from another build, and gives 
     assert.ok(got.page.causes.length > 0 && !got.page.waiting, `the whole page of ${code.code}`);
     const asHelp = await ask({ type: "help", name: code.code }, "help");
     assert.equal(asHelp.text, code.page.text, `zeff help ${code.code}`);
+  }
+  // What is said of a function of a later release is what the native engine says.
+  for (const one of printed.later) {
+    const got = await ask({ type: "help", name: one.ask }, "help");
+    assert.deepEqual(got, one.record, `the record of ${one.ask}`);
   }
   // The two indexes and every page of them are the records the native engine writes.
   for (const one of printed.records) {

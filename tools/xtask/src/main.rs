@@ -157,6 +157,29 @@ fn browser_files() -> ExitCode {
         eprintln!("error: a method or a page of the language has no help record");
         std::process::exit(1);
     }
+    // Every name of the catalogue whose answer says when a function of a later release
+    // arrives, with the record the native engine writes for it: what the description of a
+    // row, which travels in the help file, is printed in (release 0.12.0, step 3c).
+    let mut names: Vec<&str> = registry
+        .catalogue()
+        .rows()
+        .iter()
+        .map(|row| row.name.as_str())
+        .collect();
+    names.sort_unstable();
+    names.dedup();
+    let later: Vec<serde_json::Value> = names
+        .into_iter()
+        .filter_map(|name| {
+            let found = zeff_engine::help::find(registry, name).ok()?;
+            let record =
+                serde_json::from_str::<serde_json::Value>(&found.json(registry, name)).ok()?;
+            let says_when = record["notes"]
+                .as_array()
+                .is_some_and(|notes| notes.iter().any(|note| note["about"] == "later"));
+            says_when.then(|| serde_json::json!({ "ask": name, "record": record }))
+        })
+        .collect();
     let folder = std::path::Path::new(&folder);
     let readers = match module {
         None => serde_json::Value::Null,
@@ -175,6 +198,7 @@ fn browser_files() -> ExitCode {
         "pages": pages,
         "codes": codes,
         "records": records,
+        "later": later,
     });
     let written = std::fs::create_dir_all(folder)
         .and_then(|()| std::fs::write(folder.join(&help_name), &help))
