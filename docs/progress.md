@@ -117,3 +117,13 @@ Step 4b (#299): completion after a dot offers a name bound further down the meth
 **For the owner.** #485 is yours to change. Question 9 stands, and step 7e would be in the patch too.
 
 **Next.** Step 7e, `[engine]` (model 1 · high): the Parquet reader refuses text that is not UTF-8 value by value. Then 7b is closed by a new run, and 8b puts the SPSS reader behind `import`.
+
+## 31 December 2026, release 0.12.0, step 7e: text in a Parquet file that is not text is refused
+
+**Done.** The fault the Parquet fuzz run found on the code of step 7d. A file whose Parquet schema no longer marks a column as text, while the Arrow schema it carries still says text, was read by the released 0.11.0 without a word: a category had a level of two bytes that are no character, counted in a table and saved again (S1; in the known issues as resolved). The Parquet crate checks such bytes only in a test build. The reader now holds every column the crate gives to its type by Arrow's own full check, and refuses the file as damaged (Z0612). The kept input and forty-eight forms of made files are tests, run in both builds.
+
+**Green.** The routine: 10 parts in 16.2 minutes, 4,444 tests passed, 20 ignored, 509 programs. The tests of this step in a release build as well as a test build, since the Parquet crate differs between the two. The web host's tests (16, 1 and 10 pass), the engine's file 3,560.0 kB as sent, the readers' file 1,908.3 kB (76 per cent of its limit, 4.9 kB more than at step 8a), and nothing asked of the host. The damaged file run through the program built as it is released: refused, Z0612. CI of step 8a (cb7935d4) is green in every job.
+
+**For the owner.** Question 9 stands: the patch 0.11.1 would now carry steps 7a, 7c, 7d and 7e.
+
+**Next.** Step 7b: the Parquet fuzz target is built from this step and run again for an evening, and the next nightly run is read. Then step 8b, `[engine]` (model 1 · high): the SPSS reader behind `import`.

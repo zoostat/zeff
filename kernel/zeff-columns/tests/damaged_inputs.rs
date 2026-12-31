@@ -238,7 +238,9 @@ use parquet::file::metadata::{
 };
 use parquet::file::properties::{WriterProperties, WriterVersion};
 use std::sync::Arc;
-use zeff_columns::parquet::{FOOTER_VAST, HEAD_VAST, PAGE_VAST, SCHEMA_DEEP, read};
+use zeff_columns::parquet::{
+    COLUMN_NOT_AS_TYPED, FOOTER_VAST, HEAD_VAST, PAGE_VAST, SCHEMA_DEEP, TEXT_NOT_UTF8, read,
+};
 
 /// A Parquet file of one row group and three columns, `id`, `s` and, last, `x`, whose
 /// numbers `x` gives row by row.
@@ -1577,4 +1579,209 @@ fn an_arrow_file_with_a_negative_fixed_size_is_refused() {
     let table = zeff_columns::read_arrow_file(&bytes).unwrap().table;
     assert_eq!(table.rows(), 0);
     assert!(can_be_kept(&table).is_ok());
+}
+
+// ----- text that is not text (release 0.12.0, step 7e) -----
+
+/// A Parquet file of one column `s`, written without the Parquet crate's Arrow writer: the
+/// Parquet schema is the one given, the Arrow schema the file carries says the column is of
+/// the type given, and the values are the bytes given, whatever they are. `levels` are the
+/// definition and the repetition levels of a column inside a list.
+fn text_file(
+    parquet_schema: &str,
+    arrow: DataType,
+    values: &[&[u8]],
+    levels: Option<(&[i16], &[i16])>,
+    properties: parquet::file::properties::WriterPropertiesBuilder,
+) -> Vec<u8> {
+    use parquet::data_type::{ByteArray, ByteArrayType};
+    use parquet::file::writer::SerializedFileWriter;
+    let schema = Arc::new(parquet::schema::parser::parse_message_type(parquet_schema).unwrap());
+    let mut properties = properties.build();
+    let said = Schema::new(vec![Field::new("s", arrow, true)]);
+    parquet::arrow::add_encoded_arrow_schema_to_metadata(&said, &mut properties);
+    let mut writer = SerializedFileWriter::new(Vec::new(), schema, Arc::new(properties)).unwrap();
+    let mut group = writer.next_row_group().unwrap();
+    let mut column = group.next_column().unwrap().unwrap();
+    let values: Vec<ByteArray> = values
+        .iter()
+        .map(|value| ByteArray::from(value.to_vec()))
+        .collect();
+    let (definition, repetition) = levels.unzip();
+    column
+        .typed::<ByteArrayType>()
+        .write_batch(&values, definition, repetition)
+        .unwrap();
+    column.close().unwrap();
+    group.close().unwrap();
+    writer.into_inner().unwrap()
+}
+
+/// The input the fuzzing of 31 December 2026 kept, on the code of step 7d: a file of seven
+/// rows and thirteen columns in which one byte of the footer was changed, so that a column
+/// of levels is no longer marked as text in the Parquet schema while the Arrow schema the
+/// file carries still says it is a dictionary of text. The released 0.11.0 read it, showed a
+/// level of a category that is two bytes and no character, counted it in a table and saved
+/// it again.
+#[test]
+fn the_text_the_fuzzing_kept_is_refused() {
+    let bytes = kept("local_2026_12_31_e.parquet");
+    assert_eq!(bytes.len(), 5_244);
+    assert_eq!(
+        read(&bytes, None).err(),
+        Some(ReadError::Damaged(TEXT_NOT_UTF8.to_owned()))
+    );
+    // The columns beside it are text and numbers as they were, and are read when asked for
+    // alone.
+    let beside = read(&bytes, Some(&["i".to_owned(), "s".to_owned()])).unwrap();
+    assert_eq!(
+        (beside.contents.table.rows(), beside.contents.table.n_cols()),
+        (7, 2)
+    );
+    assert!(can_be_kept(&beside.contents.table).is_ok());
+}
+
+/// Whether a file is refused in the words given. In a release build, which is what runs a
+/// script, the Parquet crate gives the bytes unchecked and the reader's own check refuses
+/// them. In a test build the crate checks most of them itself and stops, and the engine
+/// reports the stop it caught as a damaged page.
+fn refused_as(file: &[u8], words: &str) -> bool {
+    match read(file, None).err() {
+        Some(ReadError::Damaged(said)) => {
+            said == words
+                || (cfg!(debug_assertions)
+                    && said == "a page of the file is not as the format says")
+        }
+        _ => false,
+    }
+}
+
+/// A column the Parquet schema does not mark as text is given by the Parquet crate as
+/// whatever the Arrow schema of the file says, unchecked. Each way a text column is stored,
+/// and each type of text, is held to UTF-8 value by value.
+#[test]
+fn text_is_held_to_utf8_value_by_value_however_it_is_stored() {
+    use parquet::basic::Encoding;
+    let plain = "message m { required binary s; }";
+    let marked = "message m { required binary s (UTF8); }";
+    let builder = || WriterProperties::builder();
+    let stored: [(&str, parquet::file::properties::WriterPropertiesBuilder); 4] = [
+        ("dictionary", builder()),
+        ("plain", builder().set_dictionary_enabled(false)),
+        (
+            "lengths",
+            builder()
+                .set_dictionary_enabled(false)
+                .set_encoding(Encoding::DELTA_LENGTH_BYTE_ARRAY),
+        ),
+        (
+            "front",
+            builder()
+                .set_dictionary_enabled(false)
+                .set_encoding(Encoding::DELTA_BYTE_ARRAY),
+        ),
+    ];
+    let texts = || {
+        [
+            DataType::Utf8,
+            DataType::LargeUtf8,
+            DataType::Utf8View,
+            DataType::Dictionary(Box::new(DataType::Int32), Box::new(DataType::Utf8)),
+        ]
+    };
+    // A character of two bytes cut between two values, a byte that begins no character, and
+    // a character cut by the end of its value.
+    let not_text: [&[&[u8]]; 3] = [
+        &[b"caf\xc3", b"\xa9", b"x"],
+        &[b"a", b"\xff", b"b"],
+        &[b"a", b"b\xe2\x82", b"c"],
+    ];
+    let text: &[&[u8]] = &[b"caf\xc3\xa9", b"", "\u{20ac}".as_bytes(), b"x"];
+    let shown = |file: &[u8], what: &str| {
+        let read = read(file, None).unwrap_or_else(|e| panic!("{what}: {e:?}"));
+        let column = read.contents.table.column("s").unwrap();
+        let values: Vec<String> = (0..4).map(|row| format!("{:?}", column.get(row))).collect();
+        assert_eq!(values.join(" "), values_shown(column.ty()), "{what}");
+        assert!(can_be_kept(&read.contents.table).is_ok(), "{what}");
+    };
+    for (how, properties) in stored {
+        for arrow in texts() {
+            let what = format!("{how} as {arrow}");
+            // A dictionary of text over a column that is stored with a dictionary and not
+            // marked as text comes from the crate with bytes for its values, whatever the
+            // bytes are.
+            let levels = matches!(arrow, DataType::Dictionary(..)) && how == "dictionary";
+            let words = if levels {
+                COLUMN_NOT_AS_TYPED
+            } else {
+                TEXT_NOT_UTF8
+            };
+            for values in not_text {
+                let file = text_file(plain, arrow.clone(), values, None, properties.clone());
+                assert!(refused_as(&file, words), "{what}");
+                // Marked as text, the Parquet crate refuses it itself, or this check does:
+                // refused either way.
+                let file = text_file(marked, arrow.clone(), values, None, properties.clone());
+                assert!(
+                    matches!(read(&file, None), Err(ReadError::Damaged(_))),
+                    "{what}, marked"
+                );
+            }
+            // Text is read as it was, marked or not, and can be kept.
+            shown(
+                &text_file(marked, arrow.clone(), text, None, properties.clone()),
+                &what,
+            );
+            let unmarked = text_file(plain, arrow.clone(), text, None, properties.clone());
+            if levels {
+                assert!(refused_as(&unmarked, COLUMN_NOT_AS_TYPED), "{what}");
+            } else {
+                shown(&unmarked, &what);
+            }
+        }
+        // Bytes that the file says are bytes are no text, and are read as they are.
+        let file = text_file(
+            plain,
+            DataType::Binary,
+            not_text[1],
+            None,
+            properties.clone(),
+        );
+        let read = read(&file, None).unwrap();
+        assert!(can_be_kept(&read.contents.table).is_ok(), "{how}");
+    }
+}
+
+/// The four values of the test above, as a column of text and as a category show them.
+fn values_shown(ty: zeff_columns::ColumnType) -> &'static str {
+    match ty {
+        zeff_columns::ColumnType::Str => {
+            "Some(Str(\"café\")) Some(Str(\"\")) Some(Str(\"€\")) Some(Str(\"x\"))"
+        }
+        _ => {
+            "Some(Category(\"café\")) Some(Category(\"\")) Some(Category(\"€\")) Some(Category(\"x\"))"
+        }
+    }
+}
+
+/// The text inside a list is held as the text of a column is.
+#[test]
+fn text_inside_a_list_is_held_to_utf8() {
+    let schema = "message m { optional group s (LIST) { repeated group list { optional binary element; } } }";
+    let list = DataType::List(Arc::new(Field::new("element", DataType::Utf8, true)));
+    // Two rows: a list of two texts and a list of one.
+    let levels: (&[i16], &[i16]) = (&[3, 3, 3], &[0, 1, 0]);
+    let file = |values: &[&[u8]]| {
+        text_file(
+            schema,
+            list.clone(),
+            values,
+            Some(levels),
+            WriterProperties::builder(),
+        )
+    };
+    assert!(refused_as(&file(&[b"a", b"\xc3", b"\xa9"]), TEXT_NOT_UTF8));
+    let good = read(&file(&[b"a", b"\xc3\xa9", b"b"]), None).unwrap();
+    assert_eq!(good.contents.table.rows(), 2);
+    assert!(can_be_kept(&good.contents.table).is_ok());
 }

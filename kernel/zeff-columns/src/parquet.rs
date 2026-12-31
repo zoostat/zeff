@@ -231,6 +231,48 @@ pub const FOOTER_VAST: &str = "the footer says it holds more than its bytes can 
 /// schema thousands of levels deep stopped the engine where it stood (step 7d).
 pub const SCHEMA_DEEP: &str = "the schema nests its columns more than 64 groups deep";
 
+/// What a file is refused with where a text column holds a value that is not UTF-8. The
+/// Parquet crate checks the text of a column only where the Parquet schema marks it as text;
+/// where the mark is gone and the Arrow schema the file carries still says text, the crate
+/// gives the bytes as text, unchecked in a release build (in a test build it checks them and
+/// stops, and the stop is caught and reported as a damaged page).
+pub const TEXT_NOT_UTF8: &str = "a text column holds bytes that are not UTF-8";
+
+/// What a file is refused with where a column the Parquet crate gave is not as its type
+/// lays it out in any other way: a dictionary whose values are bytes where its type says
+/// text, which is what the crate makes of a column of levels that the Parquet schema no
+/// longer marks as text. A file so damaged was read, a level of a category was two bytes
+/// that are no character, and the working copy of the table could not be read back (step
+/// 7e).
+pub const COLUMN_NOT_AS_TYPED: &str =
+    "a column holds values that are not of the type the file gives it";
+
+/// Holds a batch the Parquet crate gave to what Arrow asks of one: every value of every
+/// column, at any depth and in the values of a dictionary, is as its type lays it out, and a
+/// text is UTF-8 value by value. It is the check a working copy meets when it is read back,
+/// so a table that passes can be kept. On a file of five million rows with two columns of
+/// text it adds about a quarter to the time the crate takes, less than the copy that is
+/// then made of each text.
+fn held_as_arrow(batch: &RecordBatch) -> Result<(), ReadError> {
+    for column in batch.columns() {
+        column.to_data().validate_full().map_err(|error| {
+            // Arrow names a type in its words, `Utf8` among them, so the fault is told by
+            // the words Rust has for bytes that are no text, which Arrow passes on in each
+            // of its own.
+            let no_text = error.to_string().contains("utf-8");
+            ReadError::Damaged(
+                if no_text {
+                    TEXT_NOT_UTF8
+                } else {
+                    COLUMN_NOT_AS_TYPED
+                }
+                .to_owned(),
+            )
+        })?;
+    }
+    Ok(())
+}
+
 /// The footer with the Arrow schema the columns are read by.
 fn described(bytes: &[u8]) -> Result<ArrowReaderMetadata, ReadError> {
     let metadata = Arc::new(footer(bytes)?);
@@ -867,7 +909,9 @@ fn batch(bytes: &[u8], columns: Option<&[String]>) -> Result<Read, ReadError> {
     ));
     let mut batches = Vec::new();
     for batch in reader {
-        batches.push(batch.map_err(|e| ReadError::Damaged(e.to_string()))?);
+        let batch = batch.map_err(|e| ReadError::Damaged(e.to_string()))?;
+        held_as_arrow(&batch)?;
+        batches.push(batch);
     }
     // The reader gives the columns in the file's order.
     let in_file_order: Vec<usize> = match &chosen {

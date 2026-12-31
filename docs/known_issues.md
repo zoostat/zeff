@@ -865,6 +865,17 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.12.0
 
+- **A damaged Parquet file could be read with text that is no text.** The Parquet crate
+  checks that the text of a column is UTF-8 only where the Parquet schema marks the column as
+  text. In a file where that mark was gone, and the Arrow schema the file carries still said
+  text, the bytes were taken as text unchecked: a file of seven rows with one byte of its
+  footer changed was read without a word, a category had a level of two bytes that are no
+  character, shown as two marks of replacement, the level was counted in a table, and the
+  frame could be saved again. From 0.12.0 every column the crate gives is held to its type
+  value by value, and such a file is refused as damaged (Z0612), in the words "a text column
+  holds bytes that are not UTF-8" (step 7e). No file a program writes is so made: every writer
+  marks its text. (In 0.11.0, the release that reads Parquet files. Found by the fuzzing of 31
+  December 2026.)
 - **A table of very many columns was slow to build.** Each column's name was compared with
   the name of every column before it, so a file of 100,000 columns took 19 seconds to become a
   table after it was read, whatever its format. From 0.12.0 the names of a table of more than
