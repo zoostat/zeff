@@ -49,14 +49,6 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   the engine does catch, and an Arrow file is not. No result is wrong. The browser's engine
   reads Arrow files through the readers' file from 0.12.0 (open decision #454). (Since 0.11.0,
   the release that reads Arrow files. Found by the new fuzz target.)
-- **A Parquet file whose schema nests its columns thousands of levels deep stops the engine.**
-  The Parquet crate builds the schema of a file by a function that calls itself once for each
-  level of nesting, with no limit. A damaged or made-up file of 100 kilobytes whose schema nests
-  12,000 groups one inside the other overflows the stack, and the engine stops where it stands
-  with no message of its own, in `zeff run` and `zeff check` alike. A file of 48 kilobytes with
-  3,000 levels and 3,000 columns under them takes 500 megabytes. No file a program writes for
-  data nests so deep, and no result is wrong. Step 7d of 0.12.0. (Since 0.11.0, the release that
-  reads Parquet files. Found by reading the Parquet crate at step 7c.)
 - **An estimator written as a project function is told its outcome twice.** Handed
   `union ~ educ + exper`, a function can fit the same terms on a working outcome with
   `with_outcome`, and cannot read which variable the outcome is, so its caller names it beside
@@ -873,6 +865,17 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.12.0
 
+- **A Parquet file whose schema nested its columns thousands of levels deep stopped the
+  engine.** The Parquet crate builds the schema of a file by a function that calls itself once
+  for each level of nesting, with no limit. A damaged or made-up file of 100 kilobytes whose
+  schema nested 12,000 groups one inside the other overflowed the stack, and the engine stopped
+  where it stood with no message of its own, in `zeff run` and `zeff check` alike. A file of 48
+  kilobytes with 3,000 levels and 3,000 columns under them took 500 megabytes. From 0.12.0 a
+  schema whose columns lie in more than 64 groups, one inside the other, is refused at once as
+  damaged (Z0612), before the crate builds it (step 7d). No file a program writes for data
+  nests so deep (a list of lists of lists takes six groups), and no result was wrong. (In
+  0.11.0, the release that reads Parquet files. Found by reading the Parquet crate at step
+  7c.)
 - **A damaged footer of a Parquet file could keep the reader at work for seconds, or ask for
   gigabytes.** Where the footer has a field the Parquet crate does not know, the crate passes
   over it, and a list of truth values there takes no bytes, so a list that says it holds

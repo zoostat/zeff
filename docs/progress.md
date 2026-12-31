@@ -164,3 +164,13 @@ The owner's "Start release 0.12.0": release 0.11.0 tagged, the tree clean but fo
 **For the owner.** Question 9 stands: the patch 0.11.1 waits for your "Release 0.11.1"; steps 7a, 7c and 7d would all be in it.
 
 **Next.** Step 7d, `[engine]` (model 1 · high): a schema nested too deep. Step 7b closes when the evening's fuzz runs and the next nightly run are read.
+
+## 31 December 2026, release 0.12.0, step 7d: a Parquet schema nested too deep is refused
+
+**Done.** A Parquet file whose schema nests its columns in more than 64 groups, one inside the other, is refused at once as damaged, with "the schema nests its columns more than 64 groups deep", before the Parquet crate builds the schema. The made-up file of 12,000 levels that stopped the released engine with a stack overflow is refused at once, and so is the one that took 500 megabytes. The limit and its reason are in the decisions. Nineteen planted faults were all caught at once. The evening's Parquet fuzz run, on the code of step 7a, kept four slow inputs, all the fault that step 7c mended; all four are tests now.
+
+**Green.** The routine, the web host's tests and the benchmark digests.
+
+**For the owner.** Question 9 stands: the patch 0.11.1 waits for your "Release 0.11.1"; steps 7a, 7c and 7d would all be in it.
+
+**Next.** Step 7b closes when the Parquet fuzz target, built again from this step, and the next nightly run are read. Then step 8, `[engine]` (model 1 · high): the SPSS reader.

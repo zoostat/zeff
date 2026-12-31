@@ -31,6 +31,9 @@
 pub(crate) enum Stop {
     /// A list, a map or a text says it holds more than the bytes left can be.
     Vast,
+    /// The schema nests its columns in more groups, one inside the other, than
+    /// [`DEEPEST_SCHEMA`].
+    Deep,
     /// The bytes are not the compact form, or end inside it. The Parquet crate refuses them.
     Unreadable,
 }
@@ -55,6 +58,15 @@ mod kind {
 /// How deep a value that is passed over may lie inside others. The Parquet crate passes over
 /// to the same depth.
 const DEEPEST: u8 = 64;
+
+/// How many groups, one inside the other, the columns of a schema may lie in below its root.
+///
+/// The Parquet crate builds a schema, and then the readers of its columns, by functions that
+/// call themselves once for each level, with no limit: a schema nested 12,000 deep overflowed
+/// the 64 megabytes of stack the engine runs on, some 5,500 bytes a level, and in a browser
+/// the stack is 8 megabytes. The crate itself goes 64 deep into a value it passes over. No
+/// file of data comes near: a list of lists of lists takes six groups.
+pub(crate) const DEEPEST_SCHEMA: usize = 64;
 
 /// The fewest bytes a row group takes that the crate reads to its end: its list of columns
 /// (two bytes), its bytes and its rows (two each), all three of which the crate asks for,
@@ -258,9 +270,14 @@ impl Walk<'_> {
     }
 
     /// The schema: a list of elements, each a column or a group of columns that says how
-    /// many of the elements after it are its children.
+    /// many of the elements after it are its children. The crate builds the tree by a
+    /// function that calls itself for each child of a group, so the groups open at each
+    /// element are counted here as that function would stand in them.
     fn schema(&mut self) -> Result<(), Stop> {
         let elements = self.list(kind::STRUCT, NAMED)?;
+        // The children still to come of each group that is open, the root first.
+        let mut open = [0usize; DEEPEST_SCHEMA + 1];
+        let mut groups = 0;
         for at in 0..elements {
             let mut children = None;
             self.fields(|walk, place, _| {
@@ -276,8 +293,28 @@ impl Walk<'_> {
             // The crate makes room for as many children as a group says before it looks
             // for the first. Each child is an element after the group.
             let after = elements - 1 - at;
-            if children.is_some_and(|said| usize::try_from(said).is_ok_and(|said| said > after)) {
+            // A negative number of children is the crate's to refuse.
+            let children = children
+                .and_then(|said| usize::try_from(said).ok())
+                .unwrap_or(0);
+            if children > after {
                 return Err(Stop::Vast);
+            }
+            // The element is a child of the group it lies in. Where no group is open it is
+            // a root, which the crate reads as it reads the first.
+            if groups > 0 {
+                open[groups - 1] -= 1;
+            }
+            if children > 0 {
+                if groups > DEEPEST_SCHEMA {
+                    return Err(Stop::Deep);
+                }
+                open[groups] = children;
+                groups += 1;
+            }
+            // A group whose last child this was is closed, and so the groups above it.
+            while groups > 0 && open[groups - 1] == 0 {
+                groups -= 1;
             }
         }
         Ok(())
@@ -545,16 +582,22 @@ impl Walk<'_> {
     }
 }
 
-/// Whether the footer of a Parquet file says it holds more than its bytes can be: a list, a
-/// map or a text larger than the bytes of the footer that follow it, a group of the schema
-/// with more children than there are elements after it, or more truth values, where they
-/// take no byte, than the footer has bytes. `false` for a footer the walk cannot follow,
-/// which the Parquet crate refuses in its own words.
+/// Why the footer of a Parquet file is not given to the Parquet crate, if it is not.
+///
+/// [`Stop::Vast`] where it says it holds more than its bytes can be: a list, a map or a text
+/// larger than the bytes of the footer that follow it, a group of the schema with more
+/// children than there are elements after it, or more truth values, where they take no byte,
+/// than the footer has bytes. [`Stop::Deep`] where its schema nests columns in more than
+/// [`DEEPEST_SCHEMA`] groups. `None` for a whole footer, and for one the walk cannot follow,
+/// which the crate refuses in its own words.
 ///
 /// The footer is read as the crate (60.0.0) reads it without options: each field the crate
 /// knows by its place, whatever kind the file says it is, and the rest passed over by kind.
-pub(crate) fn footer_is_vast(footer: &[u8]) -> bool {
-    Walk::over(footer).footer() == Err(Stop::Vast)
+pub(crate) fn footer_stops(footer: &[u8]) -> Option<Stop> {
+    match Walk::over(footer).footer() {
+        Err(stop @ (Stop::Vast | Stop::Deep)) => Some(stop),
+        Ok(()) | Err(Stop::Unreadable) => None,
+    }
 }
 
 /// What the head of a page says, as far as the room the page asks for goes.
@@ -668,6 +711,10 @@ fn truth(of: u8) -> Result<bool, Stop> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn footer_is_vast(footer: &[u8]) -> bool {
+        footer_stops(footer) == Some(Stop::Vast)
+    }
 
     /// A head of a values page of the second form, written by hand: kind 3, 1,000 bytes
     /// unpacked, 120 packed, levels of 7 and 2 bytes, values not packed.
@@ -1262,5 +1309,94 @@ mod tests {
         // A choice that holds nothing, with a field in it; and a union of two choices.
         assert_eq!(order(&[0x1c, 0x15, 0x00, 0x00]), Err(Stop::Unreadable));
         assert_eq!(order(&[0x1c, 0x00, 0x1c, 0x00]), Err(Stop::Unreadable));
+    }
+
+    /// A footer whose schema has one element for each number given: a group with as many
+    /// children, or a column where the number is 0.
+    fn schema_of(children: &[usize]) -> Vec<u8> {
+        let mut bytes = vec![0x15, 0x02, 0x19, 0xfc];
+        let mut count = children.len();
+        while count >= 0x80 {
+            bytes.push((count & 0x7f) as u8 | 0x80);
+            count >>= 7;
+        }
+        bytes.push(count as u8);
+        for said in children {
+            // The name, of no letters, and the number of children where there are any.
+            bytes.extend([0x48, 0x00]);
+            if *said > 0 {
+                assert!(*said < 64);
+                bytes.extend([0x15, (*said as u8) << 1]);
+            }
+            bytes.push(0x00);
+        }
+        bytes.extend([0x16, 0x00, 0x19, 0x0c, 0x00]);
+        bytes
+    }
+
+    /// A root with one child: `depth` groups one inside the other and a column in the last.
+    fn chain(depth: usize) -> Vec<usize> {
+        let mut children = vec![1; depth + 1];
+        children.push(0);
+        children
+    }
+
+    #[test]
+    fn a_schema_is_held_to_the_groups_its_columns_lie_in() {
+        let stops = |children: &[usize]| footer_stops(&schema_of(children));
+        assert_eq!(stops(&chain(0)), None);
+        assert_eq!(stops(&chain(DEEPEST_SCHEMA)), None);
+        assert_eq!(stops(&chain(DEEPEST_SCHEMA + 1)), Some(Stop::Deep));
+        assert_eq!(stops(&chain(12_000)), Some(Stop::Deep));
+        // The words of the refusal name the limit.
+        assert!(crate::parquet::SCHEMA_DEEP.contains(&format!(" {DEEPEST_SCHEMA} ")));
+    }
+
+    /// Groups side by side are counted each by its own depth: a group that has had its last
+    /// child is closed.
+    #[test]
+    fn groups_side_by_side_are_each_counted_from_the_root() {
+        // A root with three children, each a chain as deep as may be.
+        let mut wide = vec![3];
+        for _ in 0..3 {
+            wide.extend(&chain(DEEPEST_SCHEMA - 1));
+        }
+        assert_eq!(footer_stops(&schema_of(&wide)), None);
+        // The third of them one deeper.
+        let mut wide = vec![3];
+        wide.extend(&chain(DEEPEST_SCHEMA - 1));
+        wide.extend(&chain(DEEPEST_SCHEMA - 1));
+        wide.extend(&chain(DEEPEST_SCHEMA));
+        assert_eq!(footer_stops(&schema_of(&wide)), Some(Stop::Deep));
+        // A group of two columns and then a chain: the group is closed by its second
+        // column, and the chain is counted from the root.
+        let mut after = vec![2, 2, 0, 0];
+        after.extend(&chain(DEEPEST_SCHEMA - 1));
+        assert_eq!(footer_stops(&schema_of(&after)), None);
+        // Many columns under the deepest group there may be.
+        let mut full = vec![1; DEEPEST_SCHEMA];
+        full.push(40);
+        full.extend([0; 40]);
+        assert_eq!(footer_stops(&schema_of(&full)), None);
+        // A group inside the last of them.
+        let mut over = vec![1; DEEPEST_SCHEMA];
+        over.push(40);
+        over.extend([0; 39]);
+        over.extend([1, 0]);
+        assert_eq!(footer_stops(&schema_of(&over)), Some(Stop::Deep));
+    }
+
+    /// A root without children ends the tree, and the crate reads the elements after it as
+    /// roots of their own, by the same function: they are counted from no group.
+    #[test]
+    fn elements_after_the_tree_are_counted_as_roots() {
+        let mut second = vec![0];
+        second.extend(&chain(DEEPEST_SCHEMA));
+        assert_eq!(footer_stops(&schema_of(&second)), None);
+        let mut second = vec![0];
+        second.extend(&chain(DEEPEST_SCHEMA + 1));
+        assert_eq!(footer_stops(&schema_of(&second)), Some(Stop::Deep));
+        // More children said than there are elements is still the first thing refused.
+        assert_eq!(footer_stops(&schema_of(&[1, 5, 0])), Some(Stop::Vast));
     }
 }

@@ -238,7 +238,7 @@ use parquet::file::metadata::{
 };
 use parquet::file::properties::{WriterProperties, WriterVersion};
 use std::sync::Arc;
-use zeff_columns::parquet::{FOOTER_VAST, HEAD_VAST, PAGE_VAST, read};
+use zeff_columns::parquet::{FOOTER_VAST, HEAD_VAST, PAGE_VAST, SCHEMA_DEEP, read};
 
 /// A Parquet file of one row group and three columns, `id`, `s` and, last, `x`, whose
 /// numbers `x` gives row by row.
@@ -931,15 +931,17 @@ const TRUTHS: [&[u8]; 5] = [
 /// all the same, and the bytes after it then hold a list of 1,850 million truth values in
 /// a field the crate does not know. The crate passed over them one at a time: 5.5 seconds
 /// in the released engine, 25 in the fuzzer's build. The footer is refused before the
-/// crate reads it. So are the two files of 4,636 bytes that the fuzzing of the evening of
-/// 31 December 2026 kept, on the code of step 7a: 3.4 and 4.1 seconds in the released
-/// engine.
+/// crate reads it. So are the four files that the fuzzing of the evening of 31 December
+/// 2026 kept, on the code of step 7a, the third of them as past the 20 seconds a reading
+/// may take there: between 1.5 and 4.1 seconds in the released engine.
 #[test]
 fn the_slow_footers_the_fuzzing_kept_are_refused_at_once() {
     for (name, length) in [
         ("local_2026_12_25.parquet", 496),
         ("local_2026_12_31_a.parquet", 4_636),
         ("local_2026_12_31_b.parquet", 4_636),
+        ("local_2026_12_31_c.parquet", 3_361),
+        ("local_2026_12_31_d.parquet", 3_359),
     ] {
         let bytes = kept(name);
         assert_eq!(bytes.len(), length, "{name}");
@@ -1355,6 +1357,93 @@ fn a_group_that_says_it_has_more_columns_than_the_schema_holds_is_refused() {
             "{said}: {refused:?}"
         );
         assert!(largest < 1 << 20, "{said}: {largest} bytes");
+    }
+}
+
+/// A file with no rows, written by hand: `depth` groups one inside the other below the
+/// root, and `columns` columns of whole numbers in the innermost.
+fn nested(depth: usize, columns: usize) -> Vec<u8> {
+    let count = |count: usize| as_written(count as i64);
+    let mut elements = 1;
+    let mut schema = vec![0x48, 0x01, b'r', 0x15];
+    schema.extend(count(if depth == 0 { columns } else { 1 }));
+    schema.push(0x00);
+    for group in 0..depth {
+        // A group that must be there: its repetition, its name and its children.
+        schema.extend([0x35, 0x00, 0x18, 0x01, b'g', 0x15]);
+        schema.extend(count(if group + 1 == depth { columns } else { 1 }));
+        schema.push(0x00);
+        elements += 1;
+    }
+    for column in 0..columns {
+        // A column that must be there: its type, its repetition and its name.
+        let name = format!("x{column}");
+        schema.extend([0x15, 0x02, 0x25, 0x00, 0x18, name.len() as u8]);
+        schema.extend(name.as_bytes());
+        schema.push(0x00);
+        elements += 1;
+    }
+    let mut footer = vec![0x15, 0x02, 0x19, 0xfc];
+    // The number of a list's items is written without a sign.
+    let mut left = elements;
+    while left >= 0x80 {
+        footer.push((left & 0x7f) as u8 | 0x80);
+        left >>= 7;
+    }
+    footer.push(left as u8);
+    footer.extend(&schema);
+    footer.extend([0x16, 0x00, 0x19, 0x0c, 0x00]);
+    let mut whole = b"PAR1".to_vec();
+    whole.extend(&footer);
+    whole.extend((footer.len() as u32).to_le_bytes());
+    whole.extend(b"PAR1");
+    whole
+}
+
+/// The Parquet crate builds the schema of a file, and the readers of its columns, by
+/// functions that call themselves once for each level of nesting, with no limit. A schema
+/// of 12,000 groups one inside the other, in a file of 100 kilobytes, overflowed the stack
+/// and stopped the released engine where it stood; one of 3,000 groups with 3,000 columns
+/// in the last, in 48 kilobytes, took 500 megabytes for the paths of its columns. A schema
+/// nested in more than 64 groups is refused before the crate reads the footer.
+#[test]
+fn a_schema_nested_too_deep_is_refused_before_it_is_built() {
+    for (depth, columns) in [(65, 1), (500, 1), (12_000, 1), (200_000, 1), (3_000, 3_000)] {
+        let deep = nested(depth, columns);
+        let (refused, largest, took) = timed(|| read(&deep, None).err());
+        assert_eq!(
+            refused,
+            Some(ReadError::Damaged(SCHEMA_DEEP.to_owned())),
+            "{depth} deep, {columns} columns"
+        );
+        assert!(largest < 1 << 20, "{depth} deep: {largest} bytes");
+        assert!(took < AT_ONCE, "{depth} deep: {took:?}");
+        // What `zeff check` asks of the file is refused the same.
+        let said = Some(ReadError::Damaged(SCHEMA_DEEP.to_owned()));
+        assert_eq!(zeff_columns::parquet::facts(&deep).err(), said, "{depth}");
+        assert_eq!(zeff_columns::parquet::names(&deep).err(), said, "{depth}");
+    }
+}
+
+/// A schema as deep as may be is read, on a stack of four megabytes: half of what the
+/// engine has in a browser, and a sixteenth of what it runs on elsewhere. This is a test
+/// build, whose calls take more stack than the released engine's.
+#[test]
+fn a_schema_as_deep_as_may_be_is_read_on_a_small_stack() {
+    for (depth, columns) in [(0, 1), (1, 3), (64, 1), (64, 200)] {
+        let whole = nested(depth, columns);
+        let read = std::thread::Builder::new()
+            .stack_size(4 << 20)
+            .spawn(move || {
+                let table = read(&whole, None).unwrap().contents.table;
+                (table.rows(), table.columns().count())
+            })
+            .unwrap()
+            .join()
+            .unwrap();
+        // Columns under the root are the table's; a group is one column of records.
+        let variables = if depth == 0 { columns } else { 1 };
+        assert_eq!(read, (0, variables), "{depth} deep, {columns} columns");
     }
 }
 

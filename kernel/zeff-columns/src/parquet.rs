@@ -206,9 +206,17 @@ fn footer(bytes: &[u8]) -> Result<ParquetMetaData, ReadError> {
     // The Parquet crate makes room for as many row groups as the footer says before it
     // reads one, and for as many children as a group of the schema says, and it passes over
     // a list of truth values one at a time with no byte read. The footer is walked first as
-    // the crate will read it, and each of these is held to the bytes of the footer.
-    if crate::thrift::footer_is_vast(footer) {
-        return Err(ReadError::Damaged(FOOTER_VAST.to_owned()));
+    // the crate will read it, and each of these is held to the bytes of the footer. The
+    // crate builds the schema by a function that calls itself for each level of nesting, to
+    // no limit, so the walk counts the levels too.
+    match crate::thrift::footer_stops(footer) {
+        Some(crate::thrift::Stop::Vast) => {
+            return Err(ReadError::Damaged(FOOTER_VAST.to_owned()));
+        }
+        Some(crate::thrift::Stop::Deep) => {
+            return Err(ReadError::Damaged(SCHEMA_DEEP.to_owned()));
+        }
+        Some(crate::thrift::Stop::Unreadable) | None => {}
     }
     ParquetMetaDataReader::decode_metadata(footer).map_err(|e| refusal(&e))
 }
@@ -217,6 +225,11 @@ fn footer(bytes: &[u8]) -> Result<ParquetMetaData, ReadError> {
 /// list of more items than the bytes after it, a group of more columns than the schema has
 /// left, or more truth values than the footer has bytes.
 pub const FOOTER_VAST: &str = "the footer says it holds more than its bytes can be";
+
+/// What a file is refused with where its schema nests columns in more than 64 groups, one
+/// inside the other. The Parquet crate builds a schema with no limit to its depth, and a
+/// schema thousands of levels deep stopped the engine where it stood (step 7d).
+pub const SCHEMA_DEEP: &str = "the schema nests its columns more than 64 groups deep";
 
 /// The footer with the Arrow schema the columns are read by.
 fn described(bytes: &[u8]) -> Result<ArrowReaderMetadata, ReadError> {
@@ -568,7 +581,7 @@ fn pages_fit(
                     Ok(head) => head,
                     // A list or a text that says it is longer than the rest of the file.
                     Err(Stop::Vast) => return Err(ReadError::Damaged(HEAD_VAST.to_owned())),
-                    Err(Stop::Unreadable) => break,
+                    Err(Stop::Unreadable | Stop::Deep) => break,
                 };
                 if head.length > left {
                     break;
