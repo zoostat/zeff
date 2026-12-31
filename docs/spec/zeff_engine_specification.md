@@ -661,10 +661,10 @@ fn share_missing(data: Frame, var: Var) -> Float {
 
 #### `data` (tier 1) · 68 in 1.0, 0 proposed, 12 on the roadmap
 
-- **Frames:** `frame`, `import`, `n_rows`, `n_cols`, `variables`, `describe`, `suggest_kinds`, `head`, `tail`, `where`, `select`, `drop`, `rename`, `add`, `update`, `sort`, `distinct`, `duplicates`, `sample`, `merge`, `append`, `to_long`, `to_wide`, `aggregate`, `panel`, `drop_missing`, `label`, `recode`, `save`
+- **Frames:** `frame`, `import`, `n_rows`, `n_cols`, `variables`, `values`, `describe`, `suggest_kinds`, `head`, `tail`, `where`, `select`, `drop`, `rename`, `add`, `update`, `sort`, `distinct`, `duplicates`, `sample`, `merge`, `append`, `to_long`, `to_wide`, `aggregate`, `panel`, `drop_missing`, `label`, `recode`, `save`
 - **Column functions:** `lag`, `lead`, `diff`, `running`, `row_number`, `rank`, `bin`, `standardize`, `center`, `between`, `row`, `winsorize`, `fill_missing`
 - **Reducers and summaries:** `mean`, `sd`, `variance`, `median`, `iqr`, `mad`, `quantile`, `min`, `max`, `sum`, `n`, `n_distinct`, `skewness`, `kurtosis`, `summary`, `tabulate`
-- **Planned before 1.0, by release:** `unnest`, `cross`, `subsets`, `expand`, `rescale`, `values` (0.12.0); `moving_average`, `growth_rate`, `index_number`, `rolling` (0.15.0)
+- **Planned before 1.0, by release:** `unnest`, `cross`, `subsets`, `expand`, `rescale` (0.12.0); `moving_average`, `growth_rate`, `index_number`, `rolling` (0.15.0)
 - **Roadmap, by release:** `external` (1.1); further options of `where`, `drop_missing`, `distinct`, `merge` (1.2); `gini`, `theil`, `atkinson`, `herfindahl`, `lorenz` (1.5); `stream` (1.8)
 
 #### `dist` (tier 1) · 22 in 1.0, 0 proposed, 0 on the roadmap

@@ -1,0 +1,38 @@
+---
+source: packages/tier1/data/tests/values.rs
+expression: "format!(\"{stdout}--- messages ---\\n{}\", without_format_notes(&stderr))"
+---
+Column<Float>: 6 values
+[1] 18.08 17.28 20.93 15.68 26.39 33.07
+18.08
+18.08
+33.07
+6
+[17, 17, 17, 17, 17, 17]
+Column<Float>: 6 values
+[1] 36.16 34.56 41.86 31.36 52.78 66.14
+Column<Float>: 6 values
+[1] 2.894806 2.849550 3.041184 2.752386 3.272985 3.498627
+Column<Category>: 6 values
+[1] Retail  Retail  Retail  Retail  Retail  Retail
+[
+    "Agriculture", "Mining", "Utilities", "Construction", "Manufacturing", "Retail", "Transport", "Finance",
+    "Services", "Education", "Health", "Public administration",
+]
+Column<Int>: 6 values
+[1] 0 0 0 0 0 0
+frame: 6 rows × 2 variables
+
+        pay   school
+  1   18.08       17
+  2   17.28       17
+  3   20.93       17
+  4   15.68       17
+  5   26.39       17
+  6   33.07       17
+Column<Int>: 6 values
+[1] 2015 2016 2017 2018 2019 2020
+33.07
+Column<Int>: 1 value
+[1] 1
+--- messages ---

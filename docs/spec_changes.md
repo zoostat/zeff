@@ -2798,3 +2798,15 @@ New entry, decided by the recommended option under the owner's standing rule. #2
 
 The five draws under `dist.normal(mean: 100, sd: 15).draw(5, seed: 42)` are shown across the line under their heading, `[1] 107.4  93.1 104.8 122.9  96.5`, as section 3.8 now prints a column (#253, built at step 6a of 0.12.0). The numbers are the page's own, unchanged.
 
+## 31 December 2026 — zeff_functions.csv, row 710 (`values`): built, and its Stata entry corrected
+
+The row's status becomes `implemented` and its layer `Rust` (release 0.12.0, step 6b). Its column of equivalents read "R f$x, dplyr::pull(); Stata none", which the engine took for a Stata command called `none`, so that a script calling `none(...)` would have been told that Stata's `none` is `values`. Stata has no counterpart, and a row with none names R alone, as the other rows do: "R f$x, dplyr::pull()". An error found while coding.
+
+## 31 December 2026 — Language Reference, sections 3 and 6, and Engine Specification, section 8.2: `values` named among the frame's methods
+
+Open decision #253 added `f.values(x)`, built at step 6b of 0.12.0. The Language Reference names it in the row on indexing ("or by the frame method that takes the name bare, `wages.values(lwage)`") and in the Look row of the table of the `data` package. The Engine Specification moves it from the functions planned for 0.12.0 to the list of frame functions. The counts of section 8.2 are brought up at the close of the release, as at every release.
+
+## 31 December 2026 — zeff_open_decisions.md, #253: a note that `f.values(x)` is built
+
+A paragraph under #253 says what was built at step 6b and how it is held. No decision is changed.
+

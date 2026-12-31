@@ -4,14 +4,14 @@ expression: all
 ---
 > let d = import("data/small.csv")
 > d.|
-replace 1:2-1:2, 73 offered
-  Method (69): add aggregate anova append bar boxplot chi2_test correlation covariance density describe distinct drop drop_missing duplicates fisher_test glm head heatmap histogram iqr is ivreg kruskal_test ks_test kurtosis label line mad max mcnemar_test mean median merge min n_cols n_rows panel plot proportion_test qq_plot quantile recode reg reliability rename sample save scatter sd select shapiro_test skewness sort suggest_kinds sum summary t_test tabulate tail to to_long to_wide update variables variance variance_test where wilcoxon_test
+replace 1:2-1:2, 74 offered
+  Method (70): add aggregate anova append bar boxplot chi2_test correlation covariance density describe distinct drop drop_missing duplicates fisher_test glm head heatmap histogram iqr is ivreg kruskal_test ks_test kurtosis label line mad max mcnemar_test mean median merge min n_cols n_rows panel plot proportion_test qq_plot quantile recode reg reliability rename sample save scatter sd select shapiro_test skewness sort suggest_kinds sum summary t_test tabulate tail to to_long to_wide update values variables variance variance_test where wilcoxon_test
   Function (4): attempt print timer type_of
 ----
 > let d = import("data/small.csv")
 > let m = d.where(a > 1).|
-replace 1:23-1:23, 73 offered
-  Method (69): add aggregate anova append bar boxplot chi2_test correlation covariance density describe distinct drop drop_missing duplicates fisher_test glm head heatmap histogram iqr is ivreg kruskal_test ks_test kurtosis label line mad max mcnemar_test mean median merge min n_cols n_rows panel plot proportion_test qq_plot quantile recode reg reliability rename sample save scatter sd select shapiro_test skewness sort suggest_kinds sum summary t_test tabulate tail to to_long to_wide update variables variance variance_test where wilcoxon_test
+replace 1:23-1:23, 74 offered
+  Method (70): add aggregate anova append bar boxplot chi2_test correlation covariance density describe distinct drop drop_missing duplicates fisher_test glm head heatmap histogram iqr is ivreg kruskal_test ks_test kurtosis label line mad max mcnemar_test mean median merge min n_cols n_rows panel plot proportion_test qq_plot quantile recode reg reliability rename sample save scatter sd select shapiro_test skewness sort suggest_kinds sum summary t_test tabulate tail to to_long to_wide update values variables variance variance_test where wilcoxon_test
   Function (4): attempt print timer type_of
 ----
 > let d = import("data/small.csv")

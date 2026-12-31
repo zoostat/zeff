@@ -285,6 +285,71 @@ fn select_drop_and_rename_agree_with_r_on_both_files() {
 /// New variables as R computes them: a product that is `NA` where `hours` is, a later
 /// definition that uses an earlier one, whole numbers with and without `NA`, a comparison with
 /// and without `NA`, and a definition that replaces the variable of its name.
+/// Holds a text variable, every value of it as the engine printed it, to what `text_of` of the
+/// R script wrote: the first twenty values, the last ten and the count of `NA`. Three
+/// comparisons.
+fn compare_text(check: &Check, what: &str, got: &[String], expected: &Json) {
+    check.same(
+        &format!("{what}: the first twenty values"),
+        first_20(got),
+        &strings(&expected["first_20"])[..],
+    );
+    check.same(
+        &format!("{what}: the last ten values"),
+        last_10(got),
+        &strings(&expected["last_10"])[..],
+    );
+    let missing = got.iter().filter(|v| *v == "NA").count() as i64;
+    check.same(
+        &format!("{what}: the count of NA"),
+        &missing,
+        &expected["n_missing"].as_i64().unwrap(),
+    );
+}
+
+/// `values` (open decision #253; release 0.12.0, step 6b) against R's `d$x`: every variable of
+/// both files taken out of the frame, a number variable held as `values_of` wrote it and a
+/// text or true-or-false variable as `text_of` did (R reads `true` and `false` of the large
+/// file as text, and Zeff writes a Bool so).
+#[test]
+fn values_agrees_with_r_on_both_files() {
+    let r = reference();
+    for (dataset, file) in FILES {
+        let rows = r["datasets"][dataset]["n_rows"].as_i64().unwrap();
+        let variables = strings(&r["datasets"][dataset]["variables"]);
+        let expected = &r["datasets"][dataset]["values"];
+        let mut script = format!("let d = import(\"{file}\")\n");
+        for (at, variable) in variables.iter().enumerate() {
+            script.push_str(&format!(
+                "let c{at} = d.values({variable})\nlen(c{at})\nfor i in 1..{rows} {{ print(to(c{at}[i], Str)) }}\n"
+            ));
+        }
+        let (code, stdout, stderr) = go(&script);
+        assert_eq!(code, 0, "{dataset}: {stderr}");
+        let mut lines = stdout.lines();
+        let check = zeff_validation::check("values", REFERENCE, dataset);
+        let mut numbers = 0;
+        for variable in &variables {
+            check.same(
+                &format!("{variable}: the length of the column"),
+                &whole(lines.next()),
+                &rows,
+            );
+            let got = take_values(&mut lines, rows);
+            let what = format!("d${variable}");
+            if expected[variable.as_str()].get("scale").is_some() {
+                compare_values(&check, &what, &got, &expected[variable.as_str()]);
+                numbers += 1;
+            } else {
+                compare_text(&check, &what, &got, &expected[variable.as_str()]);
+            }
+        }
+        assert_eq!(lines.next(), None, "{dataset}");
+        // Both kinds were met: the numbers of each file, and its text.
+        assert!(numbers >= 3 && numbers < variables.len(), "{dataset}");
+    }
+}
+
 #[test]
 fn add_agrees_with_r_on_both_files() {
     let r = reference();

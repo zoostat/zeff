@@ -34,7 +34,7 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 - A frame is never changed in place: after `let recent = w.where(...)`, `w` is as it was.
 - A chain is read from the left, each function taking the frame before it. A line that begins with `.` continues the line above.
 - A statistic is a function of a frame, `w.mean(wage)`. Inside `add` and `aggregate` it is written bare, `mean(wage)`, and with `by:` it is worked out within each group.
-- Outside a frame's function one column is `w["wage"]`, and a list of variables is `vars(wage, hours)`.
+- Outside a frame's function one column is `w.values(wage)`, or `w["wage"]` where the name is a text value, and a list of variables is `vars(wage, hours)`.
 - `add` under the name of a variable the frame has replaces it and says so. `update` changes values only where a condition holds.
 - Rows left out are counted: `where` says how many rows it dropped because its condition was `NA`, and a statistic how many it skipped.
 - `sort` leaves rows with equal keys in the order they had and puts `NA` last. `aggregate` and `tabulate` give the groups in the order of their keys.
@@ -48,7 +48,7 @@ note: the panel declaration `worker × year` dropped: `aggregate` summarised the
 Stata holds one dataset in memory, which its commands change. Here, as in R, a script holds several frames by name, and a changed frame is a new one.
 
 ## Functions
-frame, import, dataset, describe, head, n_rows, n_cols, where, sort, select, drop, rename, add, update, aggregate, merge, append of a frame, vars, tail, variables
+frame, import, dataset, describe, head, n_rows, n_cols, where, sort, select, drop, rename, add, update, aggregate, merge, append of a frame, vars, tail, variables, values
 
 ## Words
 Frame

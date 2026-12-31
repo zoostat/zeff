@@ -5770,6 +5770,8 @@ The owner's choices were whether to print across the line and how many values be
 
 *Built at step 6a of 0.12.0 (31 December 2026), for a column.* A column prints across the line by the rules of the table above, held to R 4.6.0 to the letter on thirteen vectors of numbers at three widths, the hundred wages of the mockup among them. A list does not take the layout: #334, item 2, and #451, decided after this entry and released in 0.11.0, print a list in brackets with its text in quotes, and #483 records how the two decisions are fitted together, with the points of the layout settled while it was built (quotes round text in a column, the width of a marker, the decimals of a column of Floats, an empty column). `f.values(x)` follows at step 6b.
 
+*Built at step 6b of 0.12.0 (31 December 2026): `f.values(x)`.* The frame method `data.values(var)` gives the column `f["x"]` gives, held to be the frame's own column on every type a column can have, and to R's `d$x` on two files. A name in quotes, an expression, a list of names and a second name are each refused with the message every frame method gives for its variable, and an absent variable is Z0101 with the nearest name. A name held in text stays the index's: `f.values(name)` looks for a variable called `name`.
+
 ### 254. Brackets and quotes closed as they are typed in Zemp Lite
 
 Raised on 29 November 2026 by the owner: "one problem I am facing that is code completion. Like [], "" {} etc". Zemp Lite's editor (CodeMirror 6, #24) marks the bracket that matches the one at the cursor but closes none: after `[`, `(`, `{` or `"` the closing half is typed by hand. RStudio, and most editors of code, close them as they are typed. Decided on the same day, as proposed: "Yes, record it".

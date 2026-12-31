@@ -120,3 +120,13 @@ The owner's "Start release 0.12.0": release 0.11.0 tagged, the tree clean but fo
 
 **Next.** Step 6b, `[function]` (model 1 · high): `f.values(x)` (#253).
 
+## 31 December 2026, release 0.12.0, step 6b: `f.values(x)`
+
+**Done.** #253: `f.values(x)` takes a variable out of a frame as a column, the name written bare. It gives the column `f["x"]` gives, held so on every type of column, and agrees with R's `d$x` on two files. The first function of the release: 287 functions are built. Its catalogue row said "Stata none", which the engine read as a Stata command called `none`. Corrected and logged.
+
+**Green.** The routine, with the validation record rebuilt (287 functions, none with a gap), and the web host's tests.
+
+**For the owner.** Nothing.
+
+**Next.** Step 7, `[engine]` (model 1 · high): one line for each kind of warning or note of a statement (#420, point 6).
+

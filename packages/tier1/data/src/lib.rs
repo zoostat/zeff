@@ -183,6 +183,26 @@ pub fn functions() -> Vec<Function> {
         },
         Function {
             spec: FunctionSpec {
+                name: "values",
+                package: "data",
+                method: true,
+                params: vec![
+                    ParamSpec::required("data", "Frame"),
+                    ParamSpec::required("var", "Var"),
+                ],
+                rest: None,
+                returns: "Column",
+                diagnostics: vec![DiagnosticDecl::new(
+                    "Z0101",
+                    "the variable is not in the frame",
+                )],
+                help: zeff_registry::help_page!("../help/values.md"),
+                accuracy: None,
+            },
+            body: look::values,
+        },
+        Function {
+            spec: FunctionSpec {
                 name: "head",
                 package: "data",
                 method: true,

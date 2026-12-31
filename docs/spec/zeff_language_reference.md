@@ -72,7 +72,7 @@ report([m]).export("output/table1.docx")
 | Bare words | The parameter decides: `cluster: firm` expects a variable, `se: robust` a value from a fixed list, `fe: firm + year` formula terms, `re: [school => 1 + x]` a mapping from groups to terms; all are checked before anything runs |
 | Names | Case-sensitive; ASCII letters, digits and `_`; file names that are not valid names in backticks (section 3.6) |
 | Comments | `//` to the end of the line; `///` directly before a function becomes its help text (section 5.3); `// zeff:` begins a pragma (section 11.1); `// # Title` on a line of its own between two statements begins a section of the script, and `// ## Title` a subsection, for an editor's outline and folding (to the engine it is a comment like any other). There are no block comments |
-| Indexing | Positions start at 1: `fits[1]`, and `slice(s, 1, 3)` for text; a frame's column by name: `wages["lwage"]`, and one value of a column by its row: `wages["lwage"][1]`; results by term name, never by position: `m.coef(educ)`, `m.std_errors(educ)`, `t.p_values()`; a record's field by name: `state.loglik` |
+| Indexing | Positions start at 1: `fits[1]`, and `slice(s, 1, 3)` for text; a frame's column by name: `wages["lwage"]`, or by the frame method that takes the name bare, `wages.values(lwage)`, and one value of a column by its row: `wages["lwage"][1]`; results by term name, never by position: `m.coef(educ)`, `m.std_errors(educ)`, `t.p_values()`; a record's field by name: `state.loglik` |
 | Reserved words | `let`, `fn`, `if`, `else`, `case`, `for`, `in`, `break`, `continue`, `return`, `use`, `model`, `dag`, `as`, `true`, `false`, `NA`, `Inf`; and, reserved for later use so that no edition is needed to add them, `type`, `while`, `match`, `mut`, `pub`, `loop`, `trait`, `impl`, `each`, `diagram`, `features` (section 3.6) |
 
 ### 3.2 Literals
@@ -799,7 +799,7 @@ let ind_year = import("data/sales_wide.csv")
 
 | Task | Functions |
 | --- | --- |
-| Look | `describe`, `head`, `tail`, `n_rows`, `n_cols`, `variables`, `summary`, `tabulate`, `suggest_kinds` |
+| Look | `describe`, `head`, `tail`, `n_rows`, `n_cols`, `variables`, `values`, `summary`, `tabulate`, `suggest_kinds` |
 | Rows | `where`, `sort`, `distinct`, `duplicates`, `sample`, `drop_missing` |
 | Variables | `select`, `drop`, `rename`, `add`, `update`, `label`, `recode`; `add` may replace an existing column, with a note naming it, while `update` changes values only where a condition holds |
 | Combine | `merge`, `append`; columns other than the keys that both frames share are an error (Z0604) listing them, unless `suffixes: ["_l", "_r"]` is given. `merge` with `join: semi` or `join: anti` keeps the left frame's rows that have, or lack, a match in the right frame, each once, and adds no column, so that nothing can clash and `suffixes:` is refused (Z0410) |

@@ -12757,3 +12757,21 @@ All three carry one help line, "Zeff writes `&&` for and, `||` for or, and `!` f
 
 **Reason.** Release 0.12.0, step 6 (6a); open decisions #253 and #483; Language Reference, section 3.8.
 
+## 31 December 2026: release 0.12.0, step 6b, `f.values(x)` (#253)
+
+**What it is.** A frame method of the `data` package, `data.values(var)`, in `look.rs` beside `variables`. It takes the variable as every frame method does, as a `Var`, looks it up in the frame and gives the frame's own column, so the value is the one the index `f["x"]` gives: the same type, levels, value labels and metadata. Its declared return is `Column`, the type the checker gives the index, so everything written after it is checked as after the index.
+
+**No message of its own.** An absent variable is Z0101 through the message every frame method uses, with the nearest name or the list of the variables. A name in quotes, an expression, a list of names, a second name and an option it does not have are refused by the checker with the messages it has for any `Var`. *Weighed and left:* a hint for `f.values(name)` where `name` is a binding that holds text. The function is not told of the script's bindings, and the hint belongs to the checker for every frame method that takes a variable, not to this one. The help page says it, in the Description and under the last-but-one example.
+
+**The tests.** Against R's `d$x` on the two files of `frames.R`, which now writes each variable's values (the first twenty, the last ten, the count of NA, and for a number the sum in hundredths): an entry added to an existing reference file, so the reference job needs no new line. Against the reference file of the edge-case datasets: the values present and missing, the smallest and the largest of every number variable, read value by value through the method. Through the body on the table of every type and on the opaque dataset: the column is the frame's own (17 columns, the seven computable types and the list, record and bytes kinds). Through the engine on every edge-case dataset and the five shipped ones: each variable prints as the index prints. A property on frames of up to 141 rows, run at 300 times its usual cases before the commit. Two stored outputs: the column in use, and thirteen wrong calls.
+
+**The catalogue row.** `implemented`, layer Rust. Its equivalents read "Stata none", which the engine took for a Stata command called `none`. Corrected to name R alone, as the rows with no Stata counterpart do, and logged in the change log. `pull(d, x)` in a script is now answered "R's `pull` is `values` in Zeff".
+
+**The specification.** `values` is named in the Language Reference's row on indexing and in the Look row of section 6, and moved in the Engine Specification from the functions planned for 0.12.0 to the frame functions. The counts of section 8.2 wait for the close of the release.
+
+**For the notes of 0.12.0.** "`f.values(x)` takes a variable out of a frame as a column, the name written bare as in every frame method. `f["x"]` stays, for a name held in text."
+
+**No new dependency.**
+
+**Reason.** Release 0.12.0, step 6 (6b); open decision #253; catalogue row 710.
+

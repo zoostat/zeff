@@ -1,12 +1,14 @@
 //! The frame methods that look at a frame without computing on it (Language Reference, section
 //! 6, "Look"): `n_rows`, `n_cols`, `variables` and `describe`; `head` and `tail` follow.
 //!
-//! Each takes the frame alone and gives no message of its own.
+//! Each takes the frame alone and gives no message of its own. `values` (open decision #253;
+//! release 0.12.0, step 6b) takes one variable as well and gives it as a column.
 
 use zeff_columns::Value as Cell;
 use zeff_core::display::{cell, frame_header, labelled_cell};
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{Align, Frame, Table, Value};
+use zeff_diagnostics::messages::no_variable;
 use zeff_diagnostics::{Diagnostic, count};
 
 /// A group's key cells and the rows it holds, for `describe(by:)`.
@@ -26,6 +28,35 @@ fn the_frame<'a>(ctx: &CallContext<'_>, name: &str, args: &'a Args) -> Result<&'
             .in_file(ctx.script)
             .primary(ctx.callee_span, "the call that failed"),
         )),
+    }
+}
+
+/// `data.values(var)`: the variable as a column, the same column `data["var"]` gives (open
+/// decision #253). A name the frame does not have is Z0101, with the message of the index.
+pub fn values(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
+    let frame = the_frame(ctx, "values", &args)?;
+    let Some(Value::Var(name)) = args.get(1) else {
+        return Err(fail(
+            Diagnostic::error(
+                "Z9001",
+                "internal error: this is a bug in Zeff, not in your script (values was called without a variable name)",
+            )
+            .in_file(ctx.script)
+            .primary(ctx.callee_span, "the call that failed"),
+        ));
+    };
+    match frame.table.column(name) {
+        Some(column) => Ok(Value::Column(column.clone())),
+        None => {
+            let columns: Vec<&str> = frame.table.names().iter().map(String::as_str).collect();
+            Err(fail(no_variable(
+                ctx.script,
+                ctx.span_of(1),
+                &frame.shown_name(),
+                name,
+                &columns,
+            )))
+        }
     }
 }
 

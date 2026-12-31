@@ -162,6 +162,7 @@ R      position_jitterdodge   points
 R      position_stack         area
 R      prop.test              proportion_test
 Stata  prtest                 proportion_test
+R      pull                   values
 Stata  pwcompare              posthoc
 Stata  pwcorr                 correlation
 Stata  pwmean                 posthoc

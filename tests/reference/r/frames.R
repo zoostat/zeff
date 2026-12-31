@@ -279,6 +279,27 @@ large_ref$label <- list(
   hours = labelled(large$hours, c(40L, 49L, 20L, 99L), c("full time", "long week", "half time", "never"))
 )
 
+# values: one variable taken out of the frame as a vector, R's `d$x` (release 0.12.0, step 6b;
+# open decision #253). A number variable as `values_of` writes it, the wage in hundredths; a
+# true-or-false variable as `truth_of` writes it; a text variable by its first twenty values, its
+# last ten and its count of NA.
+text_of <- function(x) {
+  shown <- function(v) as.list(ifelse(is.na(v), "NA", v))
+  list(first_20 = shown(head(x, 20)), last_10 = shown(tail(x, 10)), n_missing = sum(is.na(x)))
+}
+taken <- function(d) {
+  out <- list()
+  for (v in names(d)) {
+    x <- d[[v]]
+    out[[v]] <- if (is.logical(x)) truth_of(x)
+                else if (is.character(x)) text_of(x)
+                else values_of(x, if (is.integer(x)) 1L else 100L)
+  }
+  out
+}
+wages_ref$values <- taken(wages)
+large_ref$values <- taken(large)
+
 out <- list(
   reference = reference_block(),
   datasets = list(
