@@ -97,6 +97,14 @@ def main(corpus):
     ):
         seed("stata", name_of(path), bytes([0]) + read(path))
 
+    # SPSS: the files laid out by hand and those R wrote, in each packing and order of bytes.
+    for path in files(
+        "tests/reference/sav/*.sav",
+        "tests/reference/sav/*.zsav",
+        "tests/reference/r/sav_files/*sav",
+    ):
+        seed("spss", name_of(path), bytes([0]) + read(path))
+
     # Workbooks: as they are, and the `.xlsx` ones as their parts.
     for path in files(
         "tests/reference/r/workbooks/*.xls*",

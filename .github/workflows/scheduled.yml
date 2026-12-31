@@ -226,7 +226,11 @@ jobs:
           # The files of others (release 0.11.0, step 66): each reader of `import`, the
           # opening of a packed file, and the unpacking of a replication package.
           - group: the files
-            targets: csv fixed json stata excel ods parquet arrow packed package
+            targets: csv fixed json excel ods parquet arrow packed package
+          # The files of other statistics programs (release 0.12.0, step 8b), in a group of
+          # their own, since a group holds at most ten targets.
+          - group: the files of statistics programs
+            targets: stata spss
     # At most ten targets of ten minutes each, and the build: about 110 minutes when no
     # target is built again before it runs.
     timeout-minutes: 130

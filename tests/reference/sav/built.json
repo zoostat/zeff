@@ -1,0 +1,4057 @@
+{
+ "reference": {
+  "software": "Python struct module (standard library), each SPSS system file built byte by byte from the published layout of the format",
+  "python": "3.14.8",
+  "note": "numbers with 17 significant digits; dates in days, times in milliseconds and periods in counts since 1970; spans of time in seconds; no SPSS wrote or read a file"
+ },
+ "files": {
+  "built_codes.sav": {
+   "most_significant_byte_first": false,
+   "packing": "codes",
+   "encoding": "UTF-8",
+   "label": "Built by hand",
+   "rows": 6,
+   "weight": "wt",
+   "documents": 2,
+   "names": [
+    "id",
+    "x",
+    "sex",
+    "agree",
+    "income",
+    "region",
+    "depth",
+    "name",
+    "code",
+    "town",
+    "long_text",
+    "day",
+    "us_day",
+    "eu_day",
+    "julian",
+    "sorted_day",
+    "when",
+    "stamp",
+    "span",
+    "day_span",
+    "minutes",
+    "month",
+    "quarter",
+    "week",
+    "a_long_variable_name_of_more_than_eight",
+    "half",
+    "wt"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "Identifier",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "x": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3"
+     ]
+    },
+    "sex": {
+     "type": "Category",
+     "format": "F1",
+     "label": "Sex of the respondent",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Male"
+      },
+      {
+       "code": "2",
+       "label": "Female"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Male",
+      "Female"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      null,
+      "Female"
+     ]
+    },
+    "agree": {
+     "type": "Category:ordered",
+     "format": "F1",
+     "label": "Agreement",
+     "measure": "ordinal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Strongly disagree"
+      },
+      {
+       "code": "2",
+       "label": "Disagree"
+      },
+      {
+       "code": "3",
+       "label": "Neither"
+      },
+      {
+       "code": "4",
+       "label": "Agree"
+      },
+      {
+       "code": "5",
+       "label": "Strongly agree"
+      },
+      {
+       "code": "9",
+       "label": "Refused"
+      }
+     ],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      "Agree",
+      "Strongly agree"
+     ],
+     "values": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      null,
+      "Strongly agree",
+      "Agree"
+     ]
+    },
+    "income": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [
+      {
+       "code": "998",
+       "label": "DK"
+      },
+      {
+       "code": "999",
+       "label": "No answer"
+      }
+     ],
+     "missing_codes": [
+      "998..999",
+      "-1"
+     ],
+     "levels": [],
+     "values": [
+      "100",
+      "200",
+      null,
+      "400",
+      null,
+      null
+     ]
+    },
+    "region": {
+     "type": "Int",
+     "format": "F2",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "North"
+      },
+      {
+       "code": "2",
+       "label": "South"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "depth": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "lowest..-1"
+     ],
+     "levels": [],
+     "values": [
+      "10",
+      null,
+      null,
+      "0",
+      "25",
+      null
+     ]
+    },
+    "name": {
+     "type": "Str",
+     "format": "A25",
+     "label": "Name, as given",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "Ann",
+      "Bé",
+      "",
+      "a rather longer name here",
+      "x",
+      "Zoë"
+     ]
+    },
+    "code": {
+     "type": "Category",
+     "format": "A1",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "F",
+       "label": "Female"
+      },
+      {
+       "code": "M",
+       "label": "Male"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Female",
+      "Male"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      "Female",
+      "Male"
+     ]
+    },
+    "town": {
+     "type": "Category",
+     "format": "A12",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "Northampton",
+       "label": "A town of the Midlands"
+      },
+      {
+       "code": "York",
+       "label": "A city"
+      }
+     ],
+     "missing_codes": [
+      "unknown"
+     ],
+     "levels": [
+      "A town of the Midlands",
+      "A city"
+     ],
+     "values": [
+      "A city",
+      "A town of the Midlands",
+      null,
+      "A city",
+      "A city",
+      "A town of the Midlands"
+     ]
+    },
+    "long_text": {
+     "type": "Str",
+     "format": "A300",
+     "label": "",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "e"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "DATE11",
+     "label": "A day",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "us_day": {
+     "type": "Date",
+     "format": "ADATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "eu_day": {
+     "type": "Date",
+     "format": "EDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "julian": {
+     "type": "Date",
+     "format": "JDATE7",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "sorted_day": {
+     "type": "Date",
+     "format": "SDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "when": {
+     "type": "DateTime",
+     "format": "DATETIME20",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "stamp": {
+     "type": "DateTime",
+     "format": "YMDHMS19",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "span": {
+     "type": "Duration",
+     "format": "TIME8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "day_span": {
+     "type": "Duration",
+     "format": "DTIME12",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "minutes": {
+     "type": "Duration",
+     "format": "MTIME5",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "month": {
+     "type": "Period:month",
+     "format": "MOYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "600",
+      "-1",
+      null,
+      "361",
+      "-4647",
+      "1561"
+     ]
+    },
+    "quarter": {
+     "type": "Period:quarter",
+     "format": "QYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "200",
+      "-1",
+      null,
+      "120",
+      "-1549",
+      "520"
+     ]
+    },
+    "week": {
+     "type": "Date",
+     "format": "WKYR10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "a_long_variable_name_of_more_than_eight": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0"
+     ]
+    },
+    "half": {
+     "type": "Float",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "2.5",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "wt": {
+     "type": "Float",
+     "format": "F8.3",
+     "label": "The weight",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "1",
+      "2",
+      "0.5",
+      "1.25",
+      null
+     ]
+    }
+   }
+  },
+  "built_codes_msf.sav": {
+   "most_significant_byte_first": true,
+   "packing": "codes",
+   "encoding": "UTF-8",
+   "label": "Built by hand",
+   "rows": 6,
+   "weight": "wt",
+   "documents": 2,
+   "names": [
+    "id",
+    "x",
+    "sex",
+    "agree",
+    "income",
+    "region",
+    "depth",
+    "name",
+    "code",
+    "town",
+    "long_text",
+    "day",
+    "us_day",
+    "eu_day",
+    "julian",
+    "sorted_day",
+    "when",
+    "stamp",
+    "span",
+    "day_span",
+    "minutes",
+    "month",
+    "quarter",
+    "week",
+    "a_long_variable_name_of_more_than_eight",
+    "half",
+    "wt"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "Identifier",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "x": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3"
+     ]
+    },
+    "sex": {
+     "type": "Category",
+     "format": "F1",
+     "label": "Sex of the respondent",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Male"
+      },
+      {
+       "code": "2",
+       "label": "Female"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Male",
+      "Female"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      null,
+      "Female"
+     ]
+    },
+    "agree": {
+     "type": "Category:ordered",
+     "format": "F1",
+     "label": "Agreement",
+     "measure": "ordinal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Strongly disagree"
+      },
+      {
+       "code": "2",
+       "label": "Disagree"
+      },
+      {
+       "code": "3",
+       "label": "Neither"
+      },
+      {
+       "code": "4",
+       "label": "Agree"
+      },
+      {
+       "code": "5",
+       "label": "Strongly agree"
+      },
+      {
+       "code": "9",
+       "label": "Refused"
+      }
+     ],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      "Agree",
+      "Strongly agree"
+     ],
+     "values": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      null,
+      "Strongly agree",
+      "Agree"
+     ]
+    },
+    "income": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [
+      {
+       "code": "998",
+       "label": "DK"
+      },
+      {
+       "code": "999",
+       "label": "No answer"
+      }
+     ],
+     "missing_codes": [
+      "998..999",
+      "-1"
+     ],
+     "levels": [],
+     "values": [
+      "100",
+      "200",
+      null,
+      "400",
+      null,
+      null
+     ]
+    },
+    "region": {
+     "type": "Int",
+     "format": "F2",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "North"
+      },
+      {
+       "code": "2",
+       "label": "South"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "depth": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "lowest..-1"
+     ],
+     "levels": [],
+     "values": [
+      "10",
+      null,
+      null,
+      "0",
+      "25",
+      null
+     ]
+    },
+    "name": {
+     "type": "Str",
+     "format": "A25",
+     "label": "Name, as given",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "Ann",
+      "Bé",
+      "",
+      "a rather longer name here",
+      "x",
+      "Zoë"
+     ]
+    },
+    "code": {
+     "type": "Category",
+     "format": "A1",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "F",
+       "label": "Female"
+      },
+      {
+       "code": "M",
+       "label": "Male"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Female",
+      "Male"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      "Female",
+      "Male"
+     ]
+    },
+    "town": {
+     "type": "Category",
+     "format": "A12",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "Northampton",
+       "label": "A town of the Midlands"
+      },
+      {
+       "code": "York",
+       "label": "A city"
+      }
+     ],
+     "missing_codes": [
+      "unknown"
+     ],
+     "levels": [
+      "A town of the Midlands",
+      "A city"
+     ],
+     "values": [
+      "A city",
+      "A town of the Midlands",
+      null,
+      "A city",
+      "A city",
+      "A town of the Midlands"
+     ]
+    },
+    "long_text": {
+     "type": "Str",
+     "format": "A300",
+     "label": "",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "e"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "DATE11",
+     "label": "A day",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "us_day": {
+     "type": "Date",
+     "format": "ADATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "eu_day": {
+     "type": "Date",
+     "format": "EDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "julian": {
+     "type": "Date",
+     "format": "JDATE7",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "sorted_day": {
+     "type": "Date",
+     "format": "SDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "when": {
+     "type": "DateTime",
+     "format": "DATETIME20",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "stamp": {
+     "type": "DateTime",
+     "format": "YMDHMS19",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "span": {
+     "type": "Duration",
+     "format": "TIME8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "day_span": {
+     "type": "Duration",
+     "format": "DTIME12",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "minutes": {
+     "type": "Duration",
+     "format": "MTIME5",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "month": {
+     "type": "Period:month",
+     "format": "MOYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "600",
+      "-1",
+      null,
+      "361",
+      "-4647",
+      "1561"
+     ]
+    },
+    "quarter": {
+     "type": "Period:quarter",
+     "format": "QYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "200",
+      "-1",
+      null,
+      "120",
+      "-1549",
+      "520"
+     ]
+    },
+    "week": {
+     "type": "Date",
+     "format": "WKYR10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "a_long_variable_name_of_more_than_eight": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0"
+     ]
+    },
+    "half": {
+     "type": "Float",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "2.5",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "wt": {
+     "type": "Float",
+     "format": "F8.3",
+     "label": "The weight",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "1",
+      "2",
+      "0.5",
+      "1.25",
+      null
+     ]
+    }
+   }
+  },
+  "built_plain.sav": {
+   "most_significant_byte_first": false,
+   "packing": "plain",
+   "encoding": "UTF-8",
+   "label": "Built by hand",
+   "rows": 6,
+   "weight": "wt",
+   "documents": 2,
+   "names": [
+    "id",
+    "x",
+    "sex",
+    "agree",
+    "income",
+    "region",
+    "depth",
+    "name",
+    "code",
+    "town",
+    "long_text",
+    "day",
+    "us_day",
+    "eu_day",
+    "julian",
+    "sorted_day",
+    "when",
+    "stamp",
+    "span",
+    "day_span",
+    "minutes",
+    "month",
+    "quarter",
+    "week",
+    "a_long_variable_name_of_more_than_eight",
+    "half",
+    "wt"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "Identifier",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "x": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3"
+     ]
+    },
+    "sex": {
+     "type": "Category",
+     "format": "F1",
+     "label": "Sex of the respondent",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Male"
+      },
+      {
+       "code": "2",
+       "label": "Female"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Male",
+      "Female"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      null,
+      "Female"
+     ]
+    },
+    "agree": {
+     "type": "Category:ordered",
+     "format": "F1",
+     "label": "Agreement",
+     "measure": "ordinal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Strongly disagree"
+      },
+      {
+       "code": "2",
+       "label": "Disagree"
+      },
+      {
+       "code": "3",
+       "label": "Neither"
+      },
+      {
+       "code": "4",
+       "label": "Agree"
+      },
+      {
+       "code": "5",
+       "label": "Strongly agree"
+      },
+      {
+       "code": "9",
+       "label": "Refused"
+      }
+     ],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      "Agree",
+      "Strongly agree"
+     ],
+     "values": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      null,
+      "Strongly agree",
+      "Agree"
+     ]
+    },
+    "income": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [
+      {
+       "code": "998",
+       "label": "DK"
+      },
+      {
+       "code": "999",
+       "label": "No answer"
+      }
+     ],
+     "missing_codes": [
+      "998..999",
+      "-1"
+     ],
+     "levels": [],
+     "values": [
+      "100",
+      "200",
+      null,
+      "400",
+      null,
+      null
+     ]
+    },
+    "region": {
+     "type": "Int",
+     "format": "F2",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "North"
+      },
+      {
+       "code": "2",
+       "label": "South"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "depth": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "lowest..-1"
+     ],
+     "levels": [],
+     "values": [
+      "10",
+      null,
+      null,
+      "0",
+      "25",
+      null
+     ]
+    },
+    "name": {
+     "type": "Str",
+     "format": "A25",
+     "label": "Name, as given",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "Ann",
+      "Bé",
+      "",
+      "a rather longer name here",
+      "x",
+      "Zoë"
+     ]
+    },
+    "code": {
+     "type": "Category",
+     "format": "A1",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "F",
+       "label": "Female"
+      },
+      {
+       "code": "M",
+       "label": "Male"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Female",
+      "Male"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      "Female",
+      "Male"
+     ]
+    },
+    "town": {
+     "type": "Category",
+     "format": "A12",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "Northampton",
+       "label": "A town of the Midlands"
+      },
+      {
+       "code": "York",
+       "label": "A city"
+      }
+     ],
+     "missing_codes": [
+      "unknown"
+     ],
+     "levels": [
+      "A town of the Midlands",
+      "A city"
+     ],
+     "values": [
+      "A city",
+      "A town of the Midlands",
+      null,
+      "A city",
+      "A city",
+      "A town of the Midlands"
+     ]
+    },
+    "long_text": {
+     "type": "Str",
+     "format": "A300",
+     "label": "",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "e"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "DATE11",
+     "label": "A day",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "us_day": {
+     "type": "Date",
+     "format": "ADATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "eu_day": {
+     "type": "Date",
+     "format": "EDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "julian": {
+     "type": "Date",
+     "format": "JDATE7",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "sorted_day": {
+     "type": "Date",
+     "format": "SDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "when": {
+     "type": "DateTime",
+     "format": "DATETIME20",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "stamp": {
+     "type": "DateTime",
+     "format": "YMDHMS19",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "span": {
+     "type": "Duration",
+     "format": "TIME8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "day_span": {
+     "type": "Duration",
+     "format": "DTIME12",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "minutes": {
+     "type": "Duration",
+     "format": "MTIME5",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "month": {
+     "type": "Period:month",
+     "format": "MOYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "600",
+      "-1",
+      null,
+      "361",
+      "-4647",
+      "1561"
+     ]
+    },
+    "quarter": {
+     "type": "Period:quarter",
+     "format": "QYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "200",
+      "-1",
+      null,
+      "120",
+      "-1549",
+      "520"
+     ]
+    },
+    "week": {
+     "type": "Date",
+     "format": "WKYR10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "a_long_variable_name_of_more_than_eight": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0"
+     ]
+    },
+    "half": {
+     "type": "Float",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "2.5",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "wt": {
+     "type": "Float",
+     "format": "F8.3",
+     "label": "The weight",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "1",
+      "2",
+      "0.5",
+      "1.25",
+      null
+     ]
+    }
+   }
+  },
+  "built_plain_msf.sav": {
+   "most_significant_byte_first": true,
+   "packing": "plain",
+   "encoding": "UTF-8",
+   "label": "Built by hand",
+   "rows": 6,
+   "weight": "wt",
+   "documents": 2,
+   "names": [
+    "id",
+    "x",
+    "sex",
+    "agree",
+    "income",
+    "region",
+    "depth",
+    "name",
+    "code",
+    "town",
+    "long_text",
+    "day",
+    "us_day",
+    "eu_day",
+    "julian",
+    "sorted_day",
+    "when",
+    "stamp",
+    "span",
+    "day_span",
+    "minutes",
+    "month",
+    "quarter",
+    "week",
+    "a_long_variable_name_of_more_than_eight",
+    "half",
+    "wt"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "Identifier",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "x": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3"
+     ]
+    },
+    "sex": {
+     "type": "Category",
+     "format": "F1",
+     "label": "Sex of the respondent",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Male"
+      },
+      {
+       "code": "2",
+       "label": "Female"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Male",
+      "Female"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      null,
+      "Female"
+     ]
+    },
+    "agree": {
+     "type": "Category:ordered",
+     "format": "F1",
+     "label": "Agreement",
+     "measure": "ordinal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Strongly disagree"
+      },
+      {
+       "code": "2",
+       "label": "Disagree"
+      },
+      {
+       "code": "3",
+       "label": "Neither"
+      },
+      {
+       "code": "4",
+       "label": "Agree"
+      },
+      {
+       "code": "5",
+       "label": "Strongly agree"
+      },
+      {
+       "code": "9",
+       "label": "Refused"
+      }
+     ],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      "Agree",
+      "Strongly agree"
+     ],
+     "values": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      null,
+      "Strongly agree",
+      "Agree"
+     ]
+    },
+    "income": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [
+      {
+       "code": "998",
+       "label": "DK"
+      },
+      {
+       "code": "999",
+       "label": "No answer"
+      }
+     ],
+     "missing_codes": [
+      "998..999",
+      "-1"
+     ],
+     "levels": [],
+     "values": [
+      "100",
+      "200",
+      null,
+      "400",
+      null,
+      null
+     ]
+    },
+    "region": {
+     "type": "Int",
+     "format": "F2",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "North"
+      },
+      {
+       "code": "2",
+       "label": "South"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "depth": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "lowest..-1"
+     ],
+     "levels": [],
+     "values": [
+      "10",
+      null,
+      null,
+      "0",
+      "25",
+      null
+     ]
+    },
+    "name": {
+     "type": "Str",
+     "format": "A25",
+     "label": "Name, as given",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "Ann",
+      "Bé",
+      "",
+      "a rather longer name here",
+      "x",
+      "Zoë"
+     ]
+    },
+    "code": {
+     "type": "Category",
+     "format": "A1",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "F",
+       "label": "Female"
+      },
+      {
+       "code": "M",
+       "label": "Male"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Female",
+      "Male"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      "Female",
+      "Male"
+     ]
+    },
+    "town": {
+     "type": "Category",
+     "format": "A12",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "Northampton",
+       "label": "A town of the Midlands"
+      },
+      {
+       "code": "York",
+       "label": "A city"
+      }
+     ],
+     "missing_codes": [
+      "unknown"
+     ],
+     "levels": [
+      "A town of the Midlands",
+      "A city"
+     ],
+     "values": [
+      "A city",
+      "A town of the Midlands",
+      null,
+      "A city",
+      "A city",
+      "A town of the Midlands"
+     ]
+    },
+    "long_text": {
+     "type": "Str",
+     "format": "A300",
+     "label": "",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "e"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "DATE11",
+     "label": "A day",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "us_day": {
+     "type": "Date",
+     "format": "ADATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "eu_day": {
+     "type": "Date",
+     "format": "EDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "julian": {
+     "type": "Date",
+     "format": "JDATE7",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "sorted_day": {
+     "type": "Date",
+     "format": "SDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "when": {
+     "type": "DateTime",
+     "format": "DATETIME20",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "stamp": {
+     "type": "DateTime",
+     "format": "YMDHMS19",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "span": {
+     "type": "Duration",
+     "format": "TIME8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "day_span": {
+     "type": "Duration",
+     "format": "DTIME12",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "minutes": {
+     "type": "Duration",
+     "format": "MTIME5",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "month": {
+     "type": "Period:month",
+     "format": "MOYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "600",
+      "-1",
+      null,
+      "361",
+      "-4647",
+      "1561"
+     ]
+    },
+    "quarter": {
+     "type": "Period:quarter",
+     "format": "QYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "200",
+      "-1",
+      null,
+      "120",
+      "-1549",
+      "520"
+     ]
+    },
+    "week": {
+     "type": "Date",
+     "format": "WKYR10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "a_long_variable_name_of_more_than_eight": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0"
+     ]
+    },
+    "half": {
+     "type": "Float",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "2.5",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "wt": {
+     "type": "Float",
+     "format": "F8.3",
+     "label": "The weight",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "1",
+      "2",
+      "0.5",
+      "1.25",
+      null
+     ]
+    }
+   }
+  },
+  "built_zlib.zsav": {
+   "most_significant_byte_first": false,
+   "packing": "zlib",
+   "encoding": "UTF-8",
+   "label": "Built by hand",
+   "rows": 6,
+   "weight": "wt",
+   "documents": 2,
+   "names": [
+    "id",
+    "x",
+    "sex",
+    "agree",
+    "income",
+    "region",
+    "depth",
+    "name",
+    "code",
+    "town",
+    "long_text",
+    "day",
+    "us_day",
+    "eu_day",
+    "julian",
+    "sorted_day",
+    "when",
+    "stamp",
+    "span",
+    "day_span",
+    "minutes",
+    "month",
+    "quarter",
+    "week",
+    "a_long_variable_name_of_more_than_eight",
+    "half",
+    "wt"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "Identifier",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "x": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3"
+     ]
+    },
+    "sex": {
+     "type": "Category",
+     "format": "F1",
+     "label": "Sex of the respondent",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Male"
+      },
+      {
+       "code": "2",
+       "label": "Female"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Male",
+      "Female"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      null,
+      "Female"
+     ]
+    },
+    "agree": {
+     "type": "Category:ordered",
+     "format": "F1",
+     "label": "Agreement",
+     "measure": "ordinal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Strongly disagree"
+      },
+      {
+       "code": "2",
+       "label": "Disagree"
+      },
+      {
+       "code": "3",
+       "label": "Neither"
+      },
+      {
+       "code": "4",
+       "label": "Agree"
+      },
+      {
+       "code": "5",
+       "label": "Strongly agree"
+      },
+      {
+       "code": "9",
+       "label": "Refused"
+      }
+     ],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      "Agree",
+      "Strongly agree"
+     ],
+     "values": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      null,
+      "Strongly agree",
+      "Agree"
+     ]
+    },
+    "income": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [
+      {
+       "code": "998",
+       "label": "DK"
+      },
+      {
+       "code": "999",
+       "label": "No answer"
+      }
+     ],
+     "missing_codes": [
+      "998..999",
+      "-1"
+     ],
+     "levels": [],
+     "values": [
+      "100",
+      "200",
+      null,
+      "400",
+      null,
+      null
+     ]
+    },
+    "region": {
+     "type": "Int",
+     "format": "F2",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "North"
+      },
+      {
+       "code": "2",
+       "label": "South"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "depth": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "lowest..-1"
+     ],
+     "levels": [],
+     "values": [
+      "10",
+      null,
+      null,
+      "0",
+      "25",
+      null
+     ]
+    },
+    "name": {
+     "type": "Str",
+     "format": "A25",
+     "label": "Name, as given",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "Ann",
+      "Bé",
+      "",
+      "a rather longer name here",
+      "x",
+      "Zoë"
+     ]
+    },
+    "code": {
+     "type": "Category",
+     "format": "A1",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "F",
+       "label": "Female"
+      },
+      {
+       "code": "M",
+       "label": "Male"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Female",
+      "Male"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      "Female",
+      "Male"
+     ]
+    },
+    "town": {
+     "type": "Category",
+     "format": "A12",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "Northampton",
+       "label": "A town of the Midlands"
+      },
+      {
+       "code": "York",
+       "label": "A city"
+      }
+     ],
+     "missing_codes": [
+      "unknown"
+     ],
+     "levels": [
+      "A town of the Midlands",
+      "A city"
+     ],
+     "values": [
+      "A city",
+      "A town of the Midlands",
+      null,
+      "A city",
+      "A city",
+      "A town of the Midlands"
+     ]
+    },
+    "long_text": {
+     "type": "Str",
+     "format": "A300",
+     "label": "",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "e"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "DATE11",
+     "label": "A day",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "us_day": {
+     "type": "Date",
+     "format": "ADATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "eu_day": {
+     "type": "Date",
+     "format": "EDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "julian": {
+     "type": "Date",
+     "format": "JDATE7",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "sorted_day": {
+     "type": "Date",
+     "format": "SDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "when": {
+     "type": "DateTime",
+     "format": "DATETIME20",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "stamp": {
+     "type": "DateTime",
+     "format": "YMDHMS19",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "span": {
+     "type": "Duration",
+     "format": "TIME8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "day_span": {
+     "type": "Duration",
+     "format": "DTIME12",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "minutes": {
+     "type": "Duration",
+     "format": "MTIME5",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "month": {
+     "type": "Period:month",
+     "format": "MOYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "600",
+      "-1",
+      null,
+      "361",
+      "-4647",
+      "1561"
+     ]
+    },
+    "quarter": {
+     "type": "Period:quarter",
+     "format": "QYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "200",
+      "-1",
+      null,
+      "120",
+      "-1549",
+      "520"
+     ]
+    },
+    "week": {
+     "type": "Date",
+     "format": "WKYR10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "a_long_variable_name_of_more_than_eight": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0"
+     ]
+    },
+    "half": {
+     "type": "Float",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "2.5",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "wt": {
+     "type": "Float",
+     "format": "F8.3",
+     "label": "The weight",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "1",
+      "2",
+      "0.5",
+      "1.25",
+      null
+     ]
+    }
+   }
+  },
+  "built_zlib_msf.zsav": {
+   "most_significant_byte_first": true,
+   "packing": "zlib",
+   "encoding": "UTF-8",
+   "label": "Built by hand",
+   "rows": 6,
+   "weight": "wt",
+   "documents": 2,
+   "names": [
+    "id",
+    "x",
+    "sex",
+    "agree",
+    "income",
+    "region",
+    "depth",
+    "name",
+    "code",
+    "town",
+    "long_text",
+    "day",
+    "us_day",
+    "eu_day",
+    "julian",
+    "sorted_day",
+    "when",
+    "stamp",
+    "span",
+    "day_span",
+    "minutes",
+    "month",
+    "quarter",
+    "week",
+    "a_long_variable_name_of_more_than_eight",
+    "half",
+    "wt"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "Identifier",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "x": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3"
+     ]
+    },
+    "sex": {
+     "type": "Category",
+     "format": "F1",
+     "label": "Sex of the respondent",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Male"
+      },
+      {
+       "code": "2",
+       "label": "Female"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Male",
+      "Female"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      null,
+      "Female"
+     ]
+    },
+    "agree": {
+     "type": "Category:ordered",
+     "format": "F1",
+     "label": "Agreement",
+     "measure": "ordinal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Strongly disagree"
+      },
+      {
+       "code": "2",
+       "label": "Disagree"
+      },
+      {
+       "code": "3",
+       "label": "Neither"
+      },
+      {
+       "code": "4",
+       "label": "Agree"
+      },
+      {
+       "code": "5",
+       "label": "Strongly agree"
+      },
+      {
+       "code": "9",
+       "label": "Refused"
+      }
+     ],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      "Agree",
+      "Strongly agree"
+     ],
+     "values": [
+      "Strongly disagree",
+      "Disagree",
+      "Neither",
+      null,
+      "Strongly agree",
+      "Agree"
+     ]
+    },
+    "income": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [
+      {
+       "code": "998",
+       "label": "DK"
+      },
+      {
+       "code": "999",
+       "label": "No answer"
+      }
+     ],
+     "missing_codes": [
+      "998..999",
+      "-1"
+     ],
+     "levels": [],
+     "values": [
+      "100",
+      "200",
+      null,
+      "400",
+      null,
+      null
+     ]
+    },
+    "region": {
+     "type": "Int",
+     "format": "F2",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "North"
+      },
+      {
+       "code": "2",
+       "label": "South"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "depth": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "lowest..-1"
+     ],
+     "levels": [],
+     "values": [
+      "10",
+      null,
+      null,
+      "0",
+      "25",
+      null
+     ]
+    },
+    "name": {
+     "type": "Str",
+     "format": "A25",
+     "label": "Name, as given",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "Ann",
+      "Bé",
+      "",
+      "a rather longer name here",
+      "x",
+      "Zoë"
+     ]
+    },
+    "code": {
+     "type": "Category",
+     "format": "A1",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "F",
+       "label": "Female"
+      },
+      {
+       "code": "M",
+       "label": "Male"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "Female",
+      "Male"
+     ],
+     "values": [
+      "Male",
+      "Female",
+      "Female",
+      "Male",
+      "Female",
+      "Male"
+     ]
+    },
+    "town": {
+     "type": "Category",
+     "format": "A12",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "Northampton",
+       "label": "A town of the Midlands"
+      },
+      {
+       "code": "York",
+       "label": "A city"
+      }
+     ],
+     "missing_codes": [
+      "unknown"
+     ],
+     "levels": [
+      "A town of the Midlands",
+      "A city"
+     ],
+     "values": [
+      "A city",
+      "A town of the Midlands",
+      null,
+      "A city",
+      "A city",
+      "A town of the Midlands"
+     ]
+    },
+    "long_text": {
+     "type": "Str",
+     "format": "A300",
+     "label": "",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "",
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "e"
+     ]
+    },
+    "day": {
+     "type": "Date",
+     "format": "DATE11",
+     "label": "A day",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "us_day": {
+     "type": "Date",
+     "format": "ADATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "eu_day": {
+     "type": "Date",
+     "format": "EDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "julian": {
+     "type": "Date",
+     "format": "JDATE7",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "sorted_day": {
+     "type": "Date",
+     "format": "SDATE10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "when": {
+     "type": "DateTime",
+     "format": "DATETIME20",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "stamp": {
+     "type": "DateTime",
+     "format": "YMDHMS19",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1577882096000",
+      "-1000",
+      null,
+      "1000000000000",
+      "2147483648000",
+      "500"
+     ]
+    },
+    "span": {
+     "type": "Duration",
+     "format": "TIME8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "day_span": {
+     "type": "Duration",
+     "format": "DTIME12",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "minutes": {
+     "type": "Duration",
+     "format": "MTIME5",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "90000",
+      "1.5"
+     ]
+    },
+    "month": {
+     "type": "Period:month",
+     "format": "MOYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "600",
+      "-1",
+      null,
+      "361",
+      "-4647",
+      "1561"
+     ]
+    },
+    "quarter": {
+     "type": "Period:quarter",
+     "format": "QYR8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "200",
+      "-1",
+      null,
+      "120",
+      "-1549",
+      "520"
+     ]
+    },
+    "week": {
+     "type": "Date",
+     "format": "WKYR10",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      "-1",
+      null,
+      "-141428",
+      "47540",
+      "11016"
+     ]
+    },
+    "a_long_variable_name_of_more_than_eight": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0"
+     ]
+    },
+    "half": {
+     "type": "Float",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "2.5",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "wt": {
+     "type": "Float",
+     "format": "F8.3",
+     "label": "The weight",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "1",
+      "2",
+      "0.5",
+      "1.25",
+      null
+     ]
+    }
+   }
+  },
+  "built_1251.sav": {
+   "most_significant_byte_first": false,
+   "packing": "codes",
+   "encoding": "windows-1251",
+   "label": "Файл",
+   "rows": 3,
+   "weight": "",
+   "documents": 0,
+   "names": [
+    "id",
+    "name",
+    "kind"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "name": {
+     "type": "Str",
+     "format": "A24",
+     "label": "Имя и отчество",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "Анна",
+      "Борис Петрович",
+      "Ёж"
+     ]
+    },
+    "kind": {
+     "type": "Category",
+     "format": "F1",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "город"
+      },
+      {
+       "code": "2",
+       "label": "село"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "город",
+      "село"
+     ],
+     "values": [
+      "город",
+      "село",
+      "город"
+     ]
+    }
+   }
+  },
+  "built_1251_name.sav": {
+   "most_significant_byte_first": false,
+   "packing": "codes",
+   "encoding": "windows-1251",
+   "label": "Файл",
+   "rows": 3,
+   "weight": "",
+   "documents": 0,
+   "names": [
+    "id",
+    "имя",
+    "kind"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "имя": {
+     "type": "Str",
+     "format": "A24",
+     "label": "Имя и отчество",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "Анна",
+      "Борис Петрович",
+      "Ёж"
+     ]
+    },
+    "kind": {
+     "type": "Category",
+     "format": "F1",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "город"
+      },
+      {
+       "code": "2",
+       "label": "село"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "город",
+      "село"
+     ],
+     "values": [
+      "город",
+      "село",
+      "город"
+     ]
+    }
+   }
+  },
+  "built_cp1250.sav": {
+   "most_significant_byte_first": true,
+   "packing": "plain",
+   "encoding": "",
+   "label": "",
+   "rows": 3,
+   "weight": "",
+   "documents": 0,
+   "names": [
+    "id",
+    "name",
+    "kind"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "name": {
+     "type": "Str",
+     "format": "A24",
+     "label": "Jméno a příjmení",
+     "measure": "nominal",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "Łódź",
+      "žluťoučký kůň",
+      "Ősz"
+     ]
+    },
+    "kind": {
+     "type": "Category",
+     "format": "F1",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "město"
+      },
+      {
+       "code": "2",
+       "label": "vesnice"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [
+      "město",
+      "vesnice"
+     ],
+     "values": [
+      "město",
+      "vesnice",
+      "město"
+     ]
+    }
+   }
+  },
+  "built_notes.sav": {
+   "most_significant_byte_first": false,
+   "packing": "codes",
+   "encoding": "UTF-8",
+   "label": "",
+   "rows": 3,
+   "weight": "CaseWeight",
+   "documents": 1,
+   "names": [
+    "id",
+    "d1",
+    "r1",
+    "Rank1",
+    "Rank2",
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "CaseWeight"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    "d1": {
+     "type": "Date",
+     "format": "DATE11",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "18262",
+      null,
+      "11016"
+     ]
+    },
+    "r1": {
+     "type": "Int",
+     "format": "F1",
+     "label": "",
+     "measure": "nominal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "Yes"
+      },
+      {
+       "code": "2",
+       "label": "Yes"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    "Rank1": {
+     "type": "Int",
+     "format": "F1",
+     "label": "",
+     "measure": "ordinal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "One"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    "Rank2": {
+     "type": "Int",
+     "format": "F1",
+     "label": "",
+     "measure": "ordinal",
+     "labels": [
+      {
+       "code": "1",
+       "label": "One"
+      }
+     ],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2",
+      "1"
+     ]
+    },
+    "m1": {
+     "type": "Int",
+     "format": "F1",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [],
+     "values": [
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "m2": {
+     "type": "Int",
+     "format": "F1",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [],
+     "values": [
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "m3": {
+     "type": "Int",
+     "format": "F1",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [],
+     "values": [
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "m4": {
+     "type": "Int",
+     "format": "F1",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [],
+     "values": [
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "m5": {
+     "type": "Int",
+     "format": "F1",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [],
+     "values": [
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "m6": {
+     "type": "Int",
+     "format": "F1",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [],
+     "values": [
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "m7": {
+     "type": "Int",
+     "format": "F1",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [
+      "9"
+     ],
+     "levels": [],
+     "values": [
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "CaseWeight": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "1",
+      "2.5",
+      "1"
+     ]
+    }
+   }
+  },
+  "built_one.sav": {
+   "most_significant_byte_first": false,
+   "packing": "codes",
+   "encoding": "UTF-8",
+   "label": "",
+   "rows": 1,
+   "weight": "",
+   "documents": 0,
+   "names": [
+    "id",
+    "x"
+   ],
+   "variables": {
+    "id": {
+     "type": "Int",
+     "format": "F8",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "7"
+     ]
+    },
+    "x": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "measure": "scale",
+     "labels": [],
+     "missing_codes": [],
+     "levels": [],
+     "values": [
+      "2.5"
+     ]
+    }
+   }
+  }
+ }
+}

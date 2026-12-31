@@ -14,6 +14,7 @@ Read a data file into a frame
 - `import("data/wages.parquet", columns: [worker, year, wage])`: a Parquet file, and only the columns named.
 - `import("data/survey.xlsx", sheet: "Wave 2", range: "A3:F500")`: one sheet of an Excel workbook, and the cells named.
 - `import("data/survey.dta")`: a Stata file of any version from 102 to 119, with its labels, value labels and dates.
+- `import("data/survey.sav")`: an SPSS file, `.sav` or `.zsav`, with its labels and dates, the values it declares missing as `NA`, and a nominal or ordinal variable as a category.
 - `import("data/api.json", records: "data.items")`: the records of a JSON file, where they lie inside an object.
 - `import("data/census.txt", widths: [5, 2, -3, 8], names: ["id", "age", "income"])`: fixed-width text, each field cut at the same characters of every line.
 - `import("data/tables.zip", file: "wages.csv")`: one file of a zip archive, and `import("data/wages.csv.gz")` a file packed with gzip, each read as the file inside.
@@ -23,10 +24,10 @@ Reads a file in the project (`import("data/wages.csv")`) or in a declared data r
 (`import("lfs:wages.parquet")`) and chooses the reader from the extension, or from `format:`
 when the extension does not say. A file is also known by its first bytes. An Excel workbook or a
 PDF that is named `wages.csv` is refused by its real kind (Z0612), and never read as text. This release reads
-delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files, Stata files, JSON files and fixed-width text. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
+delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files, Stata files, SPSS files, JSON files and fixed-width text. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
-"windows-1252"`, any name of the WHATWG list). SPSS and SAS files arrive with release 0.12.0,
+"windows-1252"`, any name of the WHATWG list). SAS files arrive with release 0.12.0,
 R's own files in a release after 1.0, and SQLite and DuckDB databases with release 2.1. Until
 then a file of one of them is refused, and the message names the release that reads it. A web
 page is not read, since it changes without notice. The note of every import
@@ -125,6 +126,35 @@ those R's `haven` 2.5.5 and `foreign` 0.8.91 wrote, and files of each older vers
 by byte from the published layouts. R reads each as `import` does, but for the cases named
 under "Coming from R or Stata". No program at hand writes or reads the value labels of
 versions 102 to 105, and they are read by one published description of their layout.
+
+An SPSS system file, `.sav` or `.zsav`, is read whichever order its bytes are in and however
+its data are packed. Each variable keeps its name, its label and its print format. A text is
+Str, without the blanks SPSS fills it with. A number shown without decimals, whose every value
+is whole, is Int, and any other number is Float. A date, by the formats `DATE`, `ADATE`,
+`EDATE`, `JDATE` and `SDATE`, is a Date, and a date with a time, `DATETIME` or `YMDHMS`, is a
+DateTime. A span of time, `TIME`, `DTIME` or `MTIME`, is a Duration. A month of a year, `MOYR`,
+and a quarter, `QYR`, are Periods. A week of a year, `WKYR`, is read as the day it holds, with
+a note, since Zeff has no period of weeks. The system-missing value is `NA`, and so is every
+value the file declares missing, one by one or as a range. A note counts them, and what each
+variable declares is kept in its `missing_codes`, as in `["998..999", "-1"]`. Value labels come
+with their variable. A variable that the file says is nominal or ordinal, and whose every value
+has a label, is a category: the labels are its levels, in the order of their codes, and it is
+ordered where the file says ordinal. Where some value has no label, or two codes have one
+label, the variable stays its codes with the labels beside them, and a note says which it was.
+A file says how its text is written, and is read so: as UTF-8, as Windows-1252, or in another
+encoding by its name or by the number of its code page, with a note. `encoding:` names the
+encoding where the file is wrong about it. Some of what a file holds is not read. Its
+documents are not, nor its sets of variables and of multiple responses, nor the attributes of
+the file and of its variables. Nor are the width and the alignment of a column in SPSS's own
+window, and the day the file was written. The variable a file weights its cases by is named in a note and nothing is weighted
+by it. A file from a mainframe, written in EBCDIC or with numbers that are not IEEE doubles, is
+refused (Z0612). Of the options, an SPSS file takes `format:`, `encoding:` and `names:`.
+
+The checks of this reader read files that R's `haven` 2.5.5 wrote and files built byte by byte
+from the published layout of the format, in either order of bytes and each packing. R reads
+each as `import` does, but for the cases named under "Coming from R or Stata". Two files that
+SPSS itself wrote, which ship with R's `foreign` and not with Zeff, were read once and agree
+with `haven` in every column.
 
 Fixed-width text, `.fwf`, holds each field at the same characters of every line, with no
 delimiter between them. A text file of any other name is read so when `widths:` or `positions:`
@@ -244,7 +274,8 @@ but the time of the next import.
   `"windows-1252"` for files from Western European Windows programs, `"iso-8859-15"`, `"utf-16le"`
   for Unicode text exported by Excel, `"shift_jis"`. A byte the encoding cannot decode stops the
   import naming the row (Z0608). A Stata file before version 118 is read as Windows-1252 when
-  this is omitted, and the option names another encoding for it.
+  this is omitted, and the option names another encoding for it. An SPSS file names its own
+  encoding and is read in it, and the option is for a file that names the wrong one.
 - na_values: Values read as missing besides the empty cell, `NA` and `.`, as numbers or text:
   `na_values: [-99, -98]`. A code given as a number is matched as that number, to its last
   digit, and `-99` also names a cell written `-99.0`. A code and a cell that are both written
@@ -290,6 +321,7 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("f.csv", na_values: [-99]) | read.csv("f.csv", na.strings = c("", "NA", "-99")) | import delimited "f.csv", clear, then mvdecode _all, mv(-99) |
 | import("f.xlsx", sheet: "Wave 2", range: "A3:F500") | readxl::read_excel("f.xlsx", sheet = "Wave 2", range = "A3:F500") | import excel "f.xlsx", sheet("Wave 2") cellrange(A3:F500) firstrow clear |
 | import("data/survey.dta") | haven::read_dta("data/survey.dta") | use "data/survey.dta", clear |
+| import("data/survey.sav") | haven::read_sav("data/survey.sav") | import spss using "data/survey.sav", clear |
 | import("data/api.json", records: "data.items") | jsonlite::fromJSON("data/api.json", flatten = TRUE)$data$items | — |
 | import("f.txt", widths: [5, 2, 8], names: ["id", "age", "pay"]) | readr::read_fwf("f.txt", readr::fwf_widths(c(5, 2, 8), c("id", "age", "pay"))) | infix id 1-5 age 6-7 pay 8-15 using "f.txt", clear |
 | import("f.csv.gz") | read.csv(gzfile("f.csv.gz")) | — |
@@ -316,7 +348,20 @@ value labels of a file of version 108 or older, and refuses versions 102 and 103
 leap seconds in a `%tC` time, which is then 27 seconds late from 2017. It reads the long text
 of a version 119 file as empty. For Stata 13 and earlier `haven` writes text as UTF-8, where
 Stata wrote the encoding of its machine. Such a file is read with `encoding: "utf-8"` here, and
-with `encoding = "UTF-8"` in R. A JSON file is read in R with
+with `encoding = "UTF-8"` in R.
+
+An SPSS file is read in R with `haven::read_sav`. It gives a variable with value labels a class
+of its own and keeps its codes, whatever its level. Here a nominal or ordinal variable whose
+every value has a label is a category. `haven::as_factor` makes a factor of such a variable in
+R, and keeps among its levels the label of a code declared missing, which is no level here.
+`haven` reads every number as a double, where a number shown without decimals is an Int here.
+It leaves a month, a quarter or a week of a year, and a `YMDHMS` or an `MTIME` time, as the
+seconds SPSS counts, where each is a Period, a Date, a DateTime or a Duration here. `haven`
+keeps a value declared missing when asked with `user_na = TRUE`. Here it is `NA`, and
+`missing_codes` says what was declared. `haven` 2.5.5 does not open a file in a code page of
+Windows whose variables have names beyond ASCII, which is read here.
+
+A JSON file is read in R with
 `jsonlite::fromJSON(path, flatten = TRUE)`, and JSON Lines with `jsonlite::stream_in`. Both
 put the variables from nested objects after the others, where here each stands where it first
 appears in the file. A variable of numbers and text is text in both, but `jsonlite` writes true

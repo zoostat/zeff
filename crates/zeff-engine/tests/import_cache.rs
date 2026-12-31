@@ -38,13 +38,15 @@ fn files_of(folder: &str) -> Vec<(String, Vec<u8>)> {
 }
 
 /// The folders of edge-case files, and the folder of the project each is put in.
-const FOLDERS: [(&str, &str); 6] = [
+const FOLDERS: [(&str, &str); 8] = [
     ("csv", "csv"),
     ("json", "json"),
     ("fwf", "fwf"),
     ("dta", "dta"),
     ("packed", "packed"),
     ("r/workbooks", "workbooks"),
+    ("sav", "sav"),
+    ("r/sav_files", "sav_files"),
 ];
 
 /// A project in memory that holds every edge-case file, and keeps copies where asked.
@@ -118,6 +120,9 @@ fn calls() -> Vec<(String, String)> {
         ("zeff:wages.csv", "types: {female: Bool}"),
         ("zeff:firms.xlsx", "sheet: 1"),
         ("zeff:sleep.dta", "names: keep"),
+        ("data/sav/built_cp1250.sav", "encoding: \"windows-1250\""),
+        ("data/sav/built_1251.sav", "encoding: \"koi8-r\""),
+        ("data/sav/built_notes.sav", "names: snake"),
         ("zeff:sleep.json", "records: \"rows\""),
         ("zeff:sleep.zip", "file: \"sleep.csv\""),
     ] {

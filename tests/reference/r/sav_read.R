@@ -20,6 +20,11 @@
 #
 # The Rust test `kernel/zeff-columns/tests/sav_files.rs` reads the three files and holds them
 # to one another and to the table below.
+#
+# The files of `../sav/`, which `../sav_build.py` lays out byte by byte, are described here
+# too, as `haven` reads them (step 8b). A file `haven` does not open is described as refused.
+# The Rust test `packages/tier1/data/tests/spss_read.rs` holds `import` to both descriptions,
+# and names each place where `haven` gives something other than the file holds.
 # Run with `Rscript tests/reference/r/sav_read.R`, and with `--write` to write the files again.
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
 .libPaths(c(file.path(here(), "library"), .libPaths()))
@@ -110,8 +115,14 @@ describe <- function(file) {
   )
 }
 
-files <- sort(list.files(kept, pattern = "sav$", full.names = TRUE))
-described <- lapply(setNames(files, basename(files)), describe)
+# Sorted by their bytes, so that the order is the same whatever the language of the machine.
+files <- c(sort(list.files(kept, pattern = "sav$", full.names = TRUE), method = "radix"),
+           sort(list.files(file.path(dirname(here()), "sav"), pattern = "sav$", full.names = TRUE),
+                method = "radix"))
+# The message of a refusal names the path of the file, so only the refusal is kept.
+described <- lapply(setNames(files, basename(files)), function(file) {
+  tryCatch(describe(file), error = function(e) list(refused = TRUE))
+})
 
 write_json(list(
   reference = list(software = R.version.string, haven = as.character(packageVersion("haven")),

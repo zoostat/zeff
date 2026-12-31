@@ -129,8 +129,9 @@ pub struct Met {
     pub declared_missing: usize,
     /// The dates, times and periods beyond what their type holds, read as `NA`.
     pub beyond: usize,
-    /// The dates and periods that hold a time of day as well, read as the day or the period
-    /// they lie in.
+    /// The dates and periods that hold more than their format shows, read as the day or the
+    /// period they lie in: a date with a time of day, and a month or a quarter that is not
+    /// the first midnight of a month.
     pub not_whole: usize,
     /// The variable has value labels and is read as a date, a time, a span or a period, which
     /// hold none.
@@ -538,7 +539,8 @@ fn variable<'a>(bytes: &mut Bytes<'a>, d: &mut Dictionary<'a>) -> Result<(), Sav
             )));
         }
     };
-    if !matches!(missing, -3..=3) || (width != 0 && missing < 0) {
+    // Up to three values, or a range, which has two ends, with one value beside it or none.
+    if !matches!(missing, -3 | -2 | 0..=3) || (width != 0 && missing < 0) {
         return Err(SavError::Damaged(format!(
             "a variable declares its missing values in a way there is not, {missing}"
         )));
@@ -803,13 +805,33 @@ fn variables(d: &Dictionary<'_>, text: &Text<'_>) -> Result<Vec<Variable>, SavEr
             wide.insert(name.to_ascii_uppercase(), width);
         }
     }
+    // The long names by the short ones, for the place a refusal names: a variable is known
+    // to its reader by its long name. A name that cannot be read is refused below, in its
+    // turn.
+    let mut longer: HashMap<String, String> = HashMap::new();
+    if let Some(content) = d.long_names {
+        for (short, long) in pairs(content) {
+            if let (Ok(short), Ok(long)) = (
+                text.read(short, || Place::Name(0)),
+                text.read(long, || Place::Name(0)),
+            ) {
+                longer.entry(short.to_ascii_uppercase()).or_insert(long);
+            }
+        }
+    }
+    let known_as = |short: &str| {
+        longer
+            .get(&short.to_ascii_uppercase())
+            .cloned()
+            .unwrap_or_else(|| short.to_owned())
+    };
     let mut made: Vec<(String, Variable)> = Vec::new();
     let mut at = 0;
     while at < d.records.len() {
         let record = &d.records[at];
         let short = text.read(trimmed(record.name), || Place::Name(made.len()))?;
         let label = match record.label {
-            Some(label) => text.read(trimmed(label), || Place::Label(short.clone()))?,
+            Some(label) => text.read(trimmed(label), || Place::Label(known_as(&short)))?,
             None => String::new(),
         };
         let eights = |width: usize| width.div_ceil(8).max(1);
@@ -880,7 +902,7 @@ fn variables(d: &Dictionary<'_>, text: &Text<'_>) -> Result<Vec<Variable>, SavEr
             let mut texts = Vec::new();
             for eight in &record.missing {
                 let code = unpadded(&eight[..record.width.min(8)]);
-                texts.push(text.read(code, || Place::MissingCode(short.clone()))?);
+                texts.push(text.read(code, || Place::MissingCode(known_as(&short)))?);
             }
             Declared::Texts(texts)
         };

@@ -127,3 +127,13 @@ Step 4b (#299): completion after a dot offers a name bound further down the meth
 **For the owner.** Question 9 stands: the patch 0.11.1 would now carry steps 7a, 7c, 7d and 7e.
 
 **Next.** Step 7b: the Parquet fuzz target is built from this step and run again for an evening, and the next nightly run is read. Then step 8b, `[engine]` (model 1 · high): the SPSS reader behind `import`.
+
+## 1 January 2027, release 0.12.0, step 8b: SPSS files in `import`
+
+**Done, but for the evening of fuzzing.** `import("data/survey.sav")` reads an SPSS system file, `.sav` or `.zsav`: labels, value labels, the values declared missing as `NA` with what was declared kept, dates and times by their formats, and a nominal or ordinal variable as a category where every value has a label (#485). The file's own encoding is read and said; `encoding:` overrules it. Notes say what was read as `NA`, what stayed codes and why, and which variable the file weights by. `zeff check` knows the columns before the run, the import cache keeps a copy, the help page says what is lost, and the conformance suite holds eleven readings to the same bytes on every target. The new fuzz target found a stop in the kernel of step 8a within a minute (a range of missing values with one end), mended and kept as a test. The decisions of the step are in `docs/decisions.md`.
+
+**Green.** The routine: 10 parts in 29.2 minutes beside two fuzz runs, 4,455 tests passed, 20 ignored, 510 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,614.0 kB as sent (72 per cent of its limit, 54.0 kB more than at step 7e, which is the SPSS reader), the readers' file unchanged at 1,908.3 kB, nothing asked of the host. Fifty-eight planted faults, every one caught after four new tests. CI of step 7e (d16f572a) is green in every job.
+
+**Open.** The fuzz target runs for three hours on the mended code; step 8b is ticked when it ends without a find. The Parquet run of step 7b is read when it ends.
+
+**Next.** Step 8c, `[engine]` (model 1 · high): SPSS portable files, `.por`.

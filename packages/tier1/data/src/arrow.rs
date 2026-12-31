@@ -65,7 +65,11 @@ fn begins_as_arrow(bytes: &[u8], place: &Place<'_>) -> Result<(), Box<Diagnostic
 /// crate that read it.
 pub(crate) fn damaged(label: &str, detail: &str, place: &Place<'_>) -> Diagnostic {
     let path = place.path;
-    let article = if label == "Arrow" { "an" } else { "a" };
+    let article = if matches!(label, "Arrow" | "SPSS") {
+        "an"
+    } else {
+        "a"
+    };
     Diagnostic::error("Z0612", format!("`{path}` is not a whole {label} file"))
         .primary(
             place.span,

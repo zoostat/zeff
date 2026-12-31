@@ -831,6 +831,7 @@ fn a_file_that_is_not_text_is_named_by_its_first_bytes() {
     files.push(("data/wages".to_string(), bytes_of("workbook")));
     files.push(("data/text.xlsx".to_string(), b"id,wage\n1,23.5\n"));
     files.push(("data/text.sav".to_string(), b"id,wage\n1,23.5\n"));
+    files.push(("data/text.xpt".to_string(), b"id,wage\n1,23.5\n"));
     let files: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (n.as_str(), *b)).collect();
     let mut all = String::new();
     let mut scripts: Vec<String> = kinds
@@ -854,12 +855,15 @@ fn a_file_that_is_not_text_is_named_by_its_first_bytes() {
         "import(\"data/workbook.csv\", format: \"parquet\")\n",
         "import(\"data/workbook.csv\", format: \"csv\")\n",
         "import(\"data/workbook.csv\", encoding: \"windows-1252\")\n",
-        // Text under the extension of a format with no reader yet, and `format:` to read it.
+        // Text under the extension of a format it is not, of one with no reader yet, and
+        // `format:` to read it.
         "import(\"data/text.xlsx\")\n",
         "import(\"data/text.sav\")\n",
+        "import(\"data/text.xpt\")\n",
         // A path that is computed is refused by the run in the same words as by the check.
         "let path = \"data/workbook.csv\"\nimport(path)\n",
         "let kind = \"spss\"\nimport(\"data/text.sav\", format: kind)\n",
+        "let kind = \"sas\"\nimport(\"data/text.sav\", format: kind)\n",
     ] {
         scripts.push(script.to_string());
     }
@@ -1059,11 +1063,6 @@ proptest! {
 fn a_later_format_names_the_release_that_reads_it() {
     let text: &[u8] = b"id,wage\n1,23.5\n";
     for (name, says, label) in [
-        (
-            "data/wages.sav",
-            "`import` reads SPSS files from release 0.12.0. This release reads ",
-            "SPSS is not read yet",
-        ),
         (
             "data/wages.xpt",
             "`import` reads SAS files from release 0.12.0. This release reads ",

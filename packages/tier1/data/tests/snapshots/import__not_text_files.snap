@@ -81,7 +81,7 @@ error[Z0612]: `data/spss.csv` is an SPSS file, not delimited text
 1 | import("data/spss.csv")
   |        ^^^^^^^^^^^^^^^ its first bytes say what it is
   |
-  = help: `import` reads SPSS files from release 0.12.0. Until then, save it as CSV from the program that made it, and import that
+  = help: read it with `format: "sav"`, or give the file the extension `.sav`
 
 > import("data/pdf.csv")
 error[Z0612]: `data/pdf.csv` is a PDF document, not a data file
@@ -131,13 +131,14 @@ error[Z0612]: `data/wages.xls` is not a whole file of an Excel workbook
   = help: the Excel reader says: Xls error, Cfb error, Invalid CFB file (12 bytes is too small)
 
 > import("data/wages.sav")
-error[Z0612]: `import` reads SPSS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata and JSON
- --> scripts/main.zeff:1:8
+error[Z0612]: `data/wages.sav` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/wages.sav")
-  |        ^^^^^^^^^^^^^^^^ SPSS is not read yet
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
   |
-  = help: save it as CSV from the program that made it, and import that
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the file ends inside the header
 
 > import("data/wages.parquet")
 error[Z0612]: `data/wages.parquet` is not a whole Parquet file
@@ -234,11 +235,20 @@ error[Z0612]: `data/text.xlsx` is not a whole file of an Excel workbook
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/text.sav")
-error[Z0612]: `import` reads SPSS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata and JSON
- --> scripts/main.zeff:1:8
+error[Z0612]: `data/text.sav` is not an SPSS file
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/text.sav")
-  |        ^^^^^^^^^^^^^^^ SPSS is not read yet
+  | ^^^^^^ it does not begin as an SPSS system file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`
+
+> import("data/text.xpt")
+error[Z0612]: `import` reads SAS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON and SPSS
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.xpt")
+  |        ^^^^^^^^^^^^^^^ SAS is not read yet
   |
   = help: save it as CSV from the program that made it, and import that
 
@@ -254,10 +264,20 @@ error[Z0612]: `data/workbook.csv` is an Excel workbook, not delimited text
 
 > let kind = "spss"
 > import("data/text.sav", format: kind)
-error[Z0612]: `import` reads SPSS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata and JSON
+error[Z0612]: `data/text.sav` is not an SPSS file
+ --> scripts/main.zeff:2:1
+  |
+2 | import("data/text.sav", format: kind)
+  | ^^^^^^ it does not begin as an SPSS system file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`
+
+> let kind = "sas"
+> import("data/text.sav", format: kind)
+error[Z0612]: `import` reads SAS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON and SPSS
  --> scripts/main.zeff:2:33
   |
 2 | import("data/text.sav", format: kind)
-  |                                 ^^^^ SPSS is not read yet
+  |                                 ^^^^ SAS is not read yet
   |
   = help: save it as CSV from the program that made it, and import that

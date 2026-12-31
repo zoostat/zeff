@@ -1,0 +1,448 @@
+---
+source: packages/tier1/data/tests/spss_read.rs
+expression: out
+---
+import("data/built.sav").describe().print()
+---
+frame: 6 rows × 27 variables
+
+  variable                                  type             non-missing   missing
+  id                                        Int                        6         0
+  x                                         Float                      5         1
+  sex                                       Category (lab)             5         1
+  agree                                     Category (lab)             5         1
+  income                                    Float (lab)                3         3
+  region                                    Int (lab)                  6         0
+  depth                                     Int                        3         3
+  name                                      Str                        6         0
+  code                                      Category (lab)             6         0
+  town                                      Category (lab)             5         1
+  long_text                                 Str                        6         0
+  day                                       Date                       5         1
+  us_day                                    Date                       5         1
+  eu_day                                    Date                       5         1
+  julian                                    Date                       5         1
+  sorted_day                                Date                       5         1
+  when                                      DateTime                   5         1
+  stamp                                     DateTime                   5         1
+  span                                      Duration                   5         1
+  day_span                                  Duration                   5         1
+  minutes                                   Duration                   5         1
+  month                                     Period                     5         1
+  quarter                                   Period                     5         1
+  week                                      Date                       5         1
+  a_long_variable_name_of_more_than_eight   Int                        6         0
+  half                                      Float                      6         0
+  wt                                        Float                      5         1
+
+  example
+  1
+  1.5
+  Male (2 levels)
+  Strongly disagree (5 levels)
+  100
+  North
+  10
+  Ann
+  Male (2 levels)
+  A city (2 levels)
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  2020-01-01
+  2020-01-01
+  2020-01-01
+  2020-01-01
+  2020-01-01
+  2020-01-01T12:34:56
+  2020-01-01T12:34:56
+  00:00
+  00:00
+  00:00
+  2020-01
+  2020Q1
+  2020-01-01
+  1
+  1
+  1
+note: data/built.sav read as SPSS: 6 rows × 27 variables. The file carries labels for 6 variables, value labels for 6 variables, missing codes for 4 variables, 4 categories, dates in 6 variables, times in 2 variables, spans of time in 3 variables and periods in 2 variables. Its data are labelled "Built by hand" (line 1)
+note: 7 values of agree, income, depth and town are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of month and quarter hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: week is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: region is nominal or ordinal in the file and is read as its codes with its value labels and not as a category, since some value of it has no label (line 1)
+note: the file names wt as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: wt` (line 1)
+note: the file holds 2 lines of documents, the notes SPSS keeps with a file. They are not read (line 1)
+
+import("data/built.sav").select([id, sex, agree, income, town, day, when, span, month, quarter, week]).print()
+---
+frame: 6 rows × 11 variables
+
+      id   sex      agree               income   town                     day          when
+  1    1   Male     Strongly disagree   100      A city                   2020-01-01   2020-01-01T12:34:56
+  2    2   Female   Disagree            200      A town of the Midlands   1969-12-31   1969-12-31T23:59:59
+  3    3   Female   Neither             NA       NA                       NA           NA
+  4    4   Male     NA                  400      A city                   1582-10-14   2001-09-09T01:46:40
+  5    5   NA       Strongly agree      NA       A city                   2100-02-28   2038-01-19T03:14:08
+  6    6   Female   Agree               NA       A town of the Midlands   2000-02-29   1970-01-01T00:00:00.500000
+
+      span         month     quarter   week
+  1   00:00        2020-01   2020Q1    2020-01-01
+  2   01:00        1969-12   1969Q4    1969-12-31
+  3   NA           NA        NA        NA
+  4   23:59:59     2000-02   2000Q1    1582-10-14
+  5   1d 01:00     1582-10   1582Q4    2100-02-28
+  6   00:00:01.5   2100-02   2100Q1    2000-02-29
+note: data/built.sav read as SPSS: 6 rows × 27 variables. The file carries labels for 6 variables, value labels for 6 variables, missing codes for 4 variables, 4 categories, dates in 6 variables, times in 2 variables, spans of time in 3 variables and periods in 2 variables. Its data are labelled "Built by hand" (line 1)
+note: 7 values of agree, income, depth and town are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of month and quarter hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: week is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: region is nominal or ordinal in the file and is read as its codes with its value labels and not as a category, since some value of it has no label (line 1)
+note: the file names wt as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: wt` (line 1)
+note: the file holds 2 lines of documents, the notes SPSS keeps with a file. They are not read (line 1)
+
+import("data/built.zsav").select([id, x, code]).print()
+---
+frame: 6 rows × 3 variables
+
+      id             x   code
+  1    1           1.5   Male
+  2    2         -2.25   Female
+  3    3            NA   Female
+  4    4   10000000000   Male
+  5    5             0   Female
+  6    6             3   Male
+note: data/built.zsav read as SPSS: 6 rows × 27 variables. The file carries labels for 6 variables, value labels for 6 variables, missing codes for 4 variables, 4 categories, dates in 6 variables, times in 2 variables, spans of time in 3 variables and periods in 2 variables. Its data are labelled "Built by hand" (line 1)
+note: 7 values of agree, income, depth and town are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of month and quarter hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: week is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: region is nominal or ordinal in the file and is read as its codes with its value labels and not as a category, since some value of it has no label (line 1)
+note: the file names wt as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: wt` (line 1)
+note: the file holds 2 lines of documents, the notes SPSS keeps with a file. They are not read (line 1)
+
+import("data/notes.sav").print()
+---
+frame: 3 rows × 13 variables
+
+      id   d1           r1    Rank1   Rank2   m1   m2   m3   m4   m5   m6   m7   CaseWeight
+  1    1   2020-01-01   Yes   One     One      1    1    1    1    1    1    1            1
+  2    2   NA           Yes   2       2       NA   NA   NA   NA   NA   NA   NA          2.5
+  3    3   2000-02-29   Yes   One     One      2    2    2    2    2    2    2            1
+note: data/notes.sav read as SPSS: 3 rows × 13 variables. The file carries value labels for 3 variables, missing codes for 7 variables and dates in 1 variable (line 1)
+note: 7 values of m1, m2, m3, m4, m5, m6 and 1 more are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 1 value of d1 is beyond what a Date, a DateTime, a Duration or a Period holds, and is read as NA (line 1)
+note: 1 value of d1 holds more than the format shows, a time of day or a day within the month, and is read as the day or the period it lies in (line 1)
+note: Rank1 and Rank2 are nominal or ordinal in the file and are read as their codes with their value labels and not as categories, since some value of each has no label (line 1)
+note: r1 is nominal or ordinal in the file and is read as its codes with its value labels and not as a category, since two of its codes have one label (line 1)
+note: the value labels of d1 are not kept, as dates, times, spans of time and periods hold none (line 1)
+note: the file names CaseWeight as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: CaseWeight` (line 1)
+note: the file holds 1 line of documents, the notes SPSS keeps with a file. It is not read (line 1)
+
+import("data/notes.sav", names: snake).select([case_weight]).print()
+---
+frame: 3 rows × 1 variable
+
+      case_weight
+  1             1
+  2           2.5
+  3             1
+note: data/notes.sav read as SPSS: 3 rows × 13 variables. The file carries value labels for 3 variables, missing codes for 7 variables and dates in 1 variable (line 1)
+note: `names: snake` renamed 3 columns: `Rank1` to `rank1`, `Rank2` to `rank2`, `CaseWeight` to `case_weight` (line 1)
+note: 7 values of m1, m2, m3, m4, m5, m6 and 1 more are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 1 value of d1 is beyond what a Date, a DateTime, a Duration or a Period holds, and is read as NA (line 1)
+note: 1 value of d1 holds more than the format shows, a time of day or a day within the month, and is read as the day or the period it lies in (line 1)
+note: rank1 and rank2 are nominal or ordinal in the file and are read as their codes with their value labels and not as categories, since some value of each has no label (line 1)
+note: r1 is nominal or ordinal in the file and is read as its codes with its value labels and not as a category, since two of its codes have one label (line 1)
+note: the value labels of d1 are not kept, as dates, times, spans of time and periods hold none (line 1)
+note: the file names case_weight as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: case_weight` (line 1)
+note: the file holds 1 line of documents, the notes SPSS keeps with a file. It is not read (line 1)
+
+import("data/one.sav").print()
+---
+frame: 1 row × 2 variables
+
+      id     x
+  1    7   2.5
+note: data/one.sav read as SPSS: 1 row × 2 variables. The file carries no labels, value labels, missing codes, categories or dates (line 1)
+
+import("data/cyrillic.sav").print()
+---
+frame: 3 rows × 3 variables
+
+      id   имя              kind
+  1    1   Анна             город
+  2    2   Борис Петрович   село
+  3    3   Ёж               город
+note: data/cyrillic.sav read as SPSS: 3 rows × 3 variables. The file carries labels for 1 variable, value labels for 1 variable and 1 category. Its data are labelled "Файл" (line 1)
+note: the file says its text is in the encoding windows-1251, and it is read so (line 1)
+
+import("data/czech.sav").print()
+---
+frame: 3 rows × 3 variables
+
+      id   name            kind
+  1    1   Łódź            město
+  2    2   žluťoučký kůň   vesnice
+  3    3   Ősz             město
+note: data/czech.sav read as SPSS: 3 rows × 3 variables. The file carries labels for 1 variable, value labels for 1 variable and 1 category (line 1)
+note: the file says its text is in the encoding cp1250, and it is read so (line 1)
+
+import("data/czech.sav", encoding: "windows-1250").print()
+---
+frame: 3 rows × 3 variables
+
+      id   name            kind
+  1    1   Łódź            město
+  2    2   žluťoučký kůň   vesnice
+  3    3   Ősz             město
+note: data/czech.sav read as SPSS: 3 rows × 3 variables. The file carries labels for 1 variable, value labels for 1 variable and 1 category (line 1)
+
+import("data/haven.sav").describe().print()
+---
+frame: 6 rows × 12 variables
+
+  variable                                  type          non-missing   missing
+  id                                        Int                     6         0
+  x                                         Float                   5         1
+  sex                                       Float (lab)             5         1
+  agree                                     Float (lab)             5         1
+  income                                    Float (lab)             3         3
+  name                                      Str                     6         0
+  day                                       Date                    5         1
+  when                                      DateTime                5         1
+  span                                      Duration                5         1
+  long                                      Str                     6         0
+  code                                      Str (lab)               6         0
+  a_long_variable_name_of_more_than_eight   Int                     6         0
+
+  example
+  1
+  1.5
+  Male
+  Strongly disagree
+  100
+  Ann
+  2020-01-01
+  2020-01-01T12:34:56
+  00:00
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  Male
+  1
+note: data/haven.sav read as SPSS: 6 rows × 12 variables. The file carries labels for 3 variables, value labels for 4 variables, missing codes for 2 variables, dates in 1 variable, times in 1 variable and spans of time in 1 variable (line 1)
+note: 4 values of agree and income are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: code is nominal or ordinal in the file and is read as its codes with its value labels and not as a category, since some value of it has no label (line 1)
+
+import("data/spss.bin").select([id]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      id
+  1    1
+  2    2
+note: data/spss.bin read as SPSS: 6 rows × 27 variables. The file carries labels for 6 variables, value labels for 6 variables, missing codes for 4 variables, 4 categories, dates in 6 variables, times in 2 variables, spans of time in 3 variables and periods in 2 variables. Its data are labelled "Built by hand" (line 1)
+note: 7 values of agree, income, depth and town are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of month and quarter hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: week is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: region is nominal or ordinal in the file and is read as its codes with its value labels and not as a category, since some value of it has no label (line 1)
+note: the file names wt as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: wt` (line 1)
+note: the file holds 2 lines of documents, the notes SPSS keeps with a file. They are not read (line 1)
+
+import("data/spss.bin", format: "spss").select([id]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      id
+  1    1
+  2    2
+note: data/spss.bin read as SPSS: 6 rows × 27 variables. The file carries labels for 6 variables, value labels for 6 variables, missing codes for 4 variables, 4 categories, dates in 6 variables, times in 2 variables, spans of time in 3 variables and periods in 2 variables. Its data are labelled "Built by hand" (line 1)
+note: 7 values of agree, income, depth and town are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of month and quarter hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: week is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: region is nominal or ordinal in the file and is read as its codes with its value labels and not as a category, since some value of it has no label (line 1)
+note: the file names wt as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: wt` (line 1)
+note: the file holds 2 lines of documents, the notes SPSS keeps with a file. They are not read (line 1)
+
+import("data/built.sav", format: "sav").select([id]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      id
+  1    1
+  2    2
+note: data/built.sav read as SPSS: 6 rows × 27 variables. The file carries labels for 6 variables, value labels for 6 variables, missing codes for 4 variables, 4 categories, dates in 6 variables, times in 2 variables, spans of time in 3 variables and periods in 2 variables. Its data are labelled "Built by hand" (line 1)
+note: 7 values of agree, income, depth and town are declared missing by the file, and are read as NA. What each variable declares is kept in its `missing_codes` (line 1)
+note: 2 values of month and quarter hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: week is shown by SPSS as a week of a year, by the format `WKYR`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+note: region is nominal or ordinal in the file and is read as its codes with its value labels and not as a category, since some value of it has no label (line 1)
+note: the file names wt as the variable its cases are weighted by. Nothing is weighted here until a function is given it, as in `weights: wt` (line 1)
+note: the file holds 2 lines of documents, the notes SPSS keeps with a file. They are not read (line 1)
+
+import("data/spss.csv")
+---
+error[Z0612]: `data/spss.csv` is an SPSS file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/spss.csv")
+  |        ^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "sav"`, or give the file the extension `.sav`
+
+import("data/dos.sav")
+---
+error[Z0608]: `data/dos.sav` says its text is in the encoding cp437, which `import` cannot decode
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/dos.sav")
+  | ^^^^^^ an encoding that is not on the WHATWG list
+  |
+  = help: name the encoding with `encoding:`, by a name of the WHATWG list such as `windows-1250` or `shift_jis`. A file saved from SPSS in Unicode mode holds UTF-8, and is read without it
+
+import("data/dos.sav", encoding: "ibm866").select([id]).print()
+---
+frame: 3 rows × 1 variable
+
+      id
+  1    1
+  2    2
+  3    3
+note: data/dos.sav read as SPSS: 3 rows × 3 variables. The file carries labels for 1 variable, value labels for 1 variable and 1 category (line 1)
+
+import("data/ebcdic.sav")
+---
+error[Z0612]: `data/ebcdic.sav` is an SPSS file written in EBCDIC, which `import` does not read
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/ebcdic.sav")
+  | ^^^^^^ a system file of a kind that is not read
+  |
+  = help: write the file again from the program that made it, as a system file of today or as delimited text, and import that
+
+import("data/cut.sav")
+---
+error[Z0612]: `data/cut.sav` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cut.sav")
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the file ends inside the header
+
+import("data/cut_data.sav")
+---
+error[Z0612]: `data/cut_data.sav` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cut_data.sav")
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the file ends inside the data
+
+import("data/no_record.sav")
+---
+error[Z0612]: `data/no_record.sav` is not a whole SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/no_record.sav")
+  | ^^^^^^ the file is damaged, cut short, or not an SPSS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SPSS reader says: the dictionary holds a record of a kind there is not, 5
+
+import("data/not_utf8.sav")
+---
+error[Z0608]: row 2 of `name` in `data/not_utf8.sav` cannot be decoded as UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/not_utf8.sav")
+  | ^^^^^^ bytes the encoding does not have
+  |
+  = help: the file says its text is UTF-8 and holds bytes that are not. Name the encoding they are in, as in `encoding: "windows-1252"`
+
+import("data/czech.sav", encoding: "utf-8")
+---
+error[Z0608]: the label of `name` in `data/czech.sav` cannot be decoded as UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/czech.sav", encoding: "utf-8")
+  | ^^^^^^ bytes the encoding does not have
+  |
+  = help: name the encoding the file was written in. Without `encoding:` an SPSS file is read in the encoding it names, and as Windows-1252 where it names none
+
+import("data/cyrillic.sav", encoding: "shift_jis")
+---
+error[Z0608]: the label of `NAME` in `data/cyrillic.sav` cannot be decoded as Shift_JIS
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cyrillic.sav", encoding: "shift_jis")
+  | ^^^^^^ bytes the encoding does not have
+  |
+  = help: name the encoding the file was written in. Without `encoding:` an SPSS file is read in the encoding it names, and as Windows-1252 where it names none
+
+import("data/twice.sav")
+---
+error[Z0605]: `data/twice.sav` has two variables called `name`
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/twice.sav")
+  | ^^^^^^ column names must be distinct
+  |
+  = help: rename one of them in the program that made the file
+
+import("data/text.sav")
+---
+error[Z0612]: `data/text.sav` is not an SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/text.sav")
+  | ^^^^^^ it does not begin as an SPSS system file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`
+
+import("data/nothing.sav")
+---
+error[Z0612]: `data/nothing.sav` is an empty file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/nothing.sav")
+  | ^^^^^^ a file of no bytes
+  |
+  = help: write the file again from the program that made it
+
+import("data/built.sav", sheet: 1)
+---
+error[Z0401]: `sheet:` does not apply to an SPSS file
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/built.sav", sheet: 1)
+  |                                 ^ an option for Excel and OpenDocument
+  |
+  = help: leave `sheet:` out. It chooses the cells of a workbook, and an SPSS file has no sheets
+
+import("data/built.sav", na_values: ["x"])
+---
+error[Z0401]: `na_values:` does not apply to an SPSS file
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/built.sav", na_values: ["x"])
+  |                                     ^^^^^ not applied to SPSS files
+  |
+  = help: leave `na_values:` out. SPSS files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+import("data/built.sav", types: {id: Float})
+---
+error[Z0401]: `types:` does not apply to an SPSS file
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/built.sav", types: {id: Float})
+  |                                 ^^^^^^^^^^^ not applied to SPSS files
+  |
+  = help: leave `types:` out. SPSS files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+import("data/built.sav", columns: [id])
+---
+error[Z0401]: `columns:` does not apply to an SPSS file
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/built.sav", columns: [id])
+  |                                   ^^^^ an option for Parquet and Arrow
+  |
+  = help: leave `columns:` out, and keep the columns wanted with `select`. An SPSS file is read whole

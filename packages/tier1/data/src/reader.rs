@@ -293,7 +293,9 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
     if zeff_columns::dta_read::begins_tagged(bytes) || zeff_columns::dta_read::begins_fixed(bytes) {
         return of("dta");
     }
-    if bytes.starts_with(b"$FL2@(#)") || bytes.starts_with(b"$FL3@(#)") {
+    // An SPSS system file: the mark of its header, `$FL2`, or `$FL3` for one packed by zlib,
+    // and the first of the words that follow in every file.
+    if zeff_columns::sav_read::begins(bytes) && bytes[4..].starts_with(b"@(#)") {
         return of("sav");
     }
     if bytes.len() >= 32
@@ -610,6 +612,7 @@ pub fn readers() -> &'static [&'static dyn Reader] {
         &crate::arrow::ArrowFile,
         &crate::stata_read::StataFile,
         &crate::json::JsonFile,
+        &crate::spss_read::SpssFile,
     ]
 }
 
@@ -1152,13 +1155,26 @@ mod tests {
         assert_eq!(chosen("data/w.xlsx", None, workbook), Ok("xlsx"));
         assert_eq!(chosen("data/w.csv", Some("stata"), text), Ok("dta"));
         assert_eq!(chosen("data/w.dta", None, old_stata), Ok("dta"));
+        let system_file = b"$FL2@(#) IBM SPSS STATISTICS";
+        assert_eq!(chosen("data/w.csv", Some("spss"), text), Ok("sav"));
+        assert_eq!(chosen("data/w.sav", None, system_file), Ok("sav"));
+        assert_eq!(chosen("data/w.zsav", None, b"$FL3@(#) IBM SPSS"), Ok("sav"));
+        assert_eq!(chosen("data/w", None, system_file), Ok("sav"));
         assert_eq!(
-            chosen("data/w.csv", Some("spss"), text),
-            Err(Refused::NotYet { format: spss })
+            chosen("data/w.csv", None, system_file),
+            Err(Refused::IsAnother {
+                found: Kind::Format(spss),
+                chosen: delimited
+            })
+        );
+        let sas = format("sas7bdat").unwrap();
+        assert_eq!(
+            chosen("data/w.csv", Some("sas"), text),
+            Err(Refused::NotYet { format: sas })
         );
         assert_eq!(
-            chosen("data/w.sav", None, b"$FL2@(#) IBM SPSS STATISTICS"),
-            Err(Refused::NotYet { format: spss })
+            chosen("data/w.xpt", None, text),
+            Err(Refused::NotYet { format: sas })
         );
         // An extension that says nothing: the bytes choose.
         assert_eq!(chosen("data/w", None, workbook), Ok("xlsx"));
@@ -1259,6 +1275,7 @@ mod tests {
         assert!(reader_of(format("xlsx").unwrap()).is_some());
         assert!(reader_of(format("ods").unwrap()).is_some());
         assert!(reader_of(format("dta").unwrap()).is_some());
-        assert!(reader_of(format("sav").unwrap()).is_none());
+        assert!(reader_of(format("sav").unwrap()).is_some());
+        assert!(reader_of(format("sas7bdat").unwrap()).is_none());
     }
 }

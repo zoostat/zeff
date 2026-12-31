@@ -31,13 +31,13 @@ error[Z0612]: `data/wages.csv` is an Excel workbook, not a Stata file
   = help: read it with `format: "xlsx"`, or give the file the extension `.xlsx`
 ----
 > import("data/text.sav")
-error[Z0612]: `import` reads SPSS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata and JSON
- --> scripts/main.zeff:1:8
+error[Z0612]: `data/text.sav` is not an SPSS file
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/text.sav")
-  |        ^^^^^^^^^^^^^^^ SPSS is not read yet
+  | ^^^^^^ it does not begin as an SPSS system file does
   |
-  = help: save it as CSV from the program that made it, and import that
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`
 ----
 > import("data/text.sav", format: "exel")
 error[Z0401]: `format: "exel"` is not a format `import` knows
@@ -94,4 +94,22 @@ error[Z0612]: `data/sleep.dta` is a Stata file, not an SPSS file
   |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
   |
   = help: read it with `format: "dta"`, or give the file the extension `.dta`
+----
+> import("data/text.xpt")
+error[Z0612]: `import` reads SAS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON and SPSS
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.xpt")
+  |        ^^^^^^^^^^^^^^^ SAS is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
+----
+> import("data/text.sav", format: "sas")
+error[Z0612]: `import` reads SAS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON and SPSS
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/text.sav", format: "sas")
+  |                                 ^^^^^ SAS is not read yet
+  |
+  = help: save it as CSV from the program that made it, and import that
 ----

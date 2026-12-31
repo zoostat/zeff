@@ -181,6 +181,7 @@ fn the_check_refuses_a_file_no_reader_reads() {
         b"PK\x03\x04\x14\0\0\0\x08\0[Content_Types].xml\xAB\xCDxl/workbook.xml",
     );
     fs.add_file("/p/data/text.sav", "id,wage\n1,23.5\n2,19\n");
+    fs.add_file("/p/data/text.xpt", "id,wage\n1,23.5\n2,19\n");
     fs.add_file("/p/data/tabs.txt", "id\twage\n1\t23.5\n2\t19\n");
     fs.add_file(
         "/p/data/sleep.dta",
@@ -201,6 +202,9 @@ fn the_check_refuses_a_file_no_reader_reads() {
         "import(\"data/sleep.dta\").mean(extr)\n",
         "import(\"data/sleep.dta\", format: \"stata\").mean(extra)\n",
         "import(\"data/sleep.dta\", format: \"spss\")\n",
+        // A format with no reader yet, by the extension and by `format:`.
+        "import(\"data/text.xpt\")\n",
+        "import(\"data/text.sav\", format: \"sas\")\n",
     ];
     let mut all = String::new();
     for script in scripts {
@@ -446,6 +450,10 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
         reference("exports/sample.parquet"),
     );
     fs.add_file("/p/data/lines.jsonl", reference("json/lines.jsonl"));
+    fs.add_file("/p/data/built.sav", reference("sav/built_codes.sav"));
+    fs.add_file("/p/data/built.zsav", reference("sav/built_zlib_msf.zsav"));
+    fs.add_file("/p/data/czech.sav", reference("sav/built_cp1250.sav"));
+    fs.add_file("/p/data/notes.sav", reference("sav/built_notes.sav"));
     fs.add_file("/p/data/several.zip", reference("packed/several.zip"));
     fs.add_file("/p/data/people.csv.gz", reference("packed/people.csv.gz"));
     fs.add_file("/p/data/people.fwf", reference("fwf/people.fwf"));
@@ -475,6 +483,26 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
             "",
         ),
         ("import(\"zeff:sleep.dta\")", "extr", "extra"),
+        // An SPSS file, by its extension, by `format:` and with each option it takes.
+        ("import(\"data/built.sav\")", "incom", "income"),
+        ("import(\"data/built.zsav\")", "quartr", "quarter"),
+        (
+            "import(\"data/built.zsav\", format: \"spss\")",
+            "long_txt",
+            "long_text",
+        ),
+        (
+            "import(\"data/czech.sav\", encoding: \"windows-1250\")",
+            "knd",
+            "kind",
+        ),
+        ("import(\"data/notes.sav\")", "CaseWeigt", "CaseWeight"),
+        ("import(\"data/notes.sav\", names: snake)", "rnk1", "rank1"),
+        (
+            "import(\"data/notes.sav\", names: snake)",
+            "case_weigt",
+            "case_weight",
+        ),
         (
             "import(\"zeff:sleep.json\", records: \"rows\")",
             "extr",

@@ -993,6 +993,16 @@ fn a_file_that_is_not_as_the_format_lays_it_out_is_refused() {
         refused(&with(188, &[4, 0, 0, 0])),
         SavError::Damaged(_)
     ));
+    // A range of missing values has two ends, with one value beside them or none: a count
+    // of -1 would be a range of one end (step 8b, found by the fuzzing).
+    for count in [-1_i32, -4] {
+        assert_eq!(
+            refused(&with(188, &count.to_le_bytes())),
+            SavError::Damaged(format!(
+                "a variable declares its missing values in a way there is not, {count}"
+            ))
+        );
+    }
     // The header says six cases and the data hold five.
     assert_eq!(refused(&sink(false, 1, 6, 0)), SavError::Cut("the data"));
     assert_eq!(refused(&sink(false, 0, 6, 0)), SavError::Cut("the data"));
@@ -1588,6 +1598,25 @@ fn wholes() -> Vec<Vec<u8>> {
         kept("haven_codes.sav"),
         kept("haven_zlib.zsav"),
     ]
+}
+
+/// The file the fuzzing of the reader kept on 31 December 2026 (release 0.12.0, step 8b), as
+/// the fuzzer left it with the first byte, the target's own, taken off: a variable declares
+/// a range of missing values with one end, and the reader stopped where it took the second.
+/// The fuzzer made it from the files of the reference folder, and it holds no data of
+/// anyone's.
+#[test]
+fn the_file_the_fuzzing_kept_is_refused() {
+    let path = format!(
+        "{}/tests/damaged/local_2026_12_31_f.sav",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let file = std::fs::read(&path).unwrap_or_else(|error| panic!("{path}: {error}"));
+    let said = SavError::Damaged(
+        "a variable declares its missing values in a way there is not, -1".to_owned(),
+    );
+    assert_eq!(refused(&file), said);
+    assert_eq!(sav_read::schema(&file, None).unwrap_err(), said);
 }
 
 /// A file cut short at any byte is refused, and never stops the reader.

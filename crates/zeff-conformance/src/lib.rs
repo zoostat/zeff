@@ -2871,6 +2871,96 @@ fn stata_cases() -> Vec<Line> {
     lines
 }
 
+/// SPSS files read (release 0.12.0, step 8b; Language Reference, sections 4.3 and 6.1): files
+/// laid out byte by byte with either order of bytes and in each of the three packings, in
+/// UTF-8 and in two code pages, and files R's `haven` wrote, each saved as an Arrow file, whose
+/// bytes hold every value, type, label, level and missing code read. The notes of each import
+/// are in the standard error. The four targets prove the bytes identical, which holds the
+/// reading of each number, the decoding of the text and the unpacking by zlib to one form.
+fn spss_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/x/zeff.toml",
+        format!(
+            "[project]\nname = \"x\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    let project = match Project::open(&fs, Path::new("/x")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("spss/read", "the project did not open")],
+    };
+    let given: [(&str, &[u8]); 9] = [
+        (
+            "built_codes.sav",
+            include_bytes!("../../../tests/reference/sav/built_codes.sav"),
+        ),
+        (
+            "built_plain_msf.sav",
+            include_bytes!("../../../tests/reference/sav/built_plain_msf.sav"),
+        ),
+        (
+            "built_zlib.zsav",
+            include_bytes!("../../../tests/reference/sav/built_zlib.zsav"),
+        ),
+        (
+            "built_zlib_msf.zsav",
+            include_bytes!("../../../tests/reference/sav/built_zlib_msf.zsav"),
+        ),
+        (
+            "built_1251_name.sav",
+            include_bytes!("../../../tests/reference/sav/built_1251_name.sav"),
+        ),
+        (
+            "built_cp1250.sav",
+            include_bytes!("../../../tests/reference/sav/built_cp1250.sav"),
+        ),
+        (
+            "built_notes.sav",
+            include_bytes!("../../../tests/reference/sav/built_notes.sav"),
+        ),
+        (
+            "haven_codes.sav",
+            include_bytes!("../../../tests/reference/r/sav_files/haven_codes.sav"),
+        ),
+        (
+            "haven_zlib.zsav",
+            include_bytes!("../../../tests/reference/r/sav_files/haven_zlib.zsav"),
+        ),
+    ];
+    let mut read = String::new();
+    for (name, contents) in given {
+        fs.add_file(format!("/x/data/{name}"), contents);
+        let stem = name.split('.').next().unwrap_or(name);
+        read.push_str(&format!("import(\"data/{name}\").save(\"{stem}.arrow\")\n"));
+    }
+    read.push_str(
+        "import(\"data/built_cp1250.sav\", encoding: \"windows-1250\").save(\"cp1250_named.arrow\")\n",
+    );
+    read.push_str("import(\"data/built_notes.sav\", names: snake).save(\"notes_snake.arrow\")\n");
+    let back = run_script(&fs, &project, "scripts/main.zeff", &read);
+    let file = |name: &str| {
+        zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{name}")))
+            .unwrap_or_else(|_| b"(not written)".to_vec())
+    };
+    let mut lines = vec![
+        text("spss/read/stdout", &back.output.stdout),
+        text("spss/read/stderr", &back.output.stderr),
+    ];
+    for line in read.lines() {
+        if let Some(name) = line
+            .rsplit_once("save(\"")
+            .and_then(|(_, rest)| rest.strip_suffix("\")"))
+        {
+            lines.push(bytes(&format!("spss/read/{name}"), &file(name)));
+        }
+    }
+    lines
+}
+
 /// Excel workbooks written (release 0.11.0, step 21; Language Reference, section 6.1,
 /// "Saving"): a frame of every computable type with the values a workbook holds otherwise
 /// (an infinity, a day before 1900, a datetime with microseconds), the same with its codes, the
@@ -5577,6 +5667,7 @@ fn all_cases_before_the_suite() -> Vec<Line> {
     lines.extend(excel_cases());
     lines.extend(stata_cases());
     lines.extend(json_cases());
+    lines.extend(spss_cases());
     lines.extend(fixed_cases());
     lines.extend(packed_cases());
     lines.extend(result_cases());
