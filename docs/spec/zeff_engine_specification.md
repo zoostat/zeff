@@ -825,7 +825,7 @@ Zeff ships a language server (`zeff lsp`, the Language Server Protocol), a forma
 
 | Feature | Behaviour |
 | --- | --- |
-| Completion | After `wages.`: every method valid for a Frame; inside a call: argument names, then for a fixed-list argument its allowed values, and for a `Var` or `Terms` argument the frame's variables with their types, taken from the cached schemas |
+| Completion | After `wages.`: every method valid for a Frame; after a name the script binds only further down, the methods of the type it is bound to at its first binding below the line (the checker still underlines the name); after a value the checker has no type for, nothing, since the underline already says why; inside a call: argument names, then for a fixed-list argument its allowed values, and for a `Var` or `Terms` argument the frame's variables with their types, taken from the cached schemas. Names are matched by their beginning first, then by the starts of their words in turn (`ft` finds `fisher_test`, `dn` finds `dist.normal`), capitals and small letters told apart. A name is not offered inside the value its own `let` binds it to; an earlier binding of the name in reach is |
 | Signature help | The function's usage line and the current argument's help while typing |
 | Hover | A function's help page (section 9.1), a binding's type and size, a variable's type and missing count |
 | Live diagnostics | The checks of section 11 of the Language Reference run as you type, with the same codes and suggestions, before anything runs; steps checked only at run time are marked |

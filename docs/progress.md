@@ -146,3 +146,13 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 
 **Next.** Step 4b, `[engine]` (model 1 · high): completion after a dot (#299).
 
+## 31 December 2026, release 0.12.0, step 4b: completion after a dot
+
+**Done.** The four points of #299: a name bound only further down is offered the methods of its type there; a value of no type is offered nothing; names are matched by their beginning and then by the starts of their words (`ft` brings `fisher_test`); a name is not offered inside its own `let`. Section 12's row on completion says so.
+
+**Green.** The routine. The fuzz targets of the parser, the checker and the language server were started for three hours each; the step is ticked when they end clean.
+
+**For the owner.** Nothing.
+
+**Next.** Step 5, `[engine]` (model 1 · high), once the fuzzing of step 4b has ended.
+

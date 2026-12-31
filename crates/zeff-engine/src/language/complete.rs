@@ -224,6 +224,43 @@ impl Doc<'_> {
         self.check_cut(keep)
     }
 
+    /// The type of a name at its first binding below a byte, where the script binds it only
+    /// further down (open decision #299, question 1): by a check of the document without
+    /// the line the byte is on, which is the line being written. `None` where the rest does
+    /// not read, the name is bound nowhere below, or the checker has no type for it there.
+    pub(crate) fn bound_below(&self, at: usize, name: &str) -> Option<Ty> {
+        let line_start = self.text[..at].rfind('\n').map_or(0, |i| i + 1);
+        let line_end = self.text[at..]
+            .find('\n')
+            .map_or(self.text.len(), |i| at + i);
+        let without = format!("{}{}", &self.text[..line_start], &self.text[line_end..]);
+        if zeff_syntax::parse("document.zeff", &without)
+            .diagnostics
+            .has_errors()
+        {
+            return None;
+        }
+        let check = self.check_as(&without)?;
+        let mut bound: Vec<BindingId> = Vec::new();
+        walk(
+            &check.checked.program,
+            &check.name,
+            check.of_script(),
+            &mut |found| {
+                if let Found::Binding(id) = found {
+                    bound.push(id);
+                }
+            },
+        );
+        bound
+            .into_iter()
+            .filter_map(|id| check.checked.program.bindings.get(id))
+            .filter(|binding| binding.name == name && binding.span.start >= line_start)
+            .min_by_key(|binding| binding.span.start)
+            .map(|binding| binding.ty.clone())
+            .filter(|ty| *ty != Ty::Unknown)
+    }
+
     /// Check the document cut at a byte, with what closes the brackets it leaves open:
     /// enough to type whatever stands before the cut, since nothing after a place changes
     /// the type of what stands before it.
@@ -506,14 +543,17 @@ fn engine_function(f: &zeff_registry::Registered, label: &str) -> Completion {
 /// What may follow a dot after a value of a type: the fields of a record, then every function
 /// whose first parameter takes the value (section 3.1, "Methods": `x.f(a)` is `f(x, a)`),
 /// those registered in the method form first. A value the checker could not type is offered
-/// every function that takes a first argument.
+/// nothing: every function that takes a first argument would stand there, a plot's among a
+/// frame's, and the underline under the value already says why (open decision #299,
+/// question 2).
 fn after_a_value(
     registry: &Registry,
     project: &[&zeff_ir::Function],
     ty: Option<&Ty>,
 ) -> Vec<Completion> {
-    let unknown = Ty::Unknown;
-    let value = ty.unwrap_or(&unknown);
+    let Some(value) = ty.filter(|ty| **ty != Ty::Unknown) else {
+        return Vec::new();
+    };
     let mut items = Vec::new();
     if let Ty::Record(fields) = value {
         for (name, ty) in fields {
@@ -551,12 +591,16 @@ fn after_a_value(
 /// The names bound in the document that are in reach at a byte: bound before it, in every
 /// block, loop and function that holds them also holding the byte; inside a function written
 /// with a name, only what the function binds. The nearest first, and of two of one name only
-/// the nearer.
+/// the nearer. A name is not in reach inside the value its own `let` binds it to, since a
+/// binding does not see itself: there an earlier binding of the name is the one in reach,
+/// where there is one (open decision #299, point b).
 pub(crate) fn reach(check: &Check, at: usize) -> Vec<BindingId> {
     let program = &check.checked.program;
     let mut scopes: Vec<Span> = Vec::new();
     let mut closed: Vec<Span> = Vec::new();
     let mut bound: Vec<BindingId> = Vec::new();
+    // The bindings whose own value the byte stands in, or ends.
+    let mut being_bound: Vec<BindingId> = Vec::new();
     walk(
         program,
         &check.name,
@@ -570,6 +614,11 @@ pub(crate) fn reach(check: &Check, at: usize) -> Vec<BindingId> {
                 }
             }
             Found::Binding(id) => bound.push(id),
+            Found::Value { binding, span } => {
+                if span.start <= at && at <= span.end {
+                    being_bound.push(binding);
+                }
+            }
             Found::Expr(_) => {}
         },
     );
@@ -579,6 +628,7 @@ pub(crate) fn reach(check: &Check, at: usize) -> Vec<BindingId> {
     let inside = closed.iter().copied().find(|f| holds(*f, here));
     let mut reach: Vec<(BindingId, &zeff_ir::Binding)> = bound
         .into_iter()
+        .filter(|id| !being_bound.contains(id))
         .filter_map(|id| program.bindings.get(id).map(|b| (id, b)))
         .filter(|(_, b)| b.span.end <= at)
         .filter(|(_, b)| scopes.iter().all(|s| !holds(*s, b.span) || holds(*s, here)))
@@ -777,10 +827,19 @@ pub fn completions(
         }
         let end = value.len();
         let checked = doc.typed_to(end, &text[word_end..]);
+        // `x.dist.` is a field or a method of `x`, not the namespace, and no name by itself.
+        let after_a_dot = value[..value.len() - last.len()].ends_with('.');
         let ty = checked
             .as_ref()
             .and_then(|check| type_ending_at(check, end))
-            .or_else(|| doc.value_at(end).map(|(ty, _)| ty));
+            .or_else(|| doc.value_at(end).map(|(ty, _)| ty))
+            // A name the script binds only further down: the type it is bound to there
+            // (open decision #299, question 1). The checker still underlines the name.
+            .or_else(|| {
+                (!after_a_dot && !last.is_empty())
+                    .then(|| doc.bound_below(cursor, last))
+                    .flatten()
+            });
         // A namespace of the engine's functions, `dist.`, where no value of that name is
         // meant: the functions written with it.
         let namespace = format!("{last}.");
@@ -790,8 +849,6 @@ pub fn completions(
             .filter(|f| !last.is_empty() && f.spec.name.starts_with(&namespace))
             .map(|f| engine_function(f, &f.spec.name[namespace.len()..]))
             .collect();
-        // `x.dist.` is a field or a method of `x`, not the namespace.
-        let after_a_dot = value[..value.len() - last.len()].ends_with('.');
         if ty.is_none() && !of_namespace.is_empty() && !after_a_dot {
             let mut items = of_namespace;
             items.sort_by(|a, b| a.label.cmp(&b.label));
@@ -860,11 +917,62 @@ pub fn completions(
         }
         items
     };
+    // The names that begin with what was typed, in their order; then those whose words begin
+    // with its pieces in turn, in their order (open decision #299, point a).
+    let mut begins: Vec<Completion> = Vec::new();
+    let mut by_words: Vec<Completion> = Vec::new();
+    for item in items {
+        match found_by(&item.label, typed) {
+            Some(FoundBy::Beginning) => begins.push(item),
+            Some(FoundBy::Words) => by_words.push(item),
+            None => {}
+        }
+    }
+    begins.extend(by_words);
     Completions {
         replace,
-        items: items
-            .into_iter()
-            .filter(|item| item.label.starts_with(typed))
-            .collect(),
+        items: begins,
     }
+}
+
+/// How a name is found by what was typed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FoundBy {
+    /// The name begins with it.
+    Beginning,
+    /// The words of the name begin with its pieces in turn.
+    Words,
+}
+
+/// How a name is found by what was typed, capitals and small letters told apart as the
+/// language tells them: where it begins with it; or where its words, the parts between `_`
+/// and `.`, begin with its pieces in turn, each word from the first taking at least a letter
+/// (`ft` and `fite` find `fisher_test`, `dn` finds `dist.normal`). Not by letters from the
+/// middle of a word, nor by words out of turn. `None` where it is not found.
+pub fn found_by(name: &str, typed: &str) -> Option<FoundBy> {
+    if name.starts_with(typed) {
+        return Some(FoundBy::Beginning);
+    }
+    let words: Vec<&str> = name
+        .split(['_', '.'])
+        .filter(|word| !word.is_empty())
+        .collect();
+    if words.len() < 2 {
+        return None;
+    }
+    // Whether `typed` from a byte on is taken up by the words from `word` on.
+    fn fits(words: &[&str], word: usize, typed: &str) -> bool {
+        if typed.is_empty() {
+            return true;
+        }
+        let Some(here) = words.get(word) else {
+            return false;
+        };
+        typed
+            .char_indices()
+            .map(|(at, c)| at + c.len_utf8())
+            .take_while(|size| here.starts_with(&typed[..*size]))
+            .any(|size| fits(words, word + 1, &typed[size..]))
+    }
+    fits(&words, 0, typed).then_some(FoundBy::Words)
 }

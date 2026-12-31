@@ -2769,3 +2769,7 @@ The word `features` joins the words reserved for later use, for the block that p
 ## 31 December 2026 — zeff_open_decisions.md: #353 and #470 built
 
 The index rows of #353 and #470 gain what step 4a of 0.12.0 built: the word `features` reserved, and Python's `and`, `or` and `not` answered by Z0315. The specification has no text on the three words (#470 asked for none); the page of Z0315 names them.
+
+## 31 December 2026 — zeff_engine_specification.md, section 12: what completion offers after a dot, and how names are matched
+
+The row "Completion" of the table of the language server gains what #299 decided and step 4b of 0.12.0 built: what follows a dot after a name the script binds only further down and after a value of no type, that names are matched by their beginning and then by the starts of their words, and that a name is not offered inside its own `let`. The row said nothing of any of the four. The index row and the section of #299 in zeff_open_decisions.md gain that it is built.

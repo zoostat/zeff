@@ -134,3 +134,10 @@
 "x1..x9"
 ".describe()"
 ".summary(["
+# The word reserved at 0.12.0, and Python's word operators, which the parser and the checker
+# answer where they stand as operators (open decisions #353 and #470).
+"features {"
+" and "
+" or "
+"not "
+"not("

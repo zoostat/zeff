@@ -24,7 +24,9 @@ pub mod indent;
 pub mod outline;
 pub mod signature;
 
-pub use complete::{Completion, CompletionKind, Completions, VariableFacts, completions};
+pub use complete::{
+    Completion, CompletionKind, Completions, FoundBy, VariableFacts, completions, found_by,
+};
 pub use formatting::{NotFormatted, TextEdit, applied, formatting};
 pub use hover::{BindingFacts, Hover, HoverKind, hover};
 pub use indent::{indent_as_typed, on_type_formatting};

@@ -12659,3 +12659,23 @@ All three carry one help line, "Zeff writes `&&` for and, `||` for or, and `!` f
 
 **Reason.** Release 0.12.0, step 4 (4a); open decisions #353 and #470; Language Reference, sections 3.1, 3.3, 3.4 and 3.6.
 
+## 31 December 2026: release 0.12.0, step 4b, completion after a dot (#299)
+
+**A name the script binds only further down.** *Choice:* where the checker has no type for a bare name before a dot, the server checks the document without the line being written and takes the type of the first binding of that name at or below that line. `wages.s` typed above `let wages = dataset(wages)` is then offered a frame's `sample` to `summary`, the very list the place at the script's end is offered, and a test holds the two equal. Where the rest of the script does not read without the line (a statement over several lines), nothing is offered. *Rejected:* asking at the script's end, as Zemp Lite 0.3.2 does, which takes the last binding of a name bound twice where #299 asks for the first.
+
+**A value of no type.** Nothing is offered after its dot, in place of every function that takes a first argument (251 names in the corpus's case `nothing.`). A value the checker does type is unchanged: `nothing.where(x > 1).` is a frame, because `where` gives one whatever it was called on. A namespace of the engine's functions, `dist.`, is no value and keeps its functions.
+
+**Matching.** By the beginning first, then by the starts of the words of a name in turn, the words being the parts between `_` and `.`: each word from the first takes at least a letter, none is passed over, and capitals are told from small letters. This is the rule Zemp Lite wrote for #262 (`found` in its `src/editor/complete.ts`), tried on the same cases: `ft` and `fite` find `fisher_test`, `dn` finds `dist.normal`, `test`, `tf` and `ftx` do not find `fisher_test`, `sm` does not find `summary`. The server's answer lists the names found by their beginning before those found by their words. The function is public (`zeff_engine::language::found_by`).
+
+**A name inside its own `let`.** The walk over a checked script now tells of the value each `let` binds (`Found::Value`), and a name is not in reach at a place inside that value. An earlier binding of the name, where one is in reach, is then the one offered, with its type. Hover reads the same list, so a name hovered inside its own `let` now shows the earlier binding, which is the one the engine would read.
+
+**The stored lists of completions.** Two cases of the corpus changed and each is one of the four points: `nothing.` (251 offered, now none), `let y = tw` (now also `to_wide`, after `twice`), and `z` and `y` no longer offered inside `let z = dist.normal(` and `let y = clean::twice(`.
+
+**For the Zemp Lite session, at its move to Zeff 0.12.0.** It may drop its second request at the script's end for a name bound further down, and its own matching, asking the server with the word as typed; the order of the answer is the beginning first, then the words.
+
+**The fuzzing.** The fuzzer's word list gains `features {` and the three words of Python. The parser's, the checker's and the language server's targets were started for three hours each on this machine, at low priority, on the sources of this step; what they found is recorded in `docs/progress.md` when they end, and the step is ticked then.
+
+**No new dependency.**
+
+**Reason.** Release 0.12.0, step 4 (4b); open decision #299; Engine Specification, section 12.
+

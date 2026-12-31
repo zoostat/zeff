@@ -1192,3 +1192,157 @@ fn the_counts_and_labels_of_a_shipped_dataset_are_those_of_its_data() {
         }
     }
 }
+
+/// A name the script binds only further down (release 0.12.0, step 4b; open decision #299,
+/// question 1): after its dot, the methods of the type it is bound to there, which is what
+/// the place at the script's end is offered. Before: every function that takes a first
+/// argument, a plot's `scale` and `step` among a frame's `sample` and `summary`.
+#[test]
+fn a_name_bound_further_down_is_offered_the_methods_of_its_type_there() {
+    let fs = project();
+    let above = at_cursor(
+        &fs,
+        MAIN,
+        "wages.s|\nlet wages = dataset(wages).where(year == 2019)\nwages.n_rows()\n",
+    );
+    let below = at_cursor(
+        &fs,
+        MAIN,
+        "let wages = dataset(wages).where(year == 2019)\nwages.n_rows()\nwages.s|\n",
+    );
+    assert_eq!(labels(&above), labels(&below));
+    let names = labels(&above);
+    for method in ["sample", "select", "sort", "summary", "save"] {
+        assert!(names.contains(&method), "{method} is not offered");
+    }
+    for other in ["scale", "scale_x", "scale_y", "step", "sqrt", "std_errors"] {
+        assert!(!names.contains(&other), "{other} is offered");
+    }
+    // With no letter typed, and on a line between two statements.
+    let between = at_cursor(
+        &fs,
+        MAIN,
+        "let n = 3\nfit.|\nlet fit = dataset(wages).reg(wage ~ educ)\n",
+    );
+    let of_a_fit = at_cursor(
+        &fs,
+        MAIN,
+        "let fit = dataset(wages).reg(wage ~ educ)\nfit.|\n",
+    );
+    assert_eq!(labels(&between), labels(&of_a_fit));
+    assert!(labels(&between).contains(&"coef") && !labels(&between).contains(&"where"));
+    // Of two bindings below, the first; a binding above is the one in reach, as before.
+    let first = at_cursor(
+        &fs,
+        MAIN,
+        "x.|\nlet x = dataset(wages)\nlet x = x.reg(wage ~ educ)\n",
+    );
+    assert!(labels(&first).contains(&"where") && !labels(&first).contains(&"coef"));
+    let bound_above = at_cursor(&fs, MAIN, "let x = 2.5\nx.|\nlet x = dataset(wages)\n");
+    assert!(labels(&bound_above).contains(&"sqrt") && !labels(&bound_above).contains(&"where"));
+}
+
+/// A value the checker has no type for is offered nothing after its dot (question 2 of
+/// #299): a name bound nowhere, and a method of such a name. A namespace of the engine's
+/// functions is no value and keeps its functions.
+#[test]
+fn a_value_of_no_type_is_offered_nothing_after_its_dot() {
+    let fs = project();
+    for marked in ["nothing.|\n", "nothing.s|\n", "nothing.|\nlet other = 1\n"] {
+        let found = at_cursor(&fs, MAIN, marked);
+        assert_eq!(labels(&found), Vec::<&str>::new(), "{marked}");
+    }
+    // What a function gives has the type the function gives, whatever it was called on.
+    let typed = at_cursor(&fs, MAIN, "nothing.where(x > 1).|\n");
+    assert!(labels(&typed).contains(&"where") && !labels(&typed).contains(&"scale"));
+    let namespace = at_cursor(&fs, MAIN, "dist.n|\n");
+    assert!(labels(&namespace).contains(&"normal"));
+}
+
+/// Names are matched by their beginning first, then by the starts of their words (point a of
+/// #299, and the rule of #262): `ft` brings `fisher_test`.
+#[test]
+fn a_name_is_found_by_the_starts_of_its_words() {
+    use zeff_engine::language::{FoundBy, found_by};
+    assert_eq!(found_by("fisher_test", ""), Some(FoundBy::Beginning));
+    assert_eq!(found_by("fisher_test", "fi"), Some(FoundBy::Beginning));
+    assert_eq!(found_by("reg", "reg"), Some(FoundBy::Beginning));
+    assert_eq!(found_by("fisher_test", "ft"), Some(FoundBy::Words));
+    assert_eq!(found_by("shapiro_test", "st"), Some(FoundBy::Words));
+    assert_eq!(found_by("fisher_test", "fite"), Some(FoundBy::Words));
+    assert_eq!(found_by("n_rows", "nr"), Some(FoundBy::Words));
+    assert_eq!(found_by("dist.normal", "dn"), Some(FoundBy::Words));
+    assert_eq!(found_by("to_long", "tol"), Some(FoundBy::Words));
+    // Not by letters from the middle of a word, by words out of turn, past the last word,
+    // or by a word passed over.
+    for (name, typed) in [
+        ("fisher_test", "test"),
+        ("fisher_test", "tf"),
+        ("summary", "sm"),
+        ("fisher_test", "ftx"),
+        ("std_errors", "se_"),
+        ("weighted_t_test", "wtt_"),
+        ("chi2_test", "ct2"),
+    ] {
+        assert_eq!(found_by(name, typed), None, "{name} by {typed}");
+    }
+    assert_eq!(found_by("weighted_t_test", "wtt"), Some(FoundBy::Words));
+    // Capitals and small letters are told apart, as the language tells them.
+    assert_eq!(found_by("fisher_test", "FT"), None);
+    assert_eq!(found_by("Inf", "in"), None);
+
+    // In the server's answer: the names that begin with what was typed, then those found
+    // by their words, each group in its own order.
+    let fs = project();
+    let found = at_cursor(&fs, MAIN, "let d = dataset(wages)\nd.ft|\n");
+    assert_eq!(labels(&found), ["fisher_test"]);
+    let found = at_cursor(&fs, MAIN, "let d = dataset(wages)\nd.s|\n");
+    assert!(labels(&found).iter().all(|name| name.starts_with('s')));
+    let found = at_cursor(&fs, MAIN, "let d = dataset(wages)\nd.tl|\n");
+    assert_eq!(labels(&found), ["to_long"]);
+    let found = at_cursor(&fs, MAIN, "let d = dataset(wages)\nd.to|\n");
+    let names = labels(&found);
+    assert!(
+        names.contains(&"to_long") && names.contains(&"to_wide"),
+        "{names:?}"
+    );
+}
+
+/// A name is not offered inside the value its own `let` binds it to, since a binding does not
+/// see itself; where an earlier binding of the name is in reach, that one is offered, with
+/// its type (point b of #299).
+#[test]
+fn a_name_is_not_offered_inside_its_own_let() {
+    let fs = project();
+    let data = "let wages = dataset(wages)\n";
+    let found = at_cursor(&fs, MAIN, &format!("{data}let r = wages.where(|\n"));
+    let bindings = of_kind(&found, CompletionKind::Binding);
+    assert_eq!(bindings, ["wages"]);
+    // After its statement the name is in reach.
+    let found = at_cursor(
+        &fs,
+        MAIN,
+        &format!("{data}let r = wages.where(year > 2015)\nprint(|\n"),
+    );
+    assert_eq!(of_kind(&found, CompletionKind::Binding), ["r", "wages"]);
+    // An earlier binding of the name is the one offered inside the later `let`.
+    let found = at_cursor(
+        &fs,
+        MAIN,
+        &format!("{data}let r = 2.5\nlet r = wages.where(year > |\n"),
+    );
+    let r = found
+        .items
+        .iter()
+        .find(|item| item.kind == CompletionKind::Binding && item.label == "r")
+        .expect("the earlier `r`");
+    assert_eq!(r.detail, "Float");
+    assert_eq!(
+        found
+            .items
+            .iter()
+            .filter(|item| item.kind == CompletionKind::Binding && item.label == "r")
+            .count(),
+        1
+    );
+}

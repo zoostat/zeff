@@ -21,6 +21,12 @@ pub enum Found<'p> {
     },
     /// A name bound in this file: by a `let`, a `for` or a parameter.
     Binding(BindingId),
+    /// The value a `let` binds its name to, told after the binding: where it stands in the
+    /// text. Inside it the name is not yet bound, since a binding does not see itself.
+    Value {
+        binding: BindingId,
+        span: Span,
+    },
 }
 
 /// Walk the part of a program that one file wrote: the functions defined in `file`, and the
@@ -64,6 +70,10 @@ fn statement_walk<'p>(statement: &'p Statement, tell: &mut dyn FnMut(Found<'p>))
     match statement {
         Statement::Let { binding, value, .. } => {
             tell(Found::Binding(*binding));
+            tell(Found::Value {
+                binding: *binding,
+                span: value.span,
+            });
             expr_walk(value, tell);
         }
         Statement::Print { value, .. } | Statement::Expr { value, .. } => expr_walk(value, tell),
