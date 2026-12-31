@@ -49,6 +49,14 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   the engine does catch, and an Arrow file is not. No result is wrong. The browser's engine
   reads Arrow files through the readers' file from 0.12.0 (open decision #454). (Since 0.11.0,
   the release that reads Arrow files. Found by the new fuzz target.)
+- **A damaged footer of a Parquet file can keep the reader at work for seconds before the file
+  is refused.** Where the footer has a field the Parquet crate does not know, the crate passes
+  over it, and a list of truth values there takes no bytes, so a list that says it holds
+  2,147,483,647 of them is passed over one at a time with nothing to stop it. A damaged file of
+  496 bytes takes 5.5 seconds to be refused (Z0612), and each further such list in a footer adds
+  as much. No result is wrong and no memory is taken. The same damage in the head of a page is
+  refused at once from 0.12.0 (step 7a); the footer is step 7c of 0.12.0. (Since 0.11.0, the
+  release that reads Parquet files. Found by the fuzz target of the reader.)
 - **An estimator written as a project function is told its outcome twice.** Handed
   `union ~ educ + exper`, a function can fit the same terms on a working outcome with
   `with_outcome`, and cannot read which variable the outcome is, so its caller names it beside
@@ -864,6 +872,30 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   0.1.0.)
 
 ## Resolved at 0.12.0
+
+- **A damaged Parquet file could take two gigabytes of memory before it was refused.** The head
+  of each page of a Parquet file says how many bytes the page unpacks to, and the Parquet crate
+  made room for that many before it unpacked one. A damaged head can say up to 2,147,483,647
+  bytes, so a file of a few thousand bytes took some two gigabytes of memory, whatever
+  `--memory` or `memory` in `zeff.toml` allowed, and was then refused as damaged (Z0612). No
+  result was wrong, and on a computer with that much memory free the engine did not stop. From
+  0.12.0 a page that says it unpacks to more than its packing can give is refused before room
+  is made for it: at most 64 bytes for a byte of Snappy, 1,032 for a byte of gzip, 255 for a
+  byte of LZ4, and a block of 131,072 bytes for three bytes of zstd. A page packed with Brotli
+  that says more than 1,032 times its bytes is unpacked once and counted. A list of the footer
+  that says it holds more items than the footer has bytes is refused the same. So is a page
+  whose head holds a list that says it is longer than the rest of the file: one of
+  2,147,483,647 truth values kept the reader at work for seconds before (step 7a). (In 0.11.0,
+  the release that reads Parquet files. Found by the nightly fuzzing of the reader on 27, 29
+  and 30 December 2026.)
+
+- **An Arrow file of no rows whose schema has a list of a negative fixed size was read.** A
+  damaged schema can give a list, or bytes, of a fixed size a negative size. With rows in the
+  file the Arrow crate refuses it. A file with no rows was read as a table of no rows, and
+  `save` then wrote an Arrow file that `import` refused (Z0612). From 0.12.0 such a file is
+  refused as damaged, by `zeff check` and by the run alike (step 7a). No result was wrong. (In
+  0.11.0, the release that reads Arrow files. Found by the nightly fuzzing of the reader on 29
+  December 2026.)
 
 - **An Int joined with a Float in a list, an `if` or a `case` stayed an Int.** `[3000000, 2.5]`
   was a `List<Float>` to the checker and its first item an Int to the engine, so

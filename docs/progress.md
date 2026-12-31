@@ -140,3 +140,15 @@ The owner's "Start release 0.12.0": release 0.11.0 tagged, the tree clean but fo
 **For the owner.** #484 is yours to change: the line is used from three messages of a kind, and its words are "1 to 9 rows ..., 894 times in 999 passes".
 
 **Next.** Step 7a, `[engine]` (model 1 · high): the readers' faults the nightly fuzzing found after the release.
+
+## 31 December 2026, release 0.12.0, step 7a: the readers' faults the nightly fuzzing found
+
+**Done.** The three Parquet files of the nights of 27, 29 and 30 December are one fault: a damaged page head says it unpacks to some two gigabytes, and the Parquet crate made that room before refusing the file. The reader now refuses such a page before any room is made, by the most each packing can give; Brotli, which has no such bound, is counted. The same mistake in the footer's list of row groups, found by reading the crate, is closed too. The Arrow file (a list of a negative fixed size in a file of no rows, read as an empty table) is refused as damaged, by the check and the run alike. A page's head is read as the crate reads it, so an oddly written size is held to the bound too, and a head with a vast list of truth values is refused at once. The four files are tests, with made-up files for each cause and a property over random damage; 36 planted faults are all caught. The released 0.11.0 takes 2.08 gigabytes on a file of 5,992 bytes under `--memory 1GB`; today's engine takes 22 megabytes.
+
+**Green.** The routine, the web host's tests and the benchmark digests.
+
+**Found on the way.** A damaged footer of 496 bytes, kept by the local fuzzing of 25 December and never recorded, takes 5.5 seconds to be refused, on 0.11.0 and today alike. It is entered in the known issues and is the new step 7c.
+
+**For the owner.** Question 9: a fault is confirmed on the released engine (memory past the budget; no wrong result). Your answer was the recommended one, a patch 0.11.1. It waits for your "Release 0.11.1".
+
+**Next.** Step 7b, `[engine]` (model 1 · high): the evening's run of the two fuzz targets and the next nightly run read. Then step 7c, the footer, and step 8, the SPSS reader.

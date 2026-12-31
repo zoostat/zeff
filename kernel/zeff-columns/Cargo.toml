@@ -22,6 +22,11 @@ arrow-select = { version = "=60.0.0", default-features = false }
 parquet = { version = "=60.0.0", default-features = false, features = ["arrow", "snap", "flate2-rust_backend", "lz4", "brotli", "zstd"] }
 # The Parquet crate reads from bytes of this kind.
 bytes = { version = "=1.12.1", default-features = false, features = ["std"] }
+# Brotli as the Parquet crate unpacks it: the same crate, at the version the lock file has for
+# the Parquet crate, with the same parts. It is named here so that a page whose head says it
+# unpacks to far more than its bytes is unpacked once into no room and counted, before the
+# Parquet crate makes room for it (release 0.12.0, step 7a). BSD-3-Clause or MIT.
+brotli = { version = "=9.1.5", default-features = false, features = ["std"] }
 # The workspace's own crate of this name (see the workspace's `[patch]`), named here so that
 # the feature below reaches it.
 zstd = { version = "=0.14.5", default-features = false }

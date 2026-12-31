@@ -509,9 +509,11 @@ fn a_page_that_says_a_vast_list_follows_is_refused_at_once() {
     let begun = std::time::Instant::now();
     let refused = read(&damaged, None).unwrap_err();
     let took = begun.elapsed();
-    assert!(
-        matches!(&refused, ReadError::Damaged(said) if said.contains("unexpected end of file")),
-        "{refused:?}"
+    // From 0.12.0 the list is held against the bytes the file has left before the Parquet
+    // crate reads the head (step 7a). Before, the crate refused it at the end of the file.
+    assert_eq!(
+        refused,
+        ReadError::Damaged(zeff_columns::parquet::HEAD_VAST.to_owned())
     );
     // Thousands of times the time it takes, and a small part of the time it took before.
     assert!(took.as_secs() < 20, "refused after {took:?}");

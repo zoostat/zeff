@@ -202,8 +202,18 @@ fn footer(bytes: &[u8]) -> Result<ParquetMetaData, ReadError> {
                 "the footer is said to be {length} bytes long, which is more than the file holds"
             ))
         })?;
-    ParquetMetaDataReader::decode_metadata(&bytes[start..length_at]).map_err(|e| refusal(&e))
+    let footer = &bytes[start..length_at];
+    // The Parquet crate makes room for as many row groups as the footer says before it
+    // reads one, so the count is held against the bytes of the footer first.
+    if crate::thrift::footer_is_vast(footer) {
+        return Err(ReadError::Damaged(FOOTER_VAST.to_owned()));
+    }
+    ParquetMetaDataReader::decode_metadata(footer).map_err(|e| refusal(&e))
 }
+
+/// What a file is refused with where a list of its footer says it holds more items than the
+/// footer has bytes.
+pub const FOOTER_VAST: &str = "the footer says it holds more than its bytes can be";
 
 /// The footer with the Arrow schema the columns are read by.
 fn described(bytes: &[u8]) -> Result<ArrowReaderMetadata, ReadError> {
@@ -433,6 +443,188 @@ fn dictionaries_fit(
 /// bytes can be.
 pub const DICTIONARY_SHORT: &str = "a dictionary page says it holds more values than it has";
 
+/// What a file is refused with where a page says it unpacks to more bytes than its packing
+/// can give.
+pub const PAGE_VAST: &str = "a page says it unpacks to more than it can hold";
+
+/// What a file is refused with where the head of a page holds a list or a text that says it
+/// is longer than the rest of the file.
+pub const HEAD_VAST: &str = "the head of a page says it holds more than the file has";
+
+/// The ratio past which a page packed with Brotli is unpacked once to be counted: the most
+/// that the deflate of gzip gives for a byte, which data seldom reaches.
+const COUNTED_FROM: u64 = 1_032;
+
+/// The most bytes that `packed` bytes can unpack to, by the way they are packed, and `None`
+/// for Brotli, whose form sets no bound of use: a few of its bytes can stand for 16
+/// megabytes.
+///
+/// Snappy gives at most 64 bytes for one of its copies, deflate at most 1,032 bytes for a
+/// byte, LZ4 at most 255, and zstd at most a block of 131,072 bytes for the three bytes
+/// that head a block and the byte it repeats, as the reader of Arrow files counts it
+/// (`ipc`).
+fn most_unpacked(compression: Compression, packed: u64) -> Option<u64> {
+    const BLOCK: u64 = 131_072;
+    let most = |each: u64| Some(packed.saturating_mul(each));
+    match compression {
+        Compression::UNCOMPRESSED => Some(packed),
+        Compression::SNAPPY => most(64),
+        Compression::GZIP(_) => most(COUNTED_FROM),
+        Compression::LZ4 | Compression::LZ4_RAW => most(255),
+        Compression::ZSTD(_) => most(BLOCK / 3 + 1).map(|most| most.saturating_add(BLOCK)),
+        Compression::BROTLI(_) => None,
+        // Refused by name before any page is read.
+        Compression::LZO => Some(u64::MAX),
+    }
+}
+
+/// Whether bytes packed with Brotli unpack to the number of bytes said, counted by unpacking
+/// them into no room at all. The Parquet crate refuses a page of any other length, after it
+/// has made the room.
+fn brotli_unpacks_to(packed: &[u8], said: u64) -> bool {
+    use std::io::Read as _;
+    let mut unpacker = brotli::Decompressor::new(packed, 4_096);
+    let mut some = [0u8; 4_096];
+    let mut unpacked: u64 = 0;
+    loop {
+        match unpacker.read(&mut some) {
+            Ok(0) => return unpacked == said,
+            Ok(read) => {
+                unpacked += read as u64;
+                if unpacked > said {
+                    return false;
+                }
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(_) => return false,
+        }
+    }
+}
+
+/// Refuses a file one of whose pages says it unpacks to more bytes than its packing can
+/// give, or whose head holds a list or a text that says it is longer than the rest of the
+/// file (release 0.12.0, step 7a). The Parquet crate makes room for the bytes a page says it unpacks to before it
+/// unpacks one, and that number can be up to 2,147,483,647: the nightly fuzzing of the
+/// reader met files of four to six thousand bytes that asked for two gigabytes each. Every
+/// way of packing gives at most so many bytes for each byte it is given, so the length of
+/// the packed page bounds what it can say. Brotli alone has no bound of use, and a page of
+/// its that says more than 1,032 times its bytes is unpacked once and counted.
+///
+/// A list in a field of the head that the crate does not know is passed over by it one item
+/// at a time. A truth value takes no byte there, so a list that says it holds 2,147,483,647
+/// of them keeps the crate at work for seconds with nothing read, and nothing to stop it.
+/// Each item of a list is a byte or more as the format writes it, so a list of more items
+/// than the file has bytes left is damage, and is refused here.
+///
+/// Only the heads of the pages are read here, each where the one before says the next
+/// begins, as the Parquet crate finds them. A head or a column that the walk cannot follow
+/// is left to the crate, which refuses it before it makes room. Every page of a column is
+/// walked, also one after the last value the column is said to hold, which the crate would
+/// not reach: a page that says what it cannot hold is damage wherever it lies.
+fn pages_fit(
+    bytes: &[u8],
+    metadata: &ParquetMetaData,
+    roots: Option<&[bool]>,
+) -> Result<(), ReadError> {
+    use crate::thrift::{Stop, page_head};
+    /// The kind of a page that holds an index, which the Parquet crate passes over.
+    const INDEX: i64 = 1;
+    let schema = metadata.file_metadata().schema_descr();
+    for group in metadata.row_groups() {
+        for (leaf, chunk) in group.columns().iter().enumerate() {
+            let read = roots.is_none_or(|roots| {
+                roots
+                    .get(schema.get_column_root_idx(leaf))
+                    .copied()
+                    .unwrap_or(false)
+            });
+            if !read {
+                continue;
+            }
+            // Where the pages of the column begin and how many bytes they take, as the
+            // Parquet crate finds them. A negative number there is the crate's to refuse.
+            let start = chunk
+                .dictionary_page_offset()
+                .unwrap_or_else(|| chunk.data_page_offset());
+            let (Ok(mut at), Ok(mut left)) = (
+                usize::try_from(start),
+                usize::try_from(chunk.compressed_size()),
+            ) else {
+                continue;
+            };
+            if at.checked_add(left).is_none_or(|end| end > bytes.len()) {
+                continue;
+            }
+            while left > 0 {
+                let head = match page_head(&bytes[at..]) {
+                    Ok(head) => head,
+                    // A list or a text that says it is longer than the rest of the file.
+                    Err(Stop::Vast) => return Err(ReadError::Damaged(HEAD_VAST.to_owned())),
+                    Err(Stop::Unreadable) => break,
+                };
+                if head.length > left {
+                    break;
+                }
+                at += head.length;
+                left -= head.length;
+                let (Ok(packed), Ok(unpacked)) =
+                    (usize::try_from(head.packed), u64::try_from(head.unpacked))
+                else {
+                    break;
+                };
+                if packed > left {
+                    break;
+                }
+                let page = &bytes[at..at + packed];
+                at += packed;
+                left -= packed;
+                match head.kind {
+                    INDEX => continue,
+                    0 | 2 | 3 => {}
+                    // A kind of page there is not: the crate refuses the head.
+                    _ => break,
+                }
+                // The levels of a page of the second form are never packed, and the page
+                // says whether the values after them are.
+                let (levels, is_packed) = match head.second {
+                    Some(second) => {
+                        let levels = second
+                            .definition
+                            .checked_add(second.repetition)
+                            .filter(|_| second.definition >= 0 && second.repetition >= 0)
+                            .and_then(|levels| u64::try_from(levels).ok());
+                        match levels {
+                            Some(levels) => (levels, second.packed),
+                            None => break,
+                        }
+                    }
+                    None => (0, true),
+                };
+                if !is_packed || chunk.compression() == Compression::UNCOMPRESSED {
+                    continue;
+                }
+                if levels > unpacked || levels > packed as u64 {
+                    break;
+                }
+                let said = unpacked - levels;
+                let values = &page[levels as usize..];
+                let fits = match most_unpacked(chunk.compression(), values.len() as u64) {
+                    Some(most) => said <= most,
+                    None => {
+                        said <= (values.len() as u64).saturating_mul(COUNTED_FROM)
+                            || said == 0
+                            || brotli_unpacks_to(values, said)
+                    }
+                };
+                if !fits {
+                    return Err(ReadError::Damaged(PAGE_VAST.to_owned()));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Whether a field is a dictionary of text, which is how a file keeps a category.
 fn text_dictionary(field: &Field) -> bool {
     matches!(field.data_type(), DataType::Dictionary(_, values)
@@ -629,6 +821,7 @@ fn batch(bytes: &[u8], columns: Option<&[String]>) -> Result<Read, ReadError> {
     let rows = rows(described.metadata())?;
     // The Parquet crate reads from bytes it owns, so the file is copied once here, packed as
     // it is. The copy is dropped when the columns are read.
+    pages_fit(bytes, described.metadata(), roots.as_deref())?;
     let file = Arc::new(Whole(Bytes::copy_from_slice(bytes)));
     dictionaries_fit(&file, described.metadata(), roots.as_deref())?;
     let mut builder =

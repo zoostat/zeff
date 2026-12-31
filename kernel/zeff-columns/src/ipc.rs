@@ -1169,6 +1169,7 @@ pub(crate) fn chosen_columns(
 /// The names and Zeff types of the columns an Arrow schema describes. It is public for the
 /// kernel's Parquet reader, which is given an Arrow schema by the Parquet crate.
 pub(crate) fn schema_columns(schema: &Schema) -> Result<Vec<(String, ColumnType)>, IpcError> {
+    sizes_stand(schema)?;
     let mut columns = Vec::with_capacity(schema.fields().len());
     for field in schema.fields() {
         let ty = match declared_type(field) {
@@ -1181,6 +1182,42 @@ pub(crate) fn schema_columns(schema: &Schema) -> Result<Vec<(String, ColumnType)
         columns.push((field.name().clone(), ty));
     }
     Ok(columns)
+}
+
+/// Refuses a schema in which a list or bytes of a fixed size have a negative size (release
+/// 0.12.0, step 7a). The Arrow crate holds the size against the values of a column, so a
+/// file with no values at all passed: the nightly fuzzing of the reader met one that was
+/// read as a table of no rows, kept as a working copy, and then refused as that copy. The
+/// schema is held to the rule here, where the schema of a file is asked for and where the
+/// file is read alike, so that `zeff check` and `zeff run` refuse the same file.
+fn sizes_stand(schema: &Schema) -> Result<(), IpcError> {
+    fn stands(ty: &DataType) -> bool {
+        match ty {
+            DataType::FixedSizeBinary(size) => *size >= 0,
+            DataType::FixedSizeList(item, size) => *size >= 0 && stands(item.data_type()),
+            DataType::List(item)
+            | DataType::LargeList(item)
+            | DataType::ListView(item)
+            | DataType::LargeListView(item)
+            | DataType::Map(item, _) => stands(item.data_type()),
+            DataType::Struct(fields) => fields.iter().all(|field| stands(field.data_type())),
+            DataType::Union(fields, _) => fields.iter().all(|(_, field)| stands(field.data_type())),
+            DataType::Dictionary(_, values) => stands(values),
+            DataType::RunEndEncoded(_, values) => stands(values.data_type()),
+            _ => true,
+        }
+    }
+    match schema
+        .fields()
+        .iter()
+        .find(|field| !stands(field.data_type()))
+    {
+        Some(field) => Err(IpcError::Malformed(format!(
+            "the column `{}` has values of a negative fixed size",
+            field.name()
+        ))),
+        None => Ok(()),
+    }
 }
 
 /// The type a field declares by an extension name of Zeff's, where it has one that this engine
@@ -1238,6 +1275,7 @@ pub(crate) fn contents_from_batches(
     schema: &SchemaRef,
     batches: Vec<RecordBatch>,
 ) -> Result<FileContents, IpcError> {
+    sizes_stand(schema)?;
     let (schema, batches) = &one_dictionary_each(schema, batches)?;
     let batch = match batches.len() {
         1 => batches.first().cloned(),
@@ -1488,6 +1526,7 @@ fn table_of(
     batch: Option<&RecordBatch>,
     build: fn(ArrayRef, ColumnType) -> Result<Column, ColumnError>,
 ) -> Result<Table, IpcError> {
+    sizes_stand(schema)?;
     let mut columns = Vec::with_capacity(schema.fields().len());
     for (i, field) in schema.fields().iter().enumerate() {
         let metadata = field.metadata();
