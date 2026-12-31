@@ -80,8 +80,4 @@ lognormal distribution: meanlog = 3, sdlog = 0.5
 // Five draws, all positive.
 > w.draw(5, seed: 3)
 Column<Float>: 5 values
-31.5428
-24.55349
-14.74499
-13.75311
-28.98142
+[1] 31.54280 24.55349 14.74499 13.75311 28.98142

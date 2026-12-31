@@ -93,7 +93,8 @@ fn sort_agrees_with_r_on_every_key_and_direction() {
     expected.push(ids(&sorts["region_then_wage_asc"]["last_10"]));
     let (code, stdout, stderr) = go(&script);
     assert_eq!(code, 0, "{stderr}");
-    let mut lines = stdout.lines();
+    let spread = zeff_testkit::spread_text(&stdout);
+    let mut lines = spread.lines();
     for (i, want) in expected.iter().enumerate() {
         assert_eq!(&take_column(&mut lines), want, "selection {i}");
     }
@@ -124,7 +125,8 @@ fn sort_agrees_with_r_on_the_small_file() {
     }
     let (code, stdout, stderr) = go(&script);
     assert_eq!(code, 0, "{stderr}");
-    let mut lines = stdout.lines();
+    let spread = zeff_testkit::spread_text(&stdout);
+    let mut lines = spread.lines();
     let record = zeff_validation::check("sort", REFERENCE, "wages");
     for (what, want) in &expected {
         record.same(
@@ -155,10 +157,10 @@ fn add_defines_variables_left_to_right_and_replaces_with_a_note() {
     assert_eq!(
         stdout,
         "[\"id\", \"wage\", \"hours\", \"name\", \"pay\", \"double\", \"year\", \"flag\", \"who\"]\n\
-         Column<Float>: 3 values\n936\n665\nNA\n\
-         Column<Float>: 3 values\n2.34\n1.9\n3.12\n\
-         Column<Int>: 3 values\n45\n40\nNA\n\
-         Column<Bool>: 3 values\ntrue\nfalse\ntrue\n"
+         Column<Float>: 3 values\n[1] 936 665  NA\n\
+         Column<Float>: 3 values\n[1] 2.34 1.90 3.12\n\
+         Column<Int>: 3 values\n[1] 45 40 NA\n\
+         Column<Bool>: 3 values\n[1] true   false  true\n"
     );
     insta::assert_snapshot!("add_notes", without_format_notes(&stderr));
     // Metadata of the untouched variables survives, and the frame's source does too.
@@ -200,12 +202,12 @@ fn update_changes_values_where_asked_and_keeps_the_type() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Int>: 3 values\n40\n35\n38\n\
-         Column<Float>: 3 values\n46.8\n19\n31.2\n\
-         Column<Float>: 3 values\n1\n1\n1\n\
-         Column<Str>: 3 values\nAnn\nn\nCy\n\
-         Column<Float>: 3 values\n80\n70\nNA\n\
-         Column<Float>: 3 values\n23.4\n19\n31.2\n"
+        "Column<Int>: 3 values\n[1] 40 35 38\n\
+         Column<Float>: 3 values\n[1] 46.8 19.0 31.2\n\
+         Column<Float>: 3 values\n[1] 1 1 1\n\
+         Column<Str>: 3 values\n[1] \"Ann\"  \"n\"    \"Cy\"\n\
+         Column<Float>: 3 values\n[1] 80 70 NA\n\
+         Column<Float>: 3 values\n[1] 23.4 19.0 31.2\n"
     );
     insta::assert_snapshot!("update_notes", without_format_notes(&stderr));
     // The variable keeps its metadata and position.
@@ -246,13 +248,12 @@ fn sort_is_stable_puts_na_last_and_orders_text_by_code_point() {
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(
         outcome.output.stdout,
-        "Column<Int>: 6 values\n2\n4\n1\n3\n6\n5\n\
-         Column<Int>: 6 values\n1\n3\n6\n2\n4\n5\n\
-         Column<Int>: 6 values\n4\n6\n2\n1\n5\n3\n\
-         Column<Int>: 6 values\n5\n1\n2\n6\n4\n3\n\
-         Column<Int>: 6 values\n2\n5\n1\n3\n6\n4\n\
-         Column<Int>: 6 values\n4\n2\n6\n1\n3\n5\n\
-         6\n"
+        "Column<Int>: 6 values\n[1] 2 4 1 3 6 5\n\
+         Column<Int>: 6 values\n[1] 1 3 6 2 4 5\n\
+         Column<Int>: 6 values\n[1] 4 6 2 1 5 3\n\
+         Column<Int>: 6 values\n[1] 5 1 2 6 4 3\n\
+         Column<Int>: 6 values\n[1] 2 5 1 3 6 4\n\
+         Column<Int>: 6 values\n[1] 4 2 6 1 3 5\n6\n"
     );
     let mut all = String::new();
     for script in [
@@ -376,7 +377,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
         "{wages}w.update(wage = 0, where: hours > 100)[\"wage\"]\n"
     ));
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "Column<Float>: 3 values\n23.4\n19\n31.2\n");
+    assert_eq!(stdout, "Column<Float>: 3 values\n[1] 23.4 19.0 31.2\n");
     assert!(
         stderr.contains("note: 1 row where `hours > 100` was NA was left unchanged"),
         "{stderr}"
@@ -393,7 +394,9 @@ fn the_boundaries_say_their_code_and_their_reason() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Int>: 1 value\n42\nColumn<Int>: 1 value\n84\nColumn<Int>: 1 value\n1\n0\n"
+        "Column<Int>: 1 value\n[1] 42\n\
+         Column<Int>: 1 value\n[1] 84\n\
+         Column<Int>: 1 value\n[1] 1\n0\n"
     );
     let on = |function: &str, dataset: &str| zeff_validation::check(function, REFERENCE, dataset);
     on("sort", "one_row").edge("one row", "the row");
@@ -417,7 +420,8 @@ proptest! {
         let script = format!("let d = import(\"data/p.csv\", types: {{id: Int, x: Int}})\nd.sort(x, desc: {desc})[\"id\"]\n");
         let outcome = run_with(&[("data/p.csv", csv.as_bytes())], &script);
         prop_assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-        let mut lines = outcome.output.stdout.lines();
+        let spread = zeff_testkit::spread_text(&outcome.output.stdout);
+        let mut lines = spread.lines();
         let got = take_column(&mut lines);
         // The expected order: a stable sort of the row ids by their value, NA last.
         let mut expected: Vec<(usize, Option<i64>)> = values.iter().cloned().enumerate().collect();

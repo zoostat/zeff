@@ -80,5 +80,4 @@ frame: 2 rows × 1 variable
 > let m = dataset(wages).reg(log(wage) ~ educ + exper)
 > m.predict(newdata: frame(educ = [12, 16], exper = [10, 10]))
 Column<Float>: 2 values
-2.9664
-3.270441
+[1] 2.966400 3.270441

@@ -87,6 +87,4 @@ normal distribution: mean = 0, sd = 1
 // Three draws, the same under the same seed.
 > dist.normal().draw(3, seed: 1)
 Column<Float>: 3 values
-1.227908
-0.2165641
-0.4454377
+[1] 1.2279076 0.2165641 0.4454377

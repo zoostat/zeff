@@ -26,7 +26,7 @@ fn printed(script: &str) -> Vec<String> {
     let out = run(script);
     assert_eq!(out.exit_code, 0, "{script}\n{}", out.output.stderr);
     assert_eq!(out.output.stderr, "", "{script}");
-    out.output.stdout.lines().map(str::to_string).collect()
+    zeff_testkit::spread(&out.output.stdout)
 }
 
 fn same(a: &str, b: &str) -> bool {

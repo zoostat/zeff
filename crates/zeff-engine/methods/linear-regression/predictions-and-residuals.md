@@ -25,8 +25,7 @@ predictions are logarithms too.
 >     .select([wage, educ, fit, res])
 >     .head(3)
 Column<Float>: 2 values
-2.899197
-3.20323
+[1] 2.899197 3.203230
 frame: 3 rows × 4 variables
 
        wage   educ        fit          res

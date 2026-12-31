@@ -89,10 +89,10 @@ fn a_list_prints_in_brackets_on_one_line_where_it_fits() {
 }
 
 #[test]
-fn a_long_list_prints_twenty_items_then_the_count() {
-    // Too long for the page: the items fill lines four spaces in, twenty of them, then the
+fn a_long_list_prints_a_hundred_items_then_the_count() {
+    // Too long for the page: the items fill lines four spaces in, a hundred of them, then the
     // count of the rest, between the brackets on lines of their own.
-    let items: Vec<String> = (1..=25).map(|i| format!("{}", 1_000_000 + i)).collect();
+    let items: Vec<String> = (1..=105).map(|i| format!("{}", 1_000_000 + i)).collect();
     let outcome = run(&format!("print([{}])\n", items.join(", ")));
     assert_eq!(outcome.exit_code, 0);
     let lines: Vec<&str> = outcome.output.stdout.lines().collect();
@@ -107,8 +107,8 @@ fn a_long_list_prints_twenty_items_then_the_count() {
         assert!(line.chars().count() <= 118, "{line}");
     }
     let shown = zeff_testkit::spread(&outcome.output.stdout);
-    assert_eq!(shown.len(), 21);
-    assert_eq!(shown[19], "1000020");
+    assert_eq!(shown.len(), 101);
+    assert_eq!(shown[99], "1000100");
 }
 
 #[test]

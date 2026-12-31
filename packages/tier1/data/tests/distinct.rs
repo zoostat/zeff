@@ -443,7 +443,8 @@ proptest! {
         );
         let (code, stdout, stderr) = go(&script);
         prop_assert_eq!(code, 0, "{}", stderr);
-        let mut lines = stdout.lines();
+        let spread = zeff_testkit::spread(&stdout);
+        let mut lines = spread.iter().map(String::as_str);
         prop_assert!(lines.next().unwrap_or_default().starts_with("Column<Int>: "), "{}", stdout);
         let positions: Vec<&str> = lines.by_ref().take(expect.len()).collect();
         prop_assert_eq!(positions, expect.iter().map(String::as_str).collect::<Vec<_>>());

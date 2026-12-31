@@ -19,11 +19,7 @@ repeated. The generator and the draws are the same on every machine the engine r
 > seed(42)
 > dist.normal().draw(5)
 Column<Float>: 5 values
--2.324146
--0.7320594
--1.131608
--1.250076
--0.796786
+[1] -2.3241457 -0.7320594 -1.1316079 -1.2500758 -0.7967860
 
 ## What it uses
 seed

@@ -6,14 +6,8 @@ expression: out.output.stdout
 4.5
 5
 Column<Float>: 3 values
-2
-4
-6
+[1] 2 4 6
 Column<Float>: 3 values
--1
-4
--9
+[1] -1  4 -9
 Column<Float>: 3 values
-10
-20
-30
+[1] 10 20 30

@@ -106,13 +106,7 @@ frame: 7 rows × 4 variables
 
 > p_adjust(t["p"], method: hochberg)
 Column<Float>: 7 values
-0.05
-0.08
-0.08
-0.2
-NA
-0.006
-0.08
+[1] 0.050 0.080 0.080 0.200    NA 0.006 0.080
 
 > frame(p = [1, 0, 1]).add(h = p_adjust(p))
 frame: 3 rows × 2 variables

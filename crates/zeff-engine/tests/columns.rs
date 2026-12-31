@@ -61,23 +61,24 @@ fn prints(rest: &str) -> String {
 fn a_frames_column_is_a_value_that_prints_as_section_3_8_says() {
     assert_eq!(
         prints("w[\"wage\"]\n"),
-        "Column<Float>: 3 values\n23.4\n19\n31.2\n"
+        "Column<Float>: 3 values\n[1] 23.4 19.0 31.2\n"
     );
     assert_eq!(
         prints("w[\"hours\"]\n"),
-        "Column<Int>: 3 values\n40\n35\nNA\n"
+        "Column<Int>: 3 values\n[1] 40 35 NA\n"
     );
     assert_eq!(
         prints("w[\"name\"]\n"),
-        "Column<Str>: 3 values\nAnn\nBob\nCy\n"
+        "Column<Str>: 3 values\n[1] \"Ann\"  \"Bob\"  \"Cy\"\n"
     );
     assert_eq!(
         prints("print(w[\"flag\"], w[\"id\"])\n"),
-        "Column<Bool>: 3 values\ntrue\nfalse\ntrue\nColumn<Int>: 3 values\n1\n2\n3\n"
+        "Column<Bool>: 3 values\n[1] true   false  true\n\
+         Column<Int>: 3 values\n[1] 1 2 3\n"
     );
     assert_eq!(
         prints("let c = w[\"wage\"]\nc\n"),
-        "Column<Float>: 3 values\n23.4\n19\n31.2\n"
+        "Column<Float>: 3 values\n[1] 23.4 19.0 31.2\n"
     );
 }
 
@@ -86,52 +87,55 @@ fn operators_apply_row_by_row_with_a_scalar_in_every_row() {
     let cases = [
         (
             "w[\"wage\"] * 2",
-            "Column<Float>: 3 values\n46.8\n38\n62.4\n",
+            "Column<Float>: 3 values\n[1] 46.8 38.0 62.4\n",
         ),
-        ("w[\"id\"] + 10", "Column<Int>: 3 values\n11\n12\n13\n"),
-        ("100 - w[\"hours\"]", "Column<Int>: 3 values\n60\n65\nNA\n"),
+        ("w[\"id\"] + 10", "Column<Int>: 3 values\n[1] 11 12 13\n"),
+        (
+            "100 - w[\"hours\"]",
+            "Column<Int>: 3 values\n[1] 60 65 NA\n",
+        ),
         (
             "w[\"wage\"] / w[\"hours\"]",
-            "Column<Float>: 3 values\n0.585\n0.5428571\nNA\n",
+            "Column<Float>: 3 values\n[1] 0.5850000 0.5428571        NA\n",
         ),
-        ("w[\"id\"] ^ 2", "Column<Float>: 3 values\n1\n4\n9\n"),
+        ("w[\"id\"] ^ 2", "Column<Float>: 3 values\n[1] 1 4 9\n"),
         (
             "w[\"wage\"] > 20",
-            "Column<Bool>: 3 values\ntrue\nfalse\ntrue\n",
+            "Column<Bool>: 3 values\n[1] true   false  true\n",
         ),
         (
             "w[\"hours\"] >= 40",
-            "Column<Bool>: 3 values\ntrue\nfalse\nNA\n",
+            "Column<Bool>: 3 values\n[1] true   false  NA\n",
         ),
         (
             "w[\"name\"] == \"Bob\"",
-            "Column<Bool>: 3 values\nfalse\ntrue\nfalse\n",
+            "Column<Bool>: 3 values\n[1] false  true   false\n",
         ),
         (
             "w[\"name\"] < \"B\"",
-            "Column<Bool>: 3 values\ntrue\nfalse\nfalse\n",
+            "Column<Bool>: 3 values\n[1] true   false  false\n",
         ),
         (
             "w[\"wage\"] > 20 && w[\"flag\"]",
-            "Column<Bool>: 3 values\ntrue\nfalse\ntrue\n",
+            "Column<Bool>: 3 values\n[1] true   false  true\n",
         ),
         (
             "w[\"hours\"] > 36 || w[\"flag\"]",
-            "Column<Bool>: 3 values\ntrue\nfalse\ntrue\n",
+            "Column<Bool>: 3 values\n[1] true   false  true\n",
         ),
         (
             "!w[\"flag\"]",
-            "Column<Bool>: 3 values\nfalse\ntrue\nfalse\n",
+            "Column<Bool>: 3 values\n[1] false  true   false\n",
         ),
-        ("-w[\"id\"]", "Column<Int>: 3 values\n-1\n-2\n-3\n"),
+        ("-w[\"id\"]", "Column<Int>: 3 values\n[1] -1 -2 -3\n"),
         (
             "w[\"id\"] == w[\"id\"]",
-            "Column<Bool>: 3 values\ntrue\ntrue\ntrue\n",
+            "Column<Bool>: 3 values\n[1] true  true  true\n",
         ),
-        ("w[\"hours\"] + NA", "Column<Int>: 3 values\nNA\nNA\nNA\n"),
+        ("w[\"hours\"] + NA", "Column<Int>: 3 values\n[1] NA NA NA\n"),
         (
             "(w[\"wage\"] - 19) * (w[\"id\"] + 1)",
-            "Column<Float>: 3 values\n8.8\n0\n48.8\n",
+            "Column<Float>: 3 values\n[1]  8.8  0.0 48.8\n",
         ),
     ];
     for (expression, printed) in cases {
@@ -276,7 +280,8 @@ proptest! {
         }
 let outcome = run(&script);
         prop_assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
-        let lines: Vec<&str> = outcome.output.stdout.lines().collect();
+        let spread = zeff_testkit::spread(&outcome.output.stdout);
+        let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
         // The first statement after the frame prints the column: header, then n rows.
         prop_assert_eq!(lines.len(), 1 + n);
         let column_rows: Vec<&str> = lines[1..1 + n].to_vec();
@@ -290,7 +295,12 @@ let outcome = run(&script);
         let values = run(&value_script);
         prop_assert_eq!(values.exit_code, 0, "{}", values.output.stderr);
         let value_rows: Vec<&str> = values.output.stdout.lines().collect();
-        prop_assert_eq!(column_rows, value_rows);
+        // A column writes its Floats to one number of decimals, so a row may show more of
+        // its digits than the value alone does.
+        prop_assert_eq!(column_rows.len(), value_rows.len());
+        for (in_column, alone) in column_rows.iter().zip(&value_rows) {
+            prop_assert!(zeff_testkit::same_number(in_column, alone), "{} and {}", in_column, alone);
+        }
         // The column's warnings count exactly the rows that warned as values.
         let column_warnings = without_format_notes(&outcome.output.stderr);
         let value_warnings = values.output.stderr.lines().filter(|l| l.starts_with("warning")).count();

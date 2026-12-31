@@ -50,10 +50,7 @@ Naming some of the levels and forgetting one. A value that is none of them is no
 
 > category(staff["dept"], levels: ["Sales", "IT"])
 Column<Category>: 4 values
-Sales
-IT
-Sales
-NA
+[1] Sales  IT     Sales  NA
 warning[W0203]: 1 value is none of the levels given and became NA: "HR" (line 10)
   = help: add the value to `levels:`, or recode it first. `is_missing` finds the NA afterwards
 

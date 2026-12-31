@@ -26,7 +26,8 @@ fn printed(script: &str) -> Vec<String> {
     let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{script}\n{stderr}");
     assert_eq!(stderr, "", "{script}");
-    stdout.lines().map(str::to_string).collect()
+    // A column is read as the values it holds, whatever the layout it prints in.
+    zeff_testkit::spread(&stdout)
 }
 
 fn reference() -> Json {
@@ -114,7 +115,11 @@ fn the_rows_and_the_rows_of_each_group_agree_with_r() {
         "let e = frame(g = [1, 2], x = [1.5, 2.5]).where(g > 2)\ne.add(k = row_number()).n_rows()\ne.add(k = row_number(), by: g).n_rows()\ne.add(k = row_number())[\"k\"]\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "0\n0\nColumn<Int>: 0 values\n[]\n");
+    assert_eq!(
+        stdout,
+        "0\n0\n\
+     Column<Int>: 0 values\n"
+    );
     assert_eq!(stderr, "note: no row kept: the result is empty (line 1)\n");
     zeff_validation::check("row_number", REFERENCE, "groups: empty").edge(
         "an empty frame",
@@ -333,7 +338,7 @@ proptest! {
         // `where` and `distinct` say what they dropped; nothing warns and nothing fails.
         prop_assert_eq!(code, 0, "{}", stderr);
         prop_assert!(stderr.lines().all(|line| line.starts_with("note: ")), "{}", stderr);
-        let lines: Vec<String> = stdout.lines().map(str::to_string).collect();
+        let lines: Vec<String> = zeff_testkit::spread(&stdout);
         let rows = n + 1;
         let ids: Vec<String> = (1..=rows).map(|i| i.to_string()).collect();
         prop_assert_eq!(&lines[1..=rows], &ids[..]);

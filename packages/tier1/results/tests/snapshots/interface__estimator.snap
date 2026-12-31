@@ -56,18 +56,11 @@ m.predict(newdata: wages.head(5))
 m.predict(newdata: frame(educ = [12, 16], exper = [5, 10], female = [0, 1], industry = ["Retail", "Finance"]))
 m.predict(newdata: frame(educ = [12, 16, NA], exper = [5, 10, 2], female = [0, 1, 1], industry = ["Retail", "Space", "Health"]))
 Column<Float>: 5 values
-3.3513
-3.373242
-3.395184
-3.417127
-3.439069
+[1] 3.351300 3.373242 3.395184 3.417127 3.439069
 Column<Float>: 2 values
-2.88428
-3.286
+[1] 2.88428 3.28600
 Column<Float>: 3 values
-2.88428
-NA
-NA
+[1] 2.88428      NA      NA
 --- messages ---
 warning[W0207]: 1 row of newdata holds a level of `industry` the fit never saw, so its prediction is NA (line 5)
   = help: the fit's levels of `industry` are "Agriculture", "Mining", "Utilities", "Construction", "Manufacturing", "Retail", "Transport", "Finance", "Services", "Education", "Health", "Public administration"
@@ -79,13 +72,9 @@ m.predict(newdata: wages.head(3))
 let b = wages.reg(log(wage) ~ educ + base(industry, "Retail"))
 b.predict(newdata: wages.head(3))
 Column<Float>: 3 values
-3.333262
-3.333262
-3.333262
+[1] 3.333262 3.333262 3.333262
 Column<Float>: 3 values
-3.333262
-3.333262
-3.333262
+[1] 3.333262 3.333262 3.333262
 --- messages ---
 [exit 0]
 
@@ -104,7 +93,7 @@ vcov: classical
   (intercept)    0.0003626469   -2.600421e-05
   educ          -2.600421e-05    1.928023e-06
 Column<Float>: 1 value
-3.111273
+[1] 3.111273
 --- messages ---
 note: `twice` is collinear with the columns before it and was dropped (line 2)
 [exit 0]

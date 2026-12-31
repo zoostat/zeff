@@ -12735,3 +12735,25 @@ All three carry one help line, "Zeff writes `&&` for and, `||` for or, and `!` f
 
 **Reason.** Release 0.12.0, step 4b, whose tests name the three targets for three hours each.
 
+## 31 December 2026: release 0.12.0, step 6a, a column printed across the line (#253, #483)
+
+**The step is split.** Step 6 becomes 6a, the print, and 6b, `f.values(x)`: the print touches every stored output of a column and is proved apart from a new function. The release has 73 steps.
+
+**A list keeps its brackets (#483, the owner's to change).** #253 (30 November) printed a column and a list of plain values alike, as R prints a vector. #334, item 2, and #451, decided later and released in 0.11.0, print a list in brackets with its text in quotes. *Choice:* a column takes #253's layout; a list keeps #334's and takes from #253 the count of 100 plain values. *Rejected:* the mockup's layout for a list, which undoes a released decision one release later and brings back the faults #451 mended. Recorded as #483 by the recommended option, with the seven points of the layout settled while it was built.
+
+**The layout.** `column_text`, `floats_of_one_block` and `across` in the core package's display. R's rules where R writes a vector plainly: the marker's width is that of the marker of the last value shown; numbers set to the right in one width, one space apart; as many to a line as fit the page; the Floats to the most decimals any of them needs at seven significant digits, the digits gained being those of the value. Text, dates, dates and times and true and false to the left, two spaces apart, text in double quotes and a category's labels without. *Not R's:* a number that prints with an exponent keeps its own text (R writes the whole vector with exponents where that is shorter, which #334, item 1, did not take); no number is written with more than fifteen significant digits; an opaque column keeps a line a value; an empty column prints its heading alone.
+
+**The reference.** `tests/reference/r/vector_layout.R` and its JSON: thirteen vectors of numbers (the mockup's ten whole numbers and hundred wages among them), each printed by R 4.6.0 at widths 40, 88 and 118, with no vector that R writes in exponents and no number at a tie of its seventh digit. The engine's lines are R's to the letter on all 39. Every decimal number in the file is a whole number over a power of ten, so that CI's rebuild on Linux gives the same file.
+
+**The proof that only the layout changed.** Three tools kept outside the repository (`~/dev/zeff-session-tools`: `column_across_check.py`, `accept_across.py`, `accept_help.py`). The first reads the old text and the new of a changed file as plain lines and printed columns and holds that every plain line is the same and every column has the same type, length and first values, a Float compared at seven significant digits. It proved 53 stored files holding 111 columns. Five files it could not prove were read by eye: a list of 500 items and one of 23 names now showing a hundred and all, a page preview two lines shorter, the digest of a statement that prints a column, and one file whose header line the snapshot tool rewrote. The second and third renew an expected text written in a test, or an example of a help page, only where the same proof holds: 64 expected texts and 25 examples of 18 pages. The conformance report: every case was dumped from this build and from a build of the commit before, which gives the stored report line for line; 916 of the 929 dumped files are the same byte for byte and the other 13, the printed output of thirteen scripts, hold the same lines and the same columns by the same proof.
+
+**Tests that read a column's values.** Some fifty test programs read a printed column one value to a line. They now read through the test kit's `spread`, which gives a column's values one to a line as it does a list's items, text without its quotes; a test of two forms of one calculation compares a number in a column with the number alone by `same_number`, since the column may show more of its digits.
+
+**Width.** A cell's width is counted in characters, as everywhere in the printer, until step 32 measures text as a terminal shows it (#334, item 7). The stored output holds a text with a separate accent and one in Japanese, which will be renewed there.
+
+**For the notes of 0.12.0.** "A column prints across the line, as R prints a vector: under its heading, each line begins with the position of its first value in brackets, numbers are set to the right and decimal numbers written to one number of decimals, and text is in double quotes. Up to 100 values show, where 20 did. A list shows up to 100 plain items, where it showed 20. A script that reads a printed column line by line reads `f["x"][i]` or writes the column to a file instead. No value changes."
+
+**No new dependency.**
+
+**Reason.** Release 0.12.0, step 6 (6a); open decisions #253 and #483; Language Reference, section 3.8.
+

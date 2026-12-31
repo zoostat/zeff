@@ -11,9 +11,7 @@ iv.predict(staff.head(3))
 
 ---
 Column<Float>: 3 values
-59.33873
-53.19701
-56.87407
+[1] 59.33873 53.19701 56.87407
 
 ## predict on the fitted frame is fitted, and the outcome less it the residuals
 let staff = dataset(staff)

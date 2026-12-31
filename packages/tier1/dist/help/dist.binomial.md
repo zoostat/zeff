@@ -85,8 +85,4 @@ binomial distribution: n = 10, p = 0.3
 // Draws are whole numbers.
 > dist.binomial(n: 20, p: 0.5).draw(5, seed: 2)
 Column<Int>: 5 values
-10
-14
-7
-14
-10
+[1] 10 14  7 14 10

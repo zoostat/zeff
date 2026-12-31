@@ -70,10 +70,7 @@ frame: 4 rows × 2 variables
   4    4   NA
 4
 Column<Bool>: 4 values
-false
-true
-false
-false
+[1] false  true   false  false
 frame: 1 row × 1 variable
 
       at

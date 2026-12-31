@@ -6,8 +6,8 @@ List of variable names
 ## Description
 The names of a frame's variables, in the frame's order, as a list of `Str`. They are the names as
 the frame has them: the header of the file for an imported frame (made snake_case when `import` was
-given `names: snake`), the names written for a frame built with `frame`. The list prints one name
-per line, up to 20, then the count of the rest.
+given `names: snake`), the names written for a frame built with `frame`. The list prints as a
+list of text does: in brackets, each name in quotes, up to 100 names and then the count of the rest.
 
 The result is text, not a `Vars`: to name a variable for a frame method, write
 it directly, as in `wages.mean(wage)`.

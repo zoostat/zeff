@@ -79,9 +79,7 @@ uniform distribution: min = 2, max = 5
 // Three draws.
 > u.draw(3, seed: 7)
 Column<Float>: 3 values
-4.863791
-2.342532
-3.220881
+[1] 4.863791 2.342532 3.220881
 
 // The standard uniform on 0 to 1, when no end is given.
 > dist.uniform()

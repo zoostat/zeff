@@ -63,7 +63,7 @@ expression: all
     
     IN BRIEF
         - `dist.normal()`: the standard normal, with mean 0 and standard deviation 1.
-    (and 106 lines more)
+    (and 104 lines more)
 ----
 > let d = import("data/small.csv")
 > data::s|d(d, a)

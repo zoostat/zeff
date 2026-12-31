@@ -68,25 +68,17 @@ pdf, cdf, quantile, seed
 // Three draws from a seed of their own: the same numbers on every machine.
 > dist.normal().draw(3, seed: 1)
 Column<Float>: 3 values
-1.227908
-0.2165641
-0.4454377
+[1] 1.2279076 0.2165641 0.4454377
 
 // From any distribution.
 > dist.exponential(rate: 0.1).draw(4, seed: 3)
 Column<Float>: 4 values
-16.96386
-10.6726
-3.122809
-2.54098
+[1] 16.963857 10.672603  3.122809  2.540980
 
 // A count distribution gives whole numbers.
 > dist.poisson(lambda: 4).draw(4, seed: 3)
 Column<Int>: 4 values
-6
-5
-3
-2
+[1] 6 5 3 2
 
 // As a variable of a frame: a thousand waiting times, whose mean is near the 10 of the distribution.
 > frame(wait = dist.exponential(rate: 0.1).draw(1000, seed: 3)).mean(wait)
@@ -96,5 +88,4 @@ Column<Int>: 4 values
 > seed(2026)
 > dist.uniform().draw(2)
 Column<Float>: 2 values
-0.7051946
-0.5688958
+[1] 0.7051946 0.5688958

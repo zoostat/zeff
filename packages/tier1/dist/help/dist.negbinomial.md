@@ -86,8 +86,4 @@ negbinomial distribution: mu = 4.5, size = 3
 // Draws are whole numbers, more spread than a Poisson's of the same mean.
 > counts.draw(5, seed: 2)
 Column<Int>: 5 values
-3
-13
-1
-12
-4
+[1]  3 13  1 12  4

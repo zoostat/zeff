@@ -80,7 +80,8 @@ fn head_tail_and_where_agree_with_r_on_the_large_file() {
          let both = d.where(educ >= 16 && wage < 20)\nboth.n_rows()\nboth.head(10)[\"id\"]\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    let mut lines = stdout.lines();
+    let spread = zeff_testkit::spread_text(&stdout);
+    let mut lines = spread.lines();
     let number =
         |lines: &mut std::str::Lines<'_>| -> i64 { lines.next().unwrap().parse().unwrap() };
     // For the validation record: each answer of R's is entered under the verb that gave it,
@@ -142,7 +143,8 @@ fn head_and_tail_agree_with_r_on_the_small_file() {
         "let d = import(\"data/wages.csv\")\nd.head(3)[\"id\"]\nd.tail(3)[\"id\"]\nd.head(10)[\"id\"]\nd.tail(10)[\"id\"]\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    let mut lines = stdout.lines();
+    let spread = zeff_testkit::spread_text(&stdout);
+    let mut lines = spread.lines();
     for (function, key, call) in [
         ("head", "head_3", "head(3)"),
         ("tail", "tail_3", "tail(3)"),
@@ -207,18 +209,16 @@ fn where_agrees_with_r_on_the_small_file() {
             "let d = import(\"data/wages.csv\")\nlet kept = d.where({condition})\nkept.n_rows()\nkept.head(10)[\"id\"]\n"
         ));
         assert_eq!(code, 0, "{condition}: {stderr}");
-        let mut lines = stdout.lines();
+        let spread = zeff_testkit::spread_text(&stdout);
+        let mut lines = spread.lines();
         let count: i64 = lines.next().unwrap().parse().unwrap();
         record.same(
             &format!("{condition}: the rows kept"),
             &count,
             &case["count"].as_i64().unwrap(),
         );
+        // A column of no values prints its header alone.
         let kept = take_column(&mut lines);
-        if kept.is_empty() {
-            // A column of no values prints as an empty list below its header.
-            assert_eq!(lines.next(), Some("[]"), "{condition}");
-        }
         record.same(
             &format!("{condition}: the ids of the rows kept"),
             &kept,
@@ -260,9 +260,8 @@ fn head_and_tail_take_counts_from_zero_to_everything() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "frame: 2 rows × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n  2    2     19      35   Bob\n\
-         frame: 2 rows × 4 variables\n\n      id   wage   hours   name\n  1    2     19      35   Bob\n  2    3   31.2      NA   Cy\n\
-         0\n3\nColumn<Int>: 1 value\n3\n3\n"
+        "frame: 2 rows × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n  2    2     19      35   Bob\nframe: 2 rows × 4 variables\n\n      id   wage   hours   name\n  1    2     19      35   Bob\n  2    3   31.2      NA   Cy\n0\n3\n\
+         Column<Int>: 1 value\n[1] 3\n3\n"
     );
     let head = zeff_validation::check("head", REFERENCE, "edge cases");
     head.edge("head(0)", "a frame of no rows");
@@ -294,7 +293,8 @@ fn where_keeps_true_rows_drops_na_rows_with_a_note_and_carries_metadata() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "kept: 1 row × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n1\n0\n1\n1\n1\nColumn<Int>: 1 value\n1\n"
+        "kept: 1 row × 4 variables\n\n      id   wage   hours   name\n  1    1   23.4      40   Ann\n1\n0\n1\n1\n1\n\
+         Column<Int>: 1 value\n[1] 1\n"
     );
     zeff_validation::check("where", REFERENCE, "edge cases").edge(
         "a condition no row meets (wage > 100)",

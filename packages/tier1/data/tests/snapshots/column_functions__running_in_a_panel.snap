@@ -39,10 +39,5 @@ frame: 6 rows × 5 variables, panel shop × year
   5   a      2020    100        1       100
   6   b      2021     NA        3        NA
 Column<Int>: 6 values
-30
-50
-60
-65
-165
-NA
+[1]  30  50  60  65 165  NA
 ---

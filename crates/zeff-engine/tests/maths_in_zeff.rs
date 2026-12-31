@@ -192,7 +192,13 @@ proptest! {
         let n = xs.len();
         // Column header, n values, n scalars (a list spread into its items); twice.
         prop_assert_eq!(lines.len(), 2 * (n + 1) + 2 * n);
-        prop_assert_eq!(&lines[1..=n], &lines[n + 1..2 * n + 1]);
-        prop_assert_eq!(&lines[2 * n + 2..3 * n + 2], &lines[3 * n + 2..4 * n + 2]);
+        // A column writes its Floats to one number of decimals, so a row may show more of
+        // its digits than the value alone does.
+        for (in_column, alone) in lines[1..=n].iter().zip(&lines[n + 1..2 * n + 1]) {
+            prop_assert!(zeff_testkit::same_number(in_column, alone), "{} and {}", in_column, alone);
+        }
+        for (in_column, alone) in lines[2 * n + 2..3 * n + 2].iter().zip(&lines[3 * n + 2..4 * n + 2]) {
+            prop_assert!(zeff_testkit::same_number(in_column, alone), "{} and {}", in_column, alone);
+        }
     }
 }

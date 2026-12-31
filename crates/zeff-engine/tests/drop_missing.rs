@@ -159,7 +159,8 @@ proptest! {
                 expected.push_str(&format!("{id}\n"));
             }
         }
-        prop_assert_eq!(out.output.stdout, expected);
+        // The ids as values, whatever the layout the column prints in.
+        prop_assert_eq!(zeff_testkit::spread_text(&out.output.stdout), expected);
         let dropped = n - ids.len();
         if dropped > 0 {
             prop_assert!(out.output.stderr.contains(&format!("{dropped} row{} with NA in x or y dropped", if dropped == 1 { "" } else { "s" })), "{}", out.output.stderr);

@@ -326,15 +326,122 @@ pub fn list_items(line: &str) -> Option<Vec<String>> {
     }
 }
 
+/// The values of the lines of a printed column (Language Reference, section 3.8): under the
+/// heading `Column<Str>: 12 values`, each line begins with the position of its first value in
+/// brackets and holds values across the line. `values` is the column's type as the heading
+/// names it. Text is given without its quotes, its escapes undone; the labels of a category,
+/// which stand two spaces apart and may hold a space, are parted at two spaces or more; any
+/// other value is a word. `None` when the line does not begin with the marker of `position`.
+pub fn column_cells(line: &str, values: &str, position: usize) -> Option<Vec<String>> {
+    let rest = line.trim_start().strip_prefix(&format!("[{position}]"))?;
+    if !(rest.is_empty() || rest.starts_with(' ')) {
+        return None;
+    }
+    if values == "Category" {
+        return Some(
+            rest.split("  ")
+                .map(str::trim)
+                .filter(|label| !label.is_empty())
+                .map(str::to_string)
+                .collect(),
+        );
+    }
+    let mut cells = Vec::new();
+    let mut chars = rest.chars().peekable();
+    while let Some(&c) = chars.peek() {
+        if c == ' ' {
+            chars.next();
+            continue;
+        }
+        let mut cell = String::new();
+        if values == "Str" && c == '"' {
+            chars.next();
+            loop {
+                match chars.next()? {
+                    '"' => break,
+                    '\\' => cell.push(match chars.next()? {
+                        'n' => '\n',
+                        't' => '\t',
+                        'r' => '\r',
+                        other => other,
+                    }),
+                    c => cell.push(c),
+                }
+            }
+        } else {
+            while let Some(&c) = chars.peek() {
+                if c == ' ' {
+                    break;
+                }
+                cell.push(c);
+                chars.next();
+            }
+        }
+        cells.push(cell);
+    }
+    Some(cells)
+}
+
+/// Whether `in_column`, a number as a column prints it among its others, is the number that
+/// prints as `alone`: the same text, or the same number written to more decimals, since a
+/// column writes its Floats to one number of decimals (Language Reference, section 3.8). The
+/// two are roundings of one value, so they differ by less than one unit of the last decimal
+/// of `alone`. Anything that is not a plain number must be the same text.
+pub fn same_number(in_column: &str, alone: &str) -> bool {
+    if in_column == alone {
+        return true;
+    }
+    let plain = |text: &str| {
+        let digits = text.strip_prefix('-').unwrap_or(text);
+        digits.starts_with(|c: char| c.is_ascii_digit()) && !digits.contains('e')
+    };
+    let decimals = |text: &str| text.split_once('.').map_or(0, |(_, d)| d.len());
+    if !plain(in_column) || !plain(alone) || decimals(in_column) < decimals(alone) {
+        return false;
+    }
+    match (in_column.parse::<f64>(), alone.parse::<f64>()) {
+        (Ok(a), Ok(b)) => (a - b).abs() <= 10f64.powi(-(decimals(alone) as i32)) * (1.0 + 1e-9),
+        _ => false,
+    }
+}
+
+/// The type a column's heading names, `Float` for `Column<Float>: 5 values`, where the line is
+/// such a heading.
+fn column_heading(line: &str) -> Option<&str> {
+    let (values, rest) = line.strip_prefix("Column<")?.split_once(">: ")?;
+    let count = rest
+        .strip_suffix(" values")
+        .or_else(|| rest.strip_suffix(" value"))?;
+    count
+        .chars()
+        .all(|c| c.is_ascii_digit() || c == ',')
+        .then_some(values)
+}
+
 /// What a script printed, line by line, with each printed list spread into its items, one to a
 /// line, as lists printed until release 0.11.0: a list on one line, and a list too long for its
 /// line, from its opening bracket to its closing one, with the count of the items left out kept
-/// as its line. An empty list stays `[]`. A test that reads the values a list holds, and not the
-/// layout it prints in, reads them so.
+/// as its line. An empty list stays `[]`. A printed column is spread likewise, as columns
+/// printed until release 0.12.0: its heading, then its values one to a line, text without its
+/// quotes, and the count of the values left out as its line. A test that reads the values a list
+/// or a column holds, and not the layout it prints in, reads them so.
 pub fn spread(printed: &str) -> Vec<String> {
     let mut out = Vec::new();
-    let mut lines = printed.lines();
+    let mut lines = printed.lines().peekable();
     while let Some(line) = lines.next() {
+        if let Some(values) = column_heading(line) {
+            out.push(line.to_string());
+            let mut position = 1;
+            while let Some(cells) = lines
+                .peek()
+                .and_then(|next| column_cells(next, values, position))
+            {
+                position += cells.len();
+                out.extend(cells);
+                lines.next();
+            }
+            continue;
+        }
         if line == "[" {
             for inside in lines.by_ref() {
                 if inside == "]" {
@@ -410,6 +517,37 @@ mod tests {
         let items = |line: &str| list_items(line).unwrap();
         assert_eq!(items("[]"), Vec::<String>::new());
         assert_eq!(items("[1, 2.5, NA]"), ["1", "2.5", "NA"]);
+        // A number among others in a column is the number that prints alone.
+        assert!(same_number("1.0", "1"));
+        assert!(same_number("12.566371", "12.56637"));
+        assert!(same_number("-1.0778623", "-1.077862"));
+        assert!(same_number("NA", "NA"));
+        assert!(!same_number("12.6", "12.56637"));
+        assert!(!same_number("12.566381", "12.56637"));
+        assert!(!same_number("1e-10", "1.0e-10"));
+        // A printed column is spread into its values, whatever follows it.
+        assert_eq!(
+            spread(
+                "Column<Str>: 3 values\n[1] \"a  b\"  NA\n[3] \"say \\\"hi\\\"\"\nColumn<Category>: 12 values\n [1] New York  Rome\n… and 10 more values\n[1, 2]\nColumn<Float>: 0 values\nColumn<Int>: 2 values\n[1]  7 10\n[1] 5\n"
+            ),
+            [
+                "Column<Str>: 3 values",
+                "a  b",
+                "NA",
+                "say \"hi\"",
+                "Column<Category>: 12 values",
+                "New York",
+                "Rome",
+                "… and 10 more values",
+                "1",
+                "2",
+                "Column<Float>: 0 values",
+                "Column<Int>: 2 values",
+                "7",
+                "10",
+                "[1] 5",
+            ]
+        );
         assert_eq!(
             items(r#"["a, b", "c", "", "say \"hi\"\\ \n", "[0,100)"]"#),
             ["a, b", "c", "", "say \"hi\"\\ \n", "[0,100)"]

@@ -4,24 +4,16 @@ expression: "format!(\"{stdout}--- messages ---\\n{}\", without_format_notes(&st
 ---
 0
 Column<Int>: 3 values
-0
-0
-0
+[1] 0 0 0
 frame: 1 row × 3 variables
 
        x   y   flag
   1   42   4   true
 ["Zurich", "café", "café", "東京"]
 Column<Bool>: 5 values
-false
-false
-false
-false
-false
+[1] false  false  false  false  false
 Column<Float>: 3 values
-9
-9
-1.5
+[1] 9.0 9.0 1.5
 [
     "Agriculture", "Other", "Utilities", "Construction", "Manufacturing", "Retail", "Transport", "Finance",
     "Services", "Education", "Health", "Public administration",
@@ -57,14 +49,7 @@ frame: 12 rows × 11 variables, panel worker × year
   industry   Category             12         0   Retail (12 levels)
   firm       Int                  12         0   99
 Column<Int>: 8 values
-1
-1
-1
-1
-1
-1
-1
-0
+[1] 1 1 1 1 1 1 1 0
 --- messages ---
 warning[W0206]: `recode`: "a" is not a value of `x` (line 2)
   = help: check the spelling or the type of the key. The other keys were applied

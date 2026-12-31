@@ -108,7 +108,7 @@ fn levels_and_codes_agree_with_r_in_the_c_locale() {
         "the first codes of region"
     );
     record("category", "wages_large").agreed("the codes of the first twenty rows of region", 20);
-    at += 21; // the twenty codes and the line counting the rest
+    at += 101; // the hundred codes printed and the line counting the rest
     let relevel = strings(&c["region_relevel"]);
     assert_eq!(&out[at..at + relevel.len()], &relevel[..], "relevel");
     record("base", "wages_large").agreed(
@@ -201,7 +201,8 @@ fn base_puts_the_chosen_level_first_and_leaves_the_rest_in_their_order() {
     assert_eq!(stderr, "");
     assert_eq!(
         stdout,
-        "[\"a\", \"b\", \"c\"]\n[\"c\", \"a\", \"b\"]\nColumn<Int>: 4 values\n3\n2\n1\n2\n[\"a\", \"b\", \"c\"]\n"
+        "[\"a\", \"b\", \"c\"]\n[\"c\", \"a\", \"b\"]\n\
+         Column<Int>: 4 values\n[1] 3 2 1 2\n[\"a\", \"b\", \"c\"]\n"
     );
     let stored = zeff_validation::check("base", zeff_validation::STORED, "the texts b, a, c, a");
     stored.agreed(

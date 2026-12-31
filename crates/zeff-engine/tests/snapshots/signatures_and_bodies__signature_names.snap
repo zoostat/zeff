@@ -9,8 +9,7 @@ fn levels_of(d: Frame) -> Column<Category> {
 frame(c = ["b", "a"]).add(k = category(c)).levels_of()
 ---- exit code 0
 Column<Category>: 2 values
-b
-a
+[1] b  a
 
 ====
 /// Fixture.

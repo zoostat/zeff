@@ -5,12 +5,12 @@
 //! | --- | --- |
 //! | `Int`, `Float` | An Int in full; a Float to seven significant digits with trailing zeros dropped, in exponent form below 1e-4 and from 1e15; `-0.0` as `0`; `NA`, `Inf`, `-Inf` as written |
 //! | `Str`, `Bool` | The value itself |
-//! | List | In brackets with commas, `[1, 2, 3]`, on one line where it fits the page; otherwise over several lines as the formatter writes a long list, up to 20 items, then the count of the rest |
+//! | List | In brackets with commas, `[1, 2, 3]`, on one line where it fits the page; otherwise over several lines as the formatter writes a long list, up to 100 items of plain values or 20 of any other kind, then the count of the rest |
 //! | Record, Mapping | One line per field or `key => value` entry, up to 20, then the count of the rest |
 //! | `Nothing` | Nothing |
 //! | Frame | Its `describe` header, a blank line, and its first ten rows with their numbers, the columns aligned as a table's are; then the count of the rows left |
 //! | Table | Its title, a blank line, and its rows under their headings: two spaces in, three between columns, numbers to the right and text to the left |
-//! | `Column<T>` | Its type and length on one line, then its values as a list prints them |
+//! | `Column<T>` | Its type and length on one line, then its values across the line as R prints a vector: the position of each line's first value in brackets, numbers to the right in one width, the Floats to one number of decimals, text in quotes; up to 100 values, then the count of the rest |
 //!
 //! A table wider than the page (118 characters, the width of a help page) prints its columns in
 //! blocks, as R does, every value shown; a frame repeats the row numbers at the start of each block.
@@ -22,6 +22,14 @@ use zeff_diagnostics::count;
 
 /// The most items of a list or fields of a record that print; the rest is counted.
 pub const LIST_LIMIT: usize = 20;
+
+/// The most values of a column, and items of a list of plain values, that print; the rest is
+/// counted (open decision #253).
+pub const ACROSS_LIMIT: usize = 100;
+
+/// The most significant digits a Float is written with where a column sets its numbers to one
+/// number of decimals: the digits a Float holds of any decimal number.
+const HELD_DIGITS: usize = 15;
 
 /// The rows of a frame that print (section 3.1).
 pub const FRAME_ROWS: usize = 10;
@@ -867,9 +875,13 @@ fn list_text(items: &[Value], page: usize) -> String {
         one_line.push_str("]\n");
         return one_line;
     }
-    let shown: Vec<String> = items.iter().take(LIST_LIMIT).map(item).collect();
+    // Plain values share their lines, so a hundred of them take few; any other item takes a
+    // line or more, and twenty are shown (open decision #253, with #483).
+    let plain = items.iter().all(without_parts);
+    let limit = if plain { ACROSS_LIMIT } else { LIST_LIMIT };
+    let shown: Vec<String> = items.iter().take(limit).map(item).collect();
     let mut out = String::from("[\n");
-    if items.iter().all(without_parts) {
+    if plain {
         // As many to a line as fit, the comma after each counted in.
         let mut line = String::new();
         for text in &shown {
@@ -901,8 +913,8 @@ fn list_text(items: &[Value], page: usize) -> String {
             out.push_str(",\n");
         }
     }
-    if items.len() > LIST_LIMIT {
-        let rest = items.len() - LIST_LIMIT;
+    if items.len() > limit {
+        let rest = items.len() - limit;
         out.push_str(&format!(
             "{LIST_INDENT}… and {} more {}\n",
             count(rest as u64),
@@ -1086,17 +1098,153 @@ pub fn show_width(value: &Value, width: usize) -> String {
         Value::Plot(plot) => table_text(&plot.summary, width),
         Value::Failed(failure) => format!("{}\n", failure.text()),
         Value::Function(function) => format!("{}\n", function.signature),
-        Value::Column(c) => {
-            let mut out = format!("{}\n", column_header(c));
-            out.push_str(&lines(
-                (0..c.len()).map(|r| cell(c.get(r).unwrap_or(Cell::Na))),
-                c.len(),
-                "value",
-            ));
-            out
-        }
+        Value::Column(c) => column_text(c, width),
         other => format!("{}\n", inline(other)),
     }
+}
+
+/// A column as a statement prints it (open decision #253): its type and length on one line,
+/// then its values across the line as R prints a vector, up to [`ACROSS_LIMIT`] of them, and
+/// the count of the rest. The values of an opaque column, each a summary such as `<list 3>`,
+/// keep a line each, up to [`LIST_LIMIT`].
+fn column_text(column: &zeff_columns::Column, page: usize) -> String {
+    let mut out = format!("{}\n", column_header(column));
+    let total = column.len();
+    let at = |row: usize| column.get(row).unwrap_or(Cell::Na);
+    if matches!(column.ty(), ColumnType::Opaque(_)) {
+        if total > 0 {
+            out.push_str(&lines((0..total).map(|r| cell(at(r))), total, "value"));
+        }
+        return out;
+    }
+    let shown = total.min(ACROSS_LIMIT);
+    let cells: Vec<String> = match column.ty() {
+        ColumnType::Float => floats_of_one_block(
+            &(0..shown)
+                .map(|r| match at(r) {
+                    Cell::Float(x) => Some(x),
+                    _ => None,
+                })
+                .collect::<Vec<_>>(),
+        ),
+        _ => (0..shown)
+            .map(|r| match at(r) {
+                Cell::Str(text) => quoted(text),
+                Cell::Category(label) => on_one_line(label),
+                other => cell(other),
+            })
+            .collect(),
+    };
+    out.push_str(&across(&cells, alignment(column.ty()), page));
+    if total > shown {
+        let rest = total - shown;
+        out.push_str(&format!(
+            "… and {} more {}\n",
+            count(rest as u64),
+            if rest == 1 { "value" } else { "values" }
+        ));
+    }
+    out
+}
+
+/// The label of a category as it stands among others on a line: itself, as R prints a level,
+/// with a line break, a tab and a carriage return written with a backslash so that the label
+/// keeps to its line.
+fn on_one_line(label: &str) -> String {
+    if !label.contains(['\n', '\t', '\r']) {
+        return label.to_string();
+    }
+    label
+        .replace('\n', "\\n")
+        .replace('\t', "\\t")
+        .replace('\r', "\\r")
+}
+
+/// The Floats of one block, each as it prints among the others (open decision #253): to one
+/// number of decimals, the most that any of them needs at its seven significant digits, so that
+/// the decimal points stand one under another, as R prints a vector: `18.08` and `22.2` print
+/// `18.08` and `22.20`, and `18412.5` beside `3.14159` prints `18412.50000`. The digits a number
+/// gains are those of the value it holds, never a rounding of its shorter text. `None` is a
+/// missing value, `NA`. A number that prints with an exponent (below 1e-4 and from 1e15), `Inf`
+/// and `-Inf` keep their own text and take no part in the count of decimals, and no number is
+/// written with more than fifteen significant digits, the digits a Float holds: beyond them a
+/// number has spaces where the others have decimals.
+pub fn floats_of_one_block(values: &[Option<f64>]) -> Vec<String> {
+    let own: Vec<String> = values
+        .iter()
+        .map(|x| x.map_or_else(|| "NA".to_string(), format_float))
+        .collect();
+    // The digits before the point and the decimals of a number written plainly.
+    let plain = |text: &str| -> Option<(usize, usize)> {
+        let digits = text.strip_prefix('-').unwrap_or(text);
+        if !digits.starts_with(|c: char| c.is_ascii_digit()) || digits.contains('e') {
+            return None;
+        }
+        let (whole, decimals) = digits.split_once('.').unwrap_or((digits, ""));
+        Some((whole.len(), decimals.len()))
+    };
+    let most = own
+        .iter()
+        .filter_map(|text| plain(text))
+        .map(|(_, decimals)| decimals)
+        .max()
+        .unwrap_or(0);
+    own.iter()
+        .zip(values)
+        .map(|(text, value)| {
+            let (Some((whole, _)), Some(x)) = (plain(text), value) else {
+                return text.clone();
+            };
+            // A number below one has no digit that counts before its point.
+            let counted = if x.abs() < 1.0 { 0 } else { whole };
+            let decimals = most.min(HELD_DIGITS.saturating_sub(counted));
+            let mut text = fixed(*x, decimals);
+            if decimals < most {
+                // Spaces where the others have decimals, and one for the point it has not.
+                text.push_str(&" ".repeat(most - decimals + usize::from(decimals == 0)));
+            }
+            text
+        })
+        .collect()
+}
+
+/// Cells across the line, as R prints a vector (open decision #253): each line begins with the
+/// position of its first cell in brackets, set to the right in the width the position of the
+/// last cell takes, and holds as many cells as fit the page, every cell in the width of the
+/// widest. Numbers are set to the right, one space apart; anything else to the left, two
+/// spaces apart. A cell wider than the page has a line to itself.
+fn across(cells: &[String], align: Align, page: usize) -> String {
+    let Some(widest) = cells.iter().map(|c| width(c)).max() else {
+        return String::new();
+    };
+    let marker = format!("[{}]", cells.len()).len();
+    let each = match align {
+        Align::Right => page.saturating_sub(marker) / (widest + 1),
+        Align::Left => (page + 1).saturating_sub(marker) / (widest + 2),
+    }
+    .max(1);
+    let mut out = String::new();
+    for (line, cells) in cells.chunks(each).enumerate() {
+        let mut text = format!("{:>marker$}", format!("[{}]", line * each + 1));
+        for (at, cell) in cells.iter().enumerate() {
+            let pad = " ".repeat(widest - width(cell));
+            match align {
+                Align::Right => {
+                    text.push(' ');
+                    text.push_str(&pad);
+                    text.push_str(cell);
+                }
+                Align::Left => {
+                    text.push_str(if at == 0 { " " } else { "  " });
+                    text.push_str(cell);
+                    text.push_str(&pad);
+                }
+            }
+        }
+        out.push_str(text.trim_end());
+        out.push('\n');
+    }
+    out
 }
 
 fn lines(items: impl Iterator<Item = String>, total: usize, what: &str) -> String {
@@ -1496,16 +1644,31 @@ mod tests {
         for line in show_width(&list, 40).lines() {
             assert!(line.chars().count() <= 40, "{line}");
         }
-        // Twenty items print, then the count of the rest, inside the brackets.
+        // A hundred plain items print, then the count of the rest, inside the brackets (open
+        // decisions #253 and #483).
         let many = Value::List((1..=1_000_000).map(Value::Int).collect());
         let text = show(&many);
         assert!(text.starts_with("[\n    1, 2, 3, "), "{text}");
         assert!(
-            text.ends_with(" 19, 20,\n    … and 999,980 more items\n]\n"),
+            text.ends_with(" 99, 100,\n    … and 999,900 more items\n]\n"),
             "{text}"
         );
-        let one_more = Value::List((1..=21).map(Value::Int).collect());
+        let one_more = Value::List((1..=101).map(Value::Int).collect());
         assert!(show_width(&one_more, 20).ends_with("    … and 1 more item\n]\n"));
+        let all = Value::List((1..=100).map(Value::Int).collect());
+        assert!(show_width(&all, 20).ends_with(" 100,\n]\n"));
+        // An item that takes a line of its own is no plain value: twenty of them, then the
+        // count.
+        let pairs = Value::List(
+            (1..=25)
+                .map(|k| Value::List(vec![Value::Int(k), Value::Int(k)]))
+                .collect(),
+        );
+        let text = show_width(&pairs, 30);
+        assert!(
+            text.ends_with("    [20, 20],\n    … and 5 more items\n]\n"),
+            "{text}"
+        );
         // Text, true and false, dates and NA share a line too.
         let mixed = Value::List(vec![
             Value::Str("North".into()),

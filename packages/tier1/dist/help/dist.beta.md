@@ -72,6 +72,4 @@ beta distribution: a = 2, b = 3
 // Three draws, each between 0 and 1.
 > share.draw(3, seed: 5)
 Column<Float>: 3 values
-0.555626
-0.8331193
-0.2993883
+[1] 0.5556260 0.8331193 0.2993883

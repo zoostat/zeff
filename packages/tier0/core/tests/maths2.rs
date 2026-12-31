@@ -40,7 +40,7 @@ fn printed(expressions: &[String]) -> Vec<String> {
         .collect();
     let (code, stdout, stderr) = go(&script);
     assert_eq!(code, 0, "{stderr}");
-    stdout.lines().map(str::to_string).collect()
+    zeff_testkit::spread(&stdout)
 }
 
 fn property_cases(usual: u32) -> u32 {
@@ -235,12 +235,12 @@ fn columns_apply_row_by_row_and_count_their_warnings() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Float>: 3 values\n3.688879\n3.555348\nNA\n\
-         Column<Float>: 3 values\n1\n2.718282\n7.389056\n\
-         Column<Float>: 3 values\n0.5293171\n0.4973427\nNA\n\
-         Column<Float>: 3 values\n1.609438\n-Inf\nNA\n\
-         Column<Float>: 3 values\n-Inf\nNA\n0.8920946\n\
-         Column<Float>: 3 values\n-1.570796\n0\n1.570796\n"
+        "Column<Float>: 3 values\n[1] 3.688879 3.555348       NA\n\
+         Column<Float>: 3 values\n[1] 1.000000 2.718282 7.389056\n\
+         Column<Float>: 3 values\n[1] 0.5293171 0.4973427        NA\n\
+         Column<Float>: 3 values\n[1] 1.609438     -Inf       NA\n\
+         Column<Float>: 3 values\n[1]      -Inf        NA 0.8920946\n\
+         Column<Float>: 3 values\n[1] -1.570796  0.000000  1.570796\n"
     );
     insta::assert_snapshot!("column_warnings", without_format_notes(&stderr));
     let (code, stdout, stderr) = go(
@@ -251,13 +251,13 @@ fn columns_apply_row_by_row_and_count_their_warnings() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Float>: 3 values\n0.841471\nNA\n0.9092974\n\
-         Column<Float>: 3 values\n2.718282\n0\n7.389056\n\
-         Column<Float>: 3 values\n0.7853982\n1.570796\n-1.570796\n\
-         Column<Float>: 3 values\n0.4054651\nNA\nNA\n\
-         Column<Float>: 0 values\n[]\n\
-         Column<Float>: 0 values\n[]\n\
-         Column<Float>: 3 values\nNA\nNA\nNA\n"
+        "Column<Float>: 3 values\n[1] 0.8414710        NA 0.9092974\n\
+         Column<Float>: 3 values\n[1] 2.718282 0.000000 7.389056\n\
+         Column<Float>: 3 values\n[1]  0.7853982  1.5707963 -1.5707963\n\
+         Column<Float>: 3 values\n[1] 0.4054651        NA        NA\n\
+         Column<Float>: 0 values\n\
+         Column<Float>: 0 values\n\
+         Column<Float>: 3 values\n[1] NA NA NA\n"
     );
     assert_eq!(
         without_format_notes(&stderr),

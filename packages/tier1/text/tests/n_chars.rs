@@ -29,7 +29,7 @@ fn printed(script: &str) -> Vec<String> {
     let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{script}\n{stderr}");
     assert_eq!(stderr, "", "{script}");
-    stdout.lines().map(str::to_string).collect()
+    zeff_testkit::spread(&stdout)
 }
 
 fn reference() -> Json {

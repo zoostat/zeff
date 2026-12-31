@@ -64,8 +64,7 @@ frame: 3 rows × 3 variables
 // A category of the built-in firms gives the text of its labels.
 > upper(dataset(firms).head(2)["industry"])
 Column<Str>: 2 values
-AGRICULTURE
-AGRICULTURE
+[1] "AGRICULTURE"  "AGRICULTURE"
 
 // A Greek letter with an iota beneath keeps the iota beneath its capital.
 > upper("ᾳ ῳ")

@@ -2785,3 +2785,16 @@ The row "Types" of section 5.3 gains the sentences #439 asked for: each argument
 ## 31 December 2026 — zeff_open_decisions.md, #449: built, with no change to the normative text
 
 The index row and the section of #449 gain that it is built at step 5c of 0.12.0. Section 7.2 of the Language Reference already said that a transformation keeps its written form; the engine now does so for an item of `interact`, and no sentence of the two volumes changes.
+
+## 31 December 2026 — zeff_language_reference.md, section 3.8 (Printing): a column across the line, and a hundred plain items of a list
+
+The row of `Column<T>` is rewritten as #253 decided and its deadline, the opening of 0.12.0, asks: the values across the line as R prints a vector, with the position markers, the one width and the one number of decimals, text in double quotes, up to 100 values. The row of a list keeps its brackets (#334, item 2) and gains that up to 100 items show where every item is a plain value. How the two decisions are fitted together is the new #483.
+
+## 31 December 2026 — zeff_open_decisions.md, #483: a list beside a column, once a column prints across the line
+
+New entry, decided by the recommended option under the owner's standing rule. #253 and #334 (item 2) both speak of how a list prints; a column takes #253's layout and a list keeps #334's. The index row and the section of #253 gain that the print of a column is built at step 6a of 0.12.0.
+
+## 31 December 2026 — zeff_help_examples.md, the page of `dist.normal`: its draws in the new layout
+
+The five draws under `dist.normal(mean: 100, sd: 15).draw(5, seed: 42)` are shown across the line under their heading, `[1] 107.4  93.1 104.8 122.9  96.5`, as section 3.8 now prints a column (#253, built at step 6a of 0.12.0). The numbers are the page's own, unchanged.
+

@@ -75,9 +75,7 @@ mixture: 0.3 × (normal distribution: mean = 0, sd = 1) + 0.7 × (normal distrib
 // Three draws.
 > m.draw(3, seed: 5)
 Column<Float>: 3 values
-4.06894
-3.093839
-2.714139
+[1] 4.068940 3.093839 2.714139
 
 // A spike at zero beside a count: one period in five has no event for a reason of its own.
 > let zi = dist.mixture([dist.binomial(n: 1, p: 0), dist.poisson(lambda: 3)], probs: [0.2, 0.8])

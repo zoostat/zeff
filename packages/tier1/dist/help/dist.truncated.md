@@ -102,10 +102,7 @@ normal distribution: mean = 0, sd = 1, truncated to [-1, 2]
 poisson distribution: lambda = 3, truncated to [1, 6]
 0.1629328
 Column<Int>: 4 values
-4
-4
-2
-2
+[1] 4 4 2 2
 
 // One bound alone: the normal above 9, far in its tail, with its median.
 > let far = dist.truncated(dist.normal(), lower: 9)

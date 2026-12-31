@@ -94,8 +94,7 @@ error[Z0221]: `..` needs two Ints, not a column
 
 ## date_column (exit 0)
 Column<Bool>: 2 values
-true
-true
+[1] true  true
 
 ## column_in_a_list (exit 0)
 [Column<Int>: 3 values, Column<Int>: 3 values]

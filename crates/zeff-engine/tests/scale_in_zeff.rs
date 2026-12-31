@@ -49,7 +49,8 @@ fn between_is_three_valued_and_includes_the_ends() {
     );
     assert_eq!(
         out,
-        "Column<Bool>: 4 values\nfalse\ntrue\nNA\ntrue\n2\nColumn<Bool>: 4 values\nfalse\nfalse\nNA\nfalse\n"
+        "Column<Bool>: 4 values\n[1] false  true   NA     true\n2\n\
+         Column<Bool>: 4 values\n[1] false  false  NA     false\n"
     );
     assert!(
         err.contains("1 row dropped where `between(x, 2, 10)` was NA"),
@@ -77,7 +78,8 @@ fn the_edge_cases_give_na_with_the_reducers_warnings() {
         runs("let d = frame(x = [1, 2, 3, NA])\ncenter(d[\"x\"])\nstandardize(d[\"x\"])\n");
     assert_eq!(
         out,
-        "Column<Float>: 4 values\n-1\n0\n1\nNA\nColumn<Float>: 4 values\n-1\n0\n1\nNA\n"
+        "Column<Float>: 4 values\n[1] -1  0  1 NA\n\
+         Column<Float>: 4 values\n[1] -1  0  1 NA\n"
     );
     assert_eq!(
         err,
@@ -88,7 +90,8 @@ fn the_edge_cases_give_na_with_the_reducers_warnings() {
         runs("let d = frame(x = [2, 2, 2])\nstandardize(d[\"x\"])\ncenter(d[\"x\"])\n");
     assert_eq!(
         out,
-        "Column<Float>: 3 values\nNA\nNA\nNA\nColumn<Float>: 3 values\n0\n0\n0\n"
+        "Column<Float>: 3 values\n[1] NA NA NA\n\
+         Column<Float>: 3 values\n[1] 0 0 0\n"
     );
     assert!(err.contains("0 / 0 gave NA in 3 rows (line 2)"), "{err}");
     // One value: sd has nothing to divide by.
@@ -96,20 +99,21 @@ fn the_edge_cases_give_na_with_the_reducers_warnings() {
         runs("standardize(frame(x = [2.5])[\"x\"])\ncenter(frame(x = [2.5])[\"x\"])\n");
     assert_eq!(
         out,
-        "Column<Float>: 1 value\nNA\nColumn<Float>: 1 value\n0\n"
+        "Column<Float>: 1 value\n[1] NA\n\
+         Column<Float>: 1 value\n[1] 0\n"
     );
     assert!(err.contains("sd needs at least two values"), "{err}");
     // All NA: nothing to average; every row stays NA.
     let out = run("let d = frame(x = [1, NA, NA])\ncenter(d.where(is_missing(x))[\"x\"])\n");
     assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
     assert!(
-        out.output.stdout.ends_with("NA\nNA\n"),
+        out.output.stdout.ends_with("[1] NA NA\n"),
         "{}",
         out.output.stdout
     );
     // Inf: the mean is Inf, so a finite value less it is -Inf and Inf - Inf is NA.
     let (out, _) = runs("let d = frame(x = [1, Inf, 3])\ncenter(d[\"x\"])\n");
-    assert_eq!(out, "Column<Float>: 3 values\n-Inf\nNA\n-Inf\n");
+    assert_eq!(out, "Column<Float>: 3 values\n[1] -Inf   NA -Inf\n");
 }
 
 #[test]

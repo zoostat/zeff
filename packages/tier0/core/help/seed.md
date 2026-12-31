@@ -61,14 +61,9 @@ draw, dist.normal
 > seed(20261019)
 > dist.normal().draw(5)
 Column<Float>: 5 values
-1.282592
-1.270436
-1.508409
--0.7133281
--0.2777292
+[1]  1.2825923  1.2704356  1.5084086 -0.7133281 -0.2777292
 
 // The next statement that draws has its own part of the stream, and other numbers.
 > dist.normal().draw(2)
 Column<Float>: 2 values
--0.3175252
-0.7084775
+[1] -0.3175252  0.7084775

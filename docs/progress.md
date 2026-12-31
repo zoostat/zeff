@@ -110,3 +110,13 @@ The owner's "Start release 0.12.0": release 0.11.0 tagged, the tree clean but fo
 
 **Next.** Step 6, `[engine]` (model 1 · high): columns and lists printed across the line, and `f.values(x)` (#253).
 
+## 31 December 2026, release 0.12.0, step 6a: a column printed across the line
+
+**Done.** #253: a column prints as R prints a vector. Under its heading each line begins with the position of its first value, numbers are set to the right, decimal numbers are written to one number of decimals, text is in double quotes, and up to 100 values show where 20 did. A list keeps its brackets and its quotes and shows up to 100 plain items (#483, recorded by the recommended option where #253 met #334 and #451). Step 6 was split: 6b is `f.values(x)`. The layout is R's to the letter on 39 cases of a new reference file. Sixty-odd stored outputs, 64 expected texts in tests, 25 examples of 18 help pages and 13 conformance cases were renewed, each proved by a tool to hold the same lines and the same values in the new layout; five that the tool could not prove were read by eye.
+
+**Green.** The routine, the benchmark digests in the release build, and the web host's tests.
+
+**For the owner.** #483 is yours to change: a list still prints `[1, 2, 3]` and `["a", "b"]`, not as the mockup of 30 November drew it.
+
+**Next.** Step 6b, `[function]` (model 1 · high): `f.values(x)` (#253).
+

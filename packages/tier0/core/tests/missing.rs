@@ -83,17 +83,17 @@ fn is_missing_and_coalesce_on_columns() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Bool>: 3 values\nfalse\nfalse\ntrue\n\
-         Column<Bool>: 3 values\nfalse\nfalse\nfalse\n\
-         Column<Int>: 3 values\n40\n35\n0\n\
-         Column<Float>: 3 values\n40\n35\n31.2\n\
-         Column<Float>: 3 values\n40\n35\n0.5\n\
-         Column<Bool>: 3 values\ntrue\ntrue\ntrue\n\
-         Column<Float>: 3 values\nNA\nNA\nNA\n\
-         Column<Str>: 3 values\nnone\nnone\nnone\n\
-         Column<Float>: 3 values\n7\n7\n7\n\
-         Column<Bool>: 0 values\n[]\n\
-         Column<Float>: 0 values\n[]\n"
+        "Column<Bool>: 3 values\n[1] false  false  true\n\
+         Column<Bool>: 3 values\n[1] false  false  false\n\
+         Column<Int>: 3 values\n[1] 40 35  0\n\
+         Column<Float>: 3 values\n[1] 40.0 35.0 31.2\n\
+         Column<Float>: 3 values\n[1] 40.0 35.0  0.5\n\
+         Column<Bool>: 3 values\n[1] true  true  true\n\
+         Column<Float>: 3 values\n[1] NA NA NA\n\
+         Column<Str>: 3 values\n[1] \"none\"  \"none\"  \"none\"\n\
+         Column<Float>: 3 values\n[1] 7 7 7\n\
+         Column<Bool>: 0 values\n\
+         Column<Float>: 0 values\n"
     );
     stored("is_missing", "wages").agreed("hours, which has one NA, and wage, which has none", 2);
     stored("is_missing", "all_na").agreed("a variable of NA only: true in every row", 1);

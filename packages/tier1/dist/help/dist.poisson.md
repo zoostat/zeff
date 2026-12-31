@@ -80,8 +80,4 @@ poisson distribution: lambda = 2
 // Draws are whole numbers.
 > dist.poisson(lambda: 4).draw(5, seed: 2)
 Column<Int>: 5 values
-3
-8
-1
-8
-4
+[1] 3 8 1 8 4

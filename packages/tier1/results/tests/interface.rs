@@ -919,11 +919,9 @@ fn the_plain_boundaries_of_each_method() {
         outcome.output.stderr
     );
     assert!(
-        outcome
-            .output
-            .stdout
-            .lines()
-            .any(|line| line.trim() == "NA"),
+        zeff_testkit::spread(&outcome.output.stdout)
+            .iter()
+            .any(|value| value == "NA"),
         "{}",
         outcome.output.stdout
     );

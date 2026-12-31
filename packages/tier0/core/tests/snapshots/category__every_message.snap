@@ -151,16 +151,5 @@ warning[W0203]: 5 values are none of the levels given and became NA: "Manufactur
 > let w = dataset(wages).head(12)
 to(w["industry"], Int)
 Column<Int>: 12 values
-6
-6
-6
-6
-6
-6
-6
-5
-5
-5
-5
-12
+ [1]  6  6  6  6  6  6  6  5  5  5  5 12
 [exit 0]

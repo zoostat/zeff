@@ -45,27 +45,10 @@ NA
 > let w = import("data/wages_large.csv")
 to(w["region"], Int)
 Column<Int>: 1,200 values
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-… and 1,180 more values
+  [1] NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA
+ [38] NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA
+ [75] NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA
+… and 1,100 more values
 warning[W0203]: 1,200 values could not be converted to Int and became NA: "Québec", "Zürich", "São Paulo" (line 2)
   = help: the page of `to` lists what converts. `is_missing` finds the NA afterwards
 [exit 0]
@@ -73,27 +56,10 @@ warning[W0203]: 1,200 values could not be converted to Int and became NA: "Québ
 > let w = import("data/wages_large.csv")
 to(w["wage"], Int)
 Column<Int>: 1,200 values
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-NA
-… and 1,180 more values
+  [1] NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA
+ [38] NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA
+ [75] NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA NA
+… and 1,100 more values
 warning[W0202]: 1,194 values with a fraction became NA under to(Int) (line 2)
   = help: `round(x)`, `floor(x)` or `truncate(x)` chooses the whole number first
 [exit 0]

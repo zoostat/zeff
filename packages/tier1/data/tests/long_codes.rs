@@ -24,10 +24,11 @@ use zeff_testkit::run_with;
 fn column(files: &[(&str, &[u8])], script: &str) -> Vec<String> {
     let outcome = run_with(files, script);
     assert_eq!(outcome.exit_code, 0, "{script}\n{}", outcome.output.stderr);
-    let mut lines = outcome.output.stdout.lines();
+    // The values the column holds, whatever the layout it prints in.
+    let mut lines = zeff_testkit::spread(&outcome.output.stdout).into_iter();
     let heading = lines.next().unwrap_or_default();
     assert!(heading.starts_with("Column<"), "{script}\n{heading}");
-    lines.map(str::to_owned).collect()
+    lines.collect()
 }
 
 /// A reader of text, with the cells of one variable `x` written as its file writes them.

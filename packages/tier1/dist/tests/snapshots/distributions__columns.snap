@@ -3,25 +3,13 @@ source: packages/tier1/dist/tests/distributions.rs
 expression: "format!(\"{stdout}---\\n{}\", without_format_notes(&stderr))"
 ---
 Column<Float>: 4 values
-0.0249979
-0.5
-0.9750021
-NA
+[1] 0.0249979 0.5000000 0.9750021        NA
 Column<Float>: 4 values
-0.9750021
-0.5
-0.0249979
-NA
+[1] 0.9750021 0.5000000 0.0249979        NA
 Column<Float>: 4 values
-0.05844094
-0.3989423
-0.05844094
-NA
+[1] 0.05844094 0.39894228 0.05844094         NA
 Column<Float>: 4 values
--1.959964
-0
-1.959964
-NA
+[1] -1.959964  0.000000  1.959964        NA
 frame: 4 rows × 4 variables
 
           z       p           q      density

@@ -116,7 +116,7 @@ regress/clustered/stdout 2984be14fa5e3499
 regress/clustered/stderr 87dd24d632bfd4d4
 regress/weighted/stdout 8d65b5a8f8ed1c2c
 regress/weighted/stderr 0379ea182b39c370
-regress/fe/stdout e31933ed8bc0ce49
+regress/fe/stdout 7ebb111db39ab6b8
 regress/fe/stderr 78a97e49bae3d223
 regress/event/stdout 45d78d67aa748a09
 regress/event/stderr 193c97e59fc200c0
@@ -126,11 +126,11 @@ models/ar_test/stdout 7051add6d1540b6f
 models/ar_test/stderr 4b6b4db01222c851
 models/first_stage/stdout 9d69d44f7a5bb3d1
 models/first_stage/stderr e7636b539507d81c
-models/ivreg/stdout 73391860afd1c7fe
+models/ivreg/stdout a74114fcfc84bc25
 models/ivreg/stderr 51b6f007b8ac89dc
 models/instruments_checked/stdout 5540232b24a3a712
 models/instruments_checked/stderr 05604b5644852025
-models/glm/stdout f199b2a50085de4c
+models/glm/stdout e7d2210bda233ef4
 models/glm/stderr 4323efeb84564aa8
 models/glm_checked/stdout cbf29ce484222325
 models/glm_checked/stderr 871778f3121da7e5
@@ -144,7 +144,7 @@ control/case/stdout 2af721e106dbdd8d
 control/case/stderr ebd7d8abbe8e17fc
 control/modules/stdout 3ee7113f7493d4a6
 control/modules/stderr cbf29ce484222325
-control/methods/stdout bd5a7e82a01b4bb2
+control/methods/stdout e45885028e51a083
 control/methods/stderr cbf29ce484222325
 control/share_missing/stdout 28ed7c8e0c9828d0
 control/share_missing/stderr cbf29ce484222325
@@ -164,9 +164,9 @@ control/drop_missing/stdout 6cf295f29a491252
 control/drop_missing/stderr 78a3b48639a6f067
 control/rows/stdout b64716ea54565265
 control/rows/stderr b8f84cf3ee567eba
-control/scale/stdout 5148f4b983930bfe
+control/scale/stdout 9c86a47e7fcf6912
 control/scale/stderr 1efe4c43cc7af439
-control/missing/stdout fd57cf9546a6877f
+control/missing/stdout c8356f3665560f37
 control/missing/stderr cbf29ce484222325
 control/logit/stdout 3e01adc83babc239
 control/logit/stderr bb8c756ab19f17c7
@@ -176,7 +176,7 @@ control/collections_order/stdout 62e814d402e09be4
 control/collections_order/stderr cbf29ce484222325
 control/iterate/stdout 932f7f7924341719
 control/iterate/stderr 2d27bb0cfcdfb59e
-control/for_draws/stdout 6416c577b183c573
+control/for_draws/stdout 1819c2ced341de92
 control/for_draws/stderr cbf29ce484222325
 control/dates/stdout 6829da91a524c2dd
 control/dates/stderr d4f73f6b50cddcf6
@@ -188,7 +188,7 @@ control/enclosing/stdout 2669ec2dc132f377
 control/enclosing/stderr e1b45b55a86f77ce
 control/map/stdout 010ae0e39adc1311
 control/map/stderr 2fccac6587b5a5bc
-control/several_types/stdout a7ddc577a901bed8
+control/several_types/stdout cce2895afa6b8c0b
 control/several_types/stderr cbf29ce484222325
 control/option_records/stdout 8bf0f3bc1eb1876f
 control/option_records/stderr a92007181433ddf4
@@ -248,7 +248,7 @@ tests/counts/stdout ad0403c8bdcd3487
 tests/counts/stderr 3729b0c62100a681
 tests/wilcoxon/stdout 82f5bae97628ec00
 tests/wilcoxon/stderr c91bcc3343a87e15
-tests/kruskal/stdout 62ea77b6cbdd9fe0
+tests/kruskal/stdout fb7b43867cd9f3a3
 tests/kruskal/stderr fca657f23a57f25f
 tests/variance/stdout 6c5a47ff5b5b3e84
 tests/variance/stderr c04431c841143711
@@ -545,7 +545,7 @@ results/frame_early/result.json ac7fc28b55b65213
 results/frame_early/table-0.arrow f3c97a4ba721c769
 results/frame_recent/result.json d015ae8966d5d4dc
 results/frame_recent/table-0.arrow fbf6bfe3a7575d60
-functions/builtin_fixture/stdout c799b23f6a084920
+functions/builtin_fixture/stdout b774ea7ad2b8ca84
 functions/builtin_fixture/stderr cbf29ce484222325
 export/sample.docx ad1de2be3c3ae8b1
 export/sample.tex 1dd662d7c0f0214b
@@ -568,7 +568,7 @@ regressions/index_of_a_tests_intervals/stdout cbf29ce484222325
 regressions/index_of_a_tests_intervals/stderr 2b8e797a9a8df4fb
 regressions/truncation_near_its_bound/stdout 5eda991fb533a80b
 regressions/truncation_near_its_bound/stderr cbf29ce484222325
-regressions/truncation_beside_a_whole_number/stdout f1b92581d37e3531
+regressions/truncation_beside_a_whole_number/stdout 8f56b63280f9051f
 regressions/truncation_beside_a_whole_number/stderr cbf29ce484222325
 regressions/test_result_as_typst/stdout cbf29ce484222325
 regressions/test_result_as_typst/stderr cbf29ce484222325
@@ -902,7 +902,7 @@ kernels/cholesky 85270cf23d1a64ab
 kernels/singular_values 196e8a08c4421003
 kernels/symmetric_eigen f2bc0956a6e01ad9
 kernels/irls 9e0eee1065f9e35a
-milestone/stdout 89f3546bc2dd5c68
+milestone/stdout c5af1e5057b8b245
 milestone/stderr 3cca25f3daf37868
 milestone/exit_code a8c7f832281a39c5
 # milestone/exit_code bits 0000000000000000
@@ -921,7 +921,7 @@ simulation/stderr cbf29ce484222325
 simulation/exit_code a8c7f832281a39c5
 # simulation/exit_code bits 0000000000000000
 simulation/results 76aebcaf81636c4a
-regression/stdout 8ad8a549fc84029c
+regression/stdout b55b41b17096681b
 regression/stderr 808c2f789507082a
 regression/exit_code a8c7f832281a39c5
 # regression/exit_code bits 0000000000000000

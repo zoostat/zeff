@@ -113,7 +113,8 @@ fn a_file_with_row_names_is_read_with_the_shape_r_gives() {
         &format!("import(\"data/{name}\")"),
         "d.n_rows()\nd.n_cols()\nd.variables()\n",
     );
-    let lines: Vec<&str> = stdout.lines().collect();
+    let spread = zeff_testkit::spread(&stdout);
+    let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
     assert_eq!(lines[0], case["rows"].as_u64().unwrap().to_string());
     assert_eq!(lines[1], case["columns"].as_u64().unwrap().to_string());
     // R names the column `X`, Zeff `v1`, as `header: false` would; the others are the same.
@@ -245,8 +246,8 @@ fn a_long_whole_code_takes_the_cells_read_csv_takes() {
                 ),
                 &format!("d.add(m = is_missing({variable}))[\"m\"]\n"),
             );
-            let ours: Vec<bool> = stdout
-                .lines()
+            let ours: Vec<bool> = zeff_testkit::spread(&stdout)
+                .iter()
                 .skip(1)
                 .map(|line| line.parse().unwrap())
                 .collect();
@@ -278,8 +279,10 @@ fn a_long_whole_code_takes_the_cells_read_csv_takes() {
         ),
         "d[\"id\"]\nd[\"account\"]\n",
     );
-    let lines: Vec<&str> = stdout
-        .lines()
+    let spread = zeff_testkit::spread(&stdout);
+    let lines: Vec<&str> = spread
+        .iter()
+        .map(String::as_str)
         .filter(|l| !l.starts_with("Column<"))
         .collect();
     assert_eq!(

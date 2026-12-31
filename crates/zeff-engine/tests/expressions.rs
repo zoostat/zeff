@@ -280,7 +280,7 @@ proptest! {
     }
 
     #[test]
-    fn a_range_is_every_integer_between_its_ends(a in -50i64..50, n in 0i64..40) {
+    fn a_range_is_every_integer_between_its_ends(a in -50i64..50, n in 0i64..130) {
         let b = a + n;
         let outcome = run(&format!("let xs = {a}..{b}\nxs[1]\nxs[{}]\nxs\n", n + 1));
         prop_assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
@@ -288,12 +288,12 @@ proptest! {
         prop_assert_eq!(lines[0].to_string(), a.to_string());
         prop_assert_eq!(lines[1].to_string(), b.to_string());
         // The range prints as the list of its items: whole on one line where it fits the page,
-        // and otherwise twenty items and the count of the rest.
+        // and otherwise over several lines, a hundred items and the count of the rest.
         let items: Vec<String> = (a..=b).map(|i| i.to_string()).collect();
         let one_line = format!("[{}]", items.join(", "));
         let fits = one_line.chars().count() <= 118;
-        let shown = if fits { items.len() } else { items.len().min(20) };
-        prop_assert_eq!(lines.len(), 2 + shown + usize::from(!fits && items.len() > 20));
+        let shown = if fits { items.len() } else { items.len().min(100) };
+        prop_assert_eq!(lines.len(), 2 + shown + usize::from(!fits && items.len() > 100));
         if fits {
             prop_assert_eq!(outcome.output.stdout.lines().nth(2), Some(one_line.as_str()));
         }

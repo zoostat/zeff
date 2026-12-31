@@ -8,10 +8,7 @@ expression: "format!(\"{stdout}---\\n{stderr}\")"
 0.3989423
 0.9498939
 Column<Int>: 4 values
-5
-8
-3
-8
+[1] 5 8 3 8
 0.6744898
 27.585
 27.585

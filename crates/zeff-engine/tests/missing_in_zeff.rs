@@ -196,7 +196,8 @@ fn fill_missing_joins_the_types_and_removes_every_na() {
     );
     assert_eq!(
         out,
-        "Column<Int>: 3 values\n1\n0\n3\nColumn<Str>: 3 values\na\nnone\nc\n0\n"
+        "Column<Int>: 3 values\n[1] 1 0 3\n\
+         Column<Str>: 3 values\n[1] \"a\"     \"none\"  \"c\"\n0\n"
     );
     // Inside `add`, as a cleaning step the analyst chose.
     assert_eq!(

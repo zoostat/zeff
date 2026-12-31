@@ -368,7 +368,8 @@ fn the_boundaries_say_their_code_and_their_reason() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Int>: 3 values\n0\n0\n0\nColumn<Float>: 1 value\n4\n0\n2\n"
+        "Column<Int>: 3 values\n[1] 0 0 0\n\
+         Column<Float>: 1 value\n[1] 4\n0\n2\n"
     );
     let notes = without_format_notes(&stderr);
     assert!(

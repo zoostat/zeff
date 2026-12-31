@@ -175,7 +175,7 @@ fn the_results_are_values_a_script_can_use() {
 // ----- the printed list -----
 
 #[test]
-fn a_long_list_of_variables_prints_twenty_then_the_count() {
+fn a_long_list_of_variables_prints_every_name_over_several_lines() {
     // Names long enough that the list does not fit one line of the page.
     let columns: Vec<String> = (1..=23)
         .map(|i| format!("variable_number_{i} = [1]"))
@@ -190,20 +190,20 @@ fn a_long_list_of_variables_prints_twenty_then_the_count() {
         "a frame of 23 variables",
     )
     .agreed(
-        "the list as printed: twenty names, then the count of the rest",
+        "the list as printed: the twenty-three names over several lines",
         1,
     );
     let names = zeff_testkit::spread(&stdout);
-    assert_eq!(names.len(), 21, "{stdout}");
+    assert_eq!(names.len(), 23, "{stdout}");
     assert_eq!(names[19], "variable_number_20", "{stdout}");
-    assert_eq!(names.last().map(String::as_str), Some("… and 3 more items"));
+    assert_eq!(names.last().map(String::as_str), Some("variable_number_23"));
     assert!(
         stdout.starts_with("[\n") && stdout.ends_with("\n]\n"),
         "{stdout}"
     );
     zeff_validation::check("variables", zeff_validation::STORED, "edge cases").edge(
         "more than twenty variables, printed",
-        "twenty names, then `… and 3 more items`",
+        "every name, over several lines; the count of the rest stands after a hundred",
     );
 }
 
@@ -546,7 +546,8 @@ proptest! {
         }).collect();
         let (code, stdout, stderr) = go(&format!("frame({}).describe()\n", definitions.join(", ")));
         prop_assert_eq!(code, 0, "{}", stderr);
-        let lines: Vec<&str> = stdout.lines().collect();
+        let spread = zeff_testkit::spread(&stdout);
+        let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
         prop_assert_eq!(lines.len(), 3 + columns.len());
         for (i, c) in columns.iter().enumerate() {
             let cells: Vec<String> = lines[3 + i].split_whitespace().map(str::to_string).collect();

@@ -29,10 +29,11 @@ const REFERENCE: &str = "r/json_read.json";
 fn column(files: &[(&str, &[u8])], script: &str) -> Vec<String> {
     let outcome = run_with(files, script);
     assert_eq!(outcome.exit_code, 0, "{script}\n{}", outcome.output.stderr);
-    let mut lines = outcome.output.stdout.lines();
+    // The values the column holds, whatever the layout it prints in.
+    let mut lines = zeff_testkit::spread(&outcome.output.stdout).into_iter();
     let heading = lines.next().unwrap_or_default();
     assert!(heading.starts_with("Column<"), "{script}\n{heading}");
-    lines.map(str::to_owned).collect()
+    lines.collect()
 }
 
 /// The variables of the files below, each with its four values as JSON writes them.

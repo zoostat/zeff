@@ -11,15 +11,10 @@ logistic distribution: location = 100, scale = 15
 [-Inf, 0, Inf, 0, 1, 0]
 [NA, NA, NA, NA, NA]
 Column<Float>: 4 values
-4.244956
-0.4899184
-1.297431
-0.6575105
+[1] 4.2449557 0.4899184 1.2974310 0.6575105
 true
 Column<Float>: 3 values
-3.045714
--2.048764
--0.3765453
+[1]  3.0457140 -2.0487637 -0.3765453
 frame: 4 rows × 3 variables
 
         x           f            g

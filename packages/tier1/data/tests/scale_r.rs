@@ -98,7 +98,8 @@ fn between_agrees_with_its_definition_in_r() {
             "let d = frame(x = {list})\nbetween(d[\"x\"], {low}, {high})\n"
         ));
         assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
-        let lines: Vec<&str> = out.output.stdout.lines().skip(1).collect();
+        let spread = zeff_testkit::spread(&out.output.stdout);
+        let lines: Vec<&str> = spread.iter().skip(1).map(String::as_str).collect();
         assert_eq!(
             lines,
             strings(&case["inside"]),
@@ -118,7 +119,7 @@ fn printed(script: &str) -> (i32, Vec<String>, String) {
     let out = run(script);
     (
         out.exit_code,
-        out.output.stdout.lines().map(str::to_string).collect(),
+        zeff_testkit::spread(&out.output.stdout),
         out.output.stderr,
     )
 }

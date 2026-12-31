@@ -3,15 +3,9 @@ source: crates/zeff-engine/tests/columns.rs
 expression: "format!(\"{}\\n{}\", outcome.output.stdout,\nwithout_format_notes(&outcome.output.stderr))"
 ---
 Column<Float>: 4 values
-Inf
-NA
--Inf
-2
+[1]  Inf   NA -Inf    2
 Column<Float>: 4 values
-1
-0
-NA
-2
+[1]  1  0 NA  2
 
 warning[W0204]: division by zero gave Inf or -Inf in 2 rows (line 2)
   = help: `where(b != 0)` keeps the rows with a divisor. The infinities stay otherwise

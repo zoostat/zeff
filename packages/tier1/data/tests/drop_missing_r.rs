@@ -66,7 +66,8 @@ fn the_rows_kept_agree_with_na_omit_on_the_subset() {
             .iter()
             .map(|v| v.as_i64().unwrap())
             .collect();
-        let mut lines = out.output.stdout.lines();
+        let spread = zeff_testkit::spread(&out.output.stdout);
+        let mut lines = spread.iter().map(String::as_str);
         assert_eq!(
             lines.next(),
             Some(ids.len().to_string().as_str()),

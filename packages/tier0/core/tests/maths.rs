@@ -41,7 +41,7 @@ fn printed(expressions: &[String]) -> Vec<String> {
         .collect();
     let (code, stdout, stderr) = go(&script);
     assert_eq!(code, 0, "{stderr}");
-    stdout.lines().map(str::to_string).collect()
+    zeff_testkit::spread(&stdout)
 }
 
 fn property_cases(usual: u32) -> u32 {
@@ -329,14 +329,14 @@ fn columns_apply_row_by_row_with_the_type_of_one_row() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Int>: 3 values\n2\n3\nNA\n\
-         Column<Int>: 3 values\n5\n5\nNA\n\
-         Column<Float>: 3 values\n5\n5\nNA\n\
-         Column<Int>: 3 values\n-1\n-1\n1\n\
-         Column<Bool>: 3 values\ntrue\ntrue\nfalse\n\
-         Column<Int>: 3 values\n38\n35\nNA\n\
-         Column<Float>: 3 values\n40\n35\nNA\n\
-         Column<Float>: 3 values\n7.8\n6.3\n10.4\n"
+        "Column<Int>: 3 values\n[1]  2  3 NA\n\
+         Column<Int>: 3 values\n[1]  5  5 NA\n\
+         Column<Float>: 3 values\n[1]  5  5 NA\n\
+         Column<Int>: 3 values\n[1] -1 -1  1\n\
+         Column<Bool>: 3 values\n[1] true   true   false\n\
+         Column<Int>: 3 values\n[1] 38 35 NA\n\
+         Column<Float>: 3 values\n[1] 40 35 NA\n\
+         Column<Float>: 3 values\n[1]  7.8  6.3 10.4\n"
     );
     assert_eq!(without_format_notes(&stderr), "");
 }
@@ -350,11 +350,11 @@ fn the_edge_case_datasets_on_columns() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Bool>: 3 values\ntrue\nfalse\ntrue\n\
-         Column<Int>: 3 values\n1\n-1\n1\n\
-         Column<Float>: 3 values\n1\nInf\nInf\n\
-         Column<Float>: 3 values\n1.224745\nNA\nNA\n\
-         Column<Float>: 3 values\n1\nInf\n-Inf\n"
+        "Column<Bool>: 3 values\n[1] true   false  true\n\
+         Column<Int>: 3 values\n[1]  1 -1  1\n\
+         Column<Float>: 3 values\n[1]   1 Inf Inf\n\
+         Column<Float>: 3 values\n[1] 1.224745       NA       NA\n\
+         Column<Float>: 3 values\n[1]    1  Inf -Inf\n"
     );
     let (code, stdout, stderr) = go(
         "let d = import(\"data/all_na.csv\", types: {x: Float, y: Int})\nsqrt(d[\"x\"])\nabs(d[\"y\"])\nis_finite(d[\"y\"])\nmin(d[\"x\"], d[\"y\"])\n\
@@ -364,14 +364,14 @@ fn the_edge_case_datasets_on_columns() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Float>: 3 values\nNA\nNA\nNA\n\
-         Column<Int>: 3 values\nNA\nNA\nNA\n\
-         Column<Bool>: 3 values\nfalse\nfalse\nfalse\n\
-         Column<Float>: 3 values\nNA\nNA\nNA\n\
-         Column<Float>: 0 values\n[]\n\
-         Column<Int>: 0 values\n[]\n\
-         Column<Float>: 1 value\n4\n\
-         Column<Float>: 1 value\n42\n"
+        "Column<Float>: 3 values\n[1] NA NA NA\n\
+         Column<Int>: 3 values\n[1] NA NA NA\n\
+         Column<Bool>: 3 values\n[1] false  false  false\n\
+         Column<Float>: 3 values\n[1] NA NA NA\n\
+         Column<Float>: 0 values\n\
+         Column<Int>: 0 values\n\
+         Column<Float>: 1 value\n[1] 4\n\
+         Column<Float>: 1 value\n[1] 42\n"
     );
     assert_eq!(without_format_notes(&stderr), "");
 }
@@ -406,7 +406,8 @@ fn a_columns_warnings_are_counted_once() {
     assert_eq!(code, 0, "{stderr}");
     assert_eq!(
         stdout,
-        "Column<Float>: 3 values\nNA\n-Inf\nInf\nColumn<Float>: 3 values\nNA\nNA\nNA\n"
+        "Column<Float>: 3 values\n[1]   NA -Inf  Inf\n\
+         Column<Float>: 3 values\n[1] NA NA NA\n"
     );
     insta::assert_snapshot!("column_division_warnings", without_format_notes(&stderr));
 }

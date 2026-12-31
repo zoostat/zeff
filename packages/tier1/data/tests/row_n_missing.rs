@@ -26,7 +26,8 @@ fn printed(script: &str) -> Vec<String> {
     let (code, stdout, stderr) = go(script);
     assert_eq!(code, 0, "{script}\n{stderr}");
     assert_eq!(stderr, "", "{script}");
-    stdout.lines().map(str::to_string).collect()
+    // A column is read as the values it holds, whatever the layout it prints in.
+    zeff_testkit::spread(&stdout)
 }
 
 fn reference() -> Json {
@@ -171,7 +172,8 @@ fn the_shipped_wages_agree_with_r() {
     assert_eq!(code, 0, "{stderr}");
     // No row misses all three, which `where` says of that pass of the loop.
     assert_eq!(stderr, "note: no row kept: the result is empty (line 4)\n");
-    let lines: Vec<&str> = stdout.lines().collect();
+    let spread = zeff_testkit::spread(&stdout);
+    let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
     let rows_with = wages["rows_with"].as_array().unwrap();
     assert_eq!(
         lines,
@@ -230,7 +232,7 @@ fn the_edges_and_the_statistics_that_were_there() {
             "Column<Float>: 3 values",
             "1.75",
             "NA",
-            "4",
+            "4.00",
             // The number of values present, from the count of those missing.
             "Column<Int>: 3 values",
             "3",
@@ -243,7 +245,7 @@ fn the_edges_and_the_statistics_that_were_there() {
         "let d = frame(a = [1.5, 2.5], b = [2, 4])\nd.where(a > 99).add(g = row([a, b], stat: n_missing))[\"g\"]\n",
     );
     assert_eq!(code, 0, "{stderr}");
-    assert_eq!(stdout, "Column<Int>: 0 values\n[]\n");
+    assert_eq!(stdout, "Column<Int>: 0 values\n");
     assert_eq!(stderr, "note: no row kept: the result is empty (line 2)\n");
     let check = zeff_validation::check("row", "r/rows.json", "edge cases");
     check.edge(
@@ -269,7 +271,8 @@ fn min_valid_changes_nothing_and_a_note_says_so() {
     ));
     assert_eq!(code, 0, "{stderr}");
     // The same counts with it and without.
-    let lines: Vec<&str> = stdout.lines().collect();
+    let spread = zeff_testkit::spread(&stdout);
+    let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
     assert_eq!(lines[..4], lines[4..]);
     assert_eq!(lines[1..4], ["0", "2", "1"]);
     assert_eq!(
@@ -336,7 +339,8 @@ proptest! {
         ));
         prop_assert_eq!(code, 0, "{}", stderr);
         prop_assert!(stderr.lines().all(|line| line.starts_with("note: ")), "{}", stderr);
-        let lines: Vec<&str> = stdout.lines().collect();
+        let spread = zeff_testkit::spread(&stdout);
+        let lines: Vec<&str> = spread.iter().map(String::as_str).collect();
         let expected: Vec<String> = rows
             .iter()
             .map(|r| (usize::from(r.0.is_none()) + usize::from(r.1.is_none()) + usize::from(r.2.is_none())).to_string())
