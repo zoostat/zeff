@@ -100,6 +100,19 @@ fn browser_files() -> ExitCode {
         .map(|(ask, text)| serde_json::json!({ "ask": ask, "text": text }))
         .collect();
     let count = pages.len();
+    // The page of every explained code, as the record `zeff explain <code> --format json`
+    // writes, for the worker's tests to compare with what the browser's engine answers once
+    // it has the help file (open decision #481, point 2).
+    let codes: Vec<serde_json::Value> = zeff_engine::explain::codes()
+        .into_iter()
+        .filter_map(|code| {
+            let page = zeff_engine::explain::explain(code).ok()?;
+            let record =
+                serde_json::from_str::<serde_json::Value>(&zeff_engine::explain::json(&page))
+                    .ok()?;
+            Some(serde_json::json!({ "code": code, "page": record }))
+        })
+        .collect();
     let folder = std::path::Path::new(&folder);
     let readers = match module {
         None => serde_json::Value::Null,
@@ -116,6 +129,7 @@ fn browser_files() -> ExitCode {
         "data": data_name,
         "readers": readers,
         "pages": pages,
+        "codes": codes,
     });
     let written = std::fs::create_dir_all(folder)
         .and_then(|()| std::fs::write(folder.join(&help_name), &help))

@@ -80,7 +80,8 @@
 //                                       or of the link a diagnostic carries; needs no project
 //   { type: "codes" }                   every code with a page, by family; needs no project
 //   { type: "help_file" }               the name of this build's help file and how many help
-//                                       pages the engine is still without; needs no project
+//                                       pages and other texts of Help the engine is still
+//                                       without; needs no project
 //   { type: "supply_help", bytes }      the help file, fetched by the interface after the
 //                                       start; answered as "help_file", or with an error for
 //                                       a file of another build
@@ -146,7 +147,9 @@
 //                                       the report, for the interface to show: nothing is
 //                                       written and nothing is sent
 //   { type: "explained", page }         the page: { code, kind, title, meaning, causes,
-//                                       example, fix, link, text, markdown }
+//                                       example, fix, link, text, markdown }; while the help
+//                                       file is still to come the engine has the title alone,
+//                                       and `page.waiting` says so
 //   { type: "codes", families }         [{ name, area, codes: [{ code, kind, title }] }]
 //   { type: "help_file", name, waiting }
 //                                       `name` carries the engine's version and the digest of

@@ -105,3 +105,13 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 **For the owner.** Nothing. Zemp Lite sends the smaller engine only once its own session copies the setting at its move to Zeff 0.12.0 (three lines, listed in `docs/decisions.md`).
 
 **Next.** Step 3, `[engine]` (model 1 · high): the help-like text leaves the start file.
+
+## 31 December 2026, release 0.12.0, step 3a: the explained codes sent with the help file
+
+**Done.** Step 3 was split in three (3a, 3b, 3c; 69 steps). The help file now carries texts after its pages, held to the marks the engine was built with, and the pages of the 175 explained codes leave the browser's start file, each keeping its title. The reference lists stay in the start file, because `cite` prints them into a script's output. The engine's file: 3,689 to 3,638 kB (73 per cent of the limit). The native build prints what it printed.
+
+**Green.** The routine; the worker's sixteen tests on the browser's build, every code's page equal to the native engine's once the file is given.
+
+**For the owner.** Nothing.
+
+**Next.** Step 3b, `[engine]` (model 1 · high): the method and language pages sent with the help file.

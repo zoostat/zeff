@@ -250,7 +250,7 @@ fn diagnostic(uri: &str, finding: &Finding) -> Value {
         out.insert("code".into(), json!(finding.code));
         // The code's explained page (Language Reference, section 11.1): a link of the engine's
         // own scheme, which an editor opens by asking this server `zeff/explain`.
-        if zeff_engine::explain::markdown(&finding.code).is_some() {
+        if zeff_engine::explain::codes().contains(&finding.code.as_str()) {
             out.insert(
                 "codeDescription".into(),
                 json!({ "href": zeff_engine::explain::link(&finding.code) }),

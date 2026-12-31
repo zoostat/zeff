@@ -587,10 +587,24 @@ test("a code is explained and the codes are listed, with no project open", async
   assert.equal(explained.page.kind, "error");
   assert.equal(explained.page.title, "no such name");
   assert.equal(explained.page.link, "zeff://explain/Z0101");
-  assert.ok(explained.page.causes.length > 0);
-  assert.match(explained.page.example[0], /^> /);
-  assert.match(explained.page.text, /^Z0101: no such name\n\nMEANING\n/);
-  assert.match(explained.page.markdown, /^# Z0101: no such name\n/);
+  if (explained.page.waiting) {
+    // A build that keeps its texts apart has the title of a code's page from the start, and
+    // says where the rest is, in the words a function's page says it with (open decision
+    // #481, point 2). The whole pages are compared once the help file is given, further down.
+    assert.match(explained.page.waiting, /^The rest of this page is in the help file/);
+    assert.deepEqual(explained.page.causes, []);
+    assert.deepEqual(explained.page.example, []);
+    assert.equal(
+      explained.page.text,
+      "Z0101: no such name\n\nTHE REST OF THIS PAGE\n    The rest of this page is in the help file of this build, which the engine has not been given\n    yet.\n",
+    );
+    assert.equal(explained.page.markdown, "# Z0101: no such name");
+  } else {
+    assert.ok(explained.page.causes.length > 0);
+    assert.match(explained.page.example[0], /^> /);
+    assert.match(explained.page.text, /^Z0101: no such name\n\nMEANING\n/);
+    assert.match(explained.page.markdown, /^# Z0101: no such name\n/);
+  }
   // By the link a diagnostic carries: the same page.
   worker.postMessage({ type: "explain", code: "zeff://explain/Z0101" });
   assert.deepEqual((await next("explained")).page, explained.page);
@@ -683,6 +697,29 @@ test("the help file is asked for by name, refused from another build, and gives 
     assert.doesNotMatch(short.text, /\nEXAMPLES\n/);
     assert.match(short.page.waiting, /^The rest of this page is in the help file/);
     assert.deepEqual(short.page.examples, []);
+    // The other texts of Help wait with the pages (open decision #481, point 2): the page
+    // of every explained code, of which the engine has the title.
+    assert.ok(before.waiting > 250 + printed.codes.length, `${before.waiting} wait`);
+    const title = await ask({ type: "explain", code: "Z0103" }, "explained");
+    assert.equal(title.page.title, "no such function");
+    assert.match(title.page.waiting, /^The rest of this page is in the help file/);
+    assert.match(title.page.text, /^Z0103: no such function\n\nTHE REST OF THIS PAGE\n/);
+
+    // A file whose page of a code is another: one letter of its Meaning. Nothing is taken.
+    const otherText = Uint8Array.from(file);
+    const inText = file.indexOf("## Meaning\n") + "## Meaning\n".length;
+    otherText[inText] = otherText[inText] === 0x41 ? 0x42 : 0x41;
+    assert.match(
+      (await ask({ type: "supply_help", bytes: otherText }, "error")).message,
+      /^the help file is of another build of Zeff: its text `[ZW]\d{4}` \(code\) is not the text of this engine$/,
+    );
+    // A file without its last text.
+    const lastText = file.lastIndexOf("\ntext ") + 1;
+    assert.match(
+      (await ask({ type: "supply_help", bytes: file.subarray(0, lastText) }, "error")).message,
+      /^the help file is of another build of Zeff: it has no text `\S+` \(\w+\)$/,
+    );
+    assert.deepEqual(await ask({ type: "help_file" }, "help_file"), before);
 
     // A file of another build: one letter of one page is another letter. Nothing is taken.
     const other = Uint8Array.from(file);
@@ -727,6 +764,16 @@ test("the help file is asked for by name, refused from another build, and gives 
     (await ask({ type: "help", name: "no_such_function" }, "error")).message,
     /^no function or package is called `no_such_function`\. /,
   );
+  // Every explained code's page is the record the native engine writes for it, and
+  // `zeff help <code>` prints the page.
+  assert.ok(printed.codes.length >= 175, "every explained code has its page");
+  for (const code of printed.codes) {
+    const got = await ask({ type: "explain", code: code.code }, "explained");
+    assert.deepEqual(got.page, code.page, `the page of ${code.code}`);
+    assert.ok(got.page.causes.length > 0 && !got.page.waiting, `the whole page of ${code.code}`);
+    const asHelp = await ask({ type: "help", name: code.code }, "help");
+    assert.equal(asHelp.text, code.page.text, `zeff help ${code.code}`);
+  }
   assert.deepEqual(said, []);
   await worker.terminate();
 });

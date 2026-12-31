@@ -254,10 +254,22 @@ fn the_help_file_is_named_with_the_version_and_the_digest_of_the_pages() {
     let mut marks = kept_registry().pages_apart();
     marks.sort();
     marks.dedup();
-    let list: String = marks
+    let mut list: String = marks
         .iter()
         .map(|(package, name, mark)| format!("{package} {name} {mark:032x}\n"))
         .collect();
+    // And from the marks of the other texts of Help, which follow the pages (release
+    // 0.12.0, step 3): a build that keeps them apart has each mark too.
+    let texts = zeff_engine::texts_apart::compiled();
+    assert!(texts.len() >= 175, "{} texts", texts.len());
+    for one in &texts {
+        list.push_str(&format!(
+            "text {} {} {:032x}\n",
+            one.kind,
+            one.name,
+            zeff_engine::texts_apart::mark_of(one.text)
+        ));
+    }
     assert_eq!(zeff_hash::hash_hex(list.as_bytes())[..16], digest);
 
     // The list is the file's pages, so a page changed changes the name.
@@ -268,4 +280,20 @@ fn the_help_file_is_named_with_the_version_and_the_digest_of_the_pages() {
         .map(|page| (page.package, page.name, apart::mark(page.text)))
         .collect();
     assert_eq!(of_file, marks);
+    // And the file's texts are the texts of the list, whole, in its order.
+    let whole = apart::read_whole(file.as_bytes()).expect("the file reads back");
+    assert_eq!(whole.pages, pages);
+    let of_file: Vec<(&str, &str, &str)> = whole
+        .texts
+        .iter()
+        .map(|text| (text.kind, text.name, text.text))
+        .collect();
+    let of_build: Vec<(&str, &str, &str)> = texts
+        .iter()
+        .map(|one| (one.kind, one.name.as_str(), one.text))
+        .collect();
+    assert_eq!(of_file, of_build);
+    assert!(whole.texts.iter().any(|text| text.kind == "code"
+        && text.name == "Z0103"
+        && text.text.starts_with("# Z0103: no such function\n")));
 }

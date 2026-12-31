@@ -12577,3 +12577,21 @@ Three per cent of the speed is lost over the six, and at most seven in one case.
 **Not changed.** No sentence of the specification: sections 2.1 and 8.1 say what the browser's files hold, not how the compiler is set. The nightly benchmark's times of the browser build will read about three per cent higher from this night on.
 
 **Reason.** Release 0.12.0, step 2; open decision #481, point 1; risk R4.
+
+## 31 December 2026: release 0.12.0, step 3 split in three, and step 3a, the explained codes sent with the help file
+
+**The split.** Step 3 names four kinds of text and each is read by different code: the explained codes by `explain`, the method and language pages by their two indexes, the catalogue by the registry and the checker. It is done as 3a (the mechanism, and the explained codes), 3b (the method and language pages) and 3c (the catalogue), each green and measured. The release has 69 steps.
+
+**The reference lists stay in the start file.** #481 names them among the text to move (10 kB of 196). *Choice:* they stay. *Reason:* `cite` and the bibliography of an export print a work from its package's list into a script's own output, so a script would print one thing before the help file arrived and another after, and a result may not depend on when a file arrives (Engine Specification, section 8.3). Step 13a of 0.11.0 kept a page's References for the same reason. What is given up is 10 kB, a fifth of one per cent of the limit.
+
+**The mechanism (3a).** *Choice:* the method of step 13a made general. `zeff_registry::apart` cut a function's page to its title, Summary, Arguments and References at compile time; it now cuts any text to its lines before the first part and the parts a caller names, with the same mark of the whole (`text_apart!`). The help file carries such texts after its pages, each as a line `text <kind> <name> <bytes>` and the text; its first line reads `zeff help pages 2`. The engine lists the texts of its build (`zeff_engine::texts_apart`), holds a file's texts to their marks, and takes them only after the registry has taken the pages, so that a file is taken whole or not at all. The digest in the file's name covers the texts as it covers the pages. *Rejected:* a second file beside the help file, which would be one more fetch at every start and one more name for a host to keep in step.
+
+**The explained codes.** A build for the browser keeps of each of the 175 pages its first line, `# CODE: title`, which is what the list of codes, a script's own `code:` and the registry's checks read. Until the help file is given, `explain` answers with the title and the sentence a function's page uses ("The rest of this page is in the help file of this build, which the engine has not been given yet."), and the record an interface reads has a member `waiting` with that sentence. A whole page's record has no such member, so the native `zeff explain --format json` writes what it wrote, to the byte. The language server gives a diagnostic its link when the code has a page, as before, now asked of the list of codes.
+
+**Checked.** The native build: the routine. The browser's build: the worker's sixteen tests, with the help file refused when one letter of a code's page is changed or its last text is missing, and then every one of the 175 pages equal, member by member, to the record the native engine writes, and `zeff help <code>` equal to its text. `xtask browser-files` writes those records into `printed.json` under `codes`.
+
+**Measured.** The engine's file for the browser: 3,689 kB before, 3,638 kB after as this repository measures it (73 per cent of the limit), 2,726 to 2,693 kB as a visitor receives it. The audit's 63 kB counted the titles too, which stay.
+
+**For the Zemp Lite session, at its move to Zeff 0.12.0.** The help file is still one file given with `supply_help`; `waiting` of the `help_file` answer now counts texts as well as pages. A code's page asked before the help file is there has `page.waiting` set and empty `causes` and `example`.
+
+**Reason.** Release 0.12.0, step 3 (3a); open decision #481, point 2; #384.

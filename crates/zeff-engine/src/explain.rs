@@ -23,6 +23,10 @@ pub struct Explained {
     /// The example, verbatim lines: statements with `> ` and what they print.
     pub example: Vec<String>,
     pub fix: String,
+    /// Whether the engine has only the title of the page: a build that keeps its texts apart
+    /// and has not been given its help file yet (`crate::texts_apart`). The other parts are
+    /// then empty.
+    pub waiting: bool,
 }
 
 /// Why a page is not a page.
@@ -53,13 +57,41 @@ pub fn codes() -> Vec<&'static str> {
     PAGES.iter().map(|(code, _)| *code).collect()
 }
 
-/// The page of `code`.
+/// The page of `code`: the whole page, or its title alone in a build that keeps its texts
+/// apart and has not been given its help file yet.
 pub fn explain(code: &str) -> Result<Explained, PageError> {
     let (_, text) = PAGES
         .iter()
         .find(|(c, _)| *c == code)
         .ok_or_else(|| PageError::NoSuchCode(code.to_string()))?;
-    parse(code, text)
+    match crate::texts_apart::whole(text) {
+        Some(whole) => parse(code, whole),
+        None => title_alone(code, crate::texts_apart::held(text)),
+    }
+}
+
+/// The page of a code of which the engine has the title alone: `held` is the page's first
+/// line, `# CODE: title`.
+pub fn title_alone(code: &str, held: &str) -> Result<Explained, PageError> {
+    let title = held
+        .lines()
+        .next()
+        .and_then(|line| line.strip_prefix(&format!("# {code}: ")))
+        .map(str::trim)
+        .filter(|title| !title.is_empty())
+        .ok_or_else(|| PageError::Malformed {
+            code: code.to_string(),
+            problem: "the first line must be `# CODE: title`".to_string(),
+        })?;
+    Ok(Explained {
+        code: code.to_string(),
+        title: title.to_string(),
+        meaning: String::new(),
+        causes: Vec::new(),
+        example: Vec::new(),
+        fix: String::new(),
+        waiting: true,
+    })
 }
 
 /// A page from its Markdown: `# CODE: title`, then `## Meaning`, `## Common causes` (a bullet
@@ -138,6 +170,7 @@ pub fn parse(code: &str, text: &str) -> Result<Explained, PageError> {
         causes,
         example,
         fix,
+        waiting: false,
     })
 }
 
@@ -160,6 +193,11 @@ pub fn render(page: &Explained) -> String {
         out
     };
     let mut out = format!("{}: {}\n\n", page.code, page.title);
+    if page.waiting {
+        out.push_str("THE REST OF THIS PAGE\n");
+        out.push_str(&wrap(zeff_registry::REST_APART));
+        return out;
+    }
     out.push_str("MEANING\n");
     out.push_str(&wrap(&page.meaning));
     out.push_str("\nCOMMON CAUSES\n");
@@ -176,11 +214,12 @@ pub fn render(page: &Explained) -> String {
 }
 
 /// The page as it is written: the Markdown of its file, for an interface that sets Markdown.
+/// In a build that keeps its texts apart and has not been given its help file yet, the title
+/// alone, which is the page's first line.
 pub fn markdown(code: &str) -> Option<&'static str> {
-    PAGES
-        .iter()
-        .find(|(c, _)| *c == code)
-        .map(|(_, text)| *text)
+    PAGES.iter().find(|(c, _)| *c == code).map(|(_, text)| {
+        crate::texts_apart::whole(text).unwrap_or_else(|| crate::texts_apart::held(text).trim_end())
+    })
 }
 
 /// Whether a code is an error's or a warning's: `Z` or `W`.
@@ -311,8 +350,15 @@ pub fn json(page: &Explained) -> String {
             .collect::<Vec<_>>()
             .join(", ")
     };
+    // A page of which the engine has the title alone says so, in the words a function's page
+    // says it with (`waiting`); a whole page has no such field, as before.
+    let waiting = if page.waiting {
+        format!(", \"waiting\": {}", json_string(zeff_registry::REST_APART))
+    } else {
+        String::new()
+    };
     format!(
-        "{{\"code\": {}, \"kind\": {}, \"title\": {}, \"meaning\": {}, \"causes\": [{}], \"example\": [{}], \"fix\": {}, \"link\": {}, \"text\": {}, \"markdown\": {}}}",
+        "{{\"code\": {}, \"kind\": {}, \"title\": {}, \"meaning\": {}, \"causes\": [{}], \"example\": [{}], \"fix\": {}, \"link\": {}, \"text\": {}, \"markdown\": {}{waiting}}}",
         json_string(&page.code),
         json_string(kind(&page.code)),
         json_string(&page.title),
@@ -329,6 +375,46 @@ pub fn json(page: &Explained) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_of_which_the_engine_has_the_title_says_where_the_rest_is() {
+        // What a build for the browser keeps of a page: its first line.
+        let whole = markdown("Z0103").expect("the page of Z0103");
+        let kept = zeff_registry::apart::kept_text_of(whole, &[]);
+        let held = zeff_registry::apart::read_kept(&kept)
+            .expect("the kept form")
+            .text;
+        assert_eq!(held, "# Z0103: no such function\n\n");
+        let page = title_alone("Z0103", held).expect("the title");
+        assert_eq!(page.title, explain("Z0103").unwrap().title);
+        assert!(page.waiting && page.causes.is_empty() && page.fix.is_empty());
+        assert_eq!(
+            render(&page),
+            "Z0103: no such function\n\nTHE REST OF THIS PAGE\n    The rest of this page is in the help file of this build, which the engine has not been given\n    yet.\n"
+        );
+        let record = json(&page);
+        assert!(
+            record.ends_with(", \"waiting\": \"The rest of this page is in the help file of this build, which the engine has not been given yet.\"}"),
+            "{record}"
+        );
+        // A whole page has no such field, and its record is what it was.
+        let whole_page = explain("Z0103").unwrap();
+        assert!(!whole_page.waiting);
+        assert!(!json(&whole_page).contains("\"waiting\""));
+        // Every code has a title to keep, and a line that is no title is refused.
+        for code in codes() {
+            let whole = markdown(code).unwrap();
+            let kept = zeff_registry::apart::kept_text_of(whole, &[]);
+            let held = zeff_registry::apart::read_kept(&kept).unwrap().text;
+            assert_eq!(
+                title_alone(code, held).unwrap().title,
+                explain(code).unwrap().title,
+                "{code}"
+            );
+        }
+        assert!(title_alone("Z0103", "# Z0104: another\n").is_err());
+        assert!(title_alone("Z0103", "").is_err());
+    }
 
     #[test]
     fn every_page_parses_and_names_its_code() {
