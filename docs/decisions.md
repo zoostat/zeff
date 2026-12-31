@@ -12714,3 +12714,17 @@ All three carry one help line, "Zeff writes `&&` for and, `||` for or, and `!` f
 **No new dependency.**
 
 **Reason.** Release 0.12.0, step 5 (5b); open decision #439; Language Reference, section 5.3.
+
+## 31 December 2026: release 0.12.0, step 5c, a term that `interact` makes named from its item as written (#449)
+
+**Where the text comes from.** *Choice:* the model matrix reads each item's text from the written form of the `interact` term itself, which the checker already hands on with every term: the text between the first `[` of the term and the `]` that closes it, parted at the commas that stand in no bracket, text or backticked name (`items_as_written` in the results package). An item that is an expression is then given that text as its name, and the terms are those of the model written out. *Rejected:* a text handed on by the checker for each item, as #449's option A words it. It would add a field to what a checked script holds for an expression, to the form a stored fit keeps (`result_schema`), and to every place that reads either; and the text of a term inside a loop over variables is rewritten for each pass, which the item texts would have to follow separately. The term's own text is already the script's written form, with canonical spacing, and already follows a loop. The substance of option A, "an item keeps its written form ... exactly as if they had been written out", holds; the decision's sentence on how is not followed, and the register says so.
+
+**If the list is not found or its items are not as many as the engine holds**, the name is built from the expression as before. No form of the call does this today (the list is always written out, by position or as `vars:`); the path is kept so that a term made some other way in a later release still gets a name.
+
+**What changes in print.** The name of an item that is arithmetic in brackets: `(z * 2.0)` for `z * 2`, `((x + z) * 2)` for `x + z * 2`, and its interactions likewise. An item that is a variable, or a call such as `log(x)` or `category(g)`, is named as before. One stored expectation changed, the test of step 55a2 of 0.11.0 on a number inside an item, which now holds the names of the model written out.
+
+**For the notes of 0.12.0.** "A term that `interact` makes from an expression is named as it is written. `interact([w, ((x + z) * 2)], order: 2)` named its terms `x + z * 2` and `w:x + z * 2`; they are now `((x + z) * 2)` and `w:((x + z) * 2)`, as in the same model written out. A script that reads a coefficient by the old name, `m.coef()["x + z * 2"]`, writes the new one. The estimates do not change."
+
+**No new dependency.**
+
+**Reason.** Release 0.12.0, step 5 (5c); open decision #449; Language Reference, section 7.2.

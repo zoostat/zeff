@@ -2781,3 +2781,7 @@ The row "Int → Float" gains a sentence saying that at a join the Int becomes a
 ## 31 December 2026 — zeff_language_reference.md, section 5.3 (Types) and the row of Z0225: a declared type is held when the script runs
 
 The row "Types" of section 5.3 gains the sentences #439 asked for: each argument of a project function is held to the declared type of its parameter by what the value is (Z0401 at the call), and what the body gives to the declared result (Z0225 at the call). The row of Z0225 in the list of codes gains that it is raised at the call when the script runs. Before, the declared types were held by the checker alone, and a value it could not type passed them (#439, taken as recommended at the opening of 0.12.0 and built at step 5b). The index row and the section of #439 in zeff_open_decisions.md gain that it is built.
+
+## 31 December 2026 — zeff_open_decisions.md, #449: built, with no change to the normative text
+
+The index row and the section of #449 gain that it is built at step 5c of 0.12.0. Section 7.2 of the Language Reference already said that a transformation keeps its written form; the engine now does so for an item of `interact`, and no sentence of the two volumes changes.

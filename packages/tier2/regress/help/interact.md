@@ -16,7 +16,9 @@ interaction `a:b:c` joins, which Stata writes `a##b##c`, and the order may run u
 of variables. The variables are written as in any term: a
 name, or `category(x, ...)` and the other expressions of section 7.2 of the Language Reference. A
 category among them is coded by its contrast in each interaction, as section 7.2 says, and a term
-the formula already has, or a variable listed twice, is kept once with a note. The model matrix
+the formula already has, or a variable listed twice, is kept once with a note. Each term it makes
+is named as the same term written out: `interact([w, (x * 2)])` names `w`, `(x * 2)` and
+`w:(x * 2)`. The model matrix
 reads this term when a model is fitted (fewer than two variables, or an order below 2 or above
 their number, is an error then). `interact` has no value of its own, so outside a formula it is an
 error that says where it belongs.

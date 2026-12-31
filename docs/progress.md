@@ -66,85 +66,9 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 
 **For the owner, carried from release 0.11.0, none blocking.** (1) Taken as recommended and yours to overturn: points A to J of #376 and A to L of #386; the name `writable`, the wording of Z0721 and Z0722 and the name `zeff unlock`; #405 to #415, #422, #424, #426 to #428, #450, #451, #453 and #455; the defaults and words of `--data` and `--messages`, the exit codes 5 and 6 and the layout of the report of `zeff verify`; which methods count as tests for `plot` (step 64b); the allowance of step 64c and the initials of three works at step 64e; that inside a frame's method a range under a name is the list of its items; `variance` of values too small to square as `NA`. (2) Open and due later: #432 (1.2), #434 (0.17.0), #444 and the two questions of #481 on the browser's limits (the opening of 0.13.0). (3) `arrow` in your library is 24.0.0 where CI's snapshot serves 25.0.1, so the R scripts of Arrow and Parquet files are not run again by CI. (4) Four faults of the Arrow project's code, guarded against at step 66a, are yours to report if you wish. (5) No file that Excel or Stata itself wrote stands behind the readers.
 
-## 31 December 2026, release 0.12.0 opened: the plan
+## 31 December 2026, release 0.12.0 opened and steps 1 to 4a (folded)
 
-**Done.** The owner's "Start release 0.12.0". Release 0.11.0 is tagged and the five commits since are documents. The untracked `docs/releases/0.10.0.html` is left as before. Read: section 14, the register (about a hundred of its entries bear on this opening; #480 and #481 in full, and the twenty-three open decisions due), the catalogue, the testing handbook, the risk register and the draft plan of 30 December kept in the owner's handbook. Written: `docs/releases/0.12.0.md`, "Data and lists", 66 steps in nine blocks and nine questions. 28 steps are tagged engine and 38 function; 30 are at model 1, seven of them at the highest effort, and 36 at model 2, three of them at the highest effort. The steps stand in order of level, so that the setting changes four times. The rulings of the planning are in `docs/decisions.md` under this date. No code is written before the owner's "go". Found on reading the scheduled runs after the push: the nightly fuzzing of the file readers failed on 27, 29 and 30 December, on three damaged Parquet inputs and one damaged Arrow input. It is step 7a, first among the steps on files.
-
-**Green.** The routine on the unchanged code: 4,301 tests in 502 programs, format, both lints, the grammar and the house style. Only documents changed. Not green: the nightly fuzzing of the files, as above.
-
-**For the owner.** The nine questions at the top of the checklist: whether your standing instruction carries over; the size of the release (66 steps, about nineteen days, and what would leave first); the twenty-three open decisions due, each as recommended; a table parted into very many groups; the words; SPSS and SAS files with no SPSS or SAS here; six steps placed a level above the draft; what only you can do; and whether a confirmed fault of the released readers is published as a patch, 0.11.1.
-
-**Next.** On "go": step 1, `[engine]` (model 1 · high): the release opened, the answers recorded, and section 14 and the catalogue brought to #480.
-
-## 31 December 2026, release 0.12.0, step 1: the release opened and the owner's answers
-
-**Done.** The owner's "Go, as recommended" takes every recommendation of the nine questions; the register holds them (a status paragraph, the rows of the twenty-three entries due, and the new #482: a table of very many groups is not refused). The step was split: step 1a brings section 14, the two volumes and the catalogue to the plan, so the release has 67 steps. The debug build folder was cleaned (22 GB). The version is `0.12.0-dev` in the workspace, the three lock files and the twelve sample pins. Renewed with it: four prints of the version, the validation report of 0.12.0, and 70 stored values that follow the engine's name in the files it writes (69 lines of the conformance report, one result hash of the sample `replication`), which is the fault of #475 and is mended at step 15.
-
-**Green.** Every test at the new version: 4,301 in 502 programs, the six that held a renewed output run again. Format and both lints.
-
-**For the owner.** Nothing new. A patch 0.11.1 is yours to release if step 7a confirms a fault of the released readers.
-
-**Next.** Step 1a, `[engine]` (model 1 · high): the documents brought to the plan.
-
-## 31 December 2026, release 0.12.0, step 1a: the documents brought to the plan
-
-**Done.** Section 14 of the Engine Specification has the six rows of 0.12.0 to 0.17.0, the rows of 1.0.0 and 1.1 as #370, #371 and #479 leave them, and its lists after 1.0 less what now comes before 1.0. The catalogue: 93 rows placed before 1.0 as `planned` with their release, and nine rows entered (`cross` twice, `subsets`, `expand`, `rescale`, `values` for 0.12.0; `outer`, `apply`, `scalability` kept for later), 687 rows in all; sections 8.2 and 9.2 follow it, checked header by header. The Language Reference has SPSS, SAS and `unnest` at 0.12.0 and no reader of HTML tables. R4 has the note of this opening. `zeff help did` now answers "arrives with release 0.15.0". Rulings in `docs/decisions.md`: a method #480 names only in words keeps its row until its release opens; the row of a built function is amended at the step that builds its option; the table after 1.0 is redrawn when 1.1 is planned. No outside package is under a security notice, so none was upgraded.
-
-**Green.** The routine: 4,301 tests in 502 programs, format, both lints, the grammar, the house style and the validation record. Three stored answers about when a function arrives were renewed and read, and one case was added (a function that stays after 1.0).
-
-**For the owner.** Nothing now. At the openings of 0.13.0 to 0.15.0: the names of the methods #480 gives only in words (the wild cluster bootstrap, the interval of a median, the dot plot of single values, Dunn's test and others), and whether `outer` and `apply` come with the matrices of 0.13.0.
-
-**Next.** Step 2, `[engine]` (model 1 · high): the browser's engine built for size (#481).
-
-## 31 December 2026, release 0.12.0, step 2: the browser's builds made for small size
-
-**Done.** A build profile `browser` (for size, the three numeric kernel crates for speed) builds what a browser is sent, and CI's identity job, worker tests, measures and nightly benchmark use it. The internal names leave the engine's file at the binding tool and the readers' file where the engine finishes it. The engine's file: 4,539 to 3,689 kB as this repository measures it (91 to 74 per cent of 5,000 kB), 3,270 to 2,726 kB as a visitor receives it. The readers' file: 2,186 to 1,885 kB (87 to 75 per cent). The conformance report of the new build is the stored one, 0 of 1,072 lines differing. The six large benchmark cases take 3,810 ms against 3,701 ms, three per cent slower, timed in pairs because the machine was busy; the rule was a tenth, so the setting is kept.
-
-**Green.** The routine; the worker's sixteen tests and the Chrome test on the new build.
-
-**For the owner.** Nothing. Zemp Lite sends the smaller engine only once its own session copies the setting at its move to Zeff 0.12.0 (three lines, listed in `docs/decisions.md`).
-
-**Next.** Step 3, `[engine]` (model 1 · high): the help-like text leaves the start file.
-
-## 31 December 2026, release 0.12.0, step 3a: the explained codes sent with the help file
-
-**Done.** Step 3 was split in three (3a, 3b, 3c; 69 steps). The help file now carries texts after its pages, held to the marks the engine was built with, and the pages of the 175 explained codes leave the browser's start file, each keeping its title. The reference lists stay in the start file, because `cite` prints them into a script's output. The engine's file: 3,689 to 3,638 kB (73 per cent of the limit). The native build prints what it printed.
-
-**Green.** The routine; the worker's sixteen tests on the browser's build, every code's page equal to the native engine's once the file is given.
-
-**For the owner.** Nothing.
-
-**Next.** Step 3b, `[engine]` (model 1 · high): the method and language pages sent with the help file.
-
-## 31 December 2026, release 0.12.0, step 3b: the method and language pages sent with the help file
-
-**Done.** The 98 method pages and the 18 pages of the language leave the browser's start file, each keeping what its index lists (and, for the language, the words it is found by). The two indexes are the same before the help file arrives; a page asked for early says where the rest is. The engine's file: 3,638 to 3,584 kB (72 per cent of the limit). The native build prints what it printed.
-
-**Green.** The routine; the worker's sixteen tests on the browser's build, each of the 116 pages equal to the native engine's once the file is given.
-
-**For the owner.** Nothing.
-
-**Next.** Step 3c, `[engine]` (model 1 · high): the catalogue's long columns sent with the help file.
-
-## 31 December 2026, release 0.12.0, step 3c: the catalogue's long columns sent with the help file
-
-**Done.** The browser's build keeps of each catalogue row what the checker, a message and a page's head read; the descriptions, the notes and the arguments of the usages arrive with the help file. The names R and Stata give a function stay, because the checker's message reads them. Step 3 is complete: the start file went from 3,689 to 3,548 kB, 71 per cent of the limit (2,607 kB as a visitor receives it). The native build prints what it printed.
-
-**Green.** The routine (4,315 tests; its part that tests the registry as the browser's build found two older tests that read a usage from the compiled catalogue, mended and run again both ways); the worker's sixteen tests and the Chrome test on the browser's build; the conformance cases under Node, 0 of 1,072 lines apart.
-
-**For the owner.** Nothing.
-
-**Next.** Step 4, `[engine]` (model 1 · high): words and operators (`features` reserved, completion after a dot, Python's `and`, `or`, `not`).
-
-## 31 December 2026, release 0.12.0, step 4a: words and operators
-
-**Done.** Step 4 was split in two (70 steps). `features` is reserved for the block that prepares data for a model, with a help line that says what to write today. Python's `and`, `or` and `not` are answered with Zeff's `&&`, `||` and `!` (Z0315) where they stand as operators; none is reserved, and a variable of any of the three names still reads.
-
-**Green.** The routine.
-
-**For the owner.** Nothing.
-
-**Next.** Step 4b, `[engine]` (model 1 · high): completion after a dot (#299).
+The owner's "Start release 0.12.0": release 0.11.0 tagged, the tree clean but for the untracked `docs/releases/0.10.0.html`, which is left alone; section 14, the register (#480 and #481 in full, the twenty-three decisions due), the catalogue, the testing handbook and the risk register read; `docs/releases/0.12.0.md` written, "Data and lists", 66 steps in nine blocks with nine questions. The owner said "Go, as recommended", taking every recommendation, and then "continue steps with same model and effort. stop if it needs change". Step 1: the answers recorded (a status paragraph, the rows of the twenty-three entries, the new #482), the version `0.12.0-dev`, the build folder cleaned. Step 1a: section 14 with the six rows of 0.12.0 to 0.17.0, the catalogue at 687 rows (93 placed before 1.0, nine entered), both volumes following. Step 2 (#481): a build profile `browser` for what a browser is sent, and the internal names out of the two files; the engine's file 4,539 to 3,689 kB, the readers' 2,186 to 1,885 kB, the conformance report unchanged. Steps 3a to 3c: the help file carries texts after its pages, and the pages of the 175 explained codes, the 98 method pages, the 18 language pages and the catalogue's long columns leave the start file, which stands at 3,548 kB, 71 per cent of the limit (2,607 kB as a visitor receives it); the native build prints what it printed. Step 4a: `features` reserved (#353), and Python's `and`, `or` and `not` answered with `&&`, `||` and `!` by Z0315 where they stand as operators (#470), none of the three reserved. Each step green by the routine (4,317 tests at 4a), with the worker's sixteen tests and the Chrome test where the browser's build changed. Splits made as the steps were met: 1 and 1a, 3a to 3c, 4a and 4b. For the owner, standing: a patch 0.11.1 is yours to release if step 7a confirms a fault of the released readers; at the openings of 0.13.0 to 0.15.0, the names of the methods #480 gives only in words. Zemp Lite sends the smaller engine once its own session copies the build setting (`docs/decisions.md`, step 2).
 
 ## 31 December 2026, release 0.12.0, step 4b: completion after a dot
 
@@ -175,4 +99,14 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 **For the owner.** Nothing.
 
 **Next.** Step 5c, `[engine]` (model 1 · high): a term that `interact` makes is named from its item as written (#449).
+
+## 31 December 2026, release 0.12.0, step 5c: a term of `interact` named as it is written
+
+**Done.** #449: an item of `interact` that is an expression is named as the script has it, so `interact([w, ((x + z) * 2)], order: 2)` names `((x + z) * 2)` and `w:((x + z) * 2)`, the names of the same model written out. The text is read from the term's own written form; what a checked script and a stored fit hold does not change. The help page of `interact` says how its terms are named. Step 5 is complete, and the three known issues are moved to "Resolved at 0.12.0", each with its line for the notes in `docs/decisions.md`.
+
+**Green.** The routine: 4,346 tests, the twenty reference designs of the model matrix among them.
+
+**For the owner.** Nothing.
+
+**Next.** Step 6, `[engine]` (model 1 · high): columns and lists printed across the line, and `f.values(x)` (#253).
 

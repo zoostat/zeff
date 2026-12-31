@@ -12,13 +12,6 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   `NA` counted as a panel (Z0423, open decision #314). A figure of more is drawn as several plots,
   each of a part of the rows. Before, such a plot was drawn, taking minutes for thousands of
   panels. (Since 0.11.0.)
-- **An item of `interact` that is an expression names its terms without its brackets.** In
-  `interact([w, ((x + z) * 2)], order: 2)` the terms are named `x + z * 2` and `w:x + z * 2`,
-  where the same model with its terms written out names them `((x + z) * 2)` and
-  `w:((x + z) * 2)`. The estimates are those of the model written out, and an item that is a
-  variable or a function of one, such as `log(x)`, is named as it is written. A name reads as
-  other arithmetic than was done only where the brackets matter. An item that keeps its written
-  form is proposed for 0.12.0 (open decision #449). (Since 0.4.0; found at 0.11.0.)
 - **The incomplete beta function loses its small tail beside the mean at a minute parameter.** With
   a parameter below about 0.004, and x within a quarter of a count of the mean, the small tail is
   one minus the large one: 1.7e-12 at a parameter of 0.001, 2.7e-10 at 0.00001 and 2.8e-5 at 1e-10,
@@ -896,6 +889,13 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   the module, so the lines under the message were lines of the module. From 0.12.0 they show
   the caller's line in the caller's file. No result was affected. (From 0.5.0 to 0.11.0; found
   at step 5b of 0.12.0.)
+
+- **An item of `interact` that is an expression named its terms without its brackets.** In
+  `interact([w, ((x + z) * 2)], order: 2)` the terms were named `x + z * 2` and `w:x + z * 2`,
+  which read as other arithmetic than was done; the estimates were right. From 0.12.0 an item
+  is named as the script has it, `((x + z) * 2)` and `w:((x + z) * 2)`, as the same terms
+  written out are (open decision #449; step 5c). A script that reads a coefficient by the old
+  name, `m.coef()["x + z * 2"]`, writes the new one. (From 0.4.0 to 0.11.0; found at 0.11.0.)
 
 ## Resolved at 0.11.0
 

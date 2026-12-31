@@ -1658,12 +1658,22 @@ impl Builder<'_, '_> {
                         .help("`interact([a, b, c], order: 2)` is `a + b + c + a:b + a:c + b:c`"),
                     ));
                 }
+                // An item that is an expression is named as the script has it, as the same
+                // expression written out as a term is (section 7.2 of the Language Reference:
+                // a transformation keeps its written form; open decision #449): `((x + z) * 2)`
+                // and no `x + z * 2`, which reads as other arithmetic than was done.
+                let written =
+                    items_as_written(&term.text).filter(|texts| texts.len() == variables.len());
                 let units = variables
                     .iter()
-                    .map(|v| match v {
+                    .enumerate()
+                    .map(|(at, v)| match v {
                         ColumnExpr::Var(name) => self.variable(name).map(|s| vec![s]),
                         other => {
-                            let text = column_expr_text(other);
+                            let text = match &written {
+                                Some(texts) => texts[at].clone(),
+                                None => column_expr_text(other),
+                            };
                             self.expression(&text, other).map(|s| vec![s])
                         }
                     })
@@ -2449,7 +2459,61 @@ pub fn orthonormal_polynomials(k: usize) -> Vec<Vec<f64>> {
     out
 }
 
-/// An expression's written form when the term text is not at hand (the items of `interact`).
+/// The items of the list an `interact` term was written with, each as the script has it
+/// (Language Reference, section 7.2; open decision #449): the text between the first `[` of
+/// the term and the `]` that closes it, parted at the commas that stand in no bracket, text or
+/// backticked name. A comma after the last item is no item. `None` where the term's text holds
+/// no such list.
+pub fn items_as_written(term: &str) -> Option<Vec<String>> {
+    let mut items: Vec<String> = Vec::new();
+    // Where the item being read begins, once the list has opened, and the brackets open in it.
+    let mut start: Option<usize> = None;
+    let mut depth = 0usize;
+    let mut chars = term.char_indices();
+    while let Some((at, c)) = chars.next() {
+        match (c, start) {
+            // A text runs to its closing quote, a backslash taking the character after it.
+            ('"', _) => {
+                while let Some((_, inside)) = chars.next() {
+                    match inside {
+                        '\\' => {
+                            chars.next();
+                        }
+                        '"' => break,
+                        _ => {}
+                    }
+                }
+            }
+            // A name in backticks runs to the next backtick.
+            ('`', _) => {
+                for (_, inside) in chars.by_ref() {
+                    if inside == '`' {
+                        break;
+                    }
+                }
+            }
+            ('[', None) => start = Some(at + 1),
+            ('(' | '[' | '{', Some(_)) => depth += 1,
+            (')' | ']' | '}', Some(_)) if depth > 0 => depth -= 1,
+            (']', Some(from)) => {
+                let last = term[from..at].trim();
+                if !last.is_empty() {
+                    items.push(last.to_string());
+                }
+                return Some(items);
+            }
+            (',', Some(from)) if depth == 0 => {
+                items.push(term[from..at].trim().to_string());
+                start = Some(at + 1);
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// An expression's written form when the term text is not at hand: an item of `interact` whose
+/// term's text holds no list to read it from.
 fn column_expr_text(expr: &ColumnExpr) -> String {
     match expr {
         ColumnExpr::Var(name) => name.clone(),
