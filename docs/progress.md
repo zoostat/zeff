@@ -152,3 +152,15 @@ The owner's "Start release 0.12.0": release 0.11.0 tagged, the tree clean but fo
 **For the owner.** Question 9: a fault is confirmed on the released engine (memory past the budget; no wrong result). Your answer was the recommended one, a patch 0.11.1. It waits for your "Release 0.11.1".
 
 **Next.** Step 7b, `[engine]` (model 1 · high): the evening's run of the two fuzz targets and the next nightly run read. Then step 7c, the footer, and step 8, the SPSS reader.
+
+## 31 December 2026, release 0.12.0, step 7c: the footer of a Parquet file read as the Parquet crate reads it
+
+**Done.** The footer is now walked field by field as the Parquet crate will read it, before the crate reads it, and refused where it says it holds more than its bytes can be. The file of 496 bytes that took 5.5 seconds is refused at once, and so are two more of the kind that the evening's fuzz run kept; so is a schema group that claims 1,000,000,000 columns, which asked for eight gigabytes (found by reading the crate). The walk is checked against the crate itself at 52,617 places of three footers. Ninety planted faults are all caught, seven of them after a test was added for each.
+
+**Green.** The routine, the web host's tests and the benchmark digests.
+
+**Found on the way.** A schema nested 12,000 levels deep, in a made-up file of 100 kilobytes, stops the released engine with a stack overflow (S2 by the handbook). It is entered in the known issues and is the new step 7d.
+
+**For the owner.** Question 9 stands: the patch 0.11.1 waits for your "Release 0.11.1"; steps 7a, 7c and 7d would all be in it.
+
+**Next.** Step 7d, `[engine]` (model 1 · high): a schema nested too deep. Step 7b closes when the evening's fuzz runs and the next nightly run are read.

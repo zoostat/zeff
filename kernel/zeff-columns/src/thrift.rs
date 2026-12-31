@@ -1,5 +1,5 @@
 //! A walk over the footer and the page heads of a Parquet file, before the Parquet crate
-//! reads them (release 0.12.0, step 7a).
+//! reads them (release 0.12.0, steps 7a and 7c).
 //!
 //! A Parquet file writes its footer and the head of each page in Thrift's compact form: a
 //! struct is a run of fields, each a byte of kind and place and then its value, and a list
@@ -13,6 +13,18 @@
 //! items than there are bytes left is damaged, and so is a text longer than the bytes left.
 //! Whatever else the walk cannot follow is left to the crate, which refuses it in its own
 //! words.
+//!
+//! The crate (60.0.0) takes a field it knows by its place alone and reads it as what the
+//! format says it is, whatever kind the file says; a field it does not know it passes over
+//! by the kind the file says. The walk reads the footer and a page's head the same way,
+//! struct by struct, so that it meets each list where the crate will meet it. A walk that
+//! trusted the kinds would part from the crate at the first field written as another kind,
+//! and hold one list to the bound while the crate read another.
+//!
+//! Where the crate passes over a list of truth values it takes no byte for one and goes
+//! through them one at a time: 2,147,483,647 of them keep it at work for seconds with
+//! nothing read. The format writes each as a byte, so more of them in a footer, or in the
+//! heads of a column's pages, than there are bytes is damage too.
 
 /// Why a walk ended before the end of what it walked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -44,9 +56,31 @@ mod kind {
 /// to the same depth.
 const DEEPEST: u8 = 64;
 
+/// The fewest bytes a row group takes that the crate reads to its end: its list of columns
+/// (two bytes), its bytes and its rows (two each), all three of which the crate asks for,
+/// and its end.
+const ROW_GROUP: usize = 7;
+
+/// The fewest bytes an element of the schema takes: its name, which the crate asks for (two
+/// bytes with no letter), and its end. The same for a pair of key and value.
+const NAMED: usize = 3;
+
 struct Walk<'a> {
     bytes: &'a [u8],
     at: usize,
+    /// The truth values that may still be passed over without a byte read: as many, at the
+    /// start, as the walk has bytes.
+    free: usize,
+}
+
+impl<'a> Walk<'a> {
+    fn over(bytes: &'a [u8]) -> Self {
+        Walk {
+            bytes,
+            at: 0,
+            free: bytes.len(),
+        }
+    }
 }
 
 impl Walk<'_> {
@@ -101,6 +135,289 @@ impl Walk<'_> {
             Ok(items) if items <= self.left() => Ok(items),
             _ => Err(Stop::Vast),
         }
+    }
+
+    /// Passes over `said` truth values of a list or a map in a field the crate does not
+    /// know, where they take no byte. They are held to the bytes of the whole walk.
+    fn spend(&mut self, said: u64) -> Result<(), Stop> {
+        let items = usize::try_from(said).map_err(|_| Stop::Vast)?;
+        self.free = self.free.checked_sub(items).ok_or(Stop::Vast)?;
+        Ok(())
+    }
+
+    /// A number the crate reads where it knows the field, whatever kind the field says.
+    fn known_number(&mut self) -> Result<(), Stop> {
+        self.number().map(|_| ())
+    }
+
+    /// A text, or a run of bytes: its length and then as many bytes.
+    fn text(&mut self) -> Result<(), Stop> {
+        let said = self.number()?;
+        let length = self.items(said)?;
+        self.skip(length)
+    }
+
+    /// A struct that must have no field, as the crate reads a choice of a union that holds
+    /// nothing: one byte, the end of the struct.
+    fn nothing(&mut self) -> Result<(), Stop> {
+        match self.byte()? {
+            0 => Ok(()),
+            _ => Err(Stop::Unreadable),
+        }
+    }
+
+    /// A union: one field, which `chosen` reads, and then the end. The crate refuses a
+    /// union with no field and one with a second.
+    fn one_of(
+        &mut self,
+        chosen: impl FnOnce(&mut Self, i16, u8) -> Result<(), Stop>,
+    ) -> Result<(), Stop> {
+        let (place, of) = self.field(0)?.ok_or(Stop::Unreadable)?;
+        chosen(self, place, of)?;
+        match self.field(place)? {
+            None => Ok(()),
+            Some(_) => Err(Stop::Unreadable),
+        }
+    }
+
+    /// The head of a list the crate reads item by item where it knows the field: the number
+    /// of its items. The crate refuses a list of another kind of item than `of`, and one
+    /// written without its kind. An item takes `least` bytes or more, and the crate makes
+    /// room for as many items as the list says before it reads one, so a list that says
+    /// more than the bytes left can hold is damage.
+    fn list(&mut self, of: u8, least: usize) -> Result<usize, Stop> {
+        let head = self.byte()?;
+        if head == 0 || Self::of_items(head & 0x0f)? != of {
+            return Err(Stop::Unreadable);
+        }
+        let said = match head >> 4 {
+            15 => self.number()?,
+            few => u64::from(few),
+        };
+        if said > i32::MAX as u64 {
+            return Err(Stop::Unreadable);
+        }
+        let items = said as usize;
+        match items.checked_mul(least) {
+            Some(bytes) if bytes <= self.left() => Ok(items),
+            _ => Err(Stop::Vast),
+        }
+    }
+
+    /// A list of numbers of the kind `of`.
+    fn numbers(&mut self, of: u8) -> Result<(), Stop> {
+        for _ in 0..self.list(of, 1)? {
+            self.known_number()?;
+        }
+        Ok(())
+    }
+
+    /// The footer, as the crate reads it: the version, the schema, the number of rows, the
+    /// row groups, the pairs of key and value, who wrote the file and the orders of the
+    /// columns.
+    fn footer(&mut self) -> Result<(), Stop> {
+        let mut schema_read = false;
+        self.fields(|walk, place, _| {
+            match place {
+                1 | 3 => walk.known_number()?,
+                // The schema is read once. A second one is passed over by its kind.
+                2 if !schema_read => {
+                    walk.schema()?;
+                    schema_read = true;
+                }
+                // The crate refuses row groups that come before the schema.
+                4 if !schema_read => return Err(Stop::Unreadable),
+                4 => {
+                    for _ in 0..walk.list(kind::STRUCT, ROW_GROUP)? {
+                        walk.row_group()?;
+                    }
+                }
+                5 => {
+                    for _ in 0..walk.list(kind::STRUCT, NAMED)? {
+                        walk.fields(|walk, place, _| match place {
+                            1 | 2 => walk.text().map(|()| true),
+                            _ => Ok(false),
+                        })?;
+                    }
+                }
+                6 => walk.text()?,
+                // The order of each column: a union of choices that hold nothing. The
+                // crate passes over a choice it does not know.
+                7 => {
+                    for _ in 0..walk.list(kind::STRUCT, 1)? {
+                        walk.one_of(|walk, place, of| match place {
+                            1..=3 => walk.nothing(),
+                            _ => walk.pass(of, DEEPEST),
+                        })?;
+                    }
+                }
+                _ => return Ok(false),
+            }
+            Ok(true)
+        })
+    }
+
+    /// The schema: a list of elements, each a column or a group of columns that says how
+    /// many of the elements after it are its children.
+    fn schema(&mut self) -> Result<(), Stop> {
+        let elements = self.list(kind::STRUCT, NAMED)?;
+        for at in 0..elements {
+            let mut children = None;
+            self.fields(|walk, place, _| {
+                match place {
+                    1..=3 | 6..=9 => walk.known_number()?,
+                    4 => walk.text()?,
+                    5 => children = Some(walk.signed()? as i32),
+                    10 => walk.logical()?,
+                    _ => return Ok(false),
+                }
+                Ok(true)
+            })?;
+            // The crate makes room for as many children as a group says before it looks
+            // for the first. Each child is an element after the group.
+            let after = elements - 1 - at;
+            if children.is_some_and(|said| usize::try_from(said).is_ok_and(|said| said > after)) {
+                return Err(Stop::Vast);
+            }
+        }
+        Ok(())
+    }
+
+    /// What a column of the schema holds, said the newer way: a union.
+    fn logical(&mut self) -> Result<(), Stop> {
+        self.one_of(|walk, place, of| match place {
+            // Text, a map, a list, a date and the other choices that hold nothing.
+            1..=4 | 6 | 11..=15 | 19 => walk.nothing(),
+            // A decimal: its scale and its precision.
+            5 => walk.fields(|walk, place, _| match place {
+                1 | 2 => walk.known_number().map(|()| true),
+                _ => Ok(false),
+            }),
+            // A time of day or a moment: whether it is in universal time, and its unit,
+            // a union of three choices that hold nothing.
+            7 | 8 => walk.fields(|walk, place, of| match place {
+                1 => truth(of).map(|_| true),
+                2 => walk
+                    .one_of(|walk, place, _| match place {
+                        1..=3 => walk.nothing(),
+                        _ => Err(Stop::Unreadable),
+                    })
+                    .map(|()| true),
+                _ => Ok(false),
+            }),
+            // A whole number: its width, one byte, and whether it has a sign.
+            10 => walk.fields(|walk, place, of| match place {
+                1 => walk.skip(1).map(|()| true),
+                2 => truth(of).map(|_| true),
+                _ => Ok(false),
+            }),
+            // A variant: its version, one byte.
+            16 => walk.fields(|walk, place, _| match place {
+                1 => walk.skip(1).map(|()| true),
+                _ => Ok(false),
+            }),
+            // A shape on a plane: its system of coordinates, a text.
+            17 => walk.fields(|walk, place, _| match place {
+                1 => walk.text().map(|()| true),
+                _ => Ok(false),
+            }),
+            // A shape on the globe: the same, and how its edges run.
+            18 => walk.fields(|walk, place, _| match place {
+                1 => walk.text().map(|()| true),
+                2 => walk.known_number().map(|()| true),
+                _ => Ok(false),
+            }),
+            _ => walk.pass(of, DEEPEST),
+        })
+    }
+
+    /// A row group: its columns, its bytes and its rows, the columns it is sorted by, where
+    /// it begins and its number.
+    fn row_group(&mut self) -> Result<(), Stop> {
+        self.fields(|walk, place, _| {
+            match place {
+                1 => {
+                    for _ in 0..walk.list(kind::STRUCT, 1)? {
+                        walk.column_chunk()?;
+                    }
+                }
+                2 | 3 | 5 | 7 => walk.known_number()?,
+                4 => {
+                    for _ in 0..walk.list(kind::STRUCT, 1)? {
+                        walk.fields(|walk, place, of| match place {
+                            1 => walk.known_number().map(|()| true),
+                            2 | 3 => truth(of).map(|_| true),
+                            _ => Ok(false),
+                        })?;
+                    }
+                }
+                _ => return Ok(false),
+            }
+            Ok(true)
+        })
+    }
+
+    /// The part of a column that lies in one row group: a file it may lie in, where it
+    /// begins, what it holds and where its indexes are.
+    fn column_chunk(&mut self) -> Result<(), Stop> {
+        self.fields(|walk, place, _| {
+            match place {
+                1 => walk.text()?,
+                2 | 4..=7 => walk.known_number()?,
+                3 => walk.column()?,
+                _ => return Ok(false),
+            }
+            Ok(true)
+        })
+    }
+
+    /// What a column holds in one row group. The crate passes over its path in the schema
+    /// and its own pairs of key and value, fields 3 and 8.
+    fn column(&mut self) -> Result<(), Stop> {
+        self.fields(|walk, place, _| {
+            match place {
+                1 | 4..=7 | 9..=11 | 14 | 15 => walk.known_number()?,
+                // The ways its values are written.
+                2 => walk.numbers(kind::I32)?,
+                // Its statistics: the least and the largest value as bytes, counts, and
+                // whether the two values are exact.
+                12 => walk.fields(|walk, place, of| match place {
+                    1 | 2 | 5 | 6 => walk.text().map(|()| true),
+                    3 | 4 | 9 => walk.known_number().map(|()| true),
+                    7 | 8 => truth(of).map(|_| true),
+                    _ => Ok(false),
+                })?,
+                // How many pages are written each way: three numbers a time.
+                13 => {
+                    for _ in 0..walk.list(kind::STRUCT, 1)? {
+                        walk.fields(|walk, place, _| match place {
+                            1..=3 => walk.known_number().map(|()| true),
+                            _ => Ok(false),
+                        })?;
+                    }
+                }
+                // The sizes of its values: a number and two lists of counts.
+                16 => walk.fields(|walk, place, _| match place {
+                    1 => walk.known_number().map(|()| true),
+                    2 | 3 => walk.numbers(kind::I64).map(|()| true),
+                    _ => Ok(false),
+                })?,
+                // For shapes: the box they lie in, up to eight numbers of eight bytes, and
+                // the kinds of shape.
+                17 => walk.fields(|walk, place, _| match place {
+                    1 => walk
+                        .fields(|walk, place, _| match place {
+                            1..=8 => walk.skip(8).map(|()| true),
+                            _ => Ok(false),
+                        })
+                        .map(|()| true),
+                    2 => walk.numbers(kind::I32).map(|()| true),
+                    _ => Ok(false),
+                })?,
+                _ => return Ok(false),
+            }
+            Ok(true)
+        })
     }
 
     /// The kind of the items of a list or of a map, from its four bits. A truth value among
@@ -160,11 +477,7 @@ impl Walk<'_> {
             kind::BYTE => self.skip(1),
             kind::I16 | kind::I32 | kind::I64 => self.number().map(|_| ()),
             kind::DOUBLE => self.skip(8),
-            kind::BINARY => {
-                let said = self.number()?;
-                let length = self.items(said)?;
-                self.skip(length)
-            }
+            kind::BINARY => self.text(),
             kind::LIST | kind::SET => {
                 let head = self.byte()?;
                 // Some writers leave the kind out of an empty list.
@@ -182,11 +495,10 @@ impl Walk<'_> {
                     }
                     few => u64::from(few),
                 };
-                let items = self.items(said)?;
                 if items_of == kind::TRUE {
-                    return Ok(());
+                    return self.spend(said);
                 }
-                for _ in 0..items {
+                for _ in 0..self.items(said)? {
                     self.pass(items_of, depth - 1)?;
                 }
                 Ok(())
@@ -202,11 +514,10 @@ impl Walk<'_> {
                 let kinds = self.byte()?;
                 let key = Self::of_items(kinds >> 4)?;
                 let value = Self::of_items(kinds & 0x0f)?;
-                let items = self.items(said)?;
                 if key == kind::TRUE && value == kind::TRUE {
-                    return Ok(());
+                    return self.spend(said);
                 }
-                for _ in 0..items {
+                for _ in 0..self.items(said)? {
                     self.pass(key, depth - 1)?;
                     self.pass(value, depth - 1)?;
                 }
@@ -234,18 +545,16 @@ impl Walk<'_> {
     }
 }
 
-/// Whether the footer of a Parquet file holds a list, a map or a text that says it is larger
-/// than the bytes of the footer that follow it. `false` for a footer the walk cannot follow.
+/// Whether the footer of a Parquet file says it holds more than its bytes can be: a list, a
+/// map or a text larger than the bytes of the footer that follow it, a group of the schema
+/// with more children than there are elements after it, or more truth values, where they
+/// take no byte, than the footer has bytes. `false` for a footer the walk cannot follow,
+/// which the Parquet crate refuses in its own words.
 ///
-/// The footer is walked by the kind each field says it is. The Parquet crate reads the
-/// fields it knows by their places alone, so the two part ways in a footer that writes a
-/// known field as another kind than the format gives it, which no writer does.
+/// The footer is read as the crate (60.0.0) reads it without options: each field the crate
+/// knows by its place, whatever kind the file says it is, and the rest passed over by kind.
 pub(crate) fn footer_is_vast(footer: &[u8]) -> bool {
-    let mut walk = Walk {
-        bytes: footer,
-        at: 0,
-    };
-    walk.pass(kind::STRUCT, DEEPEST) == Err(Stop::Vast)
+    Walk::over(footer).footer() == Err(Stop::Vast)
 }
 
 /// What the head of a page says, as far as the room the page asks for goes.
@@ -262,6 +571,9 @@ pub(crate) struct PageHead {
     /// For a page of the second form: the bytes of its levels, which are never packed, and
     /// whether the values after them are.
     pub(crate) second: Option<Second>,
+    /// The truth values the head holds in lists the crate passes over, where they take no
+    /// byte. The caller holds their sum over the pages of a column to the column's bytes.
+    pub(crate) passed: usize,
 }
 
 /// The part of a page head that only the second form of a values page has.
@@ -285,7 +597,7 @@ pub(crate) struct Second {
 /// -2,232,418,304 asked the crate for 2,062,548,992 bytes.
 pub(crate) fn page_head(bytes: &[u8]) -> Result<PageHead, Stop> {
     let (mut kind, mut unpacked, mut packed, mut second) = (None, None, None, None);
-    let mut walk = Walk { bytes, at: 0 };
+    let mut walk = Walk::over(bytes);
     walk.fields(|walk, place, _| {
         match place {
             1 => kind = Some(walk.of_32_bits()?),
@@ -337,6 +649,7 @@ pub(crate) fn page_head(bytes: &[u8]) -> Result<PageHead, Stop> {
             unpacked,
             packed,
             second,
+            passed: bytes.len() - walk.free,
         }),
         _ => Err(Stop::Unreadable),
     }
@@ -389,6 +702,7 @@ mod tests {
                     repetition: 2,
                     packed: false,
                 }),
+                passed: 0,
             }
         );
     }
@@ -570,42 +884,383 @@ mod tests {
         assert_eq!(page_head(&vast), Err(Stop::Vast));
     }
 
+    /// A small footer, written by hand: version 1, a schema of a root and one column, no
+    /// rows and no row groups. `before_end` is put before the end of the footer.
+    fn small_footer(before_end: &[u8]) -> Vec<u8> {
+        let mut bytes = vec![
+            0x15, 0x02, // field 1, the version: 1
+            0x19, 0x2c, // field 2, the schema: a list of 2 structs
+            0x48, 0x01, b'r', 0x15, 0x02, 0x00, // the root: its name, and 1 child
+            0x15, 0x02, 0x25, 0x00, 0x18, 0x01, b'x', 0x00, // a column of whole numbers
+            0x16, 0x00, // field 3, the rows: 0
+            0x19, 0x0c, // field 4, the row groups: a list of no structs
+        ];
+        bytes.extend(before_end);
+        bytes.push(0x00);
+        bytes
+    }
+
+    /// A field at place 100, which no struct of the format has, written whole: a list of
+    /// 2,000,000,000 truth values.
+    const TRUTHS: [u8; 9] = [0x09, 0xc8, 0x01, 0xf1, 0x80, 0xa8, 0xd6, 0xb9, 0x07];
+
+    #[test]
+    fn a_whole_footer_is_not_vast() {
+        assert_eq!(Walk::over(&small_footer(&[])).footer(), Ok(()));
+        assert!(!footer_is_vast(&small_footer(&[])));
+    }
+
     #[test]
     fn a_list_of_more_items_than_bytes_is_vast() {
-        // Field 4, a list of structs: 3 empty structs, written short and written long.
-        assert!(!footer_is_vast(&[0x49, 0x3c, 0x00, 0x00, 0x00, 0x00]));
-        assert!(!footer_is_vast(&[0x49, 0xfc, 0x03, 0x00, 0x00, 0x00, 0x00]));
-        // 16,777,216 structs in a footer of 9 bytes.
-        let vast = [0x49, 0xfc, 0x80, 0x80, 0x80, 0x08, 0x00, 0x00, 0x00];
-        assert!(footer_is_vast(&vast));
+        // Field 9, a list of structs: 3 empty structs, written short and written long.
+        assert!(!footer_is_vast(&small_footer(&[
+            0x59, 0x3c, 0x00, 0x00, 0x00
+        ])));
+        assert!(!footer_is_vast(&small_footer(&[
+            0x59, 0xfc, 0x03, 0x00, 0x00, 0x00
+        ])));
+        // 16,777,216 structs with 4 bytes after them.
+        assert!(footer_is_vast(&small_footer(&[
+            0x59, 0xfc, 0x80, 0x80, 0x80, 0x08, 0x00, 0x00, 0x00
+        ])));
         // As many items as there are bytes left is the most a list can hold: 5 single bytes
-        // in the 5 bytes left, and then 6.
-        assert!(!footer_is_vast(&[0x49, 0x53, 9, 9, 9, 9, 9]));
-        assert!(footer_is_vast(&[0x49, 0x63, 9, 9, 9, 9, 9]));
+        // in the 5 bytes left, and then 6. The last of them is the end of the footer.
+        assert!(!footer_is_vast(&small_footer(&[0x59, 0x53, 9, 9, 9, 9])));
+        assert!(footer_is_vast(&small_footer(&[0x59, 0x63, 9, 9, 9, 9])));
     }
 
     #[test]
     fn a_map_of_more_items_than_bytes_is_vast() {
-        // Field 1, a map of 2 pairs of bytes; then one that says 100 pairs.
-        assert!(!footer_is_vast(&[0x1b, 0x02, 0x33, 1, 2, 3, 4, 0x00]));
-        assert!(footer_is_vast(&[0x1b, 0x64, 0x33, 1, 2, 3, 4, 0x00]));
+        // Field 9, a map of 2 pairs of bytes; then one that says 100 pairs.
+        assert!(!footer_is_vast(&small_footer(&[
+            0x5b, 0x02, 0x33, 1, 2, 3, 4
+        ])));
+        assert!(footer_is_vast(&small_footer(&[
+            0x5b, 0x64, 0x33, 1, 2, 3, 4
+        ])));
     }
 
     #[test]
     fn a_footer_the_walk_cannot_follow_is_not_called_vast() {
         assert!(!footer_is_vast(&[]));
         assert!(!footer_is_vast(&[0x1e]));
-        // Structs inside structs, deeper than the walk goes.
-        assert!(!footer_is_vast(&[0x1c; 200]));
+        // Structs inside structs in a field the crate does not know, deeper than it goes.
+        let mut deep = vec![0x9c];
+        deep.extend([0x1c; 200]);
+        assert!(!footer_is_vast(&deep));
+        // Row groups before a schema, which the crate refuses.
+        assert_eq!(
+            Walk::over(&[0x49, 0x0c, 0x00]).footer(),
+            Err(Stop::Unreadable)
+        );
     }
 
     #[test]
     fn lists_inside_lists_are_walked() {
-        // Field 2, a list of 2 lists of i32: [1, 2] and [3].
-        let nested = [0x29, 0x29, 0x25, 0x02, 0x04, 0x15, 0x06, 0x00];
-        assert!(!footer_is_vast(&nested));
+        // Field 9, a list of 2 lists of i32: [1, 2] and [3].
+        let nested = [0x59, 0x29, 0x25, 0x02, 0x04, 0x15, 0x06];
+        assert_eq!(Walk::over(&small_footer(&nested)).footer(), Ok(()));
         // The inner list says 14 items, with 2 bytes after it.
-        let vast = [0x29, 0x19, 0xe5, 0x02, 0x00];
-        assert!(footer_is_vast(&vast));
+        assert!(footer_is_vast(&small_footer(&[0x59, 0x19, 0xe5, 0x02])));
+    }
+
+    /// Truth values in a list or a map of a field the crate does not know take no byte
+    /// there. They are held to the bytes of the whole footer, however many lists they are
+    /// in.
+    #[test]
+    fn truth_values_that_take_no_byte_are_held_to_the_bytes_of_the_footer() {
+        assert!(footer_is_vast(&small_footer(&TRUTHS)));
+        // A map of 2,000,000,000 truth values to truth values.
+        assert!(footer_is_vast(&small_footer(&[
+            0x5b, 0x80, 0xa8, 0xd6, 0xb9, 0x07, 0x11
+        ])));
+        // The footer has 22 bytes and its end. A list of 12 truth values, written in two
+        // bytes, brings it to 25: one list is within them, two are 24 in a footer of 27,
+        // and three are 36 truth values in a footer of 29 bytes.
+        let one = [0x59, 0xc1];
+        let more = [0x19, 0xc1];
+        assert_eq!(small_footer(&[]).len(), 23);
+        assert!(!footer_is_vast(&small_footer(&one)));
+        assert!(!footer_is_vast(&small_footer(&[one, more].concat())));
+        assert!(footer_is_vast(&small_footer(&[one, more, more].concat())));
+        // The same number as bytes: 11 and then 17 truth values in a footer of 28 bytes,
+        // and one more than that.
+        let exact = [0x59, 0xb1, 0x19, 0xf1, 0x11];
+        assert_eq!(small_footer(&exact).len(), 28);
+        assert!(!footer_is_vast(&small_footer(&exact)));
+        let exact = [0x59, 0xc1, 0x19, 0xf1, 0x11];
+        assert!(footer_is_vast(&small_footer(&exact)));
+    }
+
+    /// The crate reads a field of the footer that it knows by its place, whatever kind the
+    /// file says it is, and the bytes after it are read from where the crate stands.
+    #[test]
+    fn a_known_field_of_the_footer_is_read_by_its_place() {
+        // The number of rows, field 3, written as a text of 9 bytes: the crate reads the
+        // number 9 as a count of rows and then the nine bytes as fields, a list of truth
+        // values among them. A walk by kinds passes over the nine bytes as the text.
+        let mut hidden = small_footer(&[]);
+        assert_eq!(hidden[18..20], [0x16, 0x00]);
+        hidden.splice(18..20, [[0x18, 0x09].as_slice(), &TRUTHS].concat());
+        assert!(footer_is_vast(&hidden));
+        // A text in a field the crate does not know, of the same nine bytes: passed over.
+        let shown = small_footer(&[[0x58, 0x09].as_slice(), &TRUTHS].concat());
+        assert_eq!(Walk::over(&shown).footer(), Ok(()));
+        // The version written as a text, the rows as a list: read as numbers.
+        let mut odd = small_footer(&[]);
+        odd[0] = 0x18;
+        odd[18] = 0x19;
+        assert_eq!(Walk::over(&odd).footer(), Ok(()));
+        // A second schema is passed over by its kind: here a text of the nine bytes.
+        let mut second = small_footer(&[]);
+        second.splice(18..18, [[0x08, 0x04, 0x09].as_slice(), &TRUTHS].concat());
+        assert_eq!(Walk::over(&second).footer(), Ok(()));
+        // The first schema is read as a list of structs and nothing else.
+        let mut first = small_footer(&[]);
+        first[2] = 0x18;
+        assert_eq!(Walk::over(&first).footer(), Ok(()));
+        first[3] = 0x25;
+        assert_eq!(Walk::over(&first).footer(), Err(Stop::Unreadable));
+    }
+
+    /// A list the crate reads where it knows the field: it makes room for as many items as
+    /// the list says, so the list is held to the fewest bytes its items can take.
+    #[test]
+    fn a_known_list_is_held_to_the_fewest_bytes_its_items_take() {
+        // Row groups: 7 bytes each at the least. After the head of the list come the
+        // bytes put here and the end of the footer.
+        let groups = |said: u8, after: usize| {
+            let mut bytes = small_footer(&[]);
+            assert_eq!(bytes[21..], [0x0c, 0x00]);
+            bytes.splice(21..23, [0xfc, said]);
+            bytes.extend(vec![0xff; after]);
+            footer_is_vast(&bytes)
+        };
+        assert!(!groups(2, 14));
+        assert!(groups(2, 13));
+        assert!(groups(3, 20));
+        // Elements of the schema: 3 bytes each at the least.
+        let elements = |said: u8, after: usize| {
+            let mut bytes = vec![0x15, 0x02, 0x19, 0xfc, said];
+            bytes.extend(vec![0xff; after]);
+            footer_is_vast(&bytes)
+        };
+        assert!(!elements(4, 12));
+        assert!(elements(4, 11));
+        // Pairs of key and value, field 5: the same.
+        let pairs = |said: u8, after: usize| {
+            let mut bytes = small_footer(&[]);
+            bytes.pop();
+            bytes.extend([0x19, 0xfc, said]);
+            bytes.extend(vec![0xff; after]);
+            footer_is_vast(&bytes)
+        };
+        assert!(!pairs(4, 12));
+        assert!(pairs(4, 11));
+    }
+
+    /// A group of the schema says how many of the elements after it are its children, and
+    /// the crate makes room for as many before it looks for the first.
+    #[test]
+    fn a_group_with_more_children_than_elements_after_it_is_vast() {
+        let with_children = |said: &[u8]| {
+            let mut bytes = small_footer(&[]);
+            assert_eq!(bytes[7..9], [0x15, 0x02]);
+            bytes.splice(8..9, said.iter().copied());
+            footer_is_vast(&bytes)
+        };
+        // One element follows the root: 1 child, and then 2.
+        assert!(!with_children(&[0x02]));
+        assert!(with_children(&[0x04]));
+        // 1,000,000,000 children.
+        assert!(with_children(&[0x80, 0xa8, 0xd6, 0xb9, 0x07]));
+        // A negative number of children, which the crate refuses, and none.
+        assert!(!with_children(&[0x01]));
+        assert!(!with_children(&[0x00]));
+        // The last element says it has one child, and nothing follows it.
+        let mut bytes = small_footer(&[]);
+        bytes.splice(17..17, [0x15, 0x02]);
+        assert!(footer_is_vast(&bytes));
+    }
+
+    /// Every struct of the footer the crate reads field by field passes over a field it
+    /// does not know. The list of truth values is put before the end of each in turn.
+    #[test]
+    fn a_field_that_is_not_known_is_met_in_every_struct_of_the_footer() {
+        // A footer with one of each struct. The numbers are the places where a struct
+        // ends, at which the field is put.
+        let mut bytes = vec![0x15, 0x02, 0x19, 0x4c];
+        let mut ends = Vec::new();
+        let mut end = |bytes: &mut Vec<u8>| {
+            ends.push(bytes.len());
+            bytes.push(0x00);
+        };
+        // The schema: the root with three children.
+        bytes.extend([0x48, 0x01, b'r', 0x15, 0x06]);
+        end(&mut bytes);
+        // A decimal: its type, repetition and name, then field 10, the union, choice 5.
+        bytes.extend([0x15, 0x02, 0x25, 0x00, 0x18, 0x01, b'a', 0x6c, 0x5c]);
+        bytes.extend([0x15, 0x04, 0x15, 0x12]);
+        end(&mut bytes);
+        bytes.push(0x00);
+        end(&mut bytes);
+        // A moment: choice 8, in universal time, its unit choice 2.
+        bytes.extend([0x15, 0x02, 0x25, 0x00, 0x18, 0x01, b'b', 0x6c, 0x8c]);
+        bytes.extend([0x11, 0x1c, 0x2c, 0x00, 0x00]);
+        end(&mut bytes);
+        bytes.push(0x00);
+        end(&mut bytes);
+        // A whole number: choice 10, 8 bits, with a sign.
+        bytes.extend([0x15, 0x02, 0x25, 0x00, 0x18, 0x01, b'c', 0x6c, 0xac]);
+        bytes.extend([0x13, 0x08, 0x11]);
+        end(&mut bytes);
+        bytes.push(0x00);
+        end(&mut bytes);
+        // The rows, and one row group of one column.
+        bytes.extend([0x16, 0x00, 0x19, 0x1c, 0x19, 0x1c]);
+        // The column: where it begins, and field 3, what it holds.
+        bytes.extend([0x26, 0x08, 0x1c]);
+        bytes.extend([0x15, 0x02, 0x19, 0x15, 0x00, 0x25, 0x00, 0x16, 0x02]);
+        // Its statistics, field 12: the count of missing values.
+        bytes.extend([0x7c, 0x36, 0x00]);
+        end(&mut bytes);
+        // How its pages are written, field 13: a list of one struct of three numbers.
+        bytes.extend([0x19, 0x1c, 0x15, 0x00, 0x15, 0x00, 0x15, 0x02]);
+        end(&mut bytes);
+        // The sizes of its values, field 16: a number and a list of two counts.
+        bytes.extend([0x3c, 0x16, 0x00, 0x19, 0x26, 0x02, 0x04]);
+        end(&mut bytes);
+        // For shapes, field 17: a box of one number, and a list of one kind of shape.
+        bytes.extend([0x1c, 0x1c, 0x17, 0, 0, 0, 0, 0, 0, 0, 0]);
+        end(&mut bytes);
+        bytes.extend([0x19, 0x15, 0x02]);
+        end(&mut bytes);
+        // The end of what the column holds, and of the column.
+        end(&mut bytes);
+        end(&mut bytes);
+        // The bytes and the rows of the row group, and what it is sorted by.
+        bytes.extend([0x16, 0x00, 0x16, 0x00, 0x19, 0x1c, 0x15, 0x00, 0x11, 0x12]);
+        end(&mut bytes);
+        end(&mut bytes);
+        // A pair of key and value, field 5; who wrote the file; the order of a column.
+        bytes.extend([0x19, 0x1c, 0x18, 0x01, b'k', 0x18, 0x01, b'v']);
+        end(&mut bytes);
+        bytes.extend([0x18, 0x01, b'w', 0x19, 0x1c, 0x1c, 0x00, 0x00]);
+        end(&mut bytes);
+        assert_eq!(Walk::over(&bytes).footer(), Ok(()), "{bytes:02x?}");
+        assert_eq!(ends.len(), 18);
+        for at in ends {
+            let mut with = bytes.clone();
+            with.splice(at..at, TRUTHS);
+            assert!(footer_is_vast(&with), "at {at}: {with:02x?}");
+            // The same nine bytes as a text of a field that is not known are passed over.
+            let mut shown = bytes.clone();
+            shown.splice(
+                at..at,
+                [[0x08, 0xc8, 0x01, 0x06].as_slice(), &TRUTHS[3..]].concat(),
+            );
+            assert_eq!(Walk::over(&shown).footer(), Ok(()), "at {at}");
+        }
+    }
+
+    /// What the crate refuses ends the walk where the crate ends: a list it knows written
+    /// without its kind, a truth value written as another kind, a unit of time there is
+    /// not. Past such a place the crate reads nothing, so nothing after it is held.
+    #[test]
+    fn what_the_crate_refuses_ends_the_walk() {
+        // A schema written as a list without its kind.
+        assert_eq!(
+            Walk::over(&[0x15, 0x02, 0x19, 0x00, 0x16, 0x00, 0x00]).footer(),
+            Err(Stop::Unreadable)
+        );
+        // A column a row group is sorted by: its number, then whether it descends, written
+        // as a truth value and then as a number.
+        let sorted = |descends: &[u8]| {
+            let mut bytes = vec![0x49, 0x1c, 0x15, 0x00];
+            bytes.extend(descends);
+            bytes.extend([0x00, 0x00]);
+            Walk::over(&bytes).row_group()
+        };
+        assert_eq!(sorted(&[0x11]), Ok(()));
+        assert_eq!(sorted(&[0x15, 0x00]), Err(Stop::Unreadable));
+        // The statistics of a column, field 12: whether the largest value is exact.
+        let exact = |is: &[u8]| {
+            let mut bytes = vec![0xcc];
+            bytes.extend(is);
+            bytes.extend([0x00, 0x00]);
+            Walk::over(&bytes).column()
+        };
+        assert_eq!(exact(&[0x72]), Ok(()));
+        assert_eq!(exact(&[0x75, 0x00]), Err(Stop::Unreadable));
+        // A whole number, choice 10 of what a column holds: whether it has a sign.
+        let signed = |has: &[u8]| {
+            let mut bytes = vec![0xac, 0x13, 0x08];
+            bytes.extend(has);
+            bytes.extend([0x00, 0x00]);
+            Walk::over(&bytes).logical()
+        };
+        assert_eq!(signed(&[0x11]), Ok(()));
+        assert_eq!(signed(&[0x15, 0x00]), Err(Stop::Unreadable));
+        // A moment, choice 8: its unit, a union, with choice 3 and with choice 4, which
+        // there is not.
+        let unit =
+            |choice: u8| Walk::over(&[0x8c, 0x11, 0x1c, choice, 0x00, 0x00, 0x00, 0x00]).logical();
+        assert_eq!(unit(0x3c), Ok(()));
+        assert_eq!(unit(0x4c), Err(Stop::Unreadable));
+    }
+
+    /// The choices of what a column holds that hold nothing are read as one byte, the end
+    /// of an empty struct, whatever kind the file says: here each is written as a truth
+    /// value, which by its kind would take no byte. A choice the crate does not know is
+    /// passed over by that kind, and the bytes after it are read from another place.
+    #[test]
+    fn a_choice_that_holds_nothing_is_one_byte_whatever_kind_it_says() {
+        let with_choice = |choice: i16| {
+            let mut bytes = vec![0x15, 0x02, 0x19, 0x2c, 0x48, 0x01, b'r', 0x15, 0x02, 0x00];
+            bytes.extend([0x15, 0x02, 0x25, 0x00, 0x18, 0x01, b'x', 0x6c]);
+            match choice {
+                1..=15 => bytes.push((choice as u8) << 4 | 0x01),
+                _ => bytes.extend([0x01, (choice as u8) << 1]),
+            }
+            // The byte of the empty struct, the end of the union and of the element; then
+            // a field the crate does not know, with the long list.
+            bytes.extend([0x00, 0x00, 0x00]);
+            bytes.extend(TRUTHS);
+            bytes.push(0x00);
+            Walk::over(&bytes).footer()
+        };
+        for choice in [1, 2, 3, 4, 6, 11, 12, 13, 14, 15, 19] {
+            assert_eq!(with_choice(choice), Err(Stop::Vast), "{choice}");
+        }
+        // Choices there are not: no byte is taken for the truth value, so the union ends a
+        // byte sooner, and the footer ends at the byte left over, before the list.
+        for choice in [9, 20, 21] {
+            assert_eq!(with_choice(choice), Ok(()), "{choice}");
+        }
+    }
+
+    /// The choice of a union that the crate does not know is passed over by its kind, in
+    /// what a column holds and in the order of a column. A unit of time it does not know
+    /// is refused.
+    #[test]
+    fn a_choice_that_is_not_known_is_passed_over_by_its_kind() {
+        // The order of a column, field 7 of the footer: choice 9, a list of truth values.
+        let order = |choice: &[u8]| {
+            let mut bytes = small_footer(&[]);
+            bytes.pop();
+            bytes.extend([0x39, 0x1c]);
+            bytes.extend(choice);
+            bytes.extend([0x00, 0x00]);
+            Walk::over(&bytes).footer()
+        };
+        assert_eq!(order(&[0x1c, 0x00]), Ok(()));
+        assert_eq!(order(&[0x99, 0x31]), Ok(()));
+        assert_eq!(
+            order(&[0x99, 0xf1, 0x80, 0xa8, 0xd6, 0xb9, 0x07]),
+            Err(Stop::Vast)
+        );
+        // A choice that holds nothing, with a field in it; and a union of two choices.
+        assert_eq!(order(&[0x1c, 0x15, 0x00, 0x00]), Err(Stop::Unreadable));
+        assert_eq!(order(&[0x1c, 0x00, 0x1c, 0x00]), Err(Stop::Unreadable));
     }
 }

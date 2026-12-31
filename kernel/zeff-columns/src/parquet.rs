@@ -204,15 +204,18 @@ fn footer(bytes: &[u8]) -> Result<ParquetMetaData, ReadError> {
         })?;
     let footer = &bytes[start..length_at];
     // The Parquet crate makes room for as many row groups as the footer says before it
-    // reads one, so the count is held against the bytes of the footer first.
+    // reads one, and for as many children as a group of the schema says, and it passes over
+    // a list of truth values one at a time with no byte read. The footer is walked first as
+    // the crate will read it, and each of these is held to the bytes of the footer.
     if crate::thrift::footer_is_vast(footer) {
         return Err(ReadError::Damaged(FOOTER_VAST.to_owned()));
     }
     ParquetMetaDataReader::decode_metadata(footer).map_err(|e| refusal(&e))
 }
 
-/// What a file is refused with where a list of its footer says it holds more items than the
-/// footer has bytes.
+/// What a file is refused with where its footer says it holds more than its bytes can be: a
+/// list of more items than the bytes after it, a group of more columns than the schema has
+/// left, or more truth values than the footer has bytes.
 pub const FOOTER_VAST: &str = "the footer says it holds more than its bytes can be";
 
 /// The footer with the Arrow schema the columns are read by.
@@ -514,7 +517,9 @@ fn brotli_unpacks_to(packed: &[u8], said: u64) -> bool {
 /// at a time. A truth value takes no byte there, so a list that says it holds 2,147,483,647
 /// of them keeps the crate at work for seconds with nothing read, and nothing to stop it.
 /// Each item of a list is a byte or more as the format writes it, so a list of more items
-/// than the file has bytes left is damage, and is refused here.
+/// than the file has bytes left is damage, and is refused here. So are the heads of a
+/// column's pages that hold, between them, more such truth values than the column has bytes
+/// (step 7c): without that, many short lists do what one long list did.
 ///
 /// Only the heads of the pages are read here, each where the one before says the next
 /// begins, as the Parquet crate finds them. A head or a column that the walk cannot follow
@@ -555,6 +560,9 @@ fn pages_fit(
             if at.checked_add(left).is_none_or(|end| end > bytes.len()) {
                 continue;
             }
+            // The truth values the heads of the column's pages may hold where they take no
+            // byte: as many as the column has bytes.
+            let mut free = left;
             while left > 0 {
                 let head = match page_head(&bytes[at..]) {
                     Ok(head) => head,
@@ -565,6 +573,10 @@ fn pages_fit(
                 if head.length > left {
                     break;
                 }
+                free = match free.checked_sub(head.passed) {
+                    Some(free) => free,
+                    None => return Err(ReadError::Damaged(HEAD_VAST.to_owned())),
+                };
                 at += head.length;
                 left -= head.length;
                 let (Ok(packed), Ok(unpacked)) =

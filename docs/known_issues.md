@@ -49,14 +49,14 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   the engine does catch, and an Arrow file is not. No result is wrong. The browser's engine
   reads Arrow files through the readers' file from 0.12.0 (open decision #454). (Since 0.11.0,
   the release that reads Arrow files. Found by the new fuzz target.)
-- **A damaged footer of a Parquet file can keep the reader at work for seconds before the file
-  is refused.** Where the footer has a field the Parquet crate does not know, the crate passes
-  over it, and a list of truth values there takes no bytes, so a list that says it holds
-  2,147,483,647 of them is passed over one at a time with nothing to stop it. A damaged file of
-  496 bytes takes 5.5 seconds to be refused (Z0612), and each further such list in a footer adds
-  as much. No result is wrong and no memory is taken. The same damage in the head of a page is
-  refused at once from 0.12.0 (step 7a); the footer is step 7c of 0.12.0. (Since 0.11.0, the
-  release that reads Parquet files. Found by the fuzz target of the reader.)
+- **A Parquet file whose schema nests its columns thousands of levels deep stops the engine.**
+  The Parquet crate builds the schema of a file by a function that calls itself once for each
+  level of nesting, with no limit. A damaged or made-up file of 100 kilobytes whose schema nests
+  12,000 groups one inside the other overflows the stack, and the engine stops where it stands
+  with no message of its own, in `zeff run` and `zeff check` alike. A file of 48 kilobytes with
+  3,000 levels and 3,000 columns under them takes 500 megabytes. No file a program writes for
+  data nests so deep, and no result is wrong. Step 7d of 0.12.0. (Since 0.11.0, the release that
+  reads Parquet files. Found by reading the Parquet crate at step 7c.)
 - **An estimator written as a project function is told its outcome twice.** Handed
   `union ~ educ + exper`, a function can fit the same terms on a working outcome with
   `with_outcome`, and cannot read which variable the outcome is, so its caller names it beside
@@ -872,6 +872,20 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   0.1.0.)
 
 ## Resolved at 0.12.0
+
+- **A damaged footer of a Parquet file could keep the reader at work for seconds, or ask for
+  gigabytes.** Where the footer has a field the Parquet crate does not know, the crate passes
+  over it, and a list of truth values there takes no bytes, so a list that says it holds
+  2,147,483,647 of them was passed over one at a time with nothing to stop it. A damaged file
+  of 496 bytes took 5.5 seconds to be refused (Z0612), and each further such list in a footer
+  added as much. A group of the schema that says it has 1,000,000,000 columns under it asked for
+  eight gigabytes in one block before the file was refused. From 0.12.0 the footer is read
+  first as the crate will read it, and refused at once where it says it holds more than its
+  bytes can be: more truth values than it has bytes, a list of more items than the bytes after
+  it can hold, or a group with more columns than the schema has left. The heads of a column's
+  pages are held the same way, together (step 7c). No result was wrong. (In 0.11.0, the release
+  that reads Parquet files. Found by the fuzz target of the reader on 25 December 2026, and by
+  reading the Parquet crate.)
 
 - **A damaged Parquet file could take two gigabytes of memory before it was refused.** The head
   of each page of a Parquet file says how many bytes the page unpacks to, and the Parquet crate

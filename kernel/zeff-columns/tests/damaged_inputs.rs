@@ -35,9 +35,15 @@ mod counted {
     thread_local! {
         /// Whether this thread is writing down who asked, which itself asks for memory.
         static TELLING: Cell<bool> = const { Cell::new(false) };
+        /// Whether this thread is the one being measured. The tests of the program run
+        /// side by side, and what another of them asks for meanwhile is not the reader's.
+        static MEASURED: Cell<bool> = const { Cell::new(false) };
     }
 
     fn asked(bytes: usize) {
+        if !MEASURED.with(Cell::get) {
+            return;
+        }
         LARGEST.fetch_max(bytes, Ordering::Relaxed);
         if bytes > TELL && !TELLING.with(|telling| telling.replace(true)) {
             let through = std::backtrace::Backtrace::force_capture().to_string();
@@ -82,14 +88,17 @@ mod counted {
         }
     }
 
-    /// Forget what was noted.
+    /// Forget what was noted, and note from here on what this thread asks for.
     pub fn begin() {
         LARGEST.store(0, Ordering::Relaxed);
         *WHO.lock().unwrap_or_else(PoisonError::into_inner) = None;
+        MEASURED.with(|measured| measured.set(true));
     }
 
-    /// The largest block asked for since [`begin`], and who asked where it was large.
+    /// The largest block this thread asked for since [`begin`], and who asked where it was
+    /// large. Nothing more is noted.
     pub fn largest() -> (usize, Option<String>) {
+        MEASURED.with(|measured| measured.set(false));
         (
             LARGEST.load(Ordering::Relaxed),
             WHO.lock().unwrap_or_else(PoisonError::into_inner).clone(),
@@ -100,7 +109,9 @@ mod counted {
 #[global_allocator]
 static HEAP: counted::Counted = counted::Counted;
 
-/// One measurement at a time: the notes of the allocator are the program's.
+/// One measurement at a time: the notes of the allocator are the program's, and they are
+/// taken of the measuring thread alone. The readers do their work on the thread that calls
+/// them.
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
 /// What `reading` gives, with the largest block it asked for and who asked for it.
@@ -222,7 +233,8 @@ use arrow_schema::{DataType, Field, Schema};
 use parquet::arrow::ArrowWriter;
 use parquet::basic::{BrotliLevel, Compression, GzipLevel, ZstdLevel};
 use parquet::file::metadata::{
-    ColumnChunkMetaData, ParquetMetaData, ParquetMetaDataReader, ParquetMetaDataWriter,
+    ColumnChunkMetaData, KeyValue, ParquetMetaData, ParquetMetaDataReader, ParquetMetaDataWriter,
+    SortingColumn,
 };
 use parquet::file::properties::{WriterProperties, WriterVersion};
 use std::sync::Arc;
@@ -609,7 +621,13 @@ fn good_files() -> &'static [(Vec<u8>, usize)] {
 }
 
 proptest::proptest! {
-    #![proptest_config(proptest::prelude::ProptestConfig::with_cases(property_cases(512)))]
+    #![proptest_config(proptest::prelude::ProptestConfig {
+        cases: property_cases(512),
+        // A case that fails may be one that takes seconds: it is made smaller a few times
+        // and no more.
+        max_shrink_iters: 32,
+        ..proptest::prelude::ProptestConfig::default()
+    })]
 
     /// Whatever one to four bytes of the head of a page are changed to, the reader asks for
     /// no vast block: the sizes it holds to the bound are the sizes the Parquet crate reads,
@@ -824,6 +842,606 @@ fn a_footer_that_says_it_holds_more_row_groups_than_its_bytes_is_refused() {
     );
     // As many row groups as the list has is what the file was.
     assert_eq!(read(&whole, None).unwrap().contents.table.rows(), 600);
+}
+
+// The footer, read as the Parquet crate reads it (step 7c).
+
+/// The longest a small damaged file may take to be refused or read. A list of 2,147,483,647
+/// truth values kept the Parquet crate at work for longer than this in a test build, and a
+/// small file is read in a thousandth of it.
+const AT_ONCE: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// What `reading` gives, with the largest block it asked for and the time it took.
+fn timed<T>(reading: impl FnOnce() -> T) -> (T, usize, std::time::Duration) {
+    let begun = std::time::Instant::now();
+    let (given, largest, _) = measured(reading);
+    (given, largest, begun.elapsed())
+}
+
+/// Where the footer of a file begins and ends.
+fn footer_of(whole: &[u8]) -> (usize, usize) {
+    let ends = whole.len() - 8;
+    let length = u32::from_le_bytes(whole[ends..ends + 4].try_into().unwrap()) as usize;
+    (ends - length, ends)
+}
+
+/// The file with the `over` bytes at `at` of its footer, a place counted from where the
+/// footer begins, replaced by `new`, and the length of the footer written again.
+fn with_footer(whole: &[u8], at: usize, over: usize, new: &[u8]) -> Vec<u8> {
+    let (begins, ends) = footer_of(whole);
+    let mut footer = whole[begins..ends].to_vec();
+    footer.splice(at..at + over, new.iter().copied());
+    let mut out = whole[..begins].to_vec();
+    out.extend(&footer);
+    out.extend((footer.len() as u32).to_le_bytes());
+    out.extend(b"PAR1");
+    out
+}
+
+/// Two files whose footers have every part a writer gives one: statistics of each column,
+/// the ways its pages are written, the columns the rows are sorted by, pairs of key and
+/// value, who wrote the file and the order of each column. The second has pages of the
+/// second form and is not packed.
+fn full_footers() -> &'static [Vec<u8>] {
+    static FILES: std::sync::OnceLock<Vec<Vec<u8>>> = std::sync::OnceLock::new();
+    FILES.get_or_init(|| {
+        let with = |version, packing| {
+            WriterProperties::builder()
+                .set_writer_version(version)
+                .set_compression(packing)
+                .set_sorting_columns(Some(vec![SortingColumn {
+                    column_idx: 0,
+                    descending: false,
+                    nulls_first: true,
+                }]))
+                .set_key_value_metadata(Some(vec![
+                    KeyValue::new("a key".to_owned(), "its value".to_owned()),
+                    KeyValue::new("alone".to_owned(), None),
+                ]))
+                .build()
+        };
+        vec![
+            written(
+                600,
+                some_numbers,
+                with(WriterVersion::PARQUET_1_0, Compression::SNAPPY),
+            ),
+            written(
+                40,
+                some_numbers,
+                with(WriterVersion::PARQUET_2_0, Compression::UNCOMPRESSED),
+            ),
+        ]
+    })
+}
+
+/// A list, a set or a map of 2,147,483,647 truth values in a field of its own: at place
+/// 100, which no struct of the format has, and at the place after the field before it,
+/// which the struct it lands in may know or not.
+const TRUTHS: [&[u8]; 5] = [
+    &[0x09, 0xc8, 0x01, 0xf1, 0xff, 0xff, 0xff, 0xff, 0x07],
+    &[0x19, 0xf1, 0xff, 0xff, 0xff, 0xff, 0x07],
+    &[0x1a, 0xf2, 0xff, 0xff, 0xff, 0xff, 0x07],
+    &[0x1b, 0xff, 0xff, 0xff, 0xff, 0x07, 0x12],
+    &[0xfb, 0xff, 0xff, 0xff, 0xff, 0x07, 0x21],
+];
+
+/// The file of 496 bytes that the fuzzing of 25 December 2026 kept on this machine. Its
+/// footer writes the number of rows as a map, which the Parquet crate reads as a number
+/// all the same, and the bytes after it then hold a list of 1,850 million truth values in
+/// a field the crate does not know. The crate passed over them one at a time: 5.5 seconds
+/// in the released engine, 25 in the fuzzer's build. The footer is refused before the
+/// crate reads it. So are the two files of 4,636 bytes that the fuzzing of the evening of
+/// 31 December 2026 kept, on the code of step 7a: 3.4 and 4.1 seconds in the released
+/// engine.
+#[test]
+fn the_slow_footers_the_fuzzing_kept_are_refused_at_once() {
+    for (name, length) in [
+        ("local_2026_12_25.parquet", 496),
+        ("local_2026_12_31_a.parquet", 4_636),
+        ("local_2026_12_31_b.parquet", 4_636),
+    ] {
+        let bytes = kept(name);
+        assert_eq!(bytes.len(), length, "{name}");
+        let (refused, largest, took) = timed(|| read(&bytes, None).err());
+        assert_eq!(
+            refused,
+            Some(ReadError::Damaged(FOOTER_VAST.to_owned())),
+            "{name}"
+        );
+        assert!(took < AT_ONCE, "{name}: refused after {took:?}");
+        assert!(largest < 1 << 20, "{name}: {largest} bytes");
+        // What `zeff check` asks of the file is refused the same.
+        let (refused, _, took) = timed(|| {
+            (
+                zeff_columns::parquet::facts(&bytes).err(),
+                zeff_columns::parquet::names(&bytes).err(),
+            )
+        });
+        let said = Some(ReadError::Damaged(FOOTER_VAST.to_owned()));
+        assert_eq!(refused, (said.clone(), said), "{name}");
+        assert!(took < AT_ONCE, "{name}: refused after {took:?}");
+    }
+}
+
+/// A list of truth values that take no byte, put at every place of a whole footer in turn,
+/// in place of the bytes there and between them. Where it lands as a field the Parquet
+/// crate passes over, in whichever struct, the footer is refused before the crate reads
+/// it; where it lands inside a text or a number the footer is read or refused by the crate
+/// in its own words. Wherever it lands, the answer comes at once: the walk meets every
+/// list the crate would have gone through.
+#[test]
+fn a_list_of_truth_values_anywhere_in_a_footer_is_refused_at_once() {
+    for (file, whole) in full_footers().iter().enumerate() {
+        assert_eq!(
+            read(whole, None).unwrap().contents.table.columns().count(),
+            3
+        );
+        let (begins, ends) = footer_of(whole);
+        let length = ends - begins;
+        assert!(length > 300, "{length}");
+        let (mut vast, mut read_whole) = (0, 0);
+        for at in 0..=length {
+            for (form, truths) in TRUTHS.iter().enumerate() {
+                for over in [0, 1, truths.len()] {
+                    if at + over > length {
+                        continue;
+                    }
+                    let damaged = with_footer(whole, at, over, truths);
+                    let (given, largest, took) = timed(|| read(&damaged, None).map(|_| ()));
+                    assert!(
+                        took < AT_ONCE,
+                        "file {file}, at {at} of {length}, form {form} over {over}: {took:?}"
+                    );
+                    assert!(
+                        largest <= ROOM,
+                        "file {file}, at {at}, form {form} over {over}: {largest} bytes"
+                    );
+                    match given {
+                        Ok(()) => read_whole += 1,
+                        Err(ReadError::Damaged(said)) if said == FOOTER_VAST => vast += 1,
+                        Err(_) => {}
+                    }
+                }
+            }
+        }
+        // The list is met in many places, and in some it is the value of a text.
+        assert!(vast > 100, "file {file}: {vast}");
+        assert!(read_whole > 0, "file {file}");
+    }
+}
+
+/// A footer with the parts that a file of statistics seldom has, written by the Parquet
+/// crate's own writer: decimals, times, whole numbers of a width, shapes with the box they
+/// lie in, a column kept in another file, the places of an index and of a filter, and the
+/// sizes of a column's values. No pages go with it: only the footer is read.
+fn rare_footer() -> Vec<u8> {
+    use parquet::basic::{
+        ColumnOrder, DecimalType, Encoding, GeographyType, GeometryType, IntType, LogicalType,
+        PageType, Repetition, SortOrder, TimeType, TimeUnit, TimestampType, Type as PhysicalType,
+    };
+    use parquet::file::metadata::{FileMetaData, PageEncodingStats, RowGroupMetaData};
+    use parquet::geospatial::bounding_box::BoundingBox;
+    use parquet::geospatial::statistics::GeospatialStatistics;
+    use parquet::schema::types::{SchemaDescriptor, Type};
+
+    let leaf = |name: &str, physical, logical, sized: (i32, i32, i32)| {
+        let (length, precision, scale) = sized;
+        Arc::new(
+            Type::primitive_type_builder(name, physical)
+                .with_repetition(Repetition::REQUIRED)
+                .with_logical_type(Some(logical))
+                .with_length(length)
+                .with_precision(precision)
+                .with_scale(scale)
+                .with_id(Some(7))
+                .build()
+                .unwrap(),
+        )
+    };
+    let plain = (-1, -1, -1);
+    let fields = vec![
+        leaf(
+            "a",
+            PhysicalType::FIXED_LEN_BYTE_ARRAY,
+            LogicalType::Decimal(DecimalType {
+                scale: 2,
+                precision: 5,
+            }),
+            (4, 5, 2),
+        ),
+        leaf(
+            "b",
+            PhysicalType::INT64,
+            LogicalType::Timestamp(TimestampType {
+                is_adjusted_to_u_t_c: true,
+                unit: TimeUnit::MICROS,
+            }),
+            plain,
+        ),
+        leaf(
+            "c",
+            PhysicalType::INT32,
+            LogicalType::Time(TimeType {
+                is_adjusted_to_u_t_c: false,
+                unit: TimeUnit::MILLIS,
+            }),
+            plain,
+        ),
+        leaf(
+            "d",
+            PhysicalType::INT32,
+            LogicalType::Integer(IntType {
+                bit_width: 8,
+                is_signed: true,
+            }),
+            plain,
+        ),
+        leaf(
+            "e",
+            PhysicalType::BYTE_ARRAY,
+            LogicalType::Geometry(GeometryType {
+                crs: Some("a system".to_owned()),
+            }),
+            plain,
+        ),
+        leaf(
+            "f",
+            PhysicalType::BYTE_ARRAY,
+            LogicalType::Geography(GeographyType {
+                crs: Some("a system".to_owned()),
+                algorithm: Some(parquet::basic::EdgeInterpolationAlgorithm::VINCENTY),
+            }),
+            plain,
+        ),
+    ];
+    let root = Type::group_type_builder("m")
+        .with_fields(fields)
+        .build()
+        .unwrap();
+    let schema = Arc::new(SchemaDescriptor::new(Arc::new(root)));
+    let columns: Vec<ColumnChunkMetaData> = (0..schema.num_columns())
+        .map(|leaf| {
+            let shapes = GeospatialStatistics::new(
+                Some(
+                    BoundingBox::new(0.0, 1.0, 2.0, 3.0)
+                        .with_zrange(4.0, 5.0)
+                        .with_mrange(6.0, 7.0),
+                ),
+                Some(vec![1, 2]),
+            );
+            ColumnChunkMetaData::builder(schema.column(leaf))
+                .set_encodings(vec![Encoding::PLAIN, Encoding::RLE])
+                .set_file_path("elsewhere".to_owned())
+                .set_num_values(1)
+                .set_compression(Compression::UNCOMPRESSED)
+                .set_total_compressed_size(10)
+                .set_total_uncompressed_size(10)
+                .set_data_page_offset(4)
+                .set_index_page_offset(Some(4))
+                .set_dictionary_page_offset(Some(4))
+                .set_bloom_filter_offset(Some(4))
+                .set_bloom_filter_length(Some(4))
+                .set_offset_index_offset(Some(4))
+                .set_offset_index_length(Some(4))
+                .set_column_index_offset(Some(4))
+                .set_column_index_length(Some(4))
+                .set_unencoded_byte_array_data_bytes(Some(3))
+                .set_repetition_level_histogram(Some(vec![1, 2].into()))
+                .set_definition_level_histogram(Some(vec![3].into()))
+                .set_geo_statistics(Box::new(shapes))
+                .set_page_encoding_stats(vec![PageEncodingStats {
+                    page_type: PageType::DATA_PAGE,
+                    encoding: Encoding::PLAIN,
+                    count: 1,
+                }])
+                .build()
+                .unwrap()
+        })
+        .collect();
+    let orders = vec![ColumnOrder::TYPE_DEFINED_ORDER(SortOrder::SIGNED); columns.len()];
+    let group = RowGroupMetaData::builder(schema.clone())
+        .set_num_rows(1)
+        .set_total_byte_size(60)
+        .set_column_metadata(columns)
+        .set_sorting_columns(Some(vec![SortingColumn {
+            column_idx: 1,
+            descending: true,
+            nulls_first: false,
+        }]))
+        .set_ordinal(0)
+        .set_file_offset(4)
+        .build()
+        .unwrap();
+    let file = FileMetaData::new(
+        2,
+        1,
+        Some("a writer".to_owned()),
+        Some(vec![KeyValue::new("k".to_owned(), "v".to_owned())]),
+        schema,
+        Some(orders),
+    );
+    let mut whole = b"PAR1".to_vec();
+    ParquetMetaDataWriter::new(&mut whole, &ParquetMetaData::new(file, vec![group]))
+        .finish()
+        .unwrap();
+    whole
+}
+
+/// A list of three items of a kind the format has not got, in a field at place 100. Where
+/// the Parquet crate comes to pass over it, it refuses the footer in words that name the
+/// kind, which is how a test can tell that the crate met a field at that byte.
+const MARK: [u8; 4] = [0x09, 0xc8, 0x01, 0x3e];
+
+/// Whether the Parquet crate, reading a footer, comes to pass over the [`MARK`] in it.
+fn the_crate_meets_the_mark(footer: &[u8]) -> bool {
+    ParquetMetaDataReader::decode_metadata(footer)
+        .is_err_and(|refusal| refusal.to_string().contains("list/set element type 14"))
+}
+
+/// The reader beside the Parquet crate, place by place. The crate reads a field it knows by
+/// its place whatever kind the file says it is, so each byte of a footer in turn has its
+/// kind changed to another, and a field the crate does not know is put at each of the next
+/// places where a field begins, and before the end of the footer. Wherever the crate comes
+/// to pass over that field, a list of 2,147,483,647 truth values in the same place is
+/// refused before the crate reads the footer. A walk that trusted the kinds would lose its
+/// place at the changed byte and let the list through.
+///
+/// The crate's words can name the kind for another reason: bytes that the mark has moved
+/// may be read as a list of that kind themselves, or the mark may land where the crate
+/// reads a list it knows, and refuses one of truth values. So where the reader does not
+/// refuse the long list, the crate is given the footer alone and must answer at once.
+#[test]
+fn the_reader_meets_every_list_the_parquet_crate_would_go_through() {
+    let mut footers: Vec<Vec<u8>> = full_footers().to_vec();
+    footers.push(rare_footer());
+    for (file, whole) in footers.iter().enumerate() {
+        let (begins, ends) = footer_of(whole);
+        let footer = &whole[begins..ends];
+        ParquetMetaDataReader::decode_metadata(footer).unwrap();
+        let with = |footer: &[u8], at: usize, put: &[u8]| {
+            let mut with = footer.to_vec();
+            with.splice(at..at, put.iter().copied());
+            with
+        };
+        // The places where the crate reads a field, in the footer as it was written.
+        let fields: Vec<usize> = (0..footer.len())
+            .filter(|at| the_crate_meets_the_mark(&with(footer, *at, &MARK)))
+            .collect();
+        assert!(fields.len() > 60, "file {file}: {}", fields.len());
+        let (mut met, mut refused_first) = (0, 0);
+        for at in 0..footer.len() {
+            // As it was written, and as a byte, a number, a number of eight bytes, a text,
+            // a list and a struct.
+            for kind in [0, 3, 5, 7, 8, 9, 12] {
+                let mut changed = footer.to_vec();
+                if kind != 0 {
+                    if changed[at] & 0x0f == kind {
+                        continue;
+                    }
+                    changed[at] = (changed[at] & 0xf0) | kind;
+                }
+                // The changed byte alone may bring the crate to the same words.
+                if the_crate_meets_the_mark(&changed) {
+                    continue;
+                }
+                let next = fields.iter().copied().filter(|field| *field > at);
+                let places: Vec<usize> = if kind == 0 {
+                    if fields.contains(&at) {
+                        vec![at]
+                    } else {
+                        vec![]
+                    }
+                } else {
+                    next.take(3).chain(fields.last().copied()).collect()
+                };
+                for place in places {
+                    if !the_crate_meets_the_mark(&with(&changed, place, &MARK)) {
+                        continue;
+                    }
+                    met += 1;
+                    let mut vast = whole[..begins].to_vec();
+                    let damaged = with(&changed, place, TRUTHS[0]);
+                    vast.extend(&damaged);
+                    vast.extend((damaged.len() as u32).to_le_bytes());
+                    vast.extend(b"PAR1");
+                    let (refused, _, took) = timed(|| read(&vast, None).err());
+                    assert!(
+                        took < AT_ONCE,
+                        "file {file}: byte {at} as kind {kind}, the list at {place}: {took:?}"
+                    );
+                    if refused == Some(ReadError::Damaged(FOOTER_VAST.to_owned())) {
+                        refused_first += 1;
+                        continue;
+                    }
+                    let begun = std::time::Instant::now();
+                    let alone = ParquetMetaDataReader::decode_metadata(&damaged);
+                    let took = begun.elapsed();
+                    assert!(
+                        took < AT_ONCE,
+                        "file {file}: byte {at} as kind {kind}, the list at {place}: \
+                         the crate alone took {took:?} and said {:?}",
+                        alone.map(|_| "read").map_err(|refusal| refusal.to_string())
+                    );
+                }
+            }
+        }
+        // Nearly every place where the crate meets the mark is one where the reader refuses
+        // the long list before the crate reads it.
+        assert!(
+            refused_first * 100 > met * 99,
+            "file {file}: {refused_first} of {met}"
+        );
+        assert!(met > 10_000, "file {file}: {met}");
+    }
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::prelude::ProptestConfig {
+        cases: property_cases(512),
+        // A case that fails may be one that takes seconds: it is made smaller a few times
+        // and no more.
+        max_shrink_iters: 32,
+        ..proptest::prelude::ProptestConfig::default()
+    })]
+
+    /// Whatever one to four bytes of a footer are changed to, with or without a list of
+    /// truth values put in it somewhere, the file is refused or read at once and no vast
+    /// block is asked for.
+    #[test]
+    fn a_damaged_footer_is_answered_at_once_and_in_little_room(
+        file in 0usize..2,
+        edits in proptest::collection::vec(
+            (proptest::prelude::any::<proptest::sample::Index>(), proptest::prelude::any::<u8>()),
+            1..5,
+        ),
+        put in proptest::option::of((proptest::prelude::any::<proptest::sample::Index>(), 0usize..5)),
+    ) {
+        let whole = &full_footers()[file];
+        let (begins, ends) = footer_of(whole);
+        let mut damaged = whole.clone();
+        for (at, byte) in &edits {
+            damaged[begins + at.index(ends - begins)] = *byte;
+        }
+        if let Some((at, form)) = put {
+            damaged = with_footer(&damaged, at.index(ends - begins + 1), 0, TRUTHS[form]);
+        }
+        let (_, largest, took) = timed(|| read(&damaged, None).map(|_| ()));
+        proptest::prop_assert!(took < AT_ONCE, "{took:?}");
+        proptest::prop_assert!(largest <= ROOM, "{largest} bytes");
+    }
+}
+
+/// A file with no rows, written by hand: a schema of a root and one column of whole numbers,
+/// the root saying it has `children` columns.
+fn with_children(children: i64) -> Vec<u8> {
+    let mut footer = vec![0x15, 0x02, 0x19, 0x2c, 0x48, 0x01, b'r', 0x15];
+    footer.extend(as_written(children));
+    footer.extend([0x00, 0x15, 0x02, 0x25, 0x00, 0x18, 0x01, b'x', 0x00]);
+    footer.extend([0x16, 0x00, 0x19, 0x0c, 0x00]);
+    let mut whole = b"PAR1".to_vec();
+    whole.extend(&footer);
+    whole.extend((footer.len() as u32).to_le_bytes());
+    whole.extend(b"PAR1");
+    whole
+}
+
+/// A group of the schema says how many of the elements after it are its children, and the
+/// Parquet crate makes room for as many before it looks for the first: eight gigabytes for
+/// a root that says 1,000,000,000 in a file of 38 bytes. A group that says more children
+/// than the schema has elements after it is refused before the crate reads the footer.
+#[test]
+fn a_group_that_says_it_has_more_columns_than_the_schema_holds_is_refused() {
+    let whole = with_children(1);
+    let table = read(&whole, None).unwrap().contents.table;
+    assert_eq!((table.rows(), table.columns().count()), (0, 1));
+    for said in [2, 1_000, 1_000_000_000, i64::from(i32::MAX)] {
+        let vast = with_children(said);
+        let (refused, largest, took) = timed(|| read(&vast, None).err());
+        assert_eq!(
+            refused,
+            Some(ReadError::Damaged(FOOTER_VAST.to_owned())),
+            "{said}"
+        );
+        assert!(largest < 1 << 20, "{said}: {largest} bytes");
+        assert!(took < AT_ONCE, "{said}: {took:?}");
+    }
+    // No children at the root is a table of no columns, which the reader has its own words
+    // for, and a negative number is the crate's to refuse.
+    for said in [0, -1] {
+        let (refused, largest, _) = timed(|| read(&with_children(said), None).err());
+        assert!(
+            matches!(&refused, Some(ReadError::Damaged(words)) if words != FOOTER_VAST),
+            "{said}: {refused:?}"
+        );
+        assert!(largest < 1 << 20, "{said}: {largest} bytes");
+    }
+}
+
+/// The truth values that the heads of a column's pages hold where they take no byte are
+/// held to the bytes of the column: as many as the column has bytes are passed over, and
+/// one more is refused. Without that, a list in each head of a long column, each within
+/// the bytes of the file, kept the Parquet crate at work as one vast list did.
+#[test]
+fn the_truth_values_in_the_heads_of_a_column_are_held_to_its_bytes() {
+    let whole = written(600, some_numbers, WriterProperties::builder().build());
+    let page = first_page(&whole);
+    let column = described(&whole).row_group(0).column(2).compressed_size() as usize;
+    // Field 9 of the head, its place written whole: a list of truth values, their number
+    // written after in two bytes. The head grows by 6 bytes.
+    let with = |truths: usize| {
+        assert!((128..16_384).contains(&truths), "{truths}");
+        let said = [(truths & 0x7f) as u8 | 0x80, (truths >> 7) as u8];
+        spliced(
+            &whole,
+            &page,
+            page.ends_at,
+            page.ends_at,
+            &[0x09, 0x12, 0xf1, said[0], said[1]],
+        )
+    };
+    let held = with(column + 5);
+    assert_eq!(
+        described(&held).row_group(0).column(2).compressed_size() as usize,
+        column + 5
+    );
+    assert_eq!(values(&held), values(&whole));
+    assert_eq!(
+        read(&with(column + 6), None).err(),
+        Some(ReadError::Damaged(HEAD_VAST.to_owned()))
+    );
+}
+
+/// The same over two pages: the truth values in the heads of the first and of the second
+/// page of a column are counted together. Each list alone is within the column's bytes.
+#[test]
+fn the_truth_values_of_two_heads_of_a_column_are_counted_together() {
+    let properties = WriterProperties::builder()
+        .set_compression(Compression::SNAPPY)
+        .set_dictionary_enabled(false)
+        .build();
+    let whole = written(100_000, some_numbers, properties);
+    let column = described(&whole).row_group(0).column(2).compressed_size() as usize;
+    // In each head a list of truth values in field 9, their number written in three bytes:
+    // the column grows by 12 bytes.
+    let with = |in_first: usize, in_second: usize| {
+        let list = |truths: usize| {
+            assert!((16_384..2_097_152).contains(&truths), "{truths}");
+            [
+                0x09,
+                0x12,
+                0xf1,
+                (truths & 0x7f) as u8 | 0x80,
+                ((truths >> 7) & 0x7f) as u8 | 0x80,
+                (truths >> 14) as u8,
+            ]
+        };
+        let second = second_page(&whole);
+        let one = spliced(
+            &whole,
+            &second,
+            second.ends_at,
+            second.ends_at,
+            &list(in_second),
+        );
+        let first = first_page(&one);
+        spliced(&one, &first, first.ends_at, first.ends_at, &list(in_first))
+    };
+    let half = (column + 12) / 2;
+    let held = with(half, column + 12 - half);
+    assert_eq!(
+        described(&held).row_group(0).column(2).compressed_size() as usize,
+        column + 12
+    );
+    assert_eq!(read(&held, None).unwrap().contents.table.rows(), 100_000);
+    assert_eq!(
+        read(&with(half, column + 13 - half), None).err(),
+        Some(ReadError::Damaged(HEAD_VAST.to_owned()))
+    );
+    assert_eq!(
+        read(&with(half + 1, column + 12 - half), None).err(),
+        Some(ReadError::Damaged(HEAD_VAST.to_owned()))
+    );
 }
 
 /// An Arrow file with no rows whose schema has a list or bytes of a negative fixed size,
