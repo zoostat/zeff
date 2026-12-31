@@ -166,3 +166,13 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 
 **Next.** Step 5b, `[engine]` (model 1 · high): a value the checker could not type, at a project function's boundary (#439).
 
+## 31 December 2026, release 0.12.0, step 5b: declared types held when the script runs
+
+**Done.** #439: where a project function is entered each argument is held to its parameter's declared type by what the value is (Z0401 at the call), and what the body gives to the declared result (Z0225 at the call). A fault found beside it and mended: three messages about an argument of a module's function (Z0218, Z0220, Z0406) were shown in the module's file at the caller's line; they now show the caller's line in the caller's file. Section 5.3 and the pages of the two codes say so.
+
+**Green.** The routine: 4,342 tests. No script of the tests, the samples or the help examples was refused by the new checks.
+
+**For the owner.** Nothing.
+
+**Next.** Step 5c, `[engine]` (model 1 · high): a term that `interact` makes is named from its item as written (#449).
+

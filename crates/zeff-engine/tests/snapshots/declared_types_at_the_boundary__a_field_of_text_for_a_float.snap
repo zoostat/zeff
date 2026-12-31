@@ -1,0 +1,13 @@
+---
+source: crates/zeff-engine/tests/declared_types_at_the_boundary.rs
+expression: said
+---
+error[Z0401]: `x` of `twice` must be a Float, but this is a Str
+ --> scripts/main.zeff:7:11
+  |
+7 |     twice(r.a)
+  |           ^^^ a Str
+  |
+  = in: `twice(x: "text")`, called at scripts/main.zeff:7:5
+  = in: `of_field(r: Record)`, called at scripts/main.zeff:9:1
+  = help: usage: `twice(x: Float)`

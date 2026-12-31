@@ -1,0 +1,12 @@
+---
+source: crates/zeff-engine/tests/declared_types_at_the_boundary.rs
+expression: said
+---
+error[Z0225]: `first_of` is declared to return a Float, but it gave a Str
+ --> scripts/main.zeff:5:9
+  |
+5 | let v = first_of({ a: "text" })
+  |         ^^^^^^^^ gave a Str
+  |
+  = in: `first_of(r: Record)`, called at scripts/main.zeff:5:9
+  = help: declare the type the body gives, `-> Str`, or make the body give the declared type

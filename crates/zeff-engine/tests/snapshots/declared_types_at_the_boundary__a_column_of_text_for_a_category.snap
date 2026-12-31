@@ -1,0 +1,12 @@
+---
+source: crates/zeff-engine/tests/declared_types_at_the_boundary.rs
+expression: said
+---
+error[Z0401]: `k` of `shout` must be a Column<Category>, but this is a Column<Str>
+ --> scripts/main.zeff:5:7
+  |
+5 | shout(frame(c = ["b", "a"])["c"])
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^^^ a Column<Str>
+  |
+  = in: `shout(k: Column<Str>)`, called at scripts/main.zeff:5:1
+  = help: usage: `shout(k: Column<Category>)`

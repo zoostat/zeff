@@ -56,14 +56,6 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   the engine does catch, and an Arrow file is not. No result is wrong. The browser's engine
   reads Arrow files through the readers' file from 0.12.0 (open decision #454). (Since 0.11.0,
   the release that reads Arrow files. Found by the new fuzz target.)
-- **A project function's declared types are not held to a value the checker could not type.**
-  The checker holds an argument to its parameter's type wherever it knows the argument's type. A
-  column read by name from a frame whose variables are not known before the run, a field of a
-  record and an item of a list are not known, and nothing holds them when the script runs:
-  `fn f(x: Column<Float>) -> Column<Float> { x }` given a column of text gives it back. Where the
-  body computes with the value the script stops inside the body, at the first operator that
-  meets it, and not at the call. No wrong number was found. A check at the function's boundary
-  is proposed for 0.12.0 (open decision #439). (Since 0.5.0; found at 0.11.0.)
 - **An estimator written as a project function is told its outcome twice.** Handed
   `union ~ educ + exper`, a function can fit the same terms on a working outcome with
   `with_outcome`, and cannot read which variable the outcome is, so its caller names it beside
@@ -887,6 +879,23 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   joins with a Float becomes a Float, and `type_of` of a list agrees with that of its items
   (open decision #440; step 5a). A list of whole numbers alone holds Ints as before. (From 0.1.0
   to 0.11.0; found at 0.11.0.)
+
+- **A project function's declared types were not held to a value the checker could not type.**
+  A column read by name from a frame whose variables are not known before the run, a field of a
+  record and an item of a list passed a declared type unseen:
+  `fn f(x: Column<Float>) -> Column<Float> { x }` given a column of text gave it back, and where
+  the body computed with the value the script stopped inside the body. From 0.12.0 each
+  argument is held to its parameter's declared type where the function is entered (Z0401 at the
+  call) and what the body gives to the declared result (Z0225 at the call) (open decision #439;
+  step 5b). (From 0.5.0 to 0.11.0; found at 0.11.0.)
+
+- **A message about an argument of a module's function was shown in the module's file.** A
+  column given where one value is declared (Z0218), a failed value given as an argument (Z0220)
+  and a variable left out by the caller's own caller (Z0406), found when the script ran and the
+  function was one of `functions/`, were shown at the caller's line and column in the text of
+  the module, so the lines under the message were lines of the module. From 0.12.0 they show
+  the caller's line in the caller's file. No result was affected. (From 0.5.0 to 0.11.0; found
+  at step 5b of 0.12.0.)
 
 ## Resolved at 0.11.0
 

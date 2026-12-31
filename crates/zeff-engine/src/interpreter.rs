@@ -2800,6 +2800,65 @@ impl<'a> Interpreter<'a> {
         self.enter_user(function, callee_span, args, values, printed, messages)
     }
 
+    /// What a project function was given, read at the call and in the caller's file: a column
+    /// where one value is declared (Z0218), a failed value (Z0220), a variable the caller's own
+    /// caller left out (Z0406), and a value that is not of the parameter's declared type
+    /// (Z0401; open decision #439).
+    fn arguments_fit(
+        &self,
+        f: &zeff_ir::Function,
+        callee_span: Span,
+        args: &[Option<Expr>],
+        values: &[Option<Value>],
+    ) -> Result<(), Fail> {
+        for (i, (param, value)) in f.params.iter().zip(values).enumerate() {
+            let Some(value) = value else { continue };
+            let given = args.get(i).and_then(|arg| arg.as_ref());
+            let span = given.map_or(callee_span, |arg| arg.span);
+            if let Value::Column(column) = value
+                && scalar_parameter(&param.ty)
+            {
+                return Err(self.column_for_one_value(f, param, column, span));
+            }
+            if let Value::Failed(failure) = value
+                && !self.admit_failed
+            {
+                return Err(self.failed_used(failure, span, "as an argument"));
+            }
+            if matches!(value, Value::Na)
+                && !param.optional
+                && param.default.is_none()
+                && matches!(param.ty, Ty::Var | Ty::Vars)
+                && let Some(arg) = given
+                && let Some(left_out) = self.left_out_variable(arg)
+            {
+                return Err(self.no_variable_given(
+                    &format!("`{}` needs a variable for `{}`", f.name, param.name),
+                    left_out,
+                    arg.span,
+                ));
+            }
+            if !is_of(value, &param.ty) {
+                return Err(fail(
+                    Diagnostic::error(
+                        "Z0401",
+                        format!(
+                            "`{}` of `{}` must be {}, but this is {}",
+                            param.name,
+                            f.name,
+                            param.ty.with_article(),
+                            value.type_word()
+                        ),
+                    )
+                    .in_file(self.script)
+                    .primary(span, value.type_word())
+                    .help(format!("usage: `{}`", usage_of(f))),
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// A function of the script entered with its arguments evaluated: from here the function sees
     /// its parameters and other functions only (section 5.3), so the frames whose methods enclose
     /// the call are hidden from its defaults and its body, and given back after. A module
@@ -2814,6 +2873,19 @@ impl<'a> Interpreter<'a> {
         messages: &mut Vec<Diagnostic>,
     ) -> Result<Value, Fail> {
         let f = &self.program.functions[function];
+        // What each argument is, held to the declared type of its parameter (section 5.3,
+        // "Types"; open decision #439). The checker held it wherever it knew the argument's
+        // type; a value typed only when the script runs is held here, at the call. What was
+        // given is read before the function's own file is entered, so that a message about an
+        // argument names the caller's line: a column where one value is declared (Z0218), a
+        // failed value (Z0220), a variable the caller's own caller left out (Z0406), and a
+        // value of another type than the declared one (Z0401).
+        let declared = !f.name.starts_with("fn(");
+        let fits = if declared {
+            self.arguments_fit(f, callee_span, args, &values)
+        } else {
+            Ok(())
+        };
         let saved = std::mem::take(&mut self.receivers);
         let (saved_script, saved_source) = (self.script, self.source);
         if f.file != self.script
@@ -2827,11 +2899,45 @@ impl<'a> Interpreter<'a> {
         let given = Self::given(f, &values);
         // A loop inside the function is part of the call, not a loop of the statement.
         self.depth += 1;
-        let result = self.run_user(f, callee_span, args, values, false, printed, messages);
+        let result = match fits {
+            Ok(()) => self.run_user(f, callee_span, args, values, false, printed, messages),
+            Err(refused) => Err(refused),
+        };
         self.depth -= 1;
         self.script = saved_script;
         self.source = saved_source;
         self.receivers = saved;
+        // And what the body gave is held to the declared result, at the call (open decision
+        // #439): the checker held the body wherever it knew the type of what it gives.
+        let result = match result {
+            Ok(value)
+                if declared
+                    && !matches!(f.returns, Ty::Nothing | Ty::Unknown)
+                    && !is_of(&value, &f.returns) =>
+            {
+                let gave = match &value {
+                    Value::Nothing => "nothing".to_string(),
+                    other => other.type_word(),
+                };
+                Err(fail(
+                    Diagnostic::error(
+                        "Z0225",
+                        format!(
+                            "`{}` is declared to return {}, but it gave {gave}",
+                            f.name,
+                            f.returns.with_article()
+                        ),
+                    )
+                    .in_file(self.script)
+                    .primary(callee_span, format!("gave {gave}"))
+                    .help(format!(
+                        "declare the type the body gives, `-> {}`, or make the body give the declared type",
+                        zeff_core::types::type_name(&value)
+                    )),
+                ))
+            }
+            other => other,
+        };
         // The traceback (open decision #76): an error that leaves a function takes with it the
         // function, what it was given and where it was called, so that an error three calls
         // deep reads from where it was raised out to the line of the script.
@@ -3364,6 +3470,34 @@ impl<'a> Interpreter<'a> {
         })
     }
 
+    /// Z0218: a column given where a project function declares one value.
+    fn column_for_one_value(
+        &self,
+        f: &zeff_ir::Function,
+        param: &zeff_ir::Param,
+        column: &zeff_columns::Column,
+        span: Span,
+    ) -> Fail {
+        fail(
+            Diagnostic::error(
+                "Z0218",
+                format!(
+                    "`{}` of `{}` takes one value, {}, but this is a {} column",
+                    param.name,
+                    f.name,
+                    param.ty.with_article(),
+                    column.ty().name()
+                ),
+            )
+            .in_file(self.script)
+            .primary(span, "a column")
+            .help(format!(
+                "declare `{}: Column<{}>`, or write the expression inside `add`. A project function is not applied row by row",
+                param.name, param.ty
+            )),
+        )
+    }
+
     /// The second half of a call: the parameters bound in order, each default evaluated after
     /// the parameters before it, then the body.
     #[allow(clippy::too_many_arguments)]
@@ -3392,24 +3526,7 @@ impl<'a> Interpreter<'a> {
                 && scalar_parameter(&param.ty)
             {
                 let span = args[i].as_ref().map_or(callee_span, |e| e.span);
-                return Err(fail(
-                    Diagnostic::error(
-                        "Z0218",
-                        format!(
-                            "`{}` of `{}` takes one value, {}, but this is a {} column",
-                            param.name,
-                            f.name,
-                            param.ty.with_article(),
-                            column.ty().name()
-                        ),
-                    )
-                    .in_file(self.script)
-                    .primary(span, "a column")
-                    .help(format!(
-                        "declare `{}: Column<{}>`, or write the expression inside `add`. A project function is not applied row by row",
-                        param.name, param.ty
-                    )),
-                ));
+                return Err(self.column_for_one_value(f, param, column, span));
             }
             if let Value::Failed(failure) = &value
                 && !admit_failed
@@ -7503,6 +7620,90 @@ fn names_no_type(ty: &Ty) -> bool {
         Ty::List(inner) => names_no_type(inner),
         _ => false,
     }
+}
+
+/// Whether a value is what a declared type of a project function names, by what the value is
+/// (Language Reference, section 5.3, "Types"; open decision #439): a number, text, a date, a
+/// frame, a result of a kind, a column of a kind, a list of items of a type, a record with the
+/// fields named, a mapping, a range, a function. An Int is a Float where one is declared, as a
+/// `Column<Int>` is a `Column<Float>`; `NA` is of every type, and a `Failed` value stands
+/// where the value it replaces would. `List`, `Column` and `Record` written alone take any
+/// items, any column and any record, and the items of a list are read only as far as the type
+/// names them. Of a type whose values the engine holds in several forms (a variable, a word,
+/// a term, a type name) nothing is asked here: the checker has read those where they are
+/// written.
+fn is_of(value: &Value, ty: &Ty) -> bool {
+    use zeff_columns::ColumnType;
+    match (ty, value) {
+        (_, Value::Na | Value::Failed(_)) => true,
+        (Ty::Bool, value) => matches!(value, Value::Bool(_)),
+        (Ty::Int, value) => matches!(value, Value::Int(_)),
+        (Ty::Float, value) => matches!(value, Value::Int(_) | Value::Float(_)),
+        (Ty::Str, value) => matches!(value, Value::Str(_)),
+        (Ty::Date, value) => matches!(value, Value::Date(_)),
+        (Ty::DateTime, value) => matches!(value, Value::DateTime(_)),
+        (Ty::Frame, value) => matches!(value, Value::Frame(_)),
+        (Ty::Table, value) => matches!(value, Value::Table(_)),
+        (Ty::Plot, value) => matches!(value, Value::Plot(_)),
+        (Ty::Distribution, value) => matches!(value, Value::Distribution(_)),
+        (Ty::Formula, value) => matches!(value, Value::Formula(_)),
+        (Ty::Dag, value) => matches!(value, Value::Dag(_)),
+        (Ty::Range, value) => matches!(value, Value::Range(..)),
+        (Ty::Result(None), value) => matches!(value, Value::Fit(_) | Value::TestResult(_)),
+        (Ty::Result(Some(kind)), Value::Fit(fit)) => fit.kind == kind.name(),
+        (Ty::Result(Some(kind)), Value::TestResult(_)) => kind.name() == "TestResult",
+        (Ty::Result(Some(_)), _) => false,
+        (Ty::Column(of), Value::Column(column)) => match (&**of, column.ty()) {
+            (Ty::Bool, held) => held == ColumnType::Bool,
+            (Ty::Int, held) => held == ColumnType::Int,
+            (Ty::Float, held) => matches!(held, ColumnType::Int | ColumnType::Float),
+            (Ty::Str, held) => held == ColumnType::Str,
+            (Ty::Date, held) => held == ColumnType::Date,
+            (Ty::DateTime, held) => held == ColumnType::DateTime,
+            (Ty::Category, held) => held == ColumnType::Category,
+            _ => true,
+        },
+        (Ty::Column(_), _) => false,
+        (Ty::List(of), Value::List(items)) => {
+            matches!(**of, Ty::Unknown | Ty::Any) || items.iter().all(|item| is_of(item, of))
+        }
+        // A range is the list of its items wherever a list is declared (section 3.7).
+        (Ty::List(of), Value::Range(..)) => is_of(&Value::Int(0), of),
+        (Ty::List(_), _) => false,
+        (Ty::Mapping(keys, values), Value::Mapping(pairs)) => pairs
+            .iter()
+            .all(|(key, value)| is_of(key, keys) && is_of(value, values)),
+        (Ty::Mapping(..), _) => false,
+        (Ty::AnyRecord, value) => matches!(value, Value::Record(_)),
+        (Ty::Record(fields), Value::Record(held)) => {
+            fields.len() == held.len()
+                && fields.iter().all(|(name, of)| {
+                    held.iter()
+                        .any(|(field, value)| field == name && is_of(value, of))
+                })
+        }
+        (Ty::Record(_), _) => false,
+        (Ty::Fn(..), value) => matches!(value, Value::Function(_)),
+        (Ty::Union(options), value) => options.iter().any(|option| is_of(value, option)),
+        _ => true,
+    }
+}
+
+/// A project function's usage line, as the checker writes it in a message: each parameter
+/// with its type, and `= …` where it may be left out.
+fn usage_of(f: &zeff_ir::Function) -> String {
+    let params: Vec<String> = f
+        .params
+        .iter()
+        .map(|param| {
+            if param.optional || param.default.is_some() {
+                format!("{}: {} = …", param.name, param.ty)
+            } else {
+                format!("{}: {}", param.name, param.ty)
+            }
+        })
+        .collect();
+    format!("{}({})", f.name, params.join(", "))
 }
 
 fn scalar_parameter(ty: &zeff_ir::Ty) -> bool {

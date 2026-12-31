@@ -12696,3 +12696,21 @@ All three carry one help line, "Zeff writes `&&` for and, `||` for or, and `!` f
 **No new dependency.**
 
 **Reason.** Release 0.12.0, step 5 (5a); open decision #440; Language Reference, section 3.7.
+
+## 31 December 2026: release 0.12.0, step 5b, a value the checker could not type at a project function's boundary (#439)
+
+**What is held.** *Choice:* where a project function is entered, each argument that was given is held to its parameter's declared type by what the value is: `Bool`, `Int`, `Float` (an Int is one), `Str`, `Date`, `DateTime`, `Frame`, `Table`, `Plot`, `Distribution`, `Formula`, `Dag`, `Range`, `Result` and each kind of result, `Column<T>` by the kind of the column's values (a column of Ints is a `Column<Float>`), `List<T>` item by item, `Mapping<K, V>` entry by entry, a record type field by field (the same fields, in any order), `Record` alone, and a function type by the value being a function. `NA` is of every type and a `Failed` value is met by its own message. `List`, `Column` and `Record` alone take any items, any column, any record, and the items of a `List` alone are not read. *Not held:* a parameter of a type whose values the engine keeps in several forms (`Var`, `Vars`, a list of words, `Term`, `Type`, a code); the checker reads those where they are written. What the body gives is held to the declared result in the same way, except under `-> Nothing`.
+
+**The messages.** Z0401 at the argument, in the checker's own words for the same fault: "`x` of `twice` must be a Float, but this is a Str", with the usage line. Z0225 at the call: "`first_of` is declared to return a Float, but it gave a Str", with a help line that names the type the body gave. Both carry the line "in: `f(...)`, called at ..." that every error leaving a function carries (#76), which says what the function was given.
+
+**A function written where it is used** (`fn(x) x * 2`) declares no types and is held to nothing; the types the checker gives its parameters are inferred from one call and are not a promise.
+
+**A fault found and mended: the file of a message about an argument.** The engine entered a module's file before it read what the function was given, so three messages raised when the script runs, for a function of `functions/`, were shown at the caller's line and column in the module's text: Z0218 (a column where one value is declared), Z0220 (a failed value as an argument) and Z0406 (a variable left out by the caller's own caller). Tried before the change: `clean::half(rec(f).a)` on line 8 of the script was shown as line 11 of `functions/clean.zeff`, a line of the function's `///` page. What was given is now read before the module's file is entered, in one method (`arguments_fit`) that the new check shares; the three messages keep their words. Since 0.5.0; no result was affected. It is on the list of issues resolved at 0.12.0.
+
+**The whole suite before the tests were written.** Every test of the workspace was run with the checks in: no script of the tests, the samples or the help examples was refused by them.
+
+**For the notes of 0.12.0.** "A project function's declared types are now held when the script runs. A function declared to take a `Column<Float>` and given a column of text, or declared `-> Float` and giving text, stopped inside its body or not at all; it now stops at the call (Z0401, Z0225). A script that passed such a value through a declared type corrects the declaration, or converts the value with `to`."
+
+**No new dependency.**
+
+**Reason.** Release 0.12.0, step 5 (5b); open decision #439; Language Reference, section 5.3.
