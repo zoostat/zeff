@@ -113,6 +113,50 @@ fn browser_files() -> ExitCode {
             Some(serde_json::json!({ "code": code, "page": record }))
         })
         .collect();
+    // The two indexes and every page of them, as the record `zeff help <words> --format json`
+    // writes: the index of methods and each method, the list of the language's pages and
+    // each page (release 0.12.0, step 3b).
+    let mut asks: Vec<String> = vec!["methods".to_string(), "language".to_string()];
+    match zeff_engine::methods::index() {
+        Ok(topics) => asks.extend(
+            topics
+                .iter()
+                .flat_map(|topic| &topic.methods)
+                .map(|method| format!("method \"{}\"", method.name)),
+        ),
+        Err(errors) => {
+            for error in errors {
+                eprintln!("error: {error}");
+            }
+            std::process::exit(1);
+        }
+    }
+    match zeff_engine::language_pages::index() {
+        Ok(pages) => asks.extend(
+            pages
+                .iter()
+                .map(|page| format!("language \"{}\"", page.slug)),
+        ),
+        Err(errors) => {
+            for error in errors {
+                eprintln!("error: {error}");
+            }
+            std::process::exit(1);
+        }
+    }
+    let records: Vec<serde_json::Value> = asks
+        .iter()
+        .filter_map(|ask| {
+            let found = zeff_engine::help::find(registry, ask).ok()?;
+            let record =
+                serde_json::from_str::<serde_json::Value>(&found.json(registry, ask)).ok()?;
+            Some(serde_json::json!({ "ask": ask, "record": record }))
+        })
+        .collect();
+    if records.len() != asks.len() {
+        eprintln!("error: a method or a page of the language has no help record");
+        std::process::exit(1);
+    }
     let folder = std::path::Path::new(&folder);
     let readers = match module {
         None => serde_json::Value::Null,
@@ -130,6 +174,7 @@ fn browser_files() -> ExitCode {
         "readers": readers,
         "pages": pages,
         "codes": codes,
+        "records": records,
     });
     let written = std::fs::create_dir_all(folder)
         .and_then(|()| std::fs::write(folder.join(&help_name), &help))

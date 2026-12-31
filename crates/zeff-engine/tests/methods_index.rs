@@ -407,3 +407,61 @@ fn each_fault_of_a_method_is_said_in_a_sentence() {
         assert_eq!(fault.to_string(), said);
     }
 }
+
+/// What a build for the browser keeps of a method's page is what the index lists of it, so
+/// the index is the same before the help file is given; the page then says where the rest
+/// is, and its record has `waiting` (release 0.12.0, step 3b; open decision #481, point 2).
+#[test]
+fn a_method_of_which_the_engine_has_what_the_index_lists() {
+    let registry = zeff_engine::registry::registry().expect("the registry builds");
+    let whole = methods::index().expect("the index reads");
+    let mut kept: Vec<methods::Topic> = Vec::new();
+    let mut seen = 0;
+    for topic in &whole {
+        let mut short_topic = topic.clone();
+        short_topic.methods.clear();
+        for method in &topic.methods {
+            let (_, _, text) = zeff_engine::method_pages::PAGES
+                .iter()
+                .find(|(t, slug, _)| *t == topic.slug && *slug == method.slug)
+                .expect("the page of a listed method");
+            let short = zeff_registry::apart::kept_text_of(text, methods::KEPT);
+            let held = zeff_registry::apart::read_kept(&short)
+                .expect("the kept form")
+                .text;
+            assert!(held.len() < text.len() / 2, "{}", method.slug);
+            assert!(!held.contains("## What it is") && !held.contains("## Example"));
+            let listed = methods::listed_alone(&topic.slug, &method.slug, held)
+                .expect("what the index lists");
+            assert!(listed.waiting && listed.about.is_empty() && listed.uses.is_empty());
+            assert_eq!(
+                (&listed.name, &listed.summary, &listed.call),
+                (&method.name, &method.summary, &method.call)
+            );
+            let page = methods::render(topic, &listed, registry);
+            let whole_page = methods::render(topic, method, registry);
+            let head = whole_page
+                .split("\nWHAT IT IS\n")
+                .next()
+                .expect("a page has its head");
+            assert!(page.starts_with(head), "{page}");
+            assert_eq!(
+                &page[head.len()..],
+                "\nTHE REST OF THIS PAGE\n    The rest of this page is in the help file of this build, which the engine has not been given\n    yet.\n"
+            );
+            let record = methods::json(topic, &listed, registry);
+            assert!(record.contains(", \"waiting\": \"The rest of this page is in the help file"));
+            assert!(!methods::json(topic, method, registry).contains("\"waiting\""));
+            short_topic.methods.push(listed);
+            seen += 1;
+        }
+        kept.push(short_topic);
+    }
+    assert_eq!(seen, zeff_engine::method_pages::PAGES.len());
+    // The index, printed and as a record, is the same from what is kept.
+    assert_eq!(methods::render_index(&kept), methods::render_index(&whole));
+    assert_eq!(methods::index_json(&kept), methods::index_json(&whole));
+    // A text without its Call is no page of the index.
+    assert!(methods::listed_alone("t", "s", "# Name\n\n## Summary\nOne line.\n").is_err());
+    assert!(methods::listed_alone("t", "s", "## Summary\nOne line.\n\n## Call\nf(x)\n").is_err());
+}

@@ -170,8 +170,15 @@ fn a_help_file_of_another_build_is_refused_and_nothing_of_it_is_taken() {
         .collect();
     assert!(keys.windows(2).all(|pair| pair[0] < pair[1]));
 
-    // One letter of the last page changed: the page of another build.
-    let at = file.rfind("## Summary\n").expect("a page has its Summary") + "## Summary\n".len();
+    // One letter of the last page changed: the page of another build. The pages end where
+    // the other texts of Help begin (release 0.12.0, step 3).
+    let last_page = pages.last().expect("the file has pages").text;
+    let pages_end = last_page.as_ptr() as usize - file.as_ptr() as usize + last_page.len();
+    assert!(file[pages_end..].starts_with("text code "));
+    let at = file[..pages_end]
+        .rfind("## Summary\n")
+        .expect("a page has its Summary")
+        + "## Summary\n".len();
     let mut other = file.clone().into_bytes();
     other[at] = if other[at] == b'A' { b'B' } else { b'A' };
     let last = pages.last().expect("the file has pages");
@@ -189,6 +196,31 @@ fn a_help_file_of_another_build_is_refused_and_nothing_of_it_is_taken() {
             last.package, last.name
         ))
     );
+    // One letter of the last text changed: the text of another build, and nothing is taken,
+    // not the pages either, though each of them is this engine's.
+    let in_text =
+        file.rfind("## Summary\n").expect("a text has its Summary") + "## Summary\n".len();
+    assert!(in_text > pages_end);
+    let mut other_text = file.clone().into_bytes();
+    other_text[in_text] = if other_text[in_text] == b'A' {
+        b'B'
+    } else {
+        b'A'
+    };
+    let refused = help_file::supply(&ours, &other_text).expect_err("a text of another build");
+    assert!(
+        refused.starts_with("the help file is of another build of Zeff: its text `")
+            && refused.ends_with("is not the text of this engine"),
+        "{refused}"
+    );
+    assert_eq!(ours.pages_waiting(), waiting);
+    // A text the engine has not, after the file's own.
+    let unknown = format!("{file}text code Z9999 2\nab");
+    assert_eq!(
+        help_file::supply(&ours, unknown.as_bytes()),
+        Err("the help file is of another build of Zeff: it has a text `Z9999` (code), which this engine has not".to_string())
+    );
+    assert_eq!(ours.pages_waiting(), waiting);
     // Without its last page, with a page too many, cut short, and not a help file.
     let without = apart::write_file(pages[..pages.len() - 1].iter().copied());
     assert_eq!(

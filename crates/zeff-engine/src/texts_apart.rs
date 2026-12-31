@@ -15,6 +15,12 @@ use zeff_registry::apart::{self, FileError, FileText};
 /// The kind of an explained code's page; its name is the code.
 pub const CODE: &str = "code";
 
+/// The kind of a page of the index of methods; its name is `<topic>/<file name>`.
+pub const METHOD: &str = "method";
+
+/// The kind of a page of the language; its name is its file name.
+pub const LANGUAGE: &str = "language";
+
 /// One text as the build holds it: whole, or its kept form.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Compiled {
@@ -33,8 +39,69 @@ pub fn compiled() -> Vec<Compiled> {
             text,
         })
         .collect();
+    all.extend(
+        crate::method_pages::PAGES
+            .iter()
+            .map(|(topic, slug, text)| Compiled {
+                kind: METHOD,
+                name: format!("{topic}/{slug}"),
+                text,
+            }),
+    );
+    all.extend(
+        crate::language_page_list::PAGES
+            .iter()
+            .map(|(slug, text)| Compiled {
+                kind: LANGUAGE,
+                name: (*slug).to_string(),
+                text,
+            }),
+    );
     all.sort_by(|a, b| (a.kind, &a.name).cmp(&(b.kind, &b.name)));
     all
+}
+
+/// The name a text begins with: its first line, without the `# ` before it.
+pub fn name_of(held: &str) -> Option<&str> {
+    held.lines()
+        .next()
+        .and_then(|line| line.strip_prefix("# "))
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+}
+
+/// The lines of the part `## heading` in what is held of a text, as one paragraph: the lines
+/// that are not empty, joined by a space. `None` where the text has no such part, or nothing
+/// in it.
+pub fn paragraph_under(held: &str, heading: &str) -> Option<String> {
+    let mut inside = false;
+    let mut words: Vec<&str> = Vec::new();
+    for line in held.lines() {
+        if let Some(found) = line.strip_prefix("## ") {
+            inside = found.trim() == heading;
+        } else if inside && !line.trim().is_empty() {
+            words.push(line.trim());
+        }
+    }
+    (!words.is_empty()).then(|| words.join(" "))
+}
+
+/// The names a part lists between commas, as the part `## Words` of a page of the language.
+pub fn listed_under(held: &str, heading: &str) -> Vec<String> {
+    let mut inside = false;
+    let mut names = Vec::new();
+    for line in held.lines() {
+        if let Some(found) = line.strip_prefix("## ") {
+            inside = found.trim() == heading;
+        } else if inside {
+            names.extend(
+                line.split(',')
+                    .map(|name| name.trim().to_string())
+                    .filter(|name| !name.is_empty()),
+            );
+        }
+    }
+    names
 }
 
 /// The mark of the whole of a text, from either form of it.
@@ -178,9 +245,29 @@ mod tests {
     }
 
     #[test]
+    fn what_is_held_of_a_text_is_read_by_its_parts() {
+        let held = "# `for` loops\n\n## Summary\nOne loop, over a list,\na range or variables.\n\n## Functions\nseq, map\n\n## Words\nfor, in,\nbreak\n\n";
+        assert_eq!(name_of(held), Some("`for` loops"));
+        assert_eq!(
+            paragraph_under(held, "Summary").as_deref(),
+            Some("One loop, over a list, a range or variables.")
+        );
+        assert_eq!(paragraph_under(held, "Call"), None);
+        assert_eq!(listed_under(held, "Words"), ["for", "in", "break"]);
+        assert_eq!(listed_under(held, "Functions"), ["seq", "map"]);
+        assert_eq!(listed_under(held, "Rules"), Vec::<String>::new());
+        assert_eq!(name_of("## Summary\n"), None);
+        assert_eq!(name_of("# \n"), None);
+    }
+
+    #[test]
     fn this_build_holds_every_text_whole_and_waits_for_none() {
         let all = compiled();
         assert!(all.len() >= 175, "{} texts", all.len());
+        for kind in [CODE, METHOD, LANGUAGE] {
+            assert!(all.iter().any(|one| one.kind == kind), "{kind}");
+        }
+        assert!(all.iter().all(|one| !one.name.contains(' ')));
         assert!(
             all.windows(2)
                 .all(|pair| { (pair[0].kind, &pair[0].name) < (pair[1].kind, &pair[1].name) })

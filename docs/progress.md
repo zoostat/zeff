@@ -115,3 +115,13 @@ Help and formats: the last two functions of 1.0 (`version`, `help`) and two besi
 **For the owner.** Nothing.
 
 **Next.** Step 3b, `[engine]` (model 1 · high): the method and language pages sent with the help file.
+
+## 31 December 2026, release 0.12.0, step 3b: the method and language pages sent with the help file
+
+**Done.** The 98 method pages and the 18 pages of the language leave the browser's start file, each keeping what its index lists (and, for the language, the words it is found by). The two indexes are the same before the help file arrives; a page asked for early says where the rest is. The engine's file: 3,638 to 3,584 kB (72 per cent of the limit). The native build prints what it printed.
+
+**Green.** The routine; the worker's sixteen tests on the browser's build, each of the 116 pages equal to the native engine's once the file is given.
+
+**For the owner.** Nothing.
+
+**Next.** Step 3c, `[engine]` (model 1 · high): the catalogue's long columns sent with the help file.

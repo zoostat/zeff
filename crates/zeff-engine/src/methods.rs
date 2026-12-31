@@ -49,6 +49,10 @@ pub struct Method {
     pub counterparts_note: Vec<String>,
     /// Other methods worth reading with this one, by name.
     pub see_also: Vec<String>,
+    /// Whether the engine has only what the index lists of the page, its name, summary and
+    /// call: a build that keeps its texts apart and has not been given its help file yet
+    /// (`crate::texts_apart`). The other parts are then empty.
+    pub waiting: bool,
 }
 
 /// A topic of the index with its methods, in the order of their pages.
@@ -152,6 +156,43 @@ const PARTS: [&str; 7] = [
     "Coming from R or Stata",
     "See also",
 ];
+
+/// The parts of a page that a build for the browser keeps, as `zeff_registry::text_apart!`
+/// takes them: what the index lists of a method.
+pub const KEPT: &[&[u8]] = &[b"\n## Summary\n", b"\n## Call\n"];
+
+/// A method of which the engine has only what the index lists: `held` is the page's name,
+/// its Summary and its Call.
+pub fn listed_alone(topic: &str, slug: &str, held: &str) -> Result<Method, MethodError> {
+    let malformed = |problem: &str| MethodError::Malformed {
+        slug: slug.to_string(),
+        problem: problem.to_string(),
+    };
+    let name = crate::texts_apart::name_of(held)
+        .ok_or_else(|| malformed("the first line must be `# ` and the method's name"))?;
+    let summary = crate::texts_apart::paragraph_under(held, "Summary")
+        .ok_or_else(|| malformed("the part `## Summary` is missing"))?;
+    let call = crate::texts_apart::paragraph_under(held, "Call")
+        .ok_or_else(|| malformed("the part `## Call` is missing"))?;
+    Ok(Method {
+        topic: topic.to_string(),
+        slug: slug.to_string(),
+        name: name.to_string(),
+        summary,
+        call,
+        about: Vec::new(),
+        example: Example {
+            caption: None,
+            code: Vec::new(),
+            output: Vec::new(),
+        },
+        uses: Vec::new(),
+        counterparts: Vec::new(),
+        counterparts_note: Vec::new(),
+        see_also: Vec::new(),
+        waiting: true,
+    })
+}
 
 /// A page from its Markdown: `# Name`, then the parts of [`PARTS`] in that order, each under
 /// `## `. The example is a run of `> ` statements followed by what they printed.
@@ -360,6 +401,7 @@ pub fn parse(topic: &str, slug: &str, text: &str) -> Result<Method, MethodError>
         counterparts,
         counterparts_note: paragraphs(&rest),
         see_also,
+        waiting: false,
     })
 }
 
@@ -393,7 +435,13 @@ pub fn index() -> Result<Vec<Topic>, Vec<MethodError>> {
         Err(error) => return Err(vec![error]),
     };
     for (topic, slug, text) in PAGES {
-        match parse(topic, slug, text) {
+        // The whole page, or what a build that keeps its texts apart has of it until its
+        // help file is given.
+        let read = match crate::texts_apart::whole(text) {
+            Some(whole) => parse(topic, slug, whole),
+            None => listed_alone(topic, slug, crate::texts_apart::held(text)),
+        };
+        match read {
             Ok(method) => match topics.iter_mut().find(|t| t.slug == *topic) {
                 Some(found) => found.methods.push(method),
                 None => errors.push(MethodError::UnknownTopic {
@@ -668,6 +716,11 @@ pub fn render(topic: &Topic, method: &Method, registry: &Registry) -> String {
     out.push_str(&wrapped(&method.summary, "    "));
     out.push_str("\nCALL\n");
     out.push_str(&format!("    {}\n", method.call));
+    if method.waiting {
+        out.push_str("\nTHE REST OF THIS PAGE\n");
+        out.push_str(&wrapped(zeff_registry::REST_APART, "    "));
+        return out;
+    }
     out.push_str("\nWHAT IT IS\n");
     for (at, paragraph) in method.about.iter().enumerate() {
         if at > 0 {
@@ -804,8 +857,15 @@ pub fn json(topic: &Topic, method: &Method, registry: &Registry) -> String {
             )
         })
         .collect();
+    // A page of which the engine has only what its index lists says so, in the words a
+    // function's page says it with; a whole page has no such member, as before.
+    let waiting = if method.waiting {
+        format!(", \"waiting\": {}", json_string(zeff_registry::REST_APART))
+    } else {
+        String::new()
+    };
     format!(
-        "{{\"name\": {}, \"slug\": {}, \"topic\": {}, \"topic_slug\": {}, \"summary\": {}, \"call\": {}, \"about\": [{}], \"example\": {{\"code\": [{}], \"output\": [{}]}}, \"uses\": [{}], \"counterparts\": [{}], \"counterparts_note\": [{}], \"see_also\": [{}], \"text\": {}}}",
+        "{{\"name\": {}, \"slug\": {}, \"topic\": {}, \"topic_slug\": {}, \"summary\": {}, \"call\": {}, \"about\": [{}], \"example\": {{\"code\": [{}], \"output\": [{}]}}, \"uses\": [{}], \"counterparts\": [{}], \"counterparts_note\": [{}], \"see_also\": [{}], \"text\": {}{waiting}}}",
         json_string(&method.name),
         json_string(&method.slug),
         json_string(&topic.name),

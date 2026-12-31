@@ -12595,3 +12595,17 @@ Three per cent of the speed is lost over the six, and at most seven in one case.
 **For the Zemp Lite session, at its move to Zeff 0.12.0.** The help file is still one file given with `supply_help`; `waiting` of the `help_file` answer now counts texts as well as pages. A code's page asked before the help file is there has `page.waiting` set and empty `causes` and `example`.
 
 **Reason.** Release 0.12.0, step 3 (3a); open decision #481, point 2; #384.
+
+## 31 December 2026: release 0.12.0, step 3b, the method and language pages sent with the help file
+
+**What a build for the browser keeps.** Of each of the 98 pages of the index of methods: its name, its Summary and its Call, which is every member the index lists. Of each of the 18 pages of the language: its name, its Summary, and its Functions and Words, since a word such as `for` finds its page by them and `zeff help <word>` must find the same page before the help file is there as after. *Choice:* the parts are named beside each page's own reader (`methods::KEPT`, `language_pages::KEPT`), and the page's text is read through `texts_apart`, whole once the help file is given. The texts travel in the help file as kinds `method` (named `<topic>/<file name>`) and `language`.
+
+**Before the help file is given.** The two indexes, printed and as records, are the same as in the native build: a test holds them equal from what is kept, for every page. A page asked for prints its head and then "THE REST OF THIS PAGE" with the sentence a function's page uses, and its record has `waiting` with that sentence and empty parts. A whole page's record has no such member, so the native build's output is what it was, to the byte.
+
+**Checked.** Natively: for every method and every page of the language, what is kept is under half the page, gives the index's members, and prints the head of the whole page; the indexes are equal; a word finds the same page. In the browser's build (the worker's sixteen tests): before the file the two indexes equal the native records and each of the 116 pages waits; after it each answer of `help` equals the native record, member by member. `xtask browser-files` writes those records into `printed.json` under `records`.
+
+**Measured.** The engine's file for the browser: 3,638 to 3,584 kB as this repository measures it (72 per cent of the limit), 2,693 to 2,638 kB as a visitor receives it.
+
+**For the Zemp Lite session.** A method's page or a page of the language asked for before the help file is there has `page.waiting` set, and `about`, `example.code` and `example.output` empty; its Help place should ask again once the file is given, as it does for a function's page.
+
+**Reason.** Release 0.12.0, step 3 (3b); open decision #481, point 2.

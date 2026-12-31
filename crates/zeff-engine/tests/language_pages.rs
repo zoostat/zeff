@@ -337,3 +337,71 @@ fn each_fault_of_a_page_is_said_in_a_sentence() {
         assert_eq!(fault.to_string(), said);
     }
 }
+
+/// What a build for the browser keeps of a page of the language is what the list gives of it
+/// and what it is found by, so the list and the finding of a page by a word are the same
+/// before the help file is given (release 0.12.0, step 3b; open decision #481, point 2).
+#[test]
+fn a_page_of_which_the_engine_has_what_the_list_gives() {
+    let registry = zeff_engine::registry::registry().expect("the registry builds");
+    let whole = language_pages::index().expect("the pages read");
+    let mut kept = Vec::new();
+    for page in &whole {
+        let (_, text) = zeff_engine::language_page_list::PAGES
+            .iter()
+            .find(|(slug, _)| *slug == page.slug)
+            .expect("the text of a listed page");
+        let short = zeff_registry::apart::kept_text_of(text, language_pages::KEPT);
+        let held = zeff_registry::apart::read_kept(&short)
+            .expect("the kept form")
+            .text;
+        assert!(held.len() < text.len() / 2, "{}", page.slug);
+        assert!(!held.contains("## What it is") && !held.contains("## Example"));
+        let listed = language_pages::listed_alone(&page.slug, held).expect("what the list gives");
+        assert!(listed.waiting && listed.about.is_empty() && listed.rules.is_empty());
+        assert_eq!(
+            (
+                &listed.name,
+                &listed.summary,
+                &listed.functions,
+                &listed.words
+            ),
+            (&page.name, &page.summary, &page.functions, &page.words)
+        );
+        let printed = language_pages::render(&listed, registry);
+        let whole_page = language_pages::render(page, registry);
+        let head = whole_page
+            .split("\nWHAT IT IS\n")
+            .next()
+            .expect("a page has its head");
+        assert!(printed.starts_with(head), "{printed}");
+        assert_eq!(
+            &printed[head.len()..],
+            "\nTHE REST OF THIS PAGE\n    The rest of this page is in the help file of this build, which the engine has not been given\n    yet.\n"
+        );
+        assert!(
+            language_pages::json(&listed, registry)
+                .contains(", \"waiting\": \"The rest of this page is in the help file")
+        );
+        assert!(!language_pages::json(page, registry).contains("\"waiting\""));
+        kept.push(listed);
+    }
+    assert_eq!(kept.len(), zeff_engine::language_page_list::PAGES.len());
+    assert_eq!(
+        language_pages::render_index(&kept),
+        language_pages::render_index(&whole)
+    );
+    assert_eq!(
+        language_pages::index_json(&kept),
+        language_pages::index_json(&whole)
+    );
+    // A word finds the same page.
+    for word in whole.iter().flat_map(|page| &page.words) {
+        assert_eq!(
+            language_pages::of_word(&kept, word).map(|page| &page.slug),
+            language_pages::of_word(&whole, word).map(|page| &page.slug),
+            "{word}"
+        );
+    }
+    assert!(language_pages::listed_alone("s", "# Name\n\n## Words\nfor\n").is_err());
+}

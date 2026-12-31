@@ -705,6 +705,31 @@ test("the help file is asked for by name, refused from another build, and gives 
     assert.match(title.page.waiting, /^The rest of this page is in the help file/);
     assert.match(title.page.text, /^Z0103: no such function\n\nTHE REST OF THIS PAGE\n/);
 
+    // The two indexes are whole from the start: the list of methods with the call of each,
+    // and the list of the language's pages with the words each is found by. A page of them
+    // has what its index lists and says where the rest is (release 0.12.0, step 3b).
+    assert.ok(printed.records.length > 100, "the two indexes and every page of them");
+    for (const one of printed.records) {
+      const got = await ask({ type: "help", name: one.ask }, "help");
+      if (one.ask === "methods" || one.ask === "language") {
+        assert.deepEqual(got, one.record, `the index ${one.ask}`);
+        continue;
+      }
+      assert.equal(got.kind, one.record.kind, `the kind of ${one.ask}`);
+      assert.equal(got.page.name, one.record.page.name);
+      assert.equal(got.page.summary, one.record.page.summary);
+      assert.match(got.page.waiting, /^The rest of this page is in the help file/, one.ask);
+      assert.deepEqual(got.page.about, []);
+      assert.deepEqual(got.page.example, { code: [], output: [] });
+      assert.match(got.text, /\nTHE REST OF THIS PAGE\n/);
+      if (got.kind === "method") assert.equal(got.page.call, one.record.page.call);
+      else assert.deepEqual(got.page.words, one.record.page.words);
+    }
+    // A word of the language finds its page before the file is there, as after.
+    const loop = await ask({ type: "help", name: "for" }, "help");
+    assert.equal(loop.kind, "language_page");
+    assert.match(loop.page.waiting, /^The rest of this page/);
+
     // A file whose page of a code is another: one letter of its Meaning. Nothing is taken.
     const otherText = Uint8Array.from(file);
     const inText = file.indexOf("## Meaning\n") + "## Meaning\n".length;
@@ -773,6 +798,12 @@ test("the help file is asked for by name, refused from another build, and gives 
     assert.ok(got.page.causes.length > 0 && !got.page.waiting, `the whole page of ${code.code}`);
     const asHelp = await ask({ type: "help", name: code.code }, "help");
     assert.equal(asHelp.text, code.page.text, `zeff help ${code.code}`);
+  }
+  // The two indexes and every page of them are the records the native engine writes.
+  for (const one of printed.records) {
+    const got = await ask({ type: "help", name: one.ask }, "help");
+    assert.deepEqual(got, one.record, `the record of ${one.ask}`);
+    assert.ok(!got.page?.waiting, `the whole page of ${one.ask}`);
   }
   assert.deepEqual(said, []);
   await worker.terminate();

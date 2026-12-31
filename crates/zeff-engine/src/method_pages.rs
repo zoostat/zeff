@@ -7,496 +7,775 @@
 /// The topics, in the order the index lists them: a line for each, the folder and the name.
 pub const TOPICS: &str = include_str!("../methods/topics.txt");
 
-/// Each page: the folder of its topic, the name of its file without `.md`, and its text.
+/// Each page: the folder of its topic, the name of its file without `.md`, and its text. A
+/// build for the browser keeps of the text its name, its Summary and its Call, which is what
+/// the index lists, and the mark of the whole, which travels in the help file
+/// (`crate::texts_apart`; open decision #481, point 2).
 pub const PAGES: &[(&str, &str, &str)] = &[
     (
         "linear-regression",
         "ordinary-least-squares",
-        include_str!("../methods/linear-regression/ordinary-least-squares.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/ordinary-least-squares.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "robust-standard-errors",
-        include_str!("../methods/linear-regression/robust-standard-errors.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/robust-standard-errors.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "clustered-standard-errors",
-        include_str!("../methods/linear-regression/clustered-standard-errors.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/clustered-standard-errors.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "weighted-regression",
-        include_str!("../methods/linear-regression/weighted-regression.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/weighted-regression.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "categories-and-interactions",
-        include_str!("../methods/linear-regression/categories-and-interactions.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/categories-and-interactions.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "wald-tests-of-restrictions",
-        include_str!("../methods/linear-regression/wald-tests-of-restrictions.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/wald-tests-of-restrictions.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "comparing-nested-models",
-        include_str!("../methods/linear-regression/comparing-nested-models.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/comparing-nested-models.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "predictions-and-residuals",
-        include_str!("../methods/linear-regression/predictions-and-residuals.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/predictions-and-residuals.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "residual-plots",
-        include_str!("../methods/linear-regression/residual-plots.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/residual-plots.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "influential-observations",
-        include_str!("../methods/linear-regression/influential-observations.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/influential-observations.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "collinearity-and-vif",
-        include_str!("../methods/linear-regression/collinearity-and-vif.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/collinearity-and-vif.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "linear-regression",
         "reading-values-from-a-fit",
-        include_str!("../methods/linear-regression/reading-values-from-a-fit.md"),
+        zeff_registry::text_apart!(
+            "../methods/linear-regression/reading-values-from-a-fit.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "panel-data-and-fixed-effects",
         "declaring-a-panel",
-        include_str!("../methods/panel-data-and-fixed-effects/declaring-a-panel.md"),
+        zeff_registry::text_apart!(
+            "../methods/panel-data-and-fixed-effects/declaring-a-panel.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "panel-data-and-fixed-effects",
         "fixed-effects-absorbed",
-        include_str!("../methods/panel-data-and-fixed-effects/fixed-effects-absorbed.md"),
+        zeff_registry::text_apart!(
+            "../methods/panel-data-and-fixed-effects/fixed-effects-absorbed.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "panel-data-and-fixed-effects",
         "lags-leads-and-differences",
-        include_str!("../methods/panel-data-and-fixed-effects/lags-leads-and-differences.md"),
+        zeff_registry::text_apart!(
+            "../methods/panel-data-and-fixed-effects/lags-leads-and-differences.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "panel-data-and-fixed-effects",
         "event-studies",
-        include_str!("../methods/panel-data-and-fixed-effects/event-studies.md"),
+        zeff_registry::text_apart!(
+            "../methods/panel-data-and-fixed-effects/event-studies.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "panel-data-and-fixed-effects",
         "r-squared-within-and-overall",
-        include_str!("../methods/panel-data-and-fixed-effects/r-squared-within-and-overall.md"),
+        zeff_registry::text_apart!(
+            "../methods/panel-data-and-fixed-effects/r-squared-within-and-overall.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "instrumental-variables",
         "two-stage-least-squares",
-        include_str!("../methods/instrumental-variables/two-stage-least-squares.md"),
+        zeff_registry::text_apart!(
+            "../methods/instrumental-variables/two-stage-least-squares.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "instrumental-variables",
         "first-stage-strength",
-        include_str!("../methods/instrumental-variables/first-stage-strength.md"),
+        zeff_registry::text_apart!(
+            "../methods/instrumental-variables/first-stage-strength.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "instrumental-variables",
         "tests-robust-to-weak-instruments",
-        include_str!("../methods/instrumental-variables/tests-robust-to-weak-instruments.md"),
+        zeff_registry::text_apart!(
+            "../methods/instrumental-variables/tests-robust-to-weak-instruments.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "instrumental-variables",
         "over-identification-test",
-        include_str!("../methods/instrumental-variables/over-identification-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/instrumental-variables/over-identification-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "instrumental-variables",
         "endogeneity-test",
-        include_str!("../methods/instrumental-variables/endogeneity-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/instrumental-variables/endogeneity-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "causal-graphs",
         "writing-a-causal-graph",
-        include_str!("../methods/causal-graphs/writing-a-causal-graph.md"),
+        zeff_registry::text_apart!(
+            "../methods/causal-graphs/writing-a-causal-graph.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "causal-graphs",
         "adjustment-sets",
-        include_str!("../methods/causal-graphs/adjustment-sets.md"),
+        zeff_registry::text_apart!(
+            "../methods/causal-graphs/adjustment-sets.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "causal-graphs",
         "instruments-from-a-graph",
-        include_str!("../methods/causal-graphs/instruments-from-a-graph.md"),
+        zeff_registry::text_apart!(
+            "../methods/causal-graphs/instruments-from-a-graph.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "causal-graphs",
         "implied-independencies",
-        include_str!("../methods/causal-graphs/implied-independencies.md"),
+        zeff_registry::text_apart!(
+            "../methods/causal-graphs/implied-independencies.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "causal-graphs",
         "checking-a-fit-against-a-graph",
-        include_str!("../methods/causal-graphs/checking-a-fit-against-a-graph.md"),
+        zeff_registry::text_apart!(
+            "../methods/causal-graphs/checking-a-fit-against-a-graph.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "causal-graphs",
         "checking-an-instrument-against-a-graph",
-        include_str!("../methods/causal-graphs/checking-an-instrument-against-a-graph.md"),
+        zeff_registry::text_apart!(
+            "../methods/causal-graphs/checking-an-instrument-against-a-graph.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "causal-graphs",
         "drawing-a-causal-graph",
-        include_str!("../methods/causal-graphs/drawing-a-causal-graph.md"),
+        zeff_registry::text_apart!(
+            "../methods/causal-graphs/drawing-a-causal-graph.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "binary-outcomes",
         "logit-model",
-        include_str!("../methods/binary-outcomes/logit-model.md"),
+        zeff_registry::text_apart!(
+            "../methods/binary-outcomes/logit-model.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "binary-outcomes",
         "probit-model",
-        include_str!("../methods/binary-outcomes/probit-model.md"),
+        zeff_registry::text_apart!(
+            "../methods/binary-outcomes/probit-model.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "binary-outcomes",
         "separation",
-        include_str!("../methods/binary-outcomes/separation.md"),
+        zeff_registry::text_apart!(
+            "../methods/binary-outcomes/separation.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "binary-outcomes",
         "roc-curve",
-        include_str!("../methods/binary-outcomes/roc-curve.md"),
+        zeff_registry::text_apart!(
+            "../methods/binary-outcomes/roc-curve.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "binary-outcomes",
         "precision-recall-curve",
-        include_str!("../methods/binary-outcomes/precision-recall-curve.md"),
+        zeff_registry::text_apart!(
+            "../methods/binary-outcomes/precision-recall-curve.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "binary-outcomes",
         "classification-table",
-        include_str!("../methods/binary-outcomes/classification-table.md"),
+        zeff_registry::text_apart!(
+            "../methods/binary-outcomes/classification-table.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "binary-outcomes",
         "calibration-table",
-        include_str!("../methods/binary-outcomes/calibration-table.md"),
+        zeff_registry::text_apart!(
+            "../methods/binary-outcomes/calibration-table.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "effects-after-a-fit",
         "average-marginal-effects",
-        include_str!("../methods/effects-after-a-fit/average-marginal-effects.md"),
+        zeff_registry::text_apart!(
+            "../methods/effects-after-a-fit/average-marginal-effects.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "effects-after-a-fit",
         "effects-at-the-means",
-        include_str!("../methods/effects-after-a-fit/effects-at-the-means.md"),
+        zeff_registry::text_apart!(
+            "../methods/effects-after-a-fit/effects-at-the-means.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "effects-after-a-fit",
         "effects-at-chosen-values",
-        include_str!("../methods/effects-after-a-fit/effects-at-chosen-values.md"),
+        zeff_registry::text_apart!(
+            "../methods/effects-after-a-fit/effects-at-chosen-values.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "effects-after-a-fit",
         "adjusted-predictions",
-        include_str!("../methods/effects-after-a-fit/adjusted-predictions.md"),
+        zeff_registry::text_apart!(
+            "../methods/effects-after-a-fit/adjusted-predictions.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "effects-after-a-fit",
         "coefficient-plot",
-        include_str!("../methods/effects-after-a-fit/coefficient-plot.md"),
+        zeff_registry::text_apart!(
+            "../methods/effects-after-a-fit/coefficient-plot.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "effects-after-a-fit",
         "functions-of-the-coefficients",
-        include_str!("../methods/effects-after-a-fit/functions-of-the-coefficients.md"),
+        zeff_registry::text_apart!(
+            "../methods/effects-after-a-fit/functions-of-the-coefficients.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "means-proportions-and-variances",
         "one-sample-t-test",
-        include_str!("../methods/means-proportions-and-variances/one-sample-t-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/means-proportions-and-variances/one-sample-t-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "means-proportions-and-variances",
         "two-sample-t-test",
-        include_str!("../methods/means-proportions-and-variances/two-sample-t-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/means-proportions-and-variances/two-sample-t-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "means-proportions-and-variances",
         "paired-t-test",
-        include_str!("../methods/means-proportions-and-variances/paired-t-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/means-proportions-and-variances/paired-t-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "means-proportions-and-variances",
         "tests-of-proportions",
-        include_str!("../methods/means-proportions-and-variances/tests-of-proportions.md"),
+        zeff_registry::text_apart!(
+            "../methods/means-proportions-and-variances/tests-of-proportions.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "means-proportions-and-variances",
         "equality-of-variances",
-        include_str!("../methods/means-proportions-and-variances/equality-of-variances.md"),
+        zeff_registry::text_apart!(
+            "../methods/means-proportions-and-variances/equality-of-variances.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "means-proportions-and-variances",
         "tests-of-normality",
-        include_str!("../methods/means-proportions-and-variances/tests-of-normality.md"),
+        zeff_registry::text_apart!(
+            "../methods/means-proportions-and-variances/tests-of-normality.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "means-proportions-and-variances",
         "mcnemars-test",
-        include_str!("../methods/means-proportions-and-variances/mcnemars-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/means-proportions-and-variances/mcnemars-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "means-proportions-and-variances",
         "reading-values-from-a-test",
-        include_str!("../methods/means-proportions-and-variances/reading-values-from-a-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/means-proportions-and-variances/reading-values-from-a-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "rank-based-tests",
         "wilcoxon-signed-rank-test",
-        include_str!("../methods/rank-based-tests/wilcoxon-signed-rank-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/rank-based-tests/wilcoxon-signed-rank-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "rank-based-tests",
         "wilcoxon-rank-sum-test",
-        include_str!("../methods/rank-based-tests/wilcoxon-rank-sum-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/rank-based-tests/wilcoxon-rank-sum-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "rank-based-tests",
         "kruskal-wallis-test",
-        include_str!("../methods/rank-based-tests/kruskal-wallis-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/rank-based-tests/kruskal-wallis-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "analysis-of-variance",
         "one-way-anova",
-        include_str!("../methods/analysis-of-variance/one-way-anova.md"),
+        zeff_registry::text_apart!(
+            "../methods/analysis-of-variance/one-way-anova.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "analysis-of-variance",
         "factorial-anova",
-        include_str!("../methods/analysis-of-variance/factorial-anova.md"),
+        zeff_registry::text_apart!(
+            "../methods/analysis-of-variance/factorial-anova.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "analysis-of-variance",
         "tukeys-comparisons",
-        include_str!("../methods/analysis-of-variance/tukeys-comparisons.md"),
+        zeff_registry::text_apart!(
+            "../methods/analysis-of-variance/tukeys-comparisons.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "analysis-of-variance",
         "games-howell-comparisons",
-        include_str!("../methods/analysis-of-variance/games-howell-comparisons.md"),
+        zeff_registry::text_apart!(
+            "../methods/analysis-of-variance/games-howell-comparisons.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "analysis-of-variance",
         "adjusting-p-values",
-        include_str!("../methods/analysis-of-variance/adjusting-p-values.md"),
+        zeff_registry::text_apart!(
+            "../methods/analysis-of-variance/adjusting-p-values.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "tables-and-association",
         "frequency-and-cross-tables",
-        include_str!("../methods/tables-and-association/frequency-and-cross-tables.md"),
+        zeff_registry::text_apart!(
+            "../methods/tables-and-association/frequency-and-cross-tables.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "tables-and-association",
         "chi-squared-tests",
-        include_str!("../methods/tables-and-association/chi-squared-tests.md"),
+        zeff_registry::text_apart!(
+            "../methods/tables-and-association/chi-squared-tests.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "tables-and-association",
         "fishers-exact-test",
-        include_str!("../methods/tables-and-association/fishers-exact-test.md"),
+        zeff_registry::text_apart!(
+            "../methods/tables-and-association/fishers-exact-test.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "tables-and-association",
         "correlation",
-        include_str!("../methods/tables-and-association/correlation.md"),
+        zeff_registry::text_apart!(
+            "../methods/tables-and-association/correlation.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "tables-and-association",
         "covariance-matrix",
-        include_str!("../methods/tables-and-association/covariance-matrix.md"),
+        zeff_registry::text_apart!(
+            "../methods/tables-and-association/covariance-matrix.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "describing-data",
         "summary-statistics",
-        include_str!("../methods/describing-data/summary-statistics.md"),
+        zeff_registry::text_apart!(
+            "../methods/describing-data/summary-statistics.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "describing-data",
         "quantiles",
-        include_str!("../methods/describing-data/quantiles.md"),
+        zeff_registry::text_apart!(
+            "../methods/describing-data/quantiles.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "describing-data",
         "skewness-and-kurtosis",
-        include_str!("../methods/describing-data/skewness-and-kurtosis.md"),
+        zeff_registry::text_apart!(
+            "../methods/describing-data/skewness-and-kurtosis.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "describing-data",
         "summaries-by-group",
-        include_str!("../methods/describing-data/summaries-by-group.md"),
+        zeff_registry::text_apart!(
+            "../methods/describing-data/summaries-by-group.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "describing-data",
         "missing-values-counted",
-        include_str!("../methods/describing-data/missing-values-counted.md"),
+        zeff_registry::text_apart!(
+            "../methods/describing-data/missing-values-counted.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "measurement-scales",
         "reliability-of-a-scale",
-        include_str!("../methods/measurement-scales/reliability-of-a-scale.md"),
+        zeff_registry::text_apart!(
+            "../methods/measurement-scales/reliability-of-a-scale.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "distributions",
         "densities-and-probabilities",
-        include_str!("../methods/distributions/densities-and-probabilities.md"),
+        zeff_registry::text_apart!(
+            "../methods/distributions/densities-and-probabilities.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "distributions",
         "quantiles-of-a-distribution",
-        include_str!("../methods/distributions/quantiles-of-a-distribution.md"),
+        zeff_registry::text_apart!(
+            "../methods/distributions/quantiles-of-a-distribution.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "distributions",
         "random-draws-with-a-seed",
-        include_str!("../methods/distributions/random-draws-with-a-seed.md"),
+        zeff_registry::text_apart!(
+            "../methods/distributions/random-draws-with-a-seed.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "distributions",
         "truncated-and-mixture-distributions",
-        include_str!("../methods/distributions/truncated-and-mixture-distributions.md"),
+        zeff_registry::text_apart!(
+            "../methods/distributions/truncated-and-mixture-distributions.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "distributions",
         "the-families-of-distributions",
-        include_str!("../methods/distributions/the-families-of-distributions.md"),
+        zeff_registry::text_apart!(
+            "../methods/distributions/the-families-of-distributions.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "graphics",
         "histograms-and-densities",
-        include_str!("../methods/graphics/histograms-and-densities.md"),
+        zeff_registry::text_apart!(
+            "../methods/graphics/histograms-and-densities.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "graphics",
         "scatter-plots",
-        include_str!("../methods/graphics/scatter-plots.md"),
+        zeff_registry::text_apart!("../methods/graphics/scatter-plots.md", crate::methods::KEPT),
     ),
     (
         "graphics",
         "box-plots",
-        include_str!("../methods/graphics/box-plots.md"),
+        zeff_registry::text_apart!("../methods/graphics/box-plots.md", crate::methods::KEPT),
     ),
     (
         "graphics",
         "bar-charts",
-        include_str!("../methods/graphics/bar-charts.md"),
+        zeff_registry::text_apart!("../methods/graphics/bar-charts.md", crate::methods::KEPT),
     ),
     (
         "graphics",
         "qq-plots",
-        include_str!("../methods/graphics/qq-plots.md"),
+        zeff_registry::text_apart!("../methods/graphics/qq-plots.md", crate::methods::KEPT),
     ),
     (
         "graphics",
         "heat-maps",
-        include_str!("../methods/graphics/heat-maps.md"),
+        zeff_registry::text_apart!("../methods/graphics/heat-maps.md", crate::methods::KEPT),
     ),
     (
         "graphics",
         "layered-plots",
-        include_str!("../methods/graphics/layered-plots.md"),
+        zeff_registry::text_apart!("../methods/graphics/layered-plots.md", crate::methods::KEPT),
     ),
     (
         "graphics",
         "panels-by-group",
-        include_str!("../methods/graphics/panels-by-group.md"),
+        zeff_registry::text_apart!(
+            "../methods/graphics/panels-by-group.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "tables-of-results",
         "several-models-side-by-side",
-        include_str!("../methods/tables-of-results/several-models-side-by-side.md"),
+        zeff_registry::text_apart!(
+            "../methods/tables-of-results/several-models-side-by-side.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "tables-of-results",
         "choosing-the-statistics-shown",
-        include_str!("../methods/tables-of-results/choosing-the-statistics-shown.md"),
+        zeff_registry::text_apart!(
+            "../methods/tables-of-results/choosing-the-statistics-shown.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "tables-of-results",
         "export-to-word-latex-and-typst",
-        include_str!("../methods/tables-of-results/export-to-word-latex-and-typst.md"),
+        zeff_registry::text_apart!(
+            "../methods/tables-of-results/export-to-word-latex-and-typst.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "tables-of-results",
         "named-values-for-a-paper",
-        include_str!("../methods/tables-of-results/named-values-for-a-paper.md"),
+        zeff_registry::text_apart!(
+            "../methods/tables-of-results/named-values-for-a-paper.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "tables-of-results",
         "citing-zeff-and-its-methods",
-        include_str!("../methods/tables-of-results/citing-zeff-and-its-methods.md"),
+        zeff_registry::text_apart!(
+            "../methods/tables-of-results/citing-zeff-and-its-methods.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "dates-and-text",
         "reading-and-formatting-dates",
-        include_str!("../methods/dates-and-text/reading-and-formatting-dates.md"),
+        zeff_registry::text_apart!(
+            "../methods/dates-and-text/reading-and-formatting-dates.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "dates-and-text",
         "date-arithmetic",
-        include_str!("../methods/dates-and-text/date-arithmetic.md"),
+        zeff_registry::text_apart!(
+            "../methods/dates-and-text/date-arithmetic.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "dates-and-text",
         "working-with-text",
-        include_str!("../methods/dates-and-text/working-with-text.md"),
+        zeff_registry::text_apart!(
+            "../methods/dates-and-text/working-with-text.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "data-management",
         "importing-data",
-        include_str!("../methods/data-management/importing-data.md"),
+        zeff_registry::text_apart!(
+            "../methods/data-management/importing-data.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "data-management",
         "keeping-rows-and-variables",
-        include_str!("../methods/data-management/keeping-rows-and-variables.md"),
+        zeff_registry::text_apart!(
+            "../methods/data-management/keeping-rows-and-variables.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "data-management",
         "new-variables",
-        include_str!("../methods/data-management/new-variables.md"),
+        zeff_registry::text_apart!(
+            "../methods/data-management/new-variables.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "data-management",
         "merging-and-appending",
-        include_str!("../methods/data-management/merging-and-appending.md"),
+        zeff_registry::text_apart!(
+            "../methods/data-management/merging-and-appending.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "data-management",
         "reshaping-long-and-wide",
-        include_str!("../methods/data-management/reshaping-long-and-wide.md"),
+        zeff_registry::text_apart!(
+            "../methods/data-management/reshaping-long-and-wide.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "data-management",
         "labels-and-recoding",
-        include_str!("../methods/data-management/labels-and-recoding.md"),
+        zeff_registry::text_apart!(
+            "../methods/data-management/labels-and-recoding.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "data-management",
         "missing-values",
-        include_str!("../methods/data-management/missing-values.md"),
+        zeff_registry::text_apart!(
+            "../methods/data-management/missing-values.md",
+            crate::methods::KEPT
+        ),
     ),
     (
         "data-management",
         "standardizing-and-winsorizing",
-        include_str!("../methods/data-management/standardizing-and-winsorizing.md"),
+        zeff_registry::text_apart!(
+            "../methods/data-management/standardizing-and-winsorizing.md",
+            crate::methods::KEPT
+        ),
     ),
 ];

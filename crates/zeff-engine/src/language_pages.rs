@@ -43,6 +43,10 @@ pub struct LanguagePage {
     pub functions: Vec<String>,
     /// The words of the language the page is found by, as `for` and `in`.
     pub words: Vec<String>,
+    /// Whether the engine has only what the list gives of the page, its name, summary,
+    /// functions and words: a build that keeps its texts apart and has not been given its
+    /// help file yet (`crate::texts_apart`). The other parts are then empty.
+    pub waiting: bool,
 }
 
 /// What is wrong with the pages of the language; each fails `cargo test`.
@@ -128,6 +132,40 @@ const PARTS: [&str; 7] = [
     "Functions",
     "Words",
 ];
+
+/// The parts of a page that a build for the browser keeps, as `zeff_registry::text_apart!`
+/// takes them: what the list of pages gives of each, and what a page is found by.
+pub const KEPT: &[&[u8]] = &[b"\n## Summary\n", b"\n## Functions\n", b"\n## Words\n"];
+
+/// A page of which the engine has only what the list gives: `held` is the page's name, its
+/// Summary, and the functions and words it is found by.
+pub fn listed_alone(slug: &str, held: &str) -> Result<LanguagePage, LanguageError> {
+    let malformed = |problem: &str| LanguageError::Malformed {
+        slug: slug.to_string(),
+        problem: problem.to_string(),
+    };
+    let name = crate::texts_apart::name_of(held)
+        .ok_or_else(|| malformed("the first line must be `# ` and the page's name"))?;
+    let summary = crate::texts_apart::paragraph_under(held, "Summary")
+        .ok_or_else(|| malformed("the part `## Summary` is missing"))?;
+    Ok(LanguagePage {
+        slug: slug.to_string(),
+        name: name.to_string(),
+        summary,
+        about: Vec::new(),
+        example: Example {
+            caption: None,
+            code: Vec::new(),
+            output: Vec::new(),
+        },
+        rules: Vec::new(),
+        counterparts: Vec::new(),
+        counterparts_note: Vec::new(),
+        functions: crate::texts_apart::listed_under(held, "Functions"),
+        words: crate::texts_apart::listed_under(held, "Words"),
+        waiting: true,
+    })
+}
 
 /// A page from its Markdown: `# Name`, then the parts of [`PARTS`] in that order, each under
 /// `## `. The example is a run of `> ` statements followed by what they printed; the rules are
@@ -309,6 +347,7 @@ pub fn parse(slug: &str, text: &str) -> Result<LanguagePage, LanguageError> {
         counterparts_note: paragraphs(&rest),
         functions,
         words,
+        waiting: false,
     })
 }
 
@@ -331,7 +370,12 @@ pub fn index() -> Result<Vec<LanguagePage>, Vec<LanguageError>> {
     let mut pages: Vec<LanguagePage> = Vec::new();
     for slug in &order {
         match PAGES.iter().find(|(s, _)| s == slug) {
-            Some((_, text)) => match parse(slug, text) {
+            // The whole page, or what a build that keeps its texts apart has of it until
+            // its help file is given.
+            Some((_, text)) => match match crate::texts_apart::whole(text) {
+                Some(whole) => parse(slug, whole),
+                None => listed_alone(slug, crate::texts_apart::held(text)),
+            } {
                 Ok(page) => pages.push(page),
                 Err(error) => errors.push(error),
             },
@@ -466,6 +510,11 @@ pub fn render_index(pages: &[LanguagePage]) -> String {
 pub fn render(page: &LanguagePage, registry: &Registry) -> String {
     let mut out = format!("{}: the language\n", page.name);
     out.push_str(&wrapped(&page.summary, "    "));
+    if page.waiting {
+        out.push_str("\nTHE REST OF THIS PAGE\n");
+        out.push_str(&wrapped(zeff_registry::REST_APART, "    "));
+        return out;
+    }
     out.push_str("\nWHAT IT IS\n");
     for (at, paragraph) in page.about.iter().enumerate() {
         if at > 0 {
@@ -580,8 +629,15 @@ pub fn json(page: &LanguagePage, registry: &Registry) -> String {
             )
         })
         .collect();
+    // A page of which the engine has only what its index lists says so, in the words a
+    // function's page says it with; a whole page has no such member, as before.
+    let waiting = if page.waiting {
+        format!(", \"waiting\": {}", json_string(zeff_registry::REST_APART))
+    } else {
+        String::new()
+    };
     format!(
-        "{{\"name\": {}, \"slug\": {}, \"summary\": {}, \"about\": [{}], \"example\": {{\"code\": [{}], \"output\": [{}]}}, \"rules\": [{}], \"counterparts\": [{}], \"counterparts_note\": [{}], \"functions\": [{}], \"words\": [{}], \"text\": {}}}",
+        "{{\"name\": {}, \"slug\": {}, \"summary\": {}, \"about\": [{}], \"example\": {{\"code\": [{}], \"output\": [{}]}}, \"rules\": [{}], \"counterparts\": [{}], \"counterparts_note\": [{}], \"functions\": [{}], \"words\": [{}], \"text\": {}{waiting}}}",
         json_string(&page.name),
         json_string(&page.slug),
         json_string(&page.summary),

@@ -6,69 +6,132 @@
 /// file without `.md` and the page's name.
 pub const ORDER: &str = include_str!("../language_pages/order.txt");
 
-/// Each page: the name of its file without `.md`, and its text.
+/// Each page: the name of its file without `.md`, and its text. A build for the browser keeps
+/// of the text its name, its Summary, and the functions and words it is found by, and the mark
+/// of the whole, which travels in the help file (`crate::texts_apart`; open decision #481,
+/// point 2).
 pub const PAGES: &[(&str, &str)] = &[
     (
         "values-and-types",
-        include_str!("../language_pages/values-and-types.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/values-and-types.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "missing-values",
-        include_str!("../language_pages/missing-values.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/missing-values.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "names-and-let",
-        include_str!("../language_pages/names-and-let.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/names-and-let.md",
+            crate::language_pages::KEPT
+        ),
     ),
-    ("operators", include_str!("../language_pages/operators.md")),
+    (
+        "operators",
+        zeff_registry::text_apart!(
+            "../language_pages/operators.md",
+            crate::language_pages::KEPT
+        ),
+    ),
     (
         "text-and-dates",
-        include_str!("../language_pages/text-and-dates.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/text-and-dates.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "lists-records-and-mappings",
-        include_str!("../language_pages/lists-records-and-mappings.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/lists-records-and-mappings.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "frames-and-variables",
-        include_str!("../language_pages/frames-and-variables.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/frames-and-variables.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "categories-and-labels",
-        include_str!("../language_pages/categories-and-labels.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/categories-and-labels.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "if-else-and-case",
-        include_str!("../language_pages/if-else-and-case.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/if-else-and-case.md",
+            crate::language_pages::KEPT
+        ),
     ),
-    ("for-loops", include_str!("../language_pages/for-loops.md")),
+    (
+        "for-loops",
+        zeff_registry::text_apart!(
+            "../language_pages/for-loops.md",
+            crate::language_pages::KEPT
+        ),
+    ),
     (
         "functions-with-fn",
-        include_str!("../language_pages/functions-with-fn.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/functions-with-fn.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "map-filter-and-reduce",
-        include_str!("../language_pages/map-filter-and-reduce.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/map-filter-and-reduce.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "errors-and-attempt",
-        include_str!("../language_pages/errors-and-attempt.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/errors-and-attempt.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "repeating-to-convergence",
-        include_str!("../language_pages/repeating-to-convergence.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/repeating-to-convergence.md",
+            crate::language_pages::KEPT
+        ),
     ),
-    ("formulas", include_str!("../language_pages/formulas.md")),
+    (
+        "formulas",
+        zeff_registry::text_apart!("../language_pages/formulas.md", crate::language_pages::KEPT),
+    ),
     (
         "the-grammar-of-plots",
-        include_str!("../language_pages/the-grammar-of-plots.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/the-grammar-of-plots.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "comments-and-sections",
-        include_str!("../language_pages/comments-and-sections.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/comments-and-sections.md",
+            crate::language_pages::KEPT
+        ),
     ),
     (
         "projects-scripts-and-seeds",
-        include_str!("../language_pages/projects-scripts-and-seeds.md"),
+        zeff_registry::text_apart!(
+            "../language_pages/projects-scripts-and-seeds.md",
+            crate::language_pages::KEPT
+        ),
     ),
 ];
