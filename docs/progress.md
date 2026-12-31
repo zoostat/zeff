@@ -149,3 +149,15 @@ Step 4b (#299): completion after a dot offers a name bound further down the meth
 **For the owner.** Question 9 stands (the patch 0.11.1 would carry steps 7a, 7c, 7d and 7e). #485 is yours to change.
 
 **Next.** Step 9, `[engine]` (model 1 · high): the SAS reader, `.sas7bdat` and `.xpt`.
+
+## 1 January 2027, release 0.12.0, step 9a: SAS data files in the kernel
+
+**Done.** Step 9 is split in four (9a to 9d, `docs/decisions.md`). 9a: `zeff_columns::sas_read` reads a `.sas7bdat` into a table: files of 32 and of 64 bits, either order of bytes, rows plain or packed by either of SAS's two packings, names, labels, formats, numbers kept in fewer than eight bytes, dates, times, moments and periods by the names of their formats, and the special missing values `._` and `.A` to `.Z` as `NA` with those met kept in `missing_codes`. It is not yet behind `import`; that is 9c. Sixteen files laid out by a script agree with their descriptions in 5,703 comparisons and with `haven` 2.5.5 in 5,383, but for seven departures each named in the test; the one file here that SAS itself wrote (`iris`, shipped by `haven` under MIT, with its source note) reads as 150 rows of 5. The SPSS fuzz run of step 8c is read at the next entry.
+
+**Green.** The routine: 10 parts in 19.4 minutes beside a fuzz run, 4,522 tests passed, 20 ignored, 514 programs. The reader is not yet reached from `import`, so the browser's engine file is measured at 9c. Two hundred and sixty-seven planted faults: 266 caught after eighteen new tests and two rules tightened (a row that begins as the subheader of counts does was lost; a row could be said longer than a page has room for), one changes nothing. The two properties held at 76,800 cases each.
+
+**Open.** 7b: the nightly run of 1 January is still to be read. A file SAS wrote with packed rows there is none on this machine; the packings rest on built files that `haven` unpacks alike.
+
+**For the owner.** Question 9 stands (the patch 0.11.1 would carry steps 7a, 7c, 7d and 7e). #485 is yours to change. If you have a `.sas7bdat` of your own written with `COMPRESS=YES` or `COMPRESS=BINARY`, it would be a welcome third witness at step 9c.
+
+**Next.** Step 9b, `[engine]` (model 1 · high): SAS transport files, `.xpt`.

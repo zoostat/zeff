@@ -1,0 +1,9398 @@
+{
+ "reference": {
+  "software": "Python struct module (standard library), each SAS data file built byte by byte from what is known of the format",
+  "python": "3.14.8",
+  "note": "numbers with 17 significant digits; dates in days, times in milliseconds and periods in counts since 1970; spans of time in seconds; no SAS wrote or read a file"
+ },
+ "files": {
+  "built.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "none",
+   "encoding": "windows-1252",
+   "table": "BUILT",
+   "label": "A table built by hand",
+   "rows": 12,
+   "names": [
+    "ID",
+    "X",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "BEST",
+    "MONEY",
+    "SHARE",
+    "BORN",
+    "SEEN",
+    "YMD",
+    "ISO",
+    "JUL",
+    "WORDS",
+    "MONTH",
+    "QUARTER",
+    "STAMP",
+    "ISOSTAMP",
+    "SPAN",
+    "CLOCK",
+    "NAME",
+    "CITY",
+    "FLAG",
+    "EMPTY",
+    "MISS",
+    "NOTE"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "Identifier",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    "X": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "A measure",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3",
+      "0.10000000000000001",
+      "0.33333333333333331",
+      "4.9406564584124654e-324",
+      "1.7976931348623157e+308",
+      "-123456.789",
+      "2.5"
+     ]
+    },
+    "W3": {
+     "type": "Int",
+     "format": "",
+     "label": "Three bytes",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "1",
+      "2",
+      "100",
+      "8192",
+      "-5",
+      null,
+      "7",
+      "4096",
+      "3",
+      "255",
+      "1024"
+     ]
+    },
+    "W4": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1048576",
+      "-7",
+      "0.5",
+      "1.25",
+      null,
+      "3",
+      "268435456",
+      "123456",
+      "-0.375",
+      "9.9999945771483631e-301",
+      "6",
+      "0"
+     ]
+    },
+    "W5": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "536870912",
+      "-1",
+      "0",
+      null,
+      "12345678",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "-268435456"
+     ]
+    },
+    "W6": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.099999999999454303",
+      "-0.099999999999454303",
+      "9.9999999999027793e+99",
+      null,
+      "2",
+      "3.5",
+      "0.33333333333212067",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "W7": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "17592186044416",
+      "-17592186044416",
+      "0",
+      "1",
+      null,
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+     ]
+    },
+    "BEST": {
+     "type": "Float",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.25",
+      "1",
+      "2",
+      null,
+      "-1.75",
+      "1e-10",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "MONEY": {
+     "type": "Float",
+     "format": "COMMA12.2",
+     "label": "Money",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1234.5",
+      "-0.01",
+      null,
+      "1000000",
+      "0",
+      "99.989999999999995",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "SHARE": {
+     "type": "Float",
+     "format": "PERCENT8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.125",
+      "1",
+      "0",
+      null,
+      "-0.5",
+      "0.999",
+      "0.10000000000000001",
+      "0.20000000000000001",
+      "0.29999999999999999",
+      "0.40000000000000002",
+      "0.5",
+      "0.59999999999999998"
+     ]
+    },
+    "BORN": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "Day of birth",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593"
+     ]
+    },
+    "SEEN": {
+     "type": "Date",
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819"
+     ]
+    },
+    "YMD": {
+     "type": "Date",
+     "format": "YYMMDD10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653"
+     ]
+    },
+    "ISO": {
+     "type": "Date",
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654"
+     ]
+    },
+    "JUL": {
+     "type": "Date",
+     "format": "JULIAN7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3287",
+      "-141427",
+      "2932895",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null
+     ]
+    },
+    "WORDS": {
+     "type": "Date",
+     "format": "WORDDATE18.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287"
+     ]
+    },
+    "MONTH": {
+     "type": "Period:month",
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684",
+      "-120",
+      "-121",
+      null,
+      "-119",
+      "360",
+      "0",
+      "-1",
+      "683",
+      "-4438",
+      "5161",
+      "-118"
+     ]
+    },
+    "QUARTER": {
+     "type": "Period:quarter",
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "228",
+      "-40",
+      "-41",
+      null,
+      "-39",
+      "120",
+      "0",
+      "-1",
+      "227",
+      "-1478",
+      "1721",
+      "-38"
+     ]
+    },
+    "STAMP": {
+     "type": "DateTime",
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1798765323000",
+      "-315619200000",
+      "-315619201000",
+      null,
+      "-315532799500",
+      "684380800250",
+      "-12219292800000",
+      "1798761600125",
+      "-315619141000",
+      "-315619140000",
+      "-315615600250",
+      "-315705600000"
+     ]
+    },
+    "ISOSTAMP": {
+     "type": "DateTime",
+     "format": "E8601DT23.3",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684380800123",
+      "-315619199999",
+      "-315619200500",
+      null,
+      "-315619198500",
+      "1798761600654",
+      "-315619199750",
+      "-315532800001",
+      "-315619198999",
+      "-315619201001",
+      "-315606854322",
+      "684380800000"
+     ]
+    },
+    "SPAN": {
+     "type": "Duration",
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7"
+     ]
+    },
+    "CLOCK": {
+     "type": "Duration",
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7",
+      "0",
+      "3600",
+      null,
+      "86399"
+     ]
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$12.",
+     "label": "A name",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Ann",
+      "Bea",
+      "",
+      "a long name",
+      "x",
+      "Zoe",
+      "  indented",
+      "two  blanks",
+      "UPPER",
+      "lower",
+      "12",
+      "a.b,c;d"
+     ]
+    },
+    "CITY": {
+     "type": "Str",
+     "format": "",
+     "label": "Une ville: où?",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Orléans",
+      "Zürich",
+      "São Paulo",
+      "",
+      "Malmö",
+      "A Coruña",
+      "Besançon",
+      "Tromsø",
+      "Kraków",
+      "Ålesund",
+      "Århus",
+      "Genève"
+     ]
+    },
+    "FLAG": {
+     "type": "Str",
+     "format": "$CHAR1.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Y",
+      "N",
+      "",
+      "Y",
+      "N",
+      "",
+      "",
+      "Y",
+      "Y",
+      "N",
+      "N",
+      "Y"
+     ]
+    },
+    "EMPTY": {
+     "type": "Str",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    "MISS": {
+     "type": "Int",
+     "format": "",
+     "label": "With the missing values SAS has",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4",
+      null
+     ]
+    },
+    "NOTE": {
+     "type": "Str",
+     "format": "$40.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "The first note.",
+      "",
+      "A note that fills all forty characters..",
+      "@@",
+      "",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "The last note."
+     ]
+    }
+   }
+  },
+  "built_64.sas7bdat": {
+   "bits": 64,
+   "first_byte": "least",
+   "packing": "none",
+   "encoding": "windows-1252",
+   "table": "BUILT",
+   "label": "A table built by hand",
+   "rows": 12,
+   "names": [
+    "ID",
+    "X",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "BEST",
+    "MONEY",
+    "SHARE",
+    "BORN",
+    "SEEN",
+    "YMD",
+    "ISO",
+    "JUL",
+    "WORDS",
+    "MONTH",
+    "QUARTER",
+    "STAMP",
+    "ISOSTAMP",
+    "SPAN",
+    "CLOCK",
+    "NAME",
+    "CITY",
+    "FLAG",
+    "EMPTY",
+    "MISS",
+    "NOTE"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "Identifier",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    "X": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "A measure",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3",
+      "0.10000000000000001",
+      "0.33333333333333331",
+      "4.9406564584124654e-324",
+      "1.7976931348623157e+308",
+      "-123456.789",
+      "2.5"
+     ]
+    },
+    "W3": {
+     "type": "Int",
+     "format": "",
+     "label": "Three bytes",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "1",
+      "2",
+      "100",
+      "8192",
+      "-5",
+      null,
+      "7",
+      "4096",
+      "3",
+      "255",
+      "1024"
+     ]
+    },
+    "W4": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1048576",
+      "-7",
+      "0.5",
+      "1.25",
+      null,
+      "3",
+      "268435456",
+      "123456",
+      "-0.375",
+      "9.9999945771483631e-301",
+      "6",
+      "0"
+     ]
+    },
+    "W5": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "536870912",
+      "-1",
+      "0",
+      null,
+      "12345678",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "-268435456"
+     ]
+    },
+    "W6": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.099999999999454303",
+      "-0.099999999999454303",
+      "9.9999999999027793e+99",
+      null,
+      "2",
+      "3.5",
+      "0.33333333333212067",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "W7": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "17592186044416",
+      "-17592186044416",
+      "0",
+      "1",
+      null,
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+     ]
+    },
+    "BEST": {
+     "type": "Float",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.25",
+      "1",
+      "2",
+      null,
+      "-1.75",
+      "1e-10",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "MONEY": {
+     "type": "Float",
+     "format": "COMMA12.2",
+     "label": "Money",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1234.5",
+      "-0.01",
+      null,
+      "1000000",
+      "0",
+      "99.989999999999995",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "SHARE": {
+     "type": "Float",
+     "format": "PERCENT8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.125",
+      "1",
+      "0",
+      null,
+      "-0.5",
+      "0.999",
+      "0.10000000000000001",
+      "0.20000000000000001",
+      "0.29999999999999999",
+      "0.40000000000000002",
+      "0.5",
+      "0.59999999999999998"
+     ]
+    },
+    "BORN": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "Day of birth",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593"
+     ]
+    },
+    "SEEN": {
+     "type": "Date",
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819"
+     ]
+    },
+    "YMD": {
+     "type": "Date",
+     "format": "YYMMDD10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653"
+     ]
+    },
+    "ISO": {
+     "type": "Date",
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654"
+     ]
+    },
+    "JUL": {
+     "type": "Date",
+     "format": "JULIAN7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3287",
+      "-141427",
+      "2932895",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null
+     ]
+    },
+    "WORDS": {
+     "type": "Date",
+     "format": "WORDDATE18.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287"
+     ]
+    },
+    "MONTH": {
+     "type": "Period:month",
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684",
+      "-120",
+      "-121",
+      null,
+      "-119",
+      "360",
+      "0",
+      "-1",
+      "683",
+      "-4438",
+      "5161",
+      "-118"
+     ]
+    },
+    "QUARTER": {
+     "type": "Period:quarter",
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "228",
+      "-40",
+      "-41",
+      null,
+      "-39",
+      "120",
+      "0",
+      "-1",
+      "227",
+      "-1478",
+      "1721",
+      "-38"
+     ]
+    },
+    "STAMP": {
+     "type": "DateTime",
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1798765323000",
+      "-315619200000",
+      "-315619201000",
+      null,
+      "-315532799500",
+      "684380800250",
+      "-12219292800000",
+      "1798761600125",
+      "-315619141000",
+      "-315619140000",
+      "-315615600250",
+      "-315705600000"
+     ]
+    },
+    "ISOSTAMP": {
+     "type": "DateTime",
+     "format": "E8601DT23.3",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684380800123",
+      "-315619199999",
+      "-315619200500",
+      null,
+      "-315619198500",
+      "1798761600654",
+      "-315619199750",
+      "-315532800001",
+      "-315619198999",
+      "-315619201001",
+      "-315606854322",
+      "684380800000"
+     ]
+    },
+    "SPAN": {
+     "type": "Duration",
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7"
+     ]
+    },
+    "CLOCK": {
+     "type": "Duration",
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7",
+      "0",
+      "3600",
+      null,
+      "86399"
+     ]
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$12.",
+     "label": "A name",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Ann",
+      "Bea",
+      "",
+      "a long name",
+      "x",
+      "Zoe",
+      "  indented",
+      "two  blanks",
+      "UPPER",
+      "lower",
+      "12",
+      "a.b,c;d"
+     ]
+    },
+    "CITY": {
+     "type": "Str",
+     "format": "",
+     "label": "Une ville: où?",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Orléans",
+      "Zürich",
+      "São Paulo",
+      "",
+      "Malmö",
+      "A Coruña",
+      "Besançon",
+      "Tromsø",
+      "Kraków",
+      "Ålesund",
+      "Århus",
+      "Genève"
+     ]
+    },
+    "FLAG": {
+     "type": "Str",
+     "format": "$CHAR1.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Y",
+      "N",
+      "",
+      "Y",
+      "N",
+      "",
+      "",
+      "Y",
+      "Y",
+      "N",
+      "N",
+      "Y"
+     ]
+    },
+    "EMPTY": {
+     "type": "Str",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    "MISS": {
+     "type": "Int",
+     "format": "",
+     "label": "With the missing values SAS has",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4",
+      null
+     ]
+    },
+    "NOTE": {
+     "type": "Str",
+     "format": "$40.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "The first note.",
+      "",
+      "A note that fills all forty characters..",
+      "@@",
+      "",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "The last note."
+     ]
+    }
+   }
+  },
+  "built_big.sas7bdat": {
+   "bits": 32,
+   "first_byte": "most",
+   "packing": "none",
+   "encoding": "windows-1252",
+   "table": "BUILT",
+   "label": "A table built by hand",
+   "rows": 12,
+   "names": [
+    "ID",
+    "X",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "BEST",
+    "MONEY",
+    "SHARE",
+    "BORN",
+    "SEEN",
+    "YMD",
+    "ISO",
+    "JUL",
+    "WORDS",
+    "MONTH",
+    "QUARTER",
+    "STAMP",
+    "ISOSTAMP",
+    "SPAN",
+    "CLOCK",
+    "NAME",
+    "CITY",
+    "FLAG",
+    "EMPTY",
+    "MISS",
+    "NOTE"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "Identifier",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    "X": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "A measure",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3",
+      "0.10000000000000001",
+      "0.33333333333333331",
+      "4.9406564584124654e-324",
+      "1.7976931348623157e+308",
+      "-123456.789",
+      "2.5"
+     ]
+    },
+    "W3": {
+     "type": "Int",
+     "format": "",
+     "label": "Three bytes",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "1",
+      "2",
+      "100",
+      "8192",
+      "-5",
+      null,
+      "7",
+      "4096",
+      "3",
+      "255",
+      "1024"
+     ]
+    },
+    "W4": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1048576",
+      "-7",
+      "0.5",
+      "1.25",
+      null,
+      "3",
+      "268435456",
+      "123456",
+      "-0.375",
+      "9.9999945771483631e-301",
+      "6",
+      "0"
+     ]
+    },
+    "W5": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "536870912",
+      "-1",
+      "0",
+      null,
+      "12345678",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "-268435456"
+     ]
+    },
+    "W6": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.099999999999454303",
+      "-0.099999999999454303",
+      "9.9999999999027793e+99",
+      null,
+      "2",
+      "3.5",
+      "0.33333333333212067",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "W7": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "17592186044416",
+      "-17592186044416",
+      "0",
+      "1",
+      null,
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+     ]
+    },
+    "BEST": {
+     "type": "Float",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.25",
+      "1",
+      "2",
+      null,
+      "-1.75",
+      "1e-10",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "MONEY": {
+     "type": "Float",
+     "format": "COMMA12.2",
+     "label": "Money",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1234.5",
+      "-0.01",
+      null,
+      "1000000",
+      "0",
+      "99.989999999999995",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "SHARE": {
+     "type": "Float",
+     "format": "PERCENT8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.125",
+      "1",
+      "0",
+      null,
+      "-0.5",
+      "0.999",
+      "0.10000000000000001",
+      "0.20000000000000001",
+      "0.29999999999999999",
+      "0.40000000000000002",
+      "0.5",
+      "0.59999999999999998"
+     ]
+    },
+    "BORN": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "Day of birth",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593"
+     ]
+    },
+    "SEEN": {
+     "type": "Date",
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819"
+     ]
+    },
+    "YMD": {
+     "type": "Date",
+     "format": "YYMMDD10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653"
+     ]
+    },
+    "ISO": {
+     "type": "Date",
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654"
+     ]
+    },
+    "JUL": {
+     "type": "Date",
+     "format": "JULIAN7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3287",
+      "-141427",
+      "2932895",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null
+     ]
+    },
+    "WORDS": {
+     "type": "Date",
+     "format": "WORDDATE18.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287"
+     ]
+    },
+    "MONTH": {
+     "type": "Period:month",
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684",
+      "-120",
+      "-121",
+      null,
+      "-119",
+      "360",
+      "0",
+      "-1",
+      "683",
+      "-4438",
+      "5161",
+      "-118"
+     ]
+    },
+    "QUARTER": {
+     "type": "Period:quarter",
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "228",
+      "-40",
+      "-41",
+      null,
+      "-39",
+      "120",
+      "0",
+      "-1",
+      "227",
+      "-1478",
+      "1721",
+      "-38"
+     ]
+    },
+    "STAMP": {
+     "type": "DateTime",
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1798765323000",
+      "-315619200000",
+      "-315619201000",
+      null,
+      "-315532799500",
+      "684380800250",
+      "-12219292800000",
+      "1798761600125",
+      "-315619141000",
+      "-315619140000",
+      "-315615600250",
+      "-315705600000"
+     ]
+    },
+    "ISOSTAMP": {
+     "type": "DateTime",
+     "format": "E8601DT23.3",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684380800123",
+      "-315619199999",
+      "-315619200500",
+      null,
+      "-315619198500",
+      "1798761600654",
+      "-315619199750",
+      "-315532800001",
+      "-315619198999",
+      "-315619201001",
+      "-315606854322",
+      "684380800000"
+     ]
+    },
+    "SPAN": {
+     "type": "Duration",
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7"
+     ]
+    },
+    "CLOCK": {
+     "type": "Duration",
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7",
+      "0",
+      "3600",
+      null,
+      "86399"
+     ]
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$12.",
+     "label": "A name",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Ann",
+      "Bea",
+      "",
+      "a long name",
+      "x",
+      "Zoe",
+      "  indented",
+      "two  blanks",
+      "UPPER",
+      "lower",
+      "12",
+      "a.b,c;d"
+     ]
+    },
+    "CITY": {
+     "type": "Str",
+     "format": "",
+     "label": "Une ville: où?",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Orléans",
+      "Zürich",
+      "São Paulo",
+      "",
+      "Malmö",
+      "A Coruña",
+      "Besançon",
+      "Tromsø",
+      "Kraków",
+      "Ålesund",
+      "Århus",
+      "Genève"
+     ]
+    },
+    "FLAG": {
+     "type": "Str",
+     "format": "$CHAR1.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Y",
+      "N",
+      "",
+      "Y",
+      "N",
+      "",
+      "",
+      "Y",
+      "Y",
+      "N",
+      "N",
+      "Y"
+     ]
+    },
+    "EMPTY": {
+     "type": "Str",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    "MISS": {
+     "type": "Int",
+     "format": "",
+     "label": "With the missing values SAS has",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4",
+      null
+     ]
+    },
+    "NOTE": {
+     "type": "Str",
+     "format": "$40.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "The first note.",
+      "",
+      "A note that fills all forty characters..",
+      "@@",
+      "",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "The last note."
+     ]
+    }
+   }
+  },
+  "built_big64.sas7bdat": {
+   "bits": 64,
+   "first_byte": "most",
+   "packing": "none",
+   "encoding": "windows-1252",
+   "table": "BUILT",
+   "label": "A table built by hand",
+   "rows": 12,
+   "names": [
+    "ID",
+    "X",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "BEST",
+    "MONEY",
+    "SHARE",
+    "BORN",
+    "SEEN",
+    "YMD",
+    "ISO",
+    "JUL",
+    "WORDS",
+    "MONTH",
+    "QUARTER",
+    "STAMP",
+    "ISOSTAMP",
+    "SPAN",
+    "CLOCK",
+    "NAME",
+    "CITY",
+    "FLAG",
+    "EMPTY",
+    "MISS",
+    "NOTE"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "Identifier",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    "X": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "A measure",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3",
+      "0.10000000000000001",
+      "0.33333333333333331",
+      "4.9406564584124654e-324",
+      "1.7976931348623157e+308",
+      "-123456.789",
+      "2.5"
+     ]
+    },
+    "W3": {
+     "type": "Int",
+     "format": "",
+     "label": "Three bytes",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "1",
+      "2",
+      "100",
+      "8192",
+      "-5",
+      null,
+      "7",
+      "4096",
+      "3",
+      "255",
+      "1024"
+     ]
+    },
+    "W4": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1048576",
+      "-7",
+      "0.5",
+      "1.25",
+      null,
+      "3",
+      "268435456",
+      "123456",
+      "-0.375",
+      "9.9999945771483631e-301",
+      "6",
+      "0"
+     ]
+    },
+    "W5": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "536870912",
+      "-1",
+      "0",
+      null,
+      "12345678",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "-268435456"
+     ]
+    },
+    "W6": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.099999999999454303",
+      "-0.099999999999454303",
+      "9.9999999999027793e+99",
+      null,
+      "2",
+      "3.5",
+      "0.33333333333212067",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "W7": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "17592186044416",
+      "-17592186044416",
+      "0",
+      "1",
+      null,
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+     ]
+    },
+    "BEST": {
+     "type": "Float",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.25",
+      "1",
+      "2",
+      null,
+      "-1.75",
+      "1e-10",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "MONEY": {
+     "type": "Float",
+     "format": "COMMA12.2",
+     "label": "Money",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1234.5",
+      "-0.01",
+      null,
+      "1000000",
+      "0",
+      "99.989999999999995",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "SHARE": {
+     "type": "Float",
+     "format": "PERCENT8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.125",
+      "1",
+      "0",
+      null,
+      "-0.5",
+      "0.999",
+      "0.10000000000000001",
+      "0.20000000000000001",
+      "0.29999999999999999",
+      "0.40000000000000002",
+      "0.5",
+      "0.59999999999999998"
+     ]
+    },
+    "BORN": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "Day of birth",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593"
+     ]
+    },
+    "SEEN": {
+     "type": "Date",
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819"
+     ]
+    },
+    "YMD": {
+     "type": "Date",
+     "format": "YYMMDD10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653"
+     ]
+    },
+    "ISO": {
+     "type": "Date",
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654"
+     ]
+    },
+    "JUL": {
+     "type": "Date",
+     "format": "JULIAN7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3287",
+      "-141427",
+      "2932895",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null
+     ]
+    },
+    "WORDS": {
+     "type": "Date",
+     "format": "WORDDATE18.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287"
+     ]
+    },
+    "MONTH": {
+     "type": "Period:month",
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684",
+      "-120",
+      "-121",
+      null,
+      "-119",
+      "360",
+      "0",
+      "-1",
+      "683",
+      "-4438",
+      "5161",
+      "-118"
+     ]
+    },
+    "QUARTER": {
+     "type": "Period:quarter",
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "228",
+      "-40",
+      "-41",
+      null,
+      "-39",
+      "120",
+      "0",
+      "-1",
+      "227",
+      "-1478",
+      "1721",
+      "-38"
+     ]
+    },
+    "STAMP": {
+     "type": "DateTime",
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1798765323000",
+      "-315619200000",
+      "-315619201000",
+      null,
+      "-315532799500",
+      "684380800250",
+      "-12219292800000",
+      "1798761600125",
+      "-315619141000",
+      "-315619140000",
+      "-315615600250",
+      "-315705600000"
+     ]
+    },
+    "ISOSTAMP": {
+     "type": "DateTime",
+     "format": "E8601DT23.3",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684380800123",
+      "-315619199999",
+      "-315619200500",
+      null,
+      "-315619198500",
+      "1798761600654",
+      "-315619199750",
+      "-315532800001",
+      "-315619198999",
+      "-315619201001",
+      "-315606854322",
+      "684380800000"
+     ]
+    },
+    "SPAN": {
+     "type": "Duration",
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7"
+     ]
+    },
+    "CLOCK": {
+     "type": "Duration",
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7",
+      "0",
+      "3600",
+      null,
+      "86399"
+     ]
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$12.",
+     "label": "A name",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Ann",
+      "Bea",
+      "",
+      "a long name",
+      "x",
+      "Zoe",
+      "  indented",
+      "two  blanks",
+      "UPPER",
+      "lower",
+      "12",
+      "a.b,c;d"
+     ]
+    },
+    "CITY": {
+     "type": "Str",
+     "format": "",
+     "label": "Une ville: où?",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Orléans",
+      "Zürich",
+      "São Paulo",
+      "",
+      "Malmö",
+      "A Coruña",
+      "Besançon",
+      "Tromsø",
+      "Kraków",
+      "Ålesund",
+      "Århus",
+      "Genève"
+     ]
+    },
+    "FLAG": {
+     "type": "Str",
+     "format": "$CHAR1.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Y",
+      "N",
+      "",
+      "Y",
+      "N",
+      "",
+      "",
+      "Y",
+      "Y",
+      "N",
+      "N",
+      "Y"
+     ]
+    },
+    "EMPTY": {
+     "type": "Str",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    "MISS": {
+     "type": "Int",
+     "format": "",
+     "label": "With the missing values SAS has",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4",
+      null
+     ]
+    },
+    "NOTE": {
+     "type": "Str",
+     "format": "$40.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "The first note.",
+      "",
+      "A note that fills all forty characters..",
+      "@@",
+      "",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "The last note."
+     ]
+    }
+   }
+  },
+  "built_rle.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "run length",
+   "encoding": "windows-1252",
+   "table": "BUILT",
+   "label": "A table built by hand",
+   "rows": 12,
+   "names": [
+    "ID",
+    "X",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "BEST",
+    "MONEY",
+    "SHARE",
+    "BORN",
+    "SEEN",
+    "YMD",
+    "ISO",
+    "JUL",
+    "WORDS",
+    "MONTH",
+    "QUARTER",
+    "STAMP",
+    "ISOSTAMP",
+    "SPAN",
+    "CLOCK",
+    "NAME",
+    "CITY",
+    "FLAG",
+    "EMPTY",
+    "MISS",
+    "NOTE"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "Identifier",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    "X": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "A measure",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3",
+      "0.10000000000000001",
+      "0.33333333333333331",
+      "4.9406564584124654e-324",
+      "1.7976931348623157e+308",
+      "-123456.789",
+      "2.5"
+     ]
+    },
+    "W3": {
+     "type": "Int",
+     "format": "",
+     "label": "Three bytes",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "1",
+      "2",
+      "100",
+      "8192",
+      "-5",
+      null,
+      "7",
+      "4096",
+      "3",
+      "255",
+      "1024"
+     ]
+    },
+    "W4": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1048576",
+      "-7",
+      "0.5",
+      "1.25",
+      null,
+      "3",
+      "268435456",
+      "123456",
+      "-0.375",
+      "9.9999945771483631e-301",
+      "6",
+      "0"
+     ]
+    },
+    "W5": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "536870912",
+      "-1",
+      "0",
+      null,
+      "12345678",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "-268435456"
+     ]
+    },
+    "W6": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.099999999999454303",
+      "-0.099999999999454303",
+      "9.9999999999027793e+99",
+      null,
+      "2",
+      "3.5",
+      "0.33333333333212067",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "W7": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "17592186044416",
+      "-17592186044416",
+      "0",
+      "1",
+      null,
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+     ]
+    },
+    "BEST": {
+     "type": "Float",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.25",
+      "1",
+      "2",
+      null,
+      "-1.75",
+      "1e-10",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "MONEY": {
+     "type": "Float",
+     "format": "COMMA12.2",
+     "label": "Money",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1234.5",
+      "-0.01",
+      null,
+      "1000000",
+      "0",
+      "99.989999999999995",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "SHARE": {
+     "type": "Float",
+     "format": "PERCENT8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.125",
+      "1",
+      "0",
+      null,
+      "-0.5",
+      "0.999",
+      "0.10000000000000001",
+      "0.20000000000000001",
+      "0.29999999999999999",
+      "0.40000000000000002",
+      "0.5",
+      "0.59999999999999998"
+     ]
+    },
+    "BORN": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "Day of birth",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593"
+     ]
+    },
+    "SEEN": {
+     "type": "Date",
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819"
+     ]
+    },
+    "YMD": {
+     "type": "Date",
+     "format": "YYMMDD10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653"
+     ]
+    },
+    "ISO": {
+     "type": "Date",
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654"
+     ]
+    },
+    "JUL": {
+     "type": "Date",
+     "format": "JULIAN7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3287",
+      "-141427",
+      "2932895",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null
+     ]
+    },
+    "WORDS": {
+     "type": "Date",
+     "format": "WORDDATE18.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287"
+     ]
+    },
+    "MONTH": {
+     "type": "Period:month",
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684",
+      "-120",
+      "-121",
+      null,
+      "-119",
+      "360",
+      "0",
+      "-1",
+      "683",
+      "-4438",
+      "5161",
+      "-118"
+     ]
+    },
+    "QUARTER": {
+     "type": "Period:quarter",
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "228",
+      "-40",
+      "-41",
+      null,
+      "-39",
+      "120",
+      "0",
+      "-1",
+      "227",
+      "-1478",
+      "1721",
+      "-38"
+     ]
+    },
+    "STAMP": {
+     "type": "DateTime",
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1798765323000",
+      "-315619200000",
+      "-315619201000",
+      null,
+      "-315532799500",
+      "684380800250",
+      "-12219292800000",
+      "1798761600125",
+      "-315619141000",
+      "-315619140000",
+      "-315615600250",
+      "-315705600000"
+     ]
+    },
+    "ISOSTAMP": {
+     "type": "DateTime",
+     "format": "E8601DT23.3",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684380800123",
+      "-315619199999",
+      "-315619200500",
+      null,
+      "-315619198500",
+      "1798761600654",
+      "-315619199750",
+      "-315532800001",
+      "-315619198999",
+      "-315619201001",
+      "-315606854322",
+      "684380800000"
+     ]
+    },
+    "SPAN": {
+     "type": "Duration",
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7"
+     ]
+    },
+    "CLOCK": {
+     "type": "Duration",
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7",
+      "0",
+      "3600",
+      null,
+      "86399"
+     ]
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$12.",
+     "label": "A name",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Ann",
+      "Bea",
+      "",
+      "a long name",
+      "x",
+      "Zoe",
+      "  indented",
+      "two  blanks",
+      "UPPER",
+      "lower",
+      "12",
+      "a.b,c;d"
+     ]
+    },
+    "CITY": {
+     "type": "Str",
+     "format": "",
+     "label": "Une ville: où?",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Orléans",
+      "Zürich",
+      "São Paulo",
+      "",
+      "Malmö",
+      "A Coruña",
+      "Besançon",
+      "Tromsø",
+      "Kraków",
+      "Ålesund",
+      "Århus",
+      "Genève"
+     ]
+    },
+    "FLAG": {
+     "type": "Str",
+     "format": "$CHAR1.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Y",
+      "N",
+      "",
+      "Y",
+      "N",
+      "",
+      "",
+      "Y",
+      "Y",
+      "N",
+      "N",
+      "Y"
+     ]
+    },
+    "EMPTY": {
+     "type": "Str",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    "MISS": {
+     "type": "Int",
+     "format": "",
+     "label": "With the missing values SAS has",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4",
+      null
+     ]
+    },
+    "NOTE": {
+     "type": "Str",
+     "format": "$40.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "The first note.",
+      "",
+      "A note that fills all forty characters..",
+      "@@",
+      "",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "The last note."
+     ]
+    }
+   }
+  },
+  "built_rdc.sas7bdat": {
+   "bits": 64,
+   "first_byte": "most",
+   "packing": "Ross",
+   "encoding": "windows-1252",
+   "table": "BUILT",
+   "label": "A table built by hand",
+   "rows": 12,
+   "names": [
+    "ID",
+    "X",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "BEST",
+    "MONEY",
+    "SHARE",
+    "BORN",
+    "SEEN",
+    "YMD",
+    "ISO",
+    "JUL",
+    "WORDS",
+    "MONTH",
+    "QUARTER",
+    "STAMP",
+    "ISOSTAMP",
+    "SPAN",
+    "CLOCK",
+    "NAME",
+    "CITY",
+    "FLAG",
+    "EMPTY",
+    "MISS",
+    "NOTE"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "Identifier",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    "X": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "A measure",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3",
+      "0.10000000000000001",
+      "0.33333333333333331",
+      "4.9406564584124654e-324",
+      "1.7976931348623157e+308",
+      "-123456.789",
+      "2.5"
+     ]
+    },
+    "W3": {
+     "type": "Int",
+     "format": "",
+     "label": "Three bytes",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "1",
+      "2",
+      "100",
+      "8192",
+      "-5",
+      null,
+      "7",
+      "4096",
+      "3",
+      "255",
+      "1024"
+     ]
+    },
+    "W4": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1048576",
+      "-7",
+      "0.5",
+      "1.25",
+      null,
+      "3",
+      "268435456",
+      "123456",
+      "-0.375",
+      "9.9999945771483631e-301",
+      "6",
+      "0"
+     ]
+    },
+    "W5": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "536870912",
+      "-1",
+      "0",
+      null,
+      "12345678",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "-268435456"
+     ]
+    },
+    "W6": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.099999999999454303",
+      "-0.099999999999454303",
+      "9.9999999999027793e+99",
+      null,
+      "2",
+      "3.5",
+      "0.33333333333212067",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "W7": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "17592186044416",
+      "-17592186044416",
+      "0",
+      "1",
+      null,
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+     ]
+    },
+    "BEST": {
+     "type": "Float",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.25",
+      "1",
+      "2",
+      null,
+      "-1.75",
+      "1e-10",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "MONEY": {
+     "type": "Float",
+     "format": "COMMA12.2",
+     "label": "Money",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1234.5",
+      "-0.01",
+      null,
+      "1000000",
+      "0",
+      "99.989999999999995",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "SHARE": {
+     "type": "Float",
+     "format": "PERCENT8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.125",
+      "1",
+      "0",
+      null,
+      "-0.5",
+      "0.999",
+      "0.10000000000000001",
+      "0.20000000000000001",
+      "0.29999999999999999",
+      "0.40000000000000002",
+      "0.5",
+      "0.59999999999999998"
+     ]
+    },
+    "BORN": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "Day of birth",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593"
+     ]
+    },
+    "SEEN": {
+     "type": "Date",
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819"
+     ]
+    },
+    "YMD": {
+     "type": "Date",
+     "format": "YYMMDD10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653"
+     ]
+    },
+    "ISO": {
+     "type": "Date",
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654"
+     ]
+    },
+    "JUL": {
+     "type": "Date",
+     "format": "JULIAN7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3287",
+      "-141427",
+      "2932895",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null
+     ]
+    },
+    "WORDS": {
+     "type": "Date",
+     "format": "WORDDATE18.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287"
+     ]
+    },
+    "MONTH": {
+     "type": "Period:month",
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684",
+      "-120",
+      "-121",
+      null,
+      "-119",
+      "360",
+      "0",
+      "-1",
+      "683",
+      "-4438",
+      "5161",
+      "-118"
+     ]
+    },
+    "QUARTER": {
+     "type": "Period:quarter",
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "228",
+      "-40",
+      "-41",
+      null,
+      "-39",
+      "120",
+      "0",
+      "-1",
+      "227",
+      "-1478",
+      "1721",
+      "-38"
+     ]
+    },
+    "STAMP": {
+     "type": "DateTime",
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1798765323000",
+      "-315619200000",
+      "-315619201000",
+      null,
+      "-315532799500",
+      "684380800250",
+      "-12219292800000",
+      "1798761600125",
+      "-315619141000",
+      "-315619140000",
+      "-315615600250",
+      "-315705600000"
+     ]
+    },
+    "ISOSTAMP": {
+     "type": "DateTime",
+     "format": "E8601DT23.3",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684380800123",
+      "-315619199999",
+      "-315619200500",
+      null,
+      "-315619198500",
+      "1798761600654",
+      "-315619199750",
+      "-315532800001",
+      "-315619198999",
+      "-315619201001",
+      "-315606854322",
+      "684380800000"
+     ]
+    },
+    "SPAN": {
+     "type": "Duration",
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7"
+     ]
+    },
+    "CLOCK": {
+     "type": "Duration",
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7",
+      "0",
+      "3600",
+      null,
+      "86399"
+     ]
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$12.",
+     "label": "A name",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Ann",
+      "Bea",
+      "",
+      "a long name",
+      "x",
+      "Zoe",
+      "  indented",
+      "two  blanks",
+      "UPPER",
+      "lower",
+      "12",
+      "a.b,c;d"
+     ]
+    },
+    "CITY": {
+     "type": "Str",
+     "format": "",
+     "label": "Une ville: où?",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Orléans",
+      "Zürich",
+      "São Paulo",
+      "",
+      "Malmö",
+      "A Coruña",
+      "Besançon",
+      "Tromsø",
+      "Kraków",
+      "Ålesund",
+      "Århus",
+      "Genève"
+     ]
+    },
+    "FLAG": {
+     "type": "Str",
+     "format": "$CHAR1.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Y",
+      "N",
+      "",
+      "Y",
+      "N",
+      "",
+      "",
+      "Y",
+      "Y",
+      "N",
+      "N",
+      "Y"
+     ]
+    },
+    "EMPTY": {
+     "type": "Str",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    "MISS": {
+     "type": "Int",
+     "format": "",
+     "label": "With the missing values SAS has",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4",
+      null
+     ]
+    },
+    "NOTE": {
+     "type": "Str",
+     "format": "$40.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "The first note.",
+      "",
+      "A note that fills all forty characters..",
+      "@@",
+      "",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "The last note."
+     ]
+    }
+   }
+  },
+  "built_utf8.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "none",
+   "encoding": "utf-8",
+   "table": "TEXTS",
+   "label": "Τίτλος",
+   "rows": 6,
+   "names": [
+    "ID",
+    "Größe",
+    "年",
+    "NAME"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "Größe": {
+     "type": "Float",
+     "format": "F6.1",
+     "label": "Höhe in cm",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "170.5",
+      "181",
+      null,
+      "165.25",
+      "0.5",
+      "2"
+     ]
+    },
+    "年": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "2027",
+      "1960",
+      "1999",
+      null,
+      "2000",
+      "1"
+     ]
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$24.",
+     "label": "Höhe in cm",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Zoë",
+      "東京",
+      "Ωmega",
+      "naïve café",
+      "",
+      "plain"
+     ]
+    }
+   }
+  },
+  "built_1251.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "none",
+   "encoding": "windows-1251",
+   "table": "TEXTS",
+   "label": "Таблица",
+   "rows": 6,
+   "names": [
+    "ID",
+    "Рост",
+    "Год",
+    "NAME"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "Рост": {
+     "type": "Float",
+     "format": "F6.1",
+     "label": "Рост в см",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "170.5",
+      "181",
+      null,
+      "165.25",
+      "0.5",
+      "2"
+     ]
+    },
+    "Год": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "2027",
+      "1960",
+      "1999",
+      null,
+      "2000",
+      "1"
+     ]
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$24.",
+     "label": "Рост в см",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Анна",
+      "Борис",
+      "Ёж",
+      "",
+      "plain",
+      "Яя"
+     ]
+    }
+   }
+  },
+  "built_latin1.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "none",
+   "encoding": "iso-8859-1",
+   "table": "TEXTS",
+   "label": "Übersicht",
+   "rows": 6,
+   "names": [
+    "ID",
+    "Größe",
+    "Année",
+    "NAME"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "Größe": {
+     "type": "Float",
+     "format": "F6.1",
+     "label": "Höhe in cm",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "170.5",
+      "181",
+      null,
+      "165.25",
+      "0.5",
+      "2"
+     ]
+    },
+    "Année": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "2027",
+      "1960",
+      "1999",
+      null,
+      "2000",
+      "1"
+     ]
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$24.",
+     "label": "Höhe in cm",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Zoë",
+      "Ærø",
+      "ÿ",
+      "",
+      "plain",
+      "naïve café"
+     ]
+    }
+   }
+  },
+  "built_notes.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "none",
+   "encoding": "windows-1252",
+   "table": "NOTES",
+   "label": "",
+   "rows": 5,
+   "names": [
+    "ID",
+    "DAY",
+    "STAMP",
+    "SPAN",
+    "MONTH",
+    "MISS",
+    "CODE"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ]
+    },
+    "DAY": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "20819",
+      null,
+      null,
+      null,
+      "-3653"
+     ]
+    },
+    "STAMP": {
+     "type": "DateTime",
+     "format": "DATETIME20.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-315619199000",
+      null,
+      null,
+      null,
+      "-315619198000"
+     ]
+    },
+    "SPAN": {
+     "type": "Duration",
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      null,
+      null,
+      "2",
+      "3"
+     ]
+    },
+    "MONTH": {
+     "type": "Period:month",
+     "format": "YYMMN6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684",
+      "685",
+      null,
+      "-119",
+      null
+     ]
+    },
+    "MISS": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".Z"
+     ],
+     "values": [
+      "0.5",
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "CODE": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".B"
+     ],
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      "2"
+     ]
+    }
+   }
+  },
+  "built_wide_rle.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "run length",
+   "encoding": "windows-1252",
+   "table": "WIDE",
+   "label": "",
+   "rows": 2,
+   "names": [
+    "ID",
+    "LONG",
+    "N1",
+    "N2",
+    "N3"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2"
+     ]
+    },
+    "LONG": {
+     "type": "Str",
+     "format": "$.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "abcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghi@@@@@@@@@@@@@@@@@@@@defghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijk                              fghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefxxxxxxxxxxxxxxxxxxxxxxxxxhijklmnopqrstuvwabcd@@@lmnopqrstuvwabcdefghijklmnopqrstuvwabcdeyyyyynopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzrstuvwabcd  cdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrst!!!!bcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabbcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqtuvwabcdtuvwabcdtuvwabcd.",
+      ".dcbawvutdcbawvutdcbawvutqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcb!!!!tsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedc  dcbawvutsrzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponyyyyyedcbawvutsrqponmlkjihgfedcbawvutsrqponml@@@dcbawvutsrqponmlkjihxxxxxxxxxxxxxxxxxxxxxxxxxfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgf                              kjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfed@@@@@@@@@@@@@@@@@@@@ihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcba"
+     ]
+    },
+    "N1": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "0.5"
+     ]
+    },
+    "N2": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "7"
+     ]
+    },
+    "N3": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "0"
+     ]
+    }
+   }
+  },
+  "built_wide_rdc.sas7bdat": {
+   "bits": 64,
+   "first_byte": "least",
+   "packing": "Ross",
+   "encoding": "windows-1252",
+   "table": "WIDE",
+   "label": "",
+   "rows": 2,
+   "names": [
+    "ID",
+    "LONG",
+    "N1",
+    "N2",
+    "N3"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2"
+     ]
+    },
+    "LONG": {
+     "type": "Str",
+     "format": "$.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "abcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghi@@@@@@@@@@@@@@@@@@@@defghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijk                              fghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefxxxxxxxxxxxxxxxxxxxxxxxxxhijklmnopqrstuvwabcd@@@lmnopqrstuvwabcdefghijklmnopqrstuvwabcdeyyyyynopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzrstuvwabcd  cdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrst!!!!bcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabbcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabcdefghijklmnopqrstuvwabqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqtuvwabcdtuvwabcdtuvwabcd.",
+      ".dcbawvutdcbawvutdcbawvutqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcb!!!!tsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedc  dcbawvutsrzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponyyyyyedcbawvutsrqponmlkjihgfedcbawvutsrqponml@@@dcbawvutsrqponmlkjihxxxxxxxxxxxxxxxxxxxxxxxxxfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgf                              kjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfed@@@@@@@@@@@@@@@@@@@@ihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcbawvutsrqponmlkjihgfedcba"
+     ]
+    },
+    "N1": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "0.5"
+     ]
+    },
+    "N2": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "7"
+     ]
+    },
+    "N3": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "0"
+     ]
+    }
+   }
+  },
+  "built_many.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "none",
+   "encoding": "windows-1252",
+   "table": "MANY",
+   "label": "",
+   "rows": 3,
+   "names": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "V29",
+    "V30",
+    "V31",
+    "V32",
+    "V33",
+    "V34",
+    "V35",
+    "V36",
+    "V37",
+    "V38",
+    "V39",
+    "V40",
+    "V41",
+    "V42",
+    "V43",
+    "V44",
+    "V45",
+    "V46",
+    "V47",
+    "V48",
+    "V49",
+    "V50",
+    "V51",
+    "V52",
+    "V53",
+    "V54",
+    "V55",
+    "V56",
+    "V57",
+    "V58",
+    "V59",
+    "V60",
+    "V61",
+    "V62",
+    "V63",
+    "V64",
+    "V65",
+    "V66",
+    "V67",
+    "V68",
+    "V69",
+    "V70",
+    "V71",
+    "V72",
+    "V73",
+    "V74",
+    "V75",
+    "V76",
+    "V77",
+    "V78",
+    "V79",
+    "V80",
+    "V81",
+    "V82",
+    "V83",
+    "V84",
+    "V85",
+    "V86",
+    "V87",
+    "V88",
+    "V89",
+    "V90",
+    "V91",
+    "V92",
+    "V93",
+    "V94",
+    "V95",
+    "V96",
+    "V97",
+    "V98",
+    "V99",
+    "V100",
+    "V101",
+    "V102",
+    "V103",
+    "V104",
+    "V105",
+    "V106",
+    "V107",
+    "V108",
+    "V109",
+    "V110",
+    "V111",
+    "V112",
+    "V113",
+    "V114",
+    "V115",
+    "V116",
+    "V117",
+    "V118",
+    "V119",
+    "V120",
+    "V121",
+    "V122",
+    "V123",
+    "V124",
+    "V125",
+    "V126",
+    "V127",
+    "V128",
+    "V129",
+    "V130",
+    "V131",
+    "V132",
+    "V133",
+    "V134",
+    "V135",
+    "V136",
+    "V137",
+    "V138",
+    "V139",
+    "V140",
+    "V141",
+    "V142",
+    "V143",
+    "V144",
+    "V145",
+    "V146",
+    "V147",
+    "V148",
+    "V149",
+    "V150",
+    "V151",
+    "V152",
+    "V153",
+    "V154",
+    "V155",
+    "V156",
+    "V157",
+    "V158",
+    "V159",
+    "V160",
+    "V161",
+    "V162",
+    "V163",
+    "V164",
+    "V165",
+    "V166",
+    "V167",
+    "V168",
+    "V169",
+    "V170",
+    "V171",
+    "V172",
+    "V173",
+    "V174",
+    "V175",
+    "V176",
+    "V177",
+    "V178",
+    "V179",
+    "V180",
+    "V181",
+    "V182",
+    "V183",
+    "V184",
+    "V185",
+    "V186",
+    "V187",
+    "V188",
+    "V189",
+    "V190",
+    "V191",
+    "V192",
+    "V193",
+    "V194",
+    "V195",
+    "V196",
+    "V197",
+    "V198",
+    "V199",
+    "V200",
+    "V201",
+    "V202",
+    "V203",
+    "V204",
+    "V205",
+    "V206",
+    "V207",
+    "V208",
+    "V209",
+    "V210",
+    "V211",
+    "V212",
+    "V213",
+    "V214",
+    "V215",
+    "V216",
+    "V217",
+    "V218",
+    "V219",
+    "V220",
+    "V221",
+    "V222",
+    "V223",
+    "V224",
+    "V225",
+    "V226",
+    "V227",
+    "V228",
+    "V229",
+    "V230",
+    "V231",
+    "V232",
+    "V233",
+    "V234",
+    "V235",
+    "V236",
+    "V237",
+    "V238",
+    "V239",
+    "V240",
+    "V241",
+    "V242",
+    "V243",
+    "V244",
+    "V245",
+    "V246",
+    "V247",
+    "V248",
+    "V249",
+    "V250",
+    "V251",
+    "V252",
+    "V253",
+    "V254",
+    "V255",
+    "V256",
+    "V257",
+    "V258",
+    "V259",
+    "V260",
+    "V261",
+    "V262",
+    "V263",
+    "V264",
+    "V265",
+    "V266",
+    "V267",
+    "V268",
+    "V269",
+    "V270",
+    "V271",
+    "V272",
+    "V273",
+    "V274",
+    "V275",
+    "V276",
+    "V277",
+    "V278",
+    "V279",
+    "V280",
+    "V281",
+    "V282",
+    "V283",
+    "V284",
+    "V285",
+    "V286",
+    "V287",
+    "V288",
+    "V289",
+    "V290",
+    "V291",
+    "V292",
+    "V293",
+    "V294",
+    "V295",
+    "V296",
+    "V297",
+    "V298",
+    "V299",
+    "V300"
+   ],
+   "variables": {
+    "V1": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 1",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      null,
+      "-1"
+     ]
+    },
+    "V2": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "2",
+      null,
+      "-2"
+     ]
+    },
+    "V3": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 3",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "3",
+      null,
+      "-3"
+     ]
+    },
+    "V4": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "4",
+      null,
+      "-4"
+     ]
+    },
+    "V5": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 5",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "5",
+      null,
+      "-5"
+     ]
+    },
+    "V6": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "6",
+      null,
+      "-6"
+     ]
+    },
+    "V7": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 7",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "7",
+      null,
+      "-7"
+     ]
+    },
+    "V8": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "8",
+      null,
+      "-8"
+     ]
+    },
+    "V9": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 9",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "9",
+      null,
+      "-9"
+     ]
+    },
+    "V10": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "10",
+      null,
+      "-10"
+     ]
+    },
+    "V11": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 11",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "11",
+      null,
+      "-11"
+     ]
+    },
+    "V12": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "12",
+      null,
+      "-12"
+     ]
+    },
+    "V13": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 13",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "13",
+      null,
+      "-13"
+     ]
+    },
+    "V14": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "14",
+      null,
+      "-14"
+     ]
+    },
+    "V15": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 15",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "15",
+      null,
+      "-15"
+     ]
+    },
+    "V16": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "16",
+      null,
+      "-16"
+     ]
+    },
+    "V17": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 17",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "17",
+      null,
+      "-17"
+     ]
+    },
+    "V18": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "18",
+      null,
+      "-18"
+     ]
+    },
+    "V19": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 19",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "19",
+      null,
+      "-19"
+     ]
+    },
+    "V20": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "20",
+      null,
+      "-20"
+     ]
+    },
+    "V21": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 21",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "21",
+      null,
+      "-21"
+     ]
+    },
+    "V22": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "22",
+      null,
+      "-22"
+     ]
+    },
+    "V23": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 23",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "23",
+      null,
+      "-23"
+     ]
+    },
+    "V24": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "24",
+      null,
+      "-24"
+     ]
+    },
+    "V25": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 25",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "25",
+      null,
+      "-25"
+     ]
+    },
+    "V26": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "26",
+      null,
+      "-26"
+     ]
+    },
+    "V27": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 27",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "27",
+      null,
+      "-27"
+     ]
+    },
+    "V28": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "28",
+      null,
+      "-28"
+     ]
+    },
+    "V29": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 29",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "29",
+      null,
+      "-29"
+     ]
+    },
+    "V30": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "30",
+      null,
+      "-30"
+     ]
+    },
+    "V31": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 31",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "31",
+      null,
+      "-31"
+     ]
+    },
+    "V32": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "32",
+      null,
+      "-32"
+     ]
+    },
+    "V33": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 33",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "33",
+      null,
+      "-33"
+     ]
+    },
+    "V34": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "34",
+      null,
+      "-34"
+     ]
+    },
+    "V35": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 35",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "35",
+      null,
+      "-35"
+     ]
+    },
+    "V36": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "36",
+      null,
+      "-36"
+     ]
+    },
+    "V37": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 37",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "37",
+      null,
+      "-37"
+     ]
+    },
+    "V38": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "38",
+      null,
+      "-38"
+     ]
+    },
+    "V39": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 39",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "39",
+      null,
+      "-39"
+     ]
+    },
+    "V40": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "40",
+      null,
+      "-40"
+     ]
+    },
+    "V41": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 41",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "41",
+      null,
+      "-41"
+     ]
+    },
+    "V42": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "42",
+      null,
+      "-42"
+     ]
+    },
+    "V43": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 43",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "43",
+      null,
+      "-43"
+     ]
+    },
+    "V44": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "44",
+      null,
+      "-44"
+     ]
+    },
+    "V45": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 45",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "45",
+      null,
+      "-45"
+     ]
+    },
+    "V46": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "46",
+      null,
+      "-46"
+     ]
+    },
+    "V47": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 47",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "47",
+      null,
+      "-47"
+     ]
+    },
+    "V48": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "48",
+      null,
+      "-48"
+     ]
+    },
+    "V49": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 49",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "49",
+      null,
+      "-49"
+     ]
+    },
+    "V50": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "50",
+      null,
+      "-50"
+     ]
+    },
+    "V51": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 51",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "51",
+      null,
+      "-51"
+     ]
+    },
+    "V52": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "52",
+      null,
+      "-52"
+     ]
+    },
+    "V53": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 53",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "53",
+      null,
+      "-53"
+     ]
+    },
+    "V54": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "54",
+      null,
+      "-54"
+     ]
+    },
+    "V55": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 55",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "55",
+      null,
+      "-55"
+     ]
+    },
+    "V56": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "56",
+      null,
+      "-56"
+     ]
+    },
+    "V57": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 57",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "57",
+      null,
+      "-57"
+     ]
+    },
+    "V58": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "58",
+      null,
+      "-58"
+     ]
+    },
+    "V59": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 59",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "59",
+      null,
+      "-59"
+     ]
+    },
+    "V60": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "60",
+      null,
+      "-60"
+     ]
+    },
+    "V61": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 61",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "61",
+      null,
+      "-61"
+     ]
+    },
+    "V62": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "62",
+      null,
+      "-62"
+     ]
+    },
+    "V63": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 63",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "63",
+      null,
+      "-63"
+     ]
+    },
+    "V64": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "64",
+      null,
+      "-64"
+     ]
+    },
+    "V65": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 65",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "65",
+      null,
+      "-65"
+     ]
+    },
+    "V66": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "66",
+      null,
+      "-66"
+     ]
+    },
+    "V67": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 67",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "67",
+      null,
+      "-67"
+     ]
+    },
+    "V68": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "68",
+      null,
+      "-68"
+     ]
+    },
+    "V69": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 69",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "69",
+      null,
+      "-69"
+     ]
+    },
+    "V70": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "70",
+      null,
+      "-70"
+     ]
+    },
+    "V71": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 71",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "71",
+      null,
+      "-71"
+     ]
+    },
+    "V72": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "72",
+      null,
+      "-72"
+     ]
+    },
+    "V73": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 73",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "73",
+      null,
+      "-73"
+     ]
+    },
+    "V74": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "74",
+      null,
+      "-74"
+     ]
+    },
+    "V75": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 75",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "75",
+      null,
+      "-75"
+     ]
+    },
+    "V76": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "76",
+      null,
+      "-76"
+     ]
+    },
+    "V77": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 77",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "77",
+      null,
+      "-77"
+     ]
+    },
+    "V78": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "78",
+      null,
+      "-78"
+     ]
+    },
+    "V79": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 79",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "79",
+      null,
+      "-79"
+     ]
+    },
+    "V80": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "80",
+      null,
+      "-80"
+     ]
+    },
+    "V81": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 81",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "81",
+      null,
+      "-81"
+     ]
+    },
+    "V82": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "82",
+      null,
+      "-82"
+     ]
+    },
+    "V83": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 83",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "83",
+      null,
+      "-83"
+     ]
+    },
+    "V84": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "84",
+      null,
+      "-84"
+     ]
+    },
+    "V85": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 85",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "85",
+      null,
+      "-85"
+     ]
+    },
+    "V86": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "86",
+      null,
+      "-86"
+     ]
+    },
+    "V87": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 87",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "87",
+      null,
+      "-87"
+     ]
+    },
+    "V88": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "88",
+      null,
+      "-88"
+     ]
+    },
+    "V89": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 89",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "89",
+      null,
+      "-89"
+     ]
+    },
+    "V90": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "90",
+      null,
+      "-90"
+     ]
+    },
+    "V91": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 91",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "91",
+      null,
+      "-91"
+     ]
+    },
+    "V92": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "92",
+      null,
+      "-92"
+     ]
+    },
+    "V93": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 93",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "93",
+      null,
+      "-93"
+     ]
+    },
+    "V94": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "94",
+      null,
+      "-94"
+     ]
+    },
+    "V95": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 95",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "95",
+      null,
+      "-95"
+     ]
+    },
+    "V96": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "96",
+      null,
+      "-96"
+     ]
+    },
+    "V97": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 97",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "97",
+      null,
+      "-97"
+     ]
+    },
+    "V98": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "98",
+      null,
+      "-98"
+     ]
+    },
+    "V99": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 99",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "99",
+      null,
+      "-99"
+     ]
+    },
+    "V100": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "100",
+      null,
+      "-100"
+     ]
+    },
+    "V101": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 101",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "101",
+      null,
+      "-101"
+     ]
+    },
+    "V102": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "102",
+      null,
+      "-102"
+     ]
+    },
+    "V103": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 103",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "103",
+      null,
+      "-103"
+     ]
+    },
+    "V104": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "104",
+      null,
+      "-104"
+     ]
+    },
+    "V105": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 105",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "105",
+      null,
+      "-105"
+     ]
+    },
+    "V106": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "106",
+      null,
+      "-106"
+     ]
+    },
+    "V107": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 107",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "107",
+      null,
+      "-107"
+     ]
+    },
+    "V108": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "108",
+      null,
+      "-108"
+     ]
+    },
+    "V109": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 109",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "109",
+      null,
+      "-109"
+     ]
+    },
+    "V110": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "110",
+      null,
+      "-110"
+     ]
+    },
+    "V111": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 111",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "111",
+      null,
+      "-111"
+     ]
+    },
+    "V112": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "112",
+      null,
+      "-112"
+     ]
+    },
+    "V113": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 113",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "113",
+      null,
+      "-113"
+     ]
+    },
+    "V114": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "114",
+      null,
+      "-114"
+     ]
+    },
+    "V115": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 115",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "115",
+      null,
+      "-115"
+     ]
+    },
+    "V116": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "116",
+      null,
+      "-116"
+     ]
+    },
+    "V117": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 117",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "117",
+      null,
+      "-117"
+     ]
+    },
+    "V118": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "118",
+      null,
+      "-118"
+     ]
+    },
+    "V119": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 119",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "119",
+      null,
+      "-119"
+     ]
+    },
+    "V120": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "120",
+      null,
+      "-120"
+     ]
+    },
+    "V121": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 121",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "121",
+      null,
+      "-121"
+     ]
+    },
+    "V122": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "122",
+      null,
+      "-122"
+     ]
+    },
+    "V123": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 123",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "123",
+      null,
+      "-123"
+     ]
+    },
+    "V124": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "124",
+      null,
+      "-124"
+     ]
+    },
+    "V125": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 125",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "125",
+      null,
+      "-125"
+     ]
+    },
+    "V126": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "126",
+      null,
+      "-126"
+     ]
+    },
+    "V127": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 127",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "127",
+      null,
+      "-127"
+     ]
+    },
+    "V128": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "128",
+      null,
+      "-128"
+     ]
+    },
+    "V129": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 129",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "129",
+      null,
+      "-129"
+     ]
+    },
+    "V130": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "130",
+      null,
+      "-130"
+     ]
+    },
+    "V131": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 131",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "131",
+      null,
+      "-131"
+     ]
+    },
+    "V132": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "132",
+      null,
+      "-132"
+     ]
+    },
+    "V133": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 133",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "133",
+      null,
+      "-133"
+     ]
+    },
+    "V134": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "134",
+      null,
+      "-134"
+     ]
+    },
+    "V135": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 135",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "135",
+      null,
+      "-135"
+     ]
+    },
+    "V136": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "136",
+      null,
+      "-136"
+     ]
+    },
+    "V137": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 137",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "137",
+      null,
+      "-137"
+     ]
+    },
+    "V138": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "138",
+      null,
+      "-138"
+     ]
+    },
+    "V139": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 139",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "139",
+      null,
+      "-139"
+     ]
+    },
+    "V140": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "140",
+      null,
+      "-140"
+     ]
+    },
+    "V141": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 141",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "141",
+      null,
+      "-141"
+     ]
+    },
+    "V142": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "142",
+      null,
+      "-142"
+     ]
+    },
+    "V143": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 143",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "143",
+      null,
+      "-143"
+     ]
+    },
+    "V144": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "144",
+      null,
+      "-144"
+     ]
+    },
+    "V145": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 145",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "145",
+      null,
+      "-145"
+     ]
+    },
+    "V146": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "146",
+      null,
+      "-146"
+     ]
+    },
+    "V147": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 147",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "147",
+      null,
+      "-147"
+     ]
+    },
+    "V148": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "148",
+      null,
+      "-148"
+     ]
+    },
+    "V149": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 149",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "149",
+      null,
+      "-149"
+     ]
+    },
+    "V150": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "150",
+      null,
+      "-150"
+     ]
+    },
+    "V151": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 151",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "151",
+      null,
+      "-151"
+     ]
+    },
+    "V152": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "152",
+      null,
+      "-152"
+     ]
+    },
+    "V153": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 153",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "153",
+      null,
+      "-153"
+     ]
+    },
+    "V154": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "154",
+      null,
+      "-154"
+     ]
+    },
+    "V155": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 155",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "155",
+      null,
+      "-155"
+     ]
+    },
+    "V156": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "156",
+      null,
+      "-156"
+     ]
+    },
+    "V157": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 157",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "157",
+      null,
+      "-157"
+     ]
+    },
+    "V158": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "158",
+      null,
+      "-158"
+     ]
+    },
+    "V159": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 159",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "159",
+      null,
+      "-159"
+     ]
+    },
+    "V160": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "160",
+      null,
+      "-160"
+     ]
+    },
+    "V161": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 161",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "161",
+      null,
+      "-161"
+     ]
+    },
+    "V162": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "162",
+      null,
+      "-162"
+     ]
+    },
+    "V163": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 163",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "163",
+      null,
+      "-163"
+     ]
+    },
+    "V164": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "164",
+      null,
+      "-164"
+     ]
+    },
+    "V165": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 165",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "165",
+      null,
+      "-165"
+     ]
+    },
+    "V166": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "166",
+      null,
+      "-166"
+     ]
+    },
+    "V167": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 167",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "167",
+      null,
+      "-167"
+     ]
+    },
+    "V168": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "168",
+      null,
+      "-168"
+     ]
+    },
+    "V169": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 169",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "169",
+      null,
+      "-169"
+     ]
+    },
+    "V170": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "170",
+      null,
+      "-170"
+     ]
+    },
+    "V171": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 171",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "171",
+      null,
+      "-171"
+     ]
+    },
+    "V172": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "172",
+      null,
+      "-172"
+     ]
+    },
+    "V173": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 173",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "173",
+      null,
+      "-173"
+     ]
+    },
+    "V174": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "174",
+      null,
+      "-174"
+     ]
+    },
+    "V175": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 175",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "175",
+      null,
+      "-175"
+     ]
+    },
+    "V176": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "176",
+      null,
+      "-176"
+     ]
+    },
+    "V177": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 177",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "177",
+      null,
+      "-177"
+     ]
+    },
+    "V178": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "178",
+      null,
+      "-178"
+     ]
+    },
+    "V179": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 179",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "179",
+      null,
+      "-179"
+     ]
+    },
+    "V180": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "180",
+      null,
+      "-180"
+     ]
+    },
+    "V181": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 181",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "181",
+      null,
+      "-181"
+     ]
+    },
+    "V182": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "182",
+      null,
+      "-182"
+     ]
+    },
+    "V183": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 183",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "183",
+      null,
+      "-183"
+     ]
+    },
+    "V184": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "184",
+      null,
+      "-184"
+     ]
+    },
+    "V185": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 185",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "185",
+      null,
+      "-185"
+     ]
+    },
+    "V186": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "186",
+      null,
+      "-186"
+     ]
+    },
+    "V187": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 187",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "187",
+      null,
+      "-187"
+     ]
+    },
+    "V188": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "188",
+      null,
+      "-188"
+     ]
+    },
+    "V189": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 189",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "189",
+      null,
+      "-189"
+     ]
+    },
+    "V190": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "190",
+      null,
+      "-190"
+     ]
+    },
+    "V191": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 191",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "191",
+      null,
+      "-191"
+     ]
+    },
+    "V192": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "192",
+      null,
+      "-192"
+     ]
+    },
+    "V193": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 193",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "193",
+      null,
+      "-193"
+     ]
+    },
+    "V194": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "194",
+      null,
+      "-194"
+     ]
+    },
+    "V195": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 195",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "195",
+      null,
+      "-195"
+     ]
+    },
+    "V196": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "196",
+      null,
+      "-196"
+     ]
+    },
+    "V197": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 197",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "197",
+      null,
+      "-197"
+     ]
+    },
+    "V198": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "198",
+      null,
+      "-198"
+     ]
+    },
+    "V199": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 199",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "199",
+      null,
+      "-199"
+     ]
+    },
+    "V200": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "200",
+      null,
+      "-200"
+     ]
+    },
+    "V201": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 201",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "201",
+      null,
+      "-201"
+     ]
+    },
+    "V202": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "202",
+      null,
+      "-202"
+     ]
+    },
+    "V203": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 203",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "203",
+      null,
+      "-203"
+     ]
+    },
+    "V204": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "204",
+      null,
+      "-204"
+     ]
+    },
+    "V205": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 205",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "205",
+      null,
+      "-205"
+     ]
+    },
+    "V206": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "206",
+      null,
+      "-206"
+     ]
+    },
+    "V207": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 207",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "207",
+      null,
+      "-207"
+     ]
+    },
+    "V208": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "208",
+      null,
+      "-208"
+     ]
+    },
+    "V209": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 209",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "209",
+      null,
+      "-209"
+     ]
+    },
+    "V210": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "210",
+      null,
+      "-210"
+     ]
+    },
+    "V211": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 211",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "211",
+      null,
+      "-211"
+     ]
+    },
+    "V212": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "212",
+      null,
+      "-212"
+     ]
+    },
+    "V213": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 213",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "213",
+      null,
+      "-213"
+     ]
+    },
+    "V214": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "214",
+      null,
+      "-214"
+     ]
+    },
+    "V215": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 215",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "215",
+      null,
+      "-215"
+     ]
+    },
+    "V216": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "216",
+      null,
+      "-216"
+     ]
+    },
+    "V217": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 217",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "217",
+      null,
+      "-217"
+     ]
+    },
+    "V218": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "218",
+      null,
+      "-218"
+     ]
+    },
+    "V219": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 219",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "219",
+      null,
+      "-219"
+     ]
+    },
+    "V220": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "220",
+      null,
+      "-220"
+     ]
+    },
+    "V221": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 221",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "221",
+      null,
+      "-221"
+     ]
+    },
+    "V222": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "222",
+      null,
+      "-222"
+     ]
+    },
+    "V223": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 223",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "223",
+      null,
+      "-223"
+     ]
+    },
+    "V224": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "224",
+      null,
+      "-224"
+     ]
+    },
+    "V225": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 225",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "225",
+      null,
+      "-225"
+     ]
+    },
+    "V226": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "226",
+      null,
+      "-226"
+     ]
+    },
+    "V227": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 227",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "227",
+      null,
+      "-227"
+     ]
+    },
+    "V228": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "228",
+      null,
+      "-228"
+     ]
+    },
+    "V229": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 229",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "229",
+      null,
+      "-229"
+     ]
+    },
+    "V230": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "230",
+      null,
+      "-230"
+     ]
+    },
+    "V231": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 231",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "231",
+      null,
+      "-231"
+     ]
+    },
+    "V232": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "232",
+      null,
+      "-232"
+     ]
+    },
+    "V233": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 233",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "233",
+      null,
+      "-233"
+     ]
+    },
+    "V234": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "234",
+      null,
+      "-234"
+     ]
+    },
+    "V235": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 235",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "235",
+      null,
+      "-235"
+     ]
+    },
+    "V236": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "236",
+      null,
+      "-236"
+     ]
+    },
+    "V237": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 237",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "237",
+      null,
+      "-237"
+     ]
+    },
+    "V238": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "238",
+      null,
+      "-238"
+     ]
+    },
+    "V239": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 239",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "239",
+      null,
+      "-239"
+     ]
+    },
+    "V240": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "240",
+      null,
+      "-240"
+     ]
+    },
+    "V241": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 241",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "241",
+      null,
+      "-241"
+     ]
+    },
+    "V242": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "242",
+      null,
+      "-242"
+     ]
+    },
+    "V243": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 243",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "243",
+      null,
+      "-243"
+     ]
+    },
+    "V244": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "244",
+      null,
+      "-244"
+     ]
+    },
+    "V245": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 245",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "245",
+      null,
+      "-245"
+     ]
+    },
+    "V246": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "246",
+      null,
+      "-246"
+     ]
+    },
+    "V247": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 247",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "247",
+      null,
+      "-247"
+     ]
+    },
+    "V248": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "248",
+      null,
+      "-248"
+     ]
+    },
+    "V249": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 249",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "249",
+      null,
+      "-249"
+     ]
+    },
+    "V250": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "250",
+      null,
+      "-250"
+     ]
+    },
+    "V251": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 251",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "251",
+      null,
+      "-251"
+     ]
+    },
+    "V252": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "252",
+      null,
+      "-252"
+     ]
+    },
+    "V253": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 253",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "253",
+      null,
+      "-253"
+     ]
+    },
+    "V254": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "254",
+      null,
+      "-254"
+     ]
+    },
+    "V255": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 255",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "255",
+      null,
+      "-255"
+     ]
+    },
+    "V256": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "256",
+      null,
+      "-256"
+     ]
+    },
+    "V257": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 257",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "257",
+      null,
+      "-257"
+     ]
+    },
+    "V258": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "258",
+      null,
+      "-258"
+     ]
+    },
+    "V259": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 259",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "259",
+      null,
+      "-259"
+     ]
+    },
+    "V260": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "260",
+      null,
+      "-260"
+     ]
+    },
+    "V261": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 261",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "261",
+      null,
+      "-261"
+     ]
+    },
+    "V262": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "262",
+      null,
+      "-262"
+     ]
+    },
+    "V263": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 263",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "263",
+      null,
+      "-263"
+     ]
+    },
+    "V264": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "264",
+      null,
+      "-264"
+     ]
+    },
+    "V265": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 265",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "265",
+      null,
+      "-265"
+     ]
+    },
+    "V266": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "266",
+      null,
+      "-266"
+     ]
+    },
+    "V267": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 267",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "267",
+      null,
+      "-267"
+     ]
+    },
+    "V268": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "268",
+      null,
+      "-268"
+     ]
+    },
+    "V269": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 269",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "269",
+      null,
+      "-269"
+     ]
+    },
+    "V270": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "270",
+      null,
+      "-270"
+     ]
+    },
+    "V271": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 271",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "271",
+      null,
+      "-271"
+     ]
+    },
+    "V272": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "272",
+      null,
+      "-272"
+     ]
+    },
+    "V273": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 273",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "273",
+      null,
+      "-273"
+     ]
+    },
+    "V274": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "274",
+      null,
+      "-274"
+     ]
+    },
+    "V275": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 275",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "275",
+      null,
+      "-275"
+     ]
+    },
+    "V276": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "276",
+      null,
+      "-276"
+     ]
+    },
+    "V277": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 277",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "277",
+      null,
+      "-277"
+     ]
+    },
+    "V278": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "278",
+      null,
+      "-278"
+     ]
+    },
+    "V279": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 279",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "279",
+      null,
+      "-279"
+     ]
+    },
+    "V280": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "280",
+      null,
+      "-280"
+     ]
+    },
+    "V281": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 281",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "281",
+      null,
+      "-281"
+     ]
+    },
+    "V282": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "282",
+      null,
+      "-282"
+     ]
+    },
+    "V283": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 283",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "283",
+      null,
+      "-283"
+     ]
+    },
+    "V284": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "284",
+      null,
+      "-284"
+     ]
+    },
+    "V285": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 285",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "285",
+      null,
+      "-285"
+     ]
+    },
+    "V286": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "286",
+      null,
+      "-286"
+     ]
+    },
+    "V287": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 287",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "287",
+      null,
+      "-287"
+     ]
+    },
+    "V288": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "288",
+      null,
+      "-288"
+     ]
+    },
+    "V289": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 289",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "289",
+      null,
+      "-289"
+     ]
+    },
+    "V290": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "290",
+      null,
+      "-290"
+     ]
+    },
+    "V291": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 291",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "291",
+      null,
+      "-291"
+     ]
+    },
+    "V292": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "292",
+      null,
+      "-292"
+     ]
+    },
+    "V293": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 293",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "293",
+      null,
+      "-293"
+     ]
+    },
+    "V294": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "294",
+      null,
+      "-294"
+     ]
+    },
+    "V295": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "Variable 295",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "295",
+      null,
+      "-295"
+     ]
+    },
+    "V296": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "296",
+      null,
+      "-296"
+     ]
+    },
+    "V297": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "Variable 297",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "297",
+      null,
+      "-297"
+     ]
+    },
+    "V298": {
+     "type": "Float",
+     "format": "F8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "298",
+      null,
+      "-298"
+     ]
+    },
+    "V299": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "Variable 299",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "299",
+      null,
+      "-299"
+     ]
+    },
+    "V300": {
+     "type": "Int",
+     "format": "F8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "300",
+      null,
+      "-300"
+     ]
+    }
+   }
+  },
+  "built_none.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "none",
+   "encoding": "windows-1252",
+   "table": "NONE",
+   "label": "",
+   "rows": 0,
+   "names": [
+    "ID",
+    "X",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "BEST",
+    "MONEY",
+    "SHARE",
+    "BORN",
+    "SEEN",
+    "YMD",
+    "ISO",
+    "JUL",
+    "WORDS",
+    "MONTH",
+    "QUARTER",
+    "STAMP",
+    "ISOSTAMP",
+    "SPAN",
+    "CLOCK",
+    "NAME",
+    "CITY",
+    "FLAG",
+    "EMPTY",
+    "MISS",
+    "NOTE"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "Identifier",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "X": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "A measure",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "W3": {
+     "type": "Int",
+     "format": "",
+     "label": "Three bytes",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "W4": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "W5": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "W6": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "W7": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "BEST": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "MONEY": {
+     "type": "Float",
+     "format": "COMMA12.2",
+     "label": "Money",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "SHARE": {
+     "type": "Float",
+     "format": "PERCENT8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "BORN": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "Day of birth",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "SEEN": {
+     "type": "Date",
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "YMD": {
+     "type": "Date",
+     "format": "YYMMDD10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "ISO": {
+     "type": "Date",
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "JUL": {
+     "type": "Date",
+     "format": "JULIAN7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "WORDS": {
+     "type": "Date",
+     "format": "WORDDATE18.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "MONTH": {
+     "type": "Period:month",
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "QUARTER": {
+     "type": "Period:quarter",
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "STAMP": {
+     "type": "DateTime",
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "ISOSTAMP": {
+     "type": "DateTime",
+     "format": "E8601DT23.3",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "SPAN": {
+     "type": "Duration",
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "CLOCK": {
+     "type": "Duration",
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$12.",
+     "label": "A name",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "CITY": {
+     "type": "Str",
+     "format": "",
+     "label": "Une ville: où?",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "FLAG": {
+     "type": "Str",
+     "format": "$CHAR1.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "EMPTY": {
+     "type": "Str",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "MISS": {
+     "type": "Int",
+     "format": "",
+     "label": "With the missing values SAS has",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "NOTE": {
+     "type": "Str",
+     "format": "$40.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    }
+   }
+  },
+  "built_none_paged.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "none",
+   "encoding": "windows-1252",
+   "table": "NONE",
+   "label": "",
+   "rows": 0,
+   "names": [
+    "ID",
+    "X",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "BEST",
+    "MONEY",
+    "SHARE",
+    "BORN",
+    "SEEN",
+    "YMD",
+    "ISO",
+    "JUL",
+    "WORDS",
+    "MONTH",
+    "QUARTER",
+    "STAMP",
+    "ISOSTAMP",
+    "SPAN",
+    "CLOCK",
+    "NAME",
+    "CITY",
+    "FLAG",
+    "EMPTY",
+    "MISS",
+    "NOTE"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "Identifier",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "X": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "A measure",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "W3": {
+     "type": "Int",
+     "format": "",
+     "label": "Three bytes",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "W4": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "W5": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "W6": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "W7": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "BEST": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "MONEY": {
+     "type": "Float",
+     "format": "COMMA12.2",
+     "label": "Money",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "SHARE": {
+     "type": "Float",
+     "format": "PERCENT8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "BORN": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "Day of birth",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "SEEN": {
+     "type": "Date",
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "YMD": {
+     "type": "Date",
+     "format": "YYMMDD10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "ISO": {
+     "type": "Date",
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "JUL": {
+     "type": "Date",
+     "format": "JULIAN7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "WORDS": {
+     "type": "Date",
+     "format": "WORDDATE18.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "MONTH": {
+     "type": "Period:month",
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "QUARTER": {
+     "type": "Period:quarter",
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "STAMP": {
+     "type": "DateTime",
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "ISOSTAMP": {
+     "type": "DateTime",
+     "format": "E8601DT23.3",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "SPAN": {
+     "type": "Duration",
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "CLOCK": {
+     "type": "Duration",
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$12.",
+     "label": "A name",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "CITY": {
+     "type": "Str",
+     "format": "",
+     "label": "Une ville: où?",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "FLAG": {
+     "type": "Str",
+     "format": "$CHAR1.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "EMPTY": {
+     "type": "Str",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "MISS": {
+     "type": "Int",
+     "format": "",
+     "label": "With the missing values SAS has",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    },
+    "NOTE": {
+     "type": "Str",
+     "format": "$40.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": []
+    }
+   }
+  },
+  "built_overlap.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "Ross",
+   "encoding": "windows-1252",
+   "table": "BUILT",
+   "label": "A table built by hand",
+   "rows": 12,
+   "names": [
+    "ID",
+    "X",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "BEST",
+    "MONEY",
+    "SHARE",
+    "BORN",
+    "SEEN",
+    "YMD",
+    "ISO",
+    "JUL",
+    "WORDS",
+    "MONTH",
+    "QUARTER",
+    "STAMP",
+    "ISOSTAMP",
+    "SPAN",
+    "CLOCK",
+    "NAME",
+    "CITY",
+    "FLAG",
+    "EMPTY",
+    "MISS",
+    "NOTE"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "Identifier",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    "X": {
+     "type": "Float",
+     "format": "F8.2",
+     "label": "A measure",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-2.25",
+      null,
+      "10000000000",
+      "0",
+      "3",
+      "0.10000000000000001",
+      "0.33333333333333331",
+      "4.9406564584124654e-324",
+      "1.7976931348623157e+308",
+      "-123456.789",
+      "2.5"
+     ]
+    },
+    "W3": {
+     "type": "Int",
+     "format": "",
+     "label": "Three bytes",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "1",
+      "2",
+      "100",
+      "8192",
+      "-5",
+      null,
+      "7",
+      "4096",
+      "3",
+      "255",
+      "1024"
+     ]
+    },
+    "W4": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1048576",
+      "-7",
+      "0.5",
+      "1.25",
+      null,
+      "3",
+      "268435456",
+      "123456",
+      "-0.375",
+      "9.9999945771483631e-301",
+      "6",
+      "0"
+     ]
+    },
+    "W5": {
+     "type": "Int",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "536870912",
+      "-1",
+      "0",
+      null,
+      "12345678",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "-268435456"
+     ]
+    },
+    "W6": {
+     "type": "Float",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.099999999999454303",
+      "-0.099999999999454303",
+      "9.9999999999027793e+99",
+      null,
+      "2",
+      "3.5",
+      "0.33333333333212067",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "W7": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "17592186044416",
+      "-17592186044416",
+      "0",
+      "1",
+      null,
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+     ]
+    },
+    "BEST": {
+     "type": "Float",
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.25",
+      "1",
+      "2",
+      null,
+      "-1.75",
+      "1e-10",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ]
+    },
+    "MONEY": {
+     "type": "Float",
+     "format": "COMMA12.2",
+     "label": "Money",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1234.5",
+      "-0.01",
+      null,
+      "1000000",
+      "0",
+      "99.989999999999995",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "SHARE": {
+     "type": "Float",
+     "format": "PERCENT8.1",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.125",
+      "1",
+      "0",
+      null,
+      "-0.5",
+      "0.999",
+      "0.10000000000000001",
+      "0.20000000000000001",
+      "0.29999999999999999",
+      "0.40000000000000002",
+      "0.5",
+      "0.59999999999999998"
+     ]
+    },
+    "BORN": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "Day of birth",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593"
+     ]
+    },
+    "SEEN": {
+     "type": "Date",
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3653",
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819"
+     ]
+    },
+    "YMD": {
+     "type": "Date",
+     "format": "YYMMDD10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3654",
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653"
+     ]
+    },
+    "ISO": {
+     "type": "Date",
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      null,
+      "-3287",
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654"
+     ]
+    },
+    "JUL": {
+     "type": "Date",
+     "format": "JULIAN7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-3287",
+      "-141427",
+      "2932895",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null
+     ]
+    },
+    "WORDS": {
+     "type": "Date",
+     "format": "WORDDATE18.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "-141427",
+      "2932896",
+      "11016",
+      "6347",
+      "-3652",
+      "-3594",
+      "-3593",
+      "20819",
+      "-3653",
+      "-3654",
+      null,
+      "-3287"
+     ]
+    },
+    "MONTH": {
+     "type": "Period:month",
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684",
+      "-120",
+      "-121",
+      null,
+      "-119",
+      "360",
+      "0",
+      "-1",
+      "683",
+      "-4438",
+      "5161",
+      "-118"
+     ]
+    },
+    "QUARTER": {
+     "type": "Period:quarter",
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "228",
+      "-40",
+      "-41",
+      null,
+      "-39",
+      "120",
+      "0",
+      "-1",
+      "227",
+      "-1478",
+      "1721",
+      "-38"
+     ]
+    },
+    "STAMP": {
+     "type": "DateTime",
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1798765323000",
+      "-315619200000",
+      "-315619201000",
+      null,
+      "-315532799500",
+      "684380800250",
+      "-12219292800000",
+      "1798761600125",
+      "-315619141000",
+      "-315619140000",
+      "-315615600250",
+      "-315705600000"
+     ]
+    },
+    "ISOSTAMP": {
+     "type": "DateTime",
+     "format": "E8601DT23.3",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "684380800123",
+      "-315619199999",
+      "-315619200500",
+      null,
+      "-315619198500",
+      "1798761600654",
+      "-315619199750",
+      "-315532800001",
+      "-315619198999",
+      "-315619201001",
+      "-315606854322",
+      "684380800000"
+     ]
+    },
+    "SPAN": {
+     "type": "Duration",
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0",
+      "3600",
+      null,
+      "86399",
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7"
+     ]
+    },
+    "CLOCK": {
+     "type": "Duration",
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "0.5",
+      "-60",
+      "1000000",
+      "59",
+      "60",
+      "86400",
+      "0.25",
+      "7",
+      "0",
+      "3600",
+      null,
+      "86399"
+     ]
+    },
+    "NAME": {
+     "type": "Str",
+     "format": "$12.",
+     "label": "A name",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Ann",
+      "Bea",
+      "",
+      "a long name",
+      "x",
+      "Zoe",
+      "  indented",
+      "two  blanks",
+      "UPPER",
+      "lower",
+      "12",
+      "a.b,c;d"
+     ]
+    },
+    "CITY": {
+     "type": "Str",
+     "format": "",
+     "label": "Une ville: où?",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Orléans",
+      "Zürich",
+      "São Paulo",
+      "",
+      "Malmö",
+      "A Coruña",
+      "Besançon",
+      "Tromsø",
+      "Kraków",
+      "Ålesund",
+      "Århus",
+      "Genève"
+     ]
+    },
+    "FLAG": {
+     "type": "Str",
+     "format": "$CHAR1.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Y",
+      "N",
+      "",
+      "Y",
+      "N",
+      "",
+      "",
+      "Y",
+      "Y",
+      "N",
+      "N",
+      "Y"
+     ]
+    },
+    "EMPTY": {
+     "type": "Str",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    "MISS": {
+     "type": "Int",
+     "format": "",
+     "label": "With the missing values SAS has",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4",
+      null
+     ]
+    },
+    "NOTE": {
+     "type": "Str",
+     "format": "$40.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "The first note.",
+      "",
+      "A note that fills all forty characters..",
+      "@@",
+      "",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "The last note."
+     ]
+    }
+   }
+  }
+ }
+}
