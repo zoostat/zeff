@@ -1599,7 +1599,15 @@ impl<'a> Interpreter<'a> {
                 && messages.iter().any(crate::pragmas::deniable);
             let mut statement_errors = String::new();
             let mut first_refused: Option<Diagnostic> = None;
-            for message in &messages {
+            // What is printed of them: each kind raised in several forms as one line, with its
+            // count and the range of its numbers (open decision #420, point 6). The record
+            // keeps every message, and a refused run prints each warning as its error.
+            let shown = if refused {
+                None
+            } else {
+                Some(crate::kinds::one_line_for_each_kind(&messages))
+            };
+            for message in shown.as_ref().unwrap_or(&messages) {
                 if refused && crate::pragmas::deniable(message) {
                     let error = crate::pragmas::denied(message);
                     statement_errors.push_str(&error.short(Some(line)));
@@ -7278,35 +7286,21 @@ fn once_for_the_passes(messages: &mut Vec<Diagnostic>, from: usize, made: usize,
             }
         }
         // A note an inner loop already said once for each of its passes is, in an outer loop,
-        // the same for each pass of both: the counts multiply.
-        let inner = ", the same for each of ";
+        // said in each pass of both: the counts multiply.
+        let inner = crate::kinds::times_taken(&messages[at].message)
+            .filter(|(_, said)| said.made > 0 && said.times == said.made && said.what == what)
+            .map(|(before, said)| (before.len(), said.made));
         if times > 1
             && times == made
-            && let Some(cut) = messages[at].message.rfind(inner)
-            && let Some((number, kind)) = messages[at].message[cut + inner.len()..].split_once(' ')
-            && kind == what
-            && let Ok(each) = number.replace(',', "").parse::<u64>()
+            && let Some((cut, each)) = inner
         {
             messages[at].message.truncate(cut);
-            messages[at].message.push_str(&format!(
-                "{inner}{} {what}",
-                zeff_diagnostics::count(each * times as u64)
-            ));
+            let all = each.saturating_mul(times as u64);
+            messages[at]
+                .message
+                .push_str(&crate::kinds::times_said(all, all, what));
         } else if times > 1 {
-            let said = if made == 0 {
-                format!(", the same {} times", zeff_diagnostics::count(times as u64))
-            } else if times == made {
-                format!(
-                    ", the same for each of {} {what}",
-                    zeff_diagnostics::count(made as u64)
-                )
-            } else {
-                format!(
-                    ", the same for {} of {} {what}",
-                    zeff_diagnostics::count(times as u64),
-                    zeff_diagnostics::count(made as u64)
-                )
-            };
+            let said = crate::kinds::times_said(times as u64, made as u64, what);
             messages[at].message.push_str(&said);
         }
         at += 1;

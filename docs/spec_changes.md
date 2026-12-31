@@ -2810,3 +2810,11 @@ Open decision #253 added `f.values(x)`, built at step 6b of 0.12.0. The Language
 
 A paragraph under #253 says what was built at step 6b and how it is held. No decision is changed.
 
+
+## 31 December 2026 — Language Reference, section 11.1 (the row "Repeated warnings"), with sections 5.2, 5.4 and 5.6: one line for each kind of warning or note
+
+The row said only that a warning raised many times "prints once with its count and the first few cases". It is renamed "Repeated warnings and notes" and now says what the engine does: a message raised word for word in several passes is said once with the count (built at 0.8.0 and 0.9.0, #149, and never written into the row), and, from step 7 of 0.12.0, a statement that raises three or more messages of one kind prints one line with the range of each number that differs and the count (#420, point 6, a decision of the owner's; its words are #484). Section 5.2 gains the row "Warnings and notes" in the table of the loop, section 5.4 a sentence on what the script writes with `warn` and `note`, and section 5.6 a clause that points to the row. Section 10.2 shows no repeated message and is not changed.
+
+## 31 December 2026 — zeff_open_decisions.md, #484: the one line a statement prints for a kind of warning or note
+
+New entry, decided by the recommended option under the owner's standing rule: from three messages of a kind, the range as "1 to 9", the count as "894 times in 999 passes", and "in each of 999 passes" where a loop's message read "the same for each of 999 passes". The index row and the section of #420 gain that point 6 is built at step 7 of 0.12.0, and that the way to leave out the notes of a function's own body is #284, built at 0.11.0.

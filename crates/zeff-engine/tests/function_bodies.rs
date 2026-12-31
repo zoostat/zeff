@@ -214,13 +214,13 @@ fn the_notes_of_the_script_are_printed_as_before() {
     ));
     assert_eq!(
         outcome.output.stderr,
-        "note: no row kept: the result is empty (line 17)\nnote: no row kept: the result is empty, the same for each of 2 items (line 18)\n"
+        "note: no row kept: the result is empty (line 17)\nnote: no row kept: the result is empty, in each of 2 items (line 18)\n"
     );
     assert_eq!(
         kept(&outcome),
         [
             "1 note printed: no row kept: the result is empty",
-            "2 note printed: no row kept: the result is empty, the same for each of 2 items",
+            "2 note printed: no row kept: the result is empty, in each of 2 items",
         ]
     );
 }
@@ -235,13 +235,13 @@ fn the_notes_kept_of_a_loop_are_counted_as_the_printed_ones_are() {
     assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
     assert_eq!(
         outcome.output.stderr,
-        "note: no row kept: the result is empty, the same for each of 2 passes (line 21)\n"
+        "note: no row kept: the result is empty, in each of 2 passes (line 21)\n"
     );
     assert_eq!(
         kept(&outcome),
         [
-            "1 note above: no row kept: the result is empty, the same for each of 2 passes",
-            "1 note printed: no row kept: the result is empty, the same for each of 2 passes",
+            "1 note above: no row kept: the result is empty, in each of 2 passes",
+            "1 note printed: no row kept: the result is empty, in each of 2 passes",
         ]
     );
 }

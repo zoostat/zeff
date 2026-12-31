@@ -149,7 +149,7 @@ control/methods/stderr cbf29ce484222325
 control/share_missing/stdout 28ed7c8e0c9828d0
 control/share_missing/stderr cbf29ce484222325
 control/attempt/stdout d96f524fdd0fe239
-control/attempt/stderr 4756d7f085aa3b72
+control/attempt/stderr 41635ad13afa1315
 control/collections_basics/stdout 688543cd816dd849
 control/collections_basics/stderr 6c7dea0d503aca69
 control/table/stdout d88eecee7d13ade6
@@ -201,13 +201,13 @@ control/coded_errors/stderr d7f001a4af6d5cbc
 control/pragma_denied/stdout ae0bf7a7f7b630b0
 control/pragma_denied/stderr 8258ce4016fb0b48
 time/parts/stdout 3be117bf363471db
-time/parts/stderr c00c887c13919de7
+time/parts/stderr 301dd2c8c24678e5
 time/clock/stdout aebe1f15120b8892
-time/clock/stderr 228d6d22c9e1db7a
+time/clock/stderr fa175bf7033641ff
 time/start_of/stdout d90c197d83938f09
 time/start_of/stderr ffed33600efe9f6a
 time/arithmetic/stdout d9868e72c59516ec
-time/arithmetic/stderr 910282b75d2ca69a
+time/arithmetic/stderr ce3cad075730c0b7
 time/between/stdout 7ba18e71e6dc6242
 time/between/stderr 2221ac36e2f199df
 time/between/mixed fe9f49cf21315836

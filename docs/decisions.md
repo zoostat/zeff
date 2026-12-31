@@ -12775,3 +12775,27 @@ All three carry one help line, "Zeff writes `&&` for and, `||` for or, and `!` f
 
 **Reason.** Release 0.12.0, step 6 (6b); open decision #253; catalogue row 710.
 
+
+## 31 December 2026: release 0.12.0, step 7, one line for each kind of warning or note of a statement (#420, point 6; #484)
+
+**What it is.** A new module of the engine, `kinds.rs`, and one call of it where a statement prints its messages. The messages a statement raised are grouped by kind: the severity, the code, the advice, the mark and the words around the numbers. A kind with three or more members prints as one line, where its first member stood, with the words of the member that has the largest number, each number that differs as "1 to 9", and the count of the times the kind was raised. The audit's loop of 999 passes prints two lines where it printed 1,010.
+
+**Only what is printed is folded.** The fold runs on a copy, after a pragma has silenced what it allows. The run record, the list of allowed warnings, `--deny-warnings` and the result cache read the messages as they were raised. Under `--deny-warnings` each warning is printed as its own error, as before.
+
+**What a number is.** Digits, with commas between the thousands and at most one decimal point, that stand apart from the words: after the start, a space or an opening bracket, and before the end, a space, a closing bracket or a mark of punctuation. A digit inside a name, a date, a time, or a number with a sign or an exponent is part of the words. So two messages that differ there are two kinds and print apart, which is the safe side. The singular and the plural of the word after a number are one kind ("1 row was", "9 rows were"), by a small rule: the `s` of the plural, and was/were, is/are, has/have.
+
+**The loop's words.** The three places that say a message once for the passes of a loop now write their count through one function, `times_said`, and the fold reads it back with `times_taken`, so the two cannot drift apart. ", the same for each of N passes" became ", in each of N passes" in every stored output (#484, point 6), by a rule applied by tool to four test files and nine stored outputs and read. W1006's ", the same for N fits" stands.
+
+**The notes of a function's own body.** #284, built at 0.11.0, already keeps them in the record alone. No new switch was added; a test of a loop over a function of the script holds it, with the function's own `note` printed each time and its warnings as one line.
+
+**The key is exact and looked up in constant time.** The kind is a value with the words as a list, not a text with separators, so no character of a message can make two kinds one; a table from kind to place keeps a statement of a hundred thousand different messages linear. The table is used for lookup alone, never walked, so the order printed is the order raised.
+
+**The tests.** Unit tests of the module with two properties (any text is taken apart and put together unchanged; the line has the smallest, the largest and the sum). The loop of #420 as a script test, its count and range checked against the same samples counted another way in the same script (894 passes with 1 to 9 missing wages, 105 with none). Two forms, three forms, three calls of one statement, three statements, a loop in a loop, two kinds, two variables, the script's own `note` and `warn`, a function's inner notes, a pragma, `--deny-warnings`, an error after warnings, and a property over any passes. The run record's test: every message kept, each pass with what it said, the form of the published page. Twelve faults planted in the module one at a time: eleven caught at once, the twelfth (two loops of different lengths in one statement) after a test was added for it.
+
+**What changed in stored outputs, each read.** Four snapshots and one method page, where three lines of one kind became one; four of 929 conformance cases, all printed messages (three of W0102 repeated three, four and six times, and one of the loop's words). No stored output lost a message of a kind it had.
+
+**For the notes of 0.12.0.** "A statement that raises one kind of warning or note many times prints it as one line, with the range of the numbers that differ and the count: `1 to 9 rows with NA in wage were skipped, 894 times in 999 passes`. The record of the run keeps every message. A message of every pass of a loop now ends `, in each of N passes` where it ended `, the same for each of N passes`."
+
+**No new dependency.**
+
+**Reason.** Release 0.12.0, step 7; open decisions #420 (point 6), #284 and #484; Language Reference, sections 5.2, 5.4, 5.6 and 11.1.

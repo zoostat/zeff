@@ -123,7 +123,7 @@ expression: text
       "line": 13,
       "code": "W0201",
       "severity": "warning",
-      "message": "1 row with NA in wage was skipped, the same for each of 2 passes",
+      "message": "1 row with NA in wage was skipped, in each of 2 passes",
       "inside": null
     },
     {

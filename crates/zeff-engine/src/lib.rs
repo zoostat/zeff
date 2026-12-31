@@ -23,6 +23,7 @@ pub mod help;
 pub mod help_file;
 pub mod imports;
 pub mod interpreter;
+mod kinds;
 pub mod known_issues;
 pub mod language;
 #[doc(hidden)]

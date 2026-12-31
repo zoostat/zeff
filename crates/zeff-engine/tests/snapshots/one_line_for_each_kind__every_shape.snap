@@ -1,0 +1,13 @@
+---
+source: crates/zeff-engine/tests/one_line_for_each_kind.rs
+expression: outcome.output.stderr
+---
+note: 100 of 18,412 rows sampled with seed 1 to 40, 40 times (line 4)
+warning[W0201]: 1 to 4 rows with NA in wage were skipped, 27 times in 40 passes (line 4)
+warning[W0201]: 1 to 3 rows with NA in x were skipped, 6 times in 6 passes (line 6)
+warning[W0201]: 1 to 3 rows with NA in x were skipped, 5 times in 5 items (line 10)
+warning[W0204]: log of zero gave -Inf in 1 row, in each of 3 passes (line 12)
+  = help: `log1p(x)` is log(1 + x) and is finite at zero, and `where(x > 0)` keeps the rows that have a logarithm
+note: 1 to 3 rows dropped where `l > 0` was NA. `where(is_missing(l))` lists them, 3 times (line 12)
+note: no row kept: the result is empty (line 12)
+warning[W0201]: 1 row with NA in x was skipped (line 14)

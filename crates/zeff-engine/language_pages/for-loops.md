@@ -33,6 +33,7 @@ A loop variable that holds a variable stands for it in a formula: with `y` in
 - Outside a frame's function a list of variables is written `vars(wage, hours)`.
 - A loop variable with the name of a variable of the frame it is used on is an error: one of the two is renamed.
 - A pass that fails stops the script, unless its body is wrapped in `attempt`, which keeps the failure in the list and lets the other passes finish.
+- A warning or a note raised in many passes is printed as one line for the statement. The line has its count and the range of a number that differs from pass to pass: "1 to 9 rows with NA in wage were skipped, 894 times in 999 passes". The record of the run keeps what each pass said.
 
 ## Coming from R or Stata
 | for k in 1..3 { ... } | for (k in 1:3) { ... } | forvalues k = 1/3 { ... } |

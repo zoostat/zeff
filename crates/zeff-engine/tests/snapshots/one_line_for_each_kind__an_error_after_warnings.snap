@@ -1,0 +1,12 @@
+---
+source: crates/zeff-engine/tests/one_line_for_each_kind.rs
+expression: outcome.output.stderr
+---
+warning[W0201]: 1 to 3 rows with NA in x were skipped, 3 times (line 2)
+error[Z0101]: no variable `nothing` in `the frame`
+ --> scripts/main.zeff:2:49
+  |
+2 | let m = [for k in [2, 4, 6, 9] { d.head(k).mean(if k < 9 { x } else { nothing }) }]
+  |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a variable of the frame
+  |
+  = help: the variables of `the frame` are: x

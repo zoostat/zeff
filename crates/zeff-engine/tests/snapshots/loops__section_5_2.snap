@@ -22,6 +22,4 @@ expression: "format!(\"{}{}\", outcome.output.stdout, outcome.output.stderr)"
 (3) note: 3 of the 3,911 clusters hold one observation
 (3) note: not directly comparable with (2): (2) explains hours, (3) explains union
 (3) note: 18,390 rows, against 18,355 in (2): 35 rows have NA in hours, which only (2) holds
-note: 33 of the 3,911 clusters hold one observation (line 2)
-note: 8 of the 3,911 clusters hold one observation (line 2)
-note: 3 of the 3,911 clusters hold one observation (line 2)
+note: 3 to 33 of the 3,911 clusters hold one observation, 3 times (line 2)

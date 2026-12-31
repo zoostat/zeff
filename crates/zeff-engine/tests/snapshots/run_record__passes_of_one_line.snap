@@ -1,0 +1,253 @@
+---
+source: crates/zeff-engine/tests/run_record.rs
+expression: loops_of(&record)
+---
+[
+  {
+    "index": 2,
+    "loops": [
+      {
+        "kind": "for",
+        "line": 2,
+        "variable": "k",
+        "start": null,
+        "passes": 4,
+        "omitted": 0,
+        "kept": [
+          {
+            "pass": 1,
+            "value": "2",
+            "steps": [],
+            "type": "Float",
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [
+              {
+                "file": null,
+                "line": null,
+                "code": null,
+                "severity": "note",
+                "message": "2 of 2 rows sampled with seed 2",
+                "inside": null
+              },
+              {
+                "file": null,
+                "line": null,
+                "code": "W0201",
+                "severity": "warning",
+                "message": "1 row with NA in x was skipped",
+                "inside": null
+              }
+            ],
+            "duration_us": 0
+          },
+          {
+            "pass": 2,
+            "value": "4",
+            "steps": [],
+            "type": "Float",
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [
+              {
+                "file": null,
+                "line": null,
+                "code": null,
+                "severity": "note",
+                "message": "2 of 4 rows sampled with seed 4",
+                "inside": null
+              },
+              {
+                "file": null,
+                "line": null,
+                "code": "W0201",
+                "severity": "warning",
+                "message": "2 rows with NA in x were skipped",
+                "inside": null
+              }
+            ],
+            "duration_us": 0
+          },
+          {
+            "pass": 3,
+            "value": "6",
+            "steps": [],
+            "type": "Float",
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [
+              {
+                "file": null,
+                "line": null,
+                "code": null,
+                "severity": "note",
+                "message": "2 of 6 rows sampled with seed 6",
+                "inside": null
+              },
+              {
+                "file": null,
+                "line": null,
+                "code": "W0201",
+                "severity": "warning",
+                "message": "3 rows with NA in x were skipped",
+                "inside": null
+              }
+            ],
+            "duration_us": 0
+          },
+          {
+            "pass": 4,
+            "value": "8",
+            "steps": [],
+            "type": "Float",
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [
+              {
+                "file": null,
+                "line": null,
+                "code": null,
+                "severity": "note",
+                "message": "2 of 8 rows sampled with seed 8",
+                "inside": null
+              },
+              {
+                "file": null,
+                "line": null,
+                "code": "W0201",
+                "severity": "warning",
+                "message": "3 rows with NA in x were skipped",
+                "inside": null
+              }
+            ],
+            "duration_us": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "index": 3,
+    "loops": [
+      {
+        "kind": "for",
+        "line": 5,
+        "variable": "k",
+        "start": null,
+        "passes": 3,
+        "omitted": 0,
+        "kept": [
+          {
+            "pass": 1,
+            "value": "2",
+            "steps": [],
+            "type": "Float",
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [
+              {
+                "file": null,
+                "line": null,
+                "code": null,
+                "severity": "note",
+                "message": "8 of 8 rows sampled with seed 2",
+                "inside": "part"
+              },
+              {
+                "file": null,
+                "line": null,
+                "code": "W0201",
+                "severity": "warning",
+                "message": "1 row with NA in x was skipped",
+                "inside": null
+              }
+            ],
+            "duration_us": 0
+          },
+          {
+            "pass": 2,
+            "value": "4",
+            "steps": [],
+            "type": "Float",
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [
+              {
+                "file": null,
+                "line": null,
+                "code": null,
+                "severity": "note",
+                "message": "8 of 8 rows sampled with seed 4",
+                "inside": "part"
+              },
+              {
+                "file": null,
+                "line": null,
+                "code": "W0201",
+                "severity": "warning",
+                "message": "2 rows with NA in x were skipped",
+                "inside": null
+              }
+            ],
+            "duration_us": 0
+          },
+          {
+            "pass": 3,
+            "value": "6",
+            "steps": [],
+            "type": "Float",
+            "rows": null,
+            "columns": null,
+            "length": null,
+            "state": null,
+            "done": null,
+            "ended": "next",
+            "messages": [
+              {
+                "file": null,
+                "line": null,
+                "code": null,
+                "severity": "note",
+                "message": "8 of 8 rows sampled with seed 6",
+                "inside": "part"
+              },
+              {
+                "file": null,
+                "line": null,
+                "code": "W0201",
+                "severity": "warning",
+                "message": "3 rows with NA in x were skipped",
+                "inside": null
+              }
+            ],
+            "duration_us": 0
+          }
+        ]
+      }
+    ]
+  }
+]

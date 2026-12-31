@@ -130,3 +130,13 @@ The owner's "Start release 0.12.0": release 0.11.0 tagged, the tree clean but fo
 
 **Next.** Step 7, `[engine]` (model 1 · high): one line for each kind of warning or note of a statement (#420, point 6).
 
+
+## 31 December 2026, release 0.12.0, step 7: one line for each kind of warning or note
+
+**Done.** #420, point 6: a statement that raises three or more warnings or notes of one kind prints one line, with the range of each number that differs and the count. The audit's loop of 999 passes prints 2 lines for 1,010. A message of every pass of a loop ends ", in each of N passes" where it ended ", the same for each of N passes". The run record keeps every message. Notes inside a function of the project were already kept out of the print (#284) and a test now holds it. Twelve planted faults are all caught.
+
+**Green.** The routine, the web host's tests and the benchmark digests.
+
+**For the owner.** #484 is yours to change: the line is used from three messages of a kind, and its words are "1 to 9 rows ..., 894 times in 999 passes".
+
+**Next.** Step 7a, `[engine]` (model 1 · high): the readers' faults the nightly fuzzing found after the release.

@@ -29,9 +29,7 @@ summary: frame
   z          18,201       211    0.000    1.000    -1.700     8.913
   capped     18,201       211   27.254   13.451     7.950    74.920
   centred    18,201       211    0.000   14.027   -23.840   125.020
-warning[W0201]: 211 rows with NA in wage were skipped (line 2)
-warning[W0201]: 211 rows with NA in wage were skipped (line 2)
-warning[W0201]: 211 rows with NA in wage were skipped (line 2)
+warning[W0201]: 211 rows with NA in wage were skipped, 3 times (line 2)
 warning[W0201]: 211 rows with NA in wage, 211 with NA in z, 211 with NA in capped and 211 with NA in centred were skipped (line 2)
 
 ## What it uses

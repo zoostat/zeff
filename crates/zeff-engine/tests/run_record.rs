@@ -1027,6 +1027,82 @@ let root = iterate(start: {x: 1.0}, step: newton, args: {a: 2.0}, done: close)
     assert_eq!(Record::read(&record.text()).as_ref(), Some(&record));
 }
 
+/// A statement prints one line for each kind of warning or note it raised (open decision #420,
+/// point 6; release 0.12.0, step 7), and the record keeps every message the statement raised,
+/// each as it was raised, with the pass that raised it. A note inside a project function is
+/// kept too, with the function. The record still has the form its page gives.
+#[test]
+fn the_record_keeps_every_message_a_statement_printed_as_one_line() {
+    let (fs, project) = a_project(Some(A_SUNDAY));
+    let text = r#"let d = frame(x = [1.0, NA, 3.0, NA, 5.0, NA, 7.0, 8.0])
+let m = [for k in [2, 4, 6, 8] { d.head(k).sample(n: 2, seed: k).n_rows() + d.head(k).mean(x) }]
+/// The mean of the first rows of a sample.
+fn part(d: Frame, k: Int) -> Float { d.sample(n: 8, seed: k).head(k).mean(x) }
+let p = [for k in [2, 4, 6] { part(d, k) }]
+"#;
+    let (outcome, record) = recorded(&fs, &project, text);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    let printed: Vec<&str> = outcome.output.stderr.lines().collect();
+    assert_eq!(
+        printed[..2],
+        [
+            "note: 2 of 2 to 8 rows sampled with seed 2 to 8, 4 times (line 2)",
+            "warning[W0201]: 1 to 3 rows with NA in x were skipped, 4 times in 4 passes (line 2)",
+        ],
+        "{}",
+        outcome.output.stderr
+    );
+    let of = |statement: usize| -> Vec<(&str, &str, Option<&str>)> {
+        record
+            .messages
+            .iter()
+            .filter(|m| m.statement == Some(statement))
+            .map(|m| (m.severity.as_str(), m.message.as_str(), m.inside.as_deref()))
+            .collect()
+    };
+    assert_eq!(
+        of(2),
+        [
+            ("note", "2 of 2 rows sampled with seed 2", None),
+            ("warning", "1 row with NA in x was skipped", None),
+            ("note", "2 of 4 rows sampled with seed 4", None),
+            ("warning", "2 rows with NA in x were skipped", None),
+            ("note", "2 of 6 rows sampled with seed 6", None),
+            (
+                "warning",
+                "3 rows with NA in x were skipped, in 2 of 4 passes",
+                None
+            ),
+            ("note", "2 of 8 rows sampled with seed 8", None),
+        ]
+    );
+    // The function's notes are in the record with the function and were not printed; its
+    // warnings were printed, as lines of the statement that called it.
+    let inside = of(3);
+    let notes: Vec<_> = inside.iter().filter(|m| m.2 == Some("part")).collect();
+    assert_eq!(notes.len(), 3, "{inside:?}");
+    assert!(
+        notes
+            .iter()
+            .all(|m| m.0 == "note" && m.1.starts_with("8 of 8 rows sampled with seed ")),
+        "{inside:?}"
+    );
+    assert!(
+        !printed[2..].iter().any(|l| l.contains("sampled")),
+        "{}",
+        outcome.output.stderr
+    );
+    // Each pass keeps what it said, and the record has the form of its page and is read
+    // back as written.
+    insta::assert_snapshot!("passes_of_one_line", loops_of(&record));
+    let met = agrees_with_the_page(&record, &members_of_the_page());
+    assert!(
+        met.iter()
+            .any(|path| path == "statements.loops.kept.messages"),
+        "{met:?}"
+    );
+}
+
 /// A pass that fails ends the loop and the run: it is kept with its error, and the passes
 /// before it with theirs. A loop inside a pass, or inside a function of the project, is part
 /// of that pass or of that call and has no record of its own.

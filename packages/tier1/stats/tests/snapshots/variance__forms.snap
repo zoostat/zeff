@@ -192,6 +192,4 @@ report
 note: 2 rows with NA in x or g dropped (line 22)
 note: 26 rows with NA in wage dropped (line 26)
 note: 26 rows with NA in wage dropped (line 27)
-note: 26 rows with NA in wage dropped (line 28)
-note: 26 rows with NA in wage dropped (line 28)
-note: 26 rows with NA in wage dropped (line 28)
+note: 26 rows with NA in wage dropped, 3 times (line 28)
