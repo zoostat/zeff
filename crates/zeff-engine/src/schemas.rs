@@ -262,14 +262,20 @@ impl<'a> SchemaCache<'a> {
         let Some(fixed) = fixed_options(request) else {
             return SchemaLookup::Unknown;
         };
-        // A list of names is for delimited and fixed-width text (open decision #466), and
-        // for delimited text it goes to the reader of text, as the run gives it.
+        // A list of names is for delimited and fixed-width text and for a workbook (open
+        // decisions #466 and #491), and for delimited text and a workbook it goes to the
+        // reader, as the run gives it.
         let delimited = chosen.reader.format().name == "csv";
-        if request.names_list.is_some() && !delimited && chosen.reader.format().name != "fwf" {
+        let of_sheet = zeff_data::reader::is_workbook(chosen.reader.format());
+        if request.names_list.is_some()
+            && !delimited
+            && !of_sheet
+            && chosen.reader.format().name != "fwf"
+        {
             return SchemaLookup::Unknown;
         }
         let mut text = text;
-        if delimited {
+        if delimited || of_sheet {
             text.given = fixed.names.clone();
         }
         let records = match &request.records {

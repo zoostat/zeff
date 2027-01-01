@@ -131,8 +131,16 @@ DESCRIPTION
     it. A column of times of day alone is read as text such as `09:30:00`. A formula is read as the value
     the spreadsheet saved with it, and a merged area as the value of its first cell, each with a note. A
     cell that holds an error, such as `#N/A`, is read as `NA`, and a note counts them. Of the cleaning
-    options a workbook takes `na_values:`, `types:` and `names:`. A workbook protected by a password is
-    refused (Z0612). In a browser the reader of workbooks is fetched as that of Parquet files is.
+    options a workbook takes `na_values:`, `types:` and `names:`. `names:` with a list names the columns in
+    the call, in the place of the names of the first row, so that a sheet whose first row names two columns
+    alike is read. A workbook protected by a password is refused (Z0612). In a browser the reader of
+    workbooks is fetched as that of Parquet files is.
+
+    Some programs write the number of a row otherwise than in digits, so that row 1,000,000 is numbered
+    `1e6`. The format does not allow it, and the sheet is read all the same: each such row is read by its
+    place among the rows, as the row after the one before it, and a note counts them. Excel 2003 could save
+    a workbook as one file of XML, which is often named `.xls`. Such a file is text and is not read (Z0612).
+    Excel opens it and saves it as `.xlsx`.
 
     A Stata file, `.dta`, is read in each version of the format from 102 to 119, from the oldest files to
     those Stata writes today. Each variable keeps the type the file gives it. A `byte`, an `int` and a
@@ -415,11 +423,12 @@ ARGUMENTS
                 name and print the changes. A list names the columns in the call, one name for each, in
                 their order: `names: ["id", "age", "income"]`. For delimited text the list replaces the
                 names of the header, so that a file whose header names two columns alike is read, and with
-                `header: false` it names the columns of a file that has no line of names. For fixed-width
-                text it names the fields read. A list with another number of names than the file has columns
-                is refused with both counts, and so is a name given twice or two names that differ only in
-                case (Z0401). A list for any other file is refused (Z0401), and `rename` changes names after
-                the import.
+                `header: false` it names the columns of a file that has no line of names. For an Excel or
+                OpenDocument sheet the list does the same, with the sheet's first row in the place of the
+                header. For fixed-width text it names the fields read. A list with another number of names
+                than the file, the sheet or its `range:` has columns is refused with both counts. So is a
+                name given twice, or two names that differ only in case (Z0401). A list for any other file
+                is refused (Z0401), and `rename` changes names after the import.
     thousands:  Str. The character between groups of three digits, which a number may carry: `"."` in a
                 German file, `","` in an English one with quoted values such as `"1,234"`, `" "` in a French
                 one. Digits grouped any other way are text. It cannot be the decimal mark.
@@ -565,9 +574,9 @@ RELATED TASKS
 
 ACCURACY
     Exact: held to its reference exactly. Compared with Python 3.14.8 and R 4.6.0 (arrow 24.0.0, foreign
-    0.8.91, haven 2.5.5, jsonlite 2.0.0, openxlsx 4.2.8.1, readr 2.2.0, readxl 1.5.0) on 247 datasets in
-    39,029 comparisons, every one in agreement. Held to the output stored with its tests, in 2 cases. 130
-    edge cases are stored with what the function does on each. The 24 examples of this page give the same
+    0.8.91, haven 2.5.5, jsonlite 2.0.0, openxlsx 4.2.8.1, readr 2.2.0, readxl 1.5.0) on 261 datasets in
+    39,423 comparisons, every one in agreement. Held to the output stored with its tests, in 2 cases. 134
+    edge cases are stored with what the function does on each. The 25 examples of this page give the same
     output on every target. Not run: rio, Stata (import delimited, import excel, use; its script is
     written).
 
@@ -833,3 +842,13 @@ EXAMPLES
       2   -1.6      1         2
       3   -0.2      1         3
     note: zeff:sleep.csv read as CSV: 20 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 25)
+
+    // A sheet's columns named in the call: the list takes the place of the names of the sheet's first row.
+    > import("zeff:firms.xlsx", names: ["firm", "sector", "size", "founded"]).head(3)
+    frame: 3 rows × 4 variables
+
+          firm   sector        size   founded
+      1      1   Agriculture      3   1990-11-06
+      2      2   Agriculture      5   1957-07-02
+      3      3   Agriculture      3   1998-11-07
+    note: zeff:firms.xlsx read as Excel: 400 rows × 4 variables from its one sheet `Sheet1`, cells A1:D401. A workbook carries no labels, value labels or categories (line 26)

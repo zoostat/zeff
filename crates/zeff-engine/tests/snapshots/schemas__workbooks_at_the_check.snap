@@ -1,0 +1,77 @@
+---
+source: crates/zeff-engine/tests/schemas.rs
+expression: all
+---
+> import("data/names.xlsx", names: ["RA1", "RA2", "RA3", "firm"]).mean(RA4)
+error[Z0101]: no variable `RA4` in `the frame`
+ --> scripts/main.zeff:1:70
+  |
+1 | import("data/names.xlsx", names: ["RA1", "RA2", "RA3", "firm"]).mean(RA4)
+  |                                                                      ^^^ not a variable of the frame
+  |
+  = help: did you mean `RA1`? If you meant a category level, write it in quotes: `"RA1"`
+----
+> import("data/names.xlsx", sheet: "bare", header: false, names: ["a", "b", "c", "firm"]).mean(d)
+error[Z0101]: no variable `d` in `the frame`
+ --> scripts/main.zeff:1:94
+  |
+1 | import("data/names.xlsx", sheet: "bare", header: false, names: ["a", "b", "c", "firm"]).mean(d)
+  |                                                                                              ^ not a variable of the frame
+  |
+  = help: the variables of `the frame` are: a, b, c, firm
+----
+> import("data/book.ods", range: "A1:B4", names: ["key", "value"]).mean(valu)
+error[Z0101]: no variable `valu` in `the frame`
+ --> scripts/main.zeff:1:71
+  |
+1 | import("data/book.ods", range: "A1:B4", names: ["key", "value"]).mean(valu)
+  |                                                                       ^^^^ not a variable of the frame
+  |
+  = help: did you mean `value`? If you meant a category level, write it in quotes: `"value"`
+----
+> import("data/names.xlsx")
+error[Z0605]: `data/names.xlsx` has two columns called `RA1`, in cells A1 and B1
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/names.xlsx")
+  | ^^^^^^ column names must be distinct
+  |
+  = help: rename one of them in the workbook, or name the columns in the call: `names: ["a", "b"]`, with a name for each column, replaces the names of the first row
+  = help: for a sheet of many columns, `header: false, range: "A2"` passes over the row of names and reads the columns as `v1`, `v2`, …
+----
+> import("data/names.xlsx", names: ["a", "b"])
+error[Z0401]: `names:` gives 2 names, and `data/names.xlsx` has 4 columns
+ --> scripts/main.zeff:1:34
+  |
+1 | import("data/names.xlsx", names: ["a", "b"])
+  |                                  ^^^^^^^^^^ a name for each column
+  |
+  = help: give one name for each column, in the order of the columns. `header: false` reads them as `v1`, `v2`, … where the names are not wanted
+----
+> import("data/row_numbers.xlsx", sheet: "cells").mean(unit)
+error[Z0101]: no variable `unit` in `the frame`
+ --> scripts/main.zeff:1:54
+  |
+1 | import("data/row_numbers.xlsx", sheet: "cells").mean(unit)
+  |                                                      ^^^^ not a variable of the frame
+  |
+  = help: did you mean `units`? If you meant a category level, write it in quotes: `"units"`
+----
+> import("data/row_numbers.xlsx", sheet: "late").mean(tenfolds)
+error[Z0101]: no variable `tenfolds` in `the frame`
+ --> scripts/main.zeff:1:53
+  |
+1 | import("data/row_numbers.xlsx", sheet: "late").mean(tenfolds)
+  |                                                     ^^^^^^^^ not a variable of the frame
+  |
+  = help: did you mean `tenfold`? If you meant a category level, write it in quotes: `"tenfold"`
+----
+> import("data/directory.xls")
+error[Z0612]: `data/directory.xls` is an Excel 2003 XML spreadsheet, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/directory.xls")
+  |        ^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read the XML spreadsheets of Excel 2003, whatever the file is called. Open it in Excel, or in another spreadsheet program, and save it as `.xlsx`
+----

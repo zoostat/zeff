@@ -137,6 +137,18 @@ def main(corpus):
         parts = parts_of(path, XLSX_PARTS)
         if parts is not None:
             seed("excel", "parts_" + name_of(path), bytes([1]) + parts)
+    # A workbook whose rows are not numbered in digits (release 0.12.0, step 12d; #471): its
+    # second and third sheets asked for by number, and each such sheet in the place of the
+    # first among the parts, where it is the one read.
+    by_place = "tests/reference/r/workbooks/row_numbers.xlsx"
+    seed("excel", "sheet_2_" + name_of(by_place), bytes([(2 << 6) | 2]) + read(by_place))
+    seed("excel", "sheet_3_" + name_of(by_place), bytes([(3 << 6) | 2]) + read(by_place))
+    for number in (2, 3, 4, 5):
+        names = [
+            f"xl/worksheets/sheet{number}.xml" if name == "xl/worksheets/sheet1.xml" else name
+            for name in XLSX_PARTS
+        ]
+        seed("excel", f"parts_sheet_{number}_" + name_of(by_place), bytes([1]) + parts_of(by_place, names))
     for path in files("tests/reference/r/workbooks/*.ods"):
         seed("ods", name_of(path), bytes([0]) + read(path))
         parts = parts_of(path, ODS_PARTS)

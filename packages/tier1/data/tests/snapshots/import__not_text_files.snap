@@ -136,6 +136,7 @@ error[Z0612]: `data/wages.xlsx` is not a whole file of an Excel workbook
   | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
+  = help: a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/wages.xls")
@@ -146,6 +147,7 @@ error[Z0612]: `data/wages.xls` is not a whole file of an Excel workbook
   | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
+  = help: a workbook of Excel 97 to 2003 begins with a table of its parts, and the table of this file cannot be read: the file is cut short, or it is a file of another kind under a workbook's name
   = help: the Excel reader says: Xls error, Cfb error, Invalid CFB file (12 bytes is too small)
 
 > import("data/wages.sav")
@@ -223,6 +225,7 @@ error[Z0612]: `data/wages` is not a whole file of an Excel workbook
   | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
+  = help: a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/workbook.csv", format: "xlsx")
@@ -233,6 +236,7 @@ error[Z0612]: `data/workbook.csv` is not a whole file of an Excel workbook
   | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
+  = help: a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/workbook.csv", format: "parquet")
@@ -270,6 +274,7 @@ error[Z0612]: `data/text.xlsx` is not a whole file of an Excel workbook
   | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
+  = help: a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 > import("data/text.sav")

@@ -340,18 +340,20 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     {
         chosen.reader = &crate::fixed::FixedWidth;
     }
-    // `names:` as a list names the columns of delimited text and the fields of fixed-width
-    // text, and no other file's columns (open decision #466).
+    // `names:` as a list names the columns of delimited text, the fields of fixed-width
+    // text and the columns of a sheet, whose first row gives its names as a header does, and
+    // no other file's columns (open decisions #466 and #491).
     let listed_names = matches!(args.get(NAMES), Some(Value::List(_)));
     let delimited = chosen.reader.format().name == crate::reader::DELIMITED;
-    if listed_names && !delimited && chosen.reader.format().name != "fwf" {
+    let of_sheet = crate::reader::is_workbook(chosen.reader.format());
+    if listed_names && !delimited && !of_sheet && chosen.reader.format().name != "fwf" {
         return Err(fail(
             Diagnostic::error(
                 "Z0401",
-                format!("`names:` takes a list of names for delimited and fixed-width text, not for {}", chosen.reader.format().what),
+                format!("`names:` takes a list of names for delimited and fixed-width text and for a workbook, not for {}", chosen.reader.format().what),
             )
             .in_file(ctx.script)
-            .primary(ctx.span_of(NAMES), "names for the columns of a text file")
+            .primary(ctx.span_of(NAMES), "names for the columns of a text file or a sheet")
             .help("write `names: keep` or `names: snake`, and rename columns after the import with `rename`"),
         ));
     }
@@ -498,8 +500,8 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         _ => JsonOptions::default(),
     };
     let fixed = fixed_options(ctx, &args)?;
-    // For delimited text the list of `names:` goes to the reader of text itself.
-    if delimited {
+    // For delimited text and for a workbook the list of `names:` goes to the reader itself.
+    if delimited || of_sheet {
         options.given = fixed.names.clone();
     }
     let mut options = ReadOptions {

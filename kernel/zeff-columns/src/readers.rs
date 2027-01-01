@@ -687,6 +687,16 @@ fn put_facts(out: &mut Out, facts: &crate::workbook::Facts) {
     out.count(facts.formulas_without_value);
     out.texts(&facts.merged);
     out.byte(u8::from(facts.from_1904));
+    match &facts.by_place {
+        None => out.byte(0),
+        Some(by_place) => {
+            out.byte(1);
+            out.count(by_place.rows);
+            out.count(by_place.cells);
+            out.text(&by_place.first_row);
+            out.text(&by_place.first_cell);
+        }
+    }
 }
 
 fn take_facts(input: &mut In<'_>) -> Option<crate::workbook::Facts> {
@@ -722,6 +732,16 @@ fn take_facts(input: &mut In<'_>) -> Option<crate::workbook::Facts> {
     let formulas_without_value = input.count()?;
     let merged = input.texts()?;
     let from_1904 = input.byte()? == 1;
+    let by_place = match input.byte()? {
+        0 => None,
+        1 => Some(crate::workbook::ByPlace {
+            rows: input.count()?,
+            cells: input.count()?,
+            first_row: input.text()?,
+            first_cell: input.text()?,
+        }),
+        _ => return None,
+    };
     Some(crate::workbook::Facts {
         kind,
         sheet,
@@ -739,6 +759,7 @@ fn take_facts(input: &mut In<'_>) -> Option<crate::workbook::Facts> {
         formulas_without_value,
         merged,
         from_1904,
+        by_place,
     })
 }
 
@@ -1265,6 +1286,57 @@ mod tests {
             assert_eq!(arrow_schema(file, None), ipc::file_schema_here(file));
             assert!(arrow_read(file, None).is_err());
         }
+
+        // The workbooks: every sheet of every one, with its facts, among them a workbook
+        // whose rows are read by their place (open decision #471), and the refusals.
+        let workbooks = reference_files("workbooks");
+        let mut sheets_read = 0;
+        let mut by_place = 0;
+        for (name, file) in &workbooks {
+            use crate::workbook::{Ask, Kind, Sheet, read_here};
+            let kind = match name.rsplit('.').next() {
+                Some("xlsx") => Kind::Xlsx,
+                Some("xls") => Kind::Xls,
+                Some("ods") => Kind::Ods,
+                _ => continue,
+            };
+            let ask = |sheet: usize, header: bool| Ask {
+                sheet: Some(Sheet::Number(sheet)),
+                range: None,
+                header,
+                na: vec!["n/a".to_owned()],
+            };
+            let first = read_here(file, kind, &ask(1, true)).expect("a workbook of the tests");
+            // One sheet past the last is refused in the same words.
+            for sheet in 1..=first.facts.sheets.len() + 1 {
+                for header in [true, false] {
+                    let direct = read_here(file, kind, &ask(sheet, header));
+                    let through = workbook_read(file, kind, &ask(sheet, header));
+                    match (direct, through) {
+                        (Ok(direct), Ok(through)) => {
+                            assert_eq!(through.facts, direct.facts, "{name}, sheet {sheet}");
+                            assert_eq!(through.table, direct.table, "{name}, sheet {sheet}");
+                            sheets_read += 1;
+                            by_place += usize::from(direct.facts.by_place.is_some());
+                        }
+                        (Err(direct), Err(through)) => {
+                            assert_eq!(through, direct, "{name}, sheet {sheet}");
+                            assert_eq!(sheet, first.facts.sheets.len() + 1, "{name}");
+                        }
+                        (direct, through) => panic!(
+                            "{name}, sheet {sheet}: {:?} directly, {:?} through the readers' file",
+                            direct.map(|read| read.facts),
+                            through.map(|read| read.facts)
+                        ),
+                    }
+                }
+            }
+        }
+        assert!(sheets_read >= 40, "{sheets_read} sheets read");
+        assert_eq!(
+            by_place, 8,
+            "the four sheets of `row_numbers.xlsx` read by place"
+        );
 
         // A Parquet file written: the table goes to the readers' file, and the file's bytes
         // come back, those the writer gives directly. A panel is sorted there.

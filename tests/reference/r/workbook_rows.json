@@ -1,0 +1,353 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "note": "readxl::read_excel on workbooks/row_numbers.xlsx; every value is text or a whole number"
+ },
+ "sheets": [
+  "plain",
+  "rows",
+  "rows_alone",
+  "cells",
+  "late"
+ ],
+ "cases": [
+  {
+   "name": "every row numbered in digits",
+   "sheet": "plain",
+   "zeff": {
+    "header": true
+   },
+   "names": [
+    "id",
+    "firm",
+    "units",
+    "tenfold"
+   ],
+   "rows": 12,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    {
+     "class": "text",
+     "cells": [
+      "north",
+      "south",
+      "east",
+      "west",
+      "centre",
+      "coast",
+      "hill",
+      "port",
+      "mill",
+      "dock",
+      "quay",
+      "weir"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "3",
+      "2",
+      "5",
+      "4",
+      "1",
+      "6",
+      "8",
+      "7",
+      "9",
+      null,
+      "12",
+      "10"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "10",
+      "20",
+      "30",
+      "40",
+      "50",
+      "60",
+      "70",
+      "80",
+      "90",
+      "100",
+      "110",
+      "120"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rows numbered with an exponent, each cell with its reference",
+   "sheet": "rows",
+   "zeff": {
+    "header": true
+   },
+   "names": [
+    "id",
+    "firm",
+    "units",
+    "tenfold"
+   ],
+   "rows": 12,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    {
+     "class": "text",
+     "cells": [
+      "north",
+      "south",
+      "east",
+      "west",
+      "centre",
+      "coast",
+      "hill",
+      "port",
+      "mill",
+      "dock",
+      "quay",
+      "weir"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "3",
+      "2",
+      "5",
+      "4",
+      "1",
+      "6",
+      "8",
+      "7",
+      "9",
+      null,
+      "12",
+      "10"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "10",
+      "20",
+      "30",
+      "40",
+      "50",
+      "60",
+      "70",
+      "80",
+      "90",
+      "100",
+      "110",
+      "120"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rows numbered with an exponent, read without a header",
+   "sheet": "rows",
+   "zeff": {
+    "header": false,
+    "range": "A10:D13"
+   },
+   "names": [
+    "v1",
+    "v2",
+    "v3",
+    "v4"
+   ],
+   "rows": 4,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    {
+     "class": "text",
+     "cells": [
+      "mill",
+      "dock",
+      "quay",
+      "weir"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "9",
+      null,
+      "12",
+      "10"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "90",
+      "100",
+      "110",
+      "120"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rows numbered with an exponent, a range across the first of them",
+   "sheet": "rows",
+   "zeff": {
+    "header": true,
+    "range": "B9:C12"
+   },
+   "names": [
+    "port",
+    "7"
+   ],
+   "rows": 3,
+   "columns": [
+    {
+     "class": "text",
+     "cells": [
+      "mill",
+      "dock",
+      "quay"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "9",
+      null,
+      "12"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "every row numbered with an exponent from row 3, no cell with a reference",
+   "sheet": "late",
+   "zeff": {
+    "header": true
+   },
+   "names": [
+    "id",
+    "firm",
+    "units",
+    "tenfold"
+   ],
+   "rows": 12,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ]
+    },
+    {
+     "class": "text",
+     "cells": [
+      "north",
+      "south",
+      "east",
+      "west",
+      "centre",
+      "coast",
+      "hill",
+      "port",
+      "mill",
+      "dock",
+      "quay",
+      "weir"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "3",
+      "2",
+      "5",
+      "4",
+      "1",
+      "6",
+      "8",
+      "7",
+      "9",
+      null,
+      "12",
+      "10"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "10",
+      "20",
+      "30",
+      "40",
+      "50",
+      "60",
+      "70",
+      "80",
+      "90",
+      "100",
+      "110",
+      "120"
+     ]
+    }
+   ]
+  }
+ ],
+ "rows_alone_read": false,
+ "cells_read": false
+}

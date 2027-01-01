@@ -151,10 +151,10 @@ error[Z0101]: no column `RA3` in `data/items.txt`
 
 import("zeff:sleep.dta", names: ["a", "b", "c"])
 --- exit 1
-error[Z0401]: `names:` takes a list of names for delimited and fixed-width text, not for a Stata file
+error[Z0401]: `names:` takes a list of names for delimited and fixed-width text and for a workbook, not for a Stata file
  --> scripts/main.zeff:1:33
   |
 1 | import("zeff:sleep.dta", names: ["a", "b", "c"])
-  |                                 ^^^^^^^^^^^^^^^ names for the columns of a text file
+  |                                 ^^^^^^^^^^^^^^^ names for the columns of a text file or a sheet
   |
   = help: write `names: keep` or `names: snake`, and rename columns after the import with `rename`

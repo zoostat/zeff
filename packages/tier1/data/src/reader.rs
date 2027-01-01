@@ -224,6 +224,7 @@ const DBASE: &str =
     "`import` does not read dBase tables. A spreadsheet program opens one and saves it as CSV";
 const SHAPEFILE: &str = "`import` reads shapefiles from release 2.4. The table of its attributes is the `.dbf` file beside it, which a spreadsheet program opens and saves as CSV";
 const PROGRAM: &str = "a program holds no table of data. Check the path";
+const EXCEL_2003_XML: &str = "`import` does not read the XML spreadsheets of Excel 2003, whatever the file is called. Open it in Excel, or in another spreadsheet program, and save it as `.xlsx`";
 
 /// The bytes at the start of a file that are looked at to tell text from a file of another
 /// kind (open decision #464).
@@ -330,7 +331,7 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
             what,
             advice,
             packed: advice == UNPACK,
-            data: matches!(advice, GRIDDED | DBASE | SHAPEFILE),
+            data: matches!(advice, GRIDDED | DBASE | SHAPEFILE | EXCEL_2003_XML),
         })
     };
     if bytes.starts_with(b"PK\x03\x04") {
@@ -448,6 +449,9 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
     }
     if begins_program(bytes) {
         return other("a program", PROGRAM);
+    }
+    if begins_excel_2003_xml(bytes) {
+        return other("an Excel 2003 XML spreadsheet", EXCEL_2003_XML);
     }
     let marks: [(&[u8], &str, &str); 11] = [
         (b"\x1F\x8B", "a gzip-compressed file", UNPACK),
@@ -966,6 +970,29 @@ pub fn refuse_what_is_not_text(
     }
 }
 
+/// How much of a file is read for the lines that begin an XML spreadsheet of Excel 2003.
+const XML_HEAD: usize = 2048;
+
+/// Whether a file begins as an XML spreadsheet of Excel 2003 does (SpreadsheetML, open
+/// decision #471): the declaration of XML, and in the lines that follow it the instruction
+/// that hands the file to Excel, `<?mso-application progid="Excel.Sheet"?>`, or the first
+/// element, a `Workbook` of the spreadsheet's own namespace. Such a file is often named
+/// `.xls`, and is text, which no reader of workbooks reads.
+fn begins_excel_2003_xml(bytes: &[u8]) -> bool {
+    let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
+    let head = &bytes[..bytes.len().min(XML_HEAD)];
+    let holds = |mark: &[u8]| head.windows(mark.len()).any(|window| window == mark);
+    head.trim_ascii_start().starts_with(b"<?xml")
+        && ((holds(b"<?mso-application") && holds(b"Excel.Sheet"))
+            || (holds(b"<Workbook") && holds(b"urn:schemas-microsoft-com:office:spreadsheet")))
+}
+
+/// Whether a format is a workbook's, whose sheets give their names in a first row as the
+/// header of delimited text does, so that `names:` takes a list for it (open decision #491).
+pub fn is_workbook(format: &Format) -> bool {
+    matches!(format.name, "xlsx" | "ods")
+}
+
 /// The note of a file read as text that holds a byte no text holds (open decision #464):
 /// such a file reaches a reader of text only where `format:` names it text. A file in
 /// UTF-16 holds such bytes in its letters, and nothing is said of it.
@@ -1278,6 +1305,84 @@ mod tests {
 
     /// The kinds of file that open decision #464 met, each read as text before it: a dBase
     /// table, a shapefile, a netCDF file and a program are named by their first bytes.
+    #[test]
+    fn an_xml_spreadsheet_of_excel_2003_is_known_by_its_first_lines() {
+        let excel = "<?xml version=\"1.0\"?>\n<?mso-application progid=\"Excel.Sheet\"?>\n<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\">\n<Worksheet/></Workbook>\n";
+        // As Excel writes it; with a byte-order mark and blank lines before it; from a
+        // program that leaves the instruction for Excel out; and from one that writes the
+        // instruction and another first element.
+        let without_instruction = excel.replace("<?mso-application progid=\"Excel.Sheet\"?>\n", "");
+        let other_element = excel.replace(
+            "<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\">",
+            "<ss:Workbook>",
+        );
+        let long_comment = excel.replace(
+            "?>\n<?mso",
+            &format!("?>\n<!--{}-->\n<?mso", "-".repeat(1500)),
+        );
+        let is: Vec<Vec<u8>> = vec![
+            excel.as_bytes().to_vec(),
+            [b"\xEF\xBB\xBF".as_slice(), excel.as_bytes()].concat(),
+            format!("\r\n \t\n{excel}").into_bytes(),
+            without_instruction.clone().into_bytes(),
+            other_element.clone().into_bytes(),
+            long_comment.into_bytes(),
+            excel.replace("\n", "\r\n").into_bytes(),
+        ];
+        for bytes in &is {
+            match kind_of_bytes(bytes) {
+                Some(Kind::Other {
+                    what,
+                    advice,
+                    packed: false,
+                    data: true,
+                }) => {
+                    assert_eq!(what, "an Excel 2003 XML spreadsheet");
+                    assert!(advice.contains("save it as `.xlsx`"), "{advice}");
+                }
+                other => panic!("{:?}: {other:?}", String::from_utf8_lossy(bytes)),
+            }
+            assert!(begins_excel_2003_xml(bytes));
+        }
+        // What is nearly one and is not: XML with neither mark, with half of either, with
+        // the marks past the lines that are read, a Word document of the same years, text
+        // that holds the marks and is not XML, and a byte-order mark that is not UTF-8's.
+        let late = excel.replace(
+            "?>\n<?mso",
+            &format!("?>\n<!--{}-->\n<?mso", "-".repeat(2100)),
+        );
+        let not: Vec<Vec<u8>> = vec![
+            Vec::new(),
+            b"<?xml version=\"1.0\"?>\n".to_vec(),
+            b"<?xml version=\"1.0\"?>\n<Workbook><Sheet/></Workbook>\n".to_vec(),
+            b"<?xml version=\"1.0\"?>\n<?mso-application progid=\"Word.Document\"?>\n<w:wordDocument/>\n".to_vec(),
+            b"<?xml version=\"1.0\"?>\n<data note=\"Excel.Sheet\"/>\n".to_vec(),
+            b"<?xml version=\"1.0\"?>\n<?mso-application progid=\"Word\"?>\n".to_vec(),
+            b"<?xml version=\"1.0\"?>\n<table xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\"/>\n".to_vec(),
+            late.into_bytes(),
+            excel.trim_start_matches("<?xml version=\"1.0\"?>\n").as_bytes().to_vec(),
+            format!("note,text\n1,\"{}\"\n", excel.replace('"', "\"\"")).into_bytes(),
+            [b"\xFF\xFE".as_slice(), excel.as_bytes()].concat(),
+            [b"x".as_slice(), excel.as_bytes()].concat(),
+        ];
+        for bytes in &not {
+            assert!(
+                !begins_excel_2003_xml(bytes),
+                "{:?}",
+                String::from_utf8_lossy(bytes)
+            );
+            assert!(
+                !matches!(kind_of_bytes(bytes), Some(Kind::Other { what, .. }) if what.contains("Excel")),
+                "{:?}",
+                String::from_utf8_lossy(bytes)
+            );
+        }
+        assert!(is_workbook(format("xlsx").unwrap()) && is_workbook(format("ods").unwrap()));
+        for name in ["csv", "fwf", "dta", "sav", "parquet", "arrow", "json"] {
+            assert!(!is_workbook(format(name).unwrap()), "{name}");
+        }
+    }
+
     #[test]
     fn files_of_data_that_import_does_not_read_and_programs_are_known() {
         let cases: Vec<(Vec<u8>, &str, bool)> = vec![

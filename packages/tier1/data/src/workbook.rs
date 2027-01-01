@@ -7,7 +7,7 @@
 //! the options `sheet:`, `range:` and `header:`, the cleaning options `na_values:`, `types:`
 //! and `names:`, the notes and the refusals.
 
-use crate::csv::{TypeSpec, listed, name_columns, shown};
+use crate::csv::{TypeSpec, listed, name_columns, originals_or_given, shown};
 use crate::reader::{FileRead, FileSchema, Format, Kind, OptionSpec, Place, ReadOptions, Reader};
 use crate::reader::{Sniff, format, holds, kind_of_bytes};
 use zeff_columns::workbook::{self, Ask, Facts, Read, Sheet, WorkbookError};
@@ -169,13 +169,19 @@ fn read(
         workbook::read(bytes, kind, &ask).map_err(|e| refused(&e, format, options, place))?;
     let mut messages = Vec::new();
 
-    // The names: the first row's, or v1, v2 and so on, as `names:` gives them.
+    // The names: the first row's, or v1, v2 and so on, unless `names:` gives a list, which
+    // stands in their place when it has a name for each column and is refused when it has
+    // not (open decision #491). A first row that names two columns alike is refused only
+    // where its names are the ones used.
     let originals: Vec<String> = match &facts.names {
         Some(names) => names.clone(),
         None => table.names().to_vec(),
     };
+    let originals = originals_or_given(originals, &options.text)
+        .map_err(|e| Box::new(crate::reader::text_refusal(&e, bytes, options, place)))?;
     if let Some((first, second)) = repeated(&originals) {
         let (row, column) = corner(&facts);
+        let below = workbook::reference(row + 1, column);
         return Err(Box::new(
             Diagnostic::error(
                 "Z0605",
@@ -188,7 +194,8 @@ fn read(
             )
             .in_file(place.file)
             .primary(place.span, "column names must be distinct")
-            .help("rename one of them in the workbook, or read the names as data with `header: false` and rename the columns with `rename`"),
+            .help("rename one of them in the workbook, or name the columns in the call: `names: [\"a\", \"b\"]`, with a name for each column, replaces the names of the first row")
+            .help(format!("for a sheet of many columns, `header: false, range: \"{below}\"` passes over the row of names and reads the columns as `v1`, `v2`, …")),
         ));
     }
     let names = name_columns(&originals, &options.text, &mut messages)
@@ -332,6 +339,41 @@ fn notes(
     declared: &dyn Fn(usize) -> bool,
 ) -> Vec<Diagnostic> {
     let mut notes = Vec::new();
+    // Rows the workbook numbers otherwise than in digits, read by their place (open decision
+    // #471): the sheet is read as it would be were they numbered as the format says.
+    if let Some(by_place) = &facts.by_place {
+        let first = |n: usize, text: &str| {
+            if n == 1 {
+                format!("`{text}`")
+            } else {
+                format!("the first `{text}`")
+            }
+        };
+        if by_place.rows > 0 {
+            let n = by_place.rows;
+            notes.push(Diagnostic::plain_note(format!(
+                "{} {} of the sheet {} a number that is not written in digits, {}, and {} read by {} place among the rows",
+                count(n as u64),
+                if n == 1 { "row" } else { "rows" },
+                if n == 1 { "has" } else { "have" },
+                first(n, &by_place.first_row),
+                if n == 1 { "is" } else { "are" },
+                if n == 1 { "its" } else { "their" }
+            )));
+        }
+        if by_place.cells > 0 {
+            let n = by_place.cells;
+            notes.push(Diagnostic::plain_note(format!(
+                "{} {} of the sheet {} a reference whose row is not written in digits, {}, and {} read in the row {} written in",
+                count(n as u64),
+                if n == 1 { "cell" } else { "cells" },
+                if n == 1 { "has" } else { "have" },
+                first(n, &by_place.first_cell),
+                if n == 1 { "is" } else { "are" },
+                if n == 1 { "it is" } else { "they are" }
+            )));
+        }
+    }
     let named = |columns: &[usize]| -> Vec<String> {
         columns
             .iter()
@@ -453,17 +495,25 @@ fn refused(
 ) -> Box<Diagnostic> {
     let path = place.path;
     let d = match error {
-        WorkbookError::NotWorkbook(why) | WorkbookError::Damaged(why) => Diagnostic::error(
-            "Z0612",
-            format!("`{path}` is not a whole file of {}", format.what),
-        )
-        .primary(place.span, "the file is damaged, cut short, or of another kind")
-        .help("save the file again from the program that made it")
-        .help(format!(
-            "the {} reader says: {}",
-            format.label,
-            why.replace(": ", ", ")
-        )),
+        WorkbookError::NotWorkbook(why) | WorkbookError::Damaged(why) => {
+            let d = Diagnostic::error(
+                "Z0612",
+                format!("`{path}` is not a whole file of {}", format.what),
+            )
+            .primary(place.span, "the file is damaged, cut short, or of another kind")
+            .help("save the file again from the program that made it");
+            // What the reader's words mean, where they are words of its own trade (open
+            // decision #471), and then the words, which name the fault exactly.
+            let d = match meaning(why, format) {
+                Some(meaning) => d.help(meaning),
+                None => d,
+            };
+            d.help(format!(
+                "the {} reader says: {}",
+                format.label,
+                why.replace(": ", ", ")
+            ))
+        }
         WorkbookError::Password => Diagnostic::error(
             "Z0612",
             format!("`{path}` is protected by a password, and `import` does not read it"),
@@ -514,6 +564,52 @@ fn refused(
         WorkbookError::Transport(other) => crate::arrow::damaged(format.label, &other.to_string(), place),
     };
     Box::new(d.in_file(place.file))
+}
+
+/// What the words of the spreadsheet reader mean, for the faults a reader of data meets: a
+/// file of another kind under a workbook's name, a workbook cut short, and a sheet whose
+/// cells are not placed as the format says.
+fn meaning(why: &str, format: &Format) -> Option<&'static str> {
+    // A file that does not begin as a workbook of Excel 97 to 2003 does is read as one of
+    // Excel 2007 or later, which is a zip archive, so that "no zip archive" is said of both.
+    let no_archive = if format.name == "ods" {
+        "an OpenDocument spreadsheet is a zip archive of its parts, and this file is not a whole one: it is cut short, or it is a file of another kind under a spreadsheet's name"
+    } else {
+        "a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name"
+    };
+    let not_xml =
+        "a part of the workbook is not written as XML is, so that it cannot be read to its end";
+    let not_unpacked = "a part of the workbook does not unpack to what the archive says it holds: the file is damaged";
+    let meanings: [(&str, &str); 9] = [
+        ("no end record", no_archive),
+        ("I/O error", not_unpacked),
+        (
+            "Zip error",
+            "the zip archive that holds the parts of the file cannot be read to its end: the file is cut short or damaged",
+        ),
+        (
+            "Cfb error",
+            "a workbook of Excel 97 to 2003 begins with a table of its parts, and the table of this file cannot be read: the file is cut short, or it is a file of another kind under a workbook's name",
+        ),
+        (
+            "Expecting alphanumeric character",
+            "a cell of the sheet has a reference that is not a column's letters and a row's number, so that the cell cannot be placed",
+        ),
+        (
+            "Unexpected end of xml",
+            "a part of the workbook ends before it is complete",
+        ),
+        ("Xml attribute error", not_xml),
+        ("Xml error", not_xml),
+        (
+            "File not found",
+            "the archive lacks a part that every workbook has",
+        ),
+    ];
+    meanings
+        .iter()
+        .find(|(words, _)| why.contains(words))
+        .map(|(_, meaning)| *meaning)
 }
 
 /// What a value of the type is, for the message on a value that is not one.

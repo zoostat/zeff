@@ -9,7 +9,7 @@
 //! reads every Arrow file a script imports through the readers' file), the damaged Arrow
 //! file the nightly fuzzing found, three Arrow files
 //! each with a batch on which the Arrow crate stops in its own way, a Parquet file
-//! with a damaged page, and two workbooks of `tests/reference/r/workbooks`, each with what this build prints of it and the frame it reads, as the
+//! with a damaged page, and three workbooks of `tests/reference/r/workbooks`, each with what this build prints of it and the frame it reads, as the
 //! Arrow stream the host gives an interface. This build has its readers inside. The worker's
 //! tests read the same files through the readers' file and must be given the same, byte for
 //! byte.
@@ -321,6 +321,14 @@ fn cases(root: &Path) -> Result<Vec<Case>, String> {
         name: "book.ods".to_owned(),
         bytes: workbook("book.ods")?,
         script: whole("book.ods"),
+        saves: None,
+    });
+    // A sheet whose rows and cells are read by their place, with its columns named in the
+    // call (release 0.12.0, step 12d): the notes cross the readers' file with the frame.
+    cases.push(Case {
+        name: "row_numbers.xlsx".to_owned(),
+        bytes: workbook("row_numbers.xlsx")?,
+        script: "let d = import(\"data/row_numbers.xlsx\", sheet: \"cells\", names: [\"n\", \"firm\", \"units\", \"tenfold\"])\nd\n".to_owned(),
         saves: None,
     });
     // A page on which a reader stops.

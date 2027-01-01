@@ -36,6 +36,7 @@ mod table;
 mod thrift;
 mod weights;
 pub mod workbook;
+pub mod workbook_rows;
 pub mod workbook_write;
 pub mod xpt_read;
 

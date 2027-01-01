@@ -1,0 +1,471 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "note": "readxl::read_excel with col_names given; every value is text or a whole number"
+ },
+ "given": [
+  "RA1",
+  "RA2",
+  "RA3",
+  "firm"
+ ],
+ "cases": [
+  {
+   "name": "the names of the first row replaced",
+   "file": "names.xlsx",
+   "sheet": "items",
+   "given": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "firm"
+   ],
+   "zeff": {
+    "header": true
+   },
+   "names": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "firm"
+   ],
+   "rows": 5,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "3",
+      "2",
+      "5",
+      "4",
+      "1"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "4",
+      "2",
+      "1",
+      "3",
+      "5"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "2",
+      "3",
+      "1",
+      "5",
+      "4"
+     ]
+    },
+    {
+     "class": "text",
+     "cells": [
+      "north",
+      "south",
+      "east",
+      "west",
+      "centre"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a sheet without a row of names",
+   "file": "names.xlsx",
+   "sheet": "bare",
+   "given": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "firm"
+   ],
+   "zeff": {
+    "header": false
+   },
+   "names": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "firm"
+   ],
+   "rows": 5,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "3",
+      "2",
+      "5",
+      "4",
+      "1"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "4",
+      "2",
+      "1",
+      "3",
+      "5"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "2",
+      "3",
+      "1",
+      "5",
+      "4"
+     ]
+    },
+    {
+     "class": "text",
+     "cells": [
+      "north",
+      "south",
+      "east",
+      "west",
+      "centre"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a table away from the corner",
+   "file": "names.xlsx",
+   "sheet": "offset",
+   "given": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "firm"
+   ],
+   "zeff": {
+    "header": true
+   },
+   "names": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "firm"
+   ],
+   "rows": 5,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "3",
+      "2",
+      "5",
+      "4",
+      "1"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "4",
+      "2",
+      "1",
+      "3",
+      "5"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "2",
+      "3",
+      "1",
+      "5",
+      "4"
+     ]
+    },
+    {
+     "class": "text",
+     "cells": [
+      "north",
+      "south",
+      "east",
+      "west",
+      "centre"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a table away from the corner, its range given with the names",
+   "file": "names.xlsx",
+   "sheet": "offset",
+   "given": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "firm"
+   ],
+   "zeff": {
+    "header": true,
+    "range": "C3:F8"
+   },
+   "names": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "firm"
+   ],
+   "rows": 5,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "3",
+      "2",
+      "5",
+      "4",
+      "1"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "4",
+      "2",
+      "1",
+      "3",
+      "5"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "2",
+      "3",
+      "1",
+      "5",
+      "4"
+     ]
+    },
+    {
+     "class": "text",
+     "cells": [
+      "north",
+      "south",
+      "east",
+      "west",
+      "centre"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a table away from the corner, its range given without the names",
+   "file": "names.xlsx",
+   "sheet": "offset",
+   "given": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "firm"
+   ],
+   "zeff": {
+    "header": false,
+    "range": "C4:F8"
+   },
+   "names": [
+    "RA1",
+    "RA2",
+    "RA3",
+    "firm"
+   ],
+   "rows": 5,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "3",
+      "2",
+      "5",
+      "4",
+      "1"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "4",
+      "2",
+      "1",
+      "3",
+      "5"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "2",
+      "3",
+      "1",
+      "5",
+      "4"
+     ]
+    },
+    {
+     "class": "text",
+     "cells": [
+      "north",
+      "south",
+      "east",
+      "west",
+      "centre"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two columns, the range with the names",
+   "file": "names.xlsx",
+   "sheet": "items",
+   "given": [
+    "x",
+    "y"
+   ],
+   "zeff": {
+    "header": true,
+    "range": "B1:C6"
+   },
+   "names": [
+    "x",
+    "y"
+   ],
+   "rows": 5,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "4",
+      "2",
+      "1",
+      "3",
+      "5"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "2",
+      "3",
+      "1",
+      "5",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two columns, the range without the names",
+   "file": "names.xlsx",
+   "sheet": "items",
+   "given": [
+    "x",
+    "y"
+   ],
+   "zeff": {
+    "header": false,
+    "range": "B2:C6"
+   },
+   "names": [
+    "x",
+    "y"
+   ],
+   "rows": 5,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "4",
+      "2",
+      "1",
+      "3",
+      "5"
+     ]
+    },
+    {
+     "class": "number",
+     "cells": [
+      "2",
+      "3",
+      "1",
+      "5",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the first column of the twin of the OpenDocument file",
+   "file": "ods_twin.xlsx",
+   "sheet": "Sheet1",
+   "given": [
+    "key"
+   ],
+   "zeff": {
+    "header": true,
+    "range": "A1:A4"
+   },
+   "names": [
+    "key"
+   ],
+   "rows": 3,
+   "columns": [
+    {
+     "class": "number",
+     "cells": [
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the text column of the twin of the OpenDocument file",
+   "file": "ods_twin.xlsx",
+   "sheet": "Sheet1",
+   "given": [
+    "remark"
+   ],
+   "zeff": {
+    "header": true,
+    "range": "D1:D4"
+   },
+   "names": [
+    "remark"
+   ],
+   "rows": 3,
+   "columns": [
+    {
+     "class": "text",
+     "cells": [
+      "plain",
+      "naïve café",
+      "spans two"
+     ]
+    }
+   ]
+  }
+ ],
+ "too_few": true,
+ "too_many": true,
+ "unnamed": [
+  "RA1...1",
+  "RA1...2",
+  "RA3",
+  "firm"
+ ]
+}

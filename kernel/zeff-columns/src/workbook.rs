@@ -29,6 +29,7 @@ use crate::column::{Column, ColumnType};
 use crate::ipc::IpcError;
 use crate::readers;
 use crate::table::Table;
+pub use crate::workbook_rows::ByPlace;
 use calamine::{Data, DataType, Range, Reader, Sheets};
 use std::io::Cursor;
 
@@ -110,6 +111,9 @@ pub struct Facts {
     pub merged: Vec<String>,
     /// Whether the workbook counts its dates from 1904.
     pub from_1904: bool,
+    /// The rows and cells of the workbook read by their place, where it writes a row's
+    /// number otherwise than in digits (open decision #471).
+    pub by_place: Option<ByPlace>,
 }
 
 /// A sheet read: its columns, named `v1`, `v2` and so on in order, and the facts.
@@ -581,7 +585,68 @@ fn password(error: &calamine::Error) -> bool {
 }
 
 /// [`read`] by the reader of this file: what the native engine and the readers' file run.
+///
+/// A sheet of `.xlsx` at which the spreadsheet crate stops because a row's number is not
+/// written in digits is read again from the workbook with its rows numbered by their place
+/// (open decision #471). A workbook that cannot be read so either is refused for what stops
+/// the second reading, which is what is left to mend in it.
 pub(crate) fn read_here(file: &[u8], kind: Kind, ask: &Ask) -> Result<Read, WorkbookError> {
+    let mut row_numbers = false;
+    let first = read_as_written(file, kind, ask, &mut row_numbers);
+    if first.is_ok() || !row_numbers {
+        return first;
+    }
+    let rewritten = crate::workbook_rows::by_place(file, |marked| part_of_sheet(marked, ask));
+    let Some((rewritten, by_place)) = rewritten else {
+        return first;
+    };
+    let mut read = read_as_written(&rewritten, kind, ask, &mut row_numbers)?;
+    read.facts.by_place = Some(by_place);
+    Ok(read)
+}
+
+/// The position among the parts of the archive of the part that holds the sheet `ask` wants:
+/// the number the spreadsheet crate reads from cell A1 of that sheet, in a workbook whose
+/// every sheet holds the position of its part there ([`crate::workbook_rows::by_place`]).
+fn part_of_sheet(marked: &[u8], ask: &Ask) -> Option<usize> {
+    let mut book: calamine::Xlsx<_> = calamine::open_workbook_from_rs(Cursor::new(marked)).ok()?;
+    let sheets = book.sheet_names();
+    let name = sheets.get(position_of(&sheets, ask)?)?;
+    let range = book.worksheet_range(name).ok()?;
+    match range.get_value((0, 0))? {
+        Data::Int(n) => usize::try_from(*n).ok(),
+        Data::Float(x) if *x >= 0.0 && x.fract() == 0.0 && *x < 65_536.0 => Some(*x as usize),
+        _ => None,
+    }
+}
+
+/// The position, from 0, of the sheet `ask` wants among the workbook's sheets.
+fn position_of(sheets: &[String], ask: &Ask) -> Option<usize> {
+    match &ask.sheet {
+        None => (!sheets.is_empty()).then_some(0),
+        Some(Sheet::Name(name)) => sheets.iter().position(|s| s == name),
+        Some(Sheet::Number(n)) => (*n >= 1 && *n <= sheets.len()).then(|| n - 1),
+    }
+}
+
+/// Whether the spreadsheet crate stopped at a row's number, or at a cell's reference, that
+/// holds a character other than a letter or a digit where it read one.
+fn stopped_at_a_row_number(error: &calamine::Error) -> bool {
+    matches!(
+        error,
+        calamine::Error::Xlsx(calamine::XlsxError::Alphanumeric(_))
+    )
+}
+
+/// One sheet read from the workbook as it is written. `row_numbers` is set where the
+/// spreadsheet crate stopped at a row's number.
+fn read_as_written(
+    file: &[u8],
+    kind: Kind,
+    ask: &Ask,
+    row_numbers: &mut bool,
+) -> Result<Read, WorkbookError> {
+    *row_numbers = false;
     let cursor = Cursor::new(file);
     let opened: Result<Sheets<Cursor<&[u8]>>, calamine::Error> = match kind {
         Kind::Xlsx => calamine::open_workbook_from_rs(cursor)
@@ -603,12 +668,7 @@ pub(crate) fn read_here(file: &[u8], kind: Kind, ask: &Ask) -> Result<Read, Work
         Err(error) => return Err(WorkbookError::NotWorkbook(error.to_string())),
     };
     let sheets = book.sheet_names();
-    let position = match &ask.sheet {
-        None => (!sheets.is_empty()).then_some(0),
-        Some(Sheet::Name(name)) => sheets.iter().position(|s| s == name),
-        Some(Sheet::Number(n)) => (*n >= 1 && *n <= sheets.len()).then(|| n - 1),
-    };
-    let Some(position) = position else {
+    let Some(position) = position_of(&sheets, ask) else {
         return Err(WorkbookError::NoSheet {
             asked: ask.sheet.clone().unwrap_or(Sheet::Number(1)),
             sheets,
@@ -619,6 +679,7 @@ pub(crate) fn read_here(file: &[u8], kind: Kind, ask: &Ask) -> Result<Read, Work
         if password(&error) {
             WorkbookError::Password
         } else {
+            *row_numbers = kind == Kind::Xlsx && stopped_at_a_row_number(&error);
             damaged(error)
         }
     })?;
@@ -685,6 +746,7 @@ pub(crate) fn read_here(file: &[u8], kind: Kind, ask: &Ask) -> Result<Read, Work
         formulas_without_value: 0,
         merged: Vec::new(),
         from_1904: false,
+        by_place: None,
     };
     let Some(((r0, c0), (r1, c1))) = rectangle else {
         let table = Table::new(Vec::new()).map_err(damaged)?;
@@ -1140,6 +1202,262 @@ mod tests {
             read(b"id,x\n1,2\n", Kind::Xlsx, &ask(None, &[])).unwrap_err(),
             WorkbookError::NotWorkbook(_)
         ));
+    }
+
+    /// A workbook of several sheets: each a name, the part that holds it, and its rows. The
+    /// parts stand in the archive in the order given, whatever the order of the sheets.
+    fn book_of(sheets: &[(&str, &str, &str)], archive_order: &[usize]) -> Vec<u8> {
+        let workbook = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheets>{}</sheets></workbook>",
+            sheets
+                .iter()
+                .enumerate()
+                .map(|(i, (name, _, _))| format!(
+                    "<sheet name=\"{name}\" sheetId=\"{}\" r:id=\"rId{}\"/>",
+                    i + 1,
+                    i + 1
+                ))
+                .collect::<String>()
+        );
+        let rels = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">{}</Relationships>",
+            sheets
+                .iter()
+                .enumerate()
+                .map(|(i, (_, part, _))| format!(
+                    "<Relationship Id=\"rId{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"{part}\"/>",
+                    i + 1
+                ))
+                .collect::<String>()
+        );
+        let texts: Vec<(String, String)> = archive_order
+            .iter()
+            .map(|&i| {
+                let (_, part, rows) = sheets[i];
+                (
+                    format!("xl/{}", part.trim_start_matches("/xl/")),
+                    format!(
+                        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData>{rows}</sheetData></worksheet>"
+                    ),
+                )
+            })
+            .collect();
+        let mut files: Vec<(&str, &[u8])> = vec![
+            ("[Content_Types].xml", TYPES.as_bytes()),
+            ("_rels/.rels", RELS.as_bytes()),
+        ];
+        // A sheet before the workbook's own parts, and the rest after them.
+        files.push((&texts[0].0, texts[0].1.as_bytes()));
+        files.push(("xl/workbook.xml", workbook.as_bytes()));
+        files.push(("xl/_rels/workbook.xml.rels", rels.as_bytes()));
+        for (name, text) in &texts[1..] {
+            files.push((name, text.as_bytes()));
+        }
+        crate::packed::zip_of(&files).expect("a small workbook")
+    }
+
+    /// The cells of a table, row by row, each as its debug text.
+    fn cells(table: &Table) -> Vec<Vec<String>> {
+        (0..table.rows())
+            .map(|row| {
+                table
+                    .columns()
+                    .map(|(_, column)| format!("{:?}", column.get(row)))
+                    .collect()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_sheet_whose_rows_are_not_numbered_in_digits_is_read_by_their_place() {
+        let number = |n: u32| format!("<v>{n}</v>");
+        // The sheet as the format says it, and as three writers write it: the row's number
+        // with an exponent and each cell's reference in digits; no reference on any cell;
+        // and the row of each reference with an exponent too.
+        let plain: String = (1..=12)
+            .map(|r| row(r, &[("A", &number(r)), ("C", &number(r * 10))]))
+            .collect();
+        let exponent = |r: u32| {
+            if r < 10 {
+                r.to_string()
+            } else {
+                format!("{}e1", f64::from(r) / 10.0)
+            }
+        };
+        let rows: String = (1..=12)
+            .map(|r| {
+                format!(
+                    "<row r=\"{}\"><c r=\"A{r}\"><v>{r}</v></c><c r=\"C{r}\"><v>{}</v></c></row>",
+                    exponent(r),
+                    r * 10
+                )
+            })
+            .collect();
+        let alone: String = (1..=12)
+            .map(|r| {
+                format!(
+                    "<row r=\"{}\"><c><v>{r}</v></c><c/><c><v>{}</v></c></row>",
+                    exponent(r),
+                    r * 10
+                )
+            })
+            .collect();
+        let both: String = (1..=12)
+            .map(|r| {
+                format!(
+                    "<row r=\"{0}\"><c r=\"A{0}\"><v>{r}</v></c><c r=\"C{0}\"><v>{1}</v></c></row>",
+                    exponent(r),
+                    r * 10
+                )
+            })
+            .collect();
+        assert!(rows.contains("<row r=\"1e1\">") && rows.contains("<row r=\"1.2e1\">"));
+        let wanted = read(&book(&plain), Kind::Xlsx, &ask(None, &[])).unwrap();
+        assert_eq!(wanted.facts.by_place, None);
+        assert_eq!(wanted.facts.range, "A1:C12");
+        for (sheet, rows_by_place, cells_by_place, first_cell) in
+            [(&rows, 3, 0, ""), (&alone, 3, 0, ""), (&both, 3, 6, "A1e1")]
+        {
+            let read = read(&book(sheet), Kind::Xlsx, &ask(None, &[])).unwrap();
+            assert_eq!(cells(&read.table), cells(&wanted.table));
+            assert_eq!(read.facts.range, "A1:C12");
+            assert_eq!(
+                read.facts.by_place,
+                Some(ByPlace {
+                    rows: rows_by_place,
+                    cells: cells_by_place,
+                    first_row: "1e1".to_owned(),
+                    first_cell: first_cell.to_owned(),
+                })
+            );
+            // A range and a header are read from the sheet so numbered.
+            let part = super::read(
+                &book(sheet),
+                Kind::Xlsx,
+                &Ask {
+                    header: true,
+                    ..ask(Some("A9:C12"), &[])
+                },
+            )
+            .unwrap();
+            assert_eq!(
+                part.facts.names,
+                Some(vec!["9".to_owned(), String::new(), "90".to_owned()])
+            );
+            assert_eq!(part.table.rows(), 3);
+            assert_eq!(cells(&part.table)[2], cells(&wanted.table)[11]);
+            // What the call asks wrongly is still the call's fault.
+            assert_eq!(
+                super::read(&book(sheet), Kind::Xlsx, &ask(Some("9:"), &[])).unwrap_err(),
+                WorkbookError::Range("9:".to_owned())
+            );
+        }
+
+        // A row with no number after one in digits, and a gap the digits leave, are kept as
+        // the spreadsheet crate reads them: the row after row 5 is row 6.
+        let gap = "<row r=\"1e0\"><c><v>1</v></c></row><row r=\"5\"><c><v>5</v></c></row><row r=\"6.0\"><c><v>6</v></c></row><row><c><v>7</v></c></row>";
+        let read_gap = read(&book(gap), Kind::Xlsx, &ask(None, &[])).unwrap();
+        assert_eq!(read_gap.facts.range, "A1:A7");
+        assert_eq!(read_gap.facts.by_place.as_ref().map(|b| b.rows), Some(2));
+        assert_eq!(
+            cells(&read_gap.table).concat(),
+            [
+                "Some(Int(1))",
+                "Some(Na)",
+                "Some(Na)",
+                "Some(Na)",
+                "Some(Int(5))",
+                "Some(Int(6))",
+                "Some(Int(7))"
+            ]
+        );
+
+        // The formulas of such a sheet are found, and its merged area.
+        let formulas = "<row r=\"1e0\"><c r=\"A1\"><v>2</v></c><c r=\"B1\"><f>A1*2</f><v>4</v></c></row><row r=\"2e0\"><c r=\"A2\"><v>3</v></c><c r=\"B2\"><f>A2*2</f></c></row>";
+        let read_formulas = read(&book(formulas), Kind::Xlsx, &ask(None, &[])).unwrap();
+        assert_eq!(read_formulas.facts.formulas, 2);
+        assert_eq!(read_formulas.facts.formulas_without_value, 1);
+
+        // A sheet that cannot be read by place either is refused for what stops the second
+        // reading: a reference with a `$` (24 in hexadecimal), which is no row's number,
+        // and not for the `e` (65) of the row's number, which is read by its place.
+        let dollar = "<row r=\"1e0\"><c r=\"$A$1\"><v>1</v></c></row>";
+        let refused = read(&book(dollar), Kind::Xlsx, &ask(None, &[])).unwrap_err();
+        assert_eq!(
+            refused,
+            WorkbookError::Damaged(
+                "Xlsx error: Expecting alphanumeric character, got 24".to_owned()
+            )
+        );
+        // And a sheet stopped at such a reference with every row in digits is not rewritten.
+        let dollar = "<row r=\"1\"><c r=\"$A$1\"><v>1</v></c></row>";
+        assert!(matches!(
+            read(&book(dollar), Kind::Xlsx, &ask(None, &[])).unwrap_err(),
+            WorkbookError::Damaged(_)
+        ));
+    }
+
+    #[test]
+    fn the_sheet_read_by_place_is_the_one_asked_for_whatever_the_order_of_the_parts() {
+        let good = row(1, &[("A", "<v>1</v>")]);
+        let four = "<row r=\"1e0\"><c r=\"A1\"><v>40</v></c></row><row r=\"2e0\"><c r=\"A2e0\"><v>41</v></c></row>";
+        let nine = "<row r=\"1e0\"><c r=\"A1\"><v>90</v></c></row><row r=\"2e0\"><c r=\"A2\"><v>91</v></c></row><row r=\"3e0\"><c r=\"A3\"><v>92</v></c></row>";
+        // The sheets' parts are named against their order, one with a path from the root of
+        // the archive, and stand in the archive in another order again.
+        let sheets = [
+            ("first", "worksheets/sheet3.xml", good.as_str()),
+            ("second", "worksheets/sheet1.xml", four),
+            ("third", "/xl/worksheets/sheet2.xml", nine),
+        ];
+        for order in [[0, 1, 2], [2, 0, 1], [1, 2, 0]] {
+            let file = book_of(&sheets, &order);
+            for (sheet, values, by_place) in [
+                (Sheet::Name("first".to_owned()), vec![1], None),
+                (Sheet::Number(2), vec![40, 41], Some((2, 1))),
+                (
+                    Sheet::Name("third".to_owned()),
+                    vec![90, 91, 92],
+                    Some((3, 0)),
+                ),
+                (Sheet::Number(3), vec![90, 91, 92], Some((3, 0))),
+            ] {
+                let read = read(
+                    &file,
+                    Kind::Xlsx,
+                    &Ask {
+                        sheet: Some(sheet.clone()),
+                        ..ask(None, &[])
+                    },
+                )
+                .unwrap_or_else(|e| panic!("{sheet:?} in {order:?}: {e}"));
+                let column = read.table.column("v1").unwrap();
+                let got: Vec<i64> = (0..column.len())
+                    .map(|row| match column.get(row) {
+                        Some(Value::Int(v)) => v,
+                        other => panic!("{other:?}"),
+                    })
+                    .collect();
+                assert_eq!(got, values, "{sheet:?} in {order:?}");
+                assert_eq!(
+                    read.facts.by_place.map(|b| (b.rows, b.cells)),
+                    by_place,
+                    "{sheet:?} in {order:?}"
+                );
+                assert_eq!(read.facts.sheets, ["first", "second", "third"]);
+            }
+            // A sheet that is not there is still the call's fault.
+            assert!(matches!(
+                read(
+                    &file,
+                    Kind::Xlsx,
+                    &Ask {
+                        sheet: Some(Sheet::Number(4)),
+                        ..ask(None, &[])
+                    }
+                ),
+                Err(WorkbookError::NoSheet { .. })
+            ));
+        }
     }
 
     #[test]

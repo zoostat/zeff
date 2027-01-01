@@ -29,6 +29,9 @@ pub mod pack {
     /// The method of an entry packed with deflate.
     const DEFLATE: u16 = 8;
 
+    /// The method of an entry kept as it is, not packed.
+    const STORED: u16 = 0;
+
     /// Why an archive cannot be written: the zip format of this crate counts in 32 bits, and
     /// its entries in 16. A workbook never comes near either.
     #[derive(Debug, Clone, PartialEq, Eq)]
@@ -133,17 +136,34 @@ pub mod pack {
     /// The entry `name` with `data`, packed with deflate, with the fixed date, no extra
     /// fields and no flags, for an archive in which its local header begins at `offset`.
     fn entry(name: &str, data: &[u8], offset: u32) -> Result<Entry, TooLarge> {
-        let crc = crc32fast::hash(data);
         let packed = deflated(data);
+        let (local, central) = headers(name, data, packed.len(), DEFLATE, offset)?;
+        Ok(Entry {
+            local,
+            packed,
+            central,
+        })
+    }
+
+    /// The local header and the entry of the central directory of the entry `name` with
+    /// `data`, which takes `packed_len` bytes in the archive by `method`.
+    fn headers(
+        name: &str,
+        data: &[u8],
+        packed_len: usize,
+        method: u16,
+        offset: u32,
+    ) -> Result<(Vec<u8>, Vec<u8>), TooLarge> {
+        let crc = crc32fast::hash(data);
         let size = u32_of(data.len())?;
-        let packed_size = u32_of(packed.len())?;
+        let packed_size = u32_of(packed_len)?;
         let name_len = u16::try_from(name.len()).map_err(|_| TooLarge)?;
         // The local header.
         let mut local: Vec<u8> = Vec::with_capacity(30 + name.len());
         local.extend_from_slice(&0x0403_4b50u32.to_le_bytes());
         local.extend_from_slice(&VERSION.to_le_bytes());
         local.extend_from_slice(&0u16.to_le_bytes()); // flags
-        local.extend_from_slice(&DEFLATE.to_le_bytes());
+        local.extend_from_slice(&method.to_le_bytes());
         local.extend_from_slice(&0u16.to_le_bytes()); // time
         local.extend_from_slice(&FIXED_DATE.to_le_bytes());
         local.extend_from_slice(&crc.to_le_bytes());
@@ -158,7 +178,7 @@ pub mod pack {
         central.extend_from_slice(&VERSION.to_le_bytes()); // made by: 2.0, MS-DOS
         central.extend_from_slice(&VERSION.to_le_bytes()); // needed
         central.extend_from_slice(&0u16.to_le_bytes()); // flags
-        central.extend_from_slice(&DEFLATE.to_le_bytes());
+        central.extend_from_slice(&method.to_le_bytes());
         central.extend_from_slice(&0u16.to_le_bytes()); // time
         central.extend_from_slice(&FIXED_DATE.to_le_bytes());
         central.extend_from_slice(&crc.to_le_bytes());
@@ -172,11 +192,7 @@ pub mod pack {
         central.extend_from_slice(&0u32.to_le_bytes()); // external attributes
         central.extend_from_slice(&offset.to_le_bytes());
         central.extend_from_slice(name.as_bytes());
-        Ok(Entry {
-            local,
-            packed,
-            central,
-        })
+        Ok((local, central))
     }
 
     /// The end record of an archive of `count` entries whose central directory, of `size`
@@ -264,6 +280,26 @@ pub mod pack {
             self.at = end;
             self.count = count;
             self.central.extend_from_slice(&entry.central);
+            Ok(())
+        }
+
+        /// Add an entry kept as it is, not packed: an archive made to be read at once and
+        /// thrown away, such as a workbook with a sheet rewritten (open decision #471),
+        /// spends no time packing what is unpacked a moment later.
+        pub fn add_stored(&mut self, name: &str, data: &[u8]) -> Result<(), Failure> {
+            let count = self.count.checked_add(1).ok_or(TooLarge)?;
+            let (local, central) = headers(name, data, data.len(), STORED, u32_of(self.at)?)?;
+            let end = self
+                .at
+                .checked_add(local.len())
+                .and_then(|end| end.checked_add(data.len()))
+                .ok_or(TooLarge)?;
+            u32_of(end)?;
+            self.out.write_all(&local)?;
+            self.out.write_all(data)?;
+            self.at = end;
+            self.count = count;
+            self.central.extend_from_slice(&central);
             Ok(())
         }
 

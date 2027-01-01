@@ -1,0 +1,291 @@
+---
+source: packages/tier1/data/tests/workbook_rows_r.rs
+expression: all
+---
+import("data/row_numbers.xlsx").sum(tenfold)
+--- exit 0
+780
+note: data/row_numbers.xlsx read as Excel: 12 rows × 4 variables from sheet `plain`, 1 of 5, cells A1:D13. A workbook carries no labels, value labels or categories (line 1)
+note: 12 formulas are read as the values the spreadsheet saved with them (line 1)
+
+import("data/row_numbers.xlsx", sheet: "rows").sum(tenfold)
+--- exit 0
+780
+note: data/row_numbers.xlsx read as Excel: 12 rows × 4 variables from sheet `rows`, 2 of 5, cells A1:D13. A workbook carries no labels, value labels or categories (line 1)
+note: 4 rows of the sheet have a number that is not written in digits, the first `1e1`, and are read by their place among the rows (line 1)
+note: 12 formulas are read as the values the spreadsheet saved with them (line 1)
+
+import("data/row_numbers.xlsx", sheet: 3).tail(4)
+--- exit 0
+frame: 4 rows × 4 variables
+
+      id   firm   units   tenfold
+  1    9   mill       9        90
+  2   10   dock      NA       100
+  3   11   quay      12       110
+  4   12   weir      10       120
+note: data/row_numbers.xlsx read as Excel: 12 rows × 4 variables from sheet `rows_alone`, 3 of 5, cells A1:D13. A workbook carries no labels, value labels or categories (line 1)
+note: 4 rows of the sheet have a number that is not written in digits, the first `1e1`, and are read by their place among the rows (line 1)
+note: 12 formulas are read as the values the spreadsheet saved with them (line 1)
+
+import("data/row_numbers.xlsx", sheet: "cells", range: "A10:D13", header: false).print()
+--- exit 0
+frame: 4 rows × 4 variables
+
+      v1   v2     v3    v4
+  1    9   mill    9    90
+  2   10   dock   NA   100
+  3   11   quay   12   110
+  4   12   weir   10   120
+note: data/row_numbers.xlsx read as Excel: 4 rows × 4 variables from sheet `cells`, 4 of 5, cells A10:D13. A workbook carries no labels, value labels or categories (line 1)
+note: 4 rows of the sheet have a number that is not written in digits, the first `1e+01`, and are read by their place among the rows (line 1)
+note: 16 cells of the sheet have a reference whose row is not written in digits, the first `A1e+01`, and are read in the row they are written in (line 1)
+note: 4 formulas are read as the values the spreadsheet saved with them (line 1)
+
+import("data/row_numbers.xlsx", sheet: "late", names: ["n", "firm", "units", "tenfold"]).mean(units)
+--- exit 0
+6.090909
+note: data/row_numbers.xlsx read as Excel: 12 rows × 4 variables from sheet `late`, 5 of 5, cells A1:D13. A workbook carries no labels, value labels or categories (line 1)
+note: 13 rows of the sheet have a number that is not written in digits, the first `3e0`, and are read by their place among the rows (line 1)
+note: 12 formulas are read as the values the spreadsheet saved with them (line 1)
+warning[W0201]: 1 row with NA in units was skipped (line 1)
+
+import("data/row_numbers.xlsx", sheet: "row")
+--- exit 1
+error[Z0101]: no sheet `row` in `data/row_numbers.xlsx`
+ --> scripts/main.zeff:1:40
+  |
+1 | import("data/row_numbers.xlsx", sheet: "row")
+  |                                        ^^^^^ named in `sheet:`, but not in the file
+  |
+  = help: did you mean `rows`?
+
+import("data/row_numbers.xlsx", sheet: "rows", range: "10:13")
+--- exit 1
+error[Z0401]: `range: "10:13"` is not a range of cells
+ --> scripts/main.zeff:1:55
+  |
+1 | import("data/row_numbers.xlsx", sheet: "rows", range: "10:13")
+  |                                                       ^^^^^^^ not a range
+  |
+  = help: write the first and last cells as the spreadsheet does, as in `range: "A2:F500"`, or the first cell alone, `range: "B3"`
+
+import("data/directory.xls")
+--- exit 1
+error[Z0612]: `data/directory.xls` is an Excel 2003 XML spreadsheet, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/directory.xls")
+  |        ^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read the XML spreadsheets of Excel 2003, whatever the file is called. Open it in Excel, or in another spreadsheet program, and save it as `.xlsx`
+
+import("data/directory.xml")
+--- exit 1
+error[Z0612]: `data/directory.xml` is an Excel 2003 XML spreadsheet, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/directory.xml")
+  |        ^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read the XML spreadsheets of Excel 2003, whatever the file is called. Open it in Excel, or in another spreadsheet program, and save it as `.xlsx`
+
+import("data/directory.csv")
+--- exit 1
+error[Z0612]: `data/directory.csv` is an Excel 2003 XML spreadsheet, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/directory.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read the XML spreadsheets of Excel 2003, whatever the file is called. Open it in Excel, or in another spreadsheet program, and save it as `.xlsx`
+
+import("data/marked.xlsx", sheet: 1)
+--- exit 1
+error[Z0612]: `data/marked.xlsx` is an Excel 2003 XML spreadsheet, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/marked.xlsx", sheet: 1)
+  |        ^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read the XML spreadsheets of Excel 2003, whatever the file is called. Open it in Excel, or in another spreadsheet program, and save it as `.xlsx`
+
+import("data/directory.xls", format: "csv")
+--- exit 1
+error[Z0612]: `data/directory.xls` is an Excel 2003 XML spreadsheet, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/directory.xls", format: "csv")
+  |        ^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read the XML spreadsheets of Excel 2003, whatever the file is called. Open it in Excel, or in another spreadsheet program, and save it as `.xlsx`
+
+import("data/directory.xls", format: "excel")
+--- exit 1
+error[Z0612]: `data/directory.xls` is an Excel 2003 XML spreadsheet, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/directory.xls", format: "excel")
+  |        ^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read the XML spreadsheets of Excel 2003, whatever the file is called. Open it in Excel, or in another spreadsheet program, and save it as `.xlsx`
+
+import("data/cut.xlsx")
+--- exit 1
+error[Z0612]: `data/cut.xlsx` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cut.xlsx")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
+
+import("data/dollar.xlsx")
+--- exit 1
+error[Z0612]: `data/dollar.xlsx` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/dollar.xlsx")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: a cell of the sheet has a reference that is not a column's letters and a row's number, so that the cell cannot be placed
+  = help: the Excel reader says: Xlsx error, Expecting alphanumeric character, got 24
+
+import("data/dollar.xlsx", sheet: "early")
+--- exit 1
+error[Z0612]: `data/dollar.xlsx` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/dollar.xlsx", sheet: "early")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: a part of the workbook ends before it is complete
+  = help: the Excel reader says: Xlsx error, Unexpected end of xml, expecting '</c>'
+
+import("data/dollar.xlsx", sheet: "torn")
+--- exit 1
+error[Z0612]: `data/dollar.xlsx` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/dollar.xlsx", sheet: "torn")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: a part of the workbook is not written as XML is, so that it cannot be read to its end
+  = help: the Excel reader says: Xlsx error, Xml attribute error, position 10, attribute value must be enclosed in `"` or `'`
+
+import("data/dollar.xlsx", sheet: "one").print()
+--- exit 0
+frame: 2 rows × 2 variables
+
+      x   y
+  1   5   7
+  2   6   9
+note: data/dollar.xlsx read as Excel: 2 rows × 2 variables from sheet `one`, 4 of 6, cells A1:B3. A workbook carries no labels, value labels or categories (line 1)
+note: 1 row of the sheet has a number that is not written in digits, `2e0`, and is read by its place among the rows (line 1)
+note: 1 cell of the sheet has a reference whose row is not written in digits, `B2e0`, and is read in the row it is written in (line 1)
+
+import("data/dollar.xlsx", sheet: "lone").print()
+--- exit 0
+frame: 1 row × 2 variables
+
+      x   y
+  1   5   7
+note: data/dollar.xlsx read as Excel: 1 row × 2 variables from sheet `lone`, 5 of 6, cells A1:B2. A workbook carries no labels, value labels or categories (line 1)
+note: 1 cell of the sheet has a reference whose row is not written in digits, `B2e0`, and is read in the row it is written in (line 1)
+
+import("data/dollar.xlsx", sheet: "entity")
+--- exit 1
+error[Z0612]: `data/dollar.xlsx` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/dollar.xlsx", sheet: "entity")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: a part of the workbook is not written as XML is, so that it cannot be read to its end
+  = help: the Excel reader says: Xlsx error, Xml error, at 0..0, unrecognized entity `&nope;`
+
+import("data/lacking.xlsx")
+--- exit 1
+error[Z0612]: `data/lacking.xlsx` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/lacking.xlsx")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: the archive lacks a part that every workbook has
+  = help: the Excel reader says: Xlsx error, File not found '_rels/.rels'
+
+import("data/spoiled.xlsx")
+--- exit 1
+error[Z0612]: `data/spoiled.xlsx` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/spoiled.xlsx")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: a part of the workbook does not unpack to what the archive says it holds: the file is damaged
+  = help: the Excel reader says: Xlsx error, Xml error, I/O error, a zip entry longer than its directory says
+
+import("data/headless.xlsx")
+--- exit 1
+error[Z0612]: `data/headless.xlsx` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/headless.xlsx")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: the zip archive that holds the parts of the file cannot be read to its end: the file is cut short or damaged
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no local header where the directory says)
+
+import("data/old.xls")
+--- exit 1
+error[Z0612]: `data/old.xls` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/old.xls")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: a workbook of Excel 97 to 2003 begins with a table of its parts, and the table of this file cannot be read: the file is cut short, or it is a file of another kind under a workbook's name
+  = help: the Excel reader says: Xls error, Cfb error, Invalid CFB file (20 bytes is too small)
+
+import("data/cut.ods")
+--- exit 1
+error[Z0612]: `data/cut.ods` is not a whole file of an OpenDocument spreadsheet
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cut.ods")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: an OpenDocument spreadsheet is a zip archive of its parts, and this file is not a whole one: it is cut short, or it is a file of another kind under a spreadsheet's name
+  = help: the OpenDocument reader says: Ods error, Zip error, InvalidArchive("no end record")
+
+import("data/table.xls")
+--- exit 1
+error[Z0612]: `data/table.xls` is not a whole file of an Excel workbook
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/table.xls")
+  | ^^^^^^ the file is damaged, cut short, or of another kind
+  |
+  = help: save the file again from the program that made it
+  = help: a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name
+  = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
+
+import("data/page.xml")
+--- exit 0
+frame: 1 row × 1 variable
+
+      <?xml version="1.0"?>
+  1   <Workbook><Sheet/></Workbook>
+note: data/page.xml read as CSV: 1 row × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)

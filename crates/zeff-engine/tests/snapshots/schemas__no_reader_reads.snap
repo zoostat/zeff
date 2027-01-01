@@ -19,6 +19,7 @@ error[Z0612]: `data/wages.csv` is not a whole file of an Excel workbook
   | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
+  = help: a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 ----
 > import("data/wages.csv", format: "stata")

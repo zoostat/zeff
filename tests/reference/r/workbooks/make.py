@@ -13,12 +13,22 @@ here by hand, as the format's standard describes them.
   area. No package of R's library reads OpenDocument, so the Rust test holds this file to what
   Zeff reads from its twin.
 
-Run with `python3 -I tests/reference/r/workbooks/make.py` after `made.xlsx` exists. The files are
-kept, so the bytes of Python's own deflate do not matter.
+- `row_numbers.xlsx`: one table in five sheets, for a writer that prints the number of a row
+  as a number with a decimal point is printed (open decision #471; release 0.12.0, step 12d).
+  `plain` numbers every row in digits, as the format says. `rows` writes the numbers of rows
+  10 to 13 with an exponent, `1e1`, `1.1e1`, and leaves each cell its reference in digits, as
+  the workbook of the decision does. `rows_alone` does the same with no reference on any
+  cell. `cells` writes the row of each reference so too, `A1e+01`, as R's `as.character` writes
+  a round number. `late` begins at row 3 with every number written so and no references.
+
+Run with `python3 -I tests/reference/r/workbooks/make.py` after `made.xlsx` exists, or with the
+names of the workbooks to write, `python3 -I tests/reference/r/workbooks/make.py row_numbers`.
+The files are kept, so the bytes of Python's own deflate do not matter.
 """
 
 import os
 import re
+import sys
 import zipfile
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -173,7 +183,124 @@ def ods():
     )
 
 
+def row_numbers():
+    firms = ["north", "south", "east", "west", "centre", "coast", "hill", "port", "mill", "dock", "quay", "weir"]
+    units = [3, 2, 5, 4, 1, 6, 8, 7, 9, None, 12, 10]
+
+    def text(value):
+        return ' t="inlineStr"><is><t>%s</t></is></c>' % value
+
+    def number(value):
+        return "><v>%d</v></c>" % value
+
+    def sheet(row_number, reference, first=1):
+        """The table with its first row at `first`: `row_number` writes the number of a row
+        and `reference` the reference of a cell, or nothing for a cell with none."""
+
+        def cell(column, row, rest):
+            written = reference(column, row)
+            return "<c" + (' r="%s"' % written if written else "") + rest
+
+        rows = []
+        head = first
+        rows.append(
+            '<row r="%s">' % row_number(head)
+            + "".join(cell(c, head, text(t)) for c, t in zip("ABCD", ["id", "firm", "units", "tenfold"]))
+            + "</row>"
+        )
+        for i, (firm, unit) in enumerate(zip(firms, units)):
+            row = head + 1 + i
+            cells = [cell("A", row, number(i + 1)), cell("B", row, text(firm))]
+            # A cell with no value keeps its place where the cells carry no references.
+            cells.append(cell("C", row, number(unit)) if unit is not None else cell("C", row, "/>"))
+            cells.append(cell("D", row, "><f>A%d*10</f><v>%d</v></c>" % (row, (i + 1) * 10)))
+            rows.append('<row r="%s">' % row_number(row) + "".join(cells) + "</row>")
+        return (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            "<sheetData>" + "".join(rows) + "</sheetData></worksheet>"
+        )
+
+    def digits(row):
+        return "%d" % row
+
+    def exponent(row):
+        """As Rust's `{:e}` and other shortest writers print a number: 1e1, 1.1e1, 1.3e1."""
+        if row < 10:
+            return "%d" % row
+        mantissa = ("%d.%s" % (row // 10, row % 10)).rstrip("0").rstrip(".")
+        return mantissa + "e1"
+
+    def as_character(row):
+        """As C's `%g` and R's `as.character` print one: 1e+01, 1.1e+01."""
+        if row < 10:
+            return "%d" % row
+        mantissa = ("%d.%s" % (row // 10, row % 10)).rstrip("0").rstrip(".")
+        return mantissa + "e+01"
+
+    def every(row):
+        return "%de0" % row
+
+    sheets = [
+        ("plain", sheet(digits, lambda c, r: c + digits(r))),
+        ("rows", sheet(exponent, lambda c, r: c + digits(r))),
+        ("rows_alone", sheet(exponent, lambda c, r: None)),
+        ("cells", sheet(as_character, lambda c, r: c + as_character(r))),
+        ("late", sheet(every, lambda c, r: None, first=3)),
+    ]
+    content = "".join(
+        '<Override PartName="/xl/worksheets/sheet%d.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        % (i + 1)
+        for i in range(len(sheets))
+    )
+    write_zip(
+        "row_numbers.xlsx",
+        [
+            (
+                "[Content_Types].xml",
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                '<Default Extension="xml" ContentType="application/xml"/>'
+                '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                + content
+                + "</Types>",
+            ),
+            (
+                "_rels/.rels",
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+                "</Relationships>",
+            ),
+            (
+                "xl/workbook.xml",
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+                + "".join(
+                    '<sheet name="%s" sheetId="%d" r:id="rId%d"/>' % (name, i + 1, i + 1)
+                    for i, (name, _) in enumerate(sheets)
+                )
+                + "</sheets></workbook>",
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                + "".join(
+                    '<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet%d.xml"/>'
+                    % (i + 1, i + 1)
+                    for i in range(len(sheets))
+                )
+                + "</Relationships>",
+            ),
+        ]
+        + [("xl/worksheets/sheet%d.xml" % (i + 1), text) for i, (_, text) in enumerate(sheets)],
+    )
+
+
 if __name__ == "__main__":
-    cached()
-    made_1904()
-    ods()
+    makers = {"cached": cached, "made_1904": made_1904, "ods": ods, "row_numbers": row_numbers}
+    for name in sys.argv[1:] or list(makers):
+        makers[name]()

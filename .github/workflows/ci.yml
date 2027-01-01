@@ -589,6 +589,8 @@ jobs:
           Rscript tests/reference/r/import_late.R
           Rscript tests/reference/r/import_zones_names.R
           Rscript tests/reference/r/import_text_end.R
+          Rscript tests/reference/r/workbook_names.R
+          Rscript tests/reference/r/workbook_rows.R
           Rscript tests/reference/r/ods_read.R
           Rscript tests/reference/r/dta_save.R
           Rscript tests/reference/r/sav_save.R

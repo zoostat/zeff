@@ -234,6 +234,77 @@ fn the_check_refuses_a_file_no_reader_reads() {
     assert_eq!(text.matches(";format=").count(), 3, "{text}");
 }
 
+/// A workbook at the check (release 0.12.0, step 12d): the names a call gives for a sheet
+/// are the columns the check knows (open decision #491), a sheet whose rows are read by their
+/// place is known as any other (#471), and an XML spreadsheet of Excel 2003 is refused as
+/// what it is.
+#[test]
+fn the_check_knows_a_sheet_named_in_the_call_and_one_read_by_place() {
+    let fs = MemoryFileSystem::new();
+    fs.set_clock(1_000);
+    let project = project(&fs);
+    let kept = |name: &str| {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/reference/r/workbooks")
+            .join(name);
+        std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    };
+    fs.add_file("/p/data/names.xlsx", kept("names.xlsx"));
+    fs.add_file("/p/data/book.ods", kept("book.ods"));
+    fs.add_file("/p/data/row_numbers.xlsx", kept("row_numbers.xlsx"));
+    fs.add_file(
+        "/p/data/directory.xls",
+        b"<?xml version=\"1.0\"?>\n<?mso-application progid=\"Excel.Sheet\"?>\n<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\"/>\n".as_slice(),
+    );
+    let scripts = [
+        // The names of the call are the columns, with a header and without.
+        (
+            "import(\"data/names.xlsx\", names: [\"RA1\", \"RA2\", \"RA3\", \"firm\"]).mean(RA4)\n",
+            "error[Z0101]",
+        ),
+        (
+            "import(\"data/names.xlsx\", sheet: \"bare\", header: false, names: [\"a\", \"b\", \"c\", \"firm\"]).mean(d)\n",
+            "error[Z0101]",
+        ),
+        (
+            "import(\"data/book.ods\", range: \"A1:B4\", names: [\"key\", \"value\"]).mean(valu)\n",
+            "error[Z0101]",
+        ),
+        // A sheet whose first row names two columns alike, and a list of another length.
+        ("import(\"data/names.xlsx\")\n", "error[Z0605]"),
+        (
+            "import(\"data/names.xlsx\", names: [\"a\", \"b\"])\n",
+            "error[Z0401]",
+        ),
+        // Rows and cells read by their place.
+        (
+            "import(\"data/row_numbers.xlsx\", sheet: \"cells\").mean(unit)\n",
+            "error[Z0101]",
+        ),
+        (
+            "import(\"data/row_numbers.xlsx\", sheet: \"late\").mean(tenfolds)\n",
+            "error[Z0101]",
+        ),
+        // An XML spreadsheet of Excel 2003.
+        ("import(\"data/directory.xls\")\n", "error[Z0612]"),
+    ];
+    let mut all = String::new();
+    for (script, code) in scripts {
+        all.push_str(&format!("> {script}"));
+        let messages = check(&fs, &project, script);
+        assert_eq!(messages.len(), 1, "{script}{messages:?}");
+        assert!(messages[0].starts_with(code), "{script}{messages:?}");
+        for message in messages {
+            all.push_str(&message);
+            if !message.ends_with('\n') {
+                all.push('\n');
+            }
+        }
+        all.push_str("----\n");
+    }
+    insta::assert_snapshot!("workbooks_at_the_check", all);
+}
+
 /// The check refuses a file that is not text as the run refuses it (open decision #464;
 /// release 0.12.0, step 12c): a file of data of a kind `import` does not read, by its first
 /// bytes, and a file of no known kind that holds a byte no text holds. `format:` and UTF-16

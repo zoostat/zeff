@@ -146,7 +146,8 @@ error[Z0605]: `data/made.xlsx` has two columns called `1`, in cells A2 and H2
 1 | import("data/made.xlsx", range: "A2:H3")
   | ^^^^^^ column names must be distinct
   |
-  = help: rename one of them in the workbook, or read the names as data with `header: false` and rename the columns with `rename`
+  = help: rename one of them in the workbook, or name the columns in the call: `names: ["a", "b"]`, with a name for each column, replaces the names of the first row
+  = help: for a sheet of many columns, `header: false, range: "A3"` passes over the row of names and reads the columns as `v1`, `v2`, …
 
 === texts_read_as_missing (exit 0) ===
 frame: 6 rows × 3 variables
@@ -255,6 +256,7 @@ error[Z0612]: `data/cut.xlsx` is not a whole file of an Excel workbook
   | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
+  = help: a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 === text_named_xlsx (exit 1) ===
@@ -266,6 +268,7 @@ error[Z0612]: `data/text.xlsx` is not a whole file of an Excel workbook
   | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
+  = help: a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 === an_empty_file (exit 1) ===
@@ -303,6 +306,7 @@ error[Z0612]: `data/wages.csv` is not a whole file of an Excel workbook
   | ^^^^^^ the file is damaged, cut short, or of another kind
   |
   = help: save the file again from the program that made it
+  = help: a workbook of Excel 2007 or later is a zip archive of its sheets, and one of Excel 97 to 2003 begins with a table of its parts. This file is neither: it is cut short, or it is a file of another kind under a workbook's name
   = help: the Excel reader says: Xlsx error, Zip error, not a zip archive as the format says (no end record)
 
 === an_option_of_text_files (exit 1) ===
