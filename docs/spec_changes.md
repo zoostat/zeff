@@ -2878,3 +2878,7 @@ Decisions #459 and #466 (option A of each, taken as recommended at the opening o
 ## 1 January 2027 — zeff_open_decisions.md, #491: `names:` with a list for a workbook
 
 New entry, raised by step 12b of release 0.12.0 and decided by the recommended option under the owner's standing rule: the list of `names:`, which #466 gave to delimited text, names the columns of an Excel or OpenDocument sheet too, since the reader of workbooks refuses a repeated name with the advice #466 found wrong for text, and R's `readxl` takes the names in the call. It is built at step 12c, or a part split from it, and the row Import of section 4.1 of the Language Reference is amended then. No normative text changes now.
+
+## 1 January 2027 — zeff_open_decisions.md: decision #493
+
+The editing of plots by hand was planned by the owner, for after 1.0 and for Zemp Desktop only. A plot's look, or that of one mark in it, is changed by pointing and written as Zeff through one new method, `style`; its values, bins and positions cannot be changed. Zeff's part is placed at 1.7, the release of graphics, and the editor in the Zemp Desktop release that carries it. No release before 1.0 gains a step. The index rows and sections of #122, #350, #357, #443 and #490 say so. No normative text changes; the catalogue, the Language Reference and the Zemp Specification follow when 1.7 is planned.
