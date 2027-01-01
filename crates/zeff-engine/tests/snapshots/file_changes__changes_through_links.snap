@@ -1,0 +1,111 @@
+---
+source: crates/zeff-engine/tests/file_changes.rs
+expression: all
+---
+> remove("output/link/secret.csv")
+error[Z0707]: cannot remove `output/link/secret.csv`: it leaves the project through a link
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/link/secret.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/secret.csv`
+
+> remove("output/link", recursive: true)
+error[Z0707]: cannot remove `output/link`: it leaves the project through a link
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/link", recursive: true)
+  |        ^^^^^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/link`
+
+> copy("output/link/secret.csv", "output/mine.csv")
+error[Z0701]: path `output/link/secret.csv` is outside the project
+ --> scripts/main.zeff:1:6
+  |
+1 | copy("output/link/secret.csv", "output/mine.csv")
+  |      ^^^^^^^^^^^^^^^^^^^^^^^^ projects read only their own files and declared data roots
+  |
+  = help: declare the folder under [data] in zeff.toml and write `import("shared:secret.csv")`, or copy the file into data/
+
+> copy("data/wages.csv", "output/link/wages.csv")
+error[Z0707]: cannot copy to `output/link/wages.csv`: it leaves the project through a link
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("data/wages.csv", "output/link/wages.csv")
+  |                        ^^^^^^^^^^^^^^^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/wages.csv`
+
+> remove("output/alias.csv")
+error[Z0707]: cannot remove `output/alias.csv`: it is a link
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/alias.csv")
+  |        ^^^^^^^^^^^^^^^^^^ a link
+  |
+  = help: a script changes the file or folder a link leads to, under its own path, and never the link
+
+> move("output/alias.csv", "output/other.csv")
+error[Z0707]: cannot move `output/alias.csv`: it is a link
+ --> scripts/main.zeff:1:6
+  |
+1 | move("output/alias.csv", "output/other.csv")
+  |      ^^^^^^^^^^^^^^^^^^ a link
+  |
+  = help: a script changes the file or folder a link leads to, under its own path, and never the link
+
+> remove("output/tables/loop", recursive: true)
+error[Z0707]: cannot remove `output/tables/loop`: `output/tables/` leads through a link to `output`, where scripts do not write
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/tables/loop", recursive: true)
+  |        ^^^^^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/loop`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+
+> remove("output/tables", recursive: true)
+error[Z0707]: cannot remove `output/tables`: it holds a link, `output/tables/loop`
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/tables", recursive: true)
+  |        ^^^^^^^^^^^^^^^ a folder that holds a link
+  |
+  = help: a script moves, copies and removes files and folders, and never a link. Take the link away by hand
+
+> move("output/tables", "output/moved")
+error[Z0707]: cannot move `output/tables`: it holds a link, `output/tables/loop`
+ --> scripts/main.zeff:1:6
+  |
+1 | move("output/tables", "output/moved")
+  |      ^^^^^^^^^^^^^^^ a folder that holds a link
+  |
+  = help: a script moves, copies and removes files and folders, and never a link. Take the link away by hand
+
+> copy("output/tables", "output/copied")
+error[Z0707]: cannot copy `output/tables`: it holds a link, `output/tables/loop`
+ --> scripts/main.zeff:1:6
+  |
+1 | copy("output/tables", "output/copied")
+  |      ^^^^^^^^^^^^^^^ a folder that holds a link
+  |
+  = help: a script moves, copies and removes files and folders, and never a link. Take the link away by hand
+
+> remove("results/data", recursive: true)
+error[Z0707]: cannot remove `results/data`: `results/` leads through a link to `data`, where scripts do not write
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("results/data", recursive: true)
+  |        ^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/data`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+
+> remove("results/data/wages.csv")
+error[Z0707]: cannot remove `results/data/wages.csv`: `results/data/` leads through a link to `data/wages.csv`, where scripts do not write
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("results/data/wages.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/wages.csv`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]

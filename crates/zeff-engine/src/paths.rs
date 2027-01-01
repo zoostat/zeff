@@ -40,6 +40,9 @@ pub enum PathProblem {
     NotForScripts { why: String, help: String },
     /// A read by a script from `.zeff/` or `.zemp/` (Z0719): the folder.
     Engines(String),
+    /// A script would make a `zeff.toml`, which makes the folder it lies in a project of
+    /// its own (Z0707).
+    Manifest,
     /// A data root that cannot be read through (Z0720): its name, why, and what to do.
     Root {
         name: String,
@@ -106,6 +109,7 @@ impl PathProblem {
                     .primary(span, "the file is called differently")
                     .help(format!("{how}. Copy the name from the folder, so that the script also works on Linux, which tells the two apart"))
             }
+            PathProblem::Manifest => return PathProblem::Manifest.diagnostic_of_change("write", written, span, file),
             PathProblem::Engines(folder) => Diagnostic::error("Z0719", format!("path `{written}` is in `{folder}/`, which scripts do not read"))
                 .primary(span, if folder == ".zemp" { "Zemp keeps this folder for itself" } else { "the engine keeps this folder for itself" })
                 .help(format!(
@@ -113,6 +117,111 @@ impl PathProblem {
                 )),
         };
         d.in_file(file)
+    }
+}
+
+impl PathProblem {
+    /// [`PathProblem::diagnostic`] for a change to a file other than the writing of one (open
+    /// decision #393): `doing` says what was asked, as in "move" or "copy to".
+    pub fn diagnostic_of_change(
+        &self,
+        doing: &str,
+        written: &str,
+        span: Span,
+        file: &str,
+    ) -> Diagnostic {
+        let last = written
+            .rsplit(['/', '\\', ':'])
+            .next()
+            .filter(|s| !s.is_empty() && !matches!(*s, "." | ".."))
+            .unwrap_or("file");
+        match self {
+            PathProblem::Unwritable(why) => {
+                Diagnostic::error("Z0707", format!("cannot {doing} `{written}`: {why}"))
+                    .primary(span, "files are changed only under the project folder")
+                    .help(format!(
+                        "give a path under the project, as in `output/{last}`"
+                    ))
+                    .in_file(file)
+            }
+            PathProblem::NotForScripts { why, .. } => {
+                // What is moved or removed is there already.
+                let why = if matches!(doing, "move" | "remove") {
+                    why.replace(
+                        "it would lie in the project folder itself, beside `zeff.toml`",
+                        "it lies in the project folder itself, where a script changes nothing",
+                    )
+                } else {
+                    why.clone()
+                };
+                Diagnostic::error("Z0707", format!("cannot {doing} `{written}`: {why}"))
+                    .primary(
+                        span,
+                        "scripts change files only in `output/` and the folders declared writable",
+                    )
+                    .help(format!(
+                        "a script moves, copies to, removes and makes folders only there, as in `output/{last}`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]"
+                    ))
+                    .in_file(file)
+            }
+            PathProblem::Manifest => Diagnostic::error(
+                "Z0707",
+                format!("cannot {doing} `{written}`: a `zeff.toml` makes the folder it lies in a project of its own"),
+            )
+            .primary(span, "no script makes a `zeff.toml`")
+            .help("give the file another name, as in `output/zeff_copy.toml`. A project is made by `zeff new`")
+            .in_file(file),
+            other => other.diagnostic(written, span, file),
+        }
+    }
+
+    /// [`PathProblem::diagnostic`] for a look at the files, which reads none of them: a
+    /// listing of a folder, or the question whether a path is there (open decision #393).
+    pub fn diagnostic_of_look(&self, written: &str, span: Span, file: &str) -> Diagnostic {
+        let looks = "a script looks only at the project's own files and its declared data roots";
+        match self {
+            PathProblem::Outside => {
+                Diagnostic::error("Z0701", format!("path `{written}` is outside the project"))
+                    .primary(span, looks)
+                    .help("a folder outside the project is declared under [data] in zeff.toml, as `shared = { path = \"...\" }`, and is then written `shared:`")
+                    .in_file(file)
+            }
+            PathProblem::Nested(folder) => Diagnostic::error(
+                "Z0701",
+                format!("path `{written}` is in `{folder}/`, another project with its own zeff.toml"),
+            )
+            .primary(span, looks)
+            .help("the files of another project are looked at from its own scripts. A folder is part of this project when it has no zeff.toml of its own")
+            .in_file(file),
+            PathProblem::Engines(folder) => Diagnostic::error(
+                "Z0719",
+                format!("path `{written}` is in `{folder}/`, which scripts do not read"),
+            )
+            .primary(
+                span,
+                if folder == ".zemp" {
+                    "Zemp keeps this folder for itself"
+                } else {
+                    "the engine keeps this folder for itself"
+                },
+            )
+            .help("what an earlier run left there is no part of the project's files, and a result that rests on it cannot be repeated from the scripts and the data")
+            .in_file(file),
+            other => other.diagnostic(written, span, file),
+        }
+    }
+}
+
+impl Project {
+    /// The real path of `written` where it names, exactly, a folder scripts write into:
+    /// `output`, or a folder declared writable. Such a folder may be made by a script, and
+    /// nothing else may be done to the folder itself.
+    pub fn writable_folder(&self, fs: &dyn FileSystem, written: &str) -> Option<PathBuf> {
+        // A path from the top of the disk, or into a data root, is none of them, and the
+        // rule of what a script writes says so.
+        let path = self.resolve_write(fs, written).ok()?;
+        let joined = normalise(written)?.join("/");
+        (joined == "output" || self.manifest.writable.contains(&joined)).then_some(path)
     }
 }
 
@@ -127,7 +236,7 @@ fn is_absolute(text: &str) -> bool {
 
 /// The folders and file of `text` with `.` and empty parts dropped and `..` applied; `None` if
 /// a `..` would climb above the start.
-fn normalise(text: &str) -> Option<Vec<&str>> {
+pub(crate) fn normalise(text: &str) -> Option<Vec<&str>> {
     let mut parts: Vec<&str> = Vec::new();
     for part in text.split('/') {
         match part {
@@ -493,6 +602,14 @@ impl Project {
                 why: format!("`{folder}/` is another project, with its own zeff.toml"),
                 help: "write into this project's `output/`, as in `output/{last}`".to_string(),
             });
+        }
+        // A `zeff.toml` makes the folder it lies in a project of its own, which this
+        // project's scripts then neither read nor write: no script makes one.
+        if parts
+            .last()
+            .is_some_and(|last| last.eq_ignore_ascii_case(crate::project::MANIFEST))
+        {
+            return Err(PathProblem::Manifest);
         }
         if real != parts && self.not_for_scripts(&real).is_some() {
             let folder = parts[..parts.len() - 1].join("/");

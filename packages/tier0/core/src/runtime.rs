@@ -18,9 +18,113 @@ pub fn fail(diagnostic: Diagnostic) -> Fail {
     Box::new(diagnostic)
 }
 
+/// One file or folder of a listing (open decision #393, point 4): nothing that differs from
+/// one computer to the next, so no time and no owner.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Listed {
+    /// The path as a script writes it: from the project folder with `/`, or after the name
+    /// of a data root.
+    pub path: String,
+    /// A folder, or else a file.
+    pub folder: bool,
+    /// The size of a file in bytes; a folder has none.
+    pub size: Option<u64>,
+}
+
+/// A path as a script wrote it, and where in the script it stands.
+#[derive(Debug, Clone, Copy)]
+pub struct Written<'a> {
+    pub path: &'a str,
+    pub span: Span,
+}
+
+/// A change a script asks to the files of its project (open decision #393, point 2).
+#[derive(Debug, Clone, Copy)]
+pub enum FileChange<'a> {
+    /// Rename or move a file or a folder. `replace` lets a file take the place of a file.
+    Move {
+        from: Written<'a>,
+        to: Written<'a>,
+        replace: bool,
+    },
+    /// Copy a file or a folder.
+    Copy {
+        from: Written<'a>,
+        to: Written<'a>,
+        replace: bool,
+    },
+    /// Delete a file or an empty folder, or with `recursive` a folder and what it holds.
+    Remove { path: Written<'a>, recursive: bool },
+    /// Make a folder, and the folders above it that are missing.
+    MakeFolder { path: Written<'a> },
+}
+
+impl FileChange<'_> {
+    /// The change as a verb, for a message: "move", "copy", "remove", "make the folder".
+    pub fn verb(&self) -> &'static str {
+        match self {
+            FileChange::Move { .. } => "move",
+            FileChange::Copy { .. } => "copy",
+            FileChange::Remove { .. } => "remove",
+            FileChange::MakeFolder { .. } => "make the folder",
+        }
+    }
+}
+
+/// The refusal of a run that has no project folder to look at or to change.
+fn no_project(what: String, span: Span, script: &str) -> Fail {
+    fail(
+        Diagnostic::error("Z0707", format!("{what}: this run has no project folder"))
+            .in_file(script)
+            .primary(span, "no project"),
+    )
+}
+
 /// The engine's files, as a function sees them: a path written in a script, read by the path rules
 /// of the project; a refusal comes back as the diagnostic to show, positioned at the path.
 pub trait Files {
+    /// The files and folders under the folder `written`, the project folder for an empty
+    /// path, and with `recursive` those of every folder below it too (open decision #393,
+    /// point 1). Each level is in the order in which the language sorts text, a folder's
+    /// contents directly after it. `.zeff/` and `.zemp/` are left out. The default refuses,
+    /// for a run that has no project.
+    fn list(
+        &self,
+        written: &str,
+        _recursive: bool,
+        span: Span,
+        script: &str,
+    ) -> Result<Vec<Listed>, Fail> {
+        Err(no_project(format!("cannot list `{written}`"), span, script))
+    }
+
+    /// Whether a file or a folder is at the path `written`, by the rules a read keeps. The
+    /// default refuses, for a run that has no project.
+    fn exists(&self, written: &str, span: Span, script: &str) -> Result<bool, Fail> {
+        Err(no_project(
+            format!("cannot look for `{written}`"),
+            span,
+            script,
+        ))
+    }
+
+    /// Make a change to the files of the project, only where scripts write and never to a
+    /// file a run has read (open decision #393, point 2). The default refuses, for a run
+    /// that has no project.
+    fn change(&self, change: FileChange<'_>, script: &str) -> Result<(), Fail> {
+        let (path, span) = match change {
+            FileChange::Move { from, .. } | FileChange::Copy { from, .. } => (from.path, from.span),
+            FileChange::Remove { path, .. } | FileChange::MakeFolder { path } => {
+                (path.path, path.span)
+            }
+        };
+        Err(no_project(
+            format!("cannot {} `{path}`", change.verb()),
+            span,
+            script,
+        ))
+    }
+
     fn read(&self, written: &str, span: Span, script: &str) -> Result<Vec<u8>, Fail>;
 
     /// The messages the reads of the statement that just ran left behind (a data root's file

@@ -1,0 +1,1794 @@
+---
+source: crates/zeff-engine/tests/file_changes.rs
+expression: all
+---
+===== the project, one level
+> files("")
+  data/
+  functions/
+  output/
+  results/
+  scripts/
+  zeff.lock  11 bytes
+  zeff.toml  156 bytes
+
+===== the project, every level
+> files("", recursive: true)
+  data/
+  data/10.csv  5 bytes
+  data/9.csv  4 bytes
+  data/Zebra.csv  4 bytes
+  data/_notes.txt  6 bytes
+  data/apple.csv  6 bytes
+  data/café.csv  4 bytes
+  data/inner/
+  data/raw/
+  data/raw/a.csv  4 bytes
+  data/raw/deep/
+  data/raw/deep/b.csv  4 bytes
+  data/raw.csv  8 bytes
+  data/wages.csv  22 bytes
+  functions/
+  functions/tools.zeff  0 bytes
+  output/
+  output/empty/
+  output/nest/
+  output/nest/inner/
+  output/old.csv  6 bytes
+  output/tables/
+  output/tables/deep/
+  output/tables/deep/t2.csv  4 bytes
+  output/tables/t1.csv  4 bytes
+  output/theirs/
+  results/
+  results/r.csv  4 bytes
+  scripts/
+  scripts/main.zeff  2 bytes
+  zeff.lock  11 bytes
+  zeff.toml  156 bytes
+
+===== a folder, with a slash after it
+> files("data/")
+  data/10.csv  5 bytes
+  data/9.csv  4 bytes
+  data/Zebra.csv  4 bytes
+  data/_notes.txt  6 bytes
+  data/apple.csv  6 bytes
+  data/café.csv  4 bytes
+  data/inner/
+  data/raw/
+  data/raw.csv  8 bytes
+  data/wages.csv  22 bytes
+
+===== a data root
+> files("lfs:", recursive: true)
+  lfs:big.csv  10 bytes
+  lfs:sub/
+  lfs:sub/more.csv  5 bytes
+
+===== a folder of a data root
+> files("lfs:sub")
+  lfs:sub/more.csv  5 bytes
+
+===== the project, by a dot
+> files(".")
+  data/
+  functions/
+  output/
+  results/
+  scripts/
+  zeff.lock  11 bytes
+  zeff.toml  156 bytes
+> files("./")
+  data/
+  functions/
+  output/
+  results/
+  scripts/
+  zeff.lock  11 bytes
+  zeff.toml  156 bytes
+
+===== a folder by a roundabout path
+> files("output/../data/./raw/", recursive: true)
+  data/raw/a.csv  4 bytes
+  data/raw/deep/
+  data/raw/deep/b.csv  4 bytes
+
+===== a data root by a roundabout path
+> files("lfs:sub/..")
+  lfs:big.csv  10 bytes
+  lfs:sub/
+> files("lfs:./sub")
+  lfs:sub/more.csv  5 bytes
+
+===== a data root with a zeff.toml in a folder
+> files("old:", recursive: true)
+  old:plain.csv  2 bytes
+  old:proj/
+  old:proj/zeff.toml  10 bytes
+> files("old:proj")
+  old:proj/zeff.toml  10 bytes
+
+===== the top of the disk
+> files("/")
+error[Z0701]: path `/` is outside the project
+ --> scripts/main.zeff:1:7
+  |
+1 | files("/")
+  |       ^^^ a script looks only at the project's own files and its declared data roots
+  |
+  = help: a folder outside the project is declared under [data] in zeff.toml, as `shared = { path = "..." }`, and is then written `shared:`
+> files("//", recursive: true)
+error[Z0701]: path `//` is outside the project
+ --> scripts/main.zeff:1:7
+  |
+1 | files("//", recursive: true)
+  |       ^^^^ a script looks only at the project's own files and its declared data roots
+  |
+  = help: a folder outside the project is declared under [data] in zeff.toml, as `shared = { path = "..." }`, and is then written `shared:`
+
+===== an empty folder
+> files("output/empty", recursive: true)
+
+===== the engine's folder
+> files(".zeff")
+error[Z0719]: path `.zeff` is in `.zeff/`, which scripts do not read
+ --> scripts/main.zeff:1:7
+  |
+1 | files(".zeff")
+  |       ^^^^^^^ the engine keeps this folder for itself
+  |
+  = help: what an earlier run left there is no part of the project's files, and a result that rests on it cannot be repeated from the scripts and the data
+
+===== Zemp's folder
+> files(".zemp/", recursive: true)
+error[Z0719]: path `.zemp` is in `.zemp/`, which scripts do not read
+ --> scripts/main.zeff:1:7
+  |
+1 | files(".zemp/", recursive: true)
+  |       ^^^^^^^^ Zemp keeps this folder for itself
+  |
+  = help: what an earlier run left there is no part of the project's files, and a result that rests on it cannot be repeated from the scripts and the data
+
+===== a folder outside the project
+> files("../roots")
+error[Z0701]: path `../roots` is outside the project
+ --> scripts/main.zeff:1:7
+  |
+1 | files("../roots")
+  |       ^^^^^^^^^^ a script looks only at the project's own files and its declared data roots
+  |
+  = help: a folder outside the project is declared under [data] in zeff.toml, as `shared = { path = "..." }`, and is then written `shared:`
+
+===== an absolute path
+> files("/etc")
+error[Z0701]: path `/etc` is outside the project
+ --> scripts/main.zeff:1:7
+  |
+1 | files("/etc")
+  |       ^^^^^^ a script looks only at the project's own files and its declared data roots
+  |
+  = help: a folder outside the project is declared under [data] in zeff.toml, as `shared = { path = "..." }`, and is then written `shared:`
+
+===== a file
+> files("data/wages.csv")
+error[Z0715]: `data/wages.csv` is a file, not a folder
+ --> scripts/main.zeff:1:7
+  |
+1 | files("data/wages.csv")
+  |       ^^^^^^^^^^^^^^^^ a file
+  |
+  = help: give the folder whose files are wanted, or leave the path out for the whole project
+
+===== a folder that is not there
+> files("nowhere")
+error[Z0715]: no folder `nowhere` in the project
+ --> scripts/main.zeff:1:7
+  |
+1 | files("nowhere")
+  |       ^^^^^^^^^ the folder is not there
+  |
+  = help: write the folder's path from the project folder, as in `data`, or leave the path out for the whole project
+
+===== a folder in other capitals
+> files("Data")
+error[Z0702]: path `Data` differs only in case from `data`
+ --> scripts/main.zeff:1:7
+  |
+1 | files("Data")
+  |       ^^^^^^ the file is called differently
+  |
+  = help: write `data`, so that the script also works on systems that tell upper and lower case apart
+
+===== another project inside this one
+> files("data/inner")
+error[Z0701]: path `data/inner` is in `data/inner/`, another project with its own zeff.toml
+ --> scripts/main.zeff:1:7
+  |
+1 | files("data/inner")
+  |       ^^^^^^^^^^^^ a script looks only at the project's own files and its declared data roots
+  |
+  = help: the files of another project are looked at from its own scripts. A folder is part of this project when it has no zeff.toml of its own
+
+===== a data root that is not declared
+> files("other:")
+error[Z0701]: path `other:` is outside the project: there is no data root `other`
+ --> scripts/main.zeff:1:7
+  |
+1 | files("other:")
+  |       ^^^^^^^^ unknown data root
+  |
+  = help: declare it under [data] in zeff.toml, as `other = { path = "..." }`
+
+===== a folder of the files that ship
+> files("zeff:sub/")
+error[Z0715]: no folder `zeff:sub/` ships with Zeff
+ --> scripts/main.zeff:1:7
+  |
+1 | files("zeff:sub/")
+  |       ^^^^^^^^^^^ the `zeff:` root has no folders
+  |
+  = help: `zeff:` alone lists the files that ship with Zeff
+
+===== what is there and what is not
+> exists("data/wages.csv")
+  true
+> exists("data")
+  true
+> exists("data/")
+  true
+> exists("data/none.csv")
+  false
+> exists("output/empty")
+  true
+> exists("lfs:big.csv")
+  true
+> exists("lfs:sub")
+  true
+> exists("lfs:none.csv")
+  false
+> exists("zeff:sleep.csv")
+  true
+> exists("zeff:none.csv")
+  false
+> exists("zeff.toml")
+  true
+
+===== a name in other capitals is not the file
+> exists("Data/wages.csv")
+  false
+> exists("data/WAGES.csv")
+  false
+
+===== a name with its accent stored another way is not the file
+> exists("data/café.csv")
+  true
+> exists("data/café.csv")
+  false
+
+===== a path into the engine's folder
+> exists(".zeff/cache/kept.bin")
+error[Z0719]: path `.zeff/cache/kept.bin` is in `.zeff/`, which scripts do not read
+ --> scripts/main.zeff:1:8
+  |
+1 | exists(".zeff/cache/kept.bin")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ the engine keeps this folder for itself
+  |
+  = help: what an earlier run left there is no part of the project's files, and a result that rests on it cannot be repeated from the scripts and the data
+
+===== a path outside the project
+> exists("/etc/passwd")
+error[Z0701]: path `/etc/passwd` is outside the project
+ --> scripts/main.zeff:1:8
+  |
+1 | exists("/etc/passwd")
+  |        ^^^^^^^^^^^^^ a script looks only at the project's own files and its declared data roots
+  |
+  = help: a folder outside the project is declared under [data] in zeff.toml, as `shared = { path = "..." }`, and is then written `shared:`
+
+===== a path that climbs out
+> exists("../roots/lfs/big.csv")
+error[Z0701]: path `../roots/lfs/big.csv` is outside the project
+ --> scripts/main.zeff:1:8
+  |
+1 | exists("../roots/lfs/big.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ a script looks only at the project's own files and its declared data roots
+  |
+  = help: a folder outside the project is declared under [data] in zeff.toml, as `shared = { path = "..." }`, and is then written `shared:`
+
+===== a path into another project
+> exists("data/inner/x.csv")
+error[Z0701]: path `data/inner/x.csv` is in `data/inner/`, another project with its own zeff.toml
+ --> scripts/main.zeff:1:8
+  |
+1 | exists("data/inner/x.csv")
+  |        ^^^^^^^^^^^^^^^^^^ a script looks only at the project's own files and its declared data roots
+  |
+  = help: the files of another project are looked at from its own scripts. A folder is part of this project when it has no zeff.toml of its own
+
+===== an empty path
+> exists("")
+error[Z0701]: the path is empty
+ --> scripts/main.zeff:1:8
+  |
+1 | exists("")
+  |        ^^ no path
+  |
+  = help: write a path from the project folder, such as `data/wages.csv`
+
+===== a path with a backslash
+> exists("data\wages.csv")
+error[Z0701]: path `data\wages.csv` uses `\`
+ --> scripts/main.zeff:1:8
+  |
+1 | exists("data\wages.csv")
+  |        ^^^^^^^^^^^^^^^^ paths are written with `/` on every system
+  |
+  = help: write `/` between folders. `\` is neither a separator nor a valid escape in a string
+
+===== a folder with the folders above it, and again
+> make_folder("output/new/deep")
+> make_folder("output/new/deep")
+> make_folder("output/new/")
+changes kept:
+  make_folder output/new/deep/  before -  after -
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/new/ output/new/deep/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder in a folder declared writable
+> make_folder("results/tables")
+changes kept:
+  make_folder results/tables/  before -  after -
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv results/tables/
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== the folder scripts write into, itself
+> make_folder("output")
+> make_folder("results")
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder beside zeff.toml
+> make_folder("figures")
+error[Z0707]: cannot make the folder `figures`: it would lie in the project folder itself, beside `zeff.toml`
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("figures")
+  |             ^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/figures`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder in the data
+> make_folder("data/new")
+error[Z0707]: cannot make the folder `data/new`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("data/new")
+  |             ^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/new`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder among the scripts
+> make_folder("scripts/old")
+error[Z0707]: cannot make the folder `scripts/old`: `scripts/` holds the project's scripts
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("scripts/old")
+  |             ^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/old`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder among the functions
+> make_folder("functions/more")
+error[Z0707]: cannot make the folder `functions/more`: `functions/` holds the project's functions
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("functions/more")
+  |             ^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/more`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder in the engine's folder
+> make_folder(".zeff/mine")
+error[Z0707]: cannot make the folder `.zeff/mine`: the engine keeps `.zeff/` for itself
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder(".zeff/mine")
+  |             ^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/mine`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder where a file is
+> make_folder("output/old.csv")
+error[Z0707]: cannot make the folder `output/old.csv`: a file of that name is there
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("output/old.csv")
+  |             ^^^^^^^^^^^^^^^^ a file, where a folder was asked for
+  |
+  = help: give the folder another name, or remove the file first
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder inside a file
+> make_folder("output/old.csv/sub")
+error[Z0707]: cannot make the folder `output/old.csv/sub`: `output/old.csv` is a file
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("output/old.csv/sub")
+  |             ^^^^^^^^^^^^^^^^^^^^ a folder inside a file
+  |
+  = help: a folder is made inside folders. Give a path whose every part but the last is a folder
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder outside the project
+> make_folder("../out")
+error[Z0707]: cannot make the folder `../out`: it is outside the project
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("../out")
+  |             ^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/out`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder in a data root
+> make_folder("lfs:new")
+error[Z0707]: cannot make the folder `lfs:new`: the data root `lfs` is read-only
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("lfs:new")
+  |             ^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/new`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder in other capitals
+> make_folder("Output/new")
+error[Z0702]: path `Output/new` differs only in case from `output/new`
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("Output/new")
+  |             ^^^^^^^^^^^^ the file is called differently
+  |
+  = help: write `output/new`, so that the script also works on systems that tell upper and lower case apart
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder with no name
+> make_folder("")
+error[Z0707]: cannot make the folder ``: the path is empty
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("")
+  |             ^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/file`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== the folder scripts write into, from the top of the disk
+> make_folder("/output")
+error[Z0707]: cannot make the folder `/output`: it is outside the project
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("/output")
+  |             ^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/output`
+> make_folder("/")
+error[Z0707]: cannot make the folder `/`: it is outside the project
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("/")
+  |             ^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/file`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder among the files that ship
+> make_folder("zeff:mine")
+error[Z0707]: cannot make the folder `zeff:mine`: it is outside the project
+ --> scripts/main.zeff:1:13
+  |
+1 | make_folder("zeff:mine")
+  |             ^^^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/mine`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file
+> remove("output/old.csv")
+changes kept:
+  remove output/old.csv  before ddabd6a2  after -
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder that holds something
+> remove("output/tables")
+error[Z0707]: cannot remove `output/tables`: the folder holds 2 files and 1 folder
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/tables")
+  |        ^^^^^^^^^^^^^^^ a folder that holds something
+  |
+  = help: `recursive: true` removes a folder with everything it holds
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder that holds one folder
+> remove("output/nest")
+error[Z0707]: cannot remove `output/nest`: the folder holds 0 files and 1 folder
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/nest")
+  |        ^^^^^^^^^^^^^ a folder that holds something
+  |
+  = help: `recursive: true` removes a folder with everything it holds
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder that holds one file
+> remove("output/tables/deep")
+error[Z0707]: cannot remove `output/tables/deep`: the folder holds 1 file and 0 folders
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/tables/deep")
+  |        ^^^^^^^^^^^^^^^^^^^^ a folder that holds something
+  |
+  = help: `recursive: true` removes a folder with everything it holds
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder that holds a file this run wrote
+> frame(x = [1]).save("output/tables/new.csv")
+  written
+> remove("output/tables", recursive: true)
+changes kept:
+  remove output/tables/deep/t2.csv  before 52e39660  after -
+  remove output/tables/new.csv  before c7c65a8f  after -
+  remove output/tables/t1.csv  before 3de8b2e1  after -
+  remove output/tables/  before -  after -
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder with what it holds
+> remove("output/tables/", recursive: true)
+changes kept:
+  remove output/tables/deep/t2.csv  before 52e39660  after -
+  remove output/tables/t1.csv  before 3de8b2e1  after -
+  remove output/tables/  before -  after -
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== an empty folder
+> remove("output/empty")
+changes kept:
+  remove output/empty/  before -  after -
+written by the run: 
+now:
+  output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== nothing
+> remove("output/none.csv")
+error[Z0715]: no file or folder `output/none.csv` in the project
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/none.csv")
+  |        ^^^^^^^^^^^^^^^^^ nothing is there to remove
+  |
+  = help: write its path from the project folder, as in `output/old.csv`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file of the data
+> remove("data/wages.csv")
+error[Z0707]: cannot remove `data/wages.csv`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("data/wages.csv")
+  |        ^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/wages.csv`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder of the data
+> remove("data/raw", recursive: true)
+error[Z0707]: cannot remove `data/raw`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("data/raw", recursive: true)
+  |        ^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/raw`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== zeff.toml
+> remove("zeff.toml")
+error[Z0707]: cannot remove `zeff.toml`: it lies in the project folder itself, where a script changes nothing
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("zeff.toml")
+  |        ^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/zeff.toml`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== zeff.lock
+> remove("zeff.lock")
+error[Z0707]: cannot remove `zeff.lock`: it lies in the project folder itself, where a script changes nothing
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("zeff.lock")
+  |        ^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/zeff.lock`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a script
+> remove("scripts/main.zeff")
+error[Z0707]: cannot remove `scripts/main.zeff`: `scripts/` holds the project's scripts
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("scripts/main.zeff")
+  |        ^^^^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/main.zeff`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== the functions
+> remove("functions", recursive: true)
+error[Z0707]: cannot remove `functions`: `functions/` holds the project's functions
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("functions", recursive: true)
+  |        ^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/functions`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== the folder scripts write into, itself
+> remove("output", recursive: true)
+error[Z0707]: cannot remove `output`: `output/` is a folder that scripts write into, and stays where it is
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output", recursive: true)
+  |        ^^^^^^^^ the folder itself
+  |
+  = help: a script changes what the folder holds, as in `output/tables`, and never the folder
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder declared writable, itself
+> remove("results", recursive: true)
+error[Z0707]: cannot remove `results`: `results/` is a folder that scripts write into, and stays where it is
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("results", recursive: true)
+  |        ^^^^^^^^^ the folder itself
+  |
+  = help: a script changes what the folder holds, as in `results/tables`, and never the folder
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== the engine's folder
+> remove(".zeff", recursive: true)
+error[Z0707]: cannot remove `.zeff`: the engine keeps `.zeff/` for itself
+ --> scripts/main.zeff:1:8
+  |
+1 | remove(".zeff", recursive: true)
+  |        ^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/.zeff`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a path that climbs back into the data
+> remove("output/../data/wages.csv")
+error[Z0707]: cannot remove `output/../data/wages.csv`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/../data/wages.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/wages.csv`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file of a data root
+> remove("lfs:big.csv")
+error[Z0707]: cannot remove `lfs:big.csv`: the data root `lfs` is read-only
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("lfs:big.csv")
+  |        ^^^^^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/big.csv`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== the project
+> remove("", recursive: true)
+error[Z0707]: cannot remove ``: the path is empty
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("", recursive: true)
+  |        ^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/file`
+> remove(".", recursive: true)
+error[Z0707]: cannot remove `.`: it names the project folder itself
+ --> scripts/main.zeff:1:8
+  |
+1 | remove(".", recursive: true)
+  |        ^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/file`
+> remove("output/..", recursive: true)
+error[Z0707]: cannot remove `output/..`: it names the project folder itself
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/..", recursive: true)
+  |        ^^^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/file`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file that ships with Zeff
+> remove("zeff:sleep.csv")
+error[Z0707]: cannot remove `zeff:sleep.csv`: it is outside the project
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("zeff:sleep.csv")
+  |        ^^^^^^^^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/sleep.csv`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== another project among the output
+> remove("output/theirs/zeff.toml")
+error[Z0707]: cannot remove `output/theirs/zeff.toml`: `output/theirs/` is another project, with its own zeff.toml
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/theirs/zeff.toml")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/zeff.toml`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+> remove("output/theirs/y.csv")
+error[Z0707]: cannot remove `output/theirs/y.csv`: `output/theirs/` is another project, with its own zeff.toml
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/theirs/y.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/y.csv`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+> remove("output/theirs", recursive: true)
+error[Z0707]: cannot remove `output/theirs/y.csv`: `output/theirs/` is another project, with its own zeff.toml
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/theirs", recursive: true)
+  |        ^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/y.csv`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+> files("output/theirs")
+error[Z0701]: path `output/theirs` is in `output/theirs/`, another project with its own zeff.toml
+ --> scripts/main.zeff:1:7
+  |
+1 | files("output/theirs")
+  |       ^^^^^^^^^^^^^^^ a script looks only at the project's own files and its declared data roots
+  |
+  = help: the files of another project are looked at from its own scripts. A folder is part of this project when it has no zeff.toml of its own
+> exists("output/theirs/y.csv")
+error[Z0701]: path `output/theirs/y.csv` is in `output/theirs/`, another project with its own zeff.toml
+ --> scripts/main.zeff:1:8
+  |
+1 | exists("output/theirs/y.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^ a script looks only at the project's own files and its declared data roots
+  |
+  = help: the files of another project are looked at from its own scripts. A folder is part of this project when it has no zeff.toml of its own
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file this run has read
+> import("output/old.csv")
+  read, 6 bytes
+> remove("output/old.csv")
+error[Z0718]: cannot remove `output/old.csv`: this run read it
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/old.csv")
+  |        ^^^^^^^^^^^^^^^^ a file that a run has read is never changed
+  |
+  = help: the file that was read stays as it was, so that the run can be repeated. Copy it, and change the copy
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file this run wrote and then read
+> frame(x = [1]).save("output/mine.csv")
+  written
+> import("output/mine.csv")
+  read, 4 bytes
+> remove("output/mine.csv")
+changes kept:
+  remove output/mine.csv  before c7c65a8f  after -
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder that holds a file this run has read
+> import("output/tables/deep/t2.csv")
+  read, 4 bytes
+> remove("output/tables", recursive: true)
+error[Z0718]: cannot remove `output/tables/deep/t2.csv`: this run read it
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/tables", recursive: true)
+  |        ^^^^^^^^^^^^^^^ a file that a run has read is never changed
+  |
+  = help: the file that was read stays as it was, so that the run can be repeated. Copy it, and change the copy
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file of the data, into the output
+> copy("data/wages.csv", "output/wages.csv")
+changes kept:
+  copy data/wages.csv -> output/wages.csv  before -  after c7db1fe1
+written by the run: output/wages.csv
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/ output/wages.csv
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file onto a file
+> copy("data/wages.csv", "output/old.csv")
+error[Z0707]: cannot copy to `output/old.csv`: a file is there
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("data/wages.csv", "output/old.csv")
+  |                        ^^^^^^^^^^^^^^^^ this file would be replaced
+  |
+  = help: `replace: true` replaces it, or give another name
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file onto a file, replacing it
+> copy("data/wages.csv", "output/old.csv", replace: true)
+changes kept:
+  copy data/wages.csv -> output/old.csv  before ddabd6a2  after c7db1fe1
+written by the run: output/old.csv
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file into the data
+> copy("data/wages.csv", "data/copy.csv")
+error[Z0707]: cannot copy to `data/copy.csv`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("data/wages.csv", "data/copy.csv")
+  |                        ^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/copy.csv`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file of a data root
+> copy("lfs:big.csv", "results/big.csv")
+changes kept:
+  copy lfs:big.csv -> results/big.csv  before -  after 1ff4ed5c
+written by the run: results/big.csv
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/big.csv results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file that ships with Zeff
+> copy("zeff:sleep.csv", "output/sleep.csv")
+changes kept:
+  copy zeff:sleep.csv -> output/sleep.csv  before -  after 311de185
+written by the run: output/sleep.csv
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/sleep.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file that is not there
+> copy("data/none.csv", "output/none.csv")
+error[Z0715]: no file or folder `data/none.csv` in the project
+ --> scripts/main.zeff:1:6
+  |
+1 | copy("data/none.csv", "output/none.csv")
+  |      ^^^^^^^^^^^^^^^ nothing is there to copy
+  |
+  = help: write its path from the project folder, as in `output/table.csv`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder
+> copy("data/raw", "output/raw")
+changes kept:
+  copy data/raw/ -> output/raw/  before -  after -
+  copy data/raw/a.csv -> output/raw/a.csv  before -  after 5740c871
+  copy data/raw/deep/b.csv -> output/raw/deep/b.csv  before -  after 9f136fb5
+written by the run: output/raw/a.csv, output/raw/deep/b.csv
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/raw/ output/raw/a.csv output/raw/deep/ output/raw/deep/b.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder into a folder that is not there
+> copy("data/raw", "results/new/raw")
+error[Z0707]: cannot copy to `results/new/raw`: the folder `results/new/` does not exist
+ --> scripts/main.zeff:1:18
+  |
+1 | copy("data/raw", "results/new/raw")
+  |                  ^^^^^^^^^^^^^^^^^ the folder above it is not there
+  |
+  = help: `output/` is made as needed. Any other folder is made first
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder into itself
+> copy("output/tables", "output/tables/inside")
+error[Z0707]: cannot copy to `output/tables/inside`: it lies inside `output/tables/`, the folder itself
+ --> scripts/main.zeff:1:23
+  |
+1 | copy("output/tables", "output/tables/inside")
+  |                       ^^^^^^^^^^^^^^^^^^^^^^ inside the folder that is the source
+  |
+  = help: give a folder that is not inside the source
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file onto itself
+> copy("output/old.csv", "output/old.csv", replace: true)
+error[Z0707]: cannot copy to `output/old.csv`: it is the file itself
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("output/old.csv", "output/old.csv", replace: true)
+  |                        ^^^^^^^^^^^^^^^^ the same path as the source
+  |
+  = help: give the copy another name
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file onto a folder
+> copy("data/wages.csv", "output/tables", replace: true)
+error[Z0707]: cannot copy to `output/tables`: a folder of that name is there
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("data/wages.csv", "output/tables", replace: true)
+  |                        ^^^^^^^^^^^^^^^ a folder
+  |
+  = help: give the new path in full, as in `output/tables/wages.csv`. A folder is never replaced: remove it first
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder onto a file
+> copy("data/raw", "output/old.csv", replace: true)
+error[Z0707]: cannot copy to `output/old.csv`: a file of that name is there
+ --> scripts/main.zeff:1:18
+  |
+1 | copy("data/raw", "output/old.csv", replace: true)
+  |                  ^^^^^^^^^^^^^^^^ a file, where the folder would go
+  |
+  = help: give the folder another name, or remove the file first
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file into a folder that is not there
+> copy("data/wages.csv", "output/missing/w.csv")
+error[Z0707]: cannot copy to `output/missing/w.csv`: the folder `output/missing/` does not exist
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("data/wages.csv", "output/missing/w.csv")
+  |                        ^^^^^^^^^^^^^^^^^^^^^^ the folder above it is not there
+  |
+  = help: `output/` is made as needed. Any other folder is made first
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file of the engine's folder
+> copy(".zeff/cache/kept.bin", "output/kept.bin")
+error[Z0719]: path `.zeff/cache/kept.bin` is in `.zeff/`, which scripts do not read
+ --> scripts/main.zeff:1:6
+  |
+1 | copy(".zeff/cache/kept.bin", "output/kept.bin")
+  |      ^^^^^^^^^^^^^^^^^^^^^^ the engine keeps this folder for itself
+  |
+  = help: a result that rests on what an earlier run left there cannot be repeated from the scripts and the data. Read a file of the project, as in `data/kept.bin`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file of another project
+> copy("data/inner/x.csv", "output/x.csv")
+error[Z0701]: path `data/inner/x.csv` is in `data/inner/`, another project with its own zeff.toml
+ --> scripts/main.zeff:1:6
+  |
+1 | copy("data/inner/x.csv", "output/x.csv")
+  |      ^^^^^^^^^^^^^^^^^^ projects read only their own files and declared data roots
+  |
+  = help: copy the file into this project's `data/`, as `data/x.csv`, or move the other project out of this one
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== another project
+> copy("data/inner", "output/inner")
+error[Z0701]: path `data/inner/x.csv` is in `data/inner/`, another project with its own zeff.toml
+ --> scripts/main.zeff:1:6
+  |
+1 | copy("data/inner", "output/inner")
+  |      ^^^^^^^^^^^^ projects read only their own files and declared data roots
+  |
+  = help: copy the file into this project's `data/`, as `data/x.csv`, or move the other project out of this one
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file to a script
+> copy("data/wages.csv", "scripts/wages.zeff")
+error[Z0707]: cannot copy to `scripts/wages.zeff`: `scripts/` holds the project's scripts
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("data/wages.csv", "scripts/wages.zeff")
+  |                        ^^^^^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/wages.zeff`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file onto the folder scripts write into
+> copy("data/wages.csv", "output", replace: true)
+error[Z0707]: cannot copy to `output`: `output/` is a folder that scripts write into, and stays where it is
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("data/wages.csv", "output", replace: true)
+  |                        ^^^^^^^^ the folder itself
+  |
+  = help: a script changes what the folder holds, as in `output/tables`, and never the folder
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file to the files that ship
+> copy("data/wages.csv", "zeff:wages.csv")
+error[Z0707]: cannot copy to `zeff:wages.csv`: it is outside the project
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("data/wages.csv", "zeff:wages.csv")
+  |                        ^^^^^^^^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/wages.csv`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file that does not ship
+> copy("zeff:none.csv", "output/none.csv")
+error[Z0715]: no file `zeff:none.csv` ships with Zeff
+ --> scripts/main.zeff:1:6
+  |
+1 | copy("zeff:none.csv", "output/none.csv")
+  |      ^^^^^^^^^^^^^^^ not a built-in dataset file
+  |
+  = help: the `zeff:` root holds: engagement.csv, engagement.arrow, firms.csv, firms.arrow, firms.xlsx, sleep.csv, sleep.arrow, sleep.dta, sleep.json, sleep.fwf, sleep.zip, sleep.sas7bdat, sleep.sas7bcat, sleep.xpt, sleep.sav, staff.csv, staff.arrow, wages.csv, wages.arrow. `datasets()` lists the datasets
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== the files that ship, all
+> copy("zeff:", "output/all")
+error[Z0715]: no file `zeff:` ships with Zeff
+ --> scripts/main.zeff:1:6
+  |
+1 | copy("zeff:", "output/all")
+  |      ^^^^^^^ not a built-in dataset file
+  |
+  = help: the `zeff:` root holds: engagement.csv, engagement.arrow, firms.csv, firms.arrow, firms.xlsx, sleep.csv, sleep.arrow, sleep.dta, sleep.json, sleep.fwf, sleep.zip, sleep.sas7bdat, sleep.sas7bcat, sleep.xpt, sleep.sav, staff.csv, staff.arrow, wages.csv, wages.arrow. `datasets()` lists the datasets
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== the project
+> copy("", "output/all")
+error[Z0701]: the path is empty
+ --> scripts/main.zeff:1:6
+  |
+1 | copy("", "output/all")
+  |      ^^ no path
+  |
+  = help: write a path from the project folder, such as `data/wages.csv`
+> copy(".", "output/all")
+error[Z0707]: cannot copy `.`: it names the project folder itself
+ --> scripts/main.zeff:1:6
+  |
+1 | copy(".", "output/all")
+  |      ^^^ the whole project
+  |
+  = help: give a folder of the project, as in `data`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a data root, whole
+> copy("lfs:", "output/lfs")
+changes kept:
+  copy lfs: -> output/lfs/  before -  after -
+  copy lfs:big.csv -> output/lfs/big.csv  before -  after 1ff4ed5c
+  copy lfs:sub/more.csv -> output/lfs/sub/more.csv  before -  after d9065f3f
+written by the run: output/lfs/big.csv, output/lfs/sub/more.csv
+now:
+  output/empty/ output/lfs/ output/lfs/big.csv output/lfs/sub/ output/lfs/sub/more.csv output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a data root with a zeff.toml, whole
+> copy("old:", "output/old")
+error[Z0707]: cannot copy to `output/old/proj/zeff.toml`: a `zeff.toml` makes the folder it lies in a project of its own
+ --> scripts/main.zeff:1:14
+  |
+1 | copy("old:", "output/old")
+  |              ^^^^^^^^^^^^ no script makes a `zeff.toml`
+  |
+  = help: give the file another name, as in `output/zeff_copy.toml`. A project is made by `zeff new`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file into itself
+> copy("output/old.csv", "output/old.csv/copy.csv")
+error[Z0707]: cannot copy to `output/old.csv/copy.csv`: `output/old.csv` is a file, not a folder
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("output/old.csv", "output/old.csv/copy.csv")
+  |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ a path inside a file
+  |
+  = help: give a path whose every part but the last is a folder
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder of a data root
+> copy("lfs:sub", "output/sub")
+changes kept:
+  copy lfs:sub/ -> output/sub/  before -  after -
+  copy lfs:sub/more.csv -> output/sub/more.csv  before -  after d9065f3f
+written by the run: output/sub/more.csv
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/sub/ output/sub/more.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a zeff.toml
+> copy("old:proj/zeff.toml", "output/zeff.toml")
+error[Z0707]: cannot copy to `output/zeff.toml`: a `zeff.toml` makes the folder it lies in a project of its own
+ --> scripts/main.zeff:1:28
+  |
+1 | copy("old:proj/zeff.toml", "output/zeff.toml")
+  |                            ^^^^^^^^^^^^^^^^^^ no script makes a `zeff.toml`
+  |
+  = help: give the file another name, as in `output/zeff_copy.toml`. A project is made by `zeff new`
+> copy("data/wages.csv", "output/tables/Zeff.TOML")
+error[Z0707]: cannot copy to `output/tables/Zeff.TOML`: a `zeff.toml` makes the folder it lies in a project of its own
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("data/wages.csv", "output/tables/Zeff.TOML")
+  |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ no script makes a `zeff.toml`
+  |
+  = help: give the file another name, as in `output/zeff_copy.toml`. A project is made by `zeff new`
+> copy("old:proj/zeff.toml", "output/zeff_copy.toml")
+changes kept:
+  copy old:proj/zeff.toml -> output/zeff_copy.toml  before -  after d98f3f6e
+written by the run: output/zeff_copy.toml
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/ output/zeff_copy.toml
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file onto one this run has read
+> import("output/old.csv")
+  read, 6 bytes
+> copy("data/wages.csv", "output/old.csv", replace: true)
+error[Z0718]: cannot copy to `output/old.csv`: this run read it
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("data/wages.csv", "output/old.csv", replace: true)
+  |                        ^^^^^^^^^^^^^^^^ a file that a run has read is never changed
+  |
+  = help: the file that was read stays as it was, so that the run can be repeated. Copy it, and change the copy
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a copy, and a copy of the copy
+> copy("data/wages.csv", "output/a.csv")
+> copy("output/a.csv", "output/b.csv")
+> copy("output/a.csv", "output/b.csv")
+error[Z0707]: cannot copy to `output/b.csv`: a file is there
+ --> scripts/main.zeff:1:22
+  |
+1 | copy("output/a.csv", "output/b.csv")
+  |                      ^^^^^^^^^^^^^^ this file would be replaced
+  |
+  = help: `replace: true` replaces it, or give another name
+changes kept:
+  copy data/wages.csv -> output/a.csv  before -  after c7db1fe1
+  copy output/a.csv -> output/b.csv  before -  after c7db1fe1
+written by the run: output/a.csv, output/b.csv
+now:
+  output/a.csv output/b.csv output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file to another name
+> move("output/old.csv", "output/new.csv")
+changes kept:
+  move output/old.csv -> output/new.csv  before -  after ddabd6a2
+written by the run: output/new.csv
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/new.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file to another folder scripts write into
+> move("output/old.csv", "results/old.csv")
+changes kept:
+  move output/old.csv -> results/old.csv  before -  after ddabd6a2
+written by the run: results/old.csv
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/old.csv results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file of the data
+> move("data/wages.csv", "output/wages.csv")
+error[Z0707]: cannot move `data/wages.csv`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:1:6
+  |
+1 | move("data/wages.csv", "output/wages.csv")
+  |      ^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/wages.csv`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file into the data
+> move("output/old.csv", "data/old.csv")
+error[Z0707]: cannot move to `data/old.csv`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:1:24
+  |
+1 | move("output/old.csv", "data/old.csv")
+  |                        ^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/old.csv`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder
+> move("output/tables", "output/moved")
+changes kept:
+  move output/tables/ -> output/moved/  before -  after -
+  move output/tables/deep/t2.csv -> output/moved/deep/t2.csv  before -  after 52e39660
+  move output/tables/t1.csv -> output/moved/t1.csv  before -  after 3de8b2e1
+written by the run: output/moved/deep/t2.csv, output/moved/t1.csv
+now:
+  output/empty/ output/moved/ output/moved/deep/ output/moved/deep/t2.csv output/moved/t1.csv output/nest/ output/nest/inner/ output/old.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder that holds a file this run wrote
+> frame(x = [1]).save("output/tables/new.csv")
+  written
+> move("output/tables", "output/moved")
+> remove("output/moved/new.csv")
+changes kept:
+  move output/tables/ -> output/moved/  before -  after -
+  move output/tables/deep/t2.csv -> output/moved/deep/t2.csv  before -  after 52e39660
+  move output/tables/new.csv -> output/moved/new.csv  before -  after c7c65a8f
+  move output/tables/t1.csv -> output/moved/t1.csv  before -  after 3de8b2e1
+  remove output/moved/new.csv  before c7c65a8f  after -
+written by the run: output/moved/deep/t2.csv, output/moved/t1.csv
+now:
+  output/empty/ output/moved/ output/moved/deep/ output/moved/deep/t2.csv output/moved/t1.csv output/nest/ output/nest/inner/ output/old.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file onto a file
+> move("output/old.csv", "output/tables/t1.csv")
+error[Z0707]: cannot move to `output/tables/t1.csv`: a file is there
+ --> scripts/main.zeff:1:24
+  |
+1 | move("output/old.csv", "output/tables/t1.csv")
+  |                        ^^^^^^^^^^^^^^^^^^^^^^ this file would be replaced
+  |
+  = help: `replace: true` replaces it, or give another name
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file onto a file, replacing it
+> move("output/old.csv", "output/tables/t1.csv", replace: true)
+changes kept:
+  move output/old.csv -> output/tables/t1.csv  before 3de8b2e1  after ddabd6a2
+written by the run: output/tables/t1.csv
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file that is not there
+> move("output/none.csv", "output/some.csv")
+error[Z0715]: no file or folder `output/none.csv` in the project
+ --> scripts/main.zeff:1:6
+  |
+1 | move("output/none.csv", "output/some.csv")
+  |      ^^^^^^^^^^^^^^^^^ nothing is there to move
+  |
+  = help: write its path from the project folder, as in `output/table.csv`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder into itself
+> move("output/tables", "output/tables/deep/x")
+error[Z0707]: cannot move to `output/tables/deep/x`: it lies inside `output/tables/`, the folder itself
+ --> scripts/main.zeff:1:23
+  |
+1 | move("output/tables", "output/tables/deep/x")
+  |                       ^^^^^^^^^^^^^^^^^^^^^^ inside the folder that is the source
+  |
+  = help: give a folder that is not inside the source
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== the folder scripts write into, itself
+> move("output", "results/out")
+error[Z0707]: cannot move `output`: `output/` is a folder that scripts write into, and stays where it is
+ --> scripts/main.zeff:1:6
+  |
+1 | move("output", "results/out")
+  |      ^^^^^^^^ the folder itself
+  |
+  = help: a script changes what the folder holds, as in `output/tables`, and never the folder
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a script
+> move("scripts/main.zeff", "output/main.zeff")
+error[Z0707]: cannot move `scripts/main.zeff`: `scripts/` holds the project's scripts
+ --> scripts/main.zeff:1:6
+  |
+1 | move("scripts/main.zeff", "output/main.zeff")
+  |      ^^^^^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/main.zeff`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== zeff.toml
+> move("zeff.toml", "output/zeff.toml")
+error[Z0707]: cannot move `zeff.toml`: it lies in the project folder itself, where a script changes nothing
+ --> scripts/main.zeff:1:6
+  |
+1 | move("zeff.toml", "output/zeff.toml")
+  |      ^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/zeff.toml`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file that ships with Zeff
+> move("zeff:sleep.csv", "output/sleep.csv")
+error[Z0707]: cannot move `zeff:sleep.csv`: it is outside the project
+ --> scripts/main.zeff:1:6
+  |
+1 | move("zeff:sleep.csv", "output/sleep.csv")
+  |      ^^^^^^^^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/sleep.csv`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file of a data root
+> move("lfs:big.csv", "output/big.csv")
+error[Z0707]: cannot move `lfs:big.csv`: the data root `lfs` is read-only
+ --> scripts/main.zeff:1:6
+  |
+1 | move("lfs:big.csv", "output/big.csv")
+  |      ^^^^^^^^^^^^^ files are changed only under the project folder
+  |
+  = help: give a path under the project, as in `output/big.csv`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file into a folder that is not there
+> move("output/old.csv", "output/missing/old.csv")
+error[Z0707]: cannot move to `output/missing/old.csv`: the folder `output/missing/` does not exist
+ --> scripts/main.zeff:1:24
+  |
+1 | move("output/old.csv", "output/missing/old.csv")
+  |                        ^^^^^^^^^^^^^^^^^^^^^^^^ the folder above it is not there
+  |
+  = help: `output/` is made as needed. Any other folder is made first
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file into a file
+> move("output/old.csv", "output/tables/t1.csv/old.csv")
+error[Z0707]: cannot move to `output/tables/t1.csv/old.csv`: `output/tables/t1.csv` is a file, not a folder
+ --> scripts/main.zeff:1:24
+  |
+1 | move("output/old.csv", "output/tables/t1.csv/old.csv")
+  |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a path inside a file
+  |
+  = help: give a path whose every part but the last is a folder
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file to the name zeff.toml
+> move("output/old.csv", "output/tables/zeff.toml")
+error[Z0707]: cannot move to `output/tables/zeff.toml`: a `zeff.toml` makes the folder it lies in a project of its own
+ --> scripts/main.zeff:1:24
+  |
+1 | move("output/old.csv", "output/tables/zeff.toml")
+  |                        ^^^^^^^^^^^^^^^^^^^^^^^^^ no script makes a `zeff.toml`
+  |
+  = help: give the file another name, as in `output/zeff_copy.toml`. A project is made by `zeff new`
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file this run has read
+> import("output/old.csv")
+  read, 6 bytes
+> move("output/old.csv", "output/new.csv")
+error[Z0718]: cannot move `output/old.csv`: this run read it
+ --> scripts/main.zeff:1:6
+  |
+1 | move("output/old.csv", "output/new.csv")
+  |      ^^^^^^^^^^^^^^^^ a file that a run has read is never changed
+  |
+  = help: the file that was read stays as it was, so that the run can be repeated. Copy it, and change the copy
+changes kept:
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file this run wrote, and back
+> frame(x = [1]).save("output/mine.csv")
+  written
+> move("output/mine.csv", "output/yours.csv")
+> move("output/yours.csv", "output/mine.csv")
+> remove("output/mine.csv")
+changes kept:
+  move output/mine.csv -> output/yours.csv  before -  after c7c65a8f
+  move output/yours.csv -> output/mine.csv  before -  after c7c65a8f
+  remove output/mine.csv  before c7c65a8f  after -
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file found and moved away, and one written in its place
+> move("output/old.csv", "output/new.csv")
+> frame(x = [1]).save("output/old.csv")
+  written
+> import("output/old.csv")
+  read, 4 bytes
+> remove("output/old.csv")
+> remove("output/new.csv")
+changes kept:
+  move output/old.csv -> output/new.csv  before -  after ddabd6a2
+  remove output/old.csv  before c7c65a8f  after -
+  remove output/new.csv  before ddabd6a2  after -
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv

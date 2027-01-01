@@ -1,0 +1,11 @@
+---
+source: crates/zeff-engine/tests/file_functions.rs
+expression: outcome.output.stderr
+---
+error[Z0707]: cannot copy to `data/copy.csv`: `data/` is not a folder that scripts write into
+ --> scripts/main.zeff:1:32
+  |
+1 | fixture_copy("data/wages.csv", "data/copy.csv")
+  |                                ^^^^^^^^^^^^^^^ scripts change files only in `output/` and the folders declared writable
+  |
+  = help: a script moves, copies to, removes and makes folders only there, as in `output/copy.csv`. Any other folder is declared in zeff.toml with `writable = [...]` under [project]

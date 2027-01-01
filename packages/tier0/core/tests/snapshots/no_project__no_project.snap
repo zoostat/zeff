@@ -1,0 +1,39 @@
+---
+source: packages/tier0/core/tests/no_project.rs
+expression: "all.join(\"\\n\")"
+---
+error[Z0707]: cannot list `data`: this run has no project folder
+ --> s.zeff:1:5
+  |
+1 | ask("data", "output/new")
+  |     ^^^^^^ no project
+
+error[Z0707]: cannot look for `data`: this run has no project folder
+ --> s.zeff:1:5
+  |
+1 | ask("data", "output/new")
+  |     ^^^^^^ no project
+
+error[Z0707]: cannot move `data`: this run has no project folder
+ --> s.zeff:1:5
+  |
+1 | ask("data", "output/new")
+  |     ^^^^^^ no project
+
+error[Z0707]: cannot copy `data`: this run has no project folder
+ --> s.zeff:1:5
+  |
+1 | ask("data", "output/new")
+  |     ^^^^^^ no project
+
+error[Z0707]: cannot remove `output/new`: this run has no project folder
+ --> s.zeff:1:13
+  |
+1 | ask("data", "output/new")
+  |             ^^^^^^^^^^^^ no project
+
+error[Z0707]: cannot make the folder `output/new`: this run has no project folder
+ --> s.zeff:1:13
+  |
+1 | ask("data", "output/new")
+  |             ^^^^^^^^^^^^ no project

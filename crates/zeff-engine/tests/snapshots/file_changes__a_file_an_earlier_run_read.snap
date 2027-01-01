@@ -1,0 +1,53 @@
+---
+source: crates/zeff-engine/tests/file_changes.rs
+expression: all
+---
+> remove("results/r.csv")
+error[Z0718]: cannot remove `results/r.csv`: the run of `scripts/first.zeff` on 2026-11-22 at 14:03:22 read it
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("results/r.csv")
+  |        ^^^^^^^^^^^^^^^ a file that a run has read is never changed
+  |
+  = help: a file that a run found and read is an input of the project, and no script changes it. Copy it, and change the copy. To be rid of it, remove it by hand
+
+> move("results/r.csv", "output/r.csv")
+error[Z0718]: cannot move `results/r.csv`: the run of `scripts/first.zeff` on 2026-11-22 at 14:03:22 read it
+ --> scripts/main.zeff:1:6
+  |
+1 | move("results/r.csv", "output/r.csv")
+  |      ^^^^^^^^^^^^^^^ a file that a run has read is never changed
+  |
+  = help: a file that a run found and read is an input of the project, and no script changes it. Copy it, and change the copy. To be rid of it, remove it by hand
+
+> copy("output/old.csv", "results/r.csv", replace: true)
+error[Z0718]: cannot copy to `results/r.csv`: the run of `scripts/first.zeff` on 2026-11-22 at 14:03:22 read it
+ --> scripts/main.zeff:1:24
+  |
+1 | copy("output/old.csv", "results/r.csv", replace: true)
+  |                        ^^^^^^^^^^^^^^^ a file that a run has read is never changed
+  |
+  = help: a file that a run found and read is an input of the project, and no script changes it. Copy it, and change the copy. To be rid of it, remove it by hand
+
+> remove("output/tables", recursive: true)
+error[Z0718]: cannot remove `output/tables/deep/t2.csv`: the run of `scripts/first.zeff` on 2026-11-22 at 14:03:22 read it
+ --> scripts/main.zeff:1:8
+  |
+1 | remove("output/tables", recursive: true)
+  |        ^^^^^^^^^^^^^^^ a file that a run has read is never changed
+  |
+  = help: a file that a run found and read is an input of the project, and no script changes it. Copy it, and change the copy. To be rid of it, remove it by hand
+
+> move("output/tables", "output/moved")
+error[Z0718]: cannot move `output/tables/deep/t2.csv`: the run of `scripts/first.zeff` on 2026-11-22 at 14:03:22 read it
+ --> scripts/main.zeff:1:6
+  |
+1 | move("output/tables", "output/moved")
+  |      ^^^^^^^^^^^^^^^ a file that a run has read is never changed
+  |
+  = help: a file that a run found and read is an input of the project, and no script changes it. Copy it, and change the copy. To be rid of it, remove it by hand
+
+> move("output/made.csv", "output/kept.csv")
+  done
+> remove("output/kept.csv")
+  done

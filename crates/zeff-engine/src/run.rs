@@ -13,6 +13,8 @@ use zeff_core::runtime::{Fail, Files, Replay, fail};
 use zeff_diagnostics::{Diagnostic, Severity, Source, Sources, Span};
 use zeff_registry::Registry;
 
+mod changes;
+
 /// The files of a project, as a running script may read them: by the path rules of section 2.
 /// With the schema cache given, a data root's file is hashed as it is read and a change since
 /// the last run is warned about (W0701) after the statement that read it.
@@ -89,6 +91,9 @@ pub struct Met {
     pub imported: Vec<zeff_columns::Table>,
     /// Whether it asked the files for anything at all, a read that failed among them.
     pub asked: bool,
+    /// Whether it asked which files and folders are there (open decision #393): the answer
+    /// rests on the folders as they stood, which no hash of a file holds.
+    pub listed: bool,
 }
 
 /// One file a statement read.
@@ -127,6 +132,27 @@ pub struct FilesSeen {
     /// The texts of the records of earlier runs, each with its run's name, read from
     /// `.zeff/runs/` when first needed.
     records: Option<Vec<(String, String)>>,
+    /// Each change a script made to the files of the project, in the order made (open
+    /// decision #393, point 3).
+    pub changes: Vec<FileChanged>,
+}
+
+/// One change a script made to a file or a folder of the project (open decision #393, point
+/// 3). A folder's path ends with `/`, and a folder has no hash.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileChanged {
+    /// `move`, `copy`, `remove` or `make_folder`.
+    pub what: &'static str,
+    /// The file or folder moved, copied, removed or made, as the project knows it; a source
+    /// outside the project, in a data root, as the script wrote it.
+    pub path: String,
+    /// Where a move or a copy put it.
+    pub to: Option<String>,
+    /// The hash of the file that was there before: at `to` for a move or a copy, which
+    /// replaced it, and at `path` for a removal.
+    pub before: Option<String>,
+    /// The hash of the file that is there after: at `to`, the file moved or copied.
+    pub after: Option<String>,
 }
 
 impl FilesSeen {
@@ -408,7 +434,46 @@ impl<'a> ProjectFiles<'a> {
     }
 }
 
+impl ProjectFiles<'_> {
+    /// The run that found and read the file known as `name`, and whether it is this run: this
+    /// run, where it read the file before writing it, or a recorded run, where no run is
+    /// recorded as having written the file. Such a file is an input and stays as it was (open
+    /// decision #231, L1).
+    fn read_as_input(&self, name: &str) -> Option<(String, bool)> {
+        let mut seen = self.seen.borrow_mut();
+        if seen.found.contains(name) {
+            Some(("this run".to_string(), true))
+        } else if seen.written.iter().any(|written| written == name) {
+            None
+        } else {
+            let earlier = seen.earlier(self.fs, &self.project.root, name);
+            match (earlier.read_by, earlier.wrote_by) {
+                (Some(run), None) => Some((run, false)),
+                _ => None,
+            }
+        }
+    }
+}
+
 impl Files for ProjectFiles<'_> {
+    fn list(
+        &self,
+        written: &str,
+        recursive: bool,
+        span: Span,
+        script: &str,
+    ) -> Result<Vec<zeff_core::runtime::Listed>, Fail> {
+        self.list_for_script(written, recursive, span, script)
+    }
+
+    fn exists(&self, written: &str, span: Span, script: &str) -> Result<bool, Fail> {
+        self.exists_for_script(written, span, script)
+    }
+
+    fn change(&self, change: zeff_core::runtime::FileChange<'_>, script: &str) -> Result<(), Fail> {
+        self.change_for_script(change, script)
+    }
+
     fn now(&self) -> Option<i64> {
         self.met.borrow_mut().clock = true;
         self.fs.now()
@@ -743,47 +808,33 @@ impl Files for ProjectFiles<'_> {
         // A file that a run found and read is an input, and stays as it was (open decision
         // #231, L1): one this run read before writing it, or one a recorded run read that no
         // run is recorded as having written.
-        if self.fs.is_file(&path) {
-            let mut seen = self.seen.borrow_mut();
-            // The reader, and whether it is this run.
-            let reader = if seen.found.contains(&name) {
-                Some(("this run".to_string(), true))
-            } else if seen.written.contains(&name) {
-                None
-            } else {
-                let earlier = seen.earlier(self.fs, &self.project.root, &name);
-                match (earlier.read_by, earlier.wrote_by) {
-                    (Some(run), None) => Some((run, false)),
-                    _ => None,
-                }
+        if self.fs.is_file(&path)
+            && let Some((reader, this_run)) = self.read_as_input(&name)
+        {
+            let last = written.rsplit('/').next().unwrap_or(written);
+            let (stem, extension) = match last.rsplit_once('.') {
+                Some((stem, extension)) if !stem.is_empty() => (stem, format!(".{extension}")),
+                _ => (last, String::new()),
             };
-            if let Some((reader, this_run)) = reader {
-                let last = written.rsplit('/').next().unwrap_or(written);
-                let (stem, extension) = match last.rsplit_once('.') {
-                    Some((stem, extension)) if !stem.is_empty() => (stem, format!(".{extension}")),
-                    _ => (last, String::new()),
-                };
-                let another =
-                    format!("save under another name, as in `output/{stem}_new{extension}`");
-                let help = if this_run {
-                    format!(
-                        "{another}. The file that was read stays as it was, so that the run can be repeated"
-                    )
-                } else {
-                    format!(
-                        "{another}. If a script makes this file, remove the file and run that script again"
-                    )
-                };
-                return Err(fail(
-                    Diagnostic::error(
-                        "Z0718",
-                        format!("cannot overwrite `{written}`: {reader} read it"),
-                    )
-                    .in_file(script)
-                    .primary(span, "a file that a run has read is never overwritten")
-                    .help(help),
-                ));
-            }
+            let another = format!("save under another name, as in `output/{stem}_new{extension}`");
+            let help = if this_run {
+                format!(
+                    "{another}. The file that was read stays as it was, so that the run can be repeated"
+                )
+            } else {
+                format!(
+                    "{another}. If a script makes this file, remove the file and run that script again"
+                )
+            };
+            return Err(fail(
+                Diagnostic::error(
+                    "Z0718",
+                    format!("cannot overwrite `{written}`: {reader} read it"),
+                )
+                .in_file(script)
+                .primary(span, "a file that a run has read is never overwritten")
+                .help(help),
+            ));
         }
         let unwritable =
             |why: String| fail(PathProblem::Unwritable(why).diagnostic(written, span, script));

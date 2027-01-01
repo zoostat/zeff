@@ -1013,6 +1013,7 @@ impl<'a> Interpreter<'a> {
         if key.timers
             || outside
             || ran.met.wrote
+            || ran.met.listed
             || ran.met.clock
             || ran.silenced_inside
             || seeded != ran.seeded_before

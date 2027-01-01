@@ -173,3 +173,13 @@ Step 9c: `import` reads a SAS data file, `.sas7bdat`, and a transport file, `.xp
 **For the owner.** Two things go beyond R, yours to change: a sheet with such rows and no cell references, and a cell reference with an exponent, are read where `readxl` stops. The Reserve Bank workbook itself would be the best witness, since its form is taken from #471's words. For the release notes: a list of `names:` for a workbook, and Excel 2003 XML named. Question 9 stands.
 
 **Next.** Step 13, `[engine]` (model 1 · high): the rules of files and folders from a script (#393, points 1 to 4; #231).
+
+## 2 January 2027, release 0.12.0, step 13a: the rules of files and folders from a script
+
+**Done.** Step 13 is two steps: the rules (13a) and the run's record of each change (13b). The engine now answers what the six functions of #393 will ask at steps 56 and 57: a listing of a folder, whether a path is there, and the moving, copying and removing of a file or a folder and the making of a folder. A listing covers what a script may read, leaves `.zeff/` and `.zemp/` out, sorts names by code point and holds no time. A change is made only under `output/` and the folders declared writable, never to a file a run has read (Z0718), never to the folder scripts write into itself, and never to a link. A folder is never replaced, and a file only with `replace: true`. A statement that looked at the files or changed them is run at every run. Found on the way and closed: a copy could put a `zeff.toml` under `output/`, which no script may now make.
+
+**Green.** The routine: 10 parts in 17.0 minutes, 4,674 tests passed, 20 ignored, 529 programs. Every one of 122 cases, 169 asks in all, is put to the file system a browser's engine keeps its project in and to a real folder, and the two answer alike to the letter. Planted faults: 114, all caught (110 at first; two were planted again in another form, one was a condition with no effect and was taken out, one showed a missing case, now added). A folder of 20,000 files is listed in under half a second. CI of step 12d green in every job, with the two new `readxl` references rebuilt alike on Linux.
+
+**For the owner.** Yours to change: a path into `.zeff/` asked for outright is refused, while a listing of the project leaves the folder out silently; `exists` answers `false` for a name that differs only in case; a folder is never replaced; a move of a file that no script made draws the warning a read of it draws. The pages of Z0707, Z0715, Z0718 and Z0719 gain the new refusals at steps 56 and 57, with the functions.
+
+**Next.** Step 13b, `[engine]` (model 1 · high): each change of a file in the run record, with `runs show`, `runs diff`, `verify` and the replication package (#393, point 3).
