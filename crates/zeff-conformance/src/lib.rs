@@ -3150,6 +3150,42 @@ fn sas_cases() -> Vec<Line> {
     read.push_str(
         "import(\"data/built_notes.xpt\", names: snake).save(\"xpt_notes_snake.arrow\")\n",
     );
+    // A data file read with a catalogue of formats, which gives the value labels (step
+    // 9d): in either order of bytes, for both sizes of machine, with formats in pieces,
+    // in an encoding of one byte, and the pair that ships.
+    let catalogues: [(&str, &[u8]); 5] = [
+        (
+            "labelled.sas7bdat",
+            include_bytes!("../../../tests/reference/sascat/labelled.sas7bdat"),
+        ),
+        (
+            "formats.sas7bcat",
+            include_bytes!("../../../tests/reference/sascat/formats.sas7bcat"),
+        ),
+        (
+            "formats_big64.sas7bcat",
+            include_bytes!("../../../tests/reference/sascat/formats_big64.sas7bcat"),
+        ),
+        (
+            "formats_pieces.sas7bcat",
+            include_bytes!("../../../tests/reference/sascat/formats_pieces.sas7bcat"),
+        ),
+        (
+            "formats_1251.sas7bcat",
+            include_bytes!("../../../tests/reference/sascat/formats_1251.sas7bcat"),
+        ),
+    ];
+    for (name, contents) in catalogues {
+        fs.add_file(format!("/x/data/{name}"), contents);
+        if let Some(stem) = name.strip_suffix(".sas7bcat") {
+            read.push_str(&format!(
+                "import(\"data/labelled.sas7bdat\", catalog: \"data/{name}\").save(\"sas_labelled_{stem}.arrow\")\n"
+            ));
+        }
+    }
+    read.push_str(
+        "import(\"zeff:sleep.sas7bdat\", catalog: \"zeff:sleep.sas7bcat\").save(\"sas_sleep_labelled.arrow\")\n",
+    );
     let back = run_script(&fs, &project, "scripts/main.zeff", &read);
     let file = |name: &str| {
         zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{name}")))

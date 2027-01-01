@@ -14,6 +14,12 @@
 //! otherwise, or in the encoding the call names. Where it holds several tables the first is
 //! read, and a note names them all.
 //!
+//! SAS keeps the formats a user defines, each a table of values and their labels, in a
+//! catalogue apart from the data, `.sas7bcat`. `catalog:` names one, and the labels of each
+//! format are put on the columns that name it, as `value_labels` (step 9d). The values stay
+//! the codes the file holds: SAS keeps no level of measurement, so no category is made
+//! (#485).
+//!
 //! The rows of a data file may be packed, and a packed file of a few bytes may say it holds
 //! rows without end. Before the rows are read, what they unpack to is held to the most a
 //! packed file may unpack to in the run, as a file packed with gzip is (#415).
@@ -25,9 +31,10 @@ use crate::reader::{FileRead, FileSchema, Format, Kind, OptionSpec, Place, ReadO
 use crate::reader::{Sniff, format, kind_of_bytes};
 use crate::spss_read::{of_name, values, variables, with_decoder};
 use encoding_rs::Encoding;
+use zeff_columns::sas_catalog;
 use zeff_columns::sas_read::{self, Met, SasError};
 use zeff_columns::xpt_read;
-use zeff_columns::{ColumnType, MetadataKey, Opaque, Table};
+use zeff_columns::{ColumnType, MetadataKey, Opaque, Table, format_value_labels};
 use zeff_diagnostics::{Diagnostic, count};
 
 /// The reader of SAS files: data files and transport files.
@@ -53,7 +60,8 @@ impl Reader for SasFile {
     }
 
     fn options(&self) -> &'static [OptionSpec] {
-        &[]
+        const OWN: &[OptionSpec] = &[OptionSpec::new("catalog", "Str")];
+        OWN
     }
 
     fn cleaning(&self) -> &'static [&'static str] {
@@ -121,6 +129,18 @@ struct Said {
     /// A transport file: the names of its tables, the one read, and whether its text was
     /// taken for Windows-1252 since it names no encoding and is not UTF-8.
     transport: Option<Transport>,
+    /// What the catalogue of formats gave, where the call names one.
+    catalogue: Option<Labelled>,
+}
+
+/// What a catalogue of formats gave a table.
+struct Labelled {
+    /// The catalogue, as the call writes its path.
+    path: String,
+    /// The names of the formats it holds.
+    formats: Vec<String>,
+    /// The positions of the columns that were given value labels.
+    columns: Vec<usize>,
 }
 
 struct Transport {
@@ -137,11 +157,24 @@ fn kernel(
     place: &Place<'_>,
 ) -> Result<(Table, Said, Option<String>), Box<Diagnostic>> {
     let refuse = |error: &SasError| refusal(error, bytes, options, place);
+    if sas_catalog::begins(bytes) {
+        let path = place.path;
+        return Err(Box::new(
+            Diagnostic::error(
+                "Z0612",
+                format!("`{path}` is a SAS catalogue of formats, and holds no data"),
+            )
+            .primary(place.span, "a catalogue, `.sas7bcat`")
+            .help("import the data file, `.sas7bdat` or `.xpt`, and name this file with `catalog:` to read the value labels it holds")
+            .in_file(place.file),
+        ));
+    }
     if xpt_read::begins(bytes) {
         let xpt_read::Read { table, facts } = with_decoder(options.text.encoding, |decode| {
             xpt_read::read(bytes, None, decode)
         })
         .map_err(|e| refuse(&e))?;
+        let (table, catalogue) = labelled(table, &facts.formats, options, place)?;
         let said = Said {
             label: facts.label,
             met: facts.met,
@@ -150,6 +183,7 @@ fn kernel(
                 tables: facts.tables,
                 taken_for_windows_1252: facts.encoding.as_deref() == Some("windows-1252"),
             }),
+            catalogue,
         };
         return Ok((table, said, None));
     }
@@ -186,12 +220,81 @@ fn kernel(
     let sas_read::Read { table, facts } =
         with_decoder(how.encoding, |decode| sas_read::read(bytes, decode))
             .map_err(|e| refuse(&e))?;
+    let (table, catalogue) = labelled(table, &facts.formats, options, place)?;
     let said = Said {
         label: facts.label,
         met: facts.met,
         transport: None,
+        catalogue,
     };
     Ok((table, said, how.named))
+}
+
+// ----- the catalogue of formats -----
+
+/// The table with the value labels of the catalogue `catalog:` names on each column whose
+/// format the catalogue holds, and what the catalogue gave; or the table as it is where the
+/// call names none. `formats` is the name of the format of each column. A number takes the
+/// labels of a format of numbers and a text those of a format of text. A date, a time and a
+/// period hold no value labels.
+fn labelled(
+    table: Table,
+    formats: &[String],
+    options: &ReadOptions,
+    place: &Place<'_>,
+) -> Result<(Table, Option<Labelled>), Box<Diagnostic>> {
+    let Some(catalog) = &options.sas.catalog else {
+        return Ok((table, None));
+    };
+    let of_catalog = Place {
+        path: &catalog.path,
+        span: catalog.span,
+        file: place.file,
+    };
+    let refuse = |error: &SasError| catalogue_refusal(error, &catalog.bytes, options, &of_catalog);
+    let how = decoder(&catalog.bytes, options).map_err(|e| refuse(&e))?;
+    let read = with_decoder(how.encoding, |decode| {
+        sas_catalog::read(&catalog.bytes, decode)
+    })
+    .map_err(|e| refuse(&e))?;
+    let mut given = table.clone();
+    let mut columns = Vec::new();
+    for (at, ((name, column), format)) in table.columns().zip(formats).enumerate() {
+        let text = match column.ty() {
+            ColumnType::Str => true,
+            ColumnType::Int | ColumnType::Float => false,
+            _ => continue,
+        };
+        if format.is_empty() {
+            continue;
+        }
+        let Some(found) = read.format(format, text) else {
+            continue;
+        };
+        if found.labels.is_empty() || found.name.starts_with('$') != text {
+            continue;
+        }
+        let pairs: Vec<(String, &str)> = found
+            .labels
+            .iter()
+            .map(|(code, label)| (code.text(), label.as_str()))
+            .collect();
+        let with_labels = column
+            .clone()
+            .with_entry(MetadataKey::ValueLabels, format_value_labels(&pairs));
+        given = given
+            .with_column(name, with_labels)
+            .expect("a column of the table in its own place");
+        columns.push(at);
+    }
+    Ok((
+        given,
+        Some(Labelled {
+            path: catalog.path.clone(),
+            formats: read.formats.into_iter().map(|format| format.name).collect(),
+            columns,
+        }),
+    ))
 }
 
 // ----- the encoding -----
@@ -242,6 +345,7 @@ fn note(said: &Said, path: &str, table: &Table) -> String {
     let mut carried = Vec::new();
     for (n, what) in [
         (with(MetadataKey::Label), "labels for"),
+        (with(MetadataKey::ValueLabels), "value labels for"),
         (with(MetadataKey::MissingCodes), "missing codes for"),
         (of_type(|ty| ty == ColumnType::Date), "dates in"),
         (of_type(|ty| ty == ColumnType::DateTime), "times in"),
@@ -321,6 +425,35 @@ fn notes(said: &Said, names: &[String], named: Option<String>) -> Vec<Diagnostic
             )));
         }
     }
+    if let Some(catalogue) = &said.catalogue {
+        let path = &catalogue.path;
+        let given: Vec<String> = catalogue
+            .columns
+            .iter()
+            .filter_map(|at| names.get(*at))
+            .map(|name| shown(name))
+            .collect();
+        let held = catalogue.formats.len();
+        let formats = format!(
+            "{} {}",
+            count(held as u64),
+            if held == 1 { "format" } else { "formats" }
+        );
+        notes.push(Diagnostic::plain_note(if !given.is_empty() {
+            format!(
+                "{} {} value labels from the formats of `{path}`. The values stay the codes the file holds",
+                some(&given),
+                if given.len() == 1 { "takes its" } else { "take their" }
+            )
+        } else if held == 0 {
+            format!("`{path}` holds no format, so no value labels are read from it")
+        } else {
+            format!(
+                "no variable of the file names a format of `{path}` that has labels for its values, so no value labels are read. It holds {formats}: {}",
+                some(&catalogue.formats)
+            )
+        }));
+    }
     let (n, columns) = total(|m| m.special);
     if n > 0 {
         notes.push(Diagnostic::plain_note(format!(
@@ -380,6 +513,11 @@ fn part(place: &sas_read::Place) -> String {
         sas_read::Place::Value { column, row } => {
             format!("row {} of `{column}`", count(*row as u64 + 1))
         }
+        sas_read::Place::CatalogueFormat(at) => {
+            format!("the name of format {}", count(*at as u64 + 1))
+        }
+        sas_read::Place::CatalogueValue(format) => format!("a value of the format {format}"),
+        sas_read::Place::CatalogueLabel(format) => format!("a label of the format {format}"),
     }
 }
 
@@ -467,8 +605,40 @@ fn refusal(
         ),
         SasError::Cut(what) => damaged("SAS", &cut(what), place),
         SasError::Damaged(detail) => damaged("SAS", detail, place),
+        // A catalogue is asked for only by `catalog:`, and refused in `catalogue_refusal`.
+        SasError::NotACatalogue => damaged("SAS", "the file is not a catalogue of formats", place),
     };
     Box::new(d.in_file(place.file))
+}
+
+/// The refusal of the file `catalog:` names, where the kernel could not read it as a
+/// catalogue of formats. `place` is the catalogue's: its path, and the option in the call.
+fn catalogue_refusal(
+    error: &SasError,
+    bytes: &[u8],
+    options: &ReadOptions,
+    place: &Place<'_>,
+) -> Box<Diagnostic> {
+    const WHAT: &str = "`catalog:` names the file SAS keeps the formats of a library in, often `formats.sas7bcat`. Leave it out to read the data without value labels";
+    let path = place.path;
+    let not_one = |label: &str| {
+        Box::new(
+            Diagnostic::error(
+                "Z0612",
+                format!("`{path}` is not a SAS catalogue of formats"),
+            )
+            .primary(place.span, label)
+            .help(WHAT)
+            .in_file(place.file),
+        )
+    };
+    match error {
+        SasError::NotSas if bytes.is_empty() => not_one("a file of no bytes"),
+        SasError::NotSas if xpt_read::begins(bytes) => not_one("a SAS transport file"),
+        SasError::NotSas => not_one("it does not begin as a SAS catalogue does"),
+        SasError::NotACatalogue => not_one("a SAS data file"),
+        other => refusal(other, bytes, options, place),
+    }
 }
 
 #[cfg(test)]
@@ -504,6 +674,7 @@ mod tests {
             label: String::new(),
             met,
             transport: None,
+            catalogue: None,
         };
         notes(&said, &names, None)
             .into_iter()

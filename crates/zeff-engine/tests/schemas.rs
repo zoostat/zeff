@@ -604,6 +604,24 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
             "grop",
             "group",
         ),
+        (
+            "import(\"zeff:sleep.sas7bdat\", catalog: \"zeff:sleep.sas7bcat\")",
+            "grop",
+            "group",
+        ),
+        // The check reads the columns and no catalogue: one that is not there is the run's
+        // to refuse.
+        (
+            "import(\"zeff:sleep.sas7bdat\", catalog: \"data/absent.sas7bcat\")",
+            "extr",
+            "extra",
+        ),
+        // Nor does it need the catalogue's path to be written out.
+        (
+            "import(\"zeff:sleep.sas7bdat\", catalog: lower(\"DATA/FORMATS.SAS7BCAT\"))",
+            "extr",
+            "extra",
+        ),
     ];
     for (call, wrong, near) in cases {
         let script = format!("let d = {call}\nd.select({wrong})\n");

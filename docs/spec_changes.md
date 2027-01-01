@@ -2838,3 +2838,7 @@ New entry, decided by the recommended option under the owner's standing rule: `i
 ## 1 January 2027 — zeff_open_decisions.md, #486: the reasons to use Zeff and Zemp on the website
 
 The entry and its index row gain what the owner asked to be added to the mockup ("Record it"): one sentence under the headline, five reasons to use Zeff on the home page and five to use Zemp on its page, each with a way for a reader to check it, and under each table a line on what is not there yet; with the rules that each reason is true of the release the site advertises and that no reason says no other program does the same. No normative text changes.
+
+## 1 January 2027 — zeff_functions.csv, row 97 (`import`): the usage names `catalog:`
+
+The usage of `import` gains `catalog: Str`, after `records:`, at step 9d of release 0.12.0, where the option is built. The row of SAS in the table of formats of section 6.1 of the Language Reference has named `catalog:` since #357; the catalogue's usage had not followed it, and the help contract holds every parameter of a function to that usage. No other text changes.

@@ -431,9 +431,26 @@ pub struct ReadOptions {
     pub json: JsonOptions,
     /// The options of the reader of fixed-width text.
     pub fixed: FixedOptions,
+    /// The option of the reader of SAS files.
+    pub sas: SasOptions,
     /// The most bytes a file's packed rows may unpack to in this run, where the run has a
     /// memory budget (open decision #415): what a packed file may unpack to.
     pub unpack_limit: Option<u64>,
+}
+
+/// `catalog:`, the catalogue of formats a SAS file is read with (release 0.12.0, step 9d).
+#[derive(Debug, Clone, Default)]
+pub struct SasOptions {
+    pub catalog: Option<CatalogFile>,
+}
+
+/// The file `catalog:` names: its path as the call writes it, its bytes, and the place of
+/// the option in the call.
+#[derive(Debug, Clone)]
+pub struct CatalogFile {
+    pub path: String,
+    pub bytes: Vec<u8>,
+    pub span: Span,
 }
 
 /// Where the fields of a fixed-width file stand, and their names: `widths:`, a negative width
@@ -1329,6 +1346,7 @@ mod tests {
                 "range",
                 "columns",
                 "records",
+                "catalog",
                 "encoding",
                 "na_values",
                 "types",
@@ -1340,7 +1358,8 @@ mod tests {
         assert_eq!(position("file"), 2);
         assert_eq!(position("widths"), 8);
         assert_eq!(position("sheet"), 10);
-        assert_eq!(position("thousands"), 18);
+        assert_eq!(position("catalog"), 14);
+        assert_eq!(position("thousands"), 19);
         // Every reader has a format of the table, and no two read one format.
         let mut formats = std::collections::BTreeSet::new();
         for reader in readers() {

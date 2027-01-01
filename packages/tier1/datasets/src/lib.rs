@@ -101,6 +101,13 @@ pub const FIXED_FILES: &[&str] = &["sleep"];
 /// `import` read one of them with `file:` (release 0.11.0, step 23c).
 pub const ZIP_FILES: &[&str] = &["sleep"];
 
+/// The datasets the `zeff:` root serves as a SAS data file too, `zeff:sleep.sas7bdat`, with
+/// the catalogue of the format one of its columns names, `zeff:sleep.sas7bcat`: the examples
+/// of `import` read the two with `catalog:` (release 0.12.0, step 9d). Zeff writes no SAS
+/// file, so these are laid out by `tests/reference/sas_build.py`, and `build-datasets`
+/// takes their checksums.
+pub const SAS_FILES: &[&str] = &["sleep"];
+
 /// Whether this build keeps the sample data apart.
 pub const APART: bool = cfg!(feature = "data-apart");
 
@@ -122,6 +129,8 @@ const INSIDE: &[(&str, &[u8])] = &[
     ("sleep.json", include_bytes!("../data/sleep.json")),
     ("sleep.fwf", include_bytes!("../data/sleep.fwf")),
     ("sleep.zip", include_bytes!("../data/sleep.zip")),
+    ("sleep.sas7bdat", include_bytes!("../data/sleep.sas7bdat")),
+    ("sleep.sas7bcat", include_bytes!("../data/sleep.sas7bcat")),
     ("staff.csv", include_bytes!("../data/staff.csv")),
     ("staff.arrow", include_bytes!("../data/staff.arrow")),
     ("wages.csv", include_bytes!("../data/wages.csv")),
@@ -173,6 +182,16 @@ pub fn files() -> Vec<String> {
             let zip = ZIP_FILES
                 .contains(&d.name)
                 .then(|| format!("{}.zip", d.name));
+            let sas = SAS_FILES
+                .contains(&d.name)
+                .then(|| {
+                    [
+                        format!("{}.sas7bdat", d.name),
+                        format!("{}.sas7bcat", d.name),
+                    ]
+                })
+                .into_iter()
+                .flatten();
             [format!("{}.csv", d.name), format!("{}.arrow", d.name)]
                 .into_iter()
                 .chain(workbook)
@@ -180,6 +199,7 @@ pub fn files() -> Vec<String> {
                 .chain(json)
                 .chain(fixed)
                 .chain(zip)
+                .chain(sas)
         })
         .collect()
 }

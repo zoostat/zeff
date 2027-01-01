@@ -3,8 +3,8 @@
 use crate::csv::{CsvOptions, NameRule, TypeSpec};
 use crate::packed::Packing;
 use crate::reader::{
-    Asked, FixedOptions, JsonOptions, Place, ReadOptions, Refused, WorkbookOptions, choose,
-    format_named, import_params, not_taken,
+    Asked, CatalogFile, FixedOptions, JsonOptions, Place, ReadOptions, Refused, SasOptions,
+    WorkbookOptions, choose, format_named, import_params, not_taken,
 };
 use zeff_columns::workbook::Sheet;
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
@@ -28,11 +28,12 @@ const SHEET: usize = 10;
 const RANGE: usize = 11;
 const COLUMNS: usize = 12;
 const RECORDS: usize = 13;
-const ENCODING: usize = 14;
-const NA_VALUES: usize = 15;
-const TYPES: usize = 16;
-const NAMES: usize = 17;
-const THOUSANDS: usize = 18;
+const CATALOG: usize = 14;
+const ENCODING: usize = 15;
+const NA_VALUES: usize = 16;
+const TYPES: usize = 17;
+const NAMES: usize = 18;
+const THOUSANDS: usize = 19;
 
 /// The frame an earlier import of the file `path` with the same options left as a copy, with
 /// what that import said, said again at the places of this call. `read` says that the file
@@ -273,7 +274,7 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     // import of this file with these options left a copy of its frame, and the file is as it
     // was, the copy is the frame, and the import says what that one said. The options are
     // known by what the call gives for each, in the order of the parameters.
-    let options_key: String = import_params()
+    let mut options_key: String = import_params()
         .iter()
         .enumerate()
         .skip(PATH + 1)
@@ -282,6 +283,26 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                 .map(|value| format!("{}={value:?}\n", param.name))
         })
         .collect();
+    // The catalogue of formats a SAS file is read with is a second file. It is read before
+    // a copy is looked for, and the copy is known by the catalogue's bytes too, so a
+    // catalogue that has changed is read again with the data.
+    let catalog = match args.get(CATALOG) {
+        Some(Value::Str(written)) => {
+            let span = ctx.span_of(CATALOG);
+            let bytes = ctx.files.read(written, span, ctx.script)?;
+            let hash = match ctx.files.hash_read(written) {
+                Some(hash) => format!("{}:{hash}", zeff_hash::ALGORITHM),
+                None => zeff_hash::labelled(&bytes),
+            };
+            options_key.push_str(&format!("catalog holds {hash}\n"));
+            Some(CatalogFile {
+                path: written.clone(),
+                bytes,
+                span,
+            })
+        }
+        _ => None,
+    };
     if let Some(frame) = from_copy(ctx, &path, &options_key, path_span, false) {
         return Ok(frame);
     }
@@ -370,6 +391,11 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                 } else if format.name == "fwf" && matches!(name, "delim" | "quote" | "decimal") {
                     format!(
                         "leave `{name}:` out. The fields of fixed-width text are cut at `widths:` or `positions:`, with no delimiter or quote between them"
+                    )
+                } else if name == "catalog" {
+                    format!(
+                        "leave `catalog:` out. It names the catalogue of formats a SAS file is read with, and {} holds its own value labels or none",
+                        if format.name == "csv" { "a file of delimited text" } else { format.what }
                     )
                 } else if name == "sheet" || name == "range" {
                     format!(
@@ -465,6 +491,7 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         workbook,
         json,
         fixed,
+        sas: SasOptions { catalog },
         unpack_limit: limit,
     };
     chosen.settle(&mut options);
@@ -777,6 +804,7 @@ mod tests {
             ("positions", POSITIONS),
             ("columns", COLUMNS),
             ("records", RECORDS),
+            ("catalog", CATALOG),
             ("encoding", ENCODING),
             ("na_values", NA_VALUES),
             ("types", TYPES),
@@ -785,6 +813,6 @@ mod tests {
         ] {
             assert_eq!(position(name), at, "{name}");
         }
-        assert_eq!(crate::reader::import_params().len(), 19);
+        assert_eq!(crate::reader::import_params().len(), 20);
     }
 }

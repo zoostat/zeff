@@ -114,6 +114,9 @@ def main(corpus):
         "tests/reference/xpt/*.xpt",
     ):
         seed("sas", name_of(path), bytes([0]) + read(path))
+    # And the catalogues of formats, each read beside the data file that names its formats.
+    for path in files("tests/reference/sascat/*.sas7bcat"):
+        seed("sas", name_of(path), bytes([16]) + read(path))
 
     # Workbooks: as they are, and the `.xlsx` ones as their parts.
     for path in files(

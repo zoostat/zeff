@@ -2536,6 +2536,15 @@ import("data/built_1251.sas7bdat", encoding: "koi8-r").save("sas_koi8_named.arro
 import("data/built_notes.sas7bdat", names: snake).save("sas_notes_snake.arrow")
 import("data/built.xpt", encoding: "windows-1250").save("xpt_1250_named.arrow")
 import("data/built_notes.xpt", names: snake).save("xpt_notes_snake.arrow")
+import("data/labelled.sas7bdat", catalog: "data/formats.sas7bcat")
+    .save("sas_labelled_formats.arrow")
+import("data/labelled.sas7bdat", catalog: "data/formats_big64.sas7bcat")
+    .save("sas_labelled_formats_big64.arrow")
+import("data/labelled.sas7bdat", catalog: "data/formats_pieces.sas7bcat")
+    .save("sas_labelled_formats_pieces.arrow")
+import("data/labelled.sas7bdat", catalog: "data/formats_1251.sas7bcat")
+    .save("sas_labelled_formats_1251.arrow")
+import("zeff:sleep.sas7bdat", catalog: "zeff:sleep.sas7bcat").save("sas_sleep_labelled.arrow")
 ==== script 191
 import(
     "data/people.fwf",

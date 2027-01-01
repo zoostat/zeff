@@ -84,6 +84,12 @@ pub enum Place {
     Format(String),
     /// The value of a column in a row, from 0.
     Value { column: String, row: usize },
+    /// The name of the format of a catalogue at this position, from 0.
+    CatalogueFormat(usize),
+    /// A value of the format named, in a catalogue.
+    CatalogueValue(String),
+    /// A label of the format named, in a catalogue.
+    CatalogueLabel(String),
 }
 
 /// Why a file is not read.
@@ -106,6 +112,8 @@ pub enum SasError {
     RepeatedName(String),
     /// A transport file holds no table of the name asked for; `held` names those it holds.
     NoTable { wanted: String, held: Vec<String> },
+    /// The file is a SAS file and not a catalogue of formats, where a catalogue is asked for.
+    NotACatalogue,
 }
 
 /// How the rows of a file are packed.
@@ -154,6 +162,9 @@ pub struct Facts {
     pub encoding: Option<String>,
     /// One entry for each column, in the file's order.
     pub met: Vec<Met>,
+    /// The name of the format of each column, as the file gives it, or the empty text: a
+    /// catalogue of formats is asked for the labels of each (see [`crate::sas_catalog`]).
+    pub formats: Vec<String>,
 }
 
 /// A file read.
@@ -176,9 +187,9 @@ pub(crate) fn damaged(what: &str) -> SasError {
 
 /// How a file writes its numbers.
 #[derive(Debug, Clone, Copy)]
-struct Shape {
-    wide: bool,
-    big: bool,
+pub(crate) struct Shape {
+    pub(crate) wide: bool,
+    pub(crate) big: bool,
 }
 
 impl Shape {
@@ -187,7 +198,7 @@ impl Shape {
         if self.wide { 8 } else { 4 }
     }
 
-    fn u16(self, bytes: &[u8], at: usize) -> Option<u16> {
+    pub(crate) fn u16(self, bytes: &[u8], at: usize) -> Option<u16> {
         let two: [u8; 2] = bytes.get(at..at.checked_add(2)?)?.try_into().ok()?;
         Some(if self.big {
             u16::from_be_bytes(two)
@@ -196,7 +207,7 @@ impl Shape {
         })
     }
 
-    fn u32(self, bytes: &[u8], at: usize) -> Option<u32> {
+    pub(crate) fn u32(self, bytes: &[u8], at: usize) -> Option<u32> {
         let four: [u8; 4] = bytes.get(at..at.checked_add(4)?)?.try_into().ok()?;
         Some(if self.big {
             u32::from_be_bytes(four)
@@ -205,7 +216,7 @@ impl Shape {
         })
     }
 
-    fn count(self, bytes: &[u8], at: usize) -> Option<u64> {
+    pub(crate) fn count(self, bytes: &[u8], at: usize) -> Option<u64> {
         if !self.wide {
             return self.u32(bytes, at).map(u64::from);
         }
@@ -235,21 +246,24 @@ pub(crate) fn unpadded(bytes: &[u8]) -> &[u8] {
 // ----- the header -----
 
 /// A file, with what its header says.
-struct File<'a> {
-    bytes: &'a [u8],
-    shape: Shape,
+pub(crate) struct File<'a> {
+    pub(crate) bytes: &'a [u8],
+    pub(crate) shape: Shape,
+    /// The four bytes more that files of some machines leave before the dates of the
+    /// header, or 0.
+    pub(crate) gap: usize,
     /// The length of the header.
-    header: usize,
+    pub(crate) header: usize,
     /// The length of a page.
-    page: usize,
-    pages: usize,
+    pub(crate) page: usize,
+    pub(crate) pages: usize,
     /// The number the file gives its encoding by.
-    code: u8,
+    pub(crate) code: u8,
     name: &'a [u8],
     release: &'a [u8],
 }
 
-fn open(bytes: &[u8]) -> Result<File<'_>, SasError> {
+pub(crate) fn open(bytes: &[u8]) -> Result<File<'_>, SasError> {
     if !begins(bytes) {
         return Err(SasError::NotSas);
     }
@@ -294,6 +308,7 @@ fn open(bytes: &[u8]) -> Result<File<'_>, SasError> {
     Ok(File {
         bytes,
         shape,
+        gap,
         header,
         page,
         pages,
@@ -321,7 +336,7 @@ pub(crate) enum Written {
 }
 
 /// The encoding a file names by a number.
-fn written(code: u8) -> Written {
+pub(crate) fn written(code: u8) -> Written {
     Written::Other(match code {
         20 => return Written::Utf8,
         // Windows-1252 by its number, and the two numbers that say "any" or name none.
@@ -374,7 +389,7 @@ fn written(code: u8) -> Written {
 }
 
 impl Written {
-    fn name(self) -> Option<&'static str> {
+    pub(crate) fn name(self) -> Option<&'static str> {
         match self {
             Written::Utf8 => Some("utf-8"),
             Written::Latin => Some("windows-1252"),
@@ -1048,7 +1063,7 @@ pub(crate) enum Gathered {
 /// The special missing value a missing number is, by the third of its bytes from the most
 /// significant: 0 for `._`, and 1 to 26 for `.A` to `.Z`. SAS writes the complement of a
 /// small number there, and some writers the complement of the character.
-fn special(third: u8) -> Option<u32> {
+pub(crate) fn special(third: u8) -> Option<u32> {
     match third {
         0xFF | 0xA0 => Some(0),
         0xE4..=0xFD => Some(1 + u32::from(0xFD - third)),
@@ -1395,6 +1410,10 @@ pub fn read(bytes: &[u8], decode: Option<Decode<'_>>) -> Result<Read, SasError> 
             wide: file.shape.wide,
             encoding: how.name().map(str::to_owned),
             met,
+            formats: variables
+                .iter()
+                .map(|variable| variable.format.clone())
+                .collect(),
         },
     })
 }

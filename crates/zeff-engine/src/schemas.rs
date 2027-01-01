@@ -301,6 +301,9 @@ impl<'a> SchemaCache<'a> {
                 names_span: fixed.names.as_ref().map(|_| AT_NAMES),
                 ..fixed
             },
+            // A catalogue of formats gives value labels, which no column's name or type
+            // rests on, so the check reads none.
+            sas: zeff_data::reader::SasOptions::default(),
             // What the rows of a packed file unpack to is the run's to hold to its budget.
             unpack_limit: None,
         };

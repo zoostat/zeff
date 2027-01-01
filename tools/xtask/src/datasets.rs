@@ -411,6 +411,20 @@ fn build_one(
     } else {
         None
     };
+    // And those it serves as a SAS data file with a catalogue of formats. Zeff writes
+    // neither, so the two are laid out by `tests/reference/sas_build.py` and are taken
+    // here as they lie.
+    let mut sas = Vec::new();
+    if zeff_datasets::SAS_FILES.contains(&dataset.name) {
+        for extension in ["sas7bdat", "sas7bcat"] {
+            let name = format!("{}.{extension}", dataset.name);
+            let held = std::fs::read(folder.join(&name)).map_err(|e| {
+                format!("{name}: {e}. Run `python3 -I tests/reference/sas_build.py` first")
+            })?;
+            println!("{}: {} bytes of SAS, {extension}", dataset.name, held.len());
+            sas.push(format!("{}  {name}", zeff_hash::labelled(&held)));
+        }
+    }
     Ok((
         format!("{}  {}.csv", zeff_hash::labelled(&bytes), dataset.name),
         format!("{}  {}.arrow", zeff_hash::labelled(&ipc), dataset.name),
@@ -420,6 +434,7 @@ fn build_one(
             .chain(json)
             .chain(fixed)
             .chain(zip)
+            .chain(sas)
             .collect(),
         zeff_datasets::facts_of(dataset.name, &table, bytes.len(), ipc.len()),
     ))

@@ -1,0 +1,253 @@
+---
+source: packages/tier1/data/tests/sas_catalog.rs
+expression: out
+---
+import("data/labelled.sas7bdat", catalog: "data/formats.sas7bcat").describe().print()
+---
+frame: 6 rows × 10 variables
+
+  variable   type          non-missing   missing   example
+  ID         Int                     6         0   1
+  SEX        Int (lab)               3         3   Male
+  ANSWER     Str (lab)               6         0   Yes
+  SCORE      Float (lab)             6         0   one and a half
+  WAVE       Int (lab)               5         1   the seventh wave
+  CITY       Str (lab)               6         0   Cologne, Köln on the Rhine
+  BARE       Int                     6         0   1
+  OTHER      Int                     6         0   1
+  SEEN       Date                    6         0   2027-01-01
+  LOWER      Int (lab)               6         0   Female
+note: data/labelled.sas7bdat read as SAS: 6 rows × 10 variables. The file carries labels for 1 variable, value labels for 6 variables, missing codes for 1 variable and dates in 1 variable (line 1)
+note: SEX, ANSWER, SCORE, WAVE, CITY and LOWER take their value labels from the formats of `data/formats.sas7bcat`. The values stay the codes the file holds (line 1)
+note: 2 values of SEX are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/labelled.sas7bdat", catalog: "data/formats_64.sas7bcat").select([SEX, ANSWER, SCORE, WAVE]).print()
+---
+frame: 6 rows × 4 variables
+
+      SEX      ANSWER      SCORE                  WAVE
+  1   Male     Yes         one and a half         the seventh wave
+  2   Female   No          two below nought       the seventh wave
+  3   Male     Yes         nought                 8
+  4   NA       No answer   a hundred              the seventh wave
+  5   NA       No          a tenth below nought   NA
+  6   NA       ?           0.25                   8
+note: data/labelled.sas7bdat read as SAS: 6 rows × 10 variables. The file carries labels for 1 variable, value labels for 6 variables, missing codes for 1 variable and dates in 1 variable (line 1)
+note: SEX, ANSWER, SCORE, WAVE, CITY and LOWER take their value labels from the formats of `data/formats_64.sas7bcat`. The values stay the codes the file holds (line 1)
+note: 2 values of SEX are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/labelled.sas7bdat", catalog: "data/formats.sas7bcat", names: snake).select([sex, lower]).head(2).print()
+---
+frame: 2 rows × 2 variables
+
+      sex      lower
+  1   Male     Female
+  2   Female   Female
+note: data/labelled.sas7bdat read as SAS: 6 rows × 10 variables. The file carries labels for 1 variable, value labels for 6 variables, missing codes for 1 variable and dates in 1 variable (line 1)
+note: `names: snake` renamed 10 columns: `ID` to `id`, `SEX` to `sex`, `ANSWER` to `answer`, `SCORE` to `score`, `WAVE` to `wave`, `CITY` to `city`, `BARE` to `bare`, `OTHER` to `other`, `SEEN` to `seen`, `LOWER` to `lower` (line 1)
+note: sex, answer, score, wave, city and lower take their value labels from the formats of `data/formats.sas7bcat`. The values stay the codes the file holds (line 1)
+note: 2 values of sex are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/labelled.sas7bdat", catalog: "data/cyrillic.sas7bcat").select([SEX, ANSWER]).head(2).print()
+---
+frame: 2 rows × 2 variables
+
+      SEX       ANSWER
+  1   Male      да
+  2   Женщина   нет
+note: data/labelled.sas7bdat read as SAS: 6 rows × 10 variables. The file carries labels for 1 variable, value labels for 3 variables, missing codes for 1 variable and dates in 1 variable (line 1)
+note: SEX, ANSWER and LOWER take their value labels from the formats of `data/cyrillic.sas7bcat`. The values stay the codes the file holds (line 1)
+note: 2 values of SEX are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("zeff:sleep.sas7bdat", catalog: "zeff:sleep.sas7bcat").head(3).print()
+---
+frame: 3 rows × 3 variables
+
+      extra   group                id
+  1     0.7   dextro-hyoscyamine    1
+  2    -1.6   dextro-hyoscyamine    2
+  3    -0.2   dextro-hyoscyamine    3
+note: zeff:sleep.sas7bdat read as SAS: 20 rows × 3 variables. The file carries labels for 3 variables and value labels for 1 variable (line 1)
+note: group takes its value labels from the formats of `zeff:sleep.sas7bcat`. The values stay the codes the file holds (line 1)
+
+import("zeff:sleep.sas7bdat", catalog: "data/formats.sas7bcat").head(1).print()
+---
+frame: 1 row × 3 variables
+
+      extra   group   id
+  1     0.7       1    1
+note: zeff:sleep.sas7bdat read as SAS: 20 rows × 3 variables. The file carries labels for 3 variables (line 1)
+note: no variable of the file names a format of `data/formats.sas7bcat` that has labels for its values, so no value labels are read. It holds 7 formats: SEXFMT, $YN, SCOREF, LONGFORMATNAME, EMPTYF, $CITY and 1 more (line 1)
+
+import("zeff:sleep.sas7bdat").describe().print()
+---
+frame: 20 rows × 3 variables
+
+  variable   type    non-missing   missing   example
+  extra      Float            20         0   0.7
+  group      Int              20         0   1
+  id         Int              20         0   1
+note: zeff:sleep.sas7bdat read as SAS: 20 rows × 3 variables. The file carries labels for 3 variables (line 1)
+
+import("data/built.xpt", catalog: "data/formats.sas7bcat").select([N]).head(1).print()
+---
+frame: 1 row × 1 variable
+
+      N
+  1   0
+note: data/built.xpt read as SAS: 12 rows × 25 variables. The file carries labels for 7 variables, missing codes for 3 variables, dates in 5 variables, times in 2 variables, spans of time in 2 variables and periods in 3 variables. Its data are labelled "A table laid out by hand" (line 1)
+note: a SAS transport file names no encoding. The text of this one is not UTF-8, and is read as Windows-1252. Another encoding is named with `encoding:` (line 1)
+note: no variable of the file names a format of `data/formats.sas7bcat` that has labels for its values, so no value labels are read. It holds 7 formats: SEXFMT, $YN, SCOREF, LONGFORMATNAME, EMPTYF, $CITY and 1 more (line 1)
+note: 8 values of TAG, W2 and W3 are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/formats.sas7bcat")
+---
+error[Z0612]: `data/formats.sas7bcat` is a SAS catalogue of formats, and holds no data
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/formats.sas7bcat")
+  | ^^^^^^ a catalogue, `.sas7bcat`
+  |
+  = help: import the data file, `.sas7bdat` or `.xpt`, and name this file with `catalog:` to read the value labels it holds
+
+import("zeff:sleep.sas7bcat")
+---
+error[Z0612]: `zeff:sleep.sas7bcat` is a SAS catalogue of formats, and holds no data
+ --> scripts/main.zeff:1:1
+  |
+1 | import("zeff:sleep.sas7bcat")
+  | ^^^^^^ a catalogue, `.sas7bcat`
+  |
+  = help: import the data file, `.sas7bdat` or `.xpt`, and name this file with `catalog:` to read the value labels it holds
+
+import("data/labelled.sas7bdat", catalog: "data/labelled.sas7bdat")
+---
+error[Z0612]: `data/labelled.sas7bdat` is not a SAS catalogue of formats
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/labelled.sas7bdat", catalog: "data/labelled.sas7bdat")
+  |                                           ^^^^^^^^^^^^^^^^^^^^^^^^ a SAS data file
+  |
+  = help: `catalog:` names the file SAS keeps the formats of a library in, often `formats.sas7bcat`. Leave it out to read the data without value labels
+
+import("data/labelled.sas7bdat", catalog: "data/built.xpt")
+---
+error[Z0612]: `data/built.xpt` is not a SAS catalogue of formats
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/labelled.sas7bdat", catalog: "data/built.xpt")
+  |                                           ^^^^^^^^^^^^^^^^ a SAS transport file
+  |
+  = help: `catalog:` names the file SAS keeps the formats of a library in, often `formats.sas7bcat`. Leave it out to read the data without value labels
+
+import("data/labelled.sas7bdat", catalog: "data/wages.csv")
+---
+error[Z0612]: `data/wages.csv` is not a SAS catalogue of formats
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/labelled.sas7bdat", catalog: "data/wages.csv")
+  |                                           ^^^^^^^^^^^^^^^^ it does not begin as a SAS catalogue does
+  |
+  = help: `catalog:` names the file SAS keeps the formats of a library in, often `formats.sas7bcat`. Leave it out to read the data without value labels
+
+import("data/labelled.sas7bdat", catalog: "data/nothing.sas7bcat")
+---
+error[Z0612]: `data/nothing.sas7bcat` is not a SAS catalogue of formats
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/labelled.sas7bdat", catalog: "data/nothing.sas7bcat")
+  |                                           ^^^^^^^^^^^^^^^^^^^^^^^ a file of no bytes
+  |
+  = help: `catalog:` names the file SAS keeps the formats of a library in, often `formats.sas7bcat`. Leave it out to read the data without value labels
+
+import("data/labelled.sas7bdat", catalog: "data/absent.sas7bcat")
+---
+error[Z0715]: no file `data/absent.sas7bcat` in the project
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/labelled.sas7bdat", catalog: "data/absent.sas7bcat")
+  |                                           ^^^^^^^^^^^^^^^^^^^^^^ the file is not there
+  |
+  = help: put the file in the project and write its path from the project folder, as in `data/absent.sas7bcat`
+
+import("data/labelled.sas7bdat", catalog: "zeff:formats.sas7bcat")
+---
+error[Z0715]: no file `zeff:formats.sas7bcat` ships with Zeff
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/labelled.sas7bdat", catalog: "zeff:formats.sas7bcat")
+  |                                           ^^^^^^^^^^^^^^^^^^^^^^^ not a built-in dataset file
+  |
+  = help: the `zeff:` root holds: engagement.csv, engagement.arrow, firms.csv, firms.arrow, firms.xlsx, sleep.csv, sleep.arrow, sleep.dta, sleep.json, sleep.fwf, sleep.zip, sleep.sas7bdat, sleep.sas7bcat, staff.csv, staff.arrow, wages.csv, wages.arrow. `datasets()` lists the datasets
+
+import("data/labelled.sas7bdat", catalog: "data/cut.sas7bcat")
+---
+error[Z0612]: `data/cut.sas7bcat` is not a whole SAS file
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/labelled.sas7bdat", catalog: "data/cut.sas7bcat")
+  |                                           ^^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a SAS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SAS reader says: the file ends before the last of the pages its header counts
+
+import("data/labelled.sas7bdat", catalog: "data/room.sas7bcat")
+---
+error[Z0612]: `data/room.sas7bcat` is not a whole SAS file
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/labelled.sas7bdat", catalog: "data/room.sas7bcat")
+  |                                           ^^^^^^^^^^^^^^^^^^^^ the file is damaged, cut short, or not a SAS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SAS reader says: the values of a format run beyond the format
+
+import("data/labelled.sas7bdat", catalog: "data/unknown.sas7bcat")
+---
+error[Z0608]: `data/unknown.sas7bcat` gives the encoding of its text by a number `import` does not know, 250
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/labelled.sas7bdat", catalog: "data/unknown.sas7bcat")
+  |                                           ^^^^^^^^^^^^^^^^^^^^^^^ an encoding that is not known
+  |
+  = help: name the encoding with `encoding:`, by a name of the WHATWG list such as `windows-1250` or `shift_jis`
+
+import("zeff:sleep.sas7bdat", catalog: "data/cyrillic.sas7bcat", encoding: "utf-8")
+---
+error[Z0608]: a label of the format SEXFMT in `data/cyrillic.sas7bcat` cannot be decoded as UTF-8
+ --> scripts/main.zeff:1:40
+  |
+1 | import("zeff:sleep.sas7bdat", catalog: "data/cyrillic.sas7bcat", encoding: "utf-8")
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^ bytes the encoding does not have
+  |
+  = help: name the encoding the file was written in. Without `encoding:` a SAS data file is read in the encoding it names, and a transport file, which names none, as UTF-8 or as Windows-1252
+
+import("data/wages.csv", catalog: "data/formats.sas7bcat")
+---
+error[Z0401]: `catalog:` does not apply to delimited text
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/wages.csv", catalog: "data/formats.sas7bcat")
+  |                                   ^^^^^^^^^^^^^^^^^^^^^^^ an option for SAS
+  |
+  = help: leave `catalog:` out. It names the catalogue of formats a SAS file is read with, and a file of delimited text holds its own value labels or none
+
+import("zeff:sleep.dta", catalog: "data/formats.sas7bcat")
+---
+error[Z0401]: `catalog:` does not apply to a Stata file
+ --> scripts/main.zeff:1:35
+  |
+1 | import("zeff:sleep.dta", catalog: "data/formats.sas7bcat")
+  |                                   ^^^^^^^^^^^^^^^^^^^^^^^ an option for SAS
+  |
+  = help: leave `catalog:` out. It names the catalogue of formats a SAS file is read with, and a Stata file holds its own value labels or none
+
+import("data/labelled.sas7bdat", catalog: 3)
+---
+error[Z0401]: `catalog` of `import` must be a Str, but this is an Int
+ --> scripts/main.zeff:1:43
+  |
+1 | import("data/labelled.sas7bdat", catalog: 3)
+  |                                           ^ an Int
+  |
+  = help: usage: `import(path, format: Str, file: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, widths: List, positions: List, sheet: Str | Int, range: Str, columns: Vars, records: Str, catalog: Str, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake | List<Str> = keep, thousands: Str)`

@@ -58,6 +58,8 @@ pub struct Facts {
     pub encoding: Option<String>,
     /// One entry for each column, in the file's order.
     pub met: Vec<Met>,
+    /// The name of the format of each column, as the file gives it, or the empty text.
+    pub formats: Vec<String>,
 }
 
 /// A file read.
@@ -599,6 +601,10 @@ pub fn read(
                 }
             }),
             met,
+            formats: variables
+                .iter()
+                .map(|variable| variable.format.clone())
+                .collect(),
         },
     })
 }

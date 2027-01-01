@@ -1,0 +1,2918 @@
+{
+ "reference": {
+  "software": "Python struct module (standard library), each SAS catalogue of formats built byte by byte as R's haven reads one",
+  "python": "3.14.8",
+  "note": "numbers with 17 significant digits; a missing value as SAS writes it; no SAS wrote or read a file"
+ },
+ "files": {
+  "labelled.sas7bdat": {
+   "bits": 32,
+   "first_byte": "least",
+   "packing": "none",
+   "encoding": "windows-1252",
+   "table": "LABELLED",
+   "label": "",
+   "rows": 6,
+   "names": [
+    "ID",
+    "SEX",
+    "ANSWER",
+    "SCORE",
+    "WAVE",
+    "CITY",
+    "BARE",
+    "OTHER",
+    "SEEN",
+    "LOWER"
+   ],
+   "variables": {
+    "ID": {
+     "type": "Int",
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "SEX": {
+     "type": "Int",
+     "format": "SEXFMT.",
+     "label": "Sex of the respondent",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A"
+     ],
+     "values": [
+      "1",
+      "2",
+      "1",
+      null,
+      null,
+      null
+     ]
+    },
+    "ANSWER": {
+     "type": "Str",
+     "format": "$YN.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Y",
+      "N",
+      "Y",
+      "",
+      "N",
+      "?"
+     ]
+    },
+    "SCORE": {
+     "type": "Float",
+     "format": "SCOREF6.2",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1.5",
+      "-2",
+      "0",
+      "100",
+      "-0.10000000000000001",
+      "0.25"
+     ]
+    },
+    "WAVE": {
+     "type": "Int",
+     "format": "LONGFORMATNAME.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "7",
+      "7",
+      "8",
+      "7",
+      null,
+      "8"
+     ]
+    },
+    "CITY": {
+     "type": "Str",
+     "format": "$CITY.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "Köln",
+      "Bonn",
+      "Köln",
+      "",
+      "Rom",
+      "Bonn"
+     ]
+    },
+    "BARE": {
+     "type": "Int",
+     "format": "EMPTYF.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "OTHER": {
+     "type": "Int",
+     "format": "NOSUCH.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "SEEN": {
+     "type": "Date",
+     "format": "DATE9.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "20819",
+      "20820",
+      "20821",
+      "20822",
+      "20823",
+      "20824"
+     ]
+    },
+    "LOWER": {
+     "type": "Int",
+     "format": "sexfmt.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "values": [
+      "2",
+      "2",
+      "1",
+      "1",
+      "2",
+      "1"
+     ]
+    }
+   }
+  }
+ },
+ "catalogues": {
+  "formats.sas7bcat": {
+   "bits": 32,
+   "first_byte": "least",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_64.sas7bcat": {
+   "bits": 64,
+   "first_byte": "least",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_big.sas7bcat": {
+   "bits": 32,
+   "first_byte": "most",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_big64.sas7bcat": {
+   "bits": 64,
+   "first_byte": "most",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_pieces.sas7bcat": {
+   "bits": 32,
+   "first_byte": "least",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_pieces64.sas7bcat": {
+   "bits": 64,
+   "first_byte": "least",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_other.sas7bcat": {
+   "bits": 32,
+   "first_byte": "least",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_other64.sas7bcat": {
+   "bits": 64,
+   "first_byte": "most",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_near.sas7bcat": {
+   "bits": 32,
+   "first_byte": "least",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "N01F",
+     "labels": [
+      {
+       "number": "1",
+       "label": "label 1"
+      }
+     ]
+    },
+    {
+     "name": "N02F",
+     "labels": [
+      {
+       "number": "2",
+       "label": "label 2"
+      }
+     ]
+    },
+    {
+     "name": "N03F",
+     "labels": [
+      {
+       "number": "3",
+       "label": "label 3"
+      }
+     ]
+    },
+    {
+     "name": "N04F",
+     "labels": [
+      {
+       "number": "4",
+       "label": "label 4"
+      }
+     ]
+    },
+    {
+     "name": "N05F",
+     "labels": [
+      {
+       "number": "5",
+       "label": "label 5"
+      }
+     ]
+    },
+    {
+     "name": "N06F",
+     "labels": [
+      {
+       "number": "6",
+       "label": "label 6"
+      }
+     ]
+    },
+    {
+     "name": "N07F",
+     "labels": [
+      {
+       "number": "7",
+       "label": "label 7"
+      }
+     ]
+    },
+    {
+     "name": "N08F",
+     "labels": [
+      {
+       "number": "8",
+       "label": "label 8"
+      }
+     ]
+    },
+    {
+     "name": "N09F",
+     "labels": [
+      {
+       "number": "9",
+       "label": "label 9"
+      }
+     ]
+    },
+    {
+     "name": "N10F",
+     "labels": [
+      {
+       "number": "10",
+       "label": "label 10"
+      }
+     ]
+    },
+    {
+     "name": "N11F",
+     "labels": [
+      {
+       "number": "11",
+       "label": "label 11"
+      }
+     ]
+    },
+    {
+     "name": "N12F",
+     "labels": [
+      {
+       "number": "12",
+       "label": "label 12"
+      }
+     ]
+    },
+    {
+     "name": "N13F",
+     "labels": [
+      {
+       "number": "13",
+       "label": "label 13"
+      }
+     ]
+    },
+    {
+     "name": "N14F",
+     "labels": [
+      {
+       "number": "14",
+       "label": "label 14"
+      }
+     ]
+    },
+    {
+     "name": "N15F",
+     "labels": [
+      {
+       "number": "15",
+       "label": "label 15"
+      }
+     ]
+    },
+    {
+     "name": "N16F",
+     "labels": [
+      {
+       "number": "16",
+       "label": "label 16"
+      }
+     ]
+    },
+    {
+     "name": "N17F",
+     "labels": [
+      {
+       "number": "17",
+       "label": "label 17"
+      }
+     ]
+    },
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_chain.sas7bcat": {
+   "bits": 32,
+   "first_byte": "least",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_many.sas7bcat": {
+   "bits": 32,
+   "first_byte": "least",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "F001X",
+     "labels": [
+      {
+       "number": "1",
+       "label": "label 1"
+      },
+      {
+       "number": "-1",
+       "label": "below 1"
+      }
+     ]
+    },
+    {
+     "name": "F002X",
+     "labels": [
+      {
+       "number": "2",
+       "label": "label 2"
+      },
+      {
+       "number": "-2",
+       "label": "below 2"
+      }
+     ]
+    },
+    {
+     "name": "F003X",
+     "labels": [
+      {
+       "number": "3",
+       "label": "label 3"
+      },
+      {
+       "number": "-3",
+       "label": "below 3"
+      }
+     ]
+    },
+    {
+     "name": "F004X",
+     "labels": [
+      {
+       "number": "4",
+       "label": "label 4"
+      },
+      {
+       "number": "-4",
+       "label": "below 4"
+      }
+     ]
+    },
+    {
+     "name": "F005X",
+     "labels": [
+      {
+       "number": "5",
+       "label": "label 5"
+      },
+      {
+       "number": "-5",
+       "label": "below 5"
+      }
+     ]
+    },
+    {
+     "name": "F006X",
+     "labels": [
+      {
+       "number": "6",
+       "label": "label 6"
+      },
+      {
+       "number": "-6",
+       "label": "below 6"
+      }
+     ]
+    },
+    {
+     "name": "F007X",
+     "labels": [
+      {
+       "number": "7",
+       "label": "label 7"
+      },
+      {
+       "number": "-7",
+       "label": "below 7"
+      }
+     ]
+    },
+    {
+     "name": "F008X",
+     "labels": [
+      {
+       "number": "8",
+       "label": "label 8"
+      },
+      {
+       "number": "-8",
+       "label": "below 8"
+      }
+     ]
+    },
+    {
+     "name": "F009X",
+     "labels": [
+      {
+       "number": "9",
+       "label": "label 9"
+      },
+      {
+       "number": "-9",
+       "label": "below 9"
+      }
+     ]
+    },
+    {
+     "name": "F010X",
+     "labels": [
+      {
+       "number": "10",
+       "label": "label 10"
+      },
+      {
+       "number": "-10",
+       "label": "below 10"
+      }
+     ]
+    },
+    {
+     "name": "F011X",
+     "labels": [
+      {
+       "number": "11",
+       "label": "label 11"
+      },
+      {
+       "number": "-11",
+       "label": "below 11"
+      }
+     ]
+    },
+    {
+     "name": "F012X",
+     "labels": [
+      {
+       "number": "12",
+       "label": "label 12"
+      },
+      {
+       "number": "-12",
+       "label": "below 12"
+      }
+     ]
+    },
+    {
+     "name": "F013X",
+     "labels": [
+      {
+       "number": "13",
+       "label": "label 13"
+      },
+      {
+       "number": "-13",
+       "label": "below 13"
+      }
+     ]
+    },
+    {
+     "name": "F014X",
+     "labels": [
+      {
+       "number": "14",
+       "label": "label 14"
+      },
+      {
+       "number": "-14",
+       "label": "below 14"
+      }
+     ]
+    },
+    {
+     "name": "F015X",
+     "labels": [
+      {
+       "number": "15",
+       "label": "label 15"
+      },
+      {
+       "number": "-15",
+       "label": "below 15"
+      }
+     ]
+    },
+    {
+     "name": "F016X",
+     "labels": [
+      {
+       "number": "16",
+       "label": "label 16"
+      },
+      {
+       "number": "-16",
+       "label": "below 16"
+      }
+     ]
+    },
+    {
+     "name": "F017X",
+     "labels": [
+      {
+       "number": "17",
+       "label": "label 17"
+      },
+      {
+       "number": "-17",
+       "label": "below 17"
+      }
+     ]
+    },
+    {
+     "name": "F018X",
+     "labels": [
+      {
+       "number": "18",
+       "label": "label 18"
+      },
+      {
+       "number": "-18",
+       "label": "below 18"
+      }
+     ]
+    },
+    {
+     "name": "F019X",
+     "labels": [
+      {
+       "number": "19",
+       "label": "label 19"
+      },
+      {
+       "number": "-19",
+       "label": "below 19"
+      }
+     ]
+    },
+    {
+     "name": "F020X",
+     "labels": [
+      {
+       "number": "20",
+       "label": "label 20"
+      },
+      {
+       "number": "-20",
+       "label": "below 20"
+      }
+     ]
+    },
+    {
+     "name": "F021X",
+     "labels": [
+      {
+       "number": "21",
+       "label": "label 21"
+      },
+      {
+       "number": "-21",
+       "label": "below 21"
+      }
+     ]
+    },
+    {
+     "name": "F022X",
+     "labels": [
+      {
+       "number": "22",
+       "label": "label 22"
+      },
+      {
+       "number": "-22",
+       "label": "below 22"
+      }
+     ]
+    },
+    {
+     "name": "F023X",
+     "labels": [
+      {
+       "number": "23",
+       "label": "label 23"
+      },
+      {
+       "number": "-23",
+       "label": "below 23"
+      }
+     ]
+    },
+    {
+     "name": "F024X",
+     "labels": [
+      {
+       "number": "24",
+       "label": "label 24"
+      },
+      {
+       "number": "-24",
+       "label": "below 24"
+      }
+     ]
+    },
+    {
+     "name": "F025X",
+     "labels": [
+      {
+       "number": "25",
+       "label": "label 25"
+      },
+      {
+       "number": "-25",
+       "label": "below 25"
+      }
+     ]
+    },
+    {
+     "name": "F026X",
+     "labels": [
+      {
+       "number": "26",
+       "label": "label 26"
+      },
+      {
+       "number": "-26",
+       "label": "below 26"
+      }
+     ]
+    },
+    {
+     "name": "F027X",
+     "labels": [
+      {
+       "number": "27",
+       "label": "label 27"
+      },
+      {
+       "number": "-27",
+       "label": "below 27"
+      }
+     ]
+    },
+    {
+     "name": "F028X",
+     "labels": [
+      {
+       "number": "28",
+       "label": "label 28"
+      },
+      {
+       "number": "-28",
+       "label": "below 28"
+      }
+     ]
+    },
+    {
+     "name": "F029X",
+     "labels": [
+      {
+       "number": "29",
+       "label": "label 29"
+      },
+      {
+       "number": "-29",
+       "label": "below 29"
+      }
+     ]
+    },
+    {
+     "name": "F030X",
+     "labels": [
+      {
+       "number": "30",
+       "label": "label 30"
+      },
+      {
+       "number": "-30",
+       "label": "below 30"
+      }
+     ]
+    },
+    {
+     "name": "F031X",
+     "labels": [
+      {
+       "number": "31",
+       "label": "label 31"
+      },
+      {
+       "number": "-31",
+       "label": "below 31"
+      }
+     ]
+    },
+    {
+     "name": "F032X",
+     "labels": [
+      {
+       "number": "32",
+       "label": "label 32"
+      },
+      {
+       "number": "-32",
+       "label": "below 32"
+      }
+     ]
+    },
+    {
+     "name": "F033X",
+     "labels": [
+      {
+       "number": "33",
+       "label": "label 33"
+      },
+      {
+       "number": "-33",
+       "label": "below 33"
+      }
+     ]
+    },
+    {
+     "name": "F034X",
+     "labels": [
+      {
+       "number": "34",
+       "label": "label 34"
+      },
+      {
+       "number": "-34",
+       "label": "below 34"
+      }
+     ]
+    },
+    {
+     "name": "F035X",
+     "labels": [
+      {
+       "number": "35",
+       "label": "label 35"
+      },
+      {
+       "number": "-35",
+       "label": "below 35"
+      }
+     ]
+    },
+    {
+     "name": "F036X",
+     "labels": [
+      {
+       "number": "36",
+       "label": "label 36"
+      },
+      {
+       "number": "-36",
+       "label": "below 36"
+      }
+     ]
+    },
+    {
+     "name": "F037X",
+     "labels": [
+      {
+       "number": "37",
+       "label": "label 37"
+      },
+      {
+       "number": "-37",
+       "label": "below 37"
+      }
+     ]
+    },
+    {
+     "name": "F038X",
+     "labels": [
+      {
+       "number": "38",
+       "label": "label 38"
+      },
+      {
+       "number": "-38",
+       "label": "below 38"
+      }
+     ]
+    },
+    {
+     "name": "F039X",
+     "labels": [
+      {
+       "number": "39",
+       "label": "label 39"
+      },
+      {
+       "number": "-39",
+       "label": "below 39"
+      }
+     ]
+    },
+    {
+     "name": "F040X",
+     "labels": [
+      {
+       "number": "40",
+       "label": "label 40"
+      },
+      {
+       "number": "-40",
+       "label": "below 40"
+      }
+     ]
+    },
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_many64.sas7bcat": {
+   "bits": 64,
+   "first_byte": "most",
+   "encoding": "windows-1252",
+   "formats": [
+    {
+     "name": "F001X",
+     "labels": [
+      {
+       "number": "1",
+       "label": "label 1"
+      },
+      {
+       "number": "-1",
+       "label": "below 1"
+      }
+     ]
+    },
+    {
+     "name": "F002X",
+     "labels": [
+      {
+       "number": "2",
+       "label": "label 2"
+      },
+      {
+       "number": "-2",
+       "label": "below 2"
+      }
+     ]
+    },
+    {
+     "name": "F003X",
+     "labels": [
+      {
+       "number": "3",
+       "label": "label 3"
+      },
+      {
+       "number": "-3",
+       "label": "below 3"
+      }
+     ]
+    },
+    {
+     "name": "F004X",
+     "labels": [
+      {
+       "number": "4",
+       "label": "label 4"
+      },
+      {
+       "number": "-4",
+       "label": "below 4"
+      }
+     ]
+    },
+    {
+     "name": "F005X",
+     "labels": [
+      {
+       "number": "5",
+       "label": "label 5"
+      },
+      {
+       "number": "-5",
+       "label": "below 5"
+      }
+     ]
+    },
+    {
+     "name": "F006X",
+     "labels": [
+      {
+       "number": "6",
+       "label": "label 6"
+      },
+      {
+       "number": "-6",
+       "label": "below 6"
+      }
+     ]
+    },
+    {
+     "name": "F007X",
+     "labels": [
+      {
+       "number": "7",
+       "label": "label 7"
+      },
+      {
+       "number": "-7",
+       "label": "below 7"
+      }
+     ]
+    },
+    {
+     "name": "F008X",
+     "labels": [
+      {
+       "number": "8",
+       "label": "label 8"
+      },
+      {
+       "number": "-8",
+       "label": "below 8"
+      }
+     ]
+    },
+    {
+     "name": "F009X",
+     "labels": [
+      {
+       "number": "9",
+       "label": "label 9"
+      },
+      {
+       "number": "-9",
+       "label": "below 9"
+      }
+     ]
+    },
+    {
+     "name": "F010X",
+     "labels": [
+      {
+       "number": "10",
+       "label": "label 10"
+      },
+      {
+       "number": "-10",
+       "label": "below 10"
+      }
+     ]
+    },
+    {
+     "name": "F011X",
+     "labels": [
+      {
+       "number": "11",
+       "label": "label 11"
+      },
+      {
+       "number": "-11",
+       "label": "below 11"
+      }
+     ]
+    },
+    {
+     "name": "F012X",
+     "labels": [
+      {
+       "number": "12",
+       "label": "label 12"
+      },
+      {
+       "number": "-12",
+       "label": "below 12"
+      }
+     ]
+    },
+    {
+     "name": "F013X",
+     "labels": [
+      {
+       "number": "13",
+       "label": "label 13"
+      },
+      {
+       "number": "-13",
+       "label": "below 13"
+      }
+     ]
+    },
+    {
+     "name": "F014X",
+     "labels": [
+      {
+       "number": "14",
+       "label": "label 14"
+      },
+      {
+       "number": "-14",
+       "label": "below 14"
+      }
+     ]
+    },
+    {
+     "name": "F015X",
+     "labels": [
+      {
+       "number": "15",
+       "label": "label 15"
+      },
+      {
+       "number": "-15",
+       "label": "below 15"
+      }
+     ]
+    },
+    {
+     "name": "F016X",
+     "labels": [
+      {
+       "number": "16",
+       "label": "label 16"
+      },
+      {
+       "number": "-16",
+       "label": "below 16"
+      }
+     ]
+    },
+    {
+     "name": "F017X",
+     "labels": [
+      {
+       "number": "17",
+       "label": "label 17"
+      },
+      {
+       "number": "-17",
+       "label": "below 17"
+      }
+     ]
+    },
+    {
+     "name": "F018X",
+     "labels": [
+      {
+       "number": "18",
+       "label": "label 18"
+      },
+      {
+       "number": "-18",
+       "label": "below 18"
+      }
+     ]
+    },
+    {
+     "name": "F019X",
+     "labels": [
+      {
+       "number": "19",
+       "label": "label 19"
+      },
+      {
+       "number": "-19",
+       "label": "below 19"
+      }
+     ]
+    },
+    {
+     "name": "F020X",
+     "labels": [
+      {
+       "number": "20",
+       "label": "label 20"
+      },
+      {
+       "number": "-20",
+       "label": "below 20"
+      }
+     ]
+    },
+    {
+     "name": "F021X",
+     "labels": [
+      {
+       "number": "21",
+       "label": "label 21"
+      },
+      {
+       "number": "-21",
+       "label": "below 21"
+      }
+     ]
+    },
+    {
+     "name": "F022X",
+     "labels": [
+      {
+       "number": "22",
+       "label": "label 22"
+      },
+      {
+       "number": "-22",
+       "label": "below 22"
+      }
+     ]
+    },
+    {
+     "name": "F023X",
+     "labels": [
+      {
+       "number": "23",
+       "label": "label 23"
+      },
+      {
+       "number": "-23",
+       "label": "below 23"
+      }
+     ]
+    },
+    {
+     "name": "F024X",
+     "labels": [
+      {
+       "number": "24",
+       "label": "label 24"
+      },
+      {
+       "number": "-24",
+       "label": "below 24"
+      }
+     ]
+    },
+    {
+     "name": "F025X",
+     "labels": [
+      {
+       "number": "25",
+       "label": "label 25"
+      },
+      {
+       "number": "-25",
+       "label": "below 25"
+      }
+     ]
+    },
+    {
+     "name": "F026X",
+     "labels": [
+      {
+       "number": "26",
+       "label": "label 26"
+      },
+      {
+       "number": "-26",
+       "label": "below 26"
+      }
+     ]
+    },
+    {
+     "name": "F027X",
+     "labels": [
+      {
+       "number": "27",
+       "label": "label 27"
+      },
+      {
+       "number": "-27",
+       "label": "below 27"
+      }
+     ]
+    },
+    {
+     "name": "F028X",
+     "labels": [
+      {
+       "number": "28",
+       "label": "label 28"
+      },
+      {
+       "number": "-28",
+       "label": "below 28"
+      }
+     ]
+    },
+    {
+     "name": "F029X",
+     "labels": [
+      {
+       "number": "29",
+       "label": "label 29"
+      },
+      {
+       "number": "-29",
+       "label": "below 29"
+      }
+     ]
+    },
+    {
+     "name": "F030X",
+     "labels": [
+      {
+       "number": "30",
+       "label": "label 30"
+      },
+      {
+       "number": "-30",
+       "label": "below 30"
+      }
+     ]
+    },
+    {
+     "name": "F031X",
+     "labels": [
+      {
+       "number": "31",
+       "label": "label 31"
+      },
+      {
+       "number": "-31",
+       "label": "below 31"
+      }
+     ]
+    },
+    {
+     "name": "F032X",
+     "labels": [
+      {
+       "number": "32",
+       "label": "label 32"
+      },
+      {
+       "number": "-32",
+       "label": "below 32"
+      }
+     ]
+    },
+    {
+     "name": "F033X",
+     "labels": [
+      {
+       "number": "33",
+       "label": "label 33"
+      },
+      {
+       "number": "-33",
+       "label": "below 33"
+      }
+     ]
+    },
+    {
+     "name": "F034X",
+     "labels": [
+      {
+       "number": "34",
+       "label": "label 34"
+      },
+      {
+       "number": "-34",
+       "label": "below 34"
+      }
+     ]
+    },
+    {
+     "name": "F035X",
+     "labels": [
+      {
+       "number": "35",
+       "label": "label 35"
+      },
+      {
+       "number": "-35",
+       "label": "below 35"
+      }
+     ]
+    },
+    {
+     "name": "F036X",
+     "labels": [
+      {
+       "number": "36",
+       "label": "label 36"
+      },
+      {
+       "number": "-36",
+       "label": "below 36"
+      }
+     ]
+    },
+    {
+     "name": "F037X",
+     "labels": [
+      {
+       "number": "37",
+       "label": "label 37"
+      },
+      {
+       "number": "-37",
+       "label": "below 37"
+      }
+     ]
+    },
+    {
+     "name": "F038X",
+     "labels": [
+      {
+       "number": "38",
+       "label": "label 38"
+      },
+      {
+       "number": "-38",
+       "label": "below 38"
+      }
+     ]
+    },
+    {
+     "name": "F039X",
+     "labels": [
+      {
+       "number": "39",
+       "label": "label 39"
+      },
+      {
+       "number": "-39",
+       "label": "below 39"
+      }
+     ]
+    },
+    {
+     "name": "F040X",
+     "labels": [
+      {
+       "number": "40",
+       "label": "label 40"
+      },
+      {
+       "number": "-40",
+       "label": "below 40"
+      }
+     ]
+    },
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Female"
+      },
+      {
+       "missing": ".A",
+       "label": "Refused"
+      },
+      {
+       "missing": ".",
+       "label": "Not asked"
+      },
+      {
+       "missing": "._",
+       "label": "Not applicable"
+      },
+      {
+       "missing": ".Z",
+       "label": "Last of the letters"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "Yes"
+      },
+      {
+       "text": "N",
+       "label": "No"
+      },
+      {
+       "text": "",
+       "label": "No answer"
+      }
+     ]
+    },
+    {
+     "name": "SCOREF",
+     "labels": [
+      {
+       "number": "1.5",
+       "label": "one and a half"
+      },
+      {
+       "number": "-2",
+       "label": "two below nought"
+      },
+      {
+       "number": "0",
+       "label": "nought"
+      },
+      {
+       "number": "100",
+       "label": "a hundred"
+      },
+      {
+       "number": "-0.10000000000000001",
+       "label": "a tenth below nought"
+      },
+      {
+       "number": "1.0000000000000001e+300",
+       "label": "very large"
+      },
+      {
+       "number": "-1e-300",
+       "label": "just below nought"
+      },
+      {
+       "number": "0.10000000000000001",
+       "label": "a tenth"
+      }
+     ]
+    },
+    {
+     "name": "LONGFORMATNAME",
+     "labels": [
+      {
+       "number": "7",
+       "label": "the seventh wave"
+      }
+     ]
+    },
+    {
+     "name": "EMPTYF",
+     "labels": []
+    },
+    {
+     "name": "$CITY",
+     "labels": [
+      {
+       "text": "Köln",
+       "label": "Cologne, Köln on the Rhine"
+      },
+      {
+       "text": "Rom",
+       "label": "Rome"
+      },
+      {
+       "text": "Bonn",
+       "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     ]
+    },
+    {
+     "name": "UNUSED",
+     "labels": [
+      {
+       "number": "9",
+       "label": "nine"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_utf8.sas7bcat": {
+   "bits": 32,
+   "first_byte": "least",
+   "encoding": "utf-8",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Žena — été"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "да"
+      },
+      {
+       "text": "N",
+       "label": "нет"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_1251.sas7bcat": {
+   "bits": 32,
+   "first_byte": "least",
+   "encoding": "windows-1251",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Женщина"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "да"
+      },
+      {
+       "text": "N",
+       "label": "нет"
+      }
+     ]
+    }
+   ]
+  },
+  "formats_latin1.sas7bcat": {
+   "bits": 32,
+   "first_byte": "least",
+   "encoding": "iso-8859-1",
+   "formats": [
+    {
+     "name": "SEXFMT",
+     "labels": [
+      {
+       "number": "1",
+       "label": "Male"
+      },
+      {
+       "number": "2",
+       "label": "Française âgée"
+      }
+     ]
+    },
+    {
+     "name": "$YN",
+     "labels": [
+      {
+       "text": "Y",
+       "label": "oui"
+      },
+      {
+       "text": "N",
+       "label": "non"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -430,7 +430,7 @@ spss/portable/por_numbers.arrow 80dd81955805e6d4
 spss/portable/por_1251_named.arrow aacbc59cc7d32abc
 spss/portable/por_notes_snake.arrow be7bb9e5ba7deda9
 sas/read/stdout cbf29ce484222325
-sas/read/stderr c1d5f3db77e69e24
+sas/read/stderr 992aa0c7a0f56a0c
 sas/read/sas_built.arrow 278904ca30562308
 sas/read/sas_built_big64.arrow 86d8eb90b7bdafae
 sas/read/sas_built_rle.arrow e886ed45e030631a
@@ -449,6 +449,11 @@ sas/read/sas_koi8_named.arrow 665ebba63b16155e
 sas/read/sas_notes_snake.arrow 14f5dd5501bb8011
 sas/read/xpt_1250_named.arrow 3534d8b852845bb8
 sas/read/xpt_notes_snake.arrow e5794b334f456b39
+sas/read/sas_labelled_formats.arrow 540cd6cf44fb93a4
+sas/read/sas_labelled_formats_big64.arrow 540cd6cf44fb93a4
+sas/read/sas_labelled_formats_pieces.arrow 540cd6cf44fb93a4
+sas/read/sas_labelled_formats_1251.arrow 89003be934639f78
+sas/read/sas_sleep_labelled.arrow 4504e68d9beae8e2
 fwf/read/stdout cbf29ce484222325
 fwf/read/stderr 803045f9b94609f3
 fwf/read/people.arrow 1891a006d73f8041

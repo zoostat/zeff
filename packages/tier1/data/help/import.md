@@ -16,6 +16,7 @@ Read a data file into a frame
 - `import("data/survey.dta")`: a Stata file of any version from 102 to 119, with its labels, value labels and dates.
 - `import("data/survey.sav")`: an SPSS file, `.sav`, `.zsav` or `.por`, with its labels and dates, the values it declares missing as `NA`, and a nominal or ordinal variable as a category.
 - `import("data/trial.sas7bdat")`: a SAS file, a data file `.sas7bdat` or a transport file `.xpt`, with its labels and dates, and each of SAS's missing values as `NA`.
+- `import("data/trial.sas7bdat", catalog: "data/formats.sas7bcat")`: a SAS file with the value labels of the catalogue of formats SAS keeps beside it.
 - `import("data/api.json", records: "data.items")`: the records of a JSON file, where they lie inside an object.
 - `import("data/census.txt", widths: [5, 2, -3, 8], names: ["id", "age", "income"])`: fixed-width text, each field cut at the same characters of every line.
 - `import("data/tables.zip", file: "wages.csv")`: one file of a zip archive, and `import("data/wages.csv.gz")` a file packed with gzip, each read as the file inside.
@@ -194,12 +195,13 @@ names the encoding of its text by a number, and is read in that encoding. `encod
 the encoding where the file is wrong about it. A file in a code page of DOS that has no decoder
 is refused by the name of the code page (Z0608), and is read once `encoding:` names another.
 Packed rows that would unpack to more than a fifth of the memory budget are refused before
-one is unpacked (Z0704), and so are rows of more than 4.3 GB where the run has no budget. Some of what a file holds is not read. SAS keeps value
+one is unpacked (Z0704), and so are rows of more than 4.3 GB where the run has no budget. SAS keeps value
 labels in a catalogue of formats, a file of its own, and a data file holds only the name of
-the format of each variable. That name is kept, and the labels are not read. Nor are the
-indexes of a file, the day it was written, or the mark SAS puts on a row it deleted in a file
+the format of each variable. That name is kept, and `catalog:` names the catalogue to read
+the labels from. Some of what a file holds is not read: the
+indexes of a file, the day it was written, and the mark SAS puts on a row it deleted in a file
 edited in place. Such a row is read as the others are. Of the options, a SAS file takes
-`format:`, `encoding:` and `names:`.
+`format:`, `catalog:`, `encoding:` and `names:`.
 
 A SAS transport file, `.xpt`, is the kind SAS writes to pass data to another program, in
 records of 80 characters. Versions 5 and 8 are read, and the file is known by its first record
@@ -211,6 +213,24 @@ Windows-1252 otherwise, with a note, or in the encoding `encoding:` names. A fil
 several tables. The first is read, and a note names them all. A file of version 5 does not
 say how many rows it has, and its last record is filled with blanks. A row at the very end
 whose every variable is text and blank cannot be told from that filling, and is not read.
+
+A catalogue of formats, `.sas7bcat`, is where SAS keeps the formats a user defines, each a
+list of values and the label shown for each. `catalog:` names one, and a variable whose
+format the catalogue holds takes the labels of that format as its value labels. A number
+takes those of a format of numbers, and a text those of a format of text, whose name begins
+with `$`. The name of a format is matched whatever the case of its letters. The values stay
+the codes the file holds, since SAS keeps no level of measurement to say which variable is a
+category. A label for one of SAS's missing values is kept under its code, `.`, `._` or `.A`
+to `.Z`. A date, a time and a period hold no value labels. A note names the variables that
+took labels, or says that no variable names a format of the catalogue and lists the formats
+it holds. The text of a catalogue is read in the encoding the catalogue names, or in the one
+`encoding:` names. A file that is not a catalogue, or not a whole one, is refused (Z0612).
+SAS publishes nothing of the layout of a catalogue. It is read here as R's `haven` reads
+it, and the checks read catalogues laid out that way, in either order of bytes and for both
+sizes of machine. None of them was written by SAS. A format may also give one label to a
+range of values. How a catalogue holds a range is not known here, and such a format is read
+as `haven` reads it, with one value for each label. A catalogue of your own that reads
+wrongly is worth reporting.
 
 The checks of these two readers read files built byte by byte from what is known of each
 layout, in either order of bytes, both sizes of machine and each packing, and two transport
@@ -337,6 +357,10 @@ but the time of the next import.
   `records: "data.items"` reads the array under `items` in the object under `data`. Needed
   where the file holds an object and not an array. A key that is not there is refused with the
   nearest key there is (Z0101).
+- catalog: The catalogue of formats a SAS file is read with, by its path:
+  `catalog: "data/formats.sas7bcat"`. The labels of each format the catalogue holds are put on
+  the variables that name the format, as value labels. Omitted, a SAS file is read without
+  value labels. A file that is not a SAS catalogue is refused (Z0612).
 - encoding: The file's encoding when it is not UTF-8, by its name on the WHATWG list:
   `"windows-1252"` for files from Western European Windows programs, `"iso-8859-15"`, `"utf-16le"`
   for Unicode text exported by Excel, `"shift_jis"`. A byte the encoding cannot decode stops the
@@ -345,7 +369,8 @@ but the time of the next import.
   encoding and is read in it, and the option is for a file that names the wrong one. A
   portable SPSS file names none, and is read as Windows-1252 when this is omitted. A SAS data
   file names its own encoding, as an SPSS file does. A SAS transport file names none, and is
-  read as UTF-8, or as Windows-1252 where its text is not UTF-8, when this is omitted.
+  read as UTF-8, or as Windows-1252 where its text is not UTF-8, when this is omitted. A
+  catalogue of formats is read in the encoding it names, or in the one this option names.
 - na_values: Values read as missing besides the empty cell, `NA` and `.`, as numbers or text:
   `na_values: [-99, -98]`. A code given as a number is matched as that number, to its last
   digit, and `-99` also names a cell written `-99.0`. A code and a cell that are both written
@@ -393,6 +418,7 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("data/survey.dta") | haven::read_dta("data/survey.dta") | use "data/survey.dta", clear |
 | import("data/survey.sav") | haven::read_sav("data/survey.sav") | import spss using "data/survey.sav", clear |
 | import("data/trial.sas7bdat") | haven::read_sas("data/trial.sas7bdat") | import sas using "data/trial.sas7bdat", clear |
+| import("data/trial.sas7bdat", catalog: "data/formats.sas7bcat") | haven::read_sas("data/trial.sas7bdat", "data/formats.sas7bcat") | import sas using "data/trial.sas7bdat", bcat("data/formats.sas7bcat") clear |
 | import("data/trial.xpt") | haven::read_xpt("data/trial.xpt") | import sasxport5 "data/trial.xpt", clear |
 | import("data/api.json", records: "data.items") | jsonlite::fromJSON("data/api.json", flatten = TRUE)$data$items | — |
 | import("f.txt", widths: [5, 2, 8], names: ["id", "age", "pay"]) | readr::read_fwf("f.txt", readr::fwf_widths(c(5, 2, 8), c("id", "age", "pay"))) | infix id 1-5 age 6-7 pay 8-15 using "f.txt", clear |
@@ -672,3 +698,14 @@ frame: 3 rows × 3 variables
   2    -1.6       1    2
   3    -0.2       1    3
 note: zeff:sleep.zip, file sleep.csv, read as CSV: 20 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 21)
+
+// A SAS data file names the format of a variable and holds none of its labels. `catalog:` names the catalogue of formats that holds them.
+> import("zeff:sleep.sas7bdat", catalog: "zeff:sleep.sas7bcat").describe()
+frame: 20 rows × 3 variables
+
+  variable   type        non-missing   missing   example
+  extra      Float                20         0   0.7
+  group      Int (lab)            20         0   dextro-hyoscyamine
+  id         Int                  20         0   1
+note: zeff:sleep.sas7bdat read as SAS: 20 rows × 3 variables. The file carries labels for 3 variables and value labels for 1 variable (line 22)
+note: group takes its value labels from the formats of `zeff:sleep.sas7bcat`. The values stay the codes the file holds (line 22)

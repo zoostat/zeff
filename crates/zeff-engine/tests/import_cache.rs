@@ -135,6 +135,7 @@ fn calls() -> Vec<(String, String)> {
         ("data/xpt/built_notes.xpt", "names: snake"),
         ("zeff:sleep.json", "records: \"rows\""),
         ("zeff:sleep.zip", "file: \"sleep.csv\""),
+        ("zeff:sleep.sas7bdat", "catalog: \"zeff:sleep.sas7bcat\""),
     ] {
         calls.push((path.to_string(), format!("import(\"{path}\", {options})")));
     }
@@ -289,6 +290,76 @@ fn an_edit_that_keeps_the_size_and_the_modification_time_is_seen() {
         2,
         "one copy and its small file"
     );
+}
+
+#[test]
+fn a_changed_catalogue_of_formats_is_read_again() {
+    // The value labels of a SAS file come from a second file, the catalogue `catalog:`
+    // names (release 0.12.0, step 9d). The copy of the frame is kept under the bytes of
+    // both, so that a catalogue that changes is not served by the copy made with the old.
+    let (fs, project) = project(true);
+    fs.set_clock(1_800_000_000_000_000);
+    let held = |name: &str| std::fs::read(reference().join("sascat").join(name)).unwrap();
+    fs.add_file("/p/data/labelled.sas7bdat", held("labelled.sas7bdat"));
+    fs.add_file("/p/data/formats.sas7bcat", held("formats.sas7bcat"));
+    let script = "let d = import(\"data/labelled.sas7bdat\", catalog: \"data/formats.sas7bcat\")\nd.select([SEX, ANSWER]).head(2)\n";
+    let first = run(&fs, &project, script);
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    assert!(
+        first.output.stdout.contains("Female   No"),
+        "{}",
+        first.output.stdout
+    );
+    assert!(first.output.imports_from_copies.is_empty());
+    // Both files count as read, parsed or from the copy.
+    assert_eq!(
+        first.output.files_read,
+        ["data/formats.sas7bcat", "data/labelled.sas7bdat"]
+    );
+    let second = run(&fs, &project, script);
+    assert_eq!(printed(&second), printed(&first));
+    assert_eq!(
+        second.output.imports_from_copies,
+        ["data/labelled.sas7bdat"]
+    );
+    assert_eq!(second.output.files_read, first.output.files_read);
+    // The catalogue changes, and the data file does not.
+    fs.add_file("/p/data/formats.sas7bcat", held("formats_1251.sas7bcat"));
+    let changed = run(&fs, &project, script);
+    assert_eq!(changed.exit_code, 0, "{}", changed.output.stderr);
+    assert!(changed.output.imports_from_copies.is_empty());
+    assert!(
+        changed.output.stdout.contains("Женщина   нет"),
+        "{}",
+        changed.output.stdout
+    );
+    let again = run(&fs, &project, script);
+    assert_eq!(printed(&again), printed(&changed));
+    assert_eq!(again.output.imports_from_copies, ["data/labelled.sas7bdat"]);
+    // Without the catalogue the file is another import, with no value labels, and the
+    // copy made with the catalogue does not serve it.
+    let plain = "let d = import(\"data/labelled.sas7bdat\")\nd.select([SEX, ANSWER]).head(2)\n";
+    let bare = run(&fs, &project, plain);
+    assert!(bare.output.imports_from_copies.is_empty());
+    assert!(
+        !bare.output.stdout.contains("Женщина") && bare.output.stdout.contains("  2     2   N"),
+        "{}",
+        bare.output.stdout
+    );
+    assert_eq!(bare.output.files_read, ["data/labelled.sas7bdat"]);
+    // A catalogue that is not one is refused from the copy's side too: nothing is served.
+    fs.add_file("/p/data/formats.sas7bcat", "id,wage\n1,2\n");
+    let refused = run(&fs, &project, script);
+    assert_ne!(refused.exit_code, 0);
+    assert!(
+        refused
+            .output
+            .stderr
+            .contains("`data/formats.sas7bcat` is not a SAS catalogue of formats"),
+        "{}",
+        refused.output.stderr
+    );
+    assert!(refused.output.imports_from_copies.is_empty());
 }
 
 #[test]

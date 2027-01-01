@@ -75,3 +75,39 @@ write_json(list(
                    note = "numbers with 17 significant digits; dates in days and datetimes in milliseconds since 1970; times in seconds; the letter of each special missing value in `tags`"),
   files = described
 ), file.path(here(), "sas_read.json"))
+
+# From step 9d: the catalogues of formats of `../sascat/`, which `../sas_build.py` lays out
+# too, each read by `haven` beside the one data file there whose columns name the formats.
+# `haven` gives the labels of a format on each column that names it, so a variable is
+# described by the values that have a label: a number with 17 significant digits, the
+# letter of a special missing value (`_` for `._`), or a text, each with its label.
+labels_of <- function(column) {
+  labels <- attr(column, "labels", exact = TRUE)
+  if (is.null(labels)) return(list())
+  tags <- if (is.double(labels)) na_tag(labels) else rep(NA_character_, length(labels))
+  lapply(seq_along(labels), function(i) {
+    value <- if (is.character(labels)) {
+      list(text = sub(" +$", "", unname(labels[i])))
+    } else if (!is.na(tags[i])) {
+      list(missing = paste0(".", toupper(tags[i])))
+    } else if (is.na(labels[i])) {
+      list(missing = ".")
+    } else {
+      list(number = sprintf("%.17g", unname(labels[i])))
+    }
+    c(value, list(label = names(labels)[i]))
+  })
+}
+with_catalogue <- function(catalogue) {
+  frame <- read_sas(file.path(dirname(catalogue), "labelled.sas7bdat"), catalogue)
+  lapply(setNames(seq_along(frame), names(frame)), function(i) {
+    list(class = class(frame[[i]])[1], labels = labels_of(frame[[i]]))
+  })
+}
+catalogues <- sort(list.files(file.path(dirname(here()), "sascat"), pattern = "sas7bcat$", full.names = TRUE),
+                   method = "radix")
+write_json(list(
+  reference = list(software = R.version.string, haven = as.character(packageVersion("haven")),
+                   note = "the value labels haven puts on each column of labelled.sas7bdat read with each catalogue; numbers with 17 significant digits"),
+  files = lapply(setNames(catalogues, basename(catalogues)), function(file) or_refused(with_catalogue, file))
+), file.path(here(), "sas_catalog.json"))

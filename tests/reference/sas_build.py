@@ -25,6 +25,17 @@ count from 1970. A missing value is `null`. The Rust tests hold the reader to th
 description, and `tests/reference/r/sas_read.R` says what R's `haven` reads from the same
 files.
 
+From step 9d the script also lays out catalogues of formats, `.sas7bcat`, in `sascat/`,
+with one data file whose columns name the formats. A catalogue holds, for each format, the
+values that have a label and the labels. SAS publishes nothing of its layout, so a catalogue
+is laid out here as R's `haven` reads one, and `sascat/built.json` says what each holds.
+
+Two more files are written among the datasets Zeff ships,
+`packages/tier1/datasets/data/sleep.sas7bdat` and `sleep.sas7bcat`: the `sleep` dataset, from
+its CSV file there, as a SAS data file whose column `group` names the format `DRUG`, and the
+catalogue that holds the format. The help page of `import` reads them in its example of
+`catalog:`. Zeff writes no SAS file, so they are laid out here.
+
 Continuous integration runs the script and compares what it writes with the committed
 copies. Run with `python3 -I tests/reference/sas_build.py`.
 """
@@ -705,6 +716,311 @@ def packed_rows():
     ]
 
 
+# ----- catalogues of formats -----
+
+catalogue_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sascat")
+
+
+def sortable(value):
+    """A number as a catalogue keeps it: eight bytes, the most significant first, changed so
+    that the bytes sort as the numbers do. A number of nought or more has its sign bit set,
+    and a number below nought has every bit turned over. A missing value, given as `.`, `._`
+    or `.A` to `.Z`, sorts below every number."""
+    if isinstance(value, str):
+        bits = int.from_bytes(missing(value[1:] or "."), "big")
+    else:
+        bits = struct.unpack(">Q", struct.pack(">d", value))[0]
+    bits = bits ^ 0xFFFFFFFFFFFFFFFF if bits >> 63 else bits | (1 << 63)
+    return struct.pack(">Q", bits)
+
+
+def catalogue(formats, wide=False, little=True, gap=0, page_size=4096, header_size=1024,
+              code=62, encoding="cp1252", spare=0, piece=None, padded=False, other=False):
+    """A catalogue of formats. `formats` gives each name with its values and labels, in the
+    order the labels stand in. `spare` leaves room for more values than a format has,
+    `piece` cuts a format into pieces of that many bytes at the most, and `padded` writes
+    the formats with the four bytes more that some have before their counts. `other` puts
+    in the index an entry of another kind than a format's, which a reader passes over,
+    lets one entry stand eight bytes further on than the last ended, lists two formats in
+    the index in the other order than they lie in, and gives one number a second copy
+    that differs from the first, which is the one `haven` reads."""
+    lay = Layout(wide, little, gap)
+    word = lay.word_size
+    link_size = 32 if wide else 16
+    pages = [bytearray(page_size) for _ in range(3)]
+    # Where the next piece goes: the page, counted from 1, and the place on it.
+    at = [3, 64]
+
+    def room(size):
+        if at[1] + size > page_size:
+            pages.append(bytearray(page_size))
+            at[0], at[1] = len(pages), 64
+        assert at[1] + size <= page_size, "a piece longer than a page"
+        here = (at[0], at[1])
+        at[1] += size + (-size % 8)
+        return here
+
+    def link(next_page, next_place, length):
+        out = bytearray(link_size)
+        out[0:4] = lay.i(next_page, 4)
+        where = 8 if wide else 4
+        out[where:where + 2] = lay.i(next_place, 2)
+        out[where + 2:where + 4] = lay.i(length, 2)
+        return bytes(out)
+
+    begins = []
+    for name, pairs in formats:
+        text = name.startswith("$")
+        long_name = len(name) > 8
+        pad = 4 if padded else 0
+        # The entries stand in the order of their values, and each says which label is its
+        # own.
+        entries = []
+        labels = b""
+        for position, (value, label) in enumerate(pairs):
+            if text:
+                entry = bytearray(6 + 40 + gap)
+                kept = value.encode(encoding).ljust(16)
+                assert len(kept) == 16, (name, value)
+                entry[-32:-16] = kept
+                entry[-16:] = kept
+            else:
+                entry = bytearray(6 + 32 + gap)
+                kept = sortable(value)
+                entry[22:30] = kept
+                # The eight bytes after a number hold it again. Where they hold another
+                # number, the first is the one read.
+                entry[30:38] = sortable(199.0) if other and value == 100.0 else kept
+            entry[2:4] = lay.i(len(entry) - 6, 2)
+            entry[10 + gap:14 + gap] = lay.i(position, 4)
+            entries.append((kept, bytes(entry)))
+            held = label.encode(encoding)
+            labels += bytes(8) + lay.i(len(held), 2) + held + b"\0"
+        entries.sort(key=lambda entry: entry[0])
+        values = b"".join(entry for _, entry in entries)
+        for _ in range(spare):
+            entry = bytearray(6 + 32 + gap)
+            entry[2:4] = lay.i(len(entry) - 6, 2)
+            values += bytes(entry)
+        head = bytearray(106 + (32 if wide else 0) + (pad + 16 if pad else 0))
+        flags = (0x08 if padded else 0) | ((0x20 if wide else 0x80) if long_name else 0)
+        head[2:4] = lay.i(flags, 2)
+        head[8:16] = name.encode("ascii")[:8].ljust(8)
+        counts = 42 if wide else 38
+        head[counts + pad:counts + pad + word] = lay.word(len(pairs) + spare)
+        head[counts + pad + word:counts + pad + 2 * word] = lay.word(len(pairs))
+        data = bytes(head) + (name.encode("ascii").ljust(32) if long_name else b"") + values + labels
+        size = piece or len(data)
+        pieces = [data[k:k + size] for k in range(0, len(data), size)]
+        places = [room(link_size + len(part)) for part in pieces]
+        for k, part in enumerate(pieces):
+            next_page, next_place = places[k + 1] if k + 1 < len(pieces) else (0, 0)
+            page, place = places[k]
+            pages[page - 1][place:place + link_size + len(part)] = \
+                link(next_page, next_place, len(part)) + part
+        begins.append((name, places[0], "O"))
+    if other:
+        # What a reader that took every entry for a format's would read as one more format.
+        block = bytearray(106 + (32 if wide else 0))
+        block[8:16] = b"NOTFMT  "
+        page, place = room(link_size + len(block))
+        pages[page - 1][place:place + link_size + len(block)] = \
+            link(0, 0, len(block)) + bytes(block)
+        begins.insert(1, ("NOTFMT", (page, place), "C"))
+        # The index need not list the formats in the order they lie in.
+        begins[-1], begins[-2] = begins[-2], begins[-1]
+
+    # The index: on the second page, and carried on by pages after those of the formats.
+    entry_size = 212 + (72 if wide else 0) + gap
+    kind = 50 + (24 if wide else 0) + gap
+    page, place = pages[1], 856 + (144 if wide else 0) + 2 * gap
+    for position, (name, (block_page, block_place), entry_kind) in enumerate(begins):
+        if other and position == 3:
+            place += 8
+        if place + entry_size > page_size:
+            page, place = bytearray(page_size), 16
+            pages.append(page)
+        entry = bytearray(entry_size)
+        entry[0:4] = b"XLSR"
+        if wide:
+            entry[8:16] = lay.i(block_page, 8)
+            entry[16:18] = lay.i(block_place, 2)
+        else:
+            entry[4:8] = lay.i(block_page, 4)
+            entry[8:10] = lay.i(block_place, 2)
+        entry[18 + gap:26 + gap] = name.encode("ascii")[:8].ljust(8)
+        entry[kind] = ord(entry_kind)
+        page[place:place + entry_size] = entry
+        place += entry_size
+
+    head = bytearray(header_size)
+    head[0:32] = MAGIC
+    head[32] = 0x33 if wide else 0x22
+    head[33:36] = bytes([0x22, 0x00, 0x33 if gap else 0x32])
+    head[36:40] = bytes([0x01, 0x01 if little else 0x00, 0x02, ord("2") if little else ord("1")])
+    head[70] = code
+    head[84:92] = b"SAS FILE"
+    head[92:156] = b"FORMATS".ljust(64)
+    head[156:164] = b"CATALOG "
+    more = 4 if wide else 0
+    head[164 + gap:172 + gap] = lay.double(24472.0 * 86400)
+    head[172 + gap:180 + gap] = lay.double(24472.0 * 86400)
+    head[196 + gap:200 + gap] = lay.i(header_size, 4)
+    head[200 + gap:204 + gap] = lay.i(page_size, 4)
+    head[204 + gap:204 + gap + word] = lay.word(len(pages))
+    head[216 + gap + more:224 + gap + more] = b"9.0401M2"
+    head[224 + gap + more:240 + gap + more] = (b"X64_8PRO" if little else b"AIX").ljust(16, b"\0")
+    return bytes(head) + b"".join(bytes(page) for page in pages)
+
+
+def held_by(formats, encoding_name, wide, little):
+    """What a reader must find in a catalogue: each format, in the order the formats lie in
+    the file, with its values in the order of their labels. A number is described with 17
+    significant digits, a missing value as SAS writes it, and a text as it is."""
+    described = []
+    for name, pairs in formats:
+        labels = []
+        for value, label in pairs:
+            if name.startswith("$"):
+                code = {"text": value.rstrip(" ")}
+            elif isinstance(value, str):
+                code = {"missing": value}
+            else:
+                code = {"number": "%.17g" % value}
+            labels.append({**code, "label": label.rstrip(" ")})
+        described.append({"name": name, "labels": labels})
+    return {
+        "bits": 64 if wide else 32,
+        "first_byte": "least" if little else "most",
+        "encoding": encoding_name,
+        "formats": described,
+    }
+
+
+def labelled():
+    """A table whose columns name formats of a catalogue."""
+    return [
+        Column("ID", 8, ("", 0, 0), "Int", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]),
+        Column("SEX", 8, ("SEXFMT", 0, 0), "Int", [1.0, 2.0, 1.0, None, "A", "_"],
+               "Sex of the respondent"),
+        Column("ANSWER", 3, ("$YN", 0, 0), "Str", [b"Y", b"N", b"Y", b"", b"N", b"?"]),
+        Column("SCORE", 8, ("SCOREF", 6, 2), "Float", [1.5, -2.0, 0.0, 100.0, -0.1, 0.25]),
+        Column("WAVE", 8, ("LONGFORMATNAME", 0, 0), "Int", [7.0, 7.0, 8.0, 7.0, None, 8.0]),
+        Column("CITY", 4, ("$CITY", 0, 0), "Str", ["K\u00f6ln", "Bonn", "K\u00f6ln", "", "Rom", "Bonn"]),
+        Column("BARE", 8, ("EMPTYF", 0, 0), "Int", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]),
+        Column("OTHER", 8, ("NOSUCH", 0, 0), "Int", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]),
+        Column("SEEN", 8, ("DATE", 9, 0), "Date", [day(2027, 1, k) for k in range(1, 7)]),
+        Column("LOWER", 8, ("sexfmt", 0, 0), "Int", [2.0, 2.0, 1.0, 1.0, 2.0, 1.0]),
+    ]
+
+
+def formats_held():
+    """The formats of the catalogue the table is read with, and one no column names."""
+    return [
+        ("SEXFMT", [(1.0, "Male"), (2.0, "Female"), (".A", "Refused"), (".", "Not asked"),
+                    ("._", "Not applicable"), (".Z", "Last of the letters")]),
+        ("$YN", [("Y", "Yes"), ("N", "No"), ("", "No answer")]),
+        ("SCOREF", [(1.5, "one and a half"), (-2.0, "two below nought"), (0.0, "nought"),
+                    (100.0, "a hundred"), (-0.1, "a tenth below nought"), (1e300, "very large"),
+                    (-1e-300, "just below nought"), (0.1, "a tenth   ")]),
+        ("LONGFORMATNAME", [(7.0, "the seventh wave")]),
+        ("EMPTYF", []),
+        ("$CITY", [("K\u00f6ln", "Cologne, K\u00f6ln on the Rhine"), ("Rom", "Rome"),
+                   ("Bonn", "x" * 300)]),
+        ("UNUSED", [(9.0, "nine")]),
+    ]
+
+
+def build_catalogues():
+    os.makedirs(catalogue_folder, exist_ok=True)
+    held = {}
+
+    def keep(file, formats, encoding_name="windows-1252", **how):
+        with open(os.path.join(catalogue_folder, file), "wb") as out:
+            out.write(catalogue(formats, **how))
+        held[file] = held_by(formats, encoding_name, how.get("wide", False),
+                             how.get("little", True))
+
+    formats = formats_held()
+    keep("formats.sas7bcat", formats)
+    keep("formats_64.sas7bcat", formats, wide=True, gap=4, header_size=8192)
+    keep("formats_big.sas7bcat", formats, little=False, gap=4, page_size=2048)
+    keep("formats_big64.sas7bcat", formats, wide=True, little=False, page_size=8192,
+         header_size=8192)
+    # Room for more values than a format has, every format in pieces, and the four bytes
+    # more before the counts.
+    keep("formats_pieces.sas7bcat", formats, spare=3, piece=400, padded=True)
+    keep("formats_pieces64.sas7bcat", formats, wide=True, gap=4, spare=2, piece=500,
+         padded=True)
+    # An entry of the index that is not a format's, and one that stands eight bytes on.
+    keep("formats_other.sas7bcat", formats, other=True)
+    keep("formats_other64.sas7bcat", formats, wide=True, little=False, gap=4, other=True)
+    # Small formats that fill one page, and more of them than the index holds on its own
+    # page: the index is carried on by the very next page.
+    near = [(f"N{k:02d}F", [(float(k), f"label {k}")]) for k in range(1, 18)]
+    keep("formats_near.sas7bcat", near + [("SEXFMT", [(1.0, "Male"), (2.0, "Female")])])
+    # Formats in more pieces than the catalogue has pages, which `haven` refuses.
+    keep("formats_chain.sas7bcat", formats, piece=100)
+    # More formats than the index holds on its page, so that a later page carries it on.
+    crowd = [(f"F{k:03d}X", [(float(k), f"label {k}"), (float(-k), f"below {k}")])
+             for k in range(1, 41)]
+    keep("formats_many.sas7bcat", crowd + formats)
+    keep("formats_many64.sas7bcat", crowd + formats, wide=True, gap=4, little=False)
+    # Labels and values beyond ASCII, in three encodings.
+    for kind, code, encoding, encoding_name in (("utf8", 20, "utf-8", "utf-8"),
+                                                ("1251", 61, "cp1251", "windows-1251"),
+                                                ("latin1", 29, "latin-1", "iso-8859-1")):
+        words = {"utf8": ("\u0434\u0430", "\u043d\u0435\u0442", "\u017dena \u2014 \u00e9t\u00e9"),
+                 "1251": ("\u0434\u0430", "\u043d\u0435\u0442", "\u0416\u0435\u043d\u0449\u0438\u043d\u0430"),
+                 "latin1": ("oui", "non", "Fran\u00e7aise \u00e2g\u00e9e")}[kind]
+        other = [("SEXFMT", [(1.0, "Male"), (2.0, words[2])]),
+                 ("$YN", [("Y", words[0]), ("N", words[1])])]
+        keep(f"formats_{kind}.sas7bcat", other, encoding_name, code=code, encoding=encoding)
+
+    columns = labelled()
+    content, _ = build(columns, name="LABELLED", page_size=4096)
+    with open(os.path.join(catalogue_folder, "labelled.sas7bdat"), "wb") as out:
+        out.write(content)
+    reference = {
+        "software": "Python struct module (standard library), each SAS catalogue of formats "
+                    "built byte by byte as R's haven reads one",
+        "python": platform.python_version(),
+        "note": "numbers with 17 significant digits; a missing value as SAS writes it; no "
+                "SAS wrote or read a file",
+    }
+    table = describe(columns, False, True, None, "windows-1252", "cp1252", "LABELLED", "")
+    with open(os.path.join(catalogue_folder, "built.json"), "w", encoding="utf-8") as out:
+        json.dump({"reference": reference, "files": {"labelled.sas7bdat": table},
+                   "catalogues": held}, out, ensure_ascii=False, indent=1)
+        out.write("\n")
+    print(len(held), "SAS catalogues of formats built")
+
+
+def build_shipped():
+    """The `sleep` dataset as a SAS data file, and the catalogue of the format its column
+    `group` names, among the datasets Zeff ships."""
+    import csv
+    data = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "packages",
+                        "tier1", "datasets", "data")
+    with open(os.path.join(data, "sleep.csv"), encoding="utf-8", newline="") as source:
+        rows = list(csv.DictReader(source))
+    assert len(rows) == 20 and list(rows[0]) == ["extra", "group", "id"], rows[:1]
+    columns = [
+        Column("extra", 8, ("", 0, 0), "Float", [float(row["extra"]) for row in rows],
+               "Extra hours of sleep, against control"),
+        Column("group", 8, ("DRUG", 0, 0), "Int", [float(row["group"]) for row in rows],
+               "Drug given"),
+        Column("id", 8, ("", 0, 0), "Int", [float(row["id"]) for row in rows], "Patient"),
+    ]
+    content, _ = build(columns, name="SLEEP")
+    with open(os.path.join(data, "sleep.sas7bdat"), "wb") as out:
+        out.write(content)
+    formats = [("DRUG", [(1.0, "dextro-hyoscyamine"), (2.0, "laevo-hyoscyamine")])]
+    with open(os.path.join(data, "sleep.sas7bcat"), "wb") as out:
+        out.write(catalogue(formats, page_size=2048))
+    print("the sleep dataset built as a SAS data file with its catalogue")
+
+
 def main():
     os.makedirs(folder, exist_ok=True)
     files = {}
@@ -774,6 +1090,8 @@ def main():
         json.dump({"reference": reference, "files": files}, out, ensure_ascii=False, indent=1)
         out.write("\n")
     print(len(files), "SAS data files built")
+    build_catalogues()
+    build_shipped()
 
 
 if __name__ == "__main__":

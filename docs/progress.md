@@ -74,59 +74,9 @@ The owner's "Start release 0.12.0": release 0.11.0 tagged, the tree clean but fo
 
 Step 4b (#299): completion after a dot offers a name bound further down the methods of its type, a value of no type nothing, and matches by the starts of words; the parser's, the checker's and the language server's fuzz targets ran three hours each and ended clean. Step 5a (#440): an Int joined with a Float becomes a Float in a list, a comprehension, an `if`, a `case` and `append`. Step 5b (#439): at a project function each argument is held to its declared type when the script runs (Z0401), and the result to the declared result (Z0225); three messages of a module's function now show the caller's file. Step 5c (#449): a term of `interact` is named as the script writes it. Step 6a (#253, #483): a column prints as R prints a vector, to the letter on 39 cases, and a list keeps its brackets and shows up to 100 plain items; every stored print was renewed and proved by a tool or read. Step 6b: `f.values(x)`, the 287th function. Step 7 (#420, point 6; #484): three or more messages of one kind of one statement print as one line with the range and the count; the loop of 999 passes prints two lines for 1,010. Each ended on a green routine. **For the owner:** #483 and #484 are yours to change.
 
-## 31 December 2026, release 0.12.0, step 7a: the readers' faults the nightly fuzzing found
+## 31 December 2026, release 0.12.0, steps 7a, 7c, 7d, 7e and 8a (folded)
 
-**Done.** The three Parquet files of the nights of 27, 29 and 30 December are one fault: a damaged page head says it unpacks to some two gigabytes, and the Parquet crate made that room before refusing the file. The reader now refuses such a page before any room is made, by the most each packing can give; Brotli, which has no such bound, is counted. The same mistake in the footer's list of row groups, found by reading the crate, is closed too. The Arrow file (a list of a negative fixed size in a file of no rows, read as an empty table) is refused as damaged, by the check and the run alike. A page's head is read as the crate reads it, so an oddly written size is held to the bound too, and a head with a vast list of truth values is refused at once. The four files are tests, with made-up files for each cause and a property over random damage; 36 planted faults are all caught. The released 0.11.0 takes 2.08 gigabytes on a file of 5,992 bytes under `--memory 1GB`; today's engine takes 22 megabytes.
-
-**Green.** The routine, the web host's tests and the benchmark digests.
-
-**Found on the way.** A damaged footer of 496 bytes, kept by the local fuzzing of 25 December and never recorded, takes 5.5 seconds to be refused, on 0.11.0 and today alike. It is entered in the known issues and is the new step 7c.
-
-**For the owner.** Question 9: a fault is confirmed on the released engine (memory past the budget; no wrong result). Your answer was the recommended one, a patch 0.11.1. It waits for your "Release 0.11.1".
-
-**Next.** Step 7b, `[engine]` (model 1 · high): the evening's run of the two fuzz targets and the next nightly run read. Then step 7c, the footer, and step 8, the SPSS reader.
-
-## 31 December 2026, release 0.12.0, step 7c: the footer of a Parquet file read as the Parquet crate reads it
-
-**Done.** The footer is now walked field by field as the Parquet crate will read it, before the crate reads it, and refused where it says it holds more than its bytes can be. The file of 496 bytes that took 5.5 seconds is refused at once, and so are two more of the kind that the evening's fuzz run kept; so is a schema group that claims 1,000,000,000 columns, which asked for eight gigabytes (found by reading the crate). The walk is checked against the crate itself at 52,617 places of three footers. Ninety planted faults are all caught, seven of them after a test was added for each.
-
-**Green.** The routine, the web host's tests and the benchmark digests.
-
-**Found on the way.** A schema nested 12,000 levels deep, in a made-up file of 100 kilobytes, stops the released engine with a stack overflow (S2 by the handbook). It is entered in the known issues and is the new step 7d.
-
-**For the owner.** Question 9 stands: the patch 0.11.1 waits for your "Release 0.11.1"; steps 7a, 7c and 7d would all be in it.
-
-**Next.** Step 7d, `[engine]` (model 1 · high): a schema nested too deep. Step 7b closes when the evening's fuzz runs and the next nightly run are read.
-
-## 31 December 2026, release 0.12.0, step 7d: a Parquet schema nested too deep is refused
-
-**Done.** A Parquet file whose schema nests its columns in more than 64 groups, one inside the other, is refused at once as damaged, with "the schema nests its columns more than 64 groups deep", before the Parquet crate builds the schema. The made-up file of 12,000 levels that stopped the released engine with a stack overflow is refused at once, and so is the one that took 500 megabytes. The limit and its reason are in the decisions. Nineteen planted faults were all caught at once. The evening's Parquet fuzz run, on the code of step 7a, kept four slow inputs, all the fault that step 7c mended; all four are tests now.
-
-**Green.** The routine, the web host's tests and the benchmark digests.
-
-**For the owner.** Question 9 stands: the patch 0.11.1 waits for your "Release 0.11.1"; steps 7a, 7c and 7d would all be in it.
-
-**Next.** Step 7b closes when the Parquet fuzz target, built again from this step, and the next nightly run are read. Then step 8, `[engine]` (model 1 · high): the SPSS reader.
-
-## 31 December 2026, release 0.12.0, step 8a: SPSS system files read in the kernel
-
-**Done.** Step 8 split in three. 8a: the kernel reads a `.sav` or a `.zsav` into a table, in either order of bytes and each packing, with labels, declared missing values as `NA` and kept in `missing_codes`, levels, formats, long names, wide texts, dates, times, spans and periods. A nominal or ordinal variable with a label for every value is a Category (#485, by the recommended option). Every value, label and missing code of six files agrees with `haven`; where the reading departs (periods, weeks, whole numbers, categories) is recorded. A fault of the kernel's table was found by timing and mended: 100,000 columns took 19 seconds to become a table, and now take under a tenth of one. The evening's Arrow fuzz run ended clean after three hours and 26.8 million inputs. The Parquet run on the code of step 7d ended after 34 minutes on a new fault, which is step 7e: a text column cut inside a character is read, and its working copy cannot be read back.
-
-**Green.** The routine: 4,441 tests. The web host's tests and the benchmark digests in the release build. The property of damaged SPSS files at 300 times its cases.
-
-**For the owner.** #485 is yours to change. Question 9 stands, and step 7e would be in the patch too.
-
-**Next.** Step 7e, `[engine]` (model 1 · high): the Parquet reader refuses text that is not UTF-8 value by value. Then 7b is closed by a new run, and 8b puts the SPSS reader behind `import`.
-
-## 31 December 2026, release 0.12.0, step 7e: text in a Parquet file that is not text is refused
-
-**Done.** The fault the Parquet fuzz run found on the code of step 7d. A file whose Parquet schema no longer marks a column as text, while the Arrow schema it carries still says text, was read by the released 0.11.0 without a word: a category had a level of two bytes that are no character, counted in a table and saved again (S1; in the known issues as resolved). The Parquet crate checks such bytes only in a test build. The reader now holds every column the crate gives to its type by Arrow's own full check, and refuses the file as damaged (Z0612). The kept input and forty-eight forms of made files are tests, run in both builds.
-
-**Green.** The routine: 10 parts in 16.2 minutes, 4,444 tests passed, 20 ignored, 509 programs. The tests of this step in a release build as well as a test build, since the Parquet crate differs between the two. The web host's tests (16, 1 and 10 pass), the engine's file 3,560.0 kB as sent, the readers' file 1,908.3 kB (76 per cent of its limit, 4.9 kB more than at step 8a), and nothing asked of the host. The damaged file run through the program built as it is released: refused, Z0612. CI of step 8a (cb7935d4) is green in every job.
-
-**For the owner.** Question 9 stands: the patch 0.11.1 would now carry steps 7a, 7c, 7d and 7e.
-
-**Next.** Step 7b: the Parquet fuzz target is built from this step and run again for an evening, and the next nightly run is read. Then step 8b, `[engine]` (model 1 · high): the SPSS reader behind `import`.
+Step 7a: the three Parquet files and the Arrow file the nightly fuzzing kept are mended; a damaged page head that asked for two gigabytes is refused before any room is made (the released 0.11.0 takes 2.08 gigabytes on a file of 5,992 bytes, today's engine 22 megabytes); 36 planted faults caught. Step 7c: the footer of a Parquet file is walked as the Parquet crate will read it and refused where it claims more than its bytes can be; a file of 496 bytes that took 5.5 seconds is refused at once; 90 planted faults caught. Step 7d: a schema nested more than 64 groups deep is refused (12,000 levels stopped the released engine with a stack overflow); 19 planted faults caught. Step 7e: text in a Parquet file that is not text is refused (Z0612), where the released 0.11.0 read it without a word (S1, in the known issues as resolved). Step 8a: the kernel reads SPSS system files, `.sav` and `.zsav`, and agrees with `haven` on six files; a nominal or ordinal variable with a label for every value is a Category (#485); 100,000 columns become a table in under a tenth of a second where they took 19. Each ended on a green routine. **For the owner:** question 9, a fault confirmed on the released engine: the recommended patch 0.11.1, which would carry 7a, 7c, 7d and 7e, waits for your "Release 0.11.1"; #485 is yours to change.
 
 ## 1 January 2027, release 0.12.0, step 8b: SPSS files in `import`
 
@@ -180,14 +130,26 @@ Step 4b (#299): completion after a dot offers a name bound further down the meth
 
 **Next.** Step 9c, `[engine]` (model 1 · high): both SAS readers behind `import`.
 
-## 1 January 2027, release 0.12.0, step 9c: SAS files read by `import` (unticked until its fuzz run ends)
+## 1 January 2027, release 0.12.0, step 9c: SAS files read by `import`
 
 **Done.** `import` reads a SAS data file, `.sas7bdat`, and a SAS transport file, `.xpt`, by the extension, by `format: "sas"` or by the first bytes, with `encoding:` and `names:`. One note says what was read, and further notes count the special missing values, the dates beyond their type, a part of a day dropped, weeks read as days, the encoding a file names, and the tables of a transport file that holds several. Refusals carry their codes (Z0612, Z0608, Z0605), and packed rows that would unpack past a fifth of the memory budget are refused before one is unpacked (Z0704). `zeff check` knows the columns, the import cache keeps the copy, the help page and three pages of codes say what is read and what is lost, and a fuzz target joins the nightly group. Thirty reference files of both kinds, read through `import`, agree with their descriptions and with `haven` 2.5.5 in 15,897 comparisons, but for the departures named at 9a and 9b. A fault of step 9b was found and mended: a transport file cut inside the record that begins its second table was read with one or two rows too many (`docs/decisions.md`). Reading another table of a file by its name is recorded as #487 and is the new step 9e.
 
 **Green.** The routine: 10 parts in 10.9 minutes beside a fuzz run, 4,569 tests passed, 20 ignored, 517 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,655.5 kB as sent (73 per cent of its limit, 29.6 kB more than at step 8c), the readers' file 1,905.2 kB, nothing asked of the host. Eighty-nine planted faults: all caught after nine new tests. CI of step 9b: green.
 
-**Open.** The fuzz run of three hours on the SAS reader, read at the next entry. 7b: the nightly run of 1 January is still to be read. No file SAS wrote with packed rows, and no catalogue of formats (`.sas7bcat`), is on this machine.
+**Closed at step 9d.** The fuzz run of three hours on the SAS reader ended with nothing found, after 4,121,967 inputs, and CI of the step (cbc518d2) is green in every job, so 9c is ticked. **Open.** 7b: the nightly run of 1 January is still to be read. No file SAS wrote with packed rows, and no catalogue of formats (`.sas7bcat`), is on this machine.
 
 **For the owner.** As at 9b, and #487 is yours to change: the word `table:`, and whether it may also be a number.
 
 **Next.** Step 9d, `[engine]` (model 1 · high): the value labels of a formats catalogue.
+
+## 1 January 2027, release 0.12.0, step 9d: the value labels of a SAS catalogue of formats
+
+**Done.** `import("data/trial.sas7bdat", catalog: "data/formats.sas7bcat")` puts on each variable the value labels of the format it names, read from the catalogue of formats SAS keeps apart; a transport file takes the option too. The values stay codes, a note names the variables that took labels, and a file that is not a catalogue, or not a whole one, is refused (Z0612). The kernel reads a catalogue as R's `haven` does, in either order of bytes and for both sizes of machine. Fifteen catalogues laid out by script are held to what they were built with (1,243 comparisons) and to `haven` 2.5.5 (574 comparisons), but for three named departures. A pair ships for the help page's example, `zeff:sleep.sas7bdat` and `zeff:sleep.sas7bcat`. `zeff check` knows the columns whatever `catalog:` is given, and the import cache keeps a frame under the bytes of both files.
+
+**Green.** The routine: 10 parts in 15.7 minutes, 4,583 tests passed, 20 ignored, 518 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,670.1 kB as sent (73 per cent of its limit, 14.6 kB more than at step 9c), the readers' file 1,905.2 kB, nothing asked of the host. Ninety-one planted faults: all caught, after a first run judged against failing tests was thrown away, and six that a second run let through each got a built catalogue or a test. A fuzz run of an hour with a catalogue beside the data file: 2.1 million inputs, nothing found; a run of three hours is read at the next entry. CI of step 9c: green in every job.
+
+**Open.** No catalogue that SAS wrote is on this machine, and how a format over a range of values is held is not known; the help page says both. 7b: the nightly run of 1 January is still to be read.
+
+**For the owner.** As at 9c. A `.sas7bcat` of your own, above all one with a format over a range, would be a welcome witness.
+
+**Next.** Step 9e, `[engine]` (model 1 · high): `table:` for a SAS transport file of several tables.

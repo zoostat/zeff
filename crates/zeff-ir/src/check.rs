@@ -8586,12 +8586,13 @@ impl Checker<'_> {
         // The arguments by the names of the parameters: the signature is put together from
         // the readers' options, and an option this pass does not know is no literal it can
         // send, so the run reads the file.
-        const KNOWN: [&str; 19] = [
+        const KNOWN: [&str; 20] = [
             "path",
             "format",
             "file",
             "columns",
             "records",
+            "catalog",
             "widths",
             "positions",
             "sheet",
@@ -8785,6 +8786,10 @@ impl Checker<'_> {
             }
         }
         request.records = text("records").ok()?;
+        // The catalogue of formats a SAS file is read with gives value labels, which no
+        // column's name or type rests on: the check asks for the columns without it,
+        // whatever `catalog:` is given, and a catalogue that is not there or not one is the
+        // run's to refuse.
         request.file = text("file").ok()?;
         request.quote = text("quote").ok()?;
         request.decimal = text("decimal").ok()?;

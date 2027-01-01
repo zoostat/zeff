@@ -1,0 +1,1553 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "haven": "2.5.5",
+  "note": "the value labels haven puts on each column of labelled.sas7bdat read with each catalogue; numbers with 17 significant digits"
+ },
+ "files": {
+  "formats.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     },
+     {
+      "missing": ".A",
+      "label": "Refused"
+     },
+     {
+      "missing": ".",
+      "label": "Not asked"
+     },
+     {
+      "missing": "._",
+      "label": "Not applicable"
+     },
+     {
+      "missing": ".Z",
+      "label": "Last of the letters"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "Yes"
+     },
+     {
+      "text": "N",
+      "label": "No"
+     },
+     {
+      "text": "",
+      "label": "No answer"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1.5",
+      "label": "one and a half"
+     },
+     {
+      "number": "-2",
+      "label": "two below nought"
+     },
+     {
+      "number": "0",
+      "label": "nought"
+     },
+     {
+      "number": "100",
+      "label": "a hundred"
+     },
+     {
+      "number": "-0.10000000000000001",
+      "label": "a tenth below nought"
+     },
+     {
+      "number": "1.0000000000000001e+300",
+      "label": "very large"
+     },
+     {
+      "number": "-1e-300",
+      "label": "just below nought"
+     },
+     {
+      "number": "0.10000000000000001",
+      "label": "a tenth"
+     }
+    ]
+   },
+   "WAVE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "7",
+      "label": "the seventh wave"
+     }
+    ]
+   },
+   "CITY": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Köln",
+      "label": "Cologne, Köln on the Rhine"
+     },
+     {
+      "text": "Rom",
+      "label": "Rome"
+     },
+     {
+      "text": "Bonn",
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_1251.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Женщина"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "да"
+     },
+     {
+      "text": "N",
+      "label": "нет"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "WAVE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "CITY": {
+    "class": "character",
+    "labels": []
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_64.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     },
+     {
+      "missing": ".A",
+      "label": "Refused"
+     },
+     {
+      "missing": ".",
+      "label": "Not asked"
+     },
+     {
+      "missing": "._",
+      "label": "Not applicable"
+     },
+     {
+      "missing": ".Z",
+      "label": "Last of the letters"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "Yes"
+     },
+     {
+      "text": "N",
+      "label": "No"
+     },
+     {
+      "text": "",
+      "label": "No answer"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1.5",
+      "label": "one and a half"
+     },
+     {
+      "number": "-2",
+      "label": "two below nought"
+     },
+     {
+      "number": "0",
+      "label": "nought"
+     },
+     {
+      "number": "100",
+      "label": "a hundred"
+     },
+     {
+      "number": "-0.10000000000000001",
+      "label": "a tenth below nought"
+     },
+     {
+      "number": "1.0000000000000001e+300",
+      "label": "very large"
+     },
+     {
+      "number": "-1e-300",
+      "label": "just below nought"
+     },
+     {
+      "number": "0.10000000000000001",
+      "label": "a tenth"
+     }
+    ]
+   },
+   "WAVE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "7",
+      "label": "the seventh wave"
+     }
+    ]
+   },
+   "CITY": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Köln",
+      "label": "Cologne, Köln on the Rhine"
+     },
+     {
+      "text": "Rom",
+      "label": "Rome"
+     },
+     {
+      "text": "Bonn",
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_big.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     },
+     {
+      "missing": ".A",
+      "label": "Refused"
+     },
+     {
+      "missing": ".",
+      "label": "Not asked"
+     },
+     {
+      "missing": "._",
+      "label": "Not applicable"
+     },
+     {
+      "missing": ".Z",
+      "label": "Last of the letters"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "Yes"
+     },
+     {
+      "text": "N",
+      "label": "No"
+     },
+     {
+      "text": "",
+      "label": "No answer"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1.5",
+      "label": "one and a half"
+     },
+     {
+      "number": "-2",
+      "label": "two below nought"
+     },
+     {
+      "number": "0",
+      "label": "nought"
+     },
+     {
+      "number": "100",
+      "label": "a hundred"
+     },
+     {
+      "number": "-0.10000000000000001",
+      "label": "a tenth below nought"
+     },
+     {
+      "number": "1.0000000000000001e+300",
+      "label": "very large"
+     },
+     {
+      "number": "-1e-300",
+      "label": "just below nought"
+     },
+     {
+      "number": "0.10000000000000001",
+      "label": "a tenth"
+     }
+    ]
+   },
+   "WAVE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "7",
+      "label": "the seventh wave"
+     }
+    ]
+   },
+   "CITY": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Köln",
+      "label": "Cologne, Köln on the Rhine"
+     },
+     {
+      "text": "Rom",
+      "label": "Rome"
+     },
+     {
+      "text": "Bonn",
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_big64.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     },
+     {
+      "missing": ".A",
+      "label": "Refused"
+     },
+     {
+      "missing": ".",
+      "label": "Not asked"
+     },
+     {
+      "missing": "._",
+      "label": "Not applicable"
+     },
+     {
+      "missing": ".Z",
+      "label": "Last of the letters"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "Yes"
+     },
+     {
+      "text": "N",
+      "label": "No"
+     },
+     {
+      "text": "",
+      "label": "No answer"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1.5",
+      "label": "one and a half"
+     },
+     {
+      "number": "-2",
+      "label": "two below nought"
+     },
+     {
+      "number": "0",
+      "label": "nought"
+     },
+     {
+      "number": "100",
+      "label": "a hundred"
+     },
+     {
+      "number": "-0.10000000000000001",
+      "label": "a tenth below nought"
+     },
+     {
+      "number": "1.0000000000000001e+300",
+      "label": "very large"
+     },
+     {
+      "number": "-1e-300",
+      "label": "just below nought"
+     },
+     {
+      "number": "0.10000000000000001",
+      "label": "a tenth"
+     }
+    ]
+   },
+   "WAVE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "7",
+      "label": "the seventh wave"
+     }
+    ]
+   },
+   "CITY": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Köln",
+      "label": "Cologne, Köln on the Rhine"
+     },
+     {
+      "text": "Rom",
+      "label": "Rome"
+     },
+     {
+      "text": "Bonn",
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_chain.sas7bcat": {
+   "refused": true
+  },
+  "formats_latin1.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Française âgée"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "oui"
+     },
+     {
+      "text": "N",
+      "label": "non"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "WAVE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "CITY": {
+    "class": "character",
+    "labels": []
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_many.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     },
+     {
+      "missing": ".A",
+      "label": "Refused"
+     },
+     {
+      "missing": ".",
+      "label": "Not asked"
+     },
+     {
+      "missing": "._",
+      "label": "Not applicable"
+     },
+     {
+      "missing": ".Z",
+      "label": "Last of the letters"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "Yes"
+     },
+     {
+      "text": "N",
+      "label": "No"
+     },
+     {
+      "text": "",
+      "label": "No answer"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1.5",
+      "label": "one and a half"
+     },
+     {
+      "number": "-2",
+      "label": "two below nought"
+     },
+     {
+      "number": "0",
+      "label": "nought"
+     },
+     {
+      "number": "100",
+      "label": "a hundred"
+     },
+     {
+      "number": "-0.10000000000000001",
+      "label": "a tenth below nought"
+     },
+     {
+      "number": "1.0000000000000001e+300",
+      "label": "very large"
+     },
+     {
+      "number": "-1e-300",
+      "label": "just below nought"
+     },
+     {
+      "number": "0.10000000000000001",
+      "label": "a tenth"
+     }
+    ]
+   },
+   "WAVE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "7",
+      "label": "the seventh wave"
+     }
+    ]
+   },
+   "CITY": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Köln",
+      "label": "Cologne, Köln on the Rhine"
+     },
+     {
+      "text": "Rom",
+      "label": "Rome"
+     },
+     {
+      "text": "Bonn",
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_many64.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     },
+     {
+      "missing": ".A",
+      "label": "Refused"
+     },
+     {
+      "missing": ".",
+      "label": "Not asked"
+     },
+     {
+      "missing": "._",
+      "label": "Not applicable"
+     },
+     {
+      "missing": ".Z",
+      "label": "Last of the letters"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "Yes"
+     },
+     {
+      "text": "N",
+      "label": "No"
+     },
+     {
+      "text": "",
+      "label": "No answer"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1.5",
+      "label": "one and a half"
+     },
+     {
+      "number": "-2",
+      "label": "two below nought"
+     },
+     {
+      "number": "0",
+      "label": "nought"
+     },
+     {
+      "number": "100",
+      "label": "a hundred"
+     },
+     {
+      "number": "-0.10000000000000001",
+      "label": "a tenth below nought"
+     },
+     {
+      "number": "1.0000000000000001e+300",
+      "label": "very large"
+     },
+     {
+      "number": "-1e-300",
+      "label": "just below nought"
+     },
+     {
+      "number": "0.10000000000000001",
+      "label": "a tenth"
+     }
+    ]
+   },
+   "WAVE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "7",
+      "label": "the seventh wave"
+     }
+    ]
+   },
+   "CITY": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Köln",
+      "label": "Cologne, Köln on the Rhine"
+     },
+     {
+      "text": "Rom",
+      "label": "Rome"
+     },
+     {
+      "text": "Bonn",
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_near.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "character",
+    "labels": []
+   },
+   "SCORE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "WAVE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "CITY": {
+    "class": "character",
+    "labels": []
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_other.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     },
+     {
+      "missing": ".A",
+      "label": "Refused"
+     },
+     {
+      "missing": ".",
+      "label": "Not asked"
+     },
+     {
+      "missing": "._",
+      "label": "Not applicable"
+     },
+     {
+      "missing": ".Z",
+      "label": "Last of the letters"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "Yes"
+     },
+     {
+      "text": "N",
+      "label": "No"
+     },
+     {
+      "text": "",
+      "label": "No answer"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1.5",
+      "label": "one and a half"
+     },
+     {
+      "number": "-2",
+      "label": "two below nought"
+     },
+     {
+      "number": "0",
+      "label": "nought"
+     },
+     {
+      "number": "100",
+      "label": "a hundred"
+     },
+     {
+      "number": "-0.10000000000000001",
+      "label": "a tenth below nought"
+     },
+     {
+      "number": "1.0000000000000001e+300",
+      "label": "very large"
+     },
+     {
+      "number": "-1e-300",
+      "label": "just below nought"
+     },
+     {
+      "number": "0.10000000000000001",
+      "label": "a tenth"
+     }
+    ]
+   },
+   "WAVE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "7",
+      "label": "the seventh wave"
+     }
+    ]
+   },
+   "CITY": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Köln",
+      "label": "Cologne, Köln on the Rhine"
+     },
+     {
+      "text": "Rom",
+      "label": "Rome"
+     },
+     {
+      "text": "Bonn",
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_other64.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     },
+     {
+      "missing": ".A",
+      "label": "Refused"
+     },
+     {
+      "missing": ".",
+      "label": "Not asked"
+     },
+     {
+      "missing": "._",
+      "label": "Not applicable"
+     },
+     {
+      "missing": ".Z",
+      "label": "Last of the letters"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "Yes"
+     },
+     {
+      "text": "N",
+      "label": "No"
+     },
+     {
+      "text": "",
+      "label": "No answer"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1.5",
+      "label": "one and a half"
+     },
+     {
+      "number": "-2",
+      "label": "two below nought"
+     },
+     {
+      "number": "0",
+      "label": "nought"
+     },
+     {
+      "number": "100",
+      "label": "a hundred"
+     },
+     {
+      "number": "-0.10000000000000001",
+      "label": "a tenth below nought"
+     },
+     {
+      "number": "1.0000000000000001e+300",
+      "label": "very large"
+     },
+     {
+      "number": "-1e-300",
+      "label": "just below nought"
+     },
+     {
+      "number": "0.10000000000000001",
+      "label": "a tenth"
+     }
+    ]
+   },
+   "WAVE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "7",
+      "label": "the seventh wave"
+     }
+    ]
+   },
+   "CITY": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Köln",
+      "label": "Cologne, Köln on the Rhine"
+     },
+     {
+      "text": "Rom",
+      "label": "Rome"
+     },
+     {
+      "text": "Bonn",
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_pieces.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     },
+     {
+      "missing": ".A",
+      "label": "Refused"
+     },
+     {
+      "missing": ".",
+      "label": "Not asked"
+     },
+     {
+      "missing": "._",
+      "label": "Not applicable"
+     },
+     {
+      "missing": ".Z",
+      "label": "Last of the letters"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "Yes"
+     },
+     {
+      "text": "N",
+      "label": "No"
+     },
+     {
+      "text": "",
+      "label": "No answer"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1.5",
+      "label": "one and a half"
+     },
+     {
+      "number": "-2",
+      "label": "two below nought"
+     },
+     {
+      "number": "0",
+      "label": "nought"
+     },
+     {
+      "number": "100",
+      "label": "a hundred"
+     },
+     {
+      "number": "-0.10000000000000001",
+      "label": "a tenth below nought"
+     },
+     {
+      "number": "1.0000000000000001e+300",
+      "label": "very large"
+     },
+     {
+      "number": "-1e-300",
+      "label": "just below nought"
+     },
+     {
+      "number": "0.10000000000000001",
+      "label": "a tenth"
+     }
+    ]
+   },
+   "WAVE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "7",
+      "label": "the seventh wave"
+     }
+    ]
+   },
+   "CITY": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Köln",
+      "label": "Cologne, Köln on the Rhine"
+     },
+     {
+      "text": "Rom",
+      "label": "Rome"
+     },
+     {
+      "text": "Bonn",
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_pieces64.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Female"
+     },
+     {
+      "missing": ".A",
+      "label": "Refused"
+     },
+     {
+      "missing": ".",
+      "label": "Not asked"
+     },
+     {
+      "missing": "._",
+      "label": "Not applicable"
+     },
+     {
+      "missing": ".Z",
+      "label": "Last of the letters"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "Yes"
+     },
+     {
+      "text": "N",
+      "label": "No"
+     },
+     {
+      "text": "",
+      "label": "No answer"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1.5",
+      "label": "one and a half"
+     },
+     {
+      "number": "-2",
+      "label": "two below nought"
+     },
+     {
+      "number": "0",
+      "label": "nought"
+     },
+     {
+      "number": "100",
+      "label": "a hundred"
+     },
+     {
+      "number": "-0.10000000000000001",
+      "label": "a tenth below nought"
+     },
+     {
+      "number": "1.0000000000000001e+300",
+      "label": "very large"
+     },
+     {
+      "number": "-1e-300",
+      "label": "just below nought"
+     },
+     {
+      "number": "0.10000000000000001",
+      "label": "a tenth"
+     }
+    ]
+   },
+   "WAVE": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "7",
+      "label": "the seventh wave"
+     }
+    ]
+   },
+   "CITY": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Köln",
+      "label": "Cologne, Köln on the Rhine"
+     },
+     {
+      "text": "Rom",
+      "label": "Rome"
+     },
+     {
+      "text": "Bonn",
+      "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  },
+  "formats_utf8.sas7bcat": {
+   "ID": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEX": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "number": "1",
+      "label": "Male"
+     },
+     {
+      "number": "2",
+      "label": "Žena — été"
+     }
+    ]
+   },
+   "ANSWER": {
+    "class": "haven_labelled",
+    "labels": [
+     {
+      "text": "Y",
+      "label": "да"
+     },
+     {
+      "text": "N",
+      "label": "нет"
+     }
+    ]
+   },
+   "SCORE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "WAVE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "CITY": {
+    "class": "character",
+    "labels": []
+   },
+   "BARE": {
+    "class": "numeric",
+    "labels": []
+   },
+   "OTHER": {
+    "class": "numeric",
+    "labels": []
+   },
+   "SEEN": {
+    "class": "Date",
+    "labels": []
+   },
+   "LOWER": {
+    "class": "numeric",
+    "labels": []
+   }
+  }
+ }
+}

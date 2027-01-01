@@ -180,8 +180,14 @@ fn the_reader_knows_its_files_by_their_first_bytes_and_by_their_names() {
     assert_eq!(SasFile.sniff(Some("sas7bdat"), workbook), Sniff::No);
     let spss = bytes("sav/built_codes.sav");
     assert_eq!(SasFile.sniff(Some("xpt"), &spss), Sniff::No);
-    // The reader's own options: none, and two of the cleaning options.
-    assert!(SasFile.options().is_empty());
+    // The reader's own option, the catalogue of formats (step 9d), and two of the
+    // cleaning options.
+    let own: Vec<(&str, &str)> = SasFile
+        .options()
+        .iter()
+        .map(|option| (option.name, option.ty))
+        .collect();
+    assert_eq!(own, [("catalog", "Str")]);
     assert_eq!(SasFile.cleaning(), ["encoding", "names"]);
     assert_eq!(SasFile.format().name, "sas7bdat");
 }

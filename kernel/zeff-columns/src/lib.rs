@@ -28,6 +28,7 @@ pub mod parquet;
 pub mod parquet_write;
 pub mod por_read;
 pub mod readers;
+pub mod sas_catalog;
 pub mod sas_read;
 pub mod sav_read;
 mod table;

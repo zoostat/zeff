@@ -6,7 +6,11 @@
 //! columns that point past a row, and labels longer than their list says. The first byte
 //! chooses what the reader is given besides the file: snake names, an encoding in place of
 //! the one the file names, and a limit on what packed rows may unpack to. The rest is the
-//! file. What every target of a reader holds besides is in `shared/reading.rs`.
+//! file. With one more bit of the first byte the rest is a catalogue of formats instead
+//! (step 9d), which a data file that names formats is read with: an index that points past
+//! the file, pieces of a format that go round in a ring, counts of values beyond the room
+//! they have, labels that run on past their format. What every target of a reader holds
+//! besides is in `shared/reading.rs`.
 #![no_main]
 
 #[path = "shared/reading.rs"]
@@ -14,7 +18,12 @@ mod reading;
 
 use libfuzzer_sys::fuzz_target;
 use zeff_data::csv::NameRule;
-use zeff_data::reader::ReadOptions;
+use zeff_data::reader::{CatalogFile, ReadOptions};
+use zeff_diagnostics::Span;
+
+/// The data file a catalogue is read with: its columns name formats of numbers and of
+/// text, one of them in small letters and one no catalogue holds.
+const LABELLED: &[u8] = include_bytes!("../../tests/reference/sascat/labelled.sas7bdat");
 
 fuzz_target!(|data: &[u8]| {
     let [how, file @ ..] = data else {
@@ -32,6 +41,20 @@ fuzz_target!(|data: &[u8]| {
     };
     if how & 8 != 0 {
         options.unpack_limit = Some(1 << 16);
+    }
+    if how & 16 != 0 {
+        options.sas.catalog = Some(CatalogFile {
+            path: "data/formats.sas7bcat".to_owned(),
+            bytes: file.to_vec(),
+            span: Span::new(0, 0),
+        });
+        reading::ask(
+            reading::reader("sas7bdat"),
+            "data/file.sas7bdat",
+            LABELLED,
+            &options,
+        );
+        return;
     }
     reading::ask(
         reading::reader("sas7bdat"),

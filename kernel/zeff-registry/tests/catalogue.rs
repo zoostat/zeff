@@ -198,6 +198,7 @@ fn the_parameters_of_a_usage() {
             "sheet",
             "range",
             "records",
+            "catalog",
             "table",
             "object",
             "columns",
