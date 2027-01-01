@@ -1,0 +1,10 @@
+---
+source: crates/zeff-engine/tests/file_functions.rs
+expression: "format!(\"{}\\n\\n{}\", notes.join(\"\\n\"), differences.join(\"\\n\"))"
+---
+`scripts/main.zeff` removed `output/by_hand.csv`, and it was there before its run began. `zeff verify` runs the script where nothing is left of an earlier run: a script that first asks whether it is there verifies as it stands, and a script that fails without it is said to differ
+
+How the run ended: at its end (exit code 0), then stopped at line 1 (Z0715) (exit code 1).
+The statement at line 1 failed in the new run alone.
+The statement at line 2 ran in the author's run alone.
+The new run alone said error[Z0715] at line 1: no file or folder `output/by_hand.csv` in the project

@@ -249,6 +249,9 @@ pub struct Output {
     pub written_by: std::collections::BTreeMap<String, (String, String)>,
     pub read_own: std::collections::BTreeSet<String>,
     pub roots_changed: Vec<String>,
+    /// For the run's record: each change a script made to the files and folders of the
+    /// project, in the order made (open decision #393, point 3).
+    pub changes: Vec<crate::run::FileChanged>,
     /// The messages of the check that were shown before the run began.
     pub checked: Vec<Said>,
     /// When the run began and how long it took, as each statement's are kept.

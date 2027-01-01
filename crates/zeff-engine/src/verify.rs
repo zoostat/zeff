@@ -21,9 +21,10 @@
 use crate::data_manifest;
 use crate::fs::FileSystem;
 use crate::project::{MANIFEST, Machine, OpenError, Project, script_files};
+use crate::registry::{Bodies, ZeffBodies};
 use crate::replication::{self, ROOTS, Recorded};
 use crate::result_schema::json::Json;
-use crate::run::{Replaying, RunOptions, run_script_with};
+use crate::run::{Replaying, RunOptions, run_script_in};
 use crate::run_record::{self, Build, Record};
 use crate::runs_diff::{Difference, Sides, differences_of};
 use crate::runs_read::{self, Kept};
@@ -422,6 +423,26 @@ fn external_steps(record: &Record) -> usize {
 
 /// Verify the package `asked` names; or why it cannot be verified at all.
 pub fn verify(fs: &dyn FileSystem, asked: &Asked<'_>) -> Result<Report, Vec<String>> {
+    let registry = crate::registry::registry()
+        .map_err(|_| vec!["the engine's own functions could not be read".to_string()])?;
+    verify_with(
+        fs,
+        asked,
+        registry,
+        crate::registry::bodies(),
+        crate::registry::zeff_bodies(),
+    )
+}
+
+/// [`verify`] with the functions the scripts may call given, which a test gives with its
+/// own among them.
+pub fn verify_with(
+    fs: &dyn FileSystem,
+    asked: &Asked<'_>,
+    registry: &zeff_registry::Registry,
+    bodies: &Bodies,
+    zeff: &ZeffBodies,
+) -> Result<Report, Vec<String>> {
     let shown = asked.shown;
     let project_folder = asked.work.join(PROJECT);
     let roots_folder = asked.work.join(DATA_ROOTS);
@@ -557,8 +578,6 @@ pub fn verify(fs: &dyn FileSystem, asked: &Asked<'_>) -> Result<Report, Vec<Stri
                 .join(", ")
         ))
     })?;
-    let registry = crate::registry::registry()
-        .map_err(|_| one("the engine's own functions could not be read".to_string()))?;
     let mut report = Report {
         verdict: Verdict::Identical,
         pinned,
@@ -646,7 +665,9 @@ pub fn verify(fs: &dyn FileSystem, asked: &Asked<'_>) -> Result<Report, Vec<Stri
                     }),
                     ..RunOptions::default()
                 };
-                let outcome = run_script_with(fs, &project, script, &text, &options);
+                let outcome = run_script_in(
+                    fs, &project, script, &text, &options, registry, bodies, zeff,
+                );
                 let (mut new, _) = Record::with_facts(
                     fs,
                     &project,

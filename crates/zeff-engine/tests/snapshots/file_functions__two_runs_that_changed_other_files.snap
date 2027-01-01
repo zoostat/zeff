@@ -1,0 +1,29 @@
+---
+source: crates/zeff-engine/tests/file_functions.rs
+expression: "differing(&fs, &first.id, &second.id)"
+---
+run 2026-11-22T14-03-22 against run 2026-11-22T14-04-22, both of scripts/main.zeff
+
+12 differences
+
+script
+  The script's text changed: blake3:11376bcfdbf7, then blake3:519e1ad1b044.
+
+read
+  data/wages.csv changed between the runs: 22 B (blake3:c7db1fe1091c), then 22 B (blake3:ba93b5036f03).
+  output/a.csv was read by the second run alone.
+
+wrote
+  output/a.csv was written by the first run alone.
+  output/b.csv was written by the second run alone.
+
+changed
+  data/wages.csv was copied to output/a.csv with other bytes: blake3:c7db1fe1091c, then blake3:ba93b5036f03.
+  output/tables/ was made by the first run alone.
+  data/wages.csv was copied to output/c.csv with other bytes: blake3:c7db1fe1091c, then blake3:ba93b5036f03.
+  output/c.csv was removed with other bytes: blake3:c7db1fe1091c, then blake3:ba93b5036f03.
+  output/a.csv was moved to output/b.csv by the second run alone.
+
+statements
+  The result of the statement at line 2 differs: Str (blake3:2a757645e422), then Str (blake3:9617eb34cc4c).
+  What the statement at line 2 printed differs: blake3:d6d11b2a05e5, then blake3:0cc54f112f35.

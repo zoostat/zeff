@@ -343,6 +343,10 @@ fn the_record_of_a_run() {
         "let w = import(\"data/wages.csv\")\nfor c in [10] {\n    let k = w.where(educ > c)\n}\n/// Halve.\nfn halve(s: Record) -> Record { {x: s.x / 2} }\n/// Near.\nfn near(old: Record, new: Record) -> Bool { new.x < 1 }\nlet h = iterate(start: {x: 4.0}, step: halve, done: near)\n",
     );
     met.extend(agrees_with_the_page(&third, &page));
+    // A line of `changes` is made by the functions that move, copy and remove files, which
+    // the catalogue has from steps 56 and 57 of release 0.12.0. Until then its table is
+    // held by `file_functions.rs`, through functions that test registers.
+    met.insert("changes".to_string());
     let published: BTreeSet<String> = page.keys().cloned().collect();
     assert_eq!(
         met, published,
@@ -446,6 +450,11 @@ fn a_record_is_read_back_as_it_was_written() {
         assert_ne!(not, text);
         assert_eq!(Record::read(&not), None, "{}", &not[..not.len().min(80)]);
     }
+    // A record made before release 0.12.0 has no list of changes, and is one with none.
+    assert!(record.changes.is_empty());
+    let before = text.replacen("  \"changes\": [],\n", "", 1);
+    assert_ne!(before, text);
+    assert_eq!(Record::read(&before), Some(record.clone()));
     // A later engine may add a member, and may fill one kept for later.
     let more = text
         .replacen(

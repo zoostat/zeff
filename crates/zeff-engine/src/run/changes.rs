@@ -481,6 +481,7 @@ impl ProjectFiles<'_> {
         to: Option<String>,
         before: Option<String>,
         after: Option<String>,
+        earlier: bool,
     ) {
         self.seen.borrow_mut().changes.push(FileChanged {
             what,
@@ -488,7 +489,13 @@ impl ProjectFiles<'_> {
             to,
             before,
             after,
+            earlier,
         });
+    }
+
+    /// Whether this run wrote the file `name`, so that it is the run's own to take away.
+    fn own_file(&self, name: &str) -> bool {
+        self.seen.borrow().written.iter().any(|own| own == name)
     }
 
     /// [`Files::change`] for a script of this project.
@@ -524,6 +531,10 @@ impl ProjectFiles<'_> {
             None => self.changed_at(doing, written, script)?,
         };
         if self.fs.is_dir(&path) {
+            // The line is kept all the same, so that the record of a second run holds what
+            // the record of the first holds.
+            let earlier = !self.seen.borrow().folders_made.contains(&name);
+            self.keep_change("make_folder", format!("{name}/"), None, None, None, earlier);
             return Ok(());
         }
         if self.fs.is_file(&path) {
@@ -573,7 +584,18 @@ impl ProjectFiles<'_> {
                 )
             })?;
         }
-        self.keep_change("make_folder", format!("{name}/"), None, None, None);
+        {
+            let mut seen = self.seen.borrow_mut();
+            let mut made = name.as_str();
+            for _ in &missing {
+                if made.is_empty() {
+                    break;
+                }
+                seen.folders_made.insert(made.to_string());
+                made = made.rsplit_once('/').map_or("", |(above, _)| above);
+            }
+        }
+        self.keep_change("make_folder", format!("{name}/"), None, None, None, false);
         Ok(())
     }
 
@@ -595,8 +617,9 @@ impl ProjectFiles<'_> {
                     script,
                 )
             })?;
+            let earlier = !self.own_file(&name);
             self.gone(&name);
-            self.keep_change("remove", name, None, before, None);
+            self.keep_change("remove", name, None, before, None, earlier);
             return Ok(());
         }
         if !self.fs.is_dir(&path) {
@@ -659,10 +682,14 @@ impl ProjectFiles<'_> {
             )
         })?;
         for (child_name, before) in removed {
+            let earlier = !self.own_file(&child_name);
             self.gone(&child_name);
-            self.keep_change("remove", child_name, None, before, None);
+            self.keep_change("remove", child_name, None, before, None, earlier);
         }
-        self.keep_change("remove", format!("{name}/"), None, None, None);
+        // A folder is there again only when this run makes it again, so a folder taken away
+        // is not struck from the run's own.
+        let earlier = !self.seen.borrow().folders_made.contains(&name);
+        self.keep_change("remove", format!("{name}/"), None, None, None, earlier);
         Ok(())
     }
 
@@ -802,6 +829,10 @@ impl ProjectFiles<'_> {
                         script,
                     )
                 })?;
+                self.seen
+                    .borrow_mut()
+                    .folders_made
+                    .insert("output".to_string());
             } else {
                 let above_shown = to_shown.rsplit_once('/').map_or("", |(folder, _)| folder);
                 if self.fs.is_file(above) {
@@ -829,6 +860,9 @@ impl ProjectFiles<'_> {
                 self.keep_input(doing, &from_name, from_shown, from.span, script)?;
             }
             let bytes = self.read(from_shown, from.span, script)?;
+            // A file of an earlier run's, or of a hand's, is replaced: a run from nothing
+            // finds none.
+            let earlier = before.is_some() && !self.own_file(&to_name);
             self.write(to_shown, &bytes, to.span, script)?;
             if let (true, Some(path)) = (moving, &from_path) {
                 self.fs.remove_file(path).map_err(|e| {
@@ -844,7 +878,7 @@ impl ProjectFiles<'_> {
                 self.gone(&from_name);
             }
             let after = Some(zeff_hash::hash_hex(&bytes));
-            self.keep_change(what, from_name, Some(to_name), before, after);
+            self.keep_change(what, from_name, Some(to_name), before, after, earlier);
             return Ok(());
         }
         // A folder: every file it holds is checked before anything is made.
@@ -884,12 +918,14 @@ impl ProjectFiles<'_> {
             )
         };
         self.fs.ensure_dir(&to_path).map_err(could_not)?;
+        self.seen.borrow_mut().folders_made.insert(to_name.clone());
         self.keep_change(
             what,
             as_folder(&from_name),
             Some(as_folder(&to_name)),
             None,
             None,
+            false,
         );
         let mut moved = Vec::new();
         for inside_it in &held {
@@ -898,6 +934,10 @@ impl ProjectFiles<'_> {
                 self.fs
                     .ensure_dir(&to_path.join(&inside_it.rest))
                     .map_err(could_not)?;
+                self.seen
+                    .borrow_mut()
+                    .folders_made
+                    .insert(inside(&to_name, &inside_it.rest));
                 continue;
             }
             let child_from = inside(from_shown, &inside_it.rest);
@@ -910,6 +950,7 @@ impl ProjectFiles<'_> {
                 Some(inside(&to_name, &inside_it.rest)),
                 None,
                 Some(zeff_hash::hash_hex(&bytes)),
+                false,
             );
             moved.push(child_name);
         }

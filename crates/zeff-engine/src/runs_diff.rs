@@ -3,8 +3,9 @@
 //!
 //! The comparison reads the two records alone. It says, one sentence to a difference, how
 //! the runs ended, which engine ran them, which script and which text of it, the options,
-//! the seeds and readings of the clock, each file read and written, each statement's result
-//! and what it printed, and the messages one run gave and the other did not. Under
+//! the seeds and readings of the clock, each file read and written, each change made to a
+//! file or a folder, each statement's result and what it printed, and the messages one run
+//! gave and the other did not. Under
 //! `--format json` each difference carries both values.
 //!
 //! A record keeps the hash of each result, not the result, and what an earlier run printed
@@ -19,7 +20,7 @@
 
 use crate::budget::size_text;
 use crate::result_schema::json::Json;
-use crate::run_record::{Message, Record, StatementRecord};
+use crate::run_record::{FileChange, Message, Record, StatementRecord, from_nothing};
 use crate::runs_read::{Kept, Run, ended, engine_text, message_text, result_text, short_hash};
 
 /// One difference between two runs: the part of the record it is in, the sentence that
@@ -624,6 +625,73 @@ pub fn differences_of(first: &Record, second: &Record, sides: Sides) -> Vec<Diff
         }
     }
 
+    // The changes each run made to its files and folders, as a run from nothing would make
+    // them: what one run cleared away of an earlier run's is no difference between the two.
+    // The changes of one kind to one path are paired in the order made.
+    let (ours, theirs) = (from_nothing(&first.changes), from_nothing(&second.changes));
+    let same_place =
+        |a: &FileChange, b: &FileChange| a.what == b.what && a.path == b.path && a.to == b.to;
+    let mut theirs_left: Vec<Option<&FileChange>> = theirs.iter().map(Some).collect();
+    let mut pairs: Vec<(Option<&FileChange>, Option<&FileChange>)> = Vec::new();
+    for change in &ours {
+        let at = theirs_left
+            .iter()
+            .position(|other| other.is_some_and(|other| same_place(change, other)));
+        pairs.push((Some(change), at.and_then(|at| theirs_left[at].take())));
+    }
+    pairs.extend(theirs_left.into_iter().flatten().map(|b| (None, Some(b))));
+    for (a, b) in pairs {
+        let Some(change) = a.or(b) else {
+            continue;
+        };
+        let to = change.to.as_deref().unwrap_or("");
+        let done = match change.what.as_str() {
+            "move" => format!("{} was moved to {to}", change.path),
+            "copy" => format!("{} was copied to {to}", change.path),
+            "remove" => format!("{} was removed", change.path),
+            "make_folder" => format!("{} was made", change.path),
+            other => format!("{} was changed ({other})", change.path),
+        };
+        let hash =
+            |hash: &Option<String>| hash.as_deref().map_or("no file".to_string(), short_hash);
+        let sentence = match (a, b) {
+            (Some(x), Some(y)) if x.before == y.before && x.after == y.after => continue,
+            (Some(x), Some(y)) if x.after != y.after => format!(
+                "{done} with other bytes: {}.",
+                then(&hash(&x.after), &hash(&y.after))
+            ),
+            (Some(x), Some(y)) if change.what == "remove" => format!(
+                "{done} with other bytes: {}.",
+                then(&hash(&x.before), &hash(&y.before))
+            ),
+            (Some(x), Some(y)) => format!(
+                "{done} in place of another file: {}.",
+                then(&hash(&x.before), &hash(&y.before))
+            ),
+            (Some(_), None) => format!("{done} by the {} run alone.", sides.first),
+            (None, _) => format!("{done} by the {} run alone.", sides.second),
+        };
+        let json = |change: Option<&FileChange>| {
+            change.map_or(Json::Null, |change| {
+                Json::object(vec![
+                    ("before", Json::optional_text(change.before.as_deref())),
+                    ("after", Json::optional_text(change.after.as_deref())),
+                ])
+            })
+        };
+        found.push(Difference::new(
+            "changed",
+            sentence,
+            vec![
+                ("what", Json::text(&change.what)),
+                ("path", Json::text(&change.path)),
+                ("to", Json::optional_text(change.to.as_deref())),
+                ("first", json(a)),
+                ("second", json(b)),
+            ],
+        ));
+    }
+
     // The statements, paired.
     for (a, b) in paired(&first.statements, &second.statements) {
         let label = statement_label(a, b);
@@ -793,7 +861,7 @@ fn record(run: &Run) -> &Record {
 }
 
 /// The parts in the order they are said, each with the word that heads it.
-const PARTS: [(&str, &str); 10] = [
+const PARTS: [(&str, &str); 11] = [
     ("ended", "ended"),
     ("engine", "engine"),
     ("script", "script"),
@@ -802,6 +870,7 @@ const PARTS: [(&str, &str); 10] = [
     ("clock", "clock"),
     ("read", "read"),
     ("wrote", "wrote"),
+    ("changed", "changed"),
     ("statement", "statements"),
     ("message", "messages"),
 ];

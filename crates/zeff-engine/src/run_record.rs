@@ -153,6 +153,45 @@ pub struct FileWritten {
     pub bytes: u64,
 }
 
+/// One change a script made to a file or a folder of the project (open decision #393, point
+/// 3). A folder's path ends with `/`, and a folder has no hash.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileChange {
+    /// `move`, `copy`, `remove` or `make_folder`.
+    pub what: String,
+    /// The file or folder moved, copied, removed or made.
+    pub path: String,
+    /// Where a move or a copy put it.
+    pub to: Option<String>,
+    /// The hash of the file the change took away: the file removed, or the file a move or a
+    /// copy replaced.
+    pub before: Option<String>,
+    /// The hash of the file a move or a copy put at `to`.
+    pub after: Option<String>,
+    /// Whether what the change took away or met was there before the run and was not of its
+    /// making, so that a run from nothing does not meet it.
+    pub earlier: bool,
+}
+
+/// The changes as a run from nothing would make them, which is how two runs are compared:
+/// a removal of what was there before the run is left out, since such a run finds nothing
+/// to remove, and a file replaced or a folder met that was there before the run is as one
+/// that was not there.
+pub fn from_nothing(changes: &[FileChange]) -> Vec<FileChange> {
+    changes
+        .iter()
+        .filter(|change| !(change.earlier && change.what == "remove"))
+        .map(|change| {
+            let mut plain = change.clone();
+            if plain.earlier {
+                plain.before = None;
+                plain.earlier = false;
+            }
+            plain
+        })
+        .collect()
+}
+
 /// One statement of the script.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StatementRecord {
@@ -288,6 +327,9 @@ pub struct Record {
     pub silenced: Vec<Silenced>,
     pub read: Vec<FileRead>,
     pub wrote: Vec<FileWritten>,
+    /// Each change the script made to the files and folders of the project, in the order
+    /// made. Empty in a record made before release 0.12.0.
+    pub changes: Vec<FileChange>,
     /// Every distinct call of a built-in function in the script and in the project's
     /// functions, for `zeff audit`.
     pub calls: Vec<CallMade>,
@@ -577,6 +619,18 @@ impl Record {
                 .collect(),
             read,
             wrote,
+            changes: output
+                .changes
+                .iter()
+                .map(|change| FileChange {
+                    what: change.what.to_string(),
+                    path: change.path.clone(),
+                    to: change.to.clone(),
+                    before: change.before.as_deref().map(named),
+                    after: change.after.as_deref().map(named),
+                    earlier: change.earlier,
+                })
+                .collect(),
             calls: crate::runs::calls_of(program, script, registry),
             cites: crate::bibliography::cites_of(program, script, registry),
             statements,
@@ -757,6 +811,24 @@ impl Record {
                                 ("path", Json::text(&file.path)),
                                 ("hash", Json::text(&file.hash)),
                                 ("bytes", optional_count(Some(file.bytes))),
+                            ])
+                        })
+                        .collect(),
+                ),
+            ),
+            (
+                "changes",
+                Json::Array(
+                    self.changes
+                        .iter()
+                        .map(|change| {
+                            Json::object(vec![
+                                ("what", Json::text(&change.what)),
+                                ("path", Json::text(&change.path)),
+                                ("to", Json::optional_text(change.to.as_deref())),
+                                ("before", Json::optional_text(change.before.as_deref())),
+                                ("after", Json::optional_text(change.after.as_deref())),
+                                ("earlier", Json::Bool(change.earlier)),
                             ])
                         })
                         .collect(),
@@ -955,6 +1027,20 @@ impl Record {
                     bytes: optional_count_at(file, "bytes")??,
                 })
             })?,
+            // Not in a record made before release 0.12.0, step 13b.
+            changes: match json.get("changes") {
+                Some(_) => list_at(&json, "changes", |change| {
+                    Some(FileChange {
+                        what: text_at(change, "what")?,
+                        path: text_at(change, "path")?,
+                        to: optional_text_at(change, "to")?,
+                        before: optional_text_at(change, "before")?,
+                        after: optional_text_at(change, "after")?,
+                        earlier: change.get("earlier")?.as_bool()?,
+                    })
+                })?,
+                None => Vec::new(),
+            },
             calls: list_at(&json, "calls", call_read)?,
             // Not in a record made before release 0.11.0, step 35.
             cites: match json.get("cites") {

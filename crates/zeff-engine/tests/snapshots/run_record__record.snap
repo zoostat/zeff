@@ -172,6 +172,7 @@ expression: text
       "bytes": 113
     }
   ],
+  "changes": [],
   "calls": [
     {
       "function": "assert",

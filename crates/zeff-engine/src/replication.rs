@@ -499,6 +499,32 @@ pub fn package(
             ));
         }
     }
+    // What a run removed that was there before it began: `zeff verify` runs each script
+    // where no such file is.
+    for kept in &recorded {
+        let cleared: Vec<&str> = kept
+            .record
+            .changes
+            .iter()
+            .filter(|change| change.what == "remove" && change.earlier)
+            .map(|change| change.path.as_str())
+            .collect();
+        if let Some(first) = cleared.first() {
+            let (more, they, are, them) = match cleared.len() - 1 {
+                0 => (String::new(), "it was", "it is", "it"),
+                n => (
+                    format!(" and {} more", zeff_diagnostics::count(n as u64)),
+                    "they were",
+                    "they are",
+                    "them",
+                ),
+            };
+            notes.push(format!(
+                "`{}` removed `{first}`{more}, and {they} there before its run began. `zeff verify` runs the script where nothing is left of an earlier run: a script that first asks whether {are} there verifies as it stands, and a script that fails without {them} is said to differ",
+                kept.script
+            ));
+        }
+    }
     // The files read: those no run wrote are the data, and those another script wrote say
     // which script runs first.
     let mut inputs: Vec<Input> = Vec::new();
@@ -536,9 +562,20 @@ pub fn package(
                         continue;
                     }
                     Err(_) => {
-                        errors.push(format!(
-                            "`{path}`, which the run `{run}` of `{script}` read, is no longer there. Put it back, or run the script again, then export"
-                        ));
+                        // The run's own record may say where the file went.
+                        let moved = record
+                            .changes
+                            .iter()
+                            .find(|change| change.what == "move" && change.path == *path)
+                            .and_then(|change| change.to.as_deref());
+                        errors.push(match moved {
+                            Some(to) => format!(
+                                "`{path}`, which the run `{run}` of `{script}` read, is no longer there: the run itself moved it to `{to}`. A script that moves a file it was given cannot be run again from nothing. Put the file back and have the script copy it, run the script again, then export"
+                            ),
+                            None => format!(
+                                "`{path}`, which the run `{run}` of `{script}` read, is no longer there. Put it back, or run the script again, then export"
+                            ),
+                        });
                         continue;
                     }
                 }
@@ -790,13 +827,21 @@ fn first_page(project: &Project, package: &Package) -> String {
             .filter(|message| message.severity == "warning")
             .count();
         page.push_str(&format!(
-            "{}. `{}`, run by its author {began} (run `{}`). {ending}. The script has {}, and the run read {}, wrote {} and gave {}.",
+            "{}. `{}`, run by its author {began} (run `{}`). {ending}. The script has {}, and the run read {}, wrote {}{} and gave {}.",
             at + 1,
             kept.script,
             kept.run,
             counted(record.statements.len(), "statement", "statements"),
             counted(record.read.len(), "file", "files"),
             counted(record.wrote.len(), "file", "files"),
+            // Said only of a script that moves, copies or removes files or makes folders.
+            match record.changes.len() {
+                0 => String::new(),
+                n => format!(
+                    ", made {} to its files and folders",
+                    counted(n, "change", "changes")
+                ),
+            },
             counted(warnings, "warning", "warnings"),
         ));
         for (writer, file) in &kept.after {

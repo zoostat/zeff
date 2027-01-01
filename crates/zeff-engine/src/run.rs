@@ -135,6 +135,8 @@ pub struct FilesSeen {
     /// Each change a script made to the files of the project, in the order made (open
     /// decision #393, point 3).
     pub changes: Vec<FileChanged>,
+    /// The folders this run made, as the project knows them, with no `/` at the end.
+    pub folders_made: std::collections::BTreeSet<String>,
 }
 
 /// One change a script made to a file or a folder of the project (open decision #393, point
@@ -153,6 +155,10 @@ pub struct FileChanged {
     pub before: Option<String>,
     /// The hash of the file that is there after: at `to`, the file moved or copied.
     pub after: Option<String>,
+    /// Whether what the change took away or met was there before the run and was not of its
+    /// making: the file removed, the file replaced, the folder removed, or a folder asked
+    /// for that was there already. A run from nothing does not meet it.
+    pub earlier: bool,
 }
 
 impl FilesSeen {
@@ -845,6 +851,10 @@ impl Files for ProjectFiles<'_> {
                 self.fs
                     .ensure_dir(folder)
                     .map_err(|e| unwritable(format!("`output/` could not be created ({e})")))?;
+                self.seen
+                    .borrow_mut()
+                    .folders_made
+                    .insert("output".to_string());
             } else {
                 let name = written.rsplit_once('/').map_or("", |(f, _)| f);
                 return Err(unwritable(format!(
@@ -1530,6 +1540,7 @@ fn run_controlled(
         output.roots_read = std::mem::take(&mut seen.roots_read);
         output.written_by = std::mem::take(&mut seen.written_by);
         output.read_own = std::mem::take(&mut seen.read_own);
+        output.changes = std::mem::take(&mut seen.changes);
         for changed in std::mem::take(&mut seen.roots_changed) {
             if !output.roots_changed.contains(&changed) {
                 output.roots_changed.push(changed);

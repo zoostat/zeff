@@ -234,7 +234,7 @@ fn answers(fs: &dyn FileSystem, base: &Path, asks: &[Ask]) -> String {
         out.push_str("changes kept:\n");
         for change in &seen.changes {
             out.push_str(&format!(
-                "  {} {}{}  before {}  after {}\n",
+                "  {} {}{}  before {}  after {}{}\n",
                 change.what,
                 change.path,
                 change
@@ -242,7 +242,12 @@ fn answers(fs: &dyn FileSystem, base: &Path, asks: &[Ask]) -> String {
                     .as_ref()
                     .map_or_else(String::new, |to| format!(" -> {to}")),
                 short(change.before.as_ref()),
-                short(change.after.as_ref())
+                short(change.after.as_ref()),
+                if change.earlier {
+                    "  there before the run"
+                } else {
+                    ""
+                }
             ));
         }
         out.push_str(&format!(
@@ -528,6 +533,23 @@ fn cases() -> Vec<(&'static str, Vec<Ask>)> {
         ),
         ("a folder", vec![Copy("data/raw", "output/raw", false)]),
         (
+            "a folder of the run's own is removed",
+            vec![
+                Copy("data/raw", "output/raw", false),
+                Make("output/raw/deep"),
+                Remove("output/raw", true),
+            ],
+        ),
+        (
+            "a file of the run's own is replaced and removed",
+            vec![
+                Copy("data/wages.csv", "output/own.csv", false),
+                Copy("data/apple.csv", "output/own.csv", true),
+                Move("output/own.csv", "output/old.csv", true),
+                Remove("output/old.csv", false),
+            ],
+        ),
+        (
             "a folder into a folder that is not there",
             vec![Copy("data/raw", "results/new/raw", false)],
         ),
@@ -808,10 +830,33 @@ fn the_output_folder_is_made_as_needed() {
             let files = ProjectFiles::new(fs, &project);
             files.change(change, SCRIPT).expect("the change is made");
             assert!(fs.is_dir(&root.join("output")));
+            {
+                let seen = files.seen.borrow();
+                let kept = &seen.changes[0];
+                assert_eq!(format!("{} {}", kept.what, kept.path), first);
+            }
+            // The folder is the run's own, however the run came to make it.
+            files
+                .change(FileChange::MakeFolder { path: at("output") }, SCRIPT)
+                .expect("a folder that is there is asked for");
             let seen = files.seen.borrow();
-            let kept = &seen.changes[0];
-            assert_eq!(format!("{} {}", kept.what, kept.path), first);
+            let last = seen.changes.last().expect("a line");
+            assert_eq!(
+                (last.what, last.path.as_str(), last.earlier),
+                ("make_folder", "output/", false)
+            );
         }
+        // And where a file written made it.
+        fs.remove_dir_all(&root.join("output")).unwrap();
+        let project = Project::open(fs, &root).expect("the project opens");
+        let files = ProjectFiles::new(fs, &project);
+        files
+            .write("output/w.csv", b"w\n1\n", nowhere, SCRIPT)
+            .expect("a file is written");
+        files
+            .change(FileChange::MakeFolder { path: at("output") }, SCRIPT)
+            .expect("a folder that is there is asked for");
+        assert!(!files.seen.borrow().changes[0].earlier);
     }
 }
 

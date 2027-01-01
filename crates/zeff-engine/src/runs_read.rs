@@ -616,6 +616,56 @@ fn record_text(name: &str, record: &Record, this_year: Option<&str>) -> String {
             .collect();
         out.push_str(&table(&rows, "  "));
     }
+    if !record.changes.is_empty() {
+        out.push_str(&heading(
+            "changed",
+            record.changes.len(),
+            "file or folder",
+            "files and folders",
+        ));
+        let rows: Vec<Vec<String>> = record
+            .changes
+            .iter()
+            .map(|change| {
+                let done = match change.what.as_str() {
+                    "move" => "moved",
+                    "copy" => "copied",
+                    "remove" => "removed",
+                    "make_folder" => "made",
+                    other => other,
+                };
+                let mut notes = Vec::new();
+                if let Some(after) = &change.after {
+                    notes.push(short_hash(after));
+                }
+                match (&change.before, change.what.as_str()) {
+                    (Some(before), "remove") => notes.push(short_hash(before)),
+                    (Some(before), _) => notes.push(format!("in place of {}", short_hash(before))),
+                    (None, _) => {}
+                }
+                if change.earlier {
+                    notes.push(
+                        match (change.what.as_str(), &change.before) {
+                            ("make_folder", _) => "it was there before the run",
+                            ("remove", _) => "there before the run",
+                            _ => "which was there before the run",
+                        }
+                        .to_string(),
+                    );
+                }
+                vec![
+                    done.to_string(),
+                    change.path.clone(),
+                    change
+                        .to
+                        .as_ref()
+                        .map_or(String::new(), |to| format!("to {to}")),
+                    notes.join(", "),
+                ]
+            })
+            .collect();
+        out.push_str(&table(&rows, "  "));
+    }
     if !record.messages.is_empty() {
         out.push_str(&heading(
             "messages",

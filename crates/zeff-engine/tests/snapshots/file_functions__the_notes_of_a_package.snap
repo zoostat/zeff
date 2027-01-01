@@ -1,0 +1,5 @@
+---
+source: crates/zeff-engine/tests/file_functions.rs
+expression: "notes.join(\"\\n\")"
+---
+`scripts/tidy.zeff` removed `output/tables/second.csv` and 2 more, and they were there before its run began. `zeff verify` runs the script where nothing is left of an earlier run: a script that first asks whether they are there verifies as it stands, and a script that fails without them is said to differ

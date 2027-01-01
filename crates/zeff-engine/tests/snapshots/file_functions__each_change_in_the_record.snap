@@ -1,0 +1,46 @@
+---
+source: crates/zeff-engine/tests/file_functions.rs
+expression: all
+---
+===== the first run, from nothing
+make_folder output/tables/ | before - | after -
+copy data/wages.csv -> output/tables/wages.csv | before - | after blake3:c7db1fe1091c
+copy data/wages.csv -> output/spare.csv | before - | after blake3:c7db1fe1091c
+move output/spare.csv -> output/tables/second.csv | before - | after blake3:c7db1fe1091c
+copy zeff:sleep.csv -> output/latest.csv | before - | after blake3:311de185c75d
+make_folder output/tables/ | before - | after -
+
+changed (6 files and folders)
+  made    output/tables/
+  copied  data/wages.csv    to output/tables/wages.csv   blake3:c7db1fe1091c
+  copied  data/wages.csv    to output/spare.csv          blake3:c7db1fe1091c
+  moved   output/spare.csv  to output/tables/second.csv  blake3:c7db1fe1091c
+  copied  zeff:sleep.csv    to output/latest.csv         blake3:311de185c75d
+  made    output/tables/
+
+===== the second run
+remove output/tables/second.csv | before blake3:c7db1fe1091c | after - | earlier
+remove output/tables/wages.csv | before blake3:c7db1fe1091c | after - | earlier
+remove output/tables/ | before - | after - | earlier
+make_folder output/tables/ | before - | after -
+copy data/wages.csv -> output/tables/wages.csv | before - | after blake3:c7db1fe1091c
+copy data/wages.csv -> output/spare.csv | before - | after blake3:c7db1fe1091c
+move output/spare.csv -> output/tables/second.csv | before - | after blake3:c7db1fe1091c
+copy zeff:sleep.csv -> output/latest.csv | before blake3:311de185c75d | after blake3:311de185c75d | earlier
+make_folder output/tables/ | before - | after -
+
+changed (9 files and folders)
+  removed  output/tables/second.csv                               blake3:c7db1fe1091c, there before the run
+  removed  output/tables/wages.csv                                blake3:c7db1fe1091c, there before the run
+  removed  output/tables/                                         there before the run
+  made     output/tables/
+  copied   data/wages.csv            to output/tables/wages.csv   blake3:c7db1fe1091c
+  copied   data/wages.csv            to output/spare.csv          blake3:c7db1fe1091c
+  moved    output/spare.csv          to output/tables/second.csv  blake3:c7db1fe1091c
+  copied   zeff:sleep.csv            to output/latest.csv         blake3:311de185c75d, in place of blake3:311de185c75d, which was there before the run
+  made     output/tables/
+
+===== the two runs compared
+run 2026-11-22T14-03-22 against run 2026-11-22T14-04-22, both of scripts/tidy.zeff
+
+The two runs agree: the same engine, script, options, seeds, readings of the clock, files, results and messages.

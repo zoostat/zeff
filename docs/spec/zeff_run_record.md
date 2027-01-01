@@ -45,6 +45,7 @@ Until Zeff 1.0 the language is in its preview edition, and so is this record: a 
 | `silenced` | list | Every warning a pragma silenced, with its reason (section 7) |
 | `read` | list | Every file the run read (section 8) |
 | `wrote` | list | Every file the run wrote (section 8) |
+| `changes` | list | Every change the script made to a file or a folder of the project (section 8) |
 | `calls` | list | Every distinct call of a built-in function (section 9) |
 | `cites` | list | What those calls rest on, for a bibliography: the datasets named and the options a reference is tied to (section 9) |
 | `statements` | list | Each statement of the script (section 10) |
@@ -182,6 +183,21 @@ A script that reads a file another script writes rests on that script's run. `wr
 | `path` | text | The file, by its path from the project folder: `output/table.csv` |
 | `hash` | text | The hash of the bytes the run last wrote to it |
 | `bytes` | number | Their count |
+
+`changes` lists every change the script made to the files and folders of the project by moving, copying or removing a file or a folder or by making a folder (open decision #393), in the order made. A folder that is moved, copied or removed has a line of its own and one for each file it held, and a folder's path ends with `/`. A folder that is asked for has its line whether or not it was there. A file that is moved away or removed is no longer among `wrote`, which lists the files the run left, and the source of a move or a copy is among `read`. The member is written from release 0.12.0: a record made before has none, and is read as a record with no change.
+
+*Members of `changes`.*
+
+| Member | Holds | Meaning |
+| --- | --- | --- |
+| `what` | text | `move`, `copy`, `remove` or `make_folder` |
+| `path` | text | The file or folder moved, copied, removed or made, by its path from the project folder. A file copied from a data root, or from the files that ship with Zeff, by the path a script writes |
+| `to` | text or null | Where a move or a copy put it. Null for a removal and for a folder made |
+| `before` | text or null | The hash of the file the change took away: the file removed, or the file that a move or a copy replaced. Null where no file was taken away, and for a folder |
+| `after` | text or null | The hash of the file that a move or a copy put at `to`. Null for a removal and for a folder |
+| `earlier` | true or false | True where what the change took away or met was there before the run began and was not of the run's making: the file removed, the file replaced, the folder removed, or a folder asked for that was there already |
+
+A script that clears away what its last run left, and then writes it again, does at its second run what it had no need to do at its first. Two runs are therefore compared by their changes as a run from nothing would make them: a removal whose `earlier` is true is left out, and any other line whose `earlier` is true is compared without its `before`. `zeff runs diff` and `zeff verify` compare in this way, and `zeff runs show` gives every line as it is.
 
 ## 9. Calls
 
@@ -384,9 +400,9 @@ Those releases kept a smaller, provisional record for `zeff audit`: one file `.z
 ## 15. What a reader may rely on
 
 - One record for every run, under a name that sorts in the order of the runs.
-- Every member of sections 2 to 11 present, with the type its row gives.
+- Every member of sections 2 to 11 present, with the type its row gives; but `changes`, which a record made before release 0.12.0 does not have.
 - A hash that names its algorithm, and that is the same for the same bytes on every machine.
-- `messages`, `silenced`, `read`, `wrote`, `calls`, `cites` and `statements` without their times the same for two runs of the same script on the same files, engine and options, whatever the machine, where the script sets its seed if it draws and does not read the clock.
+- `messages`, `silenced`, `read`, `wrote`, `changes` as a run from nothing would make them (section 8), `calls`, `cites` and `statements` without their times the same for two runs of the same script on the same files, engine and options, whatever the machine, where the script sets its seed if it draws and does not read the clock.
 - Nothing of the data beyond what a message quotes and what a loop's passes keep (section 10): what a loop variable held, in a few words, and the fields of `iterate`'s state. No other value of a result, and no row of a frame. A record in a replication package made with `--messages codes` holds neither of the two (section 6).
 
 ## 16. The data manifest

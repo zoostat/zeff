@@ -332,6 +332,8 @@ error[Z0701]: path `data\wages.csv` uses `\`
 > make_folder("output/new/")
 changes kept:
   make_folder output/new/deep/  before -  after -
+  make_folder output/new/deep/  before -  after -
+  make_folder output/new/  before -  after -
 written by the run: 
 now:
   output/empty/ output/nest/ output/nest/inner/ output/new/ output/new/deep/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
@@ -352,6 +354,8 @@ now:
 > make_folder("output")
 > make_folder("results")
 changes kept:
+  make_folder output/  before -  after -  there before the run
+  make_folder results/  before -  after -  there before the run
 written by the run: 
 now:
   output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
@@ -577,7 +581,7 @@ now:
 ===== a file
 > remove("output/old.csv")
 changes kept:
-  remove output/old.csv  before ddabd6a2  after -
+  remove output/old.csv  before ddabd6a2  after -  there before the run
 written by the run: 
 now:
   output/empty/ output/nest/ output/nest/inner/ output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
@@ -637,10 +641,10 @@ now:
   written
 > remove("output/tables", recursive: true)
 changes kept:
-  remove output/tables/deep/t2.csv  before 52e39660  after -
+  remove output/tables/deep/t2.csv  before 52e39660  after -  there before the run
   remove output/tables/new.csv  before c7c65a8f  after -
-  remove output/tables/t1.csv  before 3de8b2e1  after -
-  remove output/tables/  before -  after -
+  remove output/tables/t1.csv  before 3de8b2e1  after -  there before the run
+  remove output/tables/  before -  after -  there before the run
 written by the run: 
 now:
   output/empty/ output/nest/ output/nest/inner/ output/old.csv output/theirs/
@@ -650,9 +654,9 @@ now:
 ===== a folder with what it holds
 > remove("output/tables/", recursive: true)
 changes kept:
-  remove output/tables/deep/t2.csv  before 52e39660  after -
-  remove output/tables/t1.csv  before 3de8b2e1  after -
-  remove output/tables/  before -  after -
+  remove output/tables/deep/t2.csv  before 52e39660  after -  there before the run
+  remove output/tables/t1.csv  before 3de8b2e1  after -  there before the run
+  remove output/tables/  before -  after -  there before the run
 written by the run: 
 now:
   output/empty/ output/nest/ output/nest/inner/ output/old.csv output/theirs/
@@ -662,7 +666,7 @@ now:
 ===== an empty folder
 > remove("output/empty")
 changes kept:
-  remove output/empty/  before -  after -
+  remove output/empty/  before -  after -  there before the run
 written by the run: 
 now:
   output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
@@ -1036,7 +1040,7 @@ now:
 ===== a file onto a file, replacing it
 > copy("data/wages.csv", "output/old.csv", replace: true)
 changes kept:
-  copy data/wages.csv -> output/old.csv  before ddabd6a2  after c7db1fe1
+  copy data/wages.csv -> output/old.csv  before ddabd6a2  after c7db1fe1  there before the run
 written by the run: output/old.csv
 now:
   output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
@@ -1104,6 +1108,40 @@ changes kept:
 written by the run: output/raw/a.csv, output/raw/deep/b.csv
 now:
   output/empty/ output/nest/ output/nest/inner/ output/old.csv output/raw/ output/raw/a.csv output/raw/deep/ output/raw/deep/b.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a folder of the run's own is removed
+> copy("data/raw", "output/raw")
+> make_folder("output/raw/deep")
+> remove("output/raw", recursive: true)
+changes kept:
+  copy data/raw/ -> output/raw/  before -  after -
+  copy data/raw/a.csv -> output/raw/a.csv  before -  after 5740c871
+  copy data/raw/deep/b.csv -> output/raw/deep/b.csv  before -  after 9f136fb5
+  make_folder output/raw/deep/  before -  after -
+  remove output/raw/a.csv  before 5740c871  after -
+  remove output/raw/deep/b.csv  before 9f136fb5  after -
+  remove output/raw/  before -  after -
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/old.csv output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
+  results/r.csv
+  data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
+
+===== a file of the run's own is replaced and removed
+> copy("data/wages.csv", "output/own.csv")
+> copy("data/apple.csv", "output/own.csv", replace: true)
+> move("output/own.csv", "output/old.csv", replace: true)
+> remove("output/old.csv")
+changes kept:
+  copy data/wages.csv -> output/own.csv  before -  after c7db1fe1
+  copy data/apple.csv -> output/own.csv  before c7db1fe1  after 794c956d
+  move output/own.csv -> output/old.csv  before ddabd6a2  after 794c956d  there before the run
+  remove output/old.csv  before 794c956d  after -
+written by the run: 
+now:
+  output/empty/ output/nest/ output/nest/inner/ output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
   results/r.csv
   data/10.csv data/9.csv data/Zebra.csv data/_notes.txt data/apple.csv data/café.csv data/inner/ data/raw/ data/raw/a.csv data/raw/deep/ data/raw/deep/b.csv data/raw.csv data/wages.csv
 
@@ -1574,7 +1612,7 @@ now:
 ===== a file onto a file, replacing it
 > move("output/old.csv", "output/tables/t1.csv", replace: true)
 changes kept:
-  move output/old.csv -> output/tables/t1.csv  before 3de8b2e1  after ddabd6a2
+  move output/old.csv -> output/tables/t1.csv  before 3de8b2e1  after ddabd6a2  there before the run
 written by the run: output/tables/t1.csv
 now:
   output/empty/ output/nest/ output/nest/inner/ output/tables/ output/tables/deep/ output/tables/deep/t2.csv output/tables/t1.csv output/theirs/
