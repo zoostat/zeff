@@ -2834,3 +2834,7 @@ New entry, decided by the owner ("Record it") on the second mockup: the home pag
 ## 1 January 2027 — zeff_open_decisions.md, #487: a SAS transport file that holds several tables
 
 New entry, decided by the recommended option under the owner's standing rule: `import` reads the first table of a transport file and a note names them all (release 0.12.0, step 9c), and `table:` names another by its name in the file (step 9e). The row of SAS in the table of formats of section 6.1 of the Language Reference is amended at step 9e, when the option exists. No normative text changes now.
+
+## 1 January 2027 — zeff_open_decisions.md, #486: the reasons to use Zeff and Zemp on the website
+
+The entry and its index row gain what the owner asked to be added to the mockup ("Record it"): one sentence under the headline, five reasons to use Zeff on the home page and five to use Zemp on its page, each with a way for a reader to check it, and under each table a line on what is not there yet; with the rules that each reason is true of the release the site advertises and that no reason says no other program does the same. No normative text changes.
