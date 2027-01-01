@@ -2890,3 +2890,7 @@ Decision #464 (option A, taken as recommended at the opening of release 0.12.0) 
 ## 1 January 2027 — zeff_open_decisions.md: decision #493
 
 The editing of plots by hand was planned by the owner, for after 1.0 and for Zemp Desktop only. A plot's look, or that of one mark in it, is changed by pointing and written as Zeff through one new method, `style`; its values, bins and positions cannot be changed. Zeff's part is placed at 1.7, the release of graphics, and the editor in the Zemp Desktop release that carries it. No release before 1.0 gains a step. The index rows and sections of #122, #350, #357, #443 and #490 say so. No normative text changes; the catalogue, the Language Reference and the Zemp Specification follow when 1.7 is planned.
+
+## 2 January 2027 — zeff_open_decisions.md: decision #494
+
+The matrix functions were listed in full, and the owner took the plan: twenty-seven functions, five of them named before and twenty-two new, in a package of their own, `algebra`, with one `decompose` for the five decompositions. They are built at 0.13.0, where `outer` and `apply` also move from 1.15, and the eigenvalues of a matrix that is not symmetric at 0.15.0. 0.13.0 gains two steps (57) and 0.15.0 one (44). The index rows and sections of #233, #272, #294, #357, #479 and #480 say so. No normative text changes now; point 5 of section 4.3 of the Language Reference, which places the two types at 1.15, and the catalogue follow at the opening of 0.13.0.
