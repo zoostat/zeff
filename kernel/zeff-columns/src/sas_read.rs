@@ -104,6 +104,8 @@ pub enum SasError {
     UnknownEncoding(u8),
     /// Two columns have one name.
     RepeatedName(String),
+    /// A transport file holds no table of the name asked for; `held` names those it holds.
+    NoTable { wanted: String, held: Vec<String> },
 }
 
 /// How the rows of a file are packed.
@@ -166,7 +168,7 @@ pub fn begins(bytes: &[u8]) -> bool {
     bytes.starts_with(&MAGIC)
 }
 
-fn damaged(what: &str) -> SasError {
+pub(crate) fn damaged(what: &str) -> SasError {
     SasError::Damaged(what.to_owned())
 }
 
@@ -222,7 +224,7 @@ impl Shape {
 }
 
 /// A text without the blanks and the empty bytes at its end.
-fn unpadded(bytes: &[u8]) -> &[u8] {
+pub(crate) fn unpadded(bytes: &[u8]) -> &[u8] {
     let kept = bytes
         .iter()
         .rposition(|byte| *byte != b' ' && *byte != 0)
@@ -305,7 +307,7 @@ fn open(bytes: &[u8]) -> Result<File<'_>, SasError> {
 
 /// How a file's text is written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Written {
+pub(crate) enum Written {
     Utf8,
     /// Windows-1252.
     Latin,
@@ -396,14 +398,14 @@ pub fn encoding(bytes: &[u8]) -> Result<Option<String>, SasError> {
 }
 
 /// The reader of the file's text.
-struct Text<'a> {
-    decode: Option<Decode<'a>>,
-    how: Written,
+pub(crate) struct Text<'a> {
+    pub(crate) decode: Option<Decode<'a>>,
+    pub(crate) how: Written,
 }
 
 impl Text<'_> {
     /// The text added to `into`, or `false` where the bytes are not of the encoding.
-    fn push(&self, bytes: &[u8], into: &mut String) -> bool {
+    pub(crate) fn push(&self, bytes: &[u8], into: &mut String) -> bool {
         if let Some(decode) = self.decode {
             return match decode(bytes) {
                 Some(text) => {
@@ -426,7 +428,11 @@ impl Text<'_> {
         true
     }
 
-    fn read(&self, bytes: &[u8], place: impl FnOnce() -> Place) -> Result<String, SasError> {
+    pub(crate) fn read(
+        &self,
+        bytes: &[u8],
+        place: impl FnOnce() -> Place,
+    ) -> Result<String, SasError> {
         let mut text = String::new();
         if self.push(bytes, &mut text) {
             Ok(text)
@@ -781,17 +787,17 @@ fn counts(format: &str) -> Counts {
 }
 
 /// A column, as the file describes it.
-struct Variable {
-    name: String,
+pub(crate) struct Variable {
+    pub(crate) name: String,
     /// Its place in a row.
-    offset: usize,
-    width: usize,
-    text: bool,
+    pub(crate) offset: usize,
+    pub(crate) width: usize,
+    pub(crate) text: bool,
     /// The name of its format, or the empty text.
-    format: String,
-    format_width: u16,
-    decimals: u16,
-    label: String,
+    pub(crate) format: String,
+    pub(crate) format_width: u16,
+    pub(crate) decimals: u16,
+    pub(crate) label: String,
 }
 
 impl Variable {
@@ -1021,7 +1027,7 @@ fn ross(packed: &[u8], into: &mut Vec<u8>, length: usize) -> Result<(), SasError
 // ----- the rows -----
 
 /// The values of a column, as they are gathered.
-enum Gathered {
+pub(crate) enum Gathered {
     /// A missing number is a NaN.
     Numbers(Vec<f64>),
     /// The text of every row, one after another, and where each ends.
@@ -1314,7 +1320,7 @@ fn missing_codes(seen: u32) -> Vec<String> {
         .collect()
 }
 
-fn column(variable: &Variable, gathered: Gathered, seen: u32, met: &mut Met) -> Column {
+pub(crate) fn column(variable: &Variable, gathered: Gathered, seen: u32, met: &mut Met) -> Column {
     let mut made = match gathered {
         Gathered::Numbers(values) => numbers_column(variable, values, met),
         Gathered::Texts { all, ends } => {

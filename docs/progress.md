@@ -161,3 +161,15 @@ Step 4b (#299): completion after a dot offers a name bound further down the meth
 **For the owner.** Question 9 stands (the patch 0.11.1 would carry steps 7a, 7c, 7d and 7e). #485 is yours to change. If you have a `.sas7bdat` of your own written with `COMPRESS=YES` or `COMPRESS=BINARY`, it would be a welcome third witness at step 9c.
 
 **Next.** Step 9b, `[engine]` (model 1 · high): SAS transport files, `.xpt`.
+
+## 1 January 2027, release 0.12.0, step 9b: SAS transport files in the kernel
+
+**Done.** `zeff_columns::xpt_read` reads a SAS transport file, `.xpt`, of version 5 or 8 into a table: numbers in the IBM form, each read as the double nearest to it; names of 8 and of 32 characters, labels of 40 and longer, formats, dates, times and periods as at 9a; the missing value and the 27 special ones; the first table of a file or the one asked for by name, with the names of all. It is not yet behind `import`; that is 9c. Ten files laid out by a script agree with their descriptions in 1,994 comparisons, and twelve (those and two `haven` wrote) with `haven` 2.5.5 in 1,203, but for departures each named and counted in the test: `haven` cuts 18 numbers that lie nearer the double above, gives the two greatest as infinite, reads the later tables of a file as rows of the first, and refuses two layouts the reader takes. The five transport files the R library ships, three written by SAS, were read once where they lie and agree with `foreign` in every value; they carry no note of their terms and are not copied (`docs/decisions.md`).
+
+**Green.** The routine: 10 parts in 16.4 minutes, 4,553 tests passed, 20 ignored, 516 programs. One hundred and seventy-one planted faults: 168 caught after seven new tests and one refusal made exact, three change nothing. The two properties held at 76,800 cases each. The SPSS fuzz run of step 8c: 34.4 million runs in three hours with nothing found. CI of step 9a: green.
+
+**Open.** 7b: the nightly run of 1 January is still to be read. No file of version 8 that SAS wrote is on this machine, so the number of columns in six digits and the number of rows said rest on the published layout and on `haven`'s files.
+
+**For the owner.** As at 9a. A `.xpt` of version 8 written by SAS itself would be a welcome witness at step 9c.
+
+**Next.** Step 9c, `[engine]` (model 1 · high): both SAS readers behind `import`.

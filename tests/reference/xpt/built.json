@@ -1,0 +1,3018 @@
+{
+ "files": {
+  "built.xpt": {
+   "encoding": "windows-1252",
+   "label": "A table laid out by hand",
+   "names": [
+    "N",
+    "X",
+    "BEST",
+    "TAG",
+    "W2",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "DAY",
+    "ISO",
+    "MDY",
+    "YMD",
+    "DAYN",
+    "MONTH",
+    "YM",
+    "QUARTER",
+    "WHEN",
+    "ISOT",
+    "SPAN",
+    "HM",
+    "S",
+    "C1",
+    "LONG"
+   ],
+   "rows": 12,
+   "table": "BUILT",
+   "tables": [
+    "BUILT"
+   ],
+   "variables": {
+    "BEST": {
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.0009765625",
+      "0.001953125",
+      "0.0029296875",
+      "0.00390625",
+      "0.0048828125",
+      "0.005859375",
+      "0.0068359375",
+      "0.0078125",
+      "0.0087890625",
+      "0.009765625",
+      "0.0107421875"
+     ]
+    },
+    "C1": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k",
+      "l"
+     ]
+    },
+    "DAY": {
+     "format": "DATE9.",
+     "label": "A day",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "DAYN": {
+     "format": "DATE9.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      null,
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      null,
+      "2932896",
+      "-3288"
+     ]
+    },
+    "HM": {
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "86400",
+      "86399",
+      "315619200",
+      "1.5",
+      "-0.5",
+      "2147483648",
+      "8589934592.125",
+      "59",
+      "3600"
+     ]
+    },
+    "ISO": {
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "ISOT": {
+     "format": "E8601DT19.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": [
+      "-315619200000",
+      "-315619199000",
+      "-315619201000",
+      "-315532800000",
+      "-315532801000",
+      "0",
+      "-315619198500",
+      "-315619200500",
+      "1831864448000",
+      "8274315392125",
+      "-315619141000",
+      "-315615600000"
+     ]
+    },
+    "LONG": {
+     "format": "",
+     "label": "A long text",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "",
+      "yyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+     ]
+    },
+    "MDY": {
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "MONTH": {
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": [
+      "-120",
+      "-119",
+      "-121",
+      "0",
+      "363",
+      "681",
+      "-6",
+      "-840",
+      "684",
+      "-117",
+      "-108",
+      "-123"
+     ]
+    },
+    "N": {
+     "format": "",
+     "label": "A whole number",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "2",
+      "255",
+      "256",
+      "-65536",
+      "2147483648",
+      "-2147483648",
+      "9007199254740992",
+      "-9007199254740992",
+      "4503599627370496"
+     ]
+    },
+    "QUARTER": {
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:quarter",
+     "values": [
+      "-40",
+      "-35",
+      "-30",
+      "-25",
+      "-24",
+      "-19",
+      "-14",
+      "-9",
+      "-8",
+      "-3",
+      "2",
+      "7"
+     ]
+    },
+    "S": {
+     "format": "$12.",
+     "label": "A text",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "alpha",
+      "b",
+      "",
+      " lead",
+      "trail",
+      "café",
+      "xxxxxxxxxxxx",
+      "A",
+      "a",
+      "Z z",
+      "0",
+      "."
+     ]
+    },
+    "SPAN": {
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "86400",
+      "86399",
+      "315619200",
+      "1.5",
+      "-0.5",
+      "2147483648",
+      "8589934592.125",
+      "59",
+      "3600"
+     ]
+    },
+    "TAG": {
+     "format": "",
+     "label": "Each kind of missing value",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "type": "Int",
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4"
+     ]
+    },
+    "W2": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".Z"
+     ],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "16",
+      "255",
+      "-1",
+      null,
+      null,
+      "4096",
+      "3",
+      "2",
+      "240",
+      "-16"
+     ]
+    },
+    "W3": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      "._"
+     ],
+     "type": "Float",
+     "values": [
+      "0",
+      "1",
+      "4095",
+      "-4095",
+      "256",
+      null,
+      null,
+      "65535",
+      "3",
+      "0.5",
+      "7",
+      "8"
+     ]
+    },
+    "W4": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "4097",
+      "8194",
+      "12291",
+      "16388",
+      "20485",
+      "24582",
+      "28679",
+      "32776",
+      "36873",
+      "40970",
+      "45067"
+     ]
+    },
+    "W5": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "-5",
+      "65532",
+      "131069",
+      "196606",
+      "262143",
+      "327680",
+      "393217",
+      "458754",
+      "524291",
+      "589828",
+      "655365",
+      "720902"
+     ]
+    },
+    "W6": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.0625",
+      "0.125",
+      "0.1875",
+      "0.25",
+      "0.3125",
+      "0.375",
+      "0.4375",
+      "0.5",
+      "0.5625",
+      "0.625",
+      "0.6875"
+     ]
+    },
+    "W7": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "1",
+      "1099511627777",
+      "2199023255553",
+      "3298534883329",
+      "4398046511105",
+      "5497558138881",
+      "6597069766657",
+      "7696581394433",
+      "8796093022209",
+      "9895604649985",
+      "10995116277761",
+      "12094627905537"
+     ]
+    },
+    "WHEN": {
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": [
+      "-315619200000",
+      "-315619199000",
+      "-315619201000",
+      "-315532800000",
+      "-315532801000",
+      "0",
+      "-315619198500",
+      "-315619200500",
+      "1831864448000",
+      "8274315392125",
+      "-315619141000",
+      "-315615600000"
+     ]
+    },
+    "X": {
+     "format": "F8.2",
+     "label": "A number",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.5",
+      "-0.5",
+      "1.5",
+      "2.5",
+      "-3.5",
+      "127.5",
+      "2048.5",
+      "-32767.5",
+      "549755813888.5",
+      "4.5",
+      "5.5"
+     ]
+    },
+    "YM": {
+     "format": "YYMMD7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": [
+      "-120",
+      "-119",
+      "-121",
+      "0",
+      "363",
+      "681",
+      "-6",
+      "-840",
+      "684",
+      "-117",
+      "-108",
+      "-123"
+     ]
+    },
+    "YMD": {
+     "format": "YYMMDDN8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    }
+   },
+   "version": 5
+  },
+  "built_136.xpt": {
+   "encoding": "utf-8",
+   "label": "",
+   "names": [
+    "N",
+    "X",
+    "BEST",
+    "TAG",
+    "W2",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "DAY",
+    "ISO",
+    "MDY",
+    "YMD",
+    "DAYN",
+    "MONTH",
+    "YM",
+    "QUARTER",
+    "WHEN",
+    "ISOT",
+    "SPAN",
+    "HM",
+    "S",
+    "C1",
+    "LONG"
+   ],
+   "rows": 12,
+   "table": "VAX",
+   "tables": [
+    "VAX"
+   ],
+   "variables": {
+    "BEST": {
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.0009765625",
+      "0.001953125",
+      "0.0029296875",
+      "0.00390625",
+      "0.0048828125",
+      "0.005859375",
+      "0.0068359375",
+      "0.0078125",
+      "0.0087890625",
+      "0.009765625",
+      "0.0107421875"
+     ]
+    },
+    "C1": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k",
+      "l"
+     ]
+    },
+    "DAY": {
+     "format": "DATE9.",
+     "label": "A day",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "DAYN": {
+     "format": "DATE9.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      null,
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      null,
+      "2932896",
+      "-3288"
+     ]
+    },
+    "HM": {
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "86400",
+      "86399",
+      "315619200",
+      "1.5",
+      "-0.5",
+      "2147483648",
+      "8589934592.125",
+      "59",
+      "3600"
+     ]
+    },
+    "ISO": {
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "ISOT": {
+     "format": "E8601DT19.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": [
+      "-315619200000",
+      "-315619199000",
+      "-315619201000",
+      "-315532800000",
+      "-315532801000",
+      "0",
+      "-315619198500",
+      "-315619200500",
+      "1831864448000",
+      "8274315392125",
+      "-315619141000",
+      "-315615600000"
+     ]
+    },
+    "LONG": {
+     "format": "",
+     "label": "A long text",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "",
+      "yyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+     ]
+    },
+    "MDY": {
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "MONTH": {
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": [
+      "-120",
+      "-119",
+      "-121",
+      "0",
+      "363",
+      "681",
+      "-6",
+      "-840",
+      "684",
+      "-117",
+      "-108",
+      "-123"
+     ]
+    },
+    "N": {
+     "format": "",
+     "label": "A whole number",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "2",
+      "255",
+      "256",
+      "-65536",
+      "2147483648",
+      "-2147483648",
+      "9007199254740992",
+      "-9007199254740992",
+      "4503599627370496"
+     ]
+    },
+    "QUARTER": {
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:quarter",
+     "values": [
+      "-40",
+      "-35",
+      "-30",
+      "-25",
+      "-24",
+      "-19",
+      "-14",
+      "-9",
+      "-8",
+      "-3",
+      "2",
+      "7"
+     ]
+    },
+    "S": {
+     "format": "$12.",
+     "label": "A text",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "alpha",
+      "b",
+      "",
+      " lead",
+      "trail",
+      "cafe",
+      "xxxxxxxxxxxx",
+      "A",
+      "a",
+      "Z z",
+      "0",
+      "."
+     ]
+    },
+    "SPAN": {
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "86400",
+      "86399",
+      "315619200",
+      "1.5",
+      "-0.5",
+      "2147483648",
+      "8589934592.125",
+      "59",
+      "3600"
+     ]
+    },
+    "TAG": {
+     "format": "",
+     "label": "Each kind of missing value",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "type": "Int",
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4"
+     ]
+    },
+    "W2": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".Z"
+     ],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "16",
+      "255",
+      "-1",
+      null,
+      null,
+      "4096",
+      "3",
+      "2",
+      "240",
+      "-16"
+     ]
+    },
+    "W3": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      "._"
+     ],
+     "type": "Float",
+     "values": [
+      "0",
+      "1",
+      "4095",
+      "-4095",
+      "256",
+      null,
+      null,
+      "65535",
+      "3",
+      "0.5",
+      "7",
+      "8"
+     ]
+    },
+    "W4": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "4097",
+      "8194",
+      "12291",
+      "16388",
+      "20485",
+      "24582",
+      "28679",
+      "32776",
+      "36873",
+      "40970",
+      "45067"
+     ]
+    },
+    "W5": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "-5",
+      "65532",
+      "131069",
+      "196606",
+      "262143",
+      "327680",
+      "393217",
+      "458754",
+      "524291",
+      "589828",
+      "655365",
+      "720902"
+     ]
+    },
+    "W6": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.0625",
+      "0.125",
+      "0.1875",
+      "0.25",
+      "0.3125",
+      "0.375",
+      "0.4375",
+      "0.5",
+      "0.5625",
+      "0.625",
+      "0.6875"
+     ]
+    },
+    "W7": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "1",
+      "1099511627777",
+      "2199023255553",
+      "3298534883329",
+      "4398046511105",
+      "5497558138881",
+      "6597069766657",
+      "7696581394433",
+      "8796093022209",
+      "9895604649985",
+      "10995116277761",
+      "12094627905537"
+     ]
+    },
+    "WHEN": {
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": [
+      "-315619200000",
+      "-315619199000",
+      "-315619201000",
+      "-315532800000",
+      "-315532801000",
+      "0",
+      "-315619198500",
+      "-315619200500",
+      "1831864448000",
+      "8274315392125",
+      "-315619141000",
+      "-315615600000"
+     ]
+    },
+    "X": {
+     "format": "F8.2",
+     "label": "A number",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.5",
+      "-0.5",
+      "1.5",
+      "2.5",
+      "-3.5",
+      "127.5",
+      "2048.5",
+      "-32767.5",
+      "549755813888.5",
+      "4.5",
+      "5.5"
+     ]
+    },
+    "YM": {
+     "format": "YYMMD7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": [
+      "-120",
+      "-119",
+      "-121",
+      "0",
+      "363",
+      "681",
+      "-6",
+      "-840",
+      "684",
+      "-117",
+      "-108",
+      "-123"
+     ]
+    },
+    "YMD": {
+     "format": "YYMMDDN8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    }
+   },
+   "version": 5
+  },
+  "built_8.xpt": {
+   "encoding": "utf-8",
+   "label": "A table of version 8",
+   "names": [
+    "A_WHOLE_NUMBER_WITH_A_LONG_NAME",
+    "X",
+    "BEST",
+    "TAG",
+    "W2",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "day_in_small_letters",
+    "ISO",
+    "MDY",
+    "YMD",
+    "DAYN",
+    "MONTH",
+    "YM",
+    "QUARTER",
+    "WHEN",
+    "ISOT",
+    "SPAN",
+    "HM",
+    "S",
+    "C1",
+    "LONG"
+   ],
+   "rows": 12,
+   "table": "A_TABLE_WITH_A_LONGER_NAME",
+   "tables": [
+    "A_TABLE_WITH_A_LONGER_NAME"
+   ],
+   "variables": {
+    "A_WHOLE_NUMBER_WITH_A_LONG_NAME": {
+     "format": "",
+     "label": "A whole number",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "2",
+      "255",
+      "256",
+      "-65536",
+      "2147483648",
+      "-2147483648",
+      "9007199254740992",
+      "-9007199254740992",
+      "4503599627370496"
+     ]
+    },
+    "BEST": {
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.0009765625",
+      "0.001953125",
+      "0.0029296875",
+      "0.00390625",
+      "0.0048828125",
+      "0.005859375",
+      "0.0068359375",
+      "0.0078125",
+      "0.0087890625",
+      "0.009765625",
+      "0.0107421875"
+     ]
+    },
+    "C1": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k",
+      "l"
+     ]
+    },
+    "DAYN": {
+     "format": "DATE9.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      null,
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      null,
+      "2932896",
+      "-3288"
+     ]
+    },
+    "HM": {
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "86400",
+      "86399",
+      "315619200",
+      "1.5",
+      "-0.5",
+      "2147483648",
+      "8589934592.125",
+      "59",
+      "3600"
+     ]
+    },
+    "ISO": {
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "ISOT": {
+     "format": "E8601DT19.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": [
+      "-315619200000",
+      "-315619199000",
+      "-315619201000",
+      "-315532800000",
+      "-315532801000",
+      "0",
+      "-315619198500",
+      "-315619200500",
+      "1831864448000",
+      "8274315392125",
+      "-315619141000",
+      "-315615600000"
+     ]
+    },
+    "LONG": {
+     "format": "",
+     "label": "A long text",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "",
+      "yyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+     ]
+    },
+    "MDY": {
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "MONTH": {
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": [
+      "-120",
+      "-119",
+      "-121",
+      "0",
+      "363",
+      "681",
+      "-6",
+      "-840",
+      "684",
+      "-117",
+      "-108",
+      "-123"
+     ]
+    },
+    "QUARTER": {
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:quarter",
+     "values": [
+      "-40",
+      "-35",
+      "-30",
+      "-25",
+      "-24",
+      "-19",
+      "-14",
+      "-9",
+      "-8",
+      "-3",
+      "2",
+      "7"
+     ]
+    },
+    "S": {
+     "format": "$12.",
+     "label": "Another label of more than forty characters, é among them, to be kept",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "alpha",
+      "b",
+      "",
+      " lead",
+      "trail",
+      "café",
+      "xxxxxxxxxxxx",
+      "A",
+      "a",
+      "Z z",
+      "0",
+      "."
+     ]
+    },
+    "SPAN": {
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "86400",
+      "86399",
+      "315619200",
+      "1.5",
+      "-0.5",
+      "2147483648",
+      "8589934592.125",
+      "59",
+      "3600"
+     ]
+    },
+    "TAG": {
+     "format": "",
+     "label": "Each kind of missing value",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "type": "Int",
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4"
+     ]
+    },
+    "W2": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".Z"
+     ],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "16",
+      "255",
+      "-1",
+      null,
+      null,
+      "4096",
+      "3",
+      "2",
+      "240",
+      "-16"
+     ]
+    },
+    "W3": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      "._"
+     ],
+     "type": "Float",
+     "values": [
+      "0",
+      "1",
+      "4095",
+      "-4095",
+      "256",
+      null,
+      null,
+      "65535",
+      "3",
+      "0.5",
+      "7",
+      "8"
+     ]
+    },
+    "W4": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "4097",
+      "8194",
+      "12291",
+      "16388",
+      "20485",
+      "24582",
+      "28679",
+      "32776",
+      "36873",
+      "40970",
+      "45067"
+     ]
+    },
+    "W5": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "-5",
+      "65532",
+      "131069",
+      "196606",
+      "262143",
+      "327680",
+      "393217",
+      "458754",
+      "524291",
+      "589828",
+      "655365",
+      "720902"
+     ]
+    },
+    "W6": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.0625",
+      "0.125",
+      "0.1875",
+      "0.25",
+      "0.3125",
+      "0.375",
+      "0.4375",
+      "0.5",
+      "0.5625",
+      "0.625",
+      "0.6875"
+     ]
+    },
+    "W7": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "1",
+      "1099511627777",
+      "2199023255553",
+      "3298534883329",
+      "4398046511105",
+      "5497558138881",
+      "6597069766657",
+      "7696581394433",
+      "8796093022209",
+      "9895604649985",
+      "10995116277761",
+      "12094627905537"
+     ]
+    },
+    "WHEN": {
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": [
+      "-315619200000",
+      "-315619199000",
+      "-315619201000",
+      "-315532800000",
+      "-315532801000",
+      "0",
+      "-315619198500",
+      "-315619200500",
+      "1831864448000",
+      "8274315392125",
+      "-315619141000",
+      "-315615600000"
+     ]
+    },
+    "X": {
+     "format": "F8.2",
+     "label": "A label of more than forty characters, which a file of version 8 holds",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.5",
+      "-0.5",
+      "1.5",
+      "2.5",
+      "-3.5",
+      "127.5",
+      "2048.5",
+      "-32767.5",
+      "549755813888.5",
+      "4.5",
+      "5.5"
+     ]
+    },
+    "YM": {
+     "format": "YYMMD7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": [
+      "-120",
+      "-119",
+      "-121",
+      "0",
+      "363",
+      "681",
+      "-6",
+      "-840",
+      "684",
+      "-117",
+      "-108",
+      "-123"
+     ]
+    },
+    "YMD": {
+     "format": "YYMMDDN8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "day_in_small_letters": {
+     "format": "DATE9.",
+     "label": "A day",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    }
+   },
+   "version": 8
+  },
+  "built_8_six.xpt": {
+   "encoding": "utf-8",
+   "label": "",
+   "names": [
+    "N",
+    "X",
+    "BEST",
+    "TAG",
+    "W2",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "DAY",
+    "ISO",
+    "MDY",
+    "YMD",
+    "DAYN",
+    "MONTH",
+    "YM",
+    "QUARTER",
+    "WHEN",
+    "ISOT",
+    "SPAN",
+    "HM",
+    "S",
+    "C1",
+    "LONG"
+   ],
+   "rows": 12,
+   "table": "SIX",
+   "tables": [
+    "SIX"
+   ],
+   "variables": {
+    "BEST": {
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.0009765625",
+      "0.001953125",
+      "0.0029296875",
+      "0.00390625",
+      "0.0048828125",
+      "0.005859375",
+      "0.0068359375",
+      "0.0078125",
+      "0.0087890625",
+      "0.009765625",
+      "0.0107421875"
+     ]
+    },
+    "C1": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k",
+      "l"
+     ]
+    },
+    "DAY": {
+     "format": "DATE9.",
+     "label": "A day",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "DAYN": {
+     "format": "DATE9.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      null,
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      null,
+      "2932896",
+      "-3288"
+     ]
+    },
+    "HM": {
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "86400",
+      "86399",
+      "315619200",
+      "1.5",
+      "-0.5",
+      "2147483648",
+      "8589934592.125",
+      "59",
+      "3600"
+     ]
+    },
+    "ISO": {
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "ISOT": {
+     "format": "E8601DT19.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": [
+      "-315619200000",
+      "-315619199000",
+      "-315619201000",
+      "-315532800000",
+      "-315532801000",
+      "0",
+      "-315619198500",
+      "-315619200500",
+      "1831864448000",
+      "8274315392125",
+      "-315619141000",
+      "-315615600000"
+     ]
+    },
+    "LONG": {
+     "format": "",
+     "label": "A long text",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "",
+      "yyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+     ]
+    },
+    "MDY": {
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    },
+    "MONTH": {
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": [
+      "-120",
+      "-119",
+      "-121",
+      "0",
+      "363",
+      "681",
+      "-6",
+      "-840",
+      "684",
+      "-117",
+      "-108",
+      "-123"
+     ]
+    },
+    "N": {
+     "format": "",
+     "label": "A whole number",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "2",
+      "255",
+      "256",
+      "-65536",
+      "2147483648",
+      "-2147483648",
+      "9007199254740992",
+      "-9007199254740992",
+      "4503599627370496"
+     ]
+    },
+    "QUARTER": {
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:quarter",
+     "values": [
+      "-40",
+      "-35",
+      "-30",
+      "-25",
+      "-24",
+      "-19",
+      "-14",
+      "-9",
+      "-8",
+      "-3",
+      "2",
+      "7"
+     ]
+    },
+    "S": {
+     "format": "$A_FORMAT_OF_TEXT12.",
+     "label": "A text",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "alpha",
+      "b",
+      "",
+      " lead",
+      "trail",
+      "cafe",
+      "xxxxxxxxxxxx",
+      "A",
+      "a",
+      "Z z",
+      "0",
+      "."
+     ]
+    },
+    "SPAN": {
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "86400",
+      "86399",
+      "315619200",
+      "1.5",
+      "-0.5",
+      "2147483648",
+      "8589934592.125",
+      "59",
+      "3600"
+     ]
+    },
+    "TAG": {
+     "format": "",
+     "label": "A third label of more than forty characters, with no long format",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "type": "Int",
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4"
+     ]
+    },
+    "W2": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      ".Z"
+     ],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "16",
+      "255",
+      "-1",
+      null,
+      null,
+      "4096",
+      "3",
+      "2",
+      "240",
+      "-16"
+     ]
+    },
+    "W3": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      "._"
+     ],
+     "type": "Float",
+     "values": [
+      "0",
+      "1",
+      "4095",
+      "-4095",
+      "256",
+      null,
+      null,
+      "65535",
+      "3",
+      "0.5",
+      "7",
+      "8"
+     ]
+    },
+    "W4": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "4097",
+      "8194",
+      "12291",
+      "16388",
+      "20485",
+      "24582",
+      "28679",
+      "32776",
+      "36873",
+      "40970",
+      "45067"
+     ]
+    },
+    "W5": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "-5",
+      "65532",
+      "131069",
+      "196606",
+      "262143",
+      "327680",
+      "393217",
+      "458754",
+      "524291",
+      "589828",
+      "655365",
+      "720902"
+     ]
+    },
+    "W6": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.0625",
+      "0.125",
+      "0.1875",
+      "0.25",
+      "0.3125",
+      "0.375",
+      "0.4375",
+      "0.5",
+      "0.5625",
+      "0.625",
+      "0.6875"
+     ]
+    },
+    "W7": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "1",
+      "1099511627777",
+      "2199023255553",
+      "3298534883329",
+      "4398046511105",
+      "5497558138881",
+      "6597069766657",
+      "7696581394433",
+      "8796093022209",
+      "9895604649985",
+      "10995116277761",
+      "12094627905537"
+     ]
+    },
+    "WHEN": {
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": [
+      "-315619200000",
+      "-315619199000",
+      "-315619201000",
+      "-315532800000",
+      "-315532801000",
+      "0",
+      "-315619198500",
+      "-315619200500",
+      "1831864448000",
+      "8274315392125",
+      "-315619141000",
+      "-315615600000"
+     ]
+    },
+    "X": {
+     "format": "A_FORMAT_OF_THE_USER8.2",
+     "label": "A label of more than forty characters beside a long format, all told",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.5",
+      "-0.5",
+      "1.5",
+      "2.5",
+      "-3.5",
+      "127.5",
+      "2048.5",
+      "-32767.5",
+      "549755813888.5",
+      "4.5",
+      "5.5"
+     ]
+    },
+    "YM": {
+     "format": "YYMMD7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": [
+      "-120",
+      "-119",
+      "-121",
+      "0",
+      "363",
+      "681",
+      "-6",
+      "-840",
+      "684",
+      "-117",
+      "-108",
+      "-123"
+     ]
+    },
+    "YMD": {
+     "format": "YYMMDDN8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      "-3288",
+      "-3287",
+      "0",
+      "11016",
+      "20819",
+      "-25508",
+      "-141427",
+      "2932896",
+      "-3288"
+     ]
+    }
+   },
+   "version": 8
+  },
+  "built_blank.xpt": {
+   "encoding": "utf-8",
+   "label": "",
+   "names": [
+    "A",
+    "B"
+   ],
+   "rows": 5,
+   "table": "BLANK",
+   "tables": [
+    "BLANK"
+   ],
+   "variables": {
+    "A": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "one",
+      "",
+      "three",
+      "",
+      "five"
+     ]
+    },
+    "B": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "x",
+      "",
+      "",
+      "",
+      "y"
+     ]
+    }
+   },
+   "version": 5
+  },
+  "built_blank_8.xpt": {
+   "encoding": "utf-8",
+   "label": "",
+   "names": [
+    "A",
+    "B"
+   ],
+   "rows": 7,
+   "table": "BLANK",
+   "tables": [
+    "BLANK"
+   ],
+   "variables": {
+    "A": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "one",
+      "",
+      "three",
+      "",
+      "five",
+      "",
+      ""
+     ]
+    },
+    "B": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": [
+      "x",
+      "",
+      "",
+      "",
+      "y",
+      "",
+      ""
+     ]
+    }
+   },
+   "version": 8
+  },
+  "built_hard.xpt": {
+   "encoding": "utf-8",
+   "label": "",
+   "names": [
+    "H",
+    "K"
+   ],
+   "rows": 56,
+   "table": "HARD",
+   "tables": [
+    "HARD"
+   ],
+   "variables": {
+    "H": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "8",
+      "-8",
+      "8",
+      "-8",
+      "8",
+      "-8",
+      "8",
+      "-8",
+      "8",
+      "-8",
+      "8.0000000000000018",
+      "-8.0000000000000018",
+      "8.0000000000000018",
+      "-8.0000000000000018",
+      "8.0000000000000018",
+      "-8.0000000000000018",
+      "8.0000000000000018",
+      "-8.0000000000000018",
+      "8.0000000000000018",
+      "-8.0000000000000018",
+      "8.0000000000000018",
+      "-8.0000000000000018",
+      "8.0000000000000018",
+      "-8.0000000000000018",
+      "8.0000000000000036",
+      "-8.0000000000000036",
+      "8.0000000000000036",
+      "-8.0000000000000036",
+      "8.0000000000000036",
+      "-8.0000000000000036",
+      "8.0000000000000036",
+      "-8.0000000000000036",
+      "0.12499999999999999",
+      "0.093750000000000014",
+      "0.1875",
+      "0.15625",
+      "0.375",
+      "0.34375",
+      "1",
+      "0.96875",
+      "1",
+      "7.2370055773322622e+75",
+      "-7.2370055773322622e+75",
+      "1.1985091468012028e-94",
+      "5.3976053469340279e-79",
+      "-5.3976053469340279e-79",
+      "0.0625",
+      "5.9604644775390625e-08",
+      "9.4994902610778809e-07",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "1.0587911840678754e-22",
+      "2.9514790517935283e+20"
+     ]
+    },
+    "K": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55"
+     ]
+    }
+   },
+   "version": 5
+  },
+  "built_none.xpt": {
+   "encoding": "utf-8",
+   "label": "",
+   "names": [
+    "N",
+    "X",
+    "BEST",
+    "TAG",
+    "W2",
+    "W3",
+    "W4",
+    "W5",
+    "W6",
+    "W7",
+    "DAY",
+    "ISO",
+    "MDY",
+    "YMD",
+    "DAYN",
+    "MONTH",
+    "YM",
+    "QUARTER",
+    "WHEN",
+    "ISOT",
+    "SPAN",
+    "HM",
+    "S",
+    "C1",
+    "LONG"
+   ],
+   "rows": 0,
+   "table": "NONE",
+   "tables": [
+    "NONE"
+   ],
+   "variables": {
+    "BEST": {
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": []
+    },
+    "C1": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": []
+    },
+    "DAY": {
+     "format": "DATE9.",
+     "label": "A day",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": []
+    },
+    "DAYN": {
+     "format": "DATE9.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": []
+    },
+    "HM": {
+     "format": "HHMM5.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": []
+    },
+    "ISO": {
+     "format": "E8601DA10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": []
+    },
+    "ISOT": {
+     "format": "E8601DT19.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": []
+    },
+    "LONG": {
+     "format": "",
+     "label": "A long text",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": []
+    },
+    "MDY": {
+     "format": "MMDDYY10.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": []
+    },
+    "MONTH": {
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": []
+    },
+    "N": {
+     "format": "",
+     "label": "A whole number",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": []
+    },
+    "QUARTER": {
+     "format": "YYQ6.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:quarter",
+     "values": []
+    },
+    "S": {
+     "format": "$12.",
+     "label": "A text",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Str",
+     "values": []
+    },
+    "SPAN": {
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": []
+    },
+    "TAG": {
+     "format": "",
+     "label": "Each kind of missing value",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": []
+    },
+    "W2": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": []
+    },
+    "W3": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": []
+    },
+    "W4": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": []
+    },
+    "W5": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": []
+    },
+    "W6": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": []
+    },
+    "W7": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": []
+    },
+    "WHEN": {
+     "format": "DATETIME20.",
+     "label": "A moment",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": []
+    },
+    "X": {
+     "format": "F8.2",
+     "label": "A number",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": []
+    },
+    "YM": {
+     "format": "YYMMD7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": []
+    },
+    "YMD": {
+     "format": "YYMMDDN8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": []
+    }
+   },
+   "version": 5
+  },
+  "built_notes.xpt": {
+   "encoding": "utf-8",
+   "label": "",
+   "names": [
+    "DAY",
+    "STAMP",
+    "SPAN",
+    "MONTH",
+    "WEEK",
+    "MISS",
+    "NONE"
+   ],
+   "rows": 6,
+   "table": "NOTES",
+   "tables": [
+    "NOTES"
+   ],
+   "variables": {
+    "DAY": {
+     "format": "DATE9.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3654",
+      null,
+      null,
+      "-3646"
+     ]
+    },
+    "MISS": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".Z"
+     ],
+     "type": "Int",
+     "values": [
+      null,
+      null,
+      null,
+      "1",
+      null,
+      "2"
+     ]
+    },
+    "MONTH": {
+     "format": "MONYY7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Period:month",
+     "values": [
+      "-120",
+      "-120",
+      "-119",
+      null,
+      "-119",
+      "-118"
+     ]
+    },
+    "NONE": {
+     "format": "",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ]
+    },
+    "SPAN": {
+     "format": "TIME8.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Duration",
+     "values": [
+      "0",
+      null,
+      "1",
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "STAMP": {
+     "format": "DATETIME20.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "DateTime",
+     "values": [
+      "-315619200000",
+      null,
+      null,
+      "-315619140000",
+      "-315619199500",
+      "-315619199000"
+     ]
+    },
+    "WEEK": {
+     "format": "WEEKU7.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Date",
+     "values": [
+      "-3653",
+      "-3652",
+      "-3651",
+      "-3650",
+      "-3649",
+      "-3648"
+     ]
+    }
+   },
+   "version": 5
+  },
+  "built_three.xpt": {
+   "encoding": "utf-8",
+   "label": "The first of three",
+   "names": [
+    "N",
+    "X",
+    "BEST",
+    "TAG"
+   ],
+   "rows": 12,
+   "table": "FIRST",
+   "tables": [
+    "FIRST",
+    "EMPTY",
+    "THIRD"
+   ],
+   "variables": {
+    "BEST": {
+     "format": "BEST12.",
+     "label": "",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.0009765625",
+      "0.001953125",
+      "0.0029296875",
+      "0.00390625",
+      "0.0048828125",
+      "0.005859375",
+      "0.0068359375",
+      "0.0078125",
+      "0.0087890625",
+      "0.009765625",
+      "0.0107421875"
+     ]
+    },
+    "N": {
+     "format": "",
+     "label": "A whole number",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Int",
+     "values": [
+      "0",
+      "1",
+      "-1",
+      "2",
+      "255",
+      "256",
+      "-65536",
+      "2147483648",
+      "-2147483648",
+      "9007199254740992",
+      "-9007199254740992",
+      "4503599627370496"
+     ]
+    },
+    "TAG": {
+     "format": "",
+     "label": "Each kind of missing value",
+     "labels": [],
+     "missing_codes": [
+      "._",
+      ".A",
+      ".B",
+      ".M",
+      ".Z"
+     ],
+     "type": "Int",
+     "values": [
+      "1",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "2",
+      null,
+      null,
+      null,
+      "3",
+      "4"
+     ]
+    },
+    "X": {
+     "format": "F8.2",
+     "label": "A number",
+     "labels": [],
+     "missing_codes": [],
+     "type": "Float",
+     "values": [
+      "0",
+      "0.5",
+      "-0.5",
+      "1.5",
+      "2.5",
+      "-3.5",
+      "127.5",
+      "2048.5",
+      "-32767.5",
+      "549755813888.5",
+      "4.5",
+      "5.5"
+     ]
+    }
+   },
+   "version": 5
+  }
+ },
+ "reference": "the transport files of tests/reference/xpt, as this script lays them out"
+}

@@ -35,6 +35,7 @@ mod thrift;
 mod weights;
 pub mod workbook;
 pub mod workbook_write;
+pub mod xpt_read;
 
 pub use column::{
     CategoryInfo, Column, ColumnError, ColumnType, Contrast, Missing, NumericValues, Value,
