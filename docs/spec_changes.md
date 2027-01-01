@@ -2842,3 +2842,7 @@ The entry and its index row gain what the owner asked to be added to the mockup 
 ## 1 January 2027 — zeff_functions.csv, row 97 (`import`): the usage names `catalog:`
 
 The usage of `import` gains `catalog: Str`, after `records:`, at step 9d of release 0.12.0, where the option is built. The row of SAS in the table of formats of section 6.1 of the Language Reference has named `catalog:` since #357; the catalogue's usage had not followed it, and the help contract holds every parameter of a function to that usage. No other text changes.
+
+## 1 January 2027 — zeff_open_decisions.md, #488: reliability, validity and common method variance in one check
+
+New entry, decided by the owner ("Record it") on a plan with four recommended answers: `validity_check` prints the reliability and validity of a fitted `cfa` or `sem`, common method variance and the modification indices, in place of `composite_reliability`, `ave`, `fornell_larcker` and `htmt`; `method_variance` comes from after 1.0 to 0.17.0, with marker questions as its default; 0.17.0 has 49 steps, its step 31 made six. The index rows and sections of #57, #113, #358 and #480, and the section of #417, say so. No normative text changes; the catalogue and the Engine and Project Specification follow at the opening of 0.17.0.
