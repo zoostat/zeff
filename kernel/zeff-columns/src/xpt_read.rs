@@ -171,6 +171,19 @@ fn tables(bytes: &[u8]) -> Result<Vec<(usize, &[u8])>, SasError> {
     Ok(found)
 }
 
+/// Whether a piece of less than a record is the beginning of the record that begins a
+/// table, in either version.
+fn begins_a_table(piece: &[u8]) -> bool {
+    const BEGINNINGS: [&[u8]; 2] = [
+        b"HEADER RECORD*******MEMBER  HEADER RECORD!!!!!!!",
+        b"HEADER RECORD*******MEMBV8  HEADER RECORD!!!!!!!",
+    ];
+    !piece.is_empty()
+        && BEGINNINGS
+            .iter()
+            .any(|whole| whole.starts_with(piece) || piece.starts_with(whole))
+}
+
 /// The table that begins at `at`, in a file that ends where the table does.
 fn member(bytes: &[u8], at: usize) -> Result<Member<'_>, SasError> {
     let part = |k: usize| record(bytes, at + k * RECORD).ok_or(SasError::Cut("table"));
@@ -418,6 +431,14 @@ pub fn read(
     for raw in &member.columns {
         places.push(length);
         length += raw.width;
+    }
+    // The rows begin at the beginning of a record. Where less than a record is left at
+    // the end and it begins as the record that begins a table does, the file ends inside
+    // that record, and is not read: the piece would otherwise be rows wherever it fills
+    // them.
+    let over = member.rows.len() % RECORD;
+    if begins_a_table(&member.rows[member.rows.len() - over..]) {
+        return Err(SasError::Cut("table"));
     }
     let available = member.rows.len().checked_div(length).unwrap_or(0);
     let row = |index: usize| &member.rows[index * length..(index + 1) * length];

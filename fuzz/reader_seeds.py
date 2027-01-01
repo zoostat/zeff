@@ -107,6 +107,14 @@ def main(corpus):
     ):
         seed("spss", name_of(path), bytes([0]) + read(path))
 
+    # SAS: the data files laid out by hand, of 32 bits and of 64, in either order of bytes
+    # and each packing, the one SAS wrote, and the transport files of versions 5 and 8.
+    for path in files(
+        "tests/reference/sas/*.sas7bdat",
+        "tests/reference/xpt/*.xpt",
+    ):
+        seed("sas", name_of(path), bytes([0]) + read(path))
+
     # Workbooks: as they are, and the `.xlsx` ones as their parts.
     for path in files(
         "tests/reference/r/workbooks/*.xls*",

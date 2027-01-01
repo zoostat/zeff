@@ -20,8 +20,21 @@ use zeff_columns::sas_read::Met;
 use zeff_columns::xpt_read;
 
 fn read(name: &str) -> xpt_read::Read {
-    xpt_read::read(&bytes(&format!("xpt/{name}")), None, None)
-        .unwrap_or_else(|e| panic!("{name}: {e:?}"))
+    use zeff_data::reader::Reader;
+    let content = bytes(&format!("xpt/{name}"));
+    let mut read = xpt_read::read(&content, None, None).unwrap_or_else(|e| panic!("{name}: {e:?}"));
+    // The table `import`'s reader hands back, which is the one the kernel reads: every
+    // comparison below is of this table (step 9c).
+    let through = zeff_data::sas_read::SasFile
+        .read(&content, &spss_common::options(None), &spss_common::PLACE)
+        .unwrap_or_else(|e| panic!("{name}: {}", e.message));
+    assert_eq!(
+        format!("{:?}", through.table),
+        format!("{:?}", read.table),
+        "{name}"
+    );
+    read.table = through.table;
+    read
 }
 
 /// The days from 1 January 1960, where SAS counts from, to 1970.
@@ -34,6 +47,7 @@ fn every_built_file_is_read_as_it_was_built() {
     assert_eq!(files.len(), 10);
     let mut compared = 0;
     for (name, described) in files {
+        let before = compared;
         let xpt_read::Read { table, facts } = read(name);
         assert_eq!(u64::from(facts.version), described["version"], "{name}");
         assert_eq!(
@@ -92,6 +106,10 @@ fn every_built_file_is_read_as_it_was_built() {
             }
             compared += values.len() + 4;
         }
+        zeff_validation::check("import", "xpt/built.json", name).agreed(
+            "a SAS transport file laid out byte by byte from what is known of its format: each number the nearest double to the one stored, text, dates to the day, times to the millisecond, spans of time, periods, the format each variable is shown in, its label, and the special missing values it holds",
+            compared - before,
+        );
     }
     assert_eq!(compared, 1_994);
 }
@@ -411,6 +429,12 @@ fn every_file_is_read_as_r_reads_it_but_for_what_is_named() {
             wanted.iter().copied().collect::<BTreeMap<_, _>>(),
             "{name}"
         );
+        if count > 0 {
+            zeff_validation::check("import", "r/xpt_read.json", name).agreed(
+                "a SAS transport file as R's haven reads it: each number, text, dates to the day, times to the millisecond, labels and the special missing values. haven cuts a number short where import rounds to the nearest double, gives a date in a format it does not know as days since 1960, and reads the later tables of a file as rows of the first",
+                count,
+            );
+        }
         compared += count;
     }
     assert_eq!(compared, 1_203);

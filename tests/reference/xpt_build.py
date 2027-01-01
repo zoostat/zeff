@@ -18,6 +18,7 @@ import datetime
 import json
 import math
 import os
+import platform
 import struct
 from fractions import Fraction
 
@@ -479,7 +480,15 @@ def main():
 
     with open(os.path.join(OUT, "built.json"), "w", encoding="utf-8", newline="\n") as out:
         json.dump({
-            "reference": "the transport files of tests/reference/xpt, as this script lays them out",
+            "reference": {
+                "software": "Python struct and fractions modules (standard library), each SAS "
+                            "transport file built record by record from the published layout "
+                            "of the format",
+                "python": platform.python_version(),
+                "note": "numbers with 17 significant digits; dates in days, times in "
+                        "milliseconds and periods in counts since 1970; spans of time in "
+                        "seconds; no SAS wrote or read a file",
+            },
             "files": files,
         }, out, ensure_ascii=False, indent=1, sort_keys=True)
         out.write("\n")

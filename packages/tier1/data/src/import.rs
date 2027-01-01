@@ -465,6 +465,7 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         workbook,
         json,
         fixed,
+        unpack_limit: limit,
     };
     chosen.settle(&mut options);
     let place = Place {

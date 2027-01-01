@@ -828,6 +828,56 @@ fn the_number_of_columns_is_tried_in_four_digits_first() {
     assert_eq!(texts[173], "\"y\"");
 }
 
+/// A file of two tables cut anywhere inside the record that begins the second is not read:
+/// what is left of that record would otherwise be a row of the first table wherever it
+/// fills one (step 9c, found by the cuts of `built_three.xpt`).
+#[test]
+fn a_file_that_ends_inside_the_record_that_begins_a_table_is_cut() {
+    for eight in [false, true] {
+        for width in [1usize, 3, 8, 16] {
+            // One column of text, so that a row is `width` bytes and a piece of the record
+            // fills a whole number of rows at many cuts.
+            let mut first = Build::new(eight)
+                .text("S", width)
+                .row(&[V::T(b"a")])
+                .row(&[V::T(b"b")]);
+            first.name = b"FIRST".to_vec();
+            let mut second = Build::new(eight).number("N", "").row(&[V::N(1.0)]);
+            second.name = b"SECOND".to_vec();
+            let mut file = first.file();
+            let begins = file.len();
+            assert_eq!(begins % 80, 0);
+            file.extend(second.member());
+            let whole = read(&file);
+            assert_eq!(whole.table.rows(), 2);
+            assert_eq!(whole.facts.tables, ["FIRST", "SECOND"]);
+            // The first table alone, and with the blanks that fill its last record.
+            assert_eq!(read(&file[..begins]).table.rows(), 2);
+            for end in begins + 1..begins + 80 {
+                assert_eq!(
+                    refused(&file[..end]),
+                    SasError::Cut("table"),
+                    "{eight} {width} {end}"
+                );
+            }
+            // No cut anywhere gives a row the first table does not hold.
+            for end in 0..file.len() {
+                if let Ok(read) = xpt_read::read(&file[..end], None, None) {
+                    assert!(read.table.rows() <= 2, "{eight} {width} {end}");
+                }
+            }
+        }
+    }
+    // A piece that does not begin as that record does is what it was before: rows, where
+    // it fills them, in a table that does not count its rows.
+    let mut first = Build::new(false).text("S", 4).row(&[V::T(b"a")]);
+    first.name = b"FIRST".to_vec();
+    let mut file = first.file();
+    file.extend(b"HEADER RECORD*******MEMBEX  ");
+    assert_eq!(file.len() % 80, 28);
+    assert_eq!(read(&file).table.rows(), 20 + 7);
+}
+
 #[test]
 fn a_table_that_ends_before_its_rows_are_headed_is_cut() {
     for eight in [false, true] {

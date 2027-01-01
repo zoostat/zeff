@@ -182,6 +182,7 @@ fn the_check_refuses_a_file_no_reader_reads() {
     );
     fs.add_file("/p/data/text.sav", "id,wage\n1,23.5\n2,19\n");
     fs.add_file("/p/data/text.xpt", "id,wage\n1,23.5\n2,19\n");
+    fs.add_file("/p/data/text.rds", "id,wage\n1,23.5\n2,19\n");
     fs.add_file("/p/data/tabs.txt", "id\twage\n1\t23.5\n2\t19\n");
     fs.add_file(
         "/p/data/sleep.dta",
@@ -202,9 +203,12 @@ fn the_check_refuses_a_file_no_reader_reads() {
         "import(\"data/sleep.dta\").mean(extr)\n",
         "import(\"data/sleep.dta\", format: \"stata\").mean(extra)\n",
         "import(\"data/sleep.dta\", format: \"spss\")\n",
-        // A format with no reader yet, by the extension and by `format:`.
+        // Text under the name of a SAS file, and read as one by `format:`.
         "import(\"data/text.xpt\")\n",
         "import(\"data/text.sav\", format: \"sas\")\n",
+        // A format with no reader yet, by the extension and by `format:`.
+        "import(\"data/text.rds\")\n",
+        "import(\"data/text.sav\", format: \"rds\")\n",
     ];
     let mut all = String::new();
     for script in scripts {
@@ -457,6 +461,20 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
     fs.add_file("/p/data/built.por", reference("por/built.por"));
     fs.add_file("/p/data/ebcdic.por", reference("por/built_ebcdic.por"));
     fs.add_file("/p/data/accents.por", reference("por/built_1252.por"));
+    fs.add_file(
+        "/p/data/built.sas7bdat",
+        reference("sas/built_rdc.sas7bdat"),
+    );
+    fs.add_file(
+        "/p/data/notes.sas7bdat",
+        reference("sas/built_notes.sas7bdat"),
+    );
+    fs.add_file(
+        "/p/data/russian.sas7bdat",
+        reference("sas/built_1251.sas7bdat"),
+    );
+    fs.add_file("/p/data/built.xpt", reference("xpt/built.xpt"));
+    fs.add_file("/p/data/long.xpt", reference("xpt/built_8.xpt"));
     fs.add_file("/p/data/several.zip", reference("packed/several.zip"));
     fs.add_file("/p/data/people.csv.gz", reference("packed/people.csv.gz"));
     fs.add_file("/p/data/people.fwf", reference("fwf/people.fwf"));
@@ -516,6 +534,35 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
             "import(\"data/built.por\", names: snake)",
             "heigt",
             "height",
+        ),
+        // A SAS data file and a transport file, by the extension, by `format:` and with
+        // each option they take.
+        ("import(\"data/built.sas7bdat\")", "QUARTR", "QUARTER"),
+        (
+            "import(\"data/built.sas7bdat\", format: \"sas\")",
+            "ISOSTMP",
+            "ISOSTAMP",
+        ),
+        (
+            "import(\"data/russian.sas7bdat\", encoding: \"windows-1251\")",
+            "NAM",
+            "NAME",
+        ),
+        (
+            "import(\"data/notes.sas7bdat\", names: snake)",
+            "stmp",
+            "stamp",
+        ),
+        ("import(\"data/built.xpt\")", "QUARTR", "QUARTER"),
+        (
+            "import(\"data/built.xpt\", format: \"xpt\", encoding: \"windows-1252\")",
+            "MNTH",
+            "MONTH",
+        ),
+        (
+            "import(\"data/long.xpt\", names: snake)",
+            "day_in_small_leters",
+            "day_in_small_letters",
         ),
         ("import(\"data/notes.sav\")", "CaseWeigt", "CaseWeight"),
         ("import(\"data/notes.sav\", names: snake)", "rnk1", "rank1"),

@@ -173,3 +173,15 @@ Step 4b (#299): completion after a dot offers a name bound further down the meth
 **For the owner.** As at 9a. A `.xpt` of version 8 written by SAS itself would be a welcome witness at step 9c.
 
 **Next.** Step 9c, `[engine]` (model 1 · high): both SAS readers behind `import`.
+
+## 1 January 2027, release 0.12.0, step 9c: SAS files read by `import` (unticked until its fuzz run ends)
+
+**Done.** `import` reads a SAS data file, `.sas7bdat`, and a SAS transport file, `.xpt`, by the extension, by `format: "sas"` or by the first bytes, with `encoding:` and `names:`. One note says what was read, and further notes count the special missing values, the dates beyond their type, a part of a day dropped, weeks read as days, the encoding a file names, and the tables of a transport file that holds several. Refusals carry their codes (Z0612, Z0608, Z0605), and packed rows that would unpack past a fifth of the memory budget are refused before one is unpacked (Z0704). `zeff check` knows the columns, the import cache keeps the copy, the help page and three pages of codes say what is read and what is lost, and a fuzz target joins the nightly group. Thirty reference files of both kinds, read through `import`, agree with their descriptions and with `haven` 2.5.5 in 15,897 comparisons, but for the departures named at 9a and 9b. A fault of step 9b was found and mended: a transport file cut inside the record that begins its second table was read with one or two rows too many (`docs/decisions.md`). Reading another table of a file by its name is recorded as #487 and is the new step 9e.
+
+**Green.** The routine: 10 parts in 10.9 minutes beside a fuzz run, 4,569 tests passed, 20 ignored, 517 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,655.5 kB as sent (73 per cent of its limit, 29.6 kB more than at step 8c), the readers' file 1,905.2 kB, nothing asked of the host. Eighty-nine planted faults: all caught after nine new tests. CI of step 9b: green.
+
+**Open.** The fuzz run of three hours on the SAS reader, read at the next entry. 7b: the nightly run of 1 January is still to be read. No file SAS wrote with packed rows, and no catalogue of formats (`.sas7bcat`), is on this machine.
+
+**For the owner.** As at 9b, and #487 is yours to change: the word `table:`, and whether it may also be a number.
+
+**Next.** Step 9d, `[engine]` (model 1 · high): the value labels of a formats catalogue.

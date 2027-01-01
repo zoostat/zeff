@@ -3014,5 +3014,9 @@
    "version": 5
   }
  },
- "reference": "the transport files of tests/reference/xpt, as this script lays them out"
+ "reference": {
+  "note": "numbers with 17 significant digits; dates in days, times in milliseconds and periods in counts since 1970; spans of time in seconds; no SAS wrote or read a file",
+  "python": "3.14.8",
+  "software": "Python struct and fractions modules (standard library), each SAS transport file built record by record from the published layout of the format"
+ }
 }

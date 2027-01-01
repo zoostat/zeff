@@ -24,6 +24,7 @@ pub mod reader;
 pub mod reducers;
 pub mod reshape;
 pub mod rows;
+pub mod sas_read;
 pub mod save;
 pub mod spss_read;
 pub mod stata;

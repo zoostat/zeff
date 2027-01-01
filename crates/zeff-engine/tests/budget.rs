@@ -305,3 +305,61 @@ fn a_packed_file_that_unpacks_past_a_fifth_of_the_budget_is_refused() {
         }
     }
 }
+
+#[test]
+fn packed_rows_of_a_sas_file_past_a_fifth_of_the_budget_are_refused() {
+    // 400 rows of 4,008 bytes, 1,603,200 bytes in all, packed by run lengths into a file of
+    // 17,408 bytes. The estimate before the statement counts the file as it lies. The reader
+    // counts what its rows unpack to before it unpacks one (release 0.12.0, step 9c).
+    let packed = std::fs::read(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/reference/sas/built_packed.sas7bdat"),
+    )
+    .unwrap();
+    assert_eq!(packed.len(), 17_408);
+    let script = "let d = import(\"data/packed.sas7bdat\")\nprint(d.n_rows())\n";
+    for (budget, refused) in [(5_000_000, true), (8_015_999, true), (8_016_000, false)] {
+        let (fs, project) = project(None);
+        fs.add_file("/p/data/packed.sas7bdat", &packed);
+        let options = RunOptions {
+            memory: Some(budget),
+            ..RunOptions::default()
+        };
+        let out = run_script_with(&fs, &project, "scripts/main.zeff", script, &options);
+        if refused {
+            assert_eq!(out.exit_code, 1);
+            assert!(
+                out.output.stderr.starts_with(
+                    "error[Z0704]: the rows of `data/packed.sas7bdat` unpack to more than "
+                ),
+                "{}",
+                out.output.stderr
+            );
+            assert_eq!(
+                out.output
+                    .stderr
+                    .contains("more than 1.0 MB, a fifth of this run's memory budget of 5.0 MB"),
+                budget == 5_000_000,
+                "{}",
+                out.output.stderr
+            );
+        } else {
+            // A fifth of this budget is the size of the rows, and the frame of 400 short
+            // texts is then well within the budget.
+            assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+            assert_eq!(out.output.stdout, "400\n");
+        }
+    }
+    // Without a budget the file is read.
+    let (fs, project) = project(None);
+    fs.add_file("/p/data/packed.sas7bdat", &packed);
+    let out = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        script,
+        &RunOptions::default(),
+    );
+    assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+    assert_eq!(out.output.stdout, "400\n");
+}

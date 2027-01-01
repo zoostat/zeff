@@ -301,6 +301,8 @@ impl<'a> SchemaCache<'a> {
                 names_span: fixed.names.as_ref().map(|_| AT_NAMES),
                 ..fixed
             },
+            // What the rows of a packed file unpack to is the run's to hold to its budget.
+            unpack_limit: None,
         };
         chosen.settle(&mut options);
         let place = Place {

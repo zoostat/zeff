@@ -83,6 +83,24 @@ error[Z0612]: `data/spss.csv` is an SPSS file, not delimited text
   |
   = help: read it with `format: "sav"`, or give the file the extension `.sav`
 
+> import("data/sas.csv")
+error[Z0612]: `data/sas.csv` is a SAS file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/sas.csv")
+  |        ^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "sas7bdat"`, or give the file the extension `.sas7bdat`
+
+> import("data/transport.csv")
+error[Z0612]: `data/transport.csv` is a SAS file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/transport.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "sas7bdat"`, or give the file the extension `.sas7bdat`
+
 > import("data/pdf.csv")
 error[Z0612]: `data/pdf.csv` is a PDF document, not a data file
  --> scripts/main.zeff:1:8
@@ -139,6 +157,26 @@ error[Z0612]: `data/wages.sav` is not a whole SPSS file
   |
   = help: write the file again from the program that made it
   = help: the SPSS reader says: the file ends inside the header
+
+> import("data/wages.sas7bdat")
+error[Z0612]: `data/wages.sas7bdat` is not a whole SAS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/wages.sas7bdat")
+  | ^^^^^^ the file is damaged, cut short, or not a SAS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SAS reader says: the file ends inside its header
+
+> import("data/wages.xpt")
+error[Z0612]: `data/wages.xpt` is not a whole SAS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/wages.xpt")
+  | ^^^^^^ the file is damaged, cut short, or not a SAS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SAS reader says: the file ends inside its header
 
 > import("data/wages.parquet")
 error[Z0612]: `data/wages.parquet` is not a whole Parquet file
@@ -244,11 +282,20 @@ error[Z0612]: `data/text.sav` is not an SPSS file
   = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`, and a portable file, `.por`, by SPSS or by PSPP
 
 > import("data/text.xpt")
-error[Z0612]: `import` reads SAS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON and SPSS
- --> scripts/main.zeff:1:8
+error[Z0612]: `data/text.xpt` is not a SAS file
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/text.xpt")
-  |        ^^^^^^^^^^^^^^^ SAS is not read yet
+  | ^^^^^^ it begins neither as a SAS data file nor as a transport file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. A SAS data file, `.sas7bdat`, is written by SAS, and a transport file, `.xpt`, by SAS or by R's `haven::write_xpt`
+
+> import("data/text.rds")
+error[Z0612]: `import` reads R data files in a release after 1.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.rds")
+  |        ^^^^^^^^^^^^^^^ R data is not read yet
   |
   = help: save it as CSV from the program that made it, and import that
 
@@ -274,10 +321,20 @@ error[Z0612]: `data/text.sav` is not an SPSS file
 
 > let kind = "sas"
 > import("data/text.sav", format: kind)
-error[Z0612]: `import` reads SAS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON and SPSS
+error[Z0612]: `data/text.sav` is not a SAS file
+ --> scripts/main.zeff:2:1
+  |
+2 | import("data/text.sav", format: kind)
+  | ^^^^^^ it begins neither as a SAS data file nor as a transport file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. A SAS data file, `.sas7bdat`, is written by SAS, and a transport file, `.xpt`, by SAS or by R's `haven::write_xpt`
+
+> let kind = "rds"
+> import("data/text.sav", format: kind)
+error[Z0612]: `import` reads R data files in a release after 1.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
  --> scripts/main.zeff:2:33
   |
 2 | import("data/text.sav", format: kind)
-  |                                 ^^^^ SAS is not read yet
+  |                                 ^^^^ R data is not read yet
   |
   = help: save it as CSV from the program that made it, and import that

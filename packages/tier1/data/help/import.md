@@ -15,6 +15,7 @@ Read a data file into a frame
 - `import("data/survey.xlsx", sheet: "Wave 2", range: "A3:F500")`: one sheet of an Excel workbook, and the cells named.
 - `import("data/survey.dta")`: a Stata file of any version from 102 to 119, with its labels, value labels and dates.
 - `import("data/survey.sav")`: an SPSS file, `.sav`, `.zsav` or `.por`, with its labels and dates, the values it declares missing as `NA`, and a nominal or ordinal variable as a category.
+- `import("data/trial.sas7bdat")`: a SAS file, a data file `.sas7bdat` or a transport file `.xpt`, with its labels and dates, and each of SAS's missing values as `NA`.
 - `import("data/api.json", records: "data.items")`: the records of a JSON file, where they lie inside an object.
 - `import("data/census.txt", widths: [5, 2, -3, 8], names: ["id", "age", "income"])`: fixed-width text, each field cut at the same characters of every line.
 - `import("data/tables.zip", file: "wages.csv")`: one file of a zip archive, and `import("data/wages.csv.gz")` a file packed with gzip, each read as the file inside.
@@ -24,11 +25,11 @@ Reads a file in the project (`import("data/wages.csv")`) or in a declared data r
 (`import("lfs:wages.parquet")`) and chooses the reader from the extension, or from `format:`
 when the extension does not say. A file is also known by its first bytes. An Excel workbook or a
 PDF that is named `wages.csv` is refused by its real kind (Z0612), and never read as text. This release reads
-delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files, Stata files, SPSS files, JSON files and fixed-width text. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
+delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files, Stata files, SPSS files, SAS files, JSON files and fixed-width text. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
-"windows-1252"`, any name of the WHATWG list). SAS files arrive with release 0.12.0,
-R's own files in a release after 1.0, and SQLite and DuckDB databases with release 2.1. Until
+"windows-1252"`, any name of the WHATWG list). R's own files arrive
+in a release after 1.0, and SQLite and DuckDB databases with release 2.1. Until
 then a file of one of them is refused, and the message names the release that reads it. A web
 page is not read, since it changes without notice. The note of every import
 names what was read by its delimiter: CSV for commas, TSV for tabs, and text delimited by
@@ -172,6 +173,56 @@ Every text and every whole number agrees with both packages. Of the 8,360 number
 file, `haven` reads 20 and `foreign` 44 as a double one unit in the last place away from the
 nearest, which is the one `import` gives.
 
+A SAS data file, `.sas7bdat`, is read whether it was written for a machine of 32 bits or of
+64, and whichever order its bytes are in. Its rows may be plain or packed by either of SAS's
+two packings, `COMPRESS=CHAR` and `COMPRESS=BINARY`. Each variable keeps its name, its
+label and the format SAS shows it in. A text is Str, without the blanks SAS fills it with. SAS
+keeps every number as a double. A variable whose format shows no decimals, and whose every
+value is whole, is Int, and any other number is Float. SAS counts days and seconds from
+1 January 1960, and marks a date only by the name of its format. A variable in a format of
+days, such as `DATE`, `DDMMYY`, `MMDDYY`, `YYMMDD` or `E8601DA`, is a Date. One in a format of
+moments, such as `DATETIME` or `E8601DT`, is a DateTime, and one in a format of times, such as
+`TIME` or `HHMM`, is a Duration. A format of months, such as `MONYY` or `YYMM`, and a format of
+quarters, such as `YYQ`, give a Period. A format of weeks, `WEEKU`, `WEEKV` or `WEEKW`, is read
+as the day it holds, with a note, since Zeff has no period of weeks. A variable in a format the
+reader does not know stays a number, and the name of the format is kept with it. SAS has 28
+missing values: `.`, `._` and `.A` to `.Z`. Each is `NA`. Where a variable holds any of the 27
+special ones, a note counts them and its `missing_codes` lists those it holds, as in
+`["._", ".A"]`. Which of them a value was is not kept. A day that carries a part of a day is
+read as the day, and a value beyond what its type holds is `NA`. A note counts each. The file
+names the encoding of its text by a number, and is read in that encoding. `encoding:` names
+the encoding where the file is wrong about it. A file in a code page of DOS that has no decoder
+is refused by the name of the code page (Z0608), and is read once `encoding:` names another.
+Packed rows that would unpack to more than a fifth of the memory budget are refused before
+one is unpacked (Z0704), and so are rows of more than 4.3 GB where the run has no budget. Some of what a file holds is not read. SAS keeps value
+labels in a catalogue of formats, a file of its own, and a data file holds only the name of
+the format of each variable. That name is kept, and the labels are not read. Nor are the
+indexes of a file, the day it was written, or the mark SAS puts on a row it deleted in a file
+edited in place. Such a row is read as the others are. Of the options, a SAS file takes
+`format:`, `encoding:` and `names:`.
+
+A SAS transport file, `.xpt`, is the kind SAS writes to pass data to another program, in
+records of 80 characters. Versions 5 and 8 are read, and the file is known by its first record
+whatever its name. It is read into the same table as a data file. The names, the labels, the
+formats, the dates and the missing values are as above. Its numbers are written as an IBM
+mainframe holds them, and each is read as the double nearest to what is written. A transport
+file names no encoding. Its text is read as UTF-8 where all of it is UTF-8, and as
+Windows-1252 otherwise, with a note, or in the encoding `encoding:` names. A file may hold
+several tables. The first is read, and a note names them all. A file of version 5 does not
+say how many rows it has, and its last record is filled with blanks. A row at the very end
+whose every variable is text and blank cannot be told from that filling, and is not read.
+
+The checks of these two readers read files built byte by byte from what is known of each
+layout, in either order of bytes, both sizes of machine and each packing, and two transport
+files that R's `haven` 2.5.5 wrote. `haven` reads each as `import` does, but for the cases
+named under "Coming from R or Stata". SAS publishes the layout of a transport file and not
+that of a data file. The reader of data files rests on those built files, on `haven` reading
+them alike, and on one file SAS itself wrote, which ships with `haven`. Five transport
+files that SAS wrote ship with R's `foreign` and `Hmisc`, and not with Zeff. They were read
+once, and the first table of each agrees with `foreign` in every value. No file here was
+written by SAS with packed rows, and such a file of your own that reads wrongly is worth
+reporting.
+
 Fixed-width text, `.fwf`, holds each field at the same characters of every line, with no
 delimiter between them. A text file of any other name is read so when `widths:` or `positions:`
 is given. `widths:` gives the width of each field in turn, in characters, and a negative width
@@ -292,7 +343,9 @@ but the time of the next import.
   import naming the row (Z0608). A Stata file before version 118 is read as Windows-1252 when
   this is omitted, and the option names another encoding for it. An SPSS file names its own
   encoding and is read in it, and the option is for a file that names the wrong one. A
-  portable SPSS file names none, and is read as Windows-1252 when this is omitted.
+  portable SPSS file names none, and is read as Windows-1252 when this is omitted. A SAS data
+  file names its own encoding, as an SPSS file does. A SAS transport file names none, and is
+  read as UTF-8, or as Windows-1252 where its text is not UTF-8, when this is omitted.
 - na_values: Values read as missing besides the empty cell, `NA` and `.`, as numbers or text:
   `na_values: [-99, -98]`. A code given as a number is matched as that number, to its last
   digit, and `-99` also names a cell written `-99.0`. A code and a cell that are both written
@@ -339,6 +392,8 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("f.xlsx", sheet: "Wave 2", range: "A3:F500") | readxl::read_excel("f.xlsx", sheet = "Wave 2", range = "A3:F500") | import excel "f.xlsx", sheet("Wave 2") cellrange(A3:F500) firstrow clear |
 | import("data/survey.dta") | haven::read_dta("data/survey.dta") | use "data/survey.dta", clear |
 | import("data/survey.sav") | haven::read_sav("data/survey.sav") | import spss using "data/survey.sav", clear |
+| import("data/trial.sas7bdat") | haven::read_sas("data/trial.sas7bdat") | import sas using "data/trial.sas7bdat", clear |
+| import("data/trial.xpt") | haven::read_xpt("data/trial.xpt") | import sasxport5 "data/trial.xpt", clear |
 | import("data/api.json", records: "data.items") | jsonlite::fromJSON("data/api.json", flatten = TRUE)$data$items | — |
 | import("f.txt", widths: [5, 2, 8], names: ["id", "age", "pay"]) | readr::read_fwf("f.txt", readr::fwf_widths(c(5, 2, 8), c("id", "age", "pay"))) | infix id 1-5 age 6-7 pay 8-15 using "f.txt", clear |
 | import("f.csv.gz") | read.csv(gzfile("f.csv.gz")) | — |
@@ -381,6 +436,23 @@ in R with `haven::read_por` or with `foreign::read.spss`. `haven` gives a letter
 as the mark of a character it could not read, and `foreign` cuts the text at that letter. Here
 the text is read as Windows-1252. `foreign` gives every date and time as the seconds SPSS
 counts, and leaves a text that is declared missing as it is, where it is `NA` here.
+
+A SAS data file is read in R with `haven::read_sas`, and a transport file with
+`haven::read_xpt` or `foreign::read.xport`. `haven` reads every number as a double, where a
+number shown without decimals is an Int here. It keeps each special missing value as a tagged
+`NA`, which says whether a value was `.A` or `.B`. Here each is `NA`, and `missing_codes`
+lists which of them the variable holds. `haven` leaves a variable in a format it does not know
+as the days SAS counts from 1960, among them `JULIAN`, `WORDDATE`, `MONYY`, `YYQ` and `YYMMN`,
+where each is a Date or a Period here. It keeps the part of a day that a date carries, which
+is dropped here with a note. From a data file written for a machine of 32 bits `haven` gives
+the name of a format without its width. `haven` 2.5.5 does not open a data file of no rows
+whose description takes several pages, nor one whose packed rows copy a stretch that runs on
+into itself, and both are read here. In a transport file `haven` cuts a number short at the
+last bit of a double, where `import` rounds to the nearest. It does not open a file whose
+variables are described as a VAX wrote them, in 136 bytes, which is read here. Of a file that holds several
+tables it reads the later ones as rows of the first, where `foreign` gives every table and
+`import` the first. Stata's `import sas` reads a data file, and `import sasxport5` and
+`import sasxport8` a transport file of each version.
 
 A JSON file is read in R with
 `jsonlite::fromJSON(path, flatten = TRUE)`, and JSON Lines with `jsonlite::stream_in`. Both

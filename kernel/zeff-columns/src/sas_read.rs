@@ -397,6 +397,17 @@ pub fn encoding(bytes: &[u8]) -> Result<Option<String>, SasError> {
     }
 }
 
+/// The name of the encoding a file says its text is in, whichever it is; `None` where the
+/// file is not read so far, or gives a number that is not known.
+pub fn encoding_named(bytes: &[u8]) -> Option<&'static str> {
+    written(open(bytes).ok()?.code).name()
+}
+
+/// The name of the encoding a file gives by the number `code`, where the number is known.
+pub fn encoding_of(code: u8) -> Option<&'static str> {
+    written(code).name()
+}
+
 /// The reader of the file's text.
 pub(crate) struct Text<'a> {
     pub(crate) decode: Option<Decode<'a>>,
@@ -1386,6 +1397,16 @@ pub fn read(bytes: &[u8], decode: Option<Decode<'_>>) -> Result<Read, SasError> 
             met,
         },
     })
+}
+
+/// The bytes the rows of a file take once they are unpacked: the number of rows the file
+/// says it has, times the length of a row. The reading holds a file to both, so its rows
+/// take no more. Rows that are not packed take no more than the file does; packed rows
+/// may take much more, and a caller with a limit asks this before it reads.
+pub fn row_bytes(bytes: &[u8]) -> Result<u64, SasError> {
+    let file = open(bytes)?;
+    let d = described(&file)?;
+    Ok(d.rows.saturating_mul(d.row_length as u64))
 }
 
 /// The columns of a file and their types. A number is an Int where every value is whole, so

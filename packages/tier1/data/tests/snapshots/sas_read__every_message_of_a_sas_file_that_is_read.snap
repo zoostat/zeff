@@ -1,0 +1,549 @@
+---
+source: packages/tier1/data/tests/sas_read.rs
+expression: out
+---
+import("data/built.sas7bdat").describe().print()
+---
+frame: 12 rows × 28 variables
+
+  variable   type       non-missing   missing   example
+  ID         Int                 12         0   1
+  X          Float               11         1   1.5
+  W3         Int                 11         1   0
+  W4         Float               11         1   1048576
+  W5         Int                 11         1   536870912
+  W6         Float               11         1   0.1
+  W7         Int                 11         1   17592186044416
+  BEST       Float               11         1   0.25
+  MONEY      Float               11         1   1234.5
+  SHARE      Float               11         1   0.125
+  BORN       Date                11         1   2027-01-01
+  SEEN       Date                11         1   1960-01-01
+  YMD        Date                11         1   1959-12-31
+  ISO        Date                11         1   1961-01-01
+  JUL        Date                11         1   1961-01-01
+  WORDS      Date                11         1   1582-10-15
+  MONTH      Period              11         1   2027-01
+  QUARTER    Period              11         1   2027Q1
+  STAMP      DateTime            11         1   2027-01-01T01:02:03
+  ISOSTAMP   DateTime            11         1   1991-09-09T01:46:40.123000
+  SPAN       Duration            11         1   00:00
+  CLOCK      Duration            11         1   00:00:00.5
+  NAME       Str                 12         0   Ann
+  CITY       Str                 12         0   Orléans
+  FLAG       Str                 12         0   Y
+  EMPTY      Str                 12         0
+  MISS       Int                  4         8   1
+  NOTE       Str                 12         0   The first note.
+note: data/built.sas7bdat read as SAS: 12 rows × 28 variables. The file carries labels for 9 variables, missing codes for 1 variable, dates in 6 variables, times in 2 variables, spans of time in 2 variables and periods in 2 variables. Its data are labelled "A table built by hand" (line 1)
+note: 6 values of MISS are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/built.sas7bdat").select([ID, X, BORN, MONTH, QUARTER, STAMP, SPAN, CLOCK, NAME, MISS]).print()
+---
+frame: 12 rows × 10 variables
+
+       ID               X   BORN         MONTH     QUARTER   STAMP                        SPAN           CLOCK
+   1    1             1.5   2027-01-01   2027-01   2027Q1    2027-01-01T01:02:03          00:00          00:00:00.5
+   2    2           -2.25   1960-01-01   1960-01   1960Q1    1960-01-01T00:00:00          01:00          -00:01
+   3    3              NA   1959-12-31   1959-12   1959Q4    1959-12-31T23:59:59          NA             11d 13:46:40
+   4    4     10000000000   NA           NA        NA        NA                           23:59:59       00:00:59
+   5    5               0   1961-01-01   1960-02   1960Q2    1960-01-02T00:00:00.500000   00:00:00.5     00:01
+   6    6               3   1582-10-15   2000-01   2000Q1    1991-09-09T01:46:40.250000   -00:01         1d 00:00
+   7    7             0.1   9999-12-31   1970-01   1970Q1    1582-10-15T00:00:00          11d 13:46:40   00:00:00.25
+   8    8       0.3333333   2000-02-29   1969-12   1969Q4    2027-01-01T00:00:00.125000   00:00:59       00:00:07
+   9    9   4.940656e-324   1987-05-19   2026-12   2026Q4    1960-01-01T00:00:59          00:01          00:00
+  10   10   1.797693e+308   1960-01-02   1600-03   1600Q3    1960-01-01T00:01:00          1d 00:00       01:00
+
+       NAME          MISS
+   1   Ann              1
+   2   Bea             NA
+   3                   NA
+   4   a long name     NA
+   5   x               NA
+   6   Zoe              2
+   7     indented      NA
+   8   two  blanks     NA
+   9   UPPER           NA
+  10   lower            3
+  … and 2 more rows
+note: data/built.sas7bdat read as SAS: 12 rows × 28 variables. The file carries labels for 9 variables, missing codes for 1 variable, dates in 6 variables, times in 2 variables, spans of time in 2 variables and periods in 2 variables. Its data are labelled "A table built by hand" (line 1)
+note: 6 values of MISS are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/packed.sas7bdat").select([ID, X, NAME]).head(3).print()
+---
+frame: 3 rows × 3 variables
+
+      ID       X   NAME
+  1    1     1.5   Ann
+  2    2   -2.25   Bea
+  3    3      NA
+note: data/packed.sas7bdat read as SAS: 12 rows × 28 variables. The file carries labels for 9 variables, missing codes for 1 variable, dates in 6 variables, times in 2 variables, spans of time in 2 variables and periods in 2 variables. Its data are labelled "A table built by hand" (line 1)
+note: 6 values of MISS are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/notes.sas7bdat").print()
+---
+frame: 5 rows × 7 variables
+
+      ID   DAY          STAMP                 SPAN       MONTH     MISS   CODE
+  1    1   2027-01-01   1960-01-01T00:00:01   00:00:01   2027-01    0.5      1
+  2    2   NA           NA                    NA         2027-02     NA     NA
+  3    3   NA           NA                    NA         NA          NA     NA
+  4    4   NA           NA                    00:00:02   1960-02     NA     NA
+  5    5   1960-01-01   1960-01-01T00:00:02   00:00:03   NA          NA      2
+note: data/notes.sas7bdat read as SAS: 5 rows × 7 variables. The file carries missing codes for 2 variables, dates in 1 variable, times in 1 variable, spans of time in 1 variable and periods in 1 variable (line 1)
+note: 5 values of MISS and CODE are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+note: 6 values of DAY, STAMP, SPAN and MONTH are beyond what a Date, a DateTime, a Duration or a Period holds, and are read as NA (line 1)
+note: 4 values of DAY and MONTH hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+
+import("data/notes.sas7bdat", names: snake).select([miss]).print()
+---
+frame: 5 rows × 1 variable
+
+      miss
+  1    0.5
+  2     NA
+  3     NA
+  4     NA
+  5     NA
+note: data/notes.sas7bdat read as SAS: 5 rows × 7 variables. The file carries missing codes for 2 variables, dates in 1 variable, times in 1 variable, spans of time in 1 variable and periods in 1 variable (line 1)
+note: `names: snake` renamed 7 columns: `ID` to `id`, `DAY` to `day`, `STAMP` to `stamp`, `SPAN` to `span`, `MONTH` to `month`, `MISS` to `miss`, `CODE` to `code` (line 1)
+note: 5 values of miss and code are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+note: 6 values of day, stamp, span and month are beyond what a Date, a DateTime, a Duration or a Period holds, and are read as NA (line 1)
+note: 4 values of day and month hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+
+import("data/cyrillic.sas7bdat").print()
+---
+frame: 6 rows × 4 variables
+
+      ID     Рост    Год   NAME
+  1    1    170.5   2027   Анна
+  2    2      181   1960   Борис
+  3    3       NA   1999   Ёж
+  4    4   165.25     NA
+  5    5      0.5   2000   plain
+  6    6        2      1   Яя
+note: data/cyrillic.sas7bdat read as SAS: 6 rows × 4 variables. The file carries labels for 2 variables. Its data are labelled "Таблица" (line 1)
+note: the file says its text is in the encoding windows-1251, and it is read so (line 1)
+
+import("data/cyrillic.sas7bdat", encoding: "windows-1251").print()
+---
+frame: 6 rows × 4 variables
+
+      ID     Рост    Год   NAME
+  1    1    170.5   2027   Анна
+  2    2      181   1960   Борис
+  3    3       NA   1999   Ёж
+  4    4   165.25     NA
+  5    5      0.5   2000   plain
+  6    6        2      1   Яя
+note: data/cyrillic.sas7bdat read as SAS: 6 rows × 4 variables. The file carries labels for 2 variables. Its data are labelled "Таблица" (line 1)
+
+import("data/greek.sas7bdat").print()
+---
+frame: 6 rows × 4 variables
+
+      ID    Größe      年   NAME
+  1    1    170.5   2027   Zoë
+  2    2      181   1960   東京
+  3    3       NA   1999   Ωmega
+  4    4   165.25     NA   naïve café
+  5    5      0.5   2000
+  6    6        2      1   plain
+note: data/greek.sas7bdat read as SAS: 6 rows × 4 variables. The file carries labels for 2 variables. Its data are labelled "Τίτλος" (line 1)
+
+import("data/none.sas7bdat").select([ID, X]).print()
+---
+frame: 0 rows × 2 variables
+
+     ID   X
+note: data/none.sas7bdat read as SAS: 0 rows × 28 variables. The file carries labels for 9 variables, dates in 6 variables, times in 2 variables, spans of time in 2 variables and periods in 2 variables (line 1)
+
+import("data/iris.sas7bdat").head(3).print()
+---
+frame: 3 rows × 5 variables
+
+      Sepal_Length   Sepal_Width   Petal_Length   Petal_Width   Species
+  1            5.1           3.5            1.4           0.2   setosa
+  2            4.9             3            1.4           0.2   setosa
+  3            4.7           3.2            1.3           0.2   setosa
+note: data/iris.sas7bdat read as SAS: 150 rows × 5 variables. The file carries no labels, missing codes or dates (line 1)
+
+import("data/built.xpt").describe().print()
+---
+frame: 12 rows × 25 variables
+
+  variable   type       non-missing   missing   example
+  N          Int                 12         0   0
+  X          Float               12         0   0
+  BEST       Float               12         0   0
+  TAG        Int                  4         8   1
+  W2         Int                 10         2   0
+  W3         Float               10         2   0
+  W4         Int                 12         0   0
+  W5         Int                 12         0   -5
+  W6         Float               12         0   0
+  W7         Int                 12         0   1
+  DAY        Date                12         0   1960-01-01
+  ISO        Date                12         0   1960-01-01
+  MDY        Date                12         0   1960-01-01
+  YMD        Date                12         0   1960-01-01
+  DAYN       Date                10         2   1960-01-01
+  MONTH      Period              12         0   1960-01
+  YM         Period              12         0   1960-01
+  QUARTER    Period              12         0   1960Q1
+  WHEN       DateTime            12         0   1960-01-01T00:00:00
+  ISOT       DateTime            12         0   1960-01-01T00:00:00
+  SPAN       Duration            12         0   00:00
+  HM         Duration            12         0   00:00
+  S          Str                 12         0   alpha
+  C1         Str                 12         0   a
+  LONG       Str                 12         0
+note: data/built.xpt read as SAS: 12 rows × 25 variables. The file carries labels for 7 variables, missing codes for 3 variables, dates in 5 variables, times in 2 variables, spans of time in 2 variables and periods in 3 variables. Its data are labelled "A table laid out by hand" (line 1)
+note: a SAS transport file names no encoding. The text of this one is not UTF-8, and is read as Windows-1252. Another encoding is named with `encoding:` (line 1)
+note: 8 values of TAG, W2 and W3 are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/built.xpt", encoding: "windows-1252").select([N, X, DAY, MONTH, WHEN, SPAN, S]).print()
+---
+frame: 12 rows × 7 variables
+
+                      N              X   DAY          MONTH     WHEN                         SPAN
+   1                  0              0   1960-01-01   1960-01   1960-01-01T00:00:00          00:00
+   2                  1            0.5   1960-01-02   1960-02   1960-01-01T00:00:01          00:00:01
+   3                 -1           -0.5   1959-12-31   1959-12   1959-12-31T23:59:59          -00:00:01
+   4                  2            1.5   1960-12-31   1970-01   1960-01-02T00:00:00          1d 00:00
+   5                255            2.5   1961-01-01   2000-04   1960-01-01T23:59:59          23:59:59
+   6                256           -3.5   1970-01-01   2026-10   1970-01-01T00:00:00          3653d 00:00
+   7             -65536          127.5   2000-02-29   1969-07   1960-01-01T00:00:01.500000   00:00:01.5
+   8         2147483648         2048.5   2027-01-01   1900-01   1959-12-31T23:59:59.500000   -00:00:00.5
+   9        -2147483648       -32767.5   1900-03-01   2027-01   2028-01-19T03:14:08          24855d 03:14:08
+  10   9007199254740992   549755813888   1582-10-15   1960-04   2232-03-15T12:56:32.125000   99420d 12:56:32.125
+
+       S
+   1   alpha
+   2   b
+   3
+   4    lead
+   5   trail
+   6   café
+   7   xxxxxxxxxxxx
+   8   A
+   9   a
+  10   Z z
+  … and 2 more rows
+note: data/built.xpt read as SAS: 12 rows × 25 variables. The file carries labels for 7 variables, missing codes for 3 variables, dates in 5 variables, times in 2 variables, spans of time in 2 variables and periods in 3 variables. Its data are labelled "A table laid out by hand" (line 1)
+note: 8 values of TAG, W2 and W3 are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/long.xpt").select([A_WHOLE_NUMBER_WITH_A_LONG_NAME, day_in_small_letters]).head(3).print()
+---
+frame: 3 rows × 2 variables
+
+      A_WHOLE_NUMBER_WITH_A_LONG_NAME   day_in_small_letters
+  1                                 0   1960-01-01
+  2                                 1   1960-01-02
+  3                                -1   1959-12-31
+note: data/long.xpt read as SAS: 12 rows × 25 variables. The file carries labels for 7 variables, missing codes for 3 variables, dates in 5 variables, times in 2 variables, spans of time in 2 variables and periods in 3 variables. Its data are labelled "A table of version 8" (line 1)
+note: 8 values of TAG, W2 and W3 are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/notes.xpt").print()
+---
+frame: 6 rows × 7 variables
+
+      DAY          STAMP                        SPAN       MONTH     WEEK         MISS   NONE
+  1   1960-01-01   1960-01-01T00:00:00          00:00      1960-01   1960-01-01     NA      0
+  2   1960-01-02   NA                           NA         1960-01   1960-01-02     NA      1
+  3   1959-12-31   NA                           00:00:01   1960-02   1960-01-03     NA      2
+  4   NA           1960-01-01T00:01:00          00:00:02   NA        1960-01-04      1      3
+  5   NA           1960-01-01T00:00:00.500000   00:00:03   1960-02   1960-01-05     NA      4
+  6   1960-01-08   1960-01-01T00:00:01          00:00:04   1960-03   1960-01-06      2      5
+note: data/notes.xpt read as SAS: 6 rows × 7 variables. The file carries missing codes for 1 variable, dates in 2 variables, times in 1 variable, spans of time in 1 variable and periods in 1 variable (line 1)
+note: 3 values of MISS are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+note: 6 values of DAY, STAMP, SPAN and MONTH are beyond what a Date, a DateTime, a Duration or a Period holds, and are read as NA (line 1)
+note: 4 values of DAY and MONTH hold more than the format shows, a time of day or a day within the month, and are read as the day or the period they lie in (line 1)
+note: WEEK is shown by SAS as a week of a year, by a format such as `WEEKU`. Zeff has no period of weeks, and each value is read as the day it holds (line 1)
+
+import("data/three.xpt").head(3).print()
+---
+frame: 3 rows × 4 variables
+
+       N      X           BEST   TAG
+  1    0      0              0     1
+  2    1    0.5   0.0009765625    NA
+  3   -1   -0.5    0.001953125    NA
+note: data/three.xpt read as SAS: 12 rows × 4 variables. The file carries labels for 3 variables and missing codes for 1 variable. Its data are labelled "The first of three" (line 1)
+note: the file holds 3 tables: FIRST, EMPTY and THIRD. The first, FIRST, is read (line 1)
+note: 6 values of TAG are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/haven.xpt").describe().print()
+---
+frame: 6 rows × 8 variables
+
+  variable                    type       non-missing   missing   example
+  ID                          Int                  6         0   1
+  X                           Float                5         1   1.5
+  NAME                        Str                  6         0   alpha
+  TAG                         Float                2         4   1
+  DAY                         Date                 5         1   1960-01-01
+  WHEN                        DateTime             5         1   1960-01-01T00:00:00
+  SPAN                        Duration             5         1   00:00
+  A_LONG_NAME_OF_A_VARIABLE   Int                  6         0   1
+note: data/haven.xpt read as SAS: 6 rows × 8 variables. The file carries labels for 3 variables, missing codes for 1 variable, dates in 1 variable, times in 1 variable and spans of time in 1 variable. Its data are labelled "A small table" (line 1)
+note: 3 values of TAG are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/sas.bin").select([ID]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      ID
+  1    1
+  2    2
+note: data/sas.bin read as SAS: 12 rows × 28 variables. The file carries labels for 9 variables, missing codes for 1 variable, dates in 6 variables, times in 2 variables, spans of time in 2 variables and periods in 2 variables. Its data are labelled "A table built by hand" (line 1)
+note: 6 values of MISS are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/sas.bin", format: "sas").select([ID]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      ID
+  1    1
+  2    2
+note: data/sas.bin read as SAS: 12 rows × 28 variables. The file carries labels for 9 variables, missing codes for 1 variable, dates in 6 variables, times in 2 variables, spans of time in 2 variables and periods in 2 variables. Its data are labelled "A table built by hand" (line 1)
+note: 6 values of MISS are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/transport.bin", format: "xpt").select([N]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      N
+  1   0
+  2   1
+note: data/transport.bin read as SAS: 12 rows × 25 variables. The file carries labels for 7 variables, missing codes for 3 variables, dates in 5 variables, times in 2 variables, spans of time in 2 variables and periods in 3 variables. Its data are labelled "A table laid out by hand" (line 1)
+note: a SAS transport file names no encoding. The text of this one is not UTF-8, and is read as Windows-1252. Another encoding is named with `encoding:` (line 1)
+note: 8 values of TAG, W2 and W3 are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/built.xpt", format: "sas7bdat").select([N]).head(2).print()
+---
+frame: 2 rows × 1 variable
+
+      N
+  1   0
+  2   1
+note: data/built.xpt read as SAS: 12 rows × 25 variables. The file carries labels for 7 variables, missing codes for 3 variables, dates in 5 variables, times in 2 variables, spans of time in 2 variables and periods in 3 variables. Its data are labelled "A table laid out by hand" (line 1)
+note: a SAS transport file names no encoding. The text of this one is not UTF-8, and is read as Windows-1252. Another encoding is named with `encoding:` (line 1)
+note: 8 values of TAG, W2 and W3 are among the special missing values of SAS, `._` and `.A` to `.Z`, and are read as NA. Those each variable holds are kept in its `missing_codes` (line 1)
+
+import("data/sas.csv")
+---
+error[Z0612]: `data/sas.csv` is a SAS file, not delimited text
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/sas.csv")
+  |        ^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: read it with `format: "sas7bdat"`, or give the file the extension `.sas7bdat`
+
+import("data/dos.sas7bdat")
+---
+error[Z0608]: `data/dos.sas7bdat` says its text is in the encoding cp437, which `import` cannot decode
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/dos.sas7bdat")
+  | ^^^^^^ an encoding that is not on the WHATWG list
+  |
+  = help: name the encoding with `encoding:`, by a name of the WHATWG list such as `windows-1250` or `shift_jis`. A file SAS wrote in a UTF-8 session holds UTF-8, and is read without it
+
+import("data/dos.sas7bdat", encoding: "ibm866").select([ID]).print()
+---
+frame: 6 rows × 1 variable
+
+      ID
+  1    1
+  2    2
+  3    3
+  4    4
+  5    5
+  6    6
+note: data/dos.sas7bdat read as SAS: 6 rows × 4 variables. The file carries labels for 2 variables. Its data are labelled "╥рсышЎр" (line 1)
+
+import("data/dos_866.sas7bdat").select([ID]).head(1).print()
+---
+frame: 1 row × 1 variable
+
+      ID
+  1    1
+note: data/dos_866.sas7bdat read as SAS: 6 rows × 4 variables. The file carries labels for 2 variables. Its data are labelled "╥рсышЎр" (line 1)
+note: the file says its text is in the encoding cp866, and it is read so (line 1)
+
+import("data/unknown.sas7bdat")
+---
+error[Z0608]: `data/unknown.sas7bdat` gives the encoding of its text by a number `import` does not know, 250
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/unknown.sas7bdat")
+  | ^^^^^^ an encoding that is not known
+  |
+  = help: name the encoding with `encoding:`, by a name of the WHATWG list such as `windows-1250` or `shift_jis`
+
+import("data/cut.sas7bdat")
+---
+error[Z0612]: `data/cut.sas7bdat` is not a whole SAS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cut.sas7bdat")
+  | ^^^^^^ the file is damaged, cut short, or not a SAS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SAS reader says: the file ends inside its header
+
+import("data/cut_pages.sas7bdat")
+---
+error[Z0612]: `data/cut_pages.sas7bdat` is not a whole SAS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cut_pages.sas7bdat")
+  | ^^^^^^ the file is damaged, cut short, or not a SAS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SAS reader says: the file ends before the last of the pages its header counts
+
+import("data/cut.xpt")
+---
+error[Z0612]: `data/cut.xpt` is not a whole SAS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cut.xpt")
+  | ^^^^^^ the file is damaged, cut short, or not a SAS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SAS reader says: the file ends inside its header
+
+import("data/cut_rows.xpt")
+---
+error[Z0612]: `data/cut_rows.xpt` is not a whole SAS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cut_rows.xpt")
+  | ^^^^^^ the file is damaged, cut short, or not a SAS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SAS reader says: the file ends inside a row, or holds more after its last row
+
+import("data/no_table.xpt")
+---
+error[Z0612]: `data/no_table.xpt` is not a whole SAS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/no_table.xpt")
+  | ^^^^^^ the file is damaged, cut short, or not a SAS file
+  |
+  = help: write the file again from the program that made it
+  = help: the SAS reader says: the file holds no table
+
+import("data/not_utf8.sas7bdat")
+---
+error[Z0608]: the name of variable 2 in `data/not_utf8.sas7bdat` cannot be decoded as UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/not_utf8.sas7bdat")
+  | ^^^^^^ bytes the encoding does not have
+  |
+  = help: the file names this encoding and holds bytes that are not of it. Name the encoding it was written in, as in `encoding: "windows-1252"`
+
+import("data/cyrillic.sas7bdat", encoding: "utf-8")
+---
+error[Z0608]: the name of variable 2 in `data/cyrillic.sas7bdat` cannot be decoded as UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/cyrillic.sas7bdat", encoding: "utf-8")
+  | ^^^^^^ bytes the encoding does not have
+  |
+  = help: name the encoding the file was written in. Without `encoding:` a SAS data file is read in the encoding it names, and a transport file, which names none, as UTF-8 or as Windows-1252
+
+import("data/built.xpt", encoding: "utf-8")
+---
+error[Z0608]: row 6 of `S` in `data/built.xpt` cannot be decoded as UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/built.xpt", encoding: "utf-8")
+  | ^^^^^^ bytes the encoding does not have
+  |
+  = help: name the encoding the file was written in. Without `encoding:` a SAS data file is read in the encoding it names, and a transport file, which names none, as UTF-8 or as Windows-1252
+
+import("data/twice.sas7bdat")
+---
+error[Z0605]: `data/twice.sas7bdat` has two variables called `BORN`
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/twice.sas7bdat")
+  | ^^^^^^ column names must be distinct
+  |
+  = help: rename one of them in the program that made the file
+
+import("data/text.sas7bdat")
+---
+error[Z0612]: `data/text.sas7bdat` is not a SAS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/text.sas7bdat")
+  | ^^^^^^ it begins neither as a SAS data file nor as a transport file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. A SAS data file, `.sas7bdat`, is written by SAS, and a transport file, `.xpt`, by SAS or by R's `haven::write_xpt`
+
+import("data/text.xpt")
+---
+error[Z0612]: `data/text.xpt` is not a SAS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/text.xpt")
+  | ^^^^^^ it begins neither as a SAS data file nor as a transport file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. A SAS data file, `.sas7bdat`, is written by SAS, and a transport file, `.xpt`, by SAS or by R's `haven::write_xpt`
+
+import("data/nothing.sas7bdat")
+---
+error[Z0612]: `data/nothing.sas7bdat` is an empty file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/nothing.sas7bdat")
+  | ^^^^^^ a file of no bytes
+  |
+  = help: write the file again from the program that made it
+
+import("data/built.sas7bdat", sheet: 1)
+---
+error[Z0401]: `sheet:` does not apply to a SAS file
+ --> scripts/main.zeff:1:38
+  |
+1 | import("data/built.sas7bdat", sheet: 1)
+  |                                      ^ an option for Excel and OpenDocument
+  |
+  = help: leave `sheet:` out. It chooses the cells of a workbook, and a SAS file has no sheets
+
+import("data/built.xpt", na_values: ["x"])
+---
+error[Z0401]: `na_values:` does not apply to a SAS file
+ --> scripts/main.zeff:1:37
+  |
+1 | import("data/built.xpt", na_values: ["x"])
+  |                                     ^^^^^ not applied to SAS files
+  |
+  = help: leave `na_values:` out. SAS files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+import("data/built.sas7bdat", types: {ID: Float})
+---
+error[Z0401]: `types:` does not apply to a SAS file
+ --> scripts/main.zeff:1:38
+  |
+1 | import("data/built.sas7bdat", types: {ID: Float})
+  |                                      ^^^^^^^^^^^ not applied to SAS files
+  |
+  = help: leave `types:` out. SAS files hold each value with its type and its missing values, so the options for reading text have nothing to act on
+
+import("data/built.xpt", columns: [N])
+---
+error[Z0401]: `columns:` does not apply to a SAS file
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/built.xpt", columns: [N])
+  |                                   ^^^ an option for Parquet and Arrow
+  |
+  = help: leave `columns:` out, and keep the columns wanted with `select`. A SAS file is read whole

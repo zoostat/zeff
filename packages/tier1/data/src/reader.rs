@@ -303,10 +303,17 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
     if zeff_columns::por_read::begins(bytes) {
         return of("sav");
     }
+    // A SAS data file: the first sixteen of the 32 bytes every one begins with, so that a
+    // file damaged in the rest of them is still called a SAS file, and refused as one.
     if bytes.len() >= 32
         && bytes[..12].iter().all(|&b| b == 0)
         && bytes[12..16] == [0xC2, 0xEA, 0x81, 0x60]
     {
+        return of("sas7bdat");
+    }
+    // A SAS transport file is text in records of 80 characters, and the first of them is
+    // the record that heads a library, which no table of text begins with.
+    if zeff_columns::xpt_read::begins(bytes) {
         return of("sas7bdat");
     }
     if bytes.starts_with(b"RDX2\nX\n") || bytes.starts_with(b"RDX3\nX\n") {
@@ -424,6 +431,9 @@ pub struct ReadOptions {
     pub json: JsonOptions,
     /// The options of the reader of fixed-width text.
     pub fixed: FixedOptions,
+    /// The most bytes a file's packed rows may unpack to in this run, where the run has a
+    /// memory budget (open decision #415): what a packed file may unpack to.
+    pub unpack_limit: Option<u64>,
 }
 
 /// Where the fields of a fixed-width file stand, and their names: `widths:`, a negative width
@@ -618,6 +628,7 @@ pub fn readers() -> &'static [&'static dyn Reader] {
         &crate::stata_read::StataFile,
         &crate::json::JsonFile,
         &crate::spss_read::SpssFile,
+        &crate::sas_read::SasFile,
     ]
 }
 
@@ -937,6 +948,16 @@ mod tests {
             (b"$FL3@(#) IBM SPSS STATISTICS".to_vec(), "an SPSS file"),
             (portable(b"SPSSPORT"), "an SPSS file"),
             (sas, "a SAS file"),
+            (
+                b"HEADER RECORD*******LIBRARY HEADER RECORD!!!!!!!000000000000000000000000000000  "
+                    .to_vec(),
+                "a SAS file",
+            ),
+            (
+                b"HEADER RECORD*******LIBV8   HEADER RECORD!!!!!!!000000000000000000000000000000  "
+                    .to_vec(),
+                "a SAS file",
+            ),
             (b"RDX3\nX\n".to_vec(), "an R data file"),
             (b"SQLite format 3\0\x10\0".to_vec(), "an SQLite database"),
             (
@@ -1197,14 +1218,43 @@ mod tests {
                 chosen: delimited
             })
         );
+        // A SAS data file and a transport file are one format, each known by its bytes.
         let sas = format("sas7bdat").unwrap();
+        let mut data_file = vec![0u8; 12];
+        data_file.extend([0xC2, 0xEA, 0x81, 0x60, 0xB3, 0x14, 0x11, 0xCF]);
+        data_file.extend([0u8; 16]);
+        let transport_file =
+            b"HEADER RECORD*******LIBRARY HEADER RECORD!!!!!!!000000000000000000000000000000  ";
+        assert_eq!(transport_file.len(), 80);
+        assert_eq!(chosen("data/w.csv", Some("sas"), text), Ok("sas7bdat"));
+        assert_eq!(chosen("data/w.xpt", None, text), Ok("sas7bdat"));
+        assert_eq!(chosen("data/w.sas7bdat", None, &data_file), Ok("sas7bdat"));
+        assert_eq!(chosen("data/w.xpt", None, transport_file), Ok("sas7bdat"));
+        assert_eq!(chosen("data/w.xpt", None, &data_file), Ok("sas7bdat"));
+        assert_eq!(chosen("data/w", None, transport_file), Ok("sas7bdat"));
         assert_eq!(
-            chosen("data/w.csv", Some("sas"), text),
-            Err(Refused::NotYet { format: sas })
+            chosen("data/w.csv", None, transport_file),
+            Err(Refused::IsAnother {
+                found: Kind::Format(sas),
+                chosen: delimited
+            })
         );
         assert_eq!(
-            chosen("data/w.xpt", None, text),
-            Err(Refused::NotYet { format: sas })
+            chosen("data/w.sav", None, &data_file),
+            Err(Refused::IsAnother {
+                found: Kind::Format(sas),
+                chosen: spss
+            })
+        );
+        // A format with no reader yet.
+        let r_data = format("rds").unwrap();
+        assert_eq!(
+            chosen("data/w.csv", Some("rds"), text),
+            Err(Refused::NotYet { format: r_data })
+        );
+        assert_eq!(
+            chosen("data/w.RData", None, text),
+            Err(Refused::NotYet { format: r_data })
         );
         // An extension that says nothing: the bytes choose.
         assert_eq!(chosen("data/w", None, workbook), Ok("xlsx"));
@@ -1306,6 +1356,7 @@ mod tests {
         assert!(reader_of(format("ods").unwrap()).is_some());
         assert!(reader_of(format("dta").unwrap()).is_some());
         assert!(reader_of(format("sav").unwrap()).is_some());
-        assert!(reader_of(format("sas7bdat").unwrap()).is_none());
+        assert!(reader_of(format("sas7bdat").unwrap()).is_some());
+        assert!(reader_of(format("rds").unwrap()).is_none());
     }
 }

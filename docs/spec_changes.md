@@ -2830,3 +2830,7 @@ New entry, decided by the recommended option under the owner's standing rule: a 
 ## 1 January 2027 — zeff_open_decisions.md, #486: the website redrawn, its home page a study the reader changes
 
 New entry, decided by the owner ("Record it") on the second mockup: the home page is a study on the dataset `staff`, changed by pressing the variables of its causal graph, and one number is followed from the graph to the paper, to R and to `zeff verify`; ten main pages and one for each function; built at 1.0.0. The index rows and the sections of #221 (its layout replaced, its headline and its rule of true output kept, its line on Stata not used, being untrue) and of #146 (no watermark on the website) say so. No normative text changes.
+
+## 1 January 2027 — zeff_open_decisions.md, #487: a SAS transport file that holds several tables
+
+New entry, decided by the recommended option under the owner's standing rule: `import` reads the first table of a transport file and a note names them all (release 0.12.0, step 9c), and `table:` names another by its name in the file (step 9e). The row of SAS in the table of formats of section 6.1 of the Language Reference is amended at step 9e, when the option exists. No normative text changes now.

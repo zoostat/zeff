@@ -236,7 +236,7 @@ pub fn open<'a>(
 
 /// A number of bytes as a message prints it: `842 B`, `2.1 kB`, `3.0 MB`, `1.5 GB`, as the
 /// messages of the memory budget print it.
-fn size_text(bytes: u64) -> String {
+pub(crate) fn size_text(bytes: u64) -> String {
     if bytes < 1000 {
         format!("{bytes} B")
     } else if bytes < 1_000_000 {

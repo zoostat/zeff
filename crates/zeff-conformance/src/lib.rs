@@ -3047,6 +3047,129 @@ fn spss_portable_cases() -> Vec<Line> {
     lines
 }
 
+/// SAS files read (release 0.12.0, step 9c; Language Reference, sections 4.3 and 6.1): data
+/// files laid out byte by byte, of 32 bits and of 64, in either order of bytes, with plain
+/// rows and with each packing, in three encodings, and transport files of versions 5 and 8,
+/// one of them of numbers at the edge of what a double holds, each saved as an Arrow file,
+/// whose bytes hold every value, type, label and missing code read. The notes of each import
+/// are in the standard error. The four targets prove the bytes identical, which holds the
+/// reading of each number of a transport file, written as an IBM mainframe holds it, to one
+/// form.
+fn sas_cases() -> Vec<Line> {
+    use std::path::Path;
+    use zeff_engine::fs::MemoryFileSystem;
+    use zeff_engine::project::Project;
+    let fs = MemoryFileSystem::new();
+    fs.add_file(
+        "/x/zeff.toml",
+        format!(
+            "[project]\nname = \"x\"\nzeff = \"{}\"\nedition = \"preview\"\n",
+            zeff_engine::VERSION
+        ),
+    );
+    let project = match Project::open(&fs, Path::new("/x")) {
+        Ok(project) => project,
+        Err(_) => return vec![text("sas/read", "the project did not open")],
+    };
+    let given: [(&str, &[u8]); 14] = [
+        (
+            "built.sas7bdat",
+            include_bytes!("../../../tests/reference/sas/built.sas7bdat"),
+        ),
+        (
+            "built_big64.sas7bdat",
+            include_bytes!("../../../tests/reference/sas/built_big64.sas7bdat"),
+        ),
+        (
+            "built_rle.sas7bdat",
+            include_bytes!("../../../tests/reference/sas/built_rle.sas7bdat"),
+        ),
+        (
+            "built_rdc.sas7bdat",
+            include_bytes!("../../../tests/reference/sas/built_rdc.sas7bdat"),
+        ),
+        (
+            "built_utf8.sas7bdat",
+            include_bytes!("../../../tests/reference/sas/built_utf8.sas7bdat"),
+        ),
+        (
+            "built_1251.sas7bdat",
+            include_bytes!("../../../tests/reference/sas/built_1251.sas7bdat"),
+        ),
+        (
+            "built_notes.sas7bdat",
+            include_bytes!("../../../tests/reference/sas/built_notes.sas7bdat"),
+        ),
+        (
+            "built_packed.sas7bdat",
+            include_bytes!("../../../tests/reference/sas/built_packed.sas7bdat"),
+        ),
+        (
+            "built.xpt",
+            include_bytes!("../../../tests/reference/xpt/built.xpt"),
+        ),
+        (
+            "built_8.xpt",
+            include_bytes!("../../../tests/reference/xpt/built_8.xpt"),
+        ),
+        (
+            "built_136.xpt",
+            include_bytes!("../../../tests/reference/xpt/built_136.xpt"),
+        ),
+        (
+            "built_hard.xpt",
+            include_bytes!("../../../tests/reference/xpt/built_hard.xpt"),
+        ),
+        (
+            "built_notes.xpt",
+            include_bytes!("../../../tests/reference/xpt/built_notes.xpt"),
+        ),
+        (
+            "built_three.xpt",
+            include_bytes!("../../../tests/reference/xpt/built_three.xpt"),
+        ),
+    ];
+    let mut read = String::new();
+    for (name, contents) in given {
+        fs.add_file(format!("/x/data/{name}"), contents);
+        let (stem, kind) = name.split_once('.').unwrap_or((name, ""));
+        let kind = if kind == "xpt" { "xpt" } else { "sas" };
+        read.push_str(&format!(
+            "import(\"data/{name}\").save(\"{kind}_{stem}.arrow\")\n"
+        ));
+    }
+    read.push_str(
+        "import(\"data/built_1251.sas7bdat\", encoding: \"koi8-r\").save(\"sas_koi8_named.arrow\")\n",
+    );
+    read.push_str(
+        "import(\"data/built_notes.sas7bdat\", names: snake).save(\"sas_notes_snake.arrow\")\n",
+    );
+    read.push_str(
+        "import(\"data/built.xpt\", encoding: \"windows-1250\").save(\"xpt_1250_named.arrow\")\n",
+    );
+    read.push_str(
+        "import(\"data/built_notes.xpt\", names: snake).save(\"xpt_notes_snake.arrow\")\n",
+    );
+    let back = run_script(&fs, &project, "scripts/main.zeff", &read);
+    let file = |name: &str| {
+        zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{name}")))
+            .unwrap_or_else(|_| b"(not written)".to_vec())
+    };
+    let mut lines = vec![
+        text("sas/read/stdout", &back.output.stdout),
+        text("sas/read/stderr", &back.output.stderr),
+    ];
+    for line in read.lines() {
+        if let Some(name) = line
+            .rsplit_once("save(\"")
+            .and_then(|(_, rest)| rest.strip_suffix("\")"))
+        {
+            lines.push(bytes(&format!("sas/read/{name}"), &file(name)));
+        }
+    }
+    lines
+}
+
 /// Excel workbooks written (release 0.11.0, step 21; Language Reference, section 6.1,
 /// "Saving"): a frame of every computable type with the values a workbook holds otherwise
 /// (an infinity, a day before 1900, a datetime with microseconds), the same with its codes, the
@@ -5755,6 +5878,7 @@ fn all_cases_before_the_suite() -> Vec<Line> {
     lines.extend(json_cases());
     lines.extend(spss_cases());
     lines.extend(spss_portable_cases());
+    lines.extend(sas_cases());
     lines.extend(fixed_cases());
     lines.extend(packed_cases());
     lines.extend(result_cases());

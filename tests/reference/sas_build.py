@@ -696,6 +696,15 @@ def many():
             for k in range(1, 301)]
 
 
+def packed_rows():
+    """Rows that pack to a small part of what they hold: 400 rows of 4,008 bytes."""
+    count = 400
+    return [
+        Column("N", 8, ("", 0, 0), "Int", [float(k) for k in range(count)]),
+        Column("S", 4000, ("$", 0, 0), "Str", [f"row {k}".encode("ascii") for k in range(count)]),
+    ]
+
+
 def main():
     os.makedirs(folder, exist_ok=True)
     files = {}
@@ -747,6 +756,10 @@ def main():
     # A stretch copied from earlier in a row that runs on into itself, which `haven` refuses.
     keep("built_overlap.sas7bdat", table(), packing="Ross", overlap=True, page_size=4096,
          label=label)
+    # Rows of 1.6 megabytes in a file of some kilobytes, for the limit on what the rows of a
+    # packed file may unpack to.
+    keep("built_packed.sas7bdat", packed_rows(), packing="run length", page_size=16384,
+         name="PACKED")
     assert any(odd_seen), "no file whose rows begin off a multiple of eight"
 
     reference = {

@@ -805,6 +805,21 @@ fn first_bytes() -> Vec<(&'static str, Vec<u8>)> {
             b"<stata_dta><header><release>118</release>\xFF".to_vec(),
         ),
         ("spss", b"$FL2@(#) IBM SPSS STATISTICS 64-bit\xFF".to_vec()),
+        (
+            "sas",
+            [
+                &[0u8; 12][..],
+                &[0xC2, 0xEA, 0x81, 0x60, 0xB3, 0x14, 0x11, 0xCF],
+                &[0xBD, 0x92, 0x08, 0x00, 0x09, 0xC7, 0x31, 0x8C],
+                &[0x18, 0x1F, 0x10, 0x11, 0xFF],
+            ]
+            .concat(),
+        ),
+        (
+            "transport",
+            b"HEADER RECORD*******LIBRARY HEADER RECORD!!!!!!!000000000000000000000000000000  \xFF"
+                .to_vec(),
+        ),
         ("pdf", b"%PDF-1.7\n%\xE2\xE3\xCF\xD3\n".to_vec()),
         ("jpeg", b"\xFF\xD8\xFF\xE0\0\x10JFIF\0".to_vec()),
         ("xz", b"\xFD7zXZ\0\0\x04".to_vec()),
@@ -832,6 +847,9 @@ fn a_file_that_is_not_text_is_named_by_its_first_bytes() {
     files.push(("data/text.xlsx".to_string(), b"id,wage\n1,23.5\n"));
     files.push(("data/text.sav".to_string(), b"id,wage\n1,23.5\n"));
     files.push(("data/text.xpt".to_string(), b"id,wage\n1,23.5\n"));
+    files.push(("data/text.rds".to_string(), b"id,wage\n1,23.5\n"));
+    files.push(("data/wages.sas7bdat".to_string(), bytes_of("sas")));
+    files.push(("data/wages.xpt".to_string(), bytes_of("transport")));
     let files: Vec<(&str, &[u8])> = files.iter().map(|(n, b)| (n.as_str(), *b)).collect();
     let mut all = String::new();
     let mut scripts: Vec<String> = kinds
@@ -844,6 +862,8 @@ fn a_file_that_is_not_text_is_named_by_its_first_bytes() {
         "import(\"data/wages.xlsx\")\n",
         "import(\"data/wages.xls\")\n",
         "import(\"data/wages.sav\")\n",
+        "import(\"data/wages.sas7bdat\")\n",
+        "import(\"data/wages.xpt\")\n",
         "import(\"data/wages.parquet\")\n",
         "import(\"data/wages.csv.gz\")\n",
         "import(\"data/wages.zip\")\n",
@@ -860,10 +880,12 @@ fn a_file_that_is_not_text_is_named_by_its_first_bytes() {
         "import(\"data/text.xlsx\")\n",
         "import(\"data/text.sav\")\n",
         "import(\"data/text.xpt\")\n",
+        "import(\"data/text.rds\")\n",
         // A path that is computed is refused by the run in the same words as by the check.
         "let path = \"data/workbook.csv\"\nimport(path)\n",
         "let kind = \"spss\"\nimport(\"data/text.sav\", format: kind)\n",
         "let kind = \"sas\"\nimport(\"data/text.sav\", format: kind)\n",
+        "let kind = \"rds\"\nimport(\"data/text.sav\", format: kind)\n",
     ] {
         scripts.push(script.to_string());
     }
@@ -1063,11 +1085,6 @@ proptest! {
 fn a_later_format_names_the_release_that_reads_it() {
     let text: &[u8] = b"id,wage\n1,23.5\n";
     for (name, says, label) in [
-        (
-            "data/wages.xpt",
-            "`import` reads SAS files from release 0.12.0. This release reads ",
-            "SAS is not read yet",
-        ),
         (
             "data/wages.rds",
             "`import` reads R data files in a release after 1.0. This release reads ",

@@ -2473,3 +2473,44 @@ fn a_file_of_packed_rows_says_how_many_rows_it_has() {
         "the file says it has 2 rows and holds 1"
     );
 }
+
+/// What the rows of a file take once unpacked is the number of rows the file says times the
+/// length of a row, and stops at the greatest number there is where the file says more
+/// rows than any file holds (step 9c).
+#[test]
+fn the_bytes_of_the_rows_are_counted_without_wrapping_round() {
+    let reference = |name: &str| {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/reference/sas")
+            .join(name);
+        std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    };
+    // Twelve rows of one table, in 32 bits and in 64: the same bytes of rows.
+    let narrow = reference("built.sas7bdat");
+    let wide = reference("built_64.sas7bdat");
+    let bytes = sas_read::row_bytes(&narrow).unwrap();
+    assert_eq!(bytes % 12, 0);
+    assert!(bytes / 12 > 100, "{bytes}");
+    assert_eq!(sas_read::row_bytes(&wide).unwrap(), bytes);
+    // 400 rows of 4,008 bytes.
+    assert_eq!(
+        sas_read::row_bytes(&reference("built_packed.sas7bdat")).unwrap(),
+        1_603_200
+    );
+    // The number of rows stands in eight bytes in a file of 64 bits. With every bit set,
+    // the product is the greatest number, and not what is left of it after wrapping.
+    let twelve = 12u64.to_le_bytes();
+    let most: Vec<u64> = (0..wide.len() - 8)
+        .filter(|&at| wide[at..at + 8] == twelve)
+        .filter_map(|at| {
+            let mut changed = wide.clone();
+            changed[at..at + 8].copy_from_slice(&[0xFF; 8]);
+            sas_read::row_bytes(&changed).ok()
+        })
+        .filter(|&said| said != bytes)
+        .collect();
+    assert!(!most.is_empty());
+    assert!(most.iter().all(|&said| said == u64::MAX), "{most:?}");
+    // A file that is not a SAS data file has no rows to count.
+    assert_eq!(sas_read::row_bytes(b"id,wage\n"), Err(SasError::NotSas));
+}

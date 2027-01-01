@@ -180,7 +180,7 @@ fn of_code_page(page: u32) -> Option<&'static Encoding> {
 
 /// The encoding of the name a file gives: a name of the WHATWG list, or `cp` and the number
 /// of a code page.
-fn of_name(name: &str) -> Option<&'static Encoding> {
+pub(crate) fn of_name(name: &str) -> Option<&'static Encoding> {
     let lower = name.trim().to_ascii_lowercase();
     if let Some(page) = lower
         .strip_prefix("cp")
@@ -223,7 +223,7 @@ fn decoder(bytes: &[u8], options: &ReadOptions) -> Result<Decoder, SavError> {
 }
 
 /// Run a reading with the decoder of an encoding, or with none.
-fn with_decoder<T>(
+pub(crate) fn with_decoder<T>(
     encoding: Option<&'static Encoding>,
     run: impl FnOnce(Option<Decode<'_>>) -> T,
 ) -> T {
@@ -242,7 +242,7 @@ fn with_decoder<T>(
 // ----- the notes -----
 
 /// `1 value`, `3 values`.
-fn values(n: usize) -> String {
+pub(crate) fn values(n: usize) -> String {
     format!(
         "{} {}",
         count(n as u64),
@@ -251,7 +251,7 @@ fn values(n: usize) -> String {
 }
 
 /// `1 variable`, `3 variables`.
-fn variables(n: usize) -> String {
+pub(crate) fn variables(n: usize) -> String {
     format!(
         "{} {}",
         count(n as u64),

@@ -37,7 +37,20 @@ fn try_read(name: &str) -> Result<sas_read::Read, SasError> {
 }
 
 fn read(name: &str) -> sas_read::Read {
-    try_read(name).unwrap_or_else(|e| panic!("{name}: {e:?}"))
+    let mut read = try_read(name).unwrap_or_else(|e| panic!("{name}: {e:?}"));
+    read.table = through_import(&bytes(&format!("sas/{name}")), &read.table, name);
+    read
+}
+
+/// The table `import`'s reader hands back, which is the one the kernel reads: every
+/// comparison below is of this table (step 9c).
+fn through_import(content: &[u8], kernel: &zeff_columns::Table, name: &str) -> zeff_columns::Table {
+    use zeff_data::reader::Reader;
+    let read = zeff_data::sas_read::SasFile
+        .read(content, &spss_common::options(None), &spss_common::PLACE)
+        .unwrap_or_else(|e| panic!("{name}: {}", e.message));
+    assert_eq!(format!("{:?}", read.table), format!("{kernel:?}"), "{name}");
+    read.table
 }
 
 /// The days from 1 January 1960, where SAS counts from, to 1970.
@@ -47,9 +60,10 @@ const DAYS_TO_1970: f64 = 3_653.0;
 fn every_built_file_is_read_as_it_was_built() {
     let built = json("sas/built.json");
     let files = built["files"].as_object().unwrap();
-    assert_eq!(files.len(), 16);
+    assert_eq!(files.len(), 17);
     let mut compared = 0;
     for (name, described) in files {
+        let before = compared;
         let sas_read::Read { table, facts } = read(name);
         assert_eq!(facts.wide, described["bits"] == 64, "{name}");
         assert_eq!(
@@ -114,8 +128,12 @@ fn every_built_file_is_read_as_it_was_built() {
             }
             compared += values.len() + 4;
         }
+        zeff_validation::check("import", "sas/built.json", name).agreed(
+            "a SAS data file laid out byte by byte from what is known of its format: each number bit for bit, text, dates to the day, times to the millisecond, spans of time, periods, the format each variable is shown in, its label, and the special missing values it holds",
+            compared - before,
+        );
     }
-    assert_eq!(compared, 5_703);
+    assert_eq!(compared, 6_511);
 }
 
 #[test]
@@ -314,7 +332,7 @@ fn every_file_is_read_as_r_reads_it_but_for_what_is_named() {
     let r = json("r/sas_read.json");
     assert_eq!(r["reference"]["haven"], "2.5.5");
     let files = r["files"].as_object().unwrap();
-    assert_eq!(files.len(), 17);
+    assert_eq!(files.len(), 18);
     // The table written six ways: the formats `haven` does not know, and from a file of 32
     // bits the names of the formats alone.
     let narrow = [NameOfAFormatAlone, DaysSince1960, DaysForAPeriod];
@@ -339,6 +357,7 @@ fn every_file_is_read_as_r_reads_it_but_for_what_is_named() {
             ],
         ),
         ("built_overlap.sas7bdat", &[OverlapRefused]),
+        ("built_packed.sas7bdat", &[]),
         ("built_rdc.sas7bdat", &wide),
         ("built_rle.sas7bdat", &narrow),
         ("built_utf8.sas7bdat", &[NameOfAFormatAlone]),
@@ -355,9 +374,15 @@ fn every_file_is_read_as_r_reads_it_but_for_what_is_named() {
             wanted.iter().copied().collect::<BTreeSet<_>>(),
             "{name}"
         );
+        if count > 0 {
+            zeff_validation::check("import", "r/sas_read.json", name).agreed(
+                "a SAS data file as R's haven reads it: each number bit for bit, text, dates to the day, times to the millisecond, labels and the special missing values. haven gives a date in a format it does not know as days since 1960, and a month or a quarter as days",
+                count,
+            );
+        }
         compared += count;
     }
-    assert_eq!(compared, 5_383);
+    assert_eq!(compared, 6_189);
 }
 
 #[test]

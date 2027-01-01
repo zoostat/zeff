@@ -96,20 +96,38 @@ error[Z0612]: `data/sleep.dta` is a Stata file, not an SPSS file
   = help: read it with `format: "dta"`, or give the file the extension `.dta`
 ----
 > import("data/text.xpt")
-error[Z0612]: `import` reads SAS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON and SPSS
- --> scripts/main.zeff:1:8
+error[Z0612]: `data/text.xpt` is not a SAS file
+ --> scripts/main.zeff:1:1
   |
 1 | import("data/text.xpt")
-  |        ^^^^^^^^^^^^^^^ SAS is not read yet
+  | ^^^^^^ it begins neither as a SAS data file nor as a transport file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. A SAS data file, `.sas7bdat`, is written by SAS, and a transport file, `.xpt`, by SAS or by R's `haven::write_xpt`
+----
+> import("data/text.sav", format: "sas")
+error[Z0612]: `data/text.sav` is not a SAS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/text.sav", format: "sas")
+  | ^^^^^^ it begins neither as a SAS data file nor as a transport file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. A SAS data file, `.sas7bdat`, is written by SAS, and a transport file, `.xpt`, by SAS or by R's `haven::write_xpt`
+----
+> import("data/text.rds")
+error[Z0612]: `import` reads R data files in a release after 1.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/text.rds")
+  |        ^^^^^^^^^^^^^^^ R data is not read yet
   |
   = help: save it as CSV from the program that made it, and import that
 ----
-> import("data/text.sav", format: "sas")
-error[Z0612]: `import` reads SAS files from release 0.12.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON and SPSS
+> import("data/text.sav", format: "rds")
+error[Z0612]: `import` reads R data files in a release after 1.0. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
  --> scripts/main.zeff:1:33
   |
-1 | import("data/text.sav", format: "sas")
-  |                                 ^^^^^ SAS is not read yet
+1 | import("data/text.sav", format: "rds")
+  |                                 ^^^^^ R data is not read yet
   |
   = help: save it as CSV from the program that made it, and import that
 ----
