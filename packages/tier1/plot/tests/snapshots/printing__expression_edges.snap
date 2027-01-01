@@ -1,5 +1,6 @@
 ---
 source: packages/tier1/plot/tests/printing.rs
+assertion_line: 421
 expression: all
 ---
 let d = frame(a = [1, 2, 3], b = [0.5, NA, 2.5])
@@ -296,6 +297,7 @@ note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed. CSV car
 note: 3 values of x read as NA: 1 empty cell, 1 "NA", 1 "." (line 1)
 note: 3 values of y read as NA: 1 empty cell, 2 "NA" (line 1)
 note: 3 values of z read as NA: 1 empty cell, 2 "." (line 1)
+note: 3 columns read as Str, as they hold no value in any row: x, y and z (line 1)
 error[Z0215]: `+` does not apply to text
  --> scripts/main.zeff:2:11
   |

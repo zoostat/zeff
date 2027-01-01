@@ -26,6 +26,9 @@ pub(super) struct Rules<'a> {
     pub(super) specs: &'a [TypeSpec],
     /// Whether each column's type was declared.
     pub(super) declared: &'a [bool],
+    /// Whether each column's type was guessed from its first values further down, its first
+    /// rows holding none (open decision #458).
+    pub(super) late: &'a [bool],
     pub(super) na: &'a NaValues,
     pub(super) numbers: NumberFormat,
     /// Whether a cell that is a run of digits is the whole number it spells and nothing
@@ -41,12 +44,14 @@ impl<'a> Rules<'a> {
     pub(super) fn new(
         specs: &'a [TypeSpec],
         declared: &'a [bool],
+        late: &'a [bool],
         na: &'a NaValues,
         numbers: NumberFormat,
     ) -> Rules<'a> {
         Rules {
             specs,
             declared,
+            late,
             na,
             numbers,
             short_ints: na.is_empty() && numbers.digits_stand(),
@@ -694,6 +699,7 @@ impl Join {
                 value: misfit.value.clone(),
                 ty: rules.specs[c].column_type(),
                 declared: rules.declared[c],
+                late: rules.late[c],
             })
         });
         if let Some(first) = misfits.next() {
@@ -704,11 +710,18 @@ impl Join {
                 value: first.value,
                 ty: first.ty,
                 declared: first.declared,
+                late: first.late,
                 others: misfits.collect(),
             });
         }
         let mut columns = Vec::with_capacity(self.columns.len());
-        for ((whole, name), declared) in self.columns.into_iter().zip(names).zip(rules.declared) {
+        for (((whole, name), declared), late) in self
+            .columns
+            .into_iter()
+            .zip(names)
+            .zip(rules.declared)
+            .zip(rules.late)
+        {
             let Whole {
                 store,
                 missing,
@@ -728,9 +741,10 @@ impl Join {
                 Store::Float(mut values) => {
                     if let Some(first) = widened {
                         messages.push(Diagnostic::plain_note(format!(
-                            "{} read as Float: its first {} rows hold whole numbers, and {} holds {}",
+                            "{} read as Float: its first {} {} hold whole numbers, and {} holds {}",
                             shown(name),
                             count(GUESS_ROWS as u64),
+                            if *late { "values" } else { "rows" },
                             row_and_line(first.row + 1, first_line + first.line),
                             first.value
                         )));

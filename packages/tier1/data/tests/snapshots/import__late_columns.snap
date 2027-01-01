@@ -1,0 +1,25 @@
+---
+source: packages/tier1/data/tests/import.rs
+expression: "format!(\"{stdout}---\\n{stderr}\")"
+---
+d: 1,500 rows × 5 variables
+
+  variable   type       non-missing   missing   example
+  id         Int              1,500         0   1
+  price      Int                300     1,200   6005
+  sold       DateTime           400     1,100   2026-03-10T14:21:00
+  bids       Str                  0     1,500   NA
+  town       Str              1,500         0   York
+6752.5
+2026-03-01T14:00:00
+1500
+---
+note: data/sales.csv read as CSV: 1,500 rows × 5 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 1,200 values of price read as NA: 1,200 empty cells (line 1)
+note: 1,100 values of sold read as NA: 1,100 "NA" (line 1)
+note: 1,500 values of bids read as NA: 1,500 empty cells (line 1)
+note: price read as Int: its first 1,000 rows hold no value, and its type is guessed from the values that begin at data row 1,201 (line 1,202) (line 1)
+note: sold read as DateTime: its first 1,000 rows hold no value, and its type is guessed from the values that begin at data row 1,101 (line 1,102) (line 1)
+note: bids read as Str: it holds no value in any row (line 1)
+warning[W0201]: 1,200 rows with NA in price were skipped (line 3)
+warning[W0201]: 1,100 rows with NA in sold were skipped (line 4)

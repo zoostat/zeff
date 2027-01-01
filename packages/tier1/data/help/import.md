@@ -38,7 +38,9 @@ names what was read by its delimiter: CSV for commas, TSV for tabs, and text del
 another character, with the character.
 
 The type of each column is guessed from its first 1,000 rows: Bool, Int, Float, Date (ISO 8601),
-DateTime or Str. A later value that does not fit stops the run naming the row, the column and the value (Z0606). Where several columns hold such a value, each is named with its first, and the help declares them all at once, so that one run again with `types:` reads the file. The row is that of the data, as the frame would number it, with the line of the file beside it, `data row 1,001 (line 1,002)`, since the two come apart where a value spans lines. Nothing is ever coerced to `NA` silently. One later value is taken in: a decimal
+DateTime or Str. A column with no value in those rows is guessed from its first 1,000 values,
+wherever they stand, and a note names the column and the row of its first value. A column with
+no value in any row is Str, and a note says so. A later value that does not fit stops the run naming the row, the column and the value (Z0606). Where several columns hold such a value, each is named with its first, and the help declares them all at once, so that one run again with `types:` reads the file. The row is that of the data, as the frame would number it, with the line of the file beside it, `data row 1,001 (line 1,002)`, since the two come apart where a value spans lines. Nothing is ever coerced to `NA` silently. One later value is taken in: a decimal
 in a column guessed as whole numbers. The column is then read as Float, which keeps every whole
 number as it was, and a note names the first row that holds a decimal. `types: {col: Int}` keeps
 the column to whole numbers, and there the decimal stops the run. Empty cells, `NA` and `.` are missing,
@@ -437,7 +439,9 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 R's `read.csv` reads a column of numbers that holds one stray word as text, the whole column,
 and says nothing. Stata's `import delimited` makes it a string variable. Here the type guessed
 from the first 1,000 rows is kept to, and a later value that does not fit stops the import and
-names the row, so a stray code is found on the day the file is read. In R, `read.csv` starts from the
+names the row, so a stray code is found on the day the file is read. A column that is empty
+for its first 1,000 rows and holds numbers further down is read as numbers, as `fread` reads
+it. A column that is empty in every row is text here and a logical column of `NA` in R. In R, `read.csv` starts from the
 working directory, which `setwd` moves. Here a path always starts at the project folder, so a
 script reads the same file from wherever it is run. Stata replaces the dataset in memory, which
 is why it asks for `clear`. Here the frame is a value, bound to a name with `let`. A file that

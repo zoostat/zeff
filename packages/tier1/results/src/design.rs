@@ -23,7 +23,7 @@ use zeff_core::value::{
     ColumnExpr, ColumnPart, Formula, Frame, ModelFactor, ModelTerm, Term, TermKind, TypeValue,
     Value,
 };
-use zeff_diagnostics::messages::no_variable;
+use zeff_diagnostics::messages::{no_variable, numbers_as_text_help};
 use zeff_diagnostics::{Diagnostic, count};
 use zeff_kernels::Matrix;
 use zeff_numeric::order::WeightKind;
@@ -1272,17 +1272,20 @@ impl Builder<'_, '_> {
                 }
             }
             ColumnType::Str => {
-                return Err(fail(
-                    Diagnostic::error(
-                        "Z0401",
-                        format!("`{text}` is text, and a model needs numbers or a category"),
-                    )
-                    .in_file(self.ctx.script)
-                    .primary(self.ctx.callee_span, "a text variable in the model")
-                    .help(format!(
-                        "`category({text})` makes it a category, in the formula or with `add`"
-                    )),
+                let mut refusal = Diagnostic::error(
+                    "Z0401",
+                    format!("`{text}` is text, and a model needs numbers or a category"),
+                )
+                .in_file(self.ctx.script)
+                .primary(self.ctx.callee_span, "a text variable in the model")
+                .help(format!(
+                    "`category({text})` makes it a category, in the formula or with `add`"
                 ));
+                // Text whose every value reads as a number: how it is made one (#458).
+                if zeff_core::types::reads_as_numbers(&column) {
+                    refusal = refusal.help(numbers_as_text_help(var));
+                }
+                return Err(fail(refusal));
             }
             ColumnType::Opaque(_) => {
                 return Err(fail(self.opaque_in_a_model(text, column.ty())));

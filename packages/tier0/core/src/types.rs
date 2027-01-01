@@ -80,6 +80,23 @@ enum Number {
     Float(f64),
 }
 
+/// Whether a text column holds numbers written as text: it has a value, and every value it has
+/// is one `to(x, Float)` reads (section 3.7). A function that needs numbers asks this when it
+/// refuses a text variable, to say how the variable is made one (open decision #458).
+pub fn reads_as_numbers(column: &Column) -> bool {
+    let Some(values) = column.as_strs() else {
+        return false;
+    };
+    let mut any = false;
+    for value in values.flatten() {
+        if parse_number(value).is_none() {
+            return false;
+        }
+        any = true;
+    }
+    any
+}
+
 fn parse_number(text: &str) -> Option<Number> {
     let text = text.trim();
     match text {
@@ -1254,6 +1271,21 @@ mod tests {
     fn numbers_are_read_by_the_rule_of_section_3_7() {
         assert!(matches!(parse_number(" 42 "), Some(Number::Int(42))));
         assert!(matches!(parse_number("-7"), Some(Number::Int(-7))));
+        // A text column of numbers, and the columns that are not one.
+        let text = |values: &[Option<&str>]| Column::strs(values.iter().copied());
+        assert!(reads_as_numbers(&text(&[
+            Some("12"),
+            None,
+            Some(" 3.5 "),
+            Some("-1e2")
+        ])));
+        assert!(reads_as_numbers(&text(&[Some("Inf")])));
+        assert!(!reads_as_numbers(&text(&[Some("12"), Some("twelve")])));
+        assert!(!reads_as_numbers(&text(&[Some("1,000")])));
+        assert!(!reads_as_numbers(&text(&[Some("")])));
+        assert!(!reads_as_numbers(&text(&[None, None])));
+        assert!(!reads_as_numbers(&text(&[])));
+        assert!(!reads_as_numbers(&Column::ints([Some(1), Some(2)])));
         assert!(matches!(parse_number("4.2e1"), Some(Number::Float(x)) if x == 42.0));
         assert!(matches!(parse_number("1E3"), Some(Number::Float(x)) if x == 1000.0));
         assert!(matches!(parse_number("Inf"), Some(Number::Float(x)) if x == f64::INFINITY));

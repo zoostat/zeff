@@ -1,5 +1,6 @@
 ---
 source: packages/tier0/core/tests/types.rs
+assertion_line: 251
 expression: "format!(\"{stdout}--- messages ---\\n{}\", without_format_notes(&stderr))"
 ---
 Column<Int>: 3 values
@@ -55,6 +56,7 @@ NA
 NA
 NA
 --- messages ---
+note: 2 columns read as Str, as they hold no value in any row: y and z (line 1)
 note: 2 values of nan_mixed read as NA from NaN (line 10)
 warning[W0202]: 2 values with a fraction became NA under to(Int) (line 11)
   = help: `round(x)`, `floor(x)` or `truncate(x)` chooses the whole number first

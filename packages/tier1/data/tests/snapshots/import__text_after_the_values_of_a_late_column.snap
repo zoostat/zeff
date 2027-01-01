@@ -1,0 +1,11 @@
+---
+source: packages/tier1/data/tests/import.rs
+expression: stderr
+---
+error[Z0606]: data row 2,250 (line 2,251) of `data/sales.csv` has text in a numeric column
+ --> scripts/main.zeff:1:9
+  |
+1 | let d = import("data/sales.csv")
+  |         ^^^^^^ column `price` read as Int from its first 1,000 values, and data row 2,250 holds "withdrawn"
+  |
+  = help: declare it with `types: {price: Str}`, add "withdrawn" to `na_values:`, or fix the file

@@ -16,7 +16,7 @@ use zeff_columns::{Column, ColumnType, Groups, WeightError, WeightType, Weights}
 use zeff_core::display::{align_points, decimals_or_digits, labelled_cell};
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
 use zeff_core::value::{Align, Frame, Table, Value};
-use zeff_diagnostics::messages::{no_variable, wrong_column_type};
+use zeff_diagnostics::messages::{no_variable, numbers_as_text_help, wrong_column_type};
 use zeff_diagnostics::{Diagnostic, count};
 use zeff_numeric::order::{
     WeightKind, quantile as quantile_of, weighted_mean, weighted_quantile, weighted_sd,
@@ -40,20 +40,33 @@ fn numeric_column<'a>(
     };
     match column.ty() {
         ColumnType::Bool | ColumnType::Int | ColumnType::Float => Ok(column),
-        other => Err(fail(wrong_column_type(
-            ctx.script,
-            span,
-            function,
-            &name,
-            var,
-            other.name(),
-            // `min` and `max` take a variable of dates or times too, by their own path.
-            if matches!(function, "min" | "max") {
-                "a Bool, Int, Float, Date or DateTime"
-            } else {
-                "a Bool, Int or Float"
-            },
-        ))),
+        other => {
+            let refusal = wrong_column_type(
+                ctx.script,
+                span,
+                function,
+                &name,
+                var,
+                other.name(),
+                // `min` and `max` take a variable of dates or times too, by their own path.
+                if matches!(function, "min" | "max") {
+                    "a Bool, Int, Float, Date or DateTime"
+                } else {
+                    "a Bool, Int or Float"
+                },
+            );
+            Err(fail(numbers_as_text(refusal, column, var)))
+        }
+    }
+}
+
+/// A refusal of the variable `var`, with a line more when it is text whose every value reads
+/// as a number: how it is made one (open decision #458).
+pub(crate) fn numbers_as_text(refusal: Diagnostic, column: &Column, var: &str) -> Diagnostic {
+    if zeff_core::types::reads_as_numbers(column) {
+        refusal.help(numbers_as_text_help(var))
+    } else {
+        refusal
     }
 }
 

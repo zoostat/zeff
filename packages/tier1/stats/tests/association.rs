@@ -264,6 +264,7 @@ fn the_layout_the_warnings_and_the_refusals() {
     for script in [
         "let f = frame(x = [1, 2, 3], y = [2, 1, 4], s = [\"a\", \"b\", \"c\"])\nf.correlation(x)\n",
         "let f = frame(x = [1, 2, 3], y = [2, 1, 4], s = [\"a\", \"b\", \"c\"])\nf.correlation([x, s])\n",
+        "let f = frame(x = [1, 2, 3], y = [2, 1, 4], s = [\"7\", \"8.5\", NA])\nf.correlation([x, s])\n",
         "let f = frame(x = [1, 2, 3], y = [2, 1, 4], s = [\"a\", \"b\", \"c\"])\nf.correlation([x, z])\n",
         "let f = frame(x = [1, 2, 3], y = [2, 1, 4], s = [\"a\", \"b\", \"c\"])\nf.correlation([x, y], method: cosine)\n",
         "let f = frame(x = [1, 2, 3], y = [2, 1, 4], s = [\"a\", \"b\", \"c\"])\nf.covariance([x, y], missing: never)\n",

@@ -169,3 +169,13 @@ Step 9a: `zeff_columns::sas_read` reads a `.sas7bdat` into a table (files of 32 
 **For the owner.** In Zemp Lite an Arrow file now waits for the readers in the first seconds after it is added, as a Parquet file does: the release notes will say it. Question 9 stands.
 
 **Next.** Step 12, `[engine]` (model 1 · high): files read right, as the tests against R found.
+
+## 1 January 2027, release 0.12.0, step 12a: a column with no value in the rows a type is guessed from
+
+**Done.** Step 12 was split in three as it was met (12a, 12b, 12c). 12a builds #458: a column whose first 1,000 rows hold no value is guessed from its first 1,000 values further down, with a note naming the column and the row of its first value, where 0.11.0 read it as text and said nothing; a column with no value in any row stays Str, with a note. Both CSV readers have the rule and are held to each other bit for bit. A reducer, a correlation or a model that refuses a text variable whose every value reads as a number now names `to(x, Float)` and `types:`. The row Import of section 4.1 and the sentence on the check of a script in section 11 are amended and logged.
+
+**Green.** The routine: 10 parts in 17.2 minutes, 4,634 tests passed, 20 ignored, 522 programs. Against R: 126 comparisons with `data.table::fread` on two made files, all exact, with two departures named. Fifty-four planted faults, fifty-one caught and three that change no result. The large digests unchanged (6 of 6), the web host's tests (16, 1 and 10 pass), ten minutes of the CSV fuzz target with late files among its seeds. A file of a million rows reads as fast as before (0.24 s), and a fifth slower when it has such a column. CI of step 11 (9fec2553) was green in every job.
+
+**For the owner.** A short file with a wholly empty column now says so in a note, which files that read before did not have: the release notes will say it. Question 9 stands.
+
+**Next.** Step 12b, `[engine]` (model 1 · high): a time ending in `Z` read as UTC with a note, and `names:` with a list for delimited text (#459, #466).

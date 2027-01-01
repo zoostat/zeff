@@ -39,7 +39,7 @@ fn all_missing_and_no_rows_give_na_with_a_warning() {
     assert_eq!(stdout, "NA\nNA\n");
     assert_eq!(
         without_format_notes(&stderr),
-        "warning[W0201]: all 3 rows have NA in x: the result is NA (line 2)\nwarning[W0201]: all 3 rows have NA in y: the result is NA (line 3)\n"
+        "note: z read as Str: it holds no value in any row (line 1)\nwarning[W0201]: all 3 rows have NA in x: the result is NA (line 2)\nwarning[W0201]: all 3 rows have NA in y: the result is NA (line 3)\n"
     );
     let check = zeff_validation::check("mean", "functions.json", "all_na");
     check.edge("every value missing", "NA with W0201: all 3 rows have NA");
@@ -334,6 +334,24 @@ fn every_message_mean_can_give() {
         (
             "date_column",
             "let d = import(\"data/dates.csv\")\nd.mean(sold)\n",
+        ),
+        // Text whose every value reads as a number: the refusal says how it is made one
+        // (open decision #458). A word among the values, or no value at all, and it does not.
+        (
+            "text_of_numbers",
+            "let f = frame(x = [\"12\", NA, \" 3.5 \", \"-1e2\"])\nf.mean(x)\n",
+        ),
+        (
+            "text_of_numbers_converted",
+            "let f = frame(x = [\"12\", NA, \" 3.5 \", \"-1e2\"])\nf.add(x = to(x, Float)).mean(x)\n",
+        ),
+        (
+            "text_of_numbers_and_a_word",
+            "let f = frame(x = [\"12\", NA, \"3.5\", \"none\"])\nf.mean(x)\n",
+        ),
+        (
+            "text_of_numbers_min",
+            "let f = frame(x = [\"12\", \"7\"])\nf.min(x)\n",
         ),
         ("no_arguments", "mean()\n"),
         (

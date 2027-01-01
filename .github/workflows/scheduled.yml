@@ -261,7 +261,7 @@ jobs:
           for module in samples/user_functions/functions/*.zeff; do
             { cat "$module"; printf '\000'; cat samples/user_functions/scripts/main.zeff; } > "fuzz/corpus/checker/project_$(basename "$module")"
           done
-          for file in tests/datasets/*.csv samples/data_cleaning/data/staff_de.csv samples/panel/data/*.csv tests/reference/data/event_panel.csv; do
+          for file in tests/datasets/*.csv samples/data_cleaning/data/staff_de.csv samples/panel/data/*.csv tests/reference/data/event_panel.csv tests/reference/r/import_late/late_text.csv; do
             # Five option bytes (delimiter detected, quote `"`, decimal `.`, header, no declared
             # types) before the file.
             { printf '\000\001\000\000\000'; cat "$file"; } > "fuzz/corpus/csv/$(basename "$file")"

@@ -1,5 +1,6 @@
 ---
 source: packages/tier1/plot/tests/printing.rs
+assertion_line: 96
 expression: all
 ---
 let d = import("data/one_row.csv")
@@ -141,6 +142,7 @@ note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed. CSV car
 note: 3 values of x read as NA: 1 empty cell, 1 "NA", 1 "." (line 1)
 note: 3 values of y read as NA: 1 empty cell, 2 "NA" (line 1)
 note: 3 values of z read as NA: 1 empty cell, 2 "." (line 1)
+note: 3 columns read as Str, as they hold no value in any row: x, y and z (line 1)
 note: 3 rows with NA in x or y dropped (line 2)
 
 let d = import("data/awkward_names.csv")

@@ -268,6 +268,9 @@ pub enum CsvError {
         value: String,
         ty: ColumnType,
         declared: bool,
+        /// Whether the type was guessed from the column's first values further down, its
+        /// first 1,000 rows holding none (open decision #458).
+        late: bool,
         others: Vec<NotFitting>,
     },
     /// `types:` names a column the file does not have (Z0101).
@@ -287,6 +290,61 @@ pub struct NotFitting {
     pub value: String,
     pub ty: ColumnType,
     pub declared: bool,
+    /// Whether the type was guessed from the column's first values further down.
+    pub late: bool,
+}
+
+/// Where the type of a column that is guessed was taken from when its first [`GUESS_ROWS`]
+/// rows hold no value (open decision #458; release 0.12.0, step 12a). Such a column was read
+/// as text whatever stood further down, and is now guessed from its first values.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Late {
+    /// The column has a value among the first rows, or its type was declared.
+    No,
+    /// Its first value stands further down, in this data row, counted from 1, on this line
+    /// of the file. Its type is guessed from its first [`GUESS_ROWS`] values.
+    From { row: usize, line: usize },
+    /// It has no value in any row, and is read as `Str`.
+    Never,
+}
+
+/// The notes on the columns whose first [`GUESS_ROWS`] rows hold no value: one for each
+/// whose type was guessed from values further down, in the file's order, and one for those
+/// with no value in any row. `types` are the types the columns were read as.
+pub(crate) fn late_notes(
+    names: &[String],
+    late: &[Late],
+    types: &[ColumnType],
+    messages: &mut Vec<Diagnostic>,
+) {
+    for ((name, late), ty) in names.iter().zip(late).zip(types) {
+        if let Late::From { row, line } = late {
+            messages.push(Diagnostic::plain_note(format!(
+                "{} read as {}: its first {} rows hold no value, and its type is guessed from the values that begin at {}",
+                shown(name),
+                ty.name(),
+                count(GUESS_ROWS as u64),
+                row_and_line(*row, *line)
+            )));
+        }
+    }
+    let never: Vec<String> = names
+        .iter()
+        .zip(late)
+        .filter(|(_, late)| **late == Late::Never)
+        .map(|(name, _)| shown(name))
+        .collect();
+    match never.as_slice() {
+        [] => {}
+        [one] => messages.push(Diagnostic::plain_note(format!(
+            "{one} read as Str: it holds no value in any row"
+        ))),
+        many => messages.push(Diagnostic::plain_note(format!(
+            "{} columns read as Str, as they hold no value in any row: {}",
+            count(many.len() as u64),
+            listed(many)
+        ))),
+    }
 }
 
 /// The records of a file as text, for the reference tests and for tools: the byte-order mark is
@@ -958,11 +1016,32 @@ impl Records for Head {
     }
 }
 
+/// What a walk has seen, past the rows every type is guessed from, of a column that had no
+/// value in them (open decision #458).
+#[derive(Clone, Copy, Default)]
+struct Seen {
+    /// Whether the column still waits for values: fewer than [`GUESS_ROWS`] so far, and its
+    /// guess not yet settled as text.
+    waiting: bool,
+    values: usize,
+    /// The record its first value stands in, counted from 0, and the line that record
+    /// begins on, counted from the first line of the data as line 0.
+    first: Option<(usize, usize)>,
+}
+
 /// The records of the data counted, with the first whose number of fields is not the
 /// header's. The first [`GUESS_ROWS`] of them are also looked at for the types of their
-/// columns, and the walk can stop there.
+/// columns, and the walk can stop there, unless a column that is guessed had no value in
+/// them: the walk then goes on until each such column has shown its first [`GUESS_ROWS`]
+/// values, or to the end of the file.
 struct Survey<'a> {
     guesses: Vec<Guess>,
+    /// Whether each column's type is declared, so that nothing is guessed for it.
+    declared: Vec<bool>,
+    /// Empty until the first [`GUESS_ROWS`] records are passed.
+    late: Vec<Seen>,
+    /// How many columns of `late` still wait.
+    waiting: usize,
     na: &'a NaValues,
     numbers: NumberFormat,
     /// Whether to go on past the rows the types are guessed from.
@@ -974,10 +1053,55 @@ struct Survey<'a> {
     uneven: Option<Uneven>,
 }
 
+impl Survey<'_> {
+    /// The first [`GUESS_ROWS`] records are passed: every column that is guessed and had no
+    /// value in them waits for its first values further down.
+    fn begin_late(&mut self) {
+        self.late = self
+            .guesses
+            .iter()
+            .enumerate()
+            .map(|(c, guess)| Seen {
+                waiting: !guess.any && !self.declared.get(c).copied().unwrap_or(false),
+                values: 0,
+                first: None,
+            })
+            .collect();
+        self.waiting = self.late.iter().filter(|seen| seen.waiting).count();
+    }
+
+    /// A field past the first records, looked at only for a column that still waits.
+    fn late_field(&mut self, at: usize, raw: &str, line: usize) {
+        let Some(seen) = self.late.get_mut(at) else {
+            return;
+        };
+        if !seen.waiting {
+            return;
+        }
+        let Cell::Value(value, _) = classify(raw, self.na, &self.numbers) else {
+            return;
+        };
+        if seen.first.is_none() {
+            seen.first = Some((self.records, self.lines_before + line));
+        }
+        let guess = &mut self.guesses[at];
+        guess.see(value, &self.numbers);
+        seen.values += 1;
+        // A column that can only be text is settled whatever else it holds.
+        if seen.values == GUESS_ROWS || !guess.open() {
+            seen.waiting = false;
+            self.waiting -= 1;
+        }
+    }
+}
+
 impl Records for Survey<'_> {
     #[inline]
-    fn field(&mut self, at: usize, raw: &str, _line: usize) {
+    fn field(&mut self, at: usize, raw: &str, line: usize) {
         if self.records >= GUESS_ROWS {
+            if self.waiting > 0 {
+                self.late_field(at, raw, line);
+            }
             return;
         }
         if let Some(guess) = self.guesses.get_mut(at)
@@ -998,7 +1122,10 @@ impl Records for Survey<'_> {
             });
         }
         self.records += 1;
-        self.whole_file || self.records < GUESS_ROWS
+        if self.records == GUESS_ROWS {
+            self.begin_late();
+        }
+        self.whole_file || self.records < GUESS_ROWS || self.waiting > 0
     }
 
     fn blank(&mut self) {
@@ -1140,6 +1267,11 @@ fn read_numbered(
     let whole_file = !full || names.is_err() || no_such_column.is_some();
     let mut survey = Survey {
         guesses: vec![Guess::new(); originals.len()],
+        declared: (0..originals.len())
+            .map(|c| declared.contains_key(&c))
+            .collect(),
+        late: Vec::new(),
+        waiting: 0,
         na: &na_values,
         numbers: options.numbers,
         whole_file,
@@ -1173,7 +1305,33 @@ fn read_numbered(
         return Err(error);
     }
 
-    // The types: declared, or guessed from the first rows.
+    // A column that is guessed and had no value in the first rows: where its first value
+    // stands, or that it has none in any row. The walk went on to its values, or to the end
+    // of the file, so a guess that saw nothing saw every row. A file of no rows has no
+    // column to say it of.
+    let late: Vec<Late> = survey
+        .guesses
+        .iter()
+        .enumerate()
+        .map(|(c, guess)| {
+            if declared.contains_key(&c) || survey.records == 0 {
+                Late::No
+            } else if !guess.any {
+                Late::Never
+            } else {
+                match survey.late.get(c).and_then(|seen| seen.first) {
+                    Some((record, line)) => Late::From {
+                        row: record + 1,
+                        line: data_line + line,
+                    },
+                    None => Late::No,
+                }
+            }
+        })
+        .collect();
+
+    // The types: declared, or guessed from the first rows, or from the first values of a
+    // column whose first rows hold none.
     let specs: Vec<TypeSpec> = survey
         .guesses
         .iter()
@@ -1212,7 +1370,11 @@ fn read_numbered(
     let is_declared: Vec<bool> = (0..specs.len())
         .map(|c| declared.contains_key(&c))
         .collect();
-    let rules = Rules::new(&specs, &is_declared, &na_values, options.numbers);
+    let is_late: Vec<bool> = late
+        .iter()
+        .map(|late| matches!(late, Late::From { .. }))
+        .collect();
+    let rules = Rules::new(&specs, &is_declared, &is_late, &na_values, options.numbers);
     let chunk_bytes = chunk_bytes.max(1);
     let total = input.len() - data_start;
     let mut chunk = Chunk::new(&rules);
@@ -1229,6 +1391,9 @@ fn read_numbered(
             // reported before it.
             let mut rest = Survey {
                 guesses: Vec::new(),
+                declared: Vec::new(),
+                late: Vec::new(),
+                waiting: 0,
                 na: &na_values,
                 numbers: options.numbers,
                 whole_file: true,
@@ -1273,6 +1438,7 @@ fn read_numbered(
     for (ty, (_, column)) in schema.types.iter_mut().zip(&columns) {
         *ty = column.ty();
     }
+    late_notes(&names, &late, &schema.types, &mut messages);
     let table = Table::new(columns).map_err(|e| match e {
         zeff_columns::TableError::DuplicateName(name) => CsvError::RepeatedName {
             name,
@@ -1545,8 +1711,8 @@ impl CsvError {
             CsvError::UnclosedQuote { line } => Diagnostic::error("Z0607", format!("line {} of `{path}` opens a quote that is never closed", count(*line as u64)))
                 .primary(span, "the rest of the file was read as one value")
                 .help("a quotation mark inside a quoted value is written twice: \"5\"\" tall\""),
-            CsvError::DoesNotFit { row, line, column, value, ty, declared, others } => {
-                let first = NotFitting { row: *row, line: *line, column: column.clone(), value: value.clone(), ty: *ty, declared: *declared };
+            CsvError::DoesNotFit { row, line, column, value, ty, declared, late, others } => {
+                let first = NotFitting { row: *row, line: *line, column: column.clone(), value: value.clone(), ty: *ty, declared: *declared, late: *late };
                 does_not_fit(path, span, &first, others)
             }
             CsvError::NoSuchColumn { name, candidates } => {
@@ -1618,6 +1784,12 @@ fn does_not_fit(path: &str, span: Span, first: &NotFitting, others: &[NotFitting
     let how_read = |misfit: &NotFitting| {
         if misfit.declared {
             format!("declared as {} by `types:`", misfit.ty.name())
+        } else if misfit.late {
+            format!(
+                "read as {} from its first {} values",
+                misfit.ty.name(),
+                count(GUESS_ROWS as u64)
+            )
         } else {
             format!(
                 "read as {} from the first {} rows",

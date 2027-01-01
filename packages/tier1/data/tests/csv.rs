@@ -603,6 +603,7 @@ fn a_declared_type_that_a_value_does_not_fit_is_z0606_at_once() {
             value: "x".into(),
             ty: ColumnType::Int,
             declared: true,
+            late: false,
             others: Vec::new(),
         }
     );
@@ -696,6 +697,7 @@ fn a_value_after_the_first_thousand_rows_that_does_not_fit_is_z0606() {
             value: "varies".into(),
             ty: ColumnType::Float,
             declared: false,
+            late: false,
             others: Vec::new(),
         }
     );
@@ -728,6 +730,7 @@ fn the_specification_example_of_z0606_is_reproduced() {
         value: "varies".into(),
         ty: ColumnType::Float,
         declared: false,
+        late: false,
         others: Vec::new(),
     };
     let script = "// data\n// data\n// data\n// data\nlet wages = import(\"data/wages.csv\", na_values: [-99])\n";
@@ -819,6 +822,7 @@ fn a_guessed_int_is_widened_by_a_later_decimal() {
             value: "varies".into(),
             ty: ColumnType::Int,
             declared: false,
+            late: false,
             others: Vec::new(),
         }
     );
@@ -832,6 +836,7 @@ fn a_guessed_int_is_widened_by_a_later_decimal() {
             line: 1002,
             ty: ColumnType::Int,
             declared: false,
+            late: false,
             ..
         }
     ));
@@ -884,6 +889,7 @@ fn the_other_shapes_of_z0606() {
             value: "3.5".into(),
             ty: ColumnType::Int,
             declared: true,
+            late: false,
             others: Vec::new(),
         }
     );
@@ -907,6 +913,7 @@ fn the_other_shapes_of_z0606() {
             value: "maybe".into(),
             ty: ColumnType::Bool,
             declared: false,
+            late: false,
             others: Vec::new(),
         }
     );
@@ -925,6 +932,7 @@ fn the_other_shapes_of_z0606() {
             value: "16/10/2026".into(),
             ty: ColumnType::Date,
             declared: false,
+            late: false,
             others: Vec::new(),
         }
     );
@@ -1290,6 +1298,7 @@ fn messages() {
                 value: "varies".into(),
                 ty: ColumnType::Float,
                 declared: false,
+                late: false,
                 others: Vec::new(),
             },
         ),
@@ -1302,6 +1311,7 @@ fn messages() {
                 value: "3.5".into(),
                 ty: ColumnType::Int,
                 declared: false,
+                late: false,
                 others: Vec::new(),
             },
         ),
@@ -1314,6 +1324,7 @@ fn messages() {
                 value: "maybe".into(),
                 ty: ColumnType::Bool,
                 declared: false,
+                late: false,
                 others: Vec::new(),
             },
         ),
@@ -1326,6 +1337,7 @@ fn messages() {
                 value: "16/10/2026".into(),
                 ty: ColumnType::Date,
                 declared: false,
+                late: false,
                 others: Vec::new(),
             },
         ),
@@ -1338,6 +1350,7 @@ fn messages() {
                 value: "x".into(),
                 ty: ColumnType::Int,
                 declared: true,
+                late: false,
                 others: Vec::new(),
             },
         ),
@@ -1675,6 +1688,8 @@ fn the_default_missing_codes_are_counted_in_a_note() {
             "2 values of a read as NA: 1 empty cell, 1 \"NA\"",
             "4 values of b read as NA: 4 \".\"",
             "2 values of c read as NA: 1 empty cell, 1 \"NA\"",
+            // A column with no value in any row stays Str, and a note says so (#458).
+            "b read as Str: it holds no value in any row",
         ]
     );
     // White space around a code is no other code, and a cell of spaces is an empty one.
@@ -1703,7 +1718,10 @@ fn the_default_missing_codes_are_counted_in_a_note() {
     }
     assert_eq!(
         notes(&read(&text)),
-        ["1,500 values of b read as NA: 1,500 \".\""]
+        [
+            "1,500 values of b read as NA: 1,500 \".\"",
+            "b read as Str: it holds no value in any row",
+        ]
     );
 }
 
@@ -1838,4 +1856,147 @@ fn values_with_the_replacement_character_are_warned_of() {
     );
     // A file without it says nothing.
     assert!(notes(&read("a\nCôte\n")).is_empty());
+}
+
+// ----- a column with no value in the rows a type is guessed from (open decision #458) -----
+
+/// A file of `rows` rows whose column `b` holds nothing before data row `first`.
+fn late_text(rows: usize, first: usize, value: impl Fn(usize) -> String) -> String {
+    let mut text = String::from("a,b\n");
+    for row in 1..=rows {
+        if row < first {
+            text.push_str(&format!("{row},\n"));
+        } else {
+            text.push_str(&format!("{row},{}\n", value(row)));
+        }
+    }
+    text
+}
+
+/// The column a late column is read as is the column the same file gives with that type
+/// declared: the same type and the same value in every row. And the names and types read
+/// alone, as the check of a script reads them, are the types of the reading.
+#[test]
+fn a_late_column_is_the_column_its_type_declared_gives() {
+    type Make = fn(usize) -> String;
+    let kinds: [(Make, ColumnType, TypeSpec); 6] = [
+        (|row| (row * 3).to_string(), ColumnType::Int, TypeSpec::Int),
+        (
+            |row| format!("{}.25", row),
+            ColumnType::Float,
+            TypeSpec::Float,
+        ),
+        (
+            |row| ["north", "south", "7 west"][row % 3].to_string(),
+            ColumnType::Str,
+            TypeSpec::Str,
+        ),
+        (
+            |row| (row % 2 == 0).to_string(),
+            ColumnType::Bool,
+            TypeSpec::Bool,
+        ),
+        (
+            |row| format!("2026-04-{:02}", row % 30 + 1),
+            ColumnType::Date,
+            TypeSpec::Date(None),
+        ),
+        (
+            |row| format!("2026-04-{:02} 09:{:02}:30", row % 30 + 1, row % 60),
+            ColumnType::DateTime,
+            TypeSpec::DateTime(None),
+        ),
+    ];
+    for (value, ty, spec) in kinds {
+        for (rows, first) in [
+            (1_001, 1_001),
+            (1_040, 1_002),
+            (2_400, 1_001),
+            (3_000, 2_999),
+        ] {
+            let text = late_text(rows, first, value);
+            let guessed = read(&text);
+            assert_eq!(guessed.schema.types, [ColumnType::Int, ty], "{first}");
+            let declared = read_with(
+                &text,
+                CsvOptions {
+                    types: vec![("b".to_string(), spec.clone())],
+                    ..CsvOptions::default()
+                },
+            );
+            assert_eq!(declared.schema.types, guessed.schema.types);
+            let (one, two) = (
+                guessed.table.column("b").unwrap(),
+                declared.table.column("b").unwrap(),
+            );
+            for row in 0..rows {
+                assert_eq!(one.get(row), two.get(row), "row {}", row + 1);
+                assert_eq!(one.get(row) == Some(V::Na), row + 1 < first);
+            }
+            // The guess says where the values begin, and the declaration says nothing.
+            let line = format!(
+                "b read as {}: its first 1,000 rows hold no value, and its type is guessed from the values that begin at data row {} (line {})",
+                ty.name(),
+                zeff_diagnostics::count(first as u64),
+                zeff_diagnostics::count(first as u64 + 1)
+            );
+            assert!(notes(&guessed).contains(&line), "{:?}", notes(&guessed));
+            assert!(
+                notes(&declared)
+                    .iter()
+                    .all(|note| !note.contains("guessed"))
+            );
+            let (schema, _) = csv_schema(text.as_bytes(), &CsvOptions::default()).unwrap();
+            assert_eq!(schema.types, guessed.schema.types);
+        }
+    }
+}
+
+/// The rows a type is guessed from are the first 1,000 that hold a value, each column by its
+/// own: the missing codes among them, the defaults and the script's, are not values.
+#[test]
+fn the_values_a_late_column_is_guessed_from_pass_over_the_missing_codes() {
+    // 1,000 whole numbers from row 1,001, every second row between them a code, and then
+    // a decimal: it is past the first 1,000 values, so the column is Int until its row.
+    let mut text = String::from("a,b\n");
+    for row in 1..=1_000 {
+        text.push_str(&format!("{row},{}\n", ["", "NA", ".", "-99"][row % 4]));
+    }
+    for k in 1..=1_000 {
+        text.push_str(&format!("x,{k}\nx,{}\n", ["", "NA", ".", "-99"][k % 4]));
+    }
+    let with_codes = CsvOptions {
+        na_values: vec!["-99".to_string()],
+        types: vec![("a".to_string(), TypeSpec::Str)],
+        ..CsvOptions::default()
+    };
+    let whole = read_with(&text, with_codes.clone());
+    assert_eq!(whole.schema.types[1], ColumnType::Int);
+    // The 1,001st value decides nothing: a decimal there widens, and text there is refused.
+    let widened = read_with(&format!("{text}x,2.5\n"), with_codes.clone());
+    assert_eq!(widened.schema.types[1], ColumnType::Float);
+    assert!(
+        notes(&widened).contains(
+            &"b read as Float: its first 1,000 values hold whole numbers, and data row 3,001 (line 3,002) holds 2.5"
+                .to_string()
+        ),
+        "{:?}",
+        notes(&widened)
+    );
+    match read_csv(format!("{text}x,seven\n").as_bytes(), &with_codes) {
+        Err(CsvError::DoesNotFit { row, late, ty, .. }) => {
+            assert_eq!((row, late, ty), (3_001, true, ColumnType::Int));
+        }
+        other => panic!("{:?}", other.map(|read| read.schema)),
+    }
+    // Without the script's code, -99 is a value, and the column is not late at all.
+    let plain = read_with(
+        &text,
+        CsvOptions {
+            types: vec![("a".to_string(), TypeSpec::Str)],
+            ..CsvOptions::default()
+        },
+    );
+    assert_eq!(plain.schema.types[1], ColumnType::Int);
+    assert!(notes(&plain).iter().all(|note| !note.contains("guessed")));
 }

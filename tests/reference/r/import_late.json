@@ -1,0 +1,261 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "note": "data.table::fread and base R's read.csv; every sum is exact"
+ },
+ "rows": 2300,
+ "late": {
+  "file": "late.csv",
+  "columns": [
+   {
+    "name": "id",
+    "fread": "integer",
+    "read_csv": "integer",
+    "values": 2300,
+    "sum": "2646150",
+    "first": [
+     "1",
+     "2",
+     "3"
+    ],
+    "last": [
+     "2298",
+     "2299",
+     "2300"
+    ],
+    "first_row": 1
+   },
+   {
+    "name": "int_late",
+    "fread": "integer",
+    "read_csv": "integer",
+    "values": 1100,
+    "sum": "3851100",
+    "first": [
+     "2402",
+     "2404",
+     "2406"
+    ],
+    "last": [
+     "4596",
+     "4598",
+     "4600"
+    ],
+    "first_row": 1201
+   },
+   {
+    "name": "float_late",
+    "fread": "numeric",
+    "read_csv": "numeric",
+    "values": 1300,
+    "sum": "536412.5",
+    "first": [
+     "250.25",
+     "250.50",
+     "250.75"
+    ],
+    "last": [
+     "574.50",
+     "574.75",
+     "575.00"
+    ],
+    "first_row": 1001
+   },
+   {
+    "name": "mixed_late",
+    "fread": "numeric",
+    "read_csv": "numeric",
+    "values": 1200,
+    "sum": "2039103.25",
+    "first": [
+     "1101.00",
+     "1102.00",
+     "1103.00"
+    ],
+    "last": [
+     "2298.00",
+     "2299.00",
+     "2300.00"
+    ],
+    "first_row": 1101
+   },
+   {
+    "name": "wide_late",
+    "fread": "numeric",
+    "read_csv": "numeric",
+    "values": 1300,
+    "sum": "2143407.5",
+    "first": [
+     "1001.00",
+     "1002.00",
+     "1003.00"
+    ],
+    "last": [
+     "2298.00",
+     "2299.00",
+     "2300.00"
+    ],
+    "first_row": 1001
+   },
+   {
+    "name": "text_late",
+    "fread": "character",
+    "read_csv": "character",
+    "values": 800,
+    "sum": null,
+    "first": [
+     "w3",
+     "w4",
+     "w5"
+    ],
+    "last": [
+     "w2",
+     "w3",
+     "w4"
+    ],
+    "first_row": 1501
+   },
+   {
+    "name": "when_late",
+    "fread": "POSIXct",
+    "read_csv": "character",
+    "values": 1200,
+    "sum": null,
+    "first": [
+     "2026-01-10T10:21:00",
+     "2026-01-11T10:22:00",
+     "2026-01-12T10:23:00"
+    ],
+    "last": [
+     "2026-01-03T10:18:00",
+     "2026-01-04T10:19:00",
+     "2026-01-05T10:20:00"
+    ],
+    "first_row": 1101
+   },
+   {
+    "name": "day_late",
+    "fread": "IDate",
+    "read_csv": "character",
+    "values": 1000,
+    "sum": null,
+    "first": [
+     "2026-02-14",
+     "2026-02-15",
+     "2026-02-16"
+    ],
+    "last": [
+     "2026-02-03",
+     "2026-02-04",
+     "2026-02-05"
+    ],
+    "first_row": 1301
+   },
+   {
+    "name": "flag_late",
+    "fread": "logical",
+    "read_csv": "character",
+    "values": 1250,
+    "sum": null,
+    "first": [
+     "false",
+     "false",
+     "true"
+    ],
+    "last": [
+     "true",
+     "false",
+     "false"
+    ],
+    "first_row": 1051
+   },
+   {
+    "name": "code_late",
+    "fread": "integer",
+    "read_csv": "integer",
+    "values": 1200,
+    "sum": "720600",
+    "first": [
+     "1",
+     "2",
+     "3"
+    ],
+    "last": [
+     "1198",
+     "1199",
+     "1200"
+    ],
+    "first_row": 1101
+   },
+   {
+    "name": "never",
+    "fread": "logical",
+    "read_csv": "logical",
+    "values": 0,
+    "sum": null,
+    "first": [],
+    "last": [],
+    "first_row": null
+   },
+   {
+    "name": "edge",
+    "fread": "numeric",
+    "read_csv": "numeric",
+    "values": 1301,
+    "sum": "2146305",
+    "first": [
+     "5.00",
+     "1001.50",
+     "1002.50"
+    ],
+    "last": [
+     "2298.50",
+     "2299.50",
+     "2300.50"
+    ],
+    "first_row": 1000
+   }
+  ]
+ },
+ "late_text": {
+  "file": "late_text.csv",
+  "columns": [
+   {
+    "name": "id",
+    "fread": "integer",
+    "read_csv": "integer",
+    "values": 2300,
+    "sum": "2646150",
+    "first": [
+     "1",
+     "2",
+     "3"
+    ],
+    "last": [
+     "2298",
+     "2299",
+     "2300"
+    ],
+    "first_row": 1
+   },
+   {
+    "name": "turns",
+    "fread": "character",
+    "read_csv": "character",
+    "values": 1300,
+    "sum": null,
+    "first": [
+     "1001",
+     "1002",
+     "1003"
+    ],
+    "last": [
+     "2298",
+     "2299",
+     "2300"
+    ],
+    "first_row": 1001
+   }
+  ]
+ }
+}

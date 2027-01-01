@@ -586,6 +586,7 @@ jobs:
           Rscript tests/reference/r/jumps.R
           Rscript tests/reference/r/case_letters.R
           Rscript tests/reference/r/import_codes.R
+          Rscript tests/reference/r/import_late.R
           Rscript tests/reference/r/ods_read.R
           Rscript tests/reference/r/dta_save.R
           Rscript tests/reference/r/sav_save.R

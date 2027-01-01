@@ -54,6 +54,7 @@ Column<Int>: 8 values
 warning[W0206]: `recode`: "a" is not a value of `x` (line 2)
   = help: check the spelling or the type of the key. The other keys were applied
 note: `x` recoded: no row changed (line 2)
+note: 2 columns read as Str, as they hold no value in any row: y and z (line 3)
 note: `x` recoded: 3 rows changed (line 4)
 note: `y` recoded: 1 row changed (line 6)
 warning[W0601]: city holds values that differ only in their Unicode normalisation form, such as "café" and "café" (line 7)

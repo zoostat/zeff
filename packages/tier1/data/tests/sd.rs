@@ -156,7 +156,7 @@ fn one_value_all_missing_and_no_rows_give_na_with_a_warning() {
     assert_eq!(stdout, "NA\nNA\n");
     assert_eq!(
         without_format_notes(&stderr),
-        "warning[W0201]: all 3 rows have NA in x: the result is NA (line 2)\nwarning[W0201]: x has no values: the result is NA (line 4)\n"
+        "note: 2 columns read as Str, as they hold no value in any row: y and z (line 1)\nwarning[W0201]: all 3 rows have NA in x: the result is NA (line 2)\nwarning[W0201]: x has no values: the result is NA (line 4)\n"
     );
     check
         .on("all_na")

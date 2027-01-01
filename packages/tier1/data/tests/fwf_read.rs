@@ -381,3 +381,36 @@ fn every_message_of_fixed_width_text_that_is_read() {
     }
     insta::assert_snapshot!("every_message_of_fixed_width_text_that_is_read", out);
 }
+
+/// Fixed-width text is read by the reader of delimited text once its fields are cut, so a
+/// field that is empty in the first 1,000 lines is guessed from its first values as a column
+/// of a CSV file is (open decision #458). A file has no line of names, so the line of a row
+/// is its row.
+#[test]
+fn a_field_empty_in_its_first_lines_is_guessed_from_its_values() {
+    let mut text = String::new();
+    for row in 1..=1_300usize {
+        let late = if row > 1_100 {
+            format!("{:6}", row * 2)
+        } else {
+            " ".repeat(6)
+        };
+        text.push_str(&format!("{row:5}{late}      \n"));
+    }
+    let outcome = run_with(
+        &[("data/late.txt", text.as_bytes())],
+        "let d = import(\"data/late.txt\", widths: [5, 6, 6], names: [\"id\", \"late\", \"never\"])\nd.mean(late)\n",
+    );
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    // The mean of twice the rows 1,101 to 1,300.
+    assert_eq!(outcome.output.stdout, "2401\n");
+    let stderr = &outcome.output.stderr;
+    assert!(
+        stderr.contains("note: late read as Int: its first 1,000 rows hold no value, and its type is guessed from the values that begin at data row 1,101 (line 1,101) (line 1)\n"),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("note: never read as Str: it holds no value in any row (line 1)\n"),
+        "{stderr}"
+    );
+}

@@ -38,6 +38,26 @@ error[Z0401]: `region` is text, and a model needs numbers or a category
   |
   = help: `category(region)` makes it a category, in the formula or with `add`
 
+> text of numbers: y ~ x
+error[Z0401]: `x` is text, and a model needs numbers or a category
+ --> t.zeff:1:9
+  |
+1 | let d = y ~ x
+  |         ^^^^^ a text variable in the model
+  |
+  = help: `category(x)` makes it a category, in the formula or with `add`
+  = help: every value of `x` reads as a number: `to(x, Float)` makes it one, and `types: {x: Float}` in `import` reads the column so
+
+> an outcome of numbers as text: x ~ y
+error[Z0401]: `x` is text, and a model needs numbers or a category
+ --> t.zeff:1:9
+  |
+1 | let d = x ~ y
+  |         ^^^^^ a text variable in the model
+  |
+  = help: `category(x)` makes it a category, in the formula or with `add`
+  = help: every value of `x` reads as a number: `to(x, Float)` makes it one, and `types: {x: Float}` in `import` reads the column so
+
 > a category outcome: industry ~ educ
 error[Z0401]: the outcome `industry` is a category, and this model needs a number
  --> t.zeff:1:9

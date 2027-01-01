@@ -48,6 +48,15 @@ pub fn no_variable(
     d
 }
 
+/// The help line a refusal of a text variable gains when every value of the variable reads as a
+/// number: the conversion that makes it one, and the option of `import` that reads it so (open
+/// decision #458).
+pub fn numbers_as_text_help(name: &str) -> String {
+    format!(
+        "every value of `{name}` reads as a number: `to({name}, Float)` makes it one, and `types: {{{name}: Float}}` in `import` reads the column so"
+    )
+}
+
 /// Z0401 at run time: the variable `name` of `frame` has the type `found`, and the function needs
 /// one of `wanted`.
 pub fn wrong_column_type(

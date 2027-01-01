@@ -375,19 +375,41 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
         })
         .collect();
 
-    // Guessed types, from the first rows.
+    // Guessed types, from the first rows. A column with no value in them is guessed from its
+    // first values, wherever they stand (open decision #458; release 0.12.0, step 12a).
     let mut specs: Vec<TypeSpec> = Vec::with_capacity(names.len());
+    let mut late: Vec<Late> = vec![Late::No; names.len()];
     for (c, _) in names.iter().enumerate() {
         let spec = match declared.get(&c) {
             Some(spec) => spec.clone(),
             None => {
-                let sample = data.iter().take(GUESS_ROWS).filter_map(|r| {
-                    match classify(&r.fields[c], &na_values, &options.numbers) {
-                        Cell::Value(v) => Some(v),
-                        _ => None,
-                    }
-                });
-                TypeSpec::guessed(guess(sample, &options.numbers))
+                let na = na_values.as_slice();
+                let fmt = &options.numbers;
+                if data
+                    .iter()
+                    .take(GUESS_ROWS)
+                    .any(|r| value_of(r, c, na, fmt).is_some())
+                {
+                    let sample = data
+                        .iter()
+                        .take(GUESS_ROWS)
+                        .filter_map(|r| value_of(r, c, na, fmt));
+                    TypeSpec::guessed(guess(sample, fmt))
+                } else {
+                    late[c] = match data.iter().find(|r| value_of(r, c, na, fmt).is_some()) {
+                        Some(first) => Late::From {
+                            row: first.row,
+                            line: first.line,
+                        },
+                        None if data.is_empty() => Late::No,
+                        None => Late::Never,
+                    };
+                    let sample = data
+                        .iter()
+                        .filter_map(|r| value_of(r, c, na, fmt))
+                        .take(GUESS_ROWS);
+                    TypeSpec::guessed(guess(sample, fmt))
+                }
             }
         };
         specs.push(spec);
@@ -415,6 +437,7 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
             name,
             &specs[c],
             declared.contains_key(&c),
+            matches!(late[c], Late::From { .. }),
             &na_values,
             options,
             &mut messages,
@@ -429,6 +452,7 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
                 value,
                 ty,
                 declared,
+                late,
                 ..
             }) => {
                 misfits.push(NotFitting {
@@ -438,6 +462,7 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
                     value,
                     ty,
                     declared,
+                    late,
                 });
                 continue;
             }
@@ -457,9 +482,11 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
             value: first.value,
             ty: first.ty,
             declared: first.declared,
+            late: first.late,
             others: misfits,
         });
     }
+    late_notes(&names, &late, &schema.types, &mut messages);
     let table = Table::new(columns).map_err(|e| match e {
         zeff_columns::TableError::DuplicateName(name) => CsvError::RepeatedName {
             name,
@@ -502,6 +529,20 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
     })
 }
 
+/// The value a record has in a column, where it has one: not a missing code, and not one of
+/// the `na_values:`.
+fn value_of<'a>(
+    record: &'a Record,
+    c: usize,
+    na_values: &[NaValue],
+    fmt: &NumberFormat,
+) -> Option<&'a str> {
+    match classify(&record.fields[c], na_values, fmt) {
+        Cell::Value(v) => Some(v),
+        _ => None,
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn build_column(
     data: &[Record],
@@ -509,6 +550,7 @@ fn build_column(
     name: &str,
     spec: &TypeSpec,
     declared: bool,
+    late: bool,
     na_values: &[NaValue],
     options: &CsvOptions,
     messages: &mut Vec<Diagnostic>,
@@ -525,6 +567,7 @@ fn build_column(
         value: value.to_string(),
         ty,
         declared,
+        late,
         others: Vec::new(),
     };
 
@@ -599,9 +642,10 @@ fn build_column(
                         });
                     }
                     messages.push(Diagnostic::plain_note(format!(
-                        "{} read as Float: its first {} rows hold whole numbers, and {} holds {}",
+                        "{} read as Float: its first {} {} hold whole numbers, and {} holds {}",
                         shown(name),
                         count(GUESS_ROWS as u64),
+                        if late { "values" } else { "rows" },
                         row_and_line(data[at].row, data[at].line),
                         cells[at].unwrap_or_default().trim()
                     )));
@@ -1188,6 +1232,294 @@ mod held {
         }
     }
 
+    /// A file of `rows` rows with the row number under `a` and a column `b` that holds
+    /// nothing before data row `first`, and from there what `value` gives for the row, with
+    /// the rows named in `changed` written whole: a file whose second column has no value in
+    /// the rows a type is guessed from (open decision #458; release 0.12.0, step 12a).
+    fn late_file(
+        rows: usize,
+        first: usize,
+        value: impl Fn(usize) -> String,
+        changed: &[(usize, &str)],
+    ) -> Vec<u8> {
+        let mut text = String::from("a,b\n");
+        for row in 1..=rows {
+            match changed.iter().find(|(at, _)| *at == row) {
+                Some((_, line)) => text.push_str(line),
+                None if row < first => text.push_str(&format!("{row},")),
+                None => text.push_str(&format!("{row},{}", value(row))),
+            }
+            text.push('\n');
+        }
+        text.into_bytes()
+    }
+
+    /// A column with no value in its first 1,000 rows is guessed from its first 1,000 values,
+    /// by both readers alike, at every chunk size and with every set of options: the types,
+    /// the values, the notes and the refusals.
+    #[test]
+    fn a_column_with_no_value_in_its_first_rows_reads_alike() {
+        let whole = |row: usize| row.to_string();
+        let files: Vec<Vec<u8>> = vec![
+            // The first value in the last row a type is guessed from, and in the first
+            // past it.
+            late_file(1_040, 1_000, whole, &[]),
+            late_file(1_040, 1_001, whole, &[]),
+            late_file(1_040, 1_001, whole, &[(1_020, "1020,2.5")]),
+            // No value in any row: of a file of exactly the rows guessed from, of one row
+            // more, and of a short file.
+            late_file(1_000, usize::MAX, whole, &[]),
+            late_file(1_001, usize::MAX, whole, &[]),
+            late_file(999, usize::MAX, whole, &[]),
+            late_file(7, usize::MAX, whole, &[]),
+            late_file(0, usize::MAX, whole, &[]),
+            // Its only value in the last row, and missing codes of every kind before it.
+            late_file(1_001, 1_001, whole, &[]),
+            late_file(
+                1_010,
+                1_005,
+                whole,
+                &[
+                    (3, "3,NA"),
+                    (4, "4,."),
+                    (5, "5, "),
+                    (6, "6,-99"),
+                    (1_003, "1003,NA"),
+                ],
+            ),
+            // Text, dates, moments and truth values.
+            late_file(1_040, 1_010, |row| format!("w{}", row % 7), &[]),
+            late_file(
+                1_040,
+                1_010,
+                |row| format!("2026-01-{:02}", row % 28 + 1),
+                &[],
+            ),
+            late_file(
+                1_040,
+                1_010,
+                |row| format!("2026-01-{:02}T10:30:00", row % 28 + 1),
+                &[],
+            ),
+            late_file(1_040, 1_010, |row| (row % 3 == 0).to_string(), &[]),
+            // Whole numbers and then a decimal, text, a NaN, a zero with a minus sign, a
+            // number too large for an Int: all among its first 1,000 values.
+            late_file(
+                1_060,
+                1_005,
+                whole,
+                &[
+                    (1_010, "1010,-0"),
+                    (1_020, "1020,2.5"),
+                    (1_030, "1030,-0"),
+                    (1_040, "1040,NaN"),
+                    (1_050, "1050,9223372036854775808"),
+                ],
+            ),
+            late_file(1_060, 1_005, whole, &[(1_030, "1030,x")]),
+            // More than 1,000 values, and then what the guess did not see: a decimal, which
+            // makes the column Float from its row on, and text, which stops the import.
+            late_file(
+                2_100,
+                1_001,
+                whole,
+                &[(1_500, "1500,-0"), (2_001, "2001,2.5"), (2_050, "2050,-0")],
+            ),
+            late_file(2_100, 1_001, whole, &[(2_000, "2000,2.5")]),
+            late_file(2_100, 1_001, whole, &[(2_001, "2001,x")]),
+            late_file(2_100, 1_001, whole, &[(2_000, "2000,x")]),
+            late_file(2_100, 1_050, whole, &[(2_050, "2050,x"), (2_060, "x,2060")]),
+            late_file(
+                2_100,
+                1_001,
+                |row| format!("2026-01-{:02}", row % 28 + 1),
+                &[(2_050, "2050,2026-02-30")],
+            ),
+            // The rows are counted past blank lines and values of two lines, before and
+            // after the rows guessed from.
+            late_file(
+                1_040,
+                1_010,
+                whole,
+                &[
+                    (5, "5,\"\""),
+                    (7, ""),
+                    (9, "\"two\nlines\","),
+                    (1_005, "   "),
+                ],
+            ),
+            // A row of the wrong width, a quote never closed and a byte that is no text,
+            // past the rows guessed from: before the column's first value and after it.
+            late_file(1_040, 1_020, whole, &[(1_010, "1010")]),
+            late_file(1_040, 1_010, whole, &[(1_020, "1,2,3")]),
+            late_file(1_040, 1_020, whole, &[(1_010, "1010,\"open")]),
+            late_file(1_040, 1_010, whole, &[(1_030, "\u{ff},1030")]),
+            late_file(2_100, 1_001, whole, &[(2_050, "2050")]),
+            // Two late columns that begin in different rows, one with no value, and one
+            // that is not late.
+            {
+                let mut text = String::from("a,b,c,d,e\n");
+                for row in 1..=1_300 {
+                    let b = if row > 1_100 {
+                        format!("{}.5", row)
+                    } else {
+                        String::new()
+                    };
+                    let c = if row > 1_200 { "north" } else { "NA" };
+                    let e = if row == 1_000 { "1" } else { "" };
+                    text.push_str(&format!("{row},{b},{c},.,{e}\n"));
+                }
+                text.into_bytes()
+            },
+        ];
+        let mut all = variants();
+        all.truncate(13);
+        all.push(CsvOptions {
+            types: vec![("b".to_string(), TypeSpec::Int)],
+            ..CsvOptions::default()
+        });
+        all.push(CsvOptions {
+            na_values: vec!["-99".to_string(), "1001".to_string()],
+            ..CsvOptions::default()
+        });
+        for bytes in &files {
+            for options in &all {
+                let sizes = [1, 7, 100, 4096, 6_000, bytes.len() + 1, CHUNK_BYTES];
+                if let Err(what) = agree(bytes, options, &sizes) {
+                    panic!("{}", &what[..what.len().min(4_000)]);
+                }
+            }
+        }
+    }
+
+    /// What the rule gives, said outright and not only by comparison, at several chunk
+    /// sizes.
+    #[test]
+    fn a_late_column_is_guessed_from_its_first_thousand_values() {
+        let whole = |row: usize| row.to_string();
+        let read_at = |bytes: &[u8], size: usize| read(bytes, &CsvOptions::default(), true, size);
+        let notes = |read: &CsvRead| -> Vec<String> {
+            read.messages
+                .iter()
+                .map(|m| m.message.clone())
+                .filter(|m| !m.contains(" read as NA: "))
+                .collect()
+        };
+        for size in [1, 64, 5_000, CHUNK_BYTES] {
+            // The first value in the last of the first 1,000 rows: the old rule, and no note.
+            let read = read_at(&late_file(1_040, 1_000, whole, &[]), size).unwrap();
+            assert_eq!(read.schema.types, [ColumnType::Int, ColumnType::Int]);
+            assert_eq!(notes(&read), [] as [&str; 0]);
+            // In the row after them: guessed from its values, and the note names the row.
+            let read = read_at(&late_file(1_040, 1_001, whole, &[]), size).unwrap();
+            assert_eq!(read.schema.types, [ColumnType::Int, ColumnType::Int]);
+            assert_eq!(
+                notes(&read),
+                [
+                    "b read as Int: its first 1,000 rows hold no value, and its type is guessed from the values that begin at data row 1,001 (line 1,002)"
+                ]
+            );
+            let b = read.table.column("b").unwrap();
+            assert_eq!(b.get(999), Some(Value::Na));
+            assert_eq!(b.get(1_000), Some(Value::Int(1_001)));
+            // A decimal among its first 1,000 values makes it a Float outright: every value
+            // is read as a Float, so a zero with a minus sign keeps its sign before the
+            // decimal as after it.
+            let bytes = late_file(
+                1_060,
+                1_005,
+                whole,
+                &[(1_010, "1010,-0"), (1_020, "1020,2.5")],
+            );
+            let read = read_at(&bytes, size).unwrap();
+            assert_eq!(read.schema.types[1], ColumnType::Float);
+            assert_eq!(
+                notes(&read),
+                [
+                    "b read as Float: its first 1,000 rows hold no value, and its type is guessed from the values that begin at data row 1,005 (line 1,006)"
+                ]
+            );
+            let b = read.table.column("b").unwrap();
+            match b.get(1_009) {
+                Some(Value::Float(x)) => assert_eq!(x.to_bits(), (-0.0f64).to_bits()),
+                other => panic!("{other:?}"),
+            }
+            // A decimal after its first 1,000 values makes it a Float from that row on, as
+            // for any column, and the note counts values where it counted rows.
+            let bytes = late_file(
+                2_100,
+                1_001,
+                whole,
+                &[(1_500, "1500,-0"), (2_001, "2001,2.5"), (2_050, "2050,-0")],
+            );
+            let read = read_at(&bytes, size).unwrap();
+            assert_eq!(read.schema.types[1], ColumnType::Float);
+            assert_eq!(
+                notes(&read),
+                [
+                    "b read as Float: its first 1,000 values hold whole numbers, and data row 2,001 (line 2,002) holds 2.5",
+                    "b read as Float: its first 1,000 rows hold no value, and its type is guessed from the values that begin at data row 1,001 (line 1,002)",
+                ]
+            );
+            let b = read.table.column("b").unwrap();
+            let bits = |row: usize| match b.get(row - 1) {
+                Some(Value::Float(x)) => x.to_bits(),
+                other => panic!("row {row} holds {other:?}"),
+            };
+            assert_eq!(bits(1_500), 0.0f64.to_bits(), "chunks of {size}");
+            assert_eq!(bits(2_050), (-0.0f64).to_bits(), "chunks of {size}");
+            // The 1,000th value is still seen by the guess, and the 1,001st is not.
+            let seen = late_file(2_100, 1_001, whole, &[(2_000, "2000,x")]);
+            let read = read_at(&seen, size).unwrap();
+            assert_eq!(read.schema.types[1], ColumnType::Str);
+            let unseen = late_file(2_100, 1_001, whole, &[(2_001, "2001,x")]);
+            match read_at(&unseen, size) {
+                Err(CsvError::DoesNotFit {
+                    row,
+                    line,
+                    column,
+                    value,
+                    ty,
+                    declared,
+                    late,
+                    others,
+                }) => {
+                    assert_eq!((row, line), (2_001, 2_002));
+                    assert_eq!((column.as_str(), value.as_str()), ("b", "x"));
+                    assert_eq!((ty, declared, late), (ColumnType::Int, false, true));
+                    assert!(others.is_empty());
+                }
+                other => panic!("{:?}", other.map(|read| read.schema)),
+            }
+            // No value in any row: Str, and one note for the column. A declared column and
+            // a file of no rows have none.
+            let read = read_at(&late_file(1_001, usize::MAX, whole, &[]), size).unwrap();
+            assert_eq!(read.schema.types[1], ColumnType::Str);
+            assert_eq!(
+                notes(&read),
+                ["b read as Str: it holds no value in any row"]
+            );
+            let read = read_at(&late_file(0, usize::MAX, whole, &[]), size).unwrap();
+            assert_eq!(notes(&read), [] as [&str; 0]);
+            let declared = CsvOptions {
+                types: vec![("b".to_string(), TypeSpec::Float)],
+                ..CsvOptions::default()
+            };
+            for first in [1_001, usize::MAX] {
+                let bytes = late_file(1_040, first, whole, &[]);
+                let given = super::super::read(&bytes, &declared, true, size).unwrap();
+                assert_eq!(given.schema.types[1], ColumnType::Float);
+                assert_eq!(notes(&given), [] as [&str; 0]);
+            }
+        }
+        // Several columns with no value in any row are named in one note.
+        let read = read_at(b"a,b,c,d e\n1,,NA,.\n2,,,\n", 64).unwrap();
+        assert_eq!(
+            notes(&read),
+            ["3 columns read as Str, as they hold no value in any row: b, c and `d e`"]
+        );
+    }
+
     /// Every delimited file of the repository (the reference files, the sample data, the
     /// test datasets, the catalogue) reads as it did.
     #[test]
@@ -1544,6 +1876,53 @@ mod held {
         text
     }
 
+    /// A file of `rows` rows with the row number first and then a column of each kind and
+    /// first row given: before its first row a column holds one of the missing codes, or
+    /// rarely the code `-99` that some of the drawn options name, and from it on the cells
+    /// of its kind, odd ones rare among its first 1,000 values and common after them. A
+    /// blank line, a value of two lines and a row of the wrong width come rarely.
+    fn generated_late(columns: &[(u8, usize)], rows: usize, seed: u64) -> Vec<u8> {
+        let mut draw = Draw(seed);
+        let mut text = String::new();
+        let names = ["a", "b", "c", "d"];
+        text.push_str(&names[..=columns.len()].join(","));
+        text.push('\n');
+        let mut values = vec![0usize; columns.len()];
+        for row in 0..rows {
+            let mut cells = vec![row.to_string()];
+            for (at, (kind, first)) in columns.iter().enumerate() {
+                if row < *first {
+                    let code = match draw.below(400) {
+                        0 => "-99",
+                        1..=40 => "NA",
+                        41..=60 => ".",
+                        61..=70 => " ",
+                        _ => "",
+                    };
+                    cells.push(code.to_string());
+                } else {
+                    let odd = if values[at] < 1_000 { 40_000 } else { 25 };
+                    let value = cell(*kind, odd, &mut draw);
+                    if !matches!(value.trim(), "" | "NA" | ".") {
+                        values[at] += 1;
+                    }
+                    cells.push(written(&value, ',', &mut draw));
+                }
+            }
+            match draw.below(rows as u64 * 6) {
+                0 => {
+                    cells.pop();
+                }
+                1 => text.push('\n'),
+                2 => cells[0] = format!("\"{row}\ntwo\""),
+                _ => {}
+            }
+            text.push_str(&cells.join(","));
+            text.push('\n');
+        }
+        text.into_bytes()
+    }
+
     /// The options a file of `columns` columns is read with, from one number.
     fn drawn_options(seed: u64, delim: char, columns: usize) -> CsvOptions {
         let mut draw = Draw(seed);
@@ -1646,6 +2025,33 @@ mod held {
             let bytes = generated(&kinds, rows, seed, delim);
             let options = drawn_options(chosen, delim, kinds.len());
             let sizes = [size, 1, 61, 4096, bytes.len() + 1, CHUNK_BYTES];
+            if let Err(what) = agree(&bytes, &options, &sizes) {
+                prop_assert!(false, "{}", &what[..what.len().min(6_000)]);
+            }
+        }
+
+        /// A generated file whose columns begin in any row, before the 1,000th, just past
+        /// it, far past it, or never, reads alike by both readers at any chunk size (open
+        /// decision #458).
+        #[test]
+        fn generated_files_with_late_columns_read_alike(
+            columns in prop::collection::vec(
+                (0u8..9, prop_oneof![
+                    Just(0usize),
+                    985usize..1_015,
+                    1_000usize..1_300,
+                    Just(usize::MAX),
+                ]),
+                1..=3,
+            ),
+            rows in prop_oneof![995usize..1_010, 1_000usize..2_450],
+            seed in any::<u64>(),
+            chosen in any::<u64>(),
+            size in 1usize..4_000,
+        ) {
+            let bytes = generated_late(&columns, rows, seed);
+            let options = drawn_options(chosen, ',', columns.len() + 1);
+            let sizes = [size, 4096, CHUNK_BYTES];
             if let Err(what) = agree(&bytes, &options, &sizes) {
                 prop_assert!(false, "{}", &what[..what.len().min(6_000)]);
             }

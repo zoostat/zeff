@@ -1,5 +1,6 @@
 ---
 source: packages/tier2/regress/tests/reg.rs
+assertion_line: 659
 expression: all
 ---
 > let m = dataset(wages).reg(log(wage) ~ educ + exper + exper^2 + female)
@@ -567,6 +568,7 @@ note: data/all_na.csv read as CSV: 3 rows × 3 variables, types guessed. CSV car
 note: 3 values of x read as NA: 1 empty cell, 1 "NA", 1 "." (line 1)
 note: 3 values of y read as NA: 1 empty cell, 2 "NA" (line 1)
 note: 3 values of z read as NA: 1 empty cell, 2 "." (line 1)
+note: z read as Str: it holds no value in any row (line 1)
 error[Z0801]: no row remains to fit the model: every row has NA in a model variable
  --> scripts/main.zeff:1:56
   |

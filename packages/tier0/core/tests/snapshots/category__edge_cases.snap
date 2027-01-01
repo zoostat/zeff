@@ -1,5 +1,6 @@
 ---
 source: packages/tier0/core/tests/category.rs
+assertion_line: 149
 expression: "format!(\"{stdout}--- messages ---\\n{}\", without_format_notes(&stderr))"
 ---
 []
@@ -64,6 +65,7 @@ Column<Bool>: 12 values
 Column<Category>: 12 values
  [1] 17  17  17  17  17  17  17  NA  NA  NA  NA  12
 --- messages ---
+note: 2 columns read as Str, as they hold no value in any row: y and z (line 4)
 warning[W0203]: 5 values are none of the levels given and became NA: "Manufacturing", "Public administration" (line 15)
   = help: add the value to `levels:`, or recode it first. `is_missing` finds the NA afterwards
 warning[W0203]: 4 values are none of the levels given and became NA: "15" (line 21)

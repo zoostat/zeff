@@ -28,7 +28,7 @@ use zeff_columns::{Column, ColumnType};
 use zeff_core::display::format_float;
 use zeff_core::runtime::{Args, CallContext, Fail, Function, fail};
 use zeff_core::value::{Align, Distribution, Frame, Table, Value};
-use zeff_diagnostics::messages::{no_variable, wrong_column_type};
+use zeff_diagnostics::messages::{no_variable, numbers_as_text_help, wrong_column_type};
 use zeff_diagnostics::{Diagnostic, count};
 use zeff_numeric::association;
 use zeff_registry::{DiagnosticDecl, FunctionSpec, ParamSpec};
@@ -130,7 +130,7 @@ fn numeric(
             })
             .collect(),
         other => {
-            return Err(fail(wrong_column_type(
+            let mut refusal = wrong_column_type(
                 ctx.script,
                 span,
                 function,
@@ -138,7 +138,12 @@ fn numeric(
                 var,
                 other.name(),
                 "a Bool, Int or Float",
-            )));
+            );
+            // Text whose every value reads as a number: how it is made one (#458).
+            if zeff_core::types::reads_as_numbers(column) {
+                refusal = refusal.help(numbers_as_text_help(var));
+            }
+            return Err(fail(refusal));
         }
     };
     Ok(out)

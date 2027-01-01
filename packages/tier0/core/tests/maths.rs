@@ -373,7 +373,11 @@ fn the_edge_case_datasets_on_columns() {
          Column<Float>: 1 value\n[1] 4\n\
          Column<Float>: 1 value\n[1] 42\n"
     );
-    assert_eq!(without_format_notes(&stderr), "");
+    // The column of all_na.csv that is not declared has no value in any row (#458).
+    assert_eq!(
+        without_format_notes(&stderr),
+        "note: z read as Str: it holds no value in any row (line 1)\n"
+    );
 }
 
 #[test]

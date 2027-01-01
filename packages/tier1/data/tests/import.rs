@@ -204,6 +204,8 @@ fn a_file_whose_columns_hold_only_missing_values() {
             "note: 3 values of x read as NA: 1 empty cell, 1 \"NA\", 1 \".\" (line 1)\n",
             "note: 3 values of y read as NA: 1 empty cell, 2 \"NA\" (line 1)\n",
             "note: 3 values of z read as NA: 1 empty cell, 2 \".\" (line 1)\n",
+            // A column with no value in any row stays Str, and a note says so (#458).
+            "note: 3 columns read as Str, as they hold no value in any row: x, y and z (line 1)\n",
             "error[Z0401]: `mean` needs a Bool, Int or Float, but `y` is Str"
         )),
         "{stderr}"
@@ -219,6 +221,7 @@ fn a_file_whose_columns_hold_only_missing_values() {
             "note: 3 values of x read as NA: 1 empty cell, 1 \"NA\", 1 \".\" (line 1)\n",
             "note: 3 values of y read as NA: 1 empty cell, 2 \"NA\" (line 1)\n",
             "note: 3 values of z read as NA: 1 empty cell, 2 \".\" (line 1)\n",
+            "note: 2 columns read as Str, as they hold no value in any row: x and z (line 1)\n",
             "warning[W0201]: all 3 rows have NA in y: the result is NA (line 2)\n"
         )
     );
@@ -226,6 +229,100 @@ fn a_file_whose_columns_hold_only_missing_values() {
         "all_na",
         "every value missing (empty, NA and .)",
         "three rows, with a note counting each missing code in each column; y is Str, and declared Float by `types:` its mean is NA, with W0201",
+    );
+}
+
+/// A file of `rows` rows: the row number, a price that begins at data row 1,201, a time of
+/// sale that begins at row 1,101, a column with no value, and a town in every row.
+fn late_file(rows: usize, change: impl Fn(usize) -> Option<&'static str>) -> String {
+    let mut text = String::from("id,price,sold,bids,town\n");
+    for row in 1..=rows {
+        let price = match change(row) {
+            Some(other) => other.to_string(),
+            None if row > 1_200 => format!("{}", row * 5),
+            None => String::new(),
+        };
+        let sold = if row > 1_100 {
+            format!("2026-03-{:02}T14:{:02}:00", row % 28 + 1, row % 60)
+        } else {
+            "NA".to_string()
+        };
+        let town = ["Leeds", "York", "Hull"][row % 3];
+        text.push_str(&format!("{row},{price},{sold},,{town}\n"));
+    }
+    text
+}
+
+/// A column with no value in its first 1,000 rows is guessed from its first 1,000 values, and
+/// a note names the column and the row of its first value (open decision #458). At 0.11.0
+/// such a column was text, with no note, and the fault showed only where a mean was asked.
+#[test]
+fn a_column_with_no_value_in_its_first_rows_is_guessed_from_its_values() {
+    let text = late_file(1_500, |_| None);
+    let files: [(&str, &[u8]); 1] = [("data/sales.csv", text.as_bytes())];
+    let (code, stdout, stderr) = go_with(
+        &files,
+        "let d = import(\"data/sales.csv\")\nd.describe()\nd.mean(price)\nd.min(sold)\nn_missing(d[\"bids\"])\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    // The mean of the 300 prices, 5 times the mean of the rows 1,201 to 1,500.
+    assert!(stdout.contains("\n6752.5\n"), "{stdout}");
+    insta::assert_snapshot!("late_columns", format!("{stdout}---\n{stderr}"));
+
+    // Declared, a column is not guessed, and nothing is said of where its values begin; its
+    // values are the values the guess read.
+    let (code, declared, stderr) = go_with(
+        &files,
+        "let d = import(\"data/sales.csv\", types: {price: Int, sold: DateTime, bids: Str})\nd.describe()\nd.mean(price)\nd.min(sold)\nn_missing(d[\"bids\"])\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(declared, stdout);
+    assert!(!stderr.contains("hold no value"), "{stderr}");
+    assert!(!stderr.contains("holds no value"), "{stderr}");
+
+    // Text among the first 1,000 values makes the column text, and the refusal of a mean
+    // does not say that its values read as numbers, since one does not.
+    let text = late_file(1_500, |row| (row == 1_400).then_some("withdrawn"));
+    let files: [(&str, &[u8]); 1] = [("data/sales.csv", text.as_bytes())];
+    let (code, _, stderr) = go_with(
+        &files,
+        "let d = import(\"data/sales.csv\")\nd.mean(price)\n",
+    );
+    assert_eq!(code, 1);
+    assert!(
+        stderr.contains("note: price read as Str: its first 1,000 rows hold no value, and its type is guessed from the values that begin at data row 1,201 (line 1,202) (line 1)\n"),
+        "{stderr}"
+    );
+    assert!(!stderr.contains("reads as a number"), "{stderr}");
+
+    // Text after the first 1,000 values stops the import, as text after the first 1,000
+    // rows of any column does, and the message says what the type was guessed from.
+    let text = late_file(2_300, |row| (row == 2_250).then_some("withdrawn"));
+    let files: [(&str, &[u8]); 1] = [("data/sales.csv", text.as_bytes())];
+    let (code, stdout, stderr) = go_with(
+        &files,
+        "let d = import(\"data/sales.csv\")\nd.mean(price)\n",
+    );
+    assert_eq!(code, 1);
+    assert_eq!(stdout, "");
+    insta::assert_snapshot!("text_after_the_values_of_a_late_column", stderr);
+    // A decimal there makes the column Float from its row on, with the note of any column.
+    let text = late_file(2_300, |row| (row == 2_250).then_some("99.5"));
+    let files: [(&str, &[u8]); 1] = [("data/sales.csv", text.as_bytes())];
+    let (code, stdout, stderr) = go_with(
+        &files,
+        "let d = import(\"data/sales.csv\")\nd.max(price)\nd.min(price)\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "11500\n99.5\n");
+    assert!(
+        stderr.contains("note: price read as Float: its first 1,000 values hold whole numbers, and data row 2,250 (line 2,251) holds 99.5 (line 1)\n"),
+        "{stderr}"
+    );
+    edge(
+        "edge cases",
+        "a column with no value in its first 1,000 rows",
+        "guessed from its first 1,000 values, with a note naming the column and the row of its first value; a column with no value in any row is Str, with a note; text after those values is refused, Z0606",
     );
 }
 

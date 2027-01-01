@@ -453,11 +453,28 @@ fn every_note_and_error() {
     )
     .unwrap()
     .table;
+    // Text whose every value reads as a number (open decision #458).
+    let numbers_as_text = read_csv(
+        b"y,x\n1,2\n2,NA\n3,4.5\n4,-1e2\n",
+        &CsvOptions {
+            types: vec![("x".to_string(), zeff_data::csv::TypeSpec::Str)],
+            ..CsvOptions::default()
+        },
+    )
+    .unwrap()
+    .table;
     let cases: Vec<(&str, &Table, &str, Vec<&str>)> = vec![
         ("Inf rows", &infinities, "finite ~ plus", vec![]),
         ("Inf in both", &infinities, "finite ~ both + minus", vec![]),
         ("a text variable", &large, "wage ~ region", vec![]),
         ("a text outcome", &large, "region ~ wage", vec![]),
+        ("text of numbers", &numbers_as_text, "y ~ x", vec![]),
+        (
+            "an outcome of numbers as text",
+            &numbers_as_text,
+            "x ~ y",
+            vec![],
+        ),
         ("a category outcome", &wages, "industry ~ educ", vec![]),
         ("a date", &dated, "n ~ day", vec![]),
         ("a missing variable", &wages, "wage ~ eduction", vec![]),
