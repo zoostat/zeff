@@ -3186,6 +3186,14 @@ fn sas_cases() -> Vec<Line> {
     read.push_str(
         "import(\"zeff:sleep.sas7bdat\", catalog: \"zeff:sleep.sas7bcat\").save(\"sas_sleep_labelled.arrow\")\n",
     );
+    // A table of a transport file of several, by its name (step 9e): the last of three,
+    // and each of the two of the file that ships, the first with no name given too.
+    read.push_str(
+        "import(\"data/built_three.xpt\", table: \"third\").save(\"xpt_three_third.arrow\")\n",
+    );
+    read.push_str("import(\"zeff:sleep.xpt\").save(\"xpt_sleep_first.arrow\")\n");
+    read.push_str("import(\"zeff:sleep.xpt\", table: \"Sleep\").save(\"xpt_sleep_named.arrow\")\n");
+    read.push_str("import(\"zeff:sleep.xpt\", table: \"DRUGS\").save(\"xpt_sleep_drugs.arrow\")\n");
     let back = run_script(&fs, &project, "scripts/main.zeff", &read);
     let file = |name: &str| {
         zeff_engine::fs::FileSystem::read(&fs, Path::new(&format!("/x/output/{name}")))

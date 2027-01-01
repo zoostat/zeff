@@ -29,11 +29,12 @@ const RANGE: usize = 11;
 const COLUMNS: usize = 12;
 const RECORDS: usize = 13;
 const CATALOG: usize = 14;
-const ENCODING: usize = 15;
-const NA_VALUES: usize = 16;
-const TYPES: usize = 17;
-const NAMES: usize = 18;
-const THOUSANDS: usize = 19;
+const TABLE: usize = 15;
+const ENCODING: usize = 16;
+const NA_VALUES: usize = 17;
+const TYPES: usize = 18;
+const NAMES: usize = 19;
+const THOUSANDS: usize = 20;
 
 /// The frame an earlier import of the file `path` with the same options left as a copy, with
 /// what that import said, said again at the places of this call. `read` says that the file
@@ -397,6 +398,12 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                         "leave `catalog:` out. It names the catalogue of formats a SAS file is read with, and {} holds its own value labels or none",
                         if format.name == "csv" { "a file of delimited text" } else { format.what }
                     )
+                } else if name == "table" {
+                    format!(
+                        "leave `table:` out. It names one of the tables a SAS transport file holds, and {} has none to name{}",
+                        if format.name == "csv" { "a file of delimited text" } else { format.what },
+                        if matches!(format.name, "xlsx" | "ods") { ". A sheet of a workbook is named with `sheet:`" } else { "" }
+                    )
                 } else if name == "sheet" || name == "range" {
                     format!(
                         "leave `{name}:` out. It chooses the cells of a workbook, and {} has no sheets",
@@ -491,7 +498,15 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         workbook,
         json,
         fixed,
-        sas: SasOptions { catalog },
+        sas: SasOptions {
+            catalog,
+            // The table of a SAS transport file, by its name.
+            table: match args.get(TABLE) {
+                Some(Value::Str(name)) => Some(name.trim().to_owned()),
+                _ => None,
+            },
+            table_span: given_at(TABLE),
+        },
         unpack_limit: limit,
     };
     chosen.settle(&mut options);
@@ -805,6 +820,7 @@ mod tests {
             ("columns", COLUMNS),
             ("records", RECORDS),
             ("catalog", CATALOG),
+            ("table", TABLE),
             ("encoding", ENCODING),
             ("na_values", NA_VALUES),
             ("types", TYPES),
@@ -813,6 +829,6 @@ mod tests {
         ] {
             assert_eq!(position(name), at, "{name}");
         }
-        assert_eq!(crate::reader::import_params().len(), 20);
+        assert_eq!(crate::reader::import_params().len(), 21);
     }
 }

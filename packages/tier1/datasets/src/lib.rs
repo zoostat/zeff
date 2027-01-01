@@ -103,8 +103,10 @@ pub const ZIP_FILES: &[&str] = &["sleep"];
 
 /// The datasets the `zeff:` root serves as a SAS data file too, `zeff:sleep.sas7bdat`, with
 /// the catalogue of the format one of its columns names, `zeff:sleep.sas7bcat`: the examples
-/// of `import` read the two with `catalog:` (release 0.12.0, step 9d). Zeff writes no SAS
-/// file, so these are laid out by `tests/reference/sas_build.py`, and `build-datasets`
+/// of `import` read the two with `catalog:` (release 0.12.0, step 9d). And as a SAS
+/// transport file of two tables, `zeff:sleep.xpt`, which the example of `table:` reads
+/// (step 9e). Zeff writes no SAS file, so these are laid out by
+/// `tests/reference/sas_build.py` and `tests/reference/xpt_build.py`, and `build-datasets`
 /// takes their checksums.
 pub const SAS_FILES: &[&str] = &["sleep"];
 
@@ -131,6 +133,7 @@ const INSIDE: &[(&str, &[u8])] = &[
     ("sleep.zip", include_bytes!("../data/sleep.zip")),
     ("sleep.sas7bdat", include_bytes!("../data/sleep.sas7bdat")),
     ("sleep.sas7bcat", include_bytes!("../data/sleep.sas7bcat")),
+    ("sleep.xpt", include_bytes!("../data/sleep.xpt")),
     ("staff.csv", include_bytes!("../data/staff.csv")),
     ("staff.arrow", include_bytes!("../data/staff.arrow")),
     ("wages.csv", include_bytes!("../data/wages.csv")),
@@ -188,6 +191,7 @@ pub fn files() -> Vec<String> {
                     [
                         format!("{}.sas7bdat", d.name),
                         format!("{}.sas7bcat", d.name),
+                        format!("{}.xpt", d.name),
                     ]
                 })
                 .into_iter()

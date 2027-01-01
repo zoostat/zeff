@@ -117,6 +117,13 @@ def main(corpus):
     # And the catalogues of formats, each read beside the data file that names its formats.
     for path in files("tests/reference/sascat/*.sas7bcat"):
         seed("sas", name_of(path), bytes([16]) + read(path))
+    # And the transport files of several tables, each with a table named: the last of
+    # three, the second of the two that ship, and a name the file does not hold.
+    three = "tests/reference/xpt/built_three.xpt"
+    shipped = "packages/tier1/datasets/data/sleep.xpt"
+    seed("sas", "third_" + name_of(three), bytes([32]) + read(three))
+    seed("sas", "drugs_" + name_of(shipped), bytes([64]) + read(shipped))
+    seed("sas", "third_" + name_of(shipped), bytes([32]) + read(shipped))
 
     # Workbooks: as they are, and the `.xlsx` ones as their parts.
     for path in files(

@@ -860,7 +860,7 @@ One function, `import(path, ...)`, picks the reader from the extension, or from 
 | Stata | `.dta`, versions 102 to 119 | — | Variable and value labels, extended missing values `.a` to `.z` as missing codes, dates and times from display formats, `strL` text | 0.11.0 |
 | JSON | `.json`, `.jsonl`, `.ndjson` | `records: "data.items"` to the array of records | Records become rows and nested objects dotted columns (`address.city`); an array inside a record becomes an opaque list column, which `unnest` opens from 0.12.0 (section 4.3) | 0.11.0 |
 | SPSS | `.sav`, `.zsav`, `.por` | — | Variable and value labels, user-missing values as missing codes, a nominal or ordinal variable as a category where every one of its values has a label (the others keep their codes, with the labels and the level beside them) | 0.12.0 |
-| SAS | `.sas7bdat`, `.xpt` | `catalog:` for formats | Labels; date formats applied | 0.12.0 |
+| SAS | `.sas7bdat`, `.xpt` | `catalog:` for formats; `table:` for one of the several tables of a `.xpt` | Labels; date formats applied; value labels from the formats catalogue | 0.12.0 |
 | R | `.rds`, `.RData`, `.rda` | `object:` when a file holds several | Data frames and tibbles: factors as categories with their level order, `labelled` columns as labels, `Date` and `POSIXct` as dates and times; a list column is carried as an opaque column (section 4.3) | 1.1 |
 | Local databases | `.sqlite`, `.duckdb` | `table:` or `query:` | Column types; read-only | After 1.1 |
 

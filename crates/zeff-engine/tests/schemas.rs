@@ -622,6 +622,27 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
             "extr",
             "extra",
         ),
+        // A transport file of several tables: the columns are those of the first table, or
+        // of the one `table:` names, whatever the case of its letters (step 9e).
+        ("import(\"zeff:sleep.xpt\")", "extr", "extra"),
+        (
+            "import(\"zeff:sleep.xpt\", table: \"sleep\")",
+            "grop",
+            "group",
+        ),
+        (
+            "import(\"zeff:sleep.xpt\", table: \"DRUGS\")",
+            "drg",
+            "drug",
+        ),
+        (
+            "import(\"zeff:sleep.xpt\", table: \" Drugs \", names: snake)",
+            "drg",
+            "drug",
+        ),
+        // A column of the first table is none of the second's.
+        ("import(\"zeff:sleep.xpt\", table: \"DRUGS\")", "extra", ""),
+        ("import(\"zeff:sleep.xpt\", table: \"SLEEP\")", "drug", ""),
     ];
     for (call, wrong, near) in cases {
         let script = format!("let d = {call}\nd.select({wrong})\n");
@@ -640,4 +661,69 @@ fn a_misspelt_variable_is_caught_before_the_run_for_every_format() {
             );
         }
     }
+    // A table the file does not hold is refused before the run, at `table:`.
+    let script = "let d = import(\"zeff:sleep.xpt\", table: \"DRUG\")\nd.select(drug)\n";
+    let found = check(&fs, &project, script);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].starts_with("error[Z0101]: no table `DRUG` in `zeff:sleep.xpt`"),
+        "{}",
+        found[0]
+    );
+    assert!(
+        found[0].contains(" ^^^^^^ named in `table:`, but not in the file")
+            && found[0].contains("did you mean `DRUGS`?")
+            && found[0].contains("the tables of the file are: SLEEP and DRUGS"),
+        "{}",
+        found[0]
+    );
+    // `table:` on a SAS data file is refused before the run too.
+    let found = check(
+        &fs,
+        &project,
+        "import(\"zeff:sleep.sas7bdat\", table: \"SLEEP\")\n",
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].starts_with(
+            "error[Z0401]: `table:` does not apply to `zeff:sleep.sas7bdat`, a SAS data file"
+        ) && found[0].contains(" ^^^^^^^ an option for a SAS transport file"),
+        "{}",
+        found[0]
+    );
+    // Two tables of one file in one script, and again with the cache warm: each frame has
+    // the columns of its own table, so the cache keeps a table under its name.
+    fs.add_file(
+        "/p/data/two.xpt",
+        std::fs::read(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../packages/tier1/datasets/data/sleep.xpt"
+        ))
+        .unwrap(),
+    );
+    let script = "let a = import(\"data/two.xpt\")\nlet b = import(\"data/two.xpt\", table: \"DRUGS\")\na.select(extra)\nb.select(drug)\nb.select(extra)\na.select(drug)\n";
+    for _ in 0..2 {
+        let found = check(&fs, &project, script);
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert!(
+            found[0].starts_with("error[Z0101]: no variable `extra` in `b`"),
+            "{}",
+            found[0]
+        );
+        assert!(
+            found[1].starts_with("error[Z0101]: no variable `drug` in `a`"),
+            "{}",
+            found[1]
+        );
+    }
+    let cache = fs
+        .read_to_string(&Path::new("/p").join(CACHE_FILE))
+        .expect("the cache was written");
+    assert_eq!(cache.matches("data/two.xpt").count(), 2, "{cache}");
+    assert_eq!(cache.matches(";table=\\\"DRUGS\\\"").count(), 1, "{cache}");
+    // A table named by an expression is the run's to find: the check knows no columns of
+    // it, and says nothing of a name it cannot judge.
+    let script =
+        "let d = import(\"zeff:sleep.xpt\", table: upper(\"drugs\"))\nd.select(no_such_column)\n";
+    assert_eq!(check(&fs, &project, script), Vec::<String>::new());
 }

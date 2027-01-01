@@ -17,6 +17,7 @@ Read a data file into a frame
 - `import("data/survey.sav")`: an SPSS file, `.sav`, `.zsav` or `.por`, with its labels and dates, the values it declares missing as `NA`, and a nominal or ordinal variable as a category.
 - `import("data/trial.sas7bdat")`: a SAS file, a data file `.sas7bdat` or a transport file `.xpt`, with its labels and dates, and each of SAS's missing values as `NA`.
 - `import("data/trial.sas7bdat", catalog: "data/formats.sas7bcat")`: a SAS file with the value labels of the catalogue of formats SAS keeps beside it.
+- `import("data/trial.xpt", table: "ADVERSE")`: one table of a SAS transport file that holds several, by its name.
 - `import("data/api.json", records: "data.items")`: the records of a JSON file, where they lie inside an object.
 - `import("data/census.txt", widths: [5, 2, -3, 8], names: ["id", "age", "income"])`: fixed-width text, each field cut at the same characters of every line.
 - `import("data/tables.zip", file: "wages.csv")`: one file of a zip archive, and `import("data/wages.csv.gz")` a file packed with gzip, each read as the file inside.
@@ -201,7 +202,7 @@ the format of each variable. That name is kept, and `catalog:` names the catalog
 the labels from. Some of what a file holds is not read: the
 indexes of a file, the day it was written, and the mark SAS puts on a row it deleted in a file
 edited in place. Such a row is read as the others are. Of the options, a SAS file takes
-`format:`, `catalog:`, `encoding:` and `names:`.
+`format:`, `catalog:`, `encoding:` and `names:`, and a transport file `table:` too.
 
 A SAS transport file, `.xpt`, is the kind SAS writes to pass data to another program, in
 records of 80 characters. Versions 5 and 8 are read, and the file is known by its first record
@@ -210,7 +211,10 @@ formats, the dates and the missing values are as above. Its numbers are written 
 mainframe holds them, and each is read as the double nearest to what is written. A transport
 file names no encoding. Its text is read as UTF-8 where all of it is UTF-8, and as
 Windows-1252 otherwise, with a note, or in the encoding `encoding:` names. A file may hold
-several tables. The first is read, and a note names them all. A file of version 5 does not
+several tables. The first is read, and a note names them all. `table:` names another, by
+the name the note gives it, whatever the case of its letters. A name the file does not hold
+is refused with the names it holds (Z0101). A data file holds one table, and `table:` on it
+is refused (Z0401). A file of version 5 does not
 say how many rows it has, and its last record is filled with blanks. A row at the very end
 whose every variable is text and blank cannot be told from that filling, and is not read.
 
@@ -361,6 +365,10 @@ but the time of the next import.
   `catalog: "data/formats.sas7bcat"`. The labels of each format the catalogue holds are put on
   the variables that name the format, as value labels. Omitted, a SAS file is read without
   value labels. A file that is not a SAS catalogue is refused (Z0612).
+- table: The table to read of a SAS transport file that holds several, by its name:
+  `table: "ADVERSE"`. The case of the letters is not looked at. Omitted, the first table is
+  read, and a note names them all. A name the file does not hold is refused with the names
+  it holds (Z0101).
 - encoding: The file's encoding when it is not UTF-8, by its name on the WHATWG list:
   `"windows-1252"` for files from Western European Windows programs, `"iso-8859-15"`, `"utf-16le"`
   for Unicode text exported by Excel, `"shift_jis"`. A byte the encoding cannot decode stops the
@@ -420,6 +428,7 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("data/trial.sas7bdat") | haven::read_sas("data/trial.sas7bdat") | import sas using "data/trial.sas7bdat", clear |
 | import("data/trial.sas7bdat", catalog: "data/formats.sas7bcat") | haven::read_sas("data/trial.sas7bdat", "data/formats.sas7bcat") | import sas using "data/trial.sas7bdat", bcat("data/formats.sas7bcat") clear |
 | import("data/trial.xpt") | haven::read_xpt("data/trial.xpt") | import sasxport5 "data/trial.xpt", clear |
+| import("data/trial.xpt", table: "ADVERSE") | foreign::read.xport("data/trial.xpt")$ADVERSE | import sasxport5 "data/trial.xpt", member(adverse) clear |
 | import("data/api.json", records: "data.items") | jsonlite::fromJSON("data/api.json", flatten = TRUE)$data$items | — |
 | import("f.txt", widths: [5, 2, 8], names: ["id", "age", "pay"]) | readr::read_fwf("f.txt", readr::fwf_widths(c(5, 2, 8), c("id", "age", "pay"))) | infix id 1-5 age 6-7 pay 8-15 using "f.txt", clear |
 | import("f.csv.gz") | read.csv(gzfile("f.csv.gz")) | — |
@@ -476,9 +485,10 @@ whose description takes several pages, nor one whose packed rows copy a stretch 
 into itself, and both are read here. In a transport file `haven` cuts a number short at the
 last bit of a double, where `import` rounds to the nearest. It does not open a file whose
 variables are described as a VAX wrote them, in 136 bytes, which is read here. Of a file that holds several
-tables it reads the later ones as rows of the first, where `foreign` gives every table and
-`import` the first. Stata's `import sas` reads a data file, and `import sasxport5` and
-`import sasxport8` a transport file of each version.
+tables it reads the later ones as rows of the first, where `foreign` gives every table as a
+list and `import` the first, or the one `table:` names. Stata's `import sas` reads a data
+file, and `import sasxport5` and `import sasxport8` a transport file of each version, the
+table its option `member()` names.
 
 A JSON file is read in R with
 `jsonlite::fromJSON(path, flatten = TRUE)`, and JSON Lines with `jsonlite::stream_in`. Both
@@ -709,3 +719,13 @@ frame: 20 rows × 3 variables
   id         Int                  20         0   1
 note: zeff:sleep.sas7bdat read as SAS: 20 rows × 3 variables. The file carries labels for 3 variables and value labels for 1 variable (line 22)
 note: group takes its value labels from the formats of `zeff:sleep.sas7bcat`. The values stay the codes the file holds (line 22)
+
+// A SAS transport file may hold several tables. This one holds two, and `table:` names the second.
+> import("zeff:sleep.xpt", table: "DRUGS")
+frame: 2 rows × 2 variables
+
+      group   drug
+  1       1   dextro-hyoscyamine
+  2       2   laevo-hyoscyamine
+note: zeff:sleep.xpt read as SAS: 2 rows × 2 variables. The file carries labels for 2 variables. Its data are labelled "The two drugs" (line 23)
+note: the file holds 2 tables: SLEEP and DRUGS. DRUGS is read, as `table:` names it (line 23)

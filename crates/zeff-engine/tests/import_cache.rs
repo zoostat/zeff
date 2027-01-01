@@ -293,6 +293,82 @@ fn an_edit_that_keeps_the_size_and_the_modification_time_is_seen() {
 }
 
 #[test]
+fn each_table_of_a_transport_file_has_its_own_copy() {
+    // A SAS transport file may hold several tables, and `table:` names the one to read
+    // (release 0.12.0, step 9e). The copy of a frame is kept under the options of its
+    // import, so the copy of one table never serves the import of another.
+    let (fs, project) = project(true);
+    fs.set_clock(1_800_000_000_000_000);
+    fs.add_file(
+        "/p/data/sleep.xpt",
+        std::fs::read(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../packages/tier1/datasets/data/sleep.xpt"
+        ))
+        .unwrap(),
+    );
+    let first_table = "import(\"data/sleep.xpt\").head(2)\n";
+    let sleep = "import(\"data/sleep.xpt\", table: \"SLEEP\").head(2)\n";
+    let drugs = "import(\"data/sleep.xpt\", table: \"DRUGS\").head(2)\n";
+    let by_first = run(&fs, &project, first_table);
+    assert_eq!(by_first.exit_code, 0, "{}", by_first.output.stderr);
+    assert!(by_first.output.imports_from_copies.is_empty());
+    assert!(
+        by_first.output.stdout.contains("extra   group   id"),
+        "{}",
+        by_first.output.stdout
+    );
+    // The second table is read from the file, not from the copy of the first.
+    let by_drugs = run(&fs, &project, drugs);
+    assert_eq!(by_drugs.exit_code, 0, "{}", by_drugs.output.stderr);
+    assert!(by_drugs.output.imports_from_copies.is_empty());
+    assert!(
+        by_drugs.output.stdout.contains("dextro-hyoscyamine")
+            && !by_drugs.output.stdout.contains("extra"),
+        "{}",
+        by_drugs.output.stdout
+    );
+    // Each is served by its own copy the next time, with the note it gave.
+    for (script, earlier) in [(first_table, &by_first), (drugs, &by_drugs)] {
+        let again = run(&fs, &project, script);
+        assert_eq!(printed(&again), printed(earlier), "{script}");
+        assert_eq!(
+            again.output.imports_from_copies,
+            ["data/sleep.xpt"],
+            "{script}"
+        );
+    }
+    // The first table by its name is another import, with a note of its own.
+    let by_name = run(&fs, &project, sleep);
+    assert_eq!(by_name.exit_code, 0, "{}", by_name.output.stderr);
+    assert!(by_name.output.imports_from_copies.is_empty());
+    assert_eq!(by_name.output.stdout, by_first.output.stdout);
+    assert!(
+        by_name
+            .output
+            .stderr
+            .contains("SLEEP is read, as `table:` names it"),
+        "{}",
+        by_name.output.stderr
+    );
+    // A table the file does not hold is refused, and leaves no copy that answers for it.
+    let absent = "import(\"data/sleep.xpt\", table: \"ADVERSE\")\n";
+    for _ in 0..2 {
+        let refused = run(&fs, &project, absent);
+        assert_ne!(refused.exit_code, 0);
+        assert!(
+            refused
+                .output
+                .stderr
+                .contains("error[Z0101]: no table `ADVERSE`"),
+            "{}",
+            refused.output.stderr
+        );
+        assert!(refused.output.imports_from_copies.is_empty());
+    }
+}
+
+#[test]
 fn a_changed_catalogue_of_formats_is_read_again() {
     // The value labels of a SAS file come from a second file, the catalogue `catalog:`
     // names (release 0.12.0, step 9d). The copy of the frame is kept under the bytes of

@@ -18,6 +18,13 @@
 #
 # The Rust tests hold the reader to this description, and name each place where `haven` gives
 # something other than the file holds. Run with `Rscript tests/reference/r/xpt_read.R`.
+#
+# A file may hold several tables. `haven` reads the later ones as rows of the first, so the
+# tables of such a file are described in a second file, `xpt_tables.json`, as the package
+# `foreign` reads them: every table by its name, with the names of its variables and every
+# value (release 0.12.0, step 9e). `foreign` gives a number as a double and a special
+# missing value as NA, and applies no format. The files are the one of three tables among
+# those built here and the `sleep` dataset Zeff ships as a transport file of two.
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])), "common.R"))
 .libPaths(c(file.path(here(), "library"), .libPaths()))
 suppressPackageStartupMessages(library(haven))
@@ -120,3 +127,37 @@ write_json(list(
                    note = "numbers with 17 significant digits; dates in days and datetimes in milliseconds since 1970; times in seconds; the letter of each special missing value in `tags`"),
   files = described
 ), file.path(here(), "xpt_read.json"))
+
+# ---- 3. The tables of a file of several, as `foreign` reads them ----
+
+suppressPackageStartupMessages(library(foreign))
+
+as_foreign <- function(file) {
+  tables <- read.xport(file)
+  list(
+    tables = as.list(names(tables)),
+    read = lapply(tables, function(frame) {
+      list(
+        names = as.list(names(frame)),
+        rows = nrow(frame),
+        variables = lapply(setNames(seq_along(frame), names(frame)), function(i) {
+          column <- frame[[i]]
+          text <- if (is.character(column)) sub(" +$", "", column) else sprintf("%.17g", column)
+          list(
+            class = class(column)[1],
+            values = lapply(seq_along(column), function(i) if (is.na(column[i])) NULL else text[i])
+          )
+        })
+      )
+    })
+  )
+}
+
+shipped <- file.path(dirname(dirname(dirname(here()))), "packages", "tier1", "datasets", "data")
+several <- c(file.path(kept, "built_three.xpt"), file.path(shipped, "sleep.xpt"))
+write_json(list(
+  reference = list(software = R.version.string,
+                   foreign = as.character(packageVersion("foreign")),
+                   note = "each table of a file by its name, as foreign::read.xport gives it; numbers with 17 significant digits; a special missing value is NA; no format is applied"),
+  files = lapply(setNames(several, basename(several)), as_foreign)
+), file.path(here(), "xpt_tables.json"))

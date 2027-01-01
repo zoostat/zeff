@@ -47,7 +47,7 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
         let zip = ZIP_FILES.contains(&shipped.name).then_some("zip");
         let sas = SAS_FILES
             .contains(&shipped.name)
-            .then_some(["sas7bdat", "sas7bcat"])
+            .then_some(["sas7bdat", "sas7bcat", "xpt"])
             .into_iter()
             .flatten();
         for extension in ["csv", "arrow"]
@@ -103,6 +103,7 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
             "sleep.zip",
             "sleep.sas7bdat",
             "sleep.sas7bcat",
+            "sleep.xpt",
             "staff.csv",
             "staff.arrow",
             "wages.csv",
@@ -693,7 +694,7 @@ fn the_sample_data_file_reads_back_and_is_checked_by_its_checksums() {
     );
     // A file too few, a file too many, a file twice under another name.
     assert_eq!(
-        zeff_datasets::verify(&read[..16]),
+        zeff_datasets::verify(&read[..17]),
         Err(DataError::Missing("wages.arrow".to_string()))
     );
     let mut more = read.clone();
@@ -711,7 +712,7 @@ fn the_sample_data_file_reads_back_and_is_checked_by_its_checksums() {
     // Damaged: cut inside a file, a line that is not a file's, a length that is no number.
     assert_eq!(
         zeff_datasets::read_data_file(&data[..data.len() - 1]),
-        Err(DataError::Cut(17))
+        Err(DataError::Cut(18))
     );
     assert_eq!(
         zeff_datasets::read_data_file(b"zeff sample data 1\nfiles a.csv 0\n"),

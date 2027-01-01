@@ -438,10 +438,14 @@ pub struct ReadOptions {
     pub unpack_limit: Option<u64>,
 }
 
-/// `catalog:`, the catalogue of formats a SAS file is read with (release 0.12.0, step 9d).
+/// The options of the reader of SAS files: `catalog:`, the catalogue of formats a file is
+/// read with (release 0.12.0, step 9d), and `table:`, the table of a transport file to
+/// read, by its name, with the place of the option in the call (step 9e).
 #[derive(Debug, Clone, Default)]
 pub struct SasOptions {
     pub catalog: Option<CatalogFile>,
+    pub table: Option<String>,
+    pub table_span: Option<Span>,
 }
 
 /// The file `catalog:` names: its path as the call writes it, its bytes, and the place of
@@ -1347,6 +1351,7 @@ mod tests {
                 "columns",
                 "records",
                 "catalog",
+                "table",
                 "encoding",
                 "na_values",
                 "types",
@@ -1359,7 +1364,8 @@ mod tests {
         assert_eq!(position("widths"), 8);
         assert_eq!(position("sheet"), 10);
         assert_eq!(position("catalog"), 14);
-        assert_eq!(position("thousands"), 19);
+        assert_eq!(position("table"), 15);
+        assert_eq!(position("thousands"), 20);
         // Every reader has a format of the table, and no two read one format.
         let mut formats = std::collections::BTreeSet::new();
         for reader in readers() {

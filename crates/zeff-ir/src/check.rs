@@ -8586,13 +8586,14 @@ impl Checker<'_> {
         // The arguments by the names of the parameters: the signature is put together from
         // the readers' options, and an option this pass does not know is no literal it can
         // send, so the run reads the file.
-        const KNOWN: [&str; 20] = [
+        const KNOWN: [&str; 21] = [
             "path",
             "format",
             "file",
             "columns",
             "records",
             "catalog",
+            "table",
             "widths",
             "positions",
             "sheet",
@@ -8791,6 +8792,7 @@ impl Checker<'_> {
         // whatever `catalog:` is given, and a catalogue that is not there or not one is the
         // run's to refuse.
         request.file = text("file").ok()?;
+        request.table = text("table").ok()?;
         request.quote = text("quote").ok()?;
         request.decimal = text("decimal").ok()?;
         request.thousands = text("thousands").ok()?;
@@ -8820,7 +8822,8 @@ impl Checker<'_> {
                 // The engine knows no span: a label points at the path as written, or at the
                 // format where the engine says the label is about `format:`.
                 use crate::schema::{
-                    AT_CALL, AT_COLUMNS, AT_NAMES, AT_RANGE, AT_RECORDS, AT_SHEET, AT_TYPES,
+                    AT_CALL, AT_COLUMNS, AT_NAMES, AT_RANGE, AT_RECORDS, AT_SHEET, AT_TABLE,
+                    AT_TYPES,
                 };
                 let at = |name: &str| literal(name).map_or(path_span, |e| e.span);
                 for label in &mut diagnostic.labels {
@@ -8833,6 +8836,7 @@ impl Checker<'_> {
                         span if span == AT_TYPES => at("types"),
                         span if span == AT_SHEET => at("sheet"),
                         span if span == AT_RANGE => at("range"),
+                        span if span == AT_TABLE => at("table"),
                         _ => path_span,
                     };
                 }

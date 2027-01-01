@@ -2545,6 +2545,10 @@ import("data/labelled.sas7bdat", catalog: "data/formats_pieces.sas7bcat")
 import("data/labelled.sas7bdat", catalog: "data/formats_1251.sas7bcat")
     .save("sas_labelled_formats_1251.arrow")
 import("zeff:sleep.sas7bdat", catalog: "zeff:sleep.sas7bcat").save("sas_sleep_labelled.arrow")
+import("data/built_three.xpt", table: "third").save("xpt_three_third.arrow")
+import("zeff:sleep.xpt").save("xpt_sleep_first.arrow")
+import("zeff:sleep.xpt", table: "Sleep").save("xpt_sleep_named.arrow")
+import("zeff:sleep.xpt", table: "DRUGS").save("xpt_sleep_drugs.arrow")
 ==== script 191
 import(
     "data/people.fwf",

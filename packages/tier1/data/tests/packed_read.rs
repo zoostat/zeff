@@ -205,7 +205,7 @@ fn every_shipped_file_packed_either_way_reads_as_the_file_itself() {
         // A catalogue of SAS formats holds no data: it is read beside a data file.
         .filter(|name| !name.ends_with(".zip") && !name.ends_with(".sas7bcat"))
         .collect();
-    assert!(shipped.len() >= 15, "{shipped:?}");
+    assert!(shipped.len() >= 16, "{shipped:?}");
     for name in shipped {
         let owned = std::fs::read(root().join("packages/tier1/datasets/data").join(&name)).unwrap();
         let bytes = owned.as_slice();

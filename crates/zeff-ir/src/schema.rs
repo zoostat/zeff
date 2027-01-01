@@ -172,6 +172,8 @@ pub struct ImportRequest {
     pub names_list: Option<Vec<String>>,
     /// `file:`, the file of a zip archive.
     pub file: Option<String>,
+    /// `table:`, the table of a SAS transport file (release 0.12.0, step 9e).
+    pub table: Option<String>,
 }
 
 impl ImportRequest {
@@ -222,6 +224,9 @@ impl ImportRequest {
         if let Some(file) = &self.file {
             key.push_str(&format!(";file={file:?}"));
         }
+        if let Some(table) = &self.table {
+            key.push_str(&format!(";table={table:?}"));
+        }
         key
     }
 }
@@ -245,6 +250,7 @@ pub const AT_NAMES: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 5, 
 pub const AT_TYPES: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 6, end: 6 };
 pub const AT_SHEET: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 7, end: 7 };
 pub const AT_RANGE: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 8, end: 8 };
+pub const AT_TABLE: zeff_diagnostics::Span = zeff_diagnostics::Span { start: 9, end: 9 };
 
 /// What the engine answers for an `import`.
 #[derive(Debug, Clone, PartialEq)]

@@ -35,7 +35,7 @@ use zeff_columns::sas_catalog;
 use zeff_columns::sas_read::{self, Met, SasError};
 use zeff_columns::xpt_read;
 use zeff_columns::{ColumnType, MetadataKey, Opaque, Table, format_value_labels};
-use zeff_diagnostics::{Diagnostic, count};
+use zeff_diagnostics::{Diagnostic, count, did_you_mean};
 
 /// The reader of SAS files: data files and transport files.
 pub struct SasFile;
@@ -60,7 +60,10 @@ impl Reader for SasFile {
     }
 
     fn options(&self) -> &'static [OptionSpec] {
-        const OWN: &[OptionSpec] = &[OptionSpec::new("catalog", "Str")];
+        const OWN: &[OptionSpec] = &[
+            OptionSpec::new("catalog", "Str"),
+            OptionSpec::new("table", "Str"),
+        ];
         OWN
     }
 
@@ -146,6 +149,8 @@ struct Labelled {
 struct Transport {
     tables: Vec<String>,
     read: String,
+    /// Whether `table:` named the table read.
+    named: bool,
     taken_for_windows_1252: bool,
 }
 
@@ -170,8 +175,10 @@ fn kernel(
         ));
     }
     if xpt_read::begins(bytes) {
+        // The first table, or the one `table:` names.
+        let wanted = options.sas.table.as_deref();
         let xpt_read::Read { table, facts } = with_decoder(options.text.encoding, |decode| {
-            xpt_read::read(bytes, None, decode)
+            xpt_read::read(bytes, wanted, decode)
         })
         .map_err(|e| refuse(&e))?;
         let (table, catalogue) = labelled(table, &facts.formats, options, place)?;
@@ -181,11 +188,27 @@ fn kernel(
             transport: Some(Transport {
                 read: facts.table,
                 tables: facts.tables,
+                named: wanted.is_some(),
                 taken_for_windows_1252: facts.encoding.as_deref() == Some("windows-1252"),
             }),
             catalogue,
         };
         return Ok((table, said, None));
+    }
+    // A data file holds one table, and has none to name.
+    if sas_read::begins(bytes) && options.sas.table.is_some() {
+        return Err(Box::new(
+            Diagnostic::error(
+                "Z0401",
+                format!("`table:` does not apply to `{}`, a SAS data file", place.path),
+            )
+            .primary(
+                options.sas.table_span.unwrap_or(place.span),
+                "an option for a SAS transport file",
+            )
+            .help("leave `table:` out. A SAS data file, `.sas7bdat`, holds one table. A transport file, `.xpt`, may hold several, and `table:` names the one to read")
+            .in_file(place.file),
+        ));
     }
     let how = decoder(bytes, options).map_err(|e| refuse(&e))?;
     // What the rows unpack to, before they are read. Rows that are not packed take no more
@@ -417,12 +440,21 @@ fn notes(said: &Said, names: &[String], named: Option<String>) -> Vec<Diagnostic
             ));
         }
         if transport.tables.len() > 1 {
-            notes.push(Diagnostic::plain_note(format!(
-                "the file holds {} tables: {}. The first, {}, is read",
-                count(transport.tables.len() as u64),
-                listed(&transport.tables),
-                transport.read
-            )));
+            notes.push(Diagnostic::plain_note(if transport.named {
+                format!(
+                    "the file holds {} tables: {}. {} is read, as `table:` names it",
+                    count(transport.tables.len() as u64),
+                    listed(&transport.tables),
+                    transport.read
+                )
+            } else {
+                format!(
+                    "the file holds {} tables: {}. The first, {}, is read. `table:` names another",
+                    count(transport.tables.len() as u64),
+                    listed(&transport.tables),
+                    transport.read
+                )
+            }));
         }
     }
     if let Some(catalogue) = &said.catalogue {
@@ -597,12 +629,29 @@ fn refusal(
         )
         .primary(place.span, "column names must be distinct")
         .help("rename one of them in the program that made the file"),
-        // No table is asked for by its name here, so none is missed.
-        SasError::NoTable { wanted, .. } => damaged(
-            "SAS",
-            &format!("the file holds no table called {wanted}"),
-            place,
-        ),
+        // The table `table:` names is not one of the file's.
+        SasError::NoTable { wanted, held } => {
+            let span = options.sas.table_span.unwrap_or(place.span);
+            let d = if wanted.is_empty() {
+                Diagnostic::error("Z0401", "`table:` is given a name of no letters")
+                    .primary(span, "an empty name")
+            } else {
+                Diagnostic::error("Z0101", format!("no table `{wanted}` in `{path}`"))
+                    .primary(span, "named in `table:`, but not in the file")
+            };
+            let d = match did_you_mean(
+                &wanted.to_uppercase(),
+                held.iter().map(String::as_str),
+            ) {
+                Some(near) => d.help(format!("did you mean `{near}`?")),
+                None => d,
+            };
+            d.help(if held.len() == 1 {
+                format!("the file holds one table, {}", held[0])
+            } else {
+                format!("the tables of the file are: {}", listed(held))
+            })
+        }
         SasError::Cut(what) => damaged("SAS", &cut(what), place),
         SasError::Damaged(detail) => damaged("SAS", detail, place),
         // A catalogue is asked for only by `catalog:`, and refused in `catalogue_refusal`.

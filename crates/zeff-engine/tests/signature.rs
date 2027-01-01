@@ -122,6 +122,11 @@ fn the_corpus_of_cursor_places() {
         // Inside a list and inside a text between quotes the place is still in its call.
         (MAIN, format!("{data}d.summary([a, |\n")),
         (MAIN, "let d = import(\"data/sm|\n".to_string()),
+        // An option of one kind of file, by its name: the table of a SAS transport file.
+        (
+            MAIN,
+            "let d = import(\"data/trial.xpt\", table: |\n".to_string(),
+        ),
         // A function of a namespace, one written with its package, a name two functions
         // share.
         (MAIN, "let z = dist.normal(0, |\n".to_string()),

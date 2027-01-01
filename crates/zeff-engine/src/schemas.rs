@@ -20,7 +20,8 @@ use zeff_data::reader::{Place, ReadOptions, WorkbookOptions, choose};
 use zeff_dates::DateFormat;
 use zeff_diagnostics::{Span, json_string};
 use zeff_ir::schema::{
-    AT_CALL, AT_COLUMNS, AT_FORMAT, AT_NAMES, AT_PATH, AT_RANGE, AT_RECORDS, AT_SHEET, AT_TYPES,
+    AT_CALL, AT_COLUMNS, AT_FORMAT, AT_NAMES, AT_PATH, AT_RANGE, AT_RECORDS, AT_SHEET, AT_TABLE,
+    AT_TYPES,
 };
 use zeff_ir::{FrameSchema, ImportRequest, SchemaLookup, Schemas};
 
@@ -302,8 +303,13 @@ impl<'a> SchemaCache<'a> {
                 ..fixed
             },
             // A catalogue of formats gives value labels, which no column's name or type
-            // rests on, so the check reads none.
-            sas: zeff_data::reader::SasOptions::default(),
+            // rests on, so the check reads none. The table of a transport file has its own
+            // columns, so the check reads the one `table:` names.
+            sas: zeff_data::reader::SasOptions {
+                catalog: None,
+                table_span: request.table.as_ref().map(|_| AT_TABLE),
+                table: request.table.as_ref().map(|name| name.trim().to_owned()),
+            },
             // What the rows of a packed file unpack to is the run's to hold to its budget.
             unpack_limit: None,
         };

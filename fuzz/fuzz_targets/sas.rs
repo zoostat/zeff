@@ -9,8 +9,10 @@
 //! file. With one more bit of the first byte the rest is a catalogue of formats instead
 //! (step 9d), which a data file that names formats is read with: an index that points past
 //! the file, pieces of a format that go round in a ring, counts of values beyond the room
-//! they have, labels that run on past their format. What every target of a reader holds
-//! besides is in `shared/reading.rs`.
+//! they have, labels that run on past their format. Two more bits name a table of a
+//! transport file of several (step 9e), by the name of one of the tables the seeds hold, so
+//! that a later table is reached past whatever the earlier ones are made to say. What every
+//! target of a reader holds besides is in `shared/reading.rs`.
 #![no_main]
 
 #[path = "shared/reading.rs"]
@@ -41,6 +43,10 @@ fuzz_target!(|data: &[u8]| {
     };
     if how & 8 != 0 {
         options.unpack_limit = Some(1 << 16);
+    }
+    if how & 96 != 0 {
+        options.sas.table = Some(if how & 64 != 0 { "DRUGS" } else { "third" }.to_owned());
+        options.sas.table_span = Some(Span::new(0, 0));
     }
     if how & 16 != 0 {
         options.sas.catalog = Some(CatalogFile {

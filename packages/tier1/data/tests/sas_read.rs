@@ -11,7 +11,7 @@
 
 mod spss_common;
 
-use spss_common::{bytes, json, options};
+use spss_common::{Held, bytes, held, json, options, strings};
 use zeff_columns::{sas_read, xpt_read};
 use zeff_data::csv::NameRule;
 use zeff_data::reader::{FileRead, Place, ReadOptions, Reader, Sniff};
@@ -187,7 +187,7 @@ fn the_reader_knows_its_files_by_their_first_bytes_and_by_their_names() {
         .iter()
         .map(|option| (option.name, option.ty))
         .collect();
-    assert_eq!(own, [("catalog", "Str")]);
+    assert_eq!(own, [("catalog", "Str"), ("table", "Str")]);
     assert_eq!(SasFile.cleaning(), ["encoding", "names"]);
     assert_eq!(SasFile.format().name, "sas7bdat");
 }
@@ -370,7 +370,7 @@ fn a_file_of_several_tables_gives_its_first_and_names_them_all() {
     assert_eq!(three.table.rows(), 12);
     assert!(said(
         &three,
-        "the file holds 3 tables: FIRST, EMPTY and THIRD. The first, FIRST, is read"
+        "the file holds 3 tables: FIRST, EMPTY and THIRD. The first, FIRST, is read. `table:` names another"
     ));
     assert!(
         three
@@ -394,6 +394,237 @@ fn a_file_of_several_tables_gives_its_first_and_names_them_all() {
         "{}",
         one_row.note
     );
+}
+
+/// The options of a call that names a table, with the place of `table:` in the call.
+const AT_TABLE: Span = Span { start: 31, end: 38 };
+
+fn naming(table: &str) -> ReadOptions {
+    let mut options = options(None);
+    options.sas.table = Some(table.to_owned());
+    options.sas.table_span = Some(AT_TABLE);
+    options
+}
+
+fn table_named(content: &[u8], table: &str) -> FileRead {
+    try_read(content, &naming(table)).unwrap_or_else(|e| panic!("{table}: {}", e.message))
+}
+
+/// A name in small letters, in capitals, and with the case of each letter turned about.
+fn cases_of(name: &str) -> [String; 3] {
+    let mixed = name
+        .chars()
+        .enumerate()
+        .map(|(at, c)| {
+            if at % 2 == 0 {
+                c.to_ascii_lowercase()
+            } else {
+                c.to_ascii_uppercase()
+            }
+        })
+        .collect();
+    [name.to_lowercase(), name.to_uppercase(), mixed]
+}
+
+#[test]
+fn each_table_of_a_file_is_read_by_its_name_as_r_reads_it() {
+    // `foreign::read.xport` gives every table of a file by its name
+    // (`tests/reference/r/xpt_read.R`, which writes `r/xpt_tables.json`). Each is read here
+    // with `table:`, whatever the case of the letters of the name, and held to R's: the
+    // names of its variables, its rows and every value.
+    let reference = json("r/xpt_tables.json");
+    let shipped = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../datasets/data/sleep.xpt"
+    ))
+    .unwrap();
+    let mut tables = 0usize;
+    let mut comparisons = 0usize;
+    for (file, content) in [
+        ("built_three.xpt", transport("built_three.xpt")),
+        ("sleep.xpt", shipped),
+    ] {
+        let described = &reference["files"][file];
+        let names = strings(&described["tables"]);
+        for name in &names {
+            let by_r = &described["read"][name];
+            let mut agreed = 0usize;
+            for written in cases_of(name) {
+                let read = table_named(&content, &written);
+                let table = &read.table;
+                assert_eq!(table.names(), strings(&by_r["names"]), "{file} {written}");
+                assert_eq!(
+                    table.rows() as u64,
+                    by_r["rows"].as_u64().unwrap(),
+                    "{file} {written}"
+                );
+                agreed += 2;
+                for column in table.names() {
+                    let values = by_r["variables"][column]["values"].as_array().unwrap();
+                    assert_eq!(values.len(), table.rows(), "{file} {written} {column}");
+                    for (row, value) in values.iter().enumerate() {
+                        let wanted = match value.as_str() {
+                            None => Held::Missing,
+                            Some(text) if by_r["variables"][column]["class"] == "character" => {
+                                Held::Text(text.to_owned())
+                            }
+                            Some(number) => Held::Number(number.parse::<f64>().unwrap().to_bits()),
+                        };
+                        assert_eq!(
+                            held(table, column, row),
+                            wanted,
+                            "{file} {written} {column} row {row}"
+                        );
+                        agreed += 1;
+                    }
+                }
+                // The note names every table and the one read, as the file writes it.
+                assert!(
+                    said(&read, &format!("{name} is read, as `table:` names it")),
+                    "{file} {written}: {:?}",
+                    read.messages
+                );
+                // The columns without the data are those of the table named.
+                let schema = SasFile.schema(&content, &naming(&written), &PLACE).unwrap();
+                let columns: Vec<_> = table
+                    .columns()
+                    .map(|(name, column)| (name.to_owned(), column.ty()))
+                    .collect();
+                assert_eq!(schema.columns, columns, "{file} {written}");
+            }
+            zeff_validation::check("import", "r/xpt_tables.json", &format!("{file} {name}")).agreed(
+                "one table of a SAS transport file of several, read by its name with `table:` in three spellings of the name, as R's foreign::read.xport gives the table of that name: the names of its variables, its rows and every value, a number bit for bit",
+                agreed,
+            );
+            comparisons += agreed;
+            tables += 1;
+        }
+        // With no table named, the first is read.
+        let first = read(&content, None);
+        assert_eq!(
+            format!("{:?}", first.table),
+            format!("{:?}", table_named(&content, &names[0]).table),
+            "{file}"
+        );
+    }
+    assert_eq!(tables, 5);
+    // Three spellings of each name: two facts of a table, and every value.
+    assert_eq!(
+        comparisons,
+        3 * ((2 + 12 * 4) + 2 + (2 + 3) + (2 + 20 * 3) + (2 + 2 * 2))
+    );
+}
+
+#[test]
+fn a_table_of_a_file_built_here_is_the_table_of_its_own_file() {
+    // Three files of one table each, set one after another under the first one's heading:
+    // a file of three tables. Each read by its name is the table its own file gives.
+    let parts = ["built.xpt", "built_notes.xpt", "built_blank.xpt"];
+    let mut joined = transport(parts[0]);
+    for part in &parts[1..] {
+        // The heading of a library is three records of 80 characters.
+        joined.extend_from_slice(&transport(part)[240..]);
+    }
+    for (part, name) in parts.iter().zip(["BUILT", "NOTES", "BLANK"]) {
+        let alone = read(&transport(part), None);
+        for written in cases_of(name) {
+            let read = table_named(&joined, &written);
+            assert_eq!(
+                format!("{:?}", read.table),
+                format!("{:?}", alone.table),
+                "{written}"
+            );
+            assert!(
+                said(
+                    &read,
+                    &format!(
+                        "the file holds 3 tables: BUILT, NOTES and BLANK. {name} is read, as `table:` names it"
+                    )
+                ),
+                "{written}: {:?}",
+                read.messages
+            );
+        }
+    }
+    assert_eq!(
+        format!("{:?}", read(&joined, None).table),
+        format!("{:?}", read(&transport("built.xpt"), None).table)
+    );
+    // The one table of a file, named: read, and no note of several.
+    let one = table_named(&transport("built_notes.xpt"), "notes");
+    assert_eq!(one.table.rows(), 6);
+    assert!(!said(&one, "the file holds"));
+}
+
+#[test]
+fn a_table_the_file_does_not_hold_is_refused_with_those_it_holds() {
+    let three = transport("built_three.xpt");
+    let refused = |content: &[u8], table: &str| {
+        try_read(content, &naming(table)).expect_err("a table the file does not hold")
+    };
+    // A name near one of the file's.
+    let near = refused(&three, "thirds");
+    assert_eq!(near.code, "Z0101");
+    assert_eq!(near.message, "no table `thirds` in `data/file.sas7bdat`");
+    assert_eq!(near.labels.len(), 1);
+    assert_eq!(near.labels[0].span, AT_TABLE);
+    assert_eq!(
+        near.labels[0].text,
+        "named in `table:`, but not in the file"
+    );
+    assert_eq!(
+        near.help,
+        [
+            "did you mean `THIRD`?",
+            "the tables of the file are: FIRST, EMPTY and THIRD"
+        ]
+    );
+    // A name near none.
+    let far = refused(&three, "ADVERSE");
+    assert_eq!(far.code, "Z0101");
+    assert_eq!(
+        far.help,
+        ["the tables of the file are: FIRST, EMPTY and THIRD"]
+    );
+    // A part of a name and two names together are not names.
+    for part in ["FIRS", "FIRST EMPTY", "FIRSTEMPTY", "IRST"] {
+        assert_eq!(refused(&three, part).code, "Z0101", "{part:?}");
+    }
+    // A name of no letters is no table's, and is refused as a value the option cannot take.
+    let empty = refused(&three, "");
+    assert_eq!(empty.code, "Z0401");
+    assert_eq!(empty.message, "`table:` is given a name of no letters");
+    assert_eq!(empty.labels[0].span, AT_TABLE);
+    assert_eq!(
+        empty.help,
+        ["the tables of the file are: FIRST, EMPTY and THIRD"]
+    );
+    // A file of one table.
+    let one = refused(&transport("built.xpt"), "ADVERSE");
+    assert_eq!(one.message, "no table `ADVERSE` in `data/file.sas7bdat`");
+    assert_eq!(one.help, ["the file holds one table, BUILT"]);
+    // The schema refuses as the reading does.
+    let schema = SasFile
+        .schema(&three, &naming("ADVERSE"), &PLACE)
+        .expect_err("a table the file does not hold");
+    assert_eq!((schema.code, &schema.message), (far.code, &far.message));
+    // A data file holds one table, and has none to name: the option does not apply.
+    for content in [data("built.sas7bdat"), data("iris.sas7bdat")] {
+        let not_taken = refused(&content, "BUILT");
+        assert_eq!(not_taken.code, "Z0401");
+        assert_eq!(
+            not_taken.message,
+            "`table:` does not apply to `data/file.sas7bdat`, a SAS data file"
+        );
+        assert_eq!(not_taken.labels[0].span, AT_TABLE);
+        assert_eq!(
+            SasFile
+                .schema(&content, &naming("BUILT"), &PLACE)
+                .expect_err("no table to name")
+                .code,
+            "Z0401"
+        );
+    }
 }
 
 #[test]
@@ -581,6 +812,7 @@ fn every_message_of_a_sas_file_that_is_read() {
         ("data/text.sas7bdat", b"id,wage\n1,2.5\n".to_vec()),
         ("data/text.xpt", b"id,wage\n1,2.5\n".to_vec()),
         ("data/nothing.sas7bdat", Vec::new()),
+        ("data/book.ods", bytes("r/workbooks/book.ods")),
     ];
     let files: Vec<(&str, &[u8])> = owned
         .iter()
@@ -602,6 +834,26 @@ fn every_message_of_a_sas_file_that_is_read() {
         "import(\"data/long.xpt\").select([A_WHOLE_NUMBER_WITH_A_LONG_NAME, day_in_small_letters]).head(3).print()\n",
         "import(\"data/notes.xpt\").print()\n",
         "import(\"data/three.xpt\").head(3).print()\n",
+        "import(\"data/three.xpt\", table: \"THIRD\").print()\n",
+        "import(\"data/three.xpt\", table: \" third \").print()\n",
+        "import(\"data/three.xpt\", table: \"EMPTY\").print()\n",
+        "import(\"zeff:sleep.xpt\", table: \"drugs\").print()\n",
+        "import(\"zeff:sleep.xpt\").head(2).print()\n",
+        "import(\"data/notes.xpt\", table: \"NOTES\").select([MISS]).head(1).print()\n",
+        "import(\"data/three.xpt\", table: \"THIRDS\")\n",
+        "import(\"data/three.xpt\", table: \"ADVERSE\")\n",
+        "import(\"data/built.xpt\", table: \"ADVERSE\")\n",
+        "import(\"data/three.xpt\", table: \"\")\n",
+        "import(\"data/three.xpt\", table: 2)\n",
+        "import(\"data/built.sas7bdat\", table: \"BUILT\")\n",
+        // A table named by an expression is refused by the run, at the expression.
+        "import(\"data/three.xpt\", table: upper(\"adverse\"))\n",
+        "import(\"data/three.xpt\", table: lower(\"THIRD\")).print()\n",
+        "import(\"data/built.sas7bdat\", table: upper(\"built\"))\n",
+        "import(\"zeff:sleep.csv\", table: \"SLEEP\")\n",
+        "import(\"zeff:firms.xlsx\", table: \"firms\")\n",
+        "import(\"zeff:sleep.dta\", table: \"sleep\")\n",
+        "import(\"data/book.ods\", table: \"sleep\")\n",
         "import(\"data/haven.xpt\").describe().print()\n",
         "import(\"data/sas.bin\").select([ID]).head(2).print()\n",
         "import(\"data/sas.bin\", format: \"sas\").select([ID]).head(2).print()\n",

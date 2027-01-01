@@ -7,6 +7,12 @@ this project's own: no program of SAS wrote them. The tests read each file and h
 read to the description (`packages/tier1/data/tests/xpt_files.rs`), and `haven` reads the
 same files in `tests/reference/r/xpt_read.R`.
 
+One more file is written among the datasets Zeff ships,
+`packages/tier1/datasets/data/sleep.xpt`: the `sleep` dataset, from its CSV file there, as
+the table SLEEP, and beside it a table DRUGS that names the two drugs. The help page of
+`import` reads it in its example of `table:`. Zeff writes no SAS file, so it is laid out
+here.
+
 A transport file is written in records of 80 characters. Its numbers are in the form of the
 IBM mainframes: a sign, a power of sixteen and 56 bits of fraction, the most significant byte
 first. The script writes such a number from an exact fraction and says in the description
@@ -495,5 +501,34 @@ def main():
     print(f"{len(files)} SAS transport files built")
 
 
+def build_shipped():
+    """The `sleep` dataset as a transport file of two tables, among the datasets Zeff
+    ships: SLEEP, its twenty rows, and DRUGS, the name of the drug each group was given."""
+    import csv
+    data = os.path.join(HERE, "..", "..", "packages", "tier1", "datasets", "data")
+    with open(os.path.join(data, "sleep.csv"), encoding="utf-8", newline="") as source:
+        rows = list(csv.DictReader(source))
+    assert len(rows) == 20 and list(rows[0]) == ["extra", "group", "id"], rows[:1]
+    sleep = [
+        Column("extra", [float(row["extra"]) for row in rows],
+               label="Extra hours of sleep, against control"),
+        Column("group", [int(row["group"]) for row in rows], label="Drug given"),
+        Column("id", [int(row["id"]) for row in rows], label="Patient"),
+    ]
+    drugs = [
+        Column("group", [1, 2], label="Drug given"),
+        Column("drug", ["dextro-hyoscyamine", "laevo-hyoscyamine"], text=True, width=18,
+               label="Name of the drug"),
+    ]
+    content = library([member(sleep, name="SLEEP", label="Student's sleep data",
+                              encoding="ascii"),
+                       member(drugs, name="DRUGS", label="The two drugs", encoding="ascii")])
+    assert len(content) % 80 == 0
+    with open(os.path.join(data, "sleep.xpt"), "wb") as out:
+        out.write(content)
+    print("the sleep dataset built as a SAS transport file of two tables")
+
+
 if __name__ == "__main__":
     main()
+    build_shipped()

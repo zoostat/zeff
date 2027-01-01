@@ -153,3 +153,19 @@ Step 7a: the three Parquet files and the Arrow file the nightly fuzzing kept are
 **For the owner.** As at 9c. A `.sas7bcat` of your own, above all one with a format over a range, would be a welcome witness.
 
 **Next.** Step 9e, `[engine]` (model 1 · high): `table:` for a SAS transport file of several tables.
+
+## 1 January 2027, release 0.12.0, step 9e: `table:` for a SAS transport file of several tables
+
+**Done.** `import("data/trial.xpt", table: "ADVERSE")` reads the table of that name from a SAS transport file that holds several, whatever the case of its letters. Without the option the first table is read, and the note that names the tables ends "`table:` names another". A name the file does not hold is refused at the option with the names it holds (Z0101); `table:` on a SAS data file or on any other kind of file is refused as an option that does not apply (Z0401), with a word on `sheet:` for a workbook. `zeff check` knows the columns of the table named and refuses a missing table before the run; each table has its own copy in the import cache. The row of SAS in section 6.1 is amended and logged. `zeff:sleep.xpt`, the `sleep` data with a second table DRUGS, ships for the example of the help page, so the `zeff:` root holds 18 files.
+
+**Green.** The routine: 10 parts in 42.9 minutes on a machine shared with another session's browser tests, 4,587 tests passed, 20 ignored, 518 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,667.0 kB as sent (73 per cent of its limit), the readers' file 1,905.2 kB, nothing asked of the host. Five tables against R's `foreign` in three spellings of each name (375 comparisons, in the validation record: `import` stands at 235 datasets, 38,690 comparisons, 22 examples). Thirty-seven planted faults: 35 caught at the first run, two survived, each got a test, and both are caught since. The reference files rebuild to the same bytes. CI of step 9d (89f20c80) is green in every job.
+
+**Fuzzing.** The run of three hours promised for step 9d's build was stopped after 70 minutes and 2,210,283 inputs, nothing found, to give way to a run on this step's build, which reads the same catalogues and names tables too. That run: 40 minutes, 894,083 inputs, nothing found. A longer run follows the commit and is read at step 10.
+
+**A false alarm, explained.** The Mac ran down to 1 per cent of its battery and slept from 12:12 to 13:17 (Indian time). The fuzz run under way reported a "timeout after 3,889 seconds", which is the sleep: the input it kept runs in 92 milliseconds. The file was removed and the run started again on mains power. The routine slept through the same hour and ended green.
+
+**Open.** 7b: the nightly run of 1 January is still to be read. As at 9d: no file SAS wrote with packed rows, no version-8 transport file SAS wrote, and no catalogue SAS wrote are on this machine.
+
+**For the owner.** #487 is yours to change: the word `table:`, and whether it may also be a number (`table: 2`), which the catalogue's usage already allows for and 0.12.0 refuses.
+
+**Next.** Step 10, `[engine]` (model 1 · high): SPSS in `save`.
