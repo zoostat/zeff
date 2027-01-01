@@ -407,3 +407,243 @@ def check_dta():
 
 
 check_dta()
+
+
+def check_sav():
+    """The SPSS files of `save` (release 0.12.0, step 10a), each read here by the layout of
+    the format, with nothing but `struct` and `zlib`. Every byte of a file is accounted
+    for: the header, a record for each variable and for each further eight bytes of a text,
+    the labels of values with the variables they belong to, the extensions in their order,
+    and the cases, packed by a code of one byte for each eight. A `.zsav` has the dictionary
+    of its `.sav` but for its name, its layout and its packing, and its blocks unpack to the
+    cases of the `.sav`. The measurement level of each variable is read here, which neither
+    `haven` nor `foreign` gives."""
+    import struct
+    import zlib
+
+    sysmis = -1.7976931348623157e308
+
+    def parse(raw):
+        assert raw[:4] in (b"$FL2", b"$FL3"), "the name of the format"
+        packed = raw[:4] == b"$FL3"
+        assert raw[4:64] == b"@(#) SPSS DATA FILE - Zeff".ljust(60), "the program that wrote the file"
+        layout, eights, packing, weight, rows = struct.unpack_from("<5i", raw, 64)
+        assert (layout, packing, weight) == ((3, 2, 0) if packed else (2, 1, 0)), "the layout, the packing and the weight"
+        assert struct.unpack_from("<d", raw, 84) == (100.0,), "the bias of the codes"
+        assert raw[92:109] == b"01 Jan 7000:00:00", "one day and time of writing"
+        assert raw[109:176] == b" " * 64 + b"\0\0\0", "no label of the file"
+        at = 176
+        records = []    # (width, print format, name, label, missing count, missing values)
+        slots = []      # for each eight of a case: the record it begins, or None
+        while struct.unpack_from("<i", raw, at)[0] == 2:
+            width, has_label, n_missing, print_format, write_format = struct.unpack_from("<5i", raw, at + 4)
+            name = raw[at + 24:at + 32]
+            at += 32
+            if width == -1:
+                assert (has_label, n_missing, print_format, write_format, name) == (0, 0, 0, 0, b" " * 8), "a record that continues a text"
+                slots.append(None)
+                continue
+            assert print_format == write_format, "one format to show and to write"
+            label = b""
+            if has_label:
+                (length,) = struct.unpack_from("<i", raw, at)
+                padded = (length + 3) // 4 * 4
+                label = raw[at + 4:at + 4 + length]
+                assert length > 0 and raw[at + 4 + length:at + 4 + padded] == b" " * (padded - length), "the padding of a label"
+                at += 4 + padded
+            missing = [raw[at + 8 * i:at + 8 * i + 8] for i in range(abs(n_missing))]
+            at += 8 * abs(n_missing)
+            slots.append(len(records))
+            records.append((width, print_format, name.rstrip(b" ").decode("ascii"), label, n_missing, missing))
+        assert len(slots) == eights, "the eights of a case"
+        for at_slot, record in enumerate(slots):
+            if record is not None:
+                more = max((records[record][0] + 7) // 8, 1) - 1
+                assert slots[at_slot + 1:at_slot + 1 + more] == [None] * more, "a record for each further eight of a text"
+        names = [record[2] for record in records]
+        assert len(set(names)) == len(names) and all(name == name.upper() and name for name in names), "the names of eight bytes"
+        value_labels = {}
+        while struct.unpack_from("<i", raw, at)[0] == 3:
+            (n,) = struct.unpack_from("<i", raw, at + 4)
+            at += 8
+            labels = []
+            for _ in range(n):
+                value, length = raw[at:at + 8], raw[at + 8]
+                padded = (length + 1 + 7) // 8 * 8
+                assert raw[at + 9 + length:at + 8 + padded] == b" " * (padded - 1 - length), "the padding of a value label"
+                labels.append((value, raw[at + 9:at + 9 + length]))
+                at += 8 + padded
+            kind, count, index = struct.unpack_from("<3i", raw, at)
+            assert (kind, count) == (4, 1) and slots[index - 1] is not None, "the variable a set of labels belongs to"
+            record = slots[index - 1]
+            assert records[record][0] <= 8 and record not in value_labels, "labels in the dictionary for numbers and short texts"
+            value_labels[names[record]] = labels
+            at += 12
+        extensions = {}
+        order = []
+        while struct.unpack_from("<i", raw, at)[0] == 7:
+            kind, size, count = struct.unpack_from("<3i", raw, at + 4)
+            extensions[kind] = raw[at + 16:at + 16 + size * count]
+            order.append((kind, size))
+            at += 16 + size * count
+        expected = [(3, 4), (4, 8), (16, 8)] + ([(11, 4), (13, 1)] if records else [])
+        expected += [(kind, 1) for kind in (14, 20, 21, 22) if kind in extensions]
+        assert order == expected and 20 in extensions, ("the extensions in their order", order)
+        assert struct.unpack("<8i", extensions[3]) == (1, 0, 0, -1, 1, 1, 2, 65001), "the machine's whole numbers"
+        highest, lowest = 1.7976931348623157e308, -1.7976931348623155e308
+        assert struct.unpack("<3d", extensions[4]) == (sysmis, highest, lowest), "the machine's three numbers"
+        assert struct.unpack("<2q", extensions[16]) == (1, rows), "the cases, counted in 64 bits"
+        assert extensions[20] == b"UTF-8", "the encoding"
+        display = struct.unpack("<%di" % (3 * len(records)), extensions.get(11, b""))
+        measures = display[0::3]
+        assert all(m in (1, 2, 3) for m in measures), "a level for each record"
+        assert list(display[2::3]) == [int(record[0] == 0) for record in records], "texts to the left and numbers to the right"
+        long_names = dict(pair.split("=", 1) for pair in extensions.get(13, b"").decode("utf-8").split("\t") if pair)
+        wide = {}
+        for pair in extensions.get(14, b"").split(b"\0\t"):
+            if pair:
+                short, width = pair.decode("ascii").split("=")
+                assert len(width) == 5, "a width of five digits"
+                wide[short] = int(width)
+        assert struct.unpack_from("<2i", raw, at) == (999, 0), "the end of the dictionary"
+        at += 8
+        dictionary = at
+        if packed:
+            head, trailer, length = struct.unpack_from("<3q", raw, at)
+            assert head == at and trailer + length == len(raw), "the list of the blocks at the end of the file"
+            bias, zero, block, n = struct.unpack_from("<2q2i", raw, trailer)
+            assert (bias, zero, block, length) == (-100, 0, 0x3FF000, 24 + 24 * n), "the head of the list of blocks"
+            data, unpacked_at, packed_at = b"", head, head + 24
+            for i in range(n):
+                was_at, is_at, unpacks_to, size = struct.unpack_from("<2q2i", raw, trailer + 24 + 24 * i)
+                assert (was_at, is_at) == (unpacked_at, packed_at) and 0 < unpacks_to <= block, "each block after the one before"
+                piece = zlib.decompress(raw[is_at:is_at + size])
+                assert len(piece) == unpacks_to, "a block unpacks to the bytes the list says"
+                data += piece
+                unpacked_at, packed_at = unpacked_at + unpacks_to, packed_at + size
+            assert packed_at == trailer, "no byte between the blocks and their list"
+        else:
+            data = raw[at:]
+        # The cases: eight codes, then the eights that the codes say follow.
+        cells, at, ended = [], 0, False
+        while at < len(data):
+            codes = data[at:at + 8]
+            assert len(codes) == 8, "the codes in eights"
+            at += 8
+            for code in codes:
+                assert not (ended and code), "only padding after the last value"
+                if code == 0:
+                    ended = True
+                elif code == 253:
+                    cells.append(data[at:at + 8])
+                    assert len(cells[-1]) == 8, "eight bytes for a value written out"
+                    at += 8
+                elif code == 254:
+                    cells.append(b" " * 8)
+                elif code == 255:
+                    cells.append(None)
+                else:
+                    assert 1 <= code <= 251, "a code of a small whole number"
+                    cells.append(float(code - 100))
+        assert len(cells) == rows * eights, "a value for each eight of each case"
+        variables = []
+        at_record = 0
+        while at_record < len(records):
+            width, print_format, short, label, n_missing, missing = records[at_record]
+            pieces = 1
+            if short in wide:
+                pieces = (wide[short] + 251) // 252
+                widths = [record[0] for record in records[at_record:at_record + pieces]]
+                assert widths == [255] * (pieces - 1) + [wide[short] - 252 * (pieces - 1)], "the pieces of a wide text"
+                width = wide[short]
+            first = slots.index(at_record)
+            values = []
+            for row in range(rows):
+                cell = cells[row * eights + first]
+                if width == 0:
+                    assert cell is None or isinstance(cell, float) or len(cell) == 8
+                    values.append(cell if cell is None or isinstance(cell, float) else struct.unpack("<d", cell)[0])
+                else:
+                    value = b""
+                    for piece in range(pieces):
+                        start = slots.index(at_record + piece)
+                        held = records[at_record + piece][0]
+                        part = b"".join(cells[row * eights + start + i] for i in range((held + 7) // 8))
+                        value += part[:255 if pieces > 1 else held]
+                    values.append(value.rstrip(b" "))
+            variables.append({
+                "name": long_names[short], "width": width, "format": print_format, "label": label,
+                "missing": (n_missing, missing), "measure": measures[at_record], "values": values,
+            })
+            at_record += pieces
+        return {"variables": variables, "rows": rows, "value_labels": value_labels, "extensions": extensions,
+                "dictionary": raw[:dictionary], "data": data}
+
+    files = {}
+    for name in sorted(os.listdir(folder)):
+        if name.endswith((".sav", ".zsav")):
+            with open(os.path.join(folder, name), "rb") as f:
+                files[name] = parse(f.read())
+    assert sorted(files) == ["described.sav", "edges.sav", "edges.zsav", "empty.sav", "empty.zsav", "sample.sav",
+                             "sample.zsav", "survey.sav", "survey.zsav"], sorted(files)
+    for stem in ("edges", "empty", "sample", "survey"):
+        plain, packed = files[stem + ".sav"], files[stem + ".zsav"]
+        assert packed["data"] == plain["data"], (stem, "the blocks unpack to the cases of the .sav")
+        head = bytearray(plain["dictionary"])
+        head[3:4], head[64:65], head[72:73] = b"3", b"\x03", b"\x02"
+        assert packed["dictionary"] == bytes(head), (stem, "one dictionary but for the name, the layout and the packing")
+
+    def f(kind, width, decimals=0):
+        return (kind << 16) | (width << 8) | decimals
+
+    sample = files["sample.sav"]["variables"]
+    assert [v["name"] for v in sample] == ["id", "x", "flag", "note", "day", "at", "level"]
+    assert [v["format"] for v in sample] == [f(5, 8), f(5, 8, 2), f(5, 8), f(1, 13), f(20, 11), f(22, 27, 6), f(5, 8)]
+    assert [v["measure"] for v in sample] == [3, 3, 3, 1, 3, 3, 1]
+    assert [v["values"][0] for v in sample] == [1.0, 1.5, 1.0, b"plain", 12219379200.0, 12219379200.0, 1.0]
+    assert struct.pack("<d", sample[1]["values"][1]) == struct.pack("<d", -0.0), "minus zero keeps its sign"
+    assert sample[1]["values"][3] is None and sample[1]["values"][5] is None, "an infinity and a missing number"
+    assert sample[3]["values"][4:8] == [b"", b"", b" padded", "naïve café".encode("utf-8")]
+    assert sample[4]["values"][4] == (2932896 + 141428) * 86400.0, "31 December 9999"
+    assert files["sample.sav"]["value_labels"] == {"LEVEL": [(struct.pack("<d", float(code)), label) for code, label in
+                                                            ((1, b"low"), (2, b"mid"), (3, b"high"))]}
+
+    survey = files["survey.sav"]
+    assert [v["measure"] for v in survey["variables"]] == [3, 3, 2, 3, 2, 1, 1, 1, 3]
+    assert [v["missing"][0] for v in survey["variables"]] == [-3, -3, 3, -2, 1, 1, 0, 3, 0]
+    assert [v["width"] for v in survey["variables"]] == [0, 0, 0, 0, 0, 1, 30, 3, 0]
+    income = survey["variables"][0]
+    assert income["label"] == b"Income of the household" and income["format"] == f(3, 9)
+    assert [struct.unpack("<d", m)[0] for m in income["missing"][1]] == [998.0, 999.0, -1.0]
+    assert [struct.unpack("<d", m)[0] for m in survey["variables"][1]["missing"][1]] == [-1.7976931348623155e308, -1.0, 99.5]
+    assert [struct.unpack("<d", m)[0] for m in survey["variables"][3]["missing"][1]] == [90.0, 1.7976931348623157e308]
+    assert survey["variables"][7]["missing"][1] == [b"-       ", b"?       ", b"n/a     "]
+    assert survey["value_labels"]["SEX"] == [(b"f       ", b"female"), (b"m       ", b"male"), (b"x       ", b"not said")]
+    town = b"town" + struct.pack("<i", 30)
+    labels = b"".join(struct.pack("<i", 30) + code.ljust(30) + struct.pack("<i", len(label)) + label
+                      for code, label in ((b"LON", b"London"), (b"PAR", b"Paris"), (b"none", b"No town")))
+    assert survey["extensions"][21] == struct.pack("<i", 4) + town + struct.pack("<i", 3) + labels, "the labels of a text wider than eight bytes"
+    assert survey["extensions"][22] == struct.pack("<i", 4) + b"town\x01" + struct.pack("<i", 8) + b"none    ", "what such a text declares missing"
+
+    edges = {v["name"]: v for v in files["edges.sav"]["variables"]}
+    assert len(edges) == 32 and files["edges.sav"]["rows"] == 8
+    assert edges["whole"]["values"][:7] == [-99.0, -100.0, 151.0, 152.0, 0.0, 2.0 ** 53, -2.0 ** 53]
+    assert edges["real"]["values"] == [1.7976931348623157e308, None, -1.7976931348623155e308, None, None, 5e-324, -0.0, None]
+    assert [len(value) for value in edges["text_600"]["values"]] == [600, 0, 1, 256, 511, 256, 1, 1]
+    assert edges["text_600"]["values"][0] == b"a" * 254 + "é".encode("utf-8") + b"b" * 253 + "é".encode("utf-8") + b"c" * 89
+    assert edges["text_256"]["values"][0] == b"y" * 254 + "é".encode("utf-8") and edges["text_255"]["width"] == 255
+    assert [edges[name]["measure"] for name in ("group", "contrasted", "levelless", "every_value_labelled", "text_9", "day")] == [2, 1, 1, 1, 1, 3]
+    assert len(edges["rated"]["label"]) == 254 and edges["rated"]["missing"][0] == -3
+    assert edges["four_codes"]["missing"][0] == 0 and edges["code_in_use"]["missing"][0] == 0
+    assert edges["day"]["values"][:2] == [0.0, -86400.0], "the first day SPSS counts and the day before"
+    assert edges["moment"]["values"][1] == 14018186096.789 and edges["span"]["values"][2] == -1.5
+    assert edges["month"]["values"][:3] == [12219379200.0, 12216700800.0, 14018140800.0]
+    assert edges["year"]["values"][:3] == [1970.0, 1969.0, 2027.0]
+    assert list(edges)[-6:] == ["by_", "a_name", "A_NAME_2", "v1st", "a_name_of_seventy_bytes_" + "é" * 20, "v1"]
+    assert files["empty.sav"]["rows"] == 0 and files["empty.sav"]["data"] == b""
+    assert [v["width"] for v in files["empty.sav"]["variables"]] == [0, 1]
+    assert files["described.sav"]["variables"][7]["format"] == f(21, 12, 3), "a span of time to the millisecond"
+    print("the SPSS files are laid out as the format has them, byte for byte, packed by codes and by zlib")
+
+
+check_sav()

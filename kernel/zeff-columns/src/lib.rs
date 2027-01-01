@@ -31,6 +31,7 @@ pub mod readers;
 pub mod sas_catalog;
 pub mod sas_read;
 pub mod sav_read;
+pub mod sav_write;
 mod table;
 mod thrift;
 mod weights;

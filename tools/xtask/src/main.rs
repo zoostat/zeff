@@ -409,11 +409,21 @@ fn export_samples() -> ExitCode {
         zeff_data::stata::dta_bytes(&zeff_data::stata::long_text_119(), 119)
             .expect("long text is written in version 119"),
     ));
+    // The SPSS files of `save` (release 0.12.0, step 10), packed by codes and by zlib, which
+    // R's `haven` reads back.
+    let spss = zeff_data::spss::reference_files()
+        .into_iter()
+        .map(|(name, table)| {
+            let bytes = zeff_data::spss::sav_bytes(&table, name.ends_with(".zsav"))
+                .unwrap_or_else(|error| panic!("{name} is not written: {error}"));
+            (name, bytes)
+        });
     let files: Vec<(&str, Vec<u8>)> = files
         .into_iter()
         .chain(workbooks)
         .chain(stata)
         .chain(long_text)
+        .chain(spss)
         .collect();
     if let Err(error) = std::fs::create_dir_all(folder) {
         eprintln!("cannot create {}: {error}", folder.display());

@@ -169,3 +169,17 @@ Step 7a: the three Parquet files and the Arrow file the nightly fuzzing kept are
 **For the owner.** #487 is yours to change: the word `table:`, and whether it may also be a number (`table: 2`), which the catalogue's usage already allows for and 0.12.0 refuses.
 
 **Next.** Step 10, `[engine]` (model 1 · high): SPSS in `save`.
+
+## 1 January 2027, release 0.12.0, step 10a: the writing of an SPSS file, in the kernel
+
+**Done.** Step 10 is split in two, as the writer with its proofs was a session's work by itself. 10a is the kernel's writer: a table written as a `.sav`, packed by codes, or as a `.zsav`, packed by zlib, with its labels, value labels, missing codes, formats and measurement levels, the same bytes on every machine. What a file cannot hold is refused by name, and what it holds otherwise than the frame is counted for `save` to say at step 10b. `save` itself does not write the format yet.
+
+**A fault of step 8a found and mended.** The reader took the seconds of a time as their whole part and their fraction, which is a microsecond off for about half of all times with milliseconds: of the 999 milliseconds of one second of 2027, 480 were read a microsecond early or late. It now reads the shortest decimal number that gives the stored value, which is the time the file's writer meant. No kept comparison of steps 8a to 8c changes, as those files hold whole seconds.
+
+**Green.** The routine: 10 parts in 21.2 minutes, 4,616 tests passed, 20 ignored, 520 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,674.6 kB as sent (73 per cent of its limit), the readers' file 1,904.0 kB, nothing asked of the host. Nine kept files read alike four ways: by R's `haven` 2.5.5 (1,336 comparisons), by R's `foreign` 0.8.91 (582), by a reader of the layout in Python that accounts for every byte, and by step 8's reader, after which a second writing gives the same bytes. Planted faults: 171 at first, of which the kernel's tests caught 150, the kept files six more, and fifteen got through; five showed code that changes nothing and is gone, sixteen got a test each, and a last run of 168 caught every one by the kernel's tests alone. The reference files rebuild to the same bytes. A fuzz run of the SPSS reader on this build: ten minutes, 2,037,315 inputs, nothing found. The run of three hours on step 9e's build is read at the next entry. CI of step 9e (730b0887) is green in every job.
+
+**Open.** No SPSS has read a file Zeff wrote. 7b: the nightly run of 1 January started at 09:43 UTC and is read when it ends.
+
+**For the owner.** A `.sav` that Zeff wrote, opened in SPSS itself, would be the best witness; step 10b makes `save` write one.
+
+**Next.** Step 10b, `[engine]` (model 1 · high): SPSS in `save`.

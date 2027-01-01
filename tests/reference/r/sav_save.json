@@ -1,0 +1,3442 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "haven": "2.5.5",
+  "foreign": "0.8.91",
+  "note": "numbers with 17 significant digits; as haven reads, dates in days since 1970 and datetimes and times in seconds; as foreign reads, every date and time in seconds since 14 October 1582; no SPSS wrote or read a file"
+ },
+ "files": {
+  "sample.sav": {
+   "haven": {
+    "names": [
+     "id",
+     "x",
+     "flag",
+     "note",
+     "day",
+     "at",
+     "level"
+    ],
+    "rows": 8,
+    "variables": {
+     "id": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "x": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1.5",
+       "-0",
+       "0.10000000000000001",
+       null,
+       "123456789.12345679",
+       null,
+       "1.0000000000000001e+300",
+       "120"
+      ]
+     },
+     "flag": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "0",
+       null,
+       "1",
+       "0",
+       "1",
+       null,
+       "0"
+      ]
+     },
+     "note": {
+      "class": "character",
+      "text": true,
+      "format": "A13",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "plain",
+       "with, comma",
+       "with \"quotes\"",
+       "two\nlines",
+       "",
+       "",
+       " padded",
+       "naïve café"
+      ]
+     },
+     "day": {
+      "class": "Date",
+      "text": false,
+      "format": "DATE11",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "19723",
+       null,
+       "-25567",
+       "2932896",
+       "1",
+       "-1",
+       "18000"
+      ]
+     },
+     "at": {
+      "class": "POSIXct",
+      "text": false,
+      "format": "DATETIME27.6",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "1704067200",
+       null,
+       "1704067200.123455",
+       "-1",
+       "86400",
+       "1.9073486328125e-06",
+       "0.99999809265136719"
+      ]
+     },
+     "level": {
+      "class": "haven_labelled",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "low"
+       },
+       {
+        "code": "2",
+        "label": "mid"
+       },
+       {
+        "code": "3",
+        "label": "high"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "3",
+       "2",
+       null,
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "names": [
+     "id",
+     "x",
+     "flag",
+     "note",
+     "day",
+     "at",
+     "level"
+    ],
+    "rows": 8,
+    "variables": {
+     "id": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "x": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1.5",
+       "-0",
+       "0.10000000000000001",
+       null,
+       "123456789.12345679",
+       null,
+       "1.0000000000000001e+300",
+       "120"
+      ]
+     },
+     "flag": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "0",
+       null,
+       "1",
+       "0",
+       "1",
+       null,
+       "0"
+      ]
+     },
+     "note": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "plain",
+       "with, comma",
+       "with \"quotes\"",
+       "two\nlines",
+       "",
+       "",
+       " padded",
+       "naïve café"
+      ]
+     },
+     "day": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "12219379200",
+       "13923446400",
+       null,
+       "10010390400",
+       "265621593600",
+       "12219465600",
+       "12219292800",
+       "13774579200"
+      ]
+     },
+     "at": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "12219379200",
+       "13923446400",
+       null,
+       "13923446400.123455",
+       "12219379199",
+       "12219465600",
+       "12219379200.000002",
+       "12219379200.999998"
+      ]
+     },
+     "level": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "3",
+       "2",
+       null,
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     }
+    }
+   }
+  },
+  "sample.zsav": {
+   "haven": {
+    "names": [
+     "id",
+     "x",
+     "flag",
+     "note",
+     "day",
+     "at",
+     "level"
+    ],
+    "rows": 8,
+    "variables": {
+     "id": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "x": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1.5",
+       "-0",
+       "0.10000000000000001",
+       null,
+       "123456789.12345679",
+       null,
+       "1.0000000000000001e+300",
+       "120"
+      ]
+     },
+     "flag": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "0",
+       null,
+       "1",
+       "0",
+       "1",
+       null,
+       "0"
+      ]
+     },
+     "note": {
+      "class": "character",
+      "text": true,
+      "format": "A13",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "plain",
+       "with, comma",
+       "with \"quotes\"",
+       "two\nlines",
+       "",
+       "",
+       " padded",
+       "naïve café"
+      ]
+     },
+     "day": {
+      "class": "Date",
+      "text": false,
+      "format": "DATE11",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "19723",
+       null,
+       "-25567",
+       "2932896",
+       "1",
+       "-1",
+       "18000"
+      ]
+     },
+     "at": {
+      "class": "POSIXct",
+      "text": false,
+      "format": "DATETIME27.6",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "1704067200",
+       null,
+       "1704067200.123455",
+       "-1",
+       "86400",
+       "1.9073486328125e-06",
+       "0.99999809265136719"
+      ]
+     },
+     "level": {
+      "class": "haven_labelled",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "low"
+       },
+       {
+        "code": "2",
+        "label": "mid"
+       },
+       {
+        "code": "3",
+        "label": "high"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "3",
+       "2",
+       null,
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     }
+    }
+   }
+  },
+  "edges.sav": {
+   "haven": {
+    "names": [
+     "whole",
+     "beyond",
+     "real",
+     "whole_real",
+     "text_8",
+     "text_9",
+     "text_255",
+     "text_256",
+     "text_600",
+     "day",
+     "moment",
+     "second",
+     "micro",
+     "span",
+     "month",
+     "quarter",
+     "year",
+     "daily",
+     "group",
+     "contrasted",
+     "levelless",
+     "rated",
+     "four_codes",
+     "code_in_use",
+     "dated",
+     "every_value_labelled",
+     "by_",
+     "a_name",
+     "A_NAME_2",
+     "v1st",
+     "a_name_of_seventy_bytes_éééééééééééééééééééé",
+     "v1"
+    ],
+    "rows": 8,
+    "variables": {
+     "whole": {
+      "class": "numeric",
+      "text": false,
+      "format": "F17.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "-99",
+       "-100",
+       "151",
+       "152",
+       "0",
+       "9007199254740992",
+       "-9007199254740992",
+       null
+      ]
+     },
+     "beyond": {
+      "class": "numeric",
+      "text": false,
+      "format": "F20.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "9007199254740992",
+       "9.2233720368547758e+18",
+       "-9.2233720368547758e+18",
+       "1",
+       null,
+       "-9007199254740992",
+       "0",
+       "2"
+      ]
+     },
+     "real": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       "4.9406564584124654e-324",
+       "-0",
+       null
+      ]
+     },
+     "whole_real": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       null,
+       "-3",
+       "0",
+       "7",
+       "100",
+       "151"
+      ]
+     },
+     "text_8": {
+      "class": "character",
+      "text": true,
+      "format": "A8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "",
+       "a",
+       "eight888",
+       "é",
+       "",
+       "  lead",
+       "trail",
+       "x"
+      ]
+     },
+     "text_9": {
+      "class": "character",
+      "text": true,
+      "format": "A9",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "nine99999",
+       "",
+       "a",
+       "eight888",
+       "ééééx",
+       "two\nlines",
+       "tab<09>here",
+       "€"
+      ]
+     },
+     "text_255": {
+      "class": "character",
+      "text": true,
+      "format": "A255",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé",
+       "",
+       "a",
+       "",
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé",
+       "b",
+       "c",
+       "d"
+      ]
+     },
+     "text_256": {
+      "class": "character",
+      "text": true,
+      "format": "A256",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyé",
+       "",
+       "a",
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé",
+       "b",
+       "c",
+       "d",
+       "e"
+      ]
+     },
+     "text_600": {
+      "class": "character",
+      "text": true,
+      "format": "A600",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaébbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbéccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "",
+       "a",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyé",
+       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaébbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbé",
+       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé",
+       "d",
+       "e"
+      ]
+     },
+     "day": {
+      "class": "Date",
+      "text": false,
+      "format": "DATE11",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "-141428",
+       "-141429",
+       "0",
+       "20819",
+       "2932896",
+       null,
+       "-1",
+       "1"
+      ]
+     },
+     "moment": {
+      "class": "POSIXct",
+      "text": false,
+      "format": "DATETIME24.3",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "1798806896.7889996",
+       "-12219379200",
+       "-0.00099945068359375",
+       null,
+       "253402300799.99899",
+       "0.00099945068359375",
+       "0.99900054931640625"
+      ]
+     },
+     "second": {
+      "class": "POSIXct",
+      "text": false,
+      "format": "DATETIME20",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "1798806896",
+       "-1",
+       null,
+       "1",
+       "60",
+       "3600",
+       "86400"
+      ]
+     },
+     "micro": {
+      "class": "POSIXct",
+      "text": false,
+      "format": "DATETIME27.6",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1798806896.7891235",
+       "1.9073486328125e-06",
+       "-1.9073486328125e-06",
+       null,
+       "0",
+       "1798806896.7889996",
+       "0.12345504760742188",
+       "253402300800"
+      ]
+     },
+     "span": {
+      "class": "hms",
+      "text": false,
+      "format": "TIME13.3",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       "-1.5",
+       "360000",
+       null,
+       "0.001",
+       "86399.998999999996",
+       "-86400"
+      ]
+     },
+     "month": {
+      "class": "numeric",
+      "text": false,
+      "format": "MOYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "12219379200",
+       "12216700800",
+       "14018140800",
+       null,
+       "1555200",
+       "12248236800",
+       "12250915200",
+       "265619001600"
+      ]
+     },
+     "quarter": {
+      "class": "numeric",
+      "text": false,
+      "format": "QYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "12219379200",
+       "12211430400",
+       "14018140800",
+       null,
+       "6825600",
+       "12242966400",
+       "12250915200",
+       "265613731200"
+      ]
+     },
+     "year": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1970",
+       "1969",
+       "2027",
+       null,
+       "1582",
+       "1971",
+       "9999",
+       "2000"
+      ]
+     },
+     "daily": {
+      "class": "Date",
+      "text": false,
+      "format": "DATE11",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "-1",
+       "20819",
+       null,
+       "-141428",
+       "1",
+       "2932896",
+       "59"
+      ]
+     },
+     "group": {
+      "class": "haven_labelled",
+      "text": false,
+      "format": "F8.0",
+      "label": "Region, with \"quotes\" and é",
+      "labels": [
+       {
+        "code": "1",
+        "label": "north"
+       },
+       {
+        "code": "2",
+        "label": "south"
+       },
+       {
+        "code": "3",
+        "label": "nowhere"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "1",
+       "2",
+       null,
+       "1",
+       "2",
+       "1"
+      ]
+     },
+     "contrasted": {
+      "class": "haven_labelled",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "a"
+       },
+       {
+        "code": "2",
+        "label": "b"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       null,
+       "1",
+       "2",
+       "1",
+       "2",
+       "1"
+      ]
+     },
+     "levelless": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     "rated": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "F8.0",
+      "label": "A label of 256 bytes, of which SPSS holds 255: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "labels": [
+       {
+        "code": "-9",
+        "label": "refused"
+       },
+       {
+        "code": "1",
+        "label": "low"
+       },
+       {
+        "code": "2",
+        "label": "mid"
+       },
+       {
+        "code": "3",
+        "label": "high"
+       }
+      ],
+      "missing_values": [
+       "99"
+      ],
+      "missing_range": [
+       "-9",
+       "-7"
+      ],
+      "values": [
+       "1",
+       "2",
+       "3",
+       null,
+       "1",
+       "2",
+       "3",
+       "1"
+      ]
+     },
+     "four_codes": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "code_in_use": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "dated": {
+      "class": "Date",
+      "text": false,
+      "format": "DATE11",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "every_value_labelled": {
+      "class": "haven_labelled",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "one"
+       },
+       {
+        "code": "2",
+        "label": "two"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "1",
+       "2",
+       "1",
+       "2",
+       "1",
+       "2"
+      ]
+     },
+     "by_": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "a_name": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "A_NAME_2": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "v1st": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "a_name_of_seventy_bytes_éééééééééééééééééééé": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "v1": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "names": [
+     "whole",
+     "beyond",
+     "real",
+     "whole_real",
+     "text_8",
+     "text_9",
+     "text_255",
+     "text_256",
+     "V3",
+     "text_600",
+     "V4",
+     "V5",
+     "day",
+     "moment",
+     "second",
+     "micro",
+     "span",
+     "month",
+     "quarter",
+     "year",
+     "daily",
+     "group",
+     "contrasted",
+     "levelless",
+     "rated",
+     "four_codes",
+     "code_in_use",
+     "dated",
+     "every_value_labelled",
+     "by_",
+     "a_name",
+     "A_NAME_2",
+     "v1st",
+     "a_name_of_seventy_bytes_éééééééééééééééééééé",
+     "v1"
+    ],
+    "rows": 8,
+    "variables": {
+     "whole": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "-99",
+       "-100",
+       "151",
+       "152",
+       "0",
+       "9007199254740992",
+       "-9007199254740992",
+       null
+      ]
+     },
+     "beyond": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "9007199254740992",
+       "9.2233720368547758e+18",
+       "-9.2233720368547758e+18",
+       "1",
+       null,
+       "-9007199254740992",
+       "0",
+       "2"
+      ]
+     },
+     "real": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1.7976931348623157e+308",
+       null,
+       "-1.7976931348623155e+308",
+       null,
+       null,
+       "4.9406564584124654e-324",
+       "-0",
+       null
+      ]
+     },
+     "whole_real": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       null,
+       "-3",
+       "0",
+       "7",
+       "100",
+       "151"
+      ]
+     },
+     "text_8": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "",
+       "a",
+       "eight888",
+       "é",
+       "",
+       "  lead",
+       "trail",
+       "x"
+      ]
+     },
+     "text_9": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "nine99999",
+       "",
+       "a",
+       "eight888",
+       "ééééx",
+       "two\nlines",
+       "tab<09>here",
+       "€"
+      ]
+     },
+     "text_255": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé",
+       "",
+       "a",
+       "",
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé",
+       "b",
+       "c",
+       "d"
+      ]
+     },
+     "day": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0",
+       "-86400",
+       "12219379200",
+       "14018140800",
+       "265621593600",
+       null,
+       "12219292800",
+       "12219465600"
+      ]
+     },
+     "moment": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "12219379200",
+       "14018186096.789",
+       "0",
+       "12219379199.999001",
+       null,
+       "265621679999.99899",
+       "12219379200.000999",
+       "12219379200.999001"
+      ]
+     },
+     "second": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "12219379200",
+       "14018186096",
+       "12219379199",
+       null,
+       "12219379201",
+       "12219379260",
+       "12219382800",
+       "12219465600"
+      ]
+     },
+     "micro": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "14018186096.789124",
+       "12219379200.000002",
+       "12219379199.999998",
+       null,
+       "12219379200",
+       "14018186096.789",
+       "12219379200.123455",
+       "265621680000"
+      ]
+     },
+     "span": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0",
+       "3600",
+       "-1.5",
+       "360000",
+       null,
+       "0.001",
+       "86399.998999999996",
+       "-86400"
+      ]
+     },
+     "month": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "12219379200",
+       "12216700800",
+       "14018140800",
+       null,
+       "1555200",
+       "12248236800",
+       "12250915200",
+       "265619001600"
+      ]
+     },
+     "quarter": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "12219379200",
+       "12211430400",
+       "14018140800",
+       null,
+       "6825600",
+       "12242966400",
+       "12250915200",
+       "265613731200"
+      ]
+     },
+     "year": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1970",
+       "1969",
+       "2027",
+       null,
+       "1582",
+       "1971",
+       "9999",
+       "2000"
+      ]
+     },
+     "daily": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "12219379200",
+       "12219292800",
+       "14018140800",
+       null,
+       "0",
+       "12219465600",
+       "265621593600",
+       "12224476800"
+      ]
+     },
+     "group": {
+      "label": "Region, with \"quotes\" and é",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "1",
+       "2",
+       null,
+       "1",
+       "2",
+       "1"
+      ]
+     },
+     "contrasted": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       null,
+       "1",
+       "2",
+       "1",
+       "2",
+       "1"
+      ]
+     },
+     "levelless": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     "rated": {
+      "label": "A label of 256 bytes, of which SPSS holds 255: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "missing_type": "range+1",
+      "missing_values": [
+       "-9",
+       "-7",
+       "99"
+      ],
+      "values": [
+       "1",
+       "2",
+       "3",
+       null,
+       "1",
+       "2",
+       "3",
+       "1"
+      ]
+     },
+     "four_codes": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "code_in_use": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "dated": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "12219465600",
+       "12219552000",
+       "12219638400",
+       "12219724800",
+       "12219811200",
+       "12219897600",
+       "12219984000",
+       "12220070400"
+      ]
+     },
+     "every_value_labelled": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "1",
+       "2",
+       "1",
+       "2",
+       "1",
+       "2"
+      ]
+     },
+     "by_": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "a_name": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "A_NAME_2": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "v1st": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "a_name_of_seventy_bytes_éééééééééééééééééééé": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "v1": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     }
+    }
+   }
+  },
+  "edges.zsav": {
+   "haven": {
+    "names": [
+     "whole",
+     "beyond",
+     "real",
+     "whole_real",
+     "text_8",
+     "text_9",
+     "text_255",
+     "text_256",
+     "text_600",
+     "day",
+     "moment",
+     "second",
+     "micro",
+     "span",
+     "month",
+     "quarter",
+     "year",
+     "daily",
+     "group",
+     "contrasted",
+     "levelless",
+     "rated",
+     "four_codes",
+     "code_in_use",
+     "dated",
+     "every_value_labelled",
+     "by_",
+     "a_name",
+     "A_NAME_2",
+     "v1st",
+     "a_name_of_seventy_bytes_éééééééééééééééééééé",
+     "v1"
+    ],
+    "rows": 8,
+    "variables": {
+     "whole": {
+      "class": "numeric",
+      "text": false,
+      "format": "F17.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "-99",
+       "-100",
+       "151",
+       "152",
+       "0",
+       "9007199254740992",
+       "-9007199254740992",
+       null
+      ]
+     },
+     "beyond": {
+      "class": "numeric",
+      "text": false,
+      "format": "F20.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "9007199254740992",
+       "9.2233720368547758e+18",
+       "-9.2233720368547758e+18",
+       "1",
+       null,
+       "-9007199254740992",
+       "0",
+       "2"
+      ]
+     },
+     "real": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       "4.9406564584124654e-324",
+       "-0",
+       null
+      ]
+     },
+     "whole_real": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       null,
+       "-3",
+       "0",
+       "7",
+       "100",
+       "151"
+      ]
+     },
+     "text_8": {
+      "class": "character",
+      "text": true,
+      "format": "A8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "",
+       "a",
+       "eight888",
+       "é",
+       "",
+       "  lead",
+       "trail",
+       "x"
+      ]
+     },
+     "text_9": {
+      "class": "character",
+      "text": true,
+      "format": "A9",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "nine99999",
+       "",
+       "a",
+       "eight888",
+       "ééééx",
+       "two\nlines",
+       "tab<09>here",
+       "€"
+      ]
+     },
+     "text_255": {
+      "class": "character",
+      "text": true,
+      "format": "A255",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé",
+       "",
+       "a",
+       "",
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé",
+       "b",
+       "c",
+       "d"
+      ]
+     },
+     "text_256": {
+      "class": "character",
+      "text": true,
+      "format": "A256",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyé",
+       "",
+       "a",
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé",
+       "b",
+       "c",
+       "d",
+       "e"
+      ]
+     },
+     "text_600": {
+      "class": "character",
+      "text": true,
+      "format": "A600",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaébbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbéccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "",
+       "a",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyé",
+       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaébbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbé",
+       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaé",
+       "d",
+       "e"
+      ]
+     },
+     "day": {
+      "class": "Date",
+      "text": false,
+      "format": "DATE11",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "-141428",
+       "-141429",
+       "0",
+       "20819",
+       "2932896",
+       null,
+       "-1",
+       "1"
+      ]
+     },
+     "moment": {
+      "class": "POSIXct",
+      "text": false,
+      "format": "DATETIME24.3",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "1798806896.7889996",
+       "-12219379200",
+       "-0.00099945068359375",
+       null,
+       "253402300799.99899",
+       "0.00099945068359375",
+       "0.99900054931640625"
+      ]
+     },
+     "second": {
+      "class": "POSIXct",
+      "text": false,
+      "format": "DATETIME20",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "1798806896",
+       "-1",
+       null,
+       "1",
+       "60",
+       "3600",
+       "86400"
+      ]
+     },
+     "micro": {
+      "class": "POSIXct",
+      "text": false,
+      "format": "DATETIME27.6",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1798806896.7891235",
+       "1.9073486328125e-06",
+       "-1.9073486328125e-06",
+       null,
+       "0",
+       "1798806896.7889996",
+       "0.12345504760742188",
+       "253402300800"
+      ]
+     },
+     "span": {
+      "class": "hms",
+      "text": false,
+      "format": "TIME13.3",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "3600",
+       "-1.5",
+       "360000",
+       null,
+       "0.001",
+       "86399.998999999996",
+       "-86400"
+      ]
+     },
+     "month": {
+      "class": "numeric",
+      "text": false,
+      "format": "MOYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "12219379200",
+       "12216700800",
+       "14018140800",
+       null,
+       "1555200",
+       "12248236800",
+       "12250915200",
+       "265619001600"
+      ]
+     },
+     "quarter": {
+      "class": "numeric",
+      "text": false,
+      "format": "QYR8",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "12219379200",
+       "12211430400",
+       "14018140800",
+       null,
+       "6825600",
+       "12242966400",
+       "12250915200",
+       "265613731200"
+      ]
+     },
+     "year": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1970",
+       "1969",
+       "2027",
+       null,
+       "1582",
+       "1971",
+       "9999",
+       "2000"
+      ]
+     },
+     "daily": {
+      "class": "Date",
+      "text": false,
+      "format": "DATE11",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "-1",
+       "20819",
+       null,
+       "-141428",
+       "1",
+       "2932896",
+       "59"
+      ]
+     },
+     "group": {
+      "class": "haven_labelled",
+      "text": false,
+      "format": "F8.0",
+      "label": "Region, with \"quotes\" and é",
+      "labels": [
+       {
+        "code": "1",
+        "label": "north"
+       },
+       {
+        "code": "2",
+        "label": "south"
+       },
+       {
+        "code": "3",
+        "label": "nowhere"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "1",
+       "2",
+       null,
+       "1",
+       "2",
+       "1"
+      ]
+     },
+     "contrasted": {
+      "class": "haven_labelled",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "a"
+       },
+       {
+        "code": "2",
+        "label": "b"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       null,
+       "1",
+       "2",
+       "1",
+       "2",
+       "1"
+      ]
+     },
+     "levelless": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     "rated": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "F8.0",
+      "label": "A label of 256 bytes, of which SPSS holds 255: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "labels": [
+       {
+        "code": "-9",
+        "label": "refused"
+       },
+       {
+        "code": "1",
+        "label": "low"
+       },
+       {
+        "code": "2",
+        "label": "mid"
+       },
+       {
+        "code": "3",
+        "label": "high"
+       }
+      ],
+      "missing_values": [
+       "99"
+      ],
+      "missing_range": [
+       "-9",
+       "-7"
+      ],
+      "values": [
+       "1",
+       "2",
+       "3",
+       null,
+       "1",
+       "2",
+       "3",
+       "1"
+      ]
+     },
+     "four_codes": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "code_in_use": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "dated": {
+      "class": "Date",
+      "text": false,
+      "format": "DATE11",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "every_value_labelled": {
+      "class": "haven_labelled",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "one"
+       },
+       {
+        "code": "2",
+        "label": "two"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "1",
+       "2",
+       "1",
+       "2",
+       "1",
+       "2"
+      ]
+     },
+     "by_": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "a_name": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "A_NAME_2": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "v1st": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "a_name_of_seventy_bytes_éééééééééééééééééééé": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "v1": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     }
+    }
+   }
+  },
+  "survey.sav": {
+   "haven": {
+    "names": [
+     "income",
+     "score",
+     "three",
+     "upward",
+     "agree",
+     "sex",
+     "town",
+     "code",
+     "day"
+    ],
+    "rows": 6,
+    "variables": {
+     "income": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "COMMA9",
+      "label": "Income of the household",
+      "labels": [
+       {
+        "code": "-1",
+        "label": "Refused"
+       },
+       {
+        "code": "998",
+        "label": "No answer"
+       },
+       {
+        "code": "999",
+        "label": "Not asked"
+       }
+      ],
+      "missing_values": [
+       "-1"
+      ],
+      "missing_range": [
+       "998",
+       "999"
+      ],
+      "values": [
+       "100",
+       "200",
+       null,
+       "400",
+       null,
+       null
+      ]
+     },
+     "score": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "F6.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "99.5"
+      ],
+      "missing_range": [
+       "-Inf",
+       "-1"
+      ],
+      "values": [
+       "1.25",
+       "2.5",
+       "3",
+       null,
+       "0",
+       "9.75"
+      ]
+     },
+     "three": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "F1.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "7",
+       "8",
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "upward": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "F2.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [
+       "90",
+       "Inf"
+      ],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "agree": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "F1.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "No"
+       },
+       {
+        "code": "2",
+        "label": "Yes"
+       },
+       {
+        "code": "5",
+        "label": "Unsure"
+       },
+       {
+        "code": "9",
+        "label": "Refused"
+       }
+      ],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "5",
+       null,
+       "2",
+       "1"
+      ]
+     },
+     "sex": {
+      "class": "haven_labelled_spss",
+      "text": true,
+      "format": "A1",
+      "label": "",
+      "labels": [
+       {
+        "code": "f",
+        "label": "female"
+       },
+       {
+        "code": "m",
+        "label": "male"
+       },
+       {
+        "code": "x",
+        "label": "not said"
+       }
+      ],
+      "missing_values": [
+       "x"
+      ],
+      "missing_range": [],
+      "values": [
+       "f",
+       "m",
+       "m",
+       "f",
+       "f",
+       "m"
+      ]
+     },
+     "town": {
+      "class": "haven_labelled_spss",
+      "text": true,
+      "format": "A30",
+      "label": "",
+      "labels": [
+       {
+        "code": "LON",
+        "label": "London"
+       },
+       {
+        "code": "PAR",
+        "label": "Paris"
+       },
+       {
+        "code": "none",
+        "label": "No town"
+       }
+      ],
+      "missing_values": [
+       "none"
+      ],
+      "missing_range": [],
+      "values": [
+       "LON",
+       "PAR",
+       "Rome, as the form has it",
+       "",
+       "LON",
+       "PAR"
+      ]
+     },
+     "code": {
+      "class": "haven_labelled_spss",
+      "text": true,
+      "format": "A3",
+      "label": "",
+      "labels": [
+       {
+        "code": "a",
+        "label": "first"
+       },
+       {
+        "code": "b",
+        "label": "second"
+       }
+      ],
+      "missing_values": [
+       "-",
+       "?",
+       "n/a"
+      ],
+      "missing_range": [],
+      "values": [
+       "a",
+       "b",
+       "c",
+       "a",
+       "b",
+       "zz"
+      ]
+     },
+     "day": {
+      "class": "Date",
+      "text": false,
+      "format": "EDATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "20819",
+       null,
+       "0",
+       "1",
+       "2",
+       "3"
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "names": [
+     "income",
+     "score",
+     "three",
+     "upward",
+     "agree",
+     "sex",
+     "town",
+     "code",
+     "day"
+    ],
+    "rows": 6,
+    "variables": {
+     "income": {
+      "label": "Income of the household",
+      "missing_type": "range+1",
+      "missing_values": [
+       "998",
+       "999",
+       "-1"
+      ],
+      "values": [
+       "100",
+       "200",
+       null,
+       "400",
+       null,
+       null
+      ]
+     },
+     "score": {
+      "label": "",
+      "missing_type": "low+1",
+      "missing_values": [
+       "-1",
+       "99.5"
+      ],
+      "values": [
+       "1.25",
+       "2.5",
+       "3",
+       null,
+       "0",
+       "9.75"
+      ]
+     },
+     "three": {
+      "label": "",
+      "missing_type": "three",
+      "missing_values": [
+       "7",
+       "8",
+       "9"
+      ],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "upward": {
+      "label": "",
+      "missing_type": "high",
+      "missing_values": [
+       "90"
+      ],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "agree": {
+      "label": "",
+      "missing_type": "one",
+      "missing_values": [
+       "9"
+      ],
+      "values": [
+       "1",
+       "2",
+       "5",
+       null,
+       "2",
+       "1"
+      ]
+     },
+     "sex": {
+      "label": "",
+      "missing_type": "one",
+      "missing_values": [
+       "x"
+      ],
+      "values": [
+       "f",
+       "m",
+       "m",
+       "f",
+       "f",
+       "m"
+      ]
+     },
+     "town": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "LON",
+       "PAR",
+       "Rome, as the form has it",
+       "",
+       "LON",
+       "PAR"
+      ]
+     },
+     "code": {
+      "label": "",
+      "missing_type": "three",
+      "missing_values": [
+       "-",
+       "?",
+       "n/a"
+      ],
+      "values": [
+       "a",
+       "b",
+       "c",
+       "a",
+       "b",
+       "zz"
+      ]
+     },
+     "day": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "14018140800",
+       null,
+       "12219379200",
+       "12219465600",
+       "12219552000",
+       "12219638400"
+      ]
+     }
+    }
+   }
+  },
+  "survey.zsav": {
+   "haven": {
+    "names": [
+     "income",
+     "score",
+     "three",
+     "upward",
+     "agree",
+     "sex",
+     "town",
+     "code",
+     "day"
+    ],
+    "rows": 6,
+    "variables": {
+     "income": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "COMMA9",
+      "label": "Income of the household",
+      "labels": [
+       {
+        "code": "-1",
+        "label": "Refused"
+       },
+       {
+        "code": "998",
+        "label": "No answer"
+       },
+       {
+        "code": "999",
+        "label": "Not asked"
+       }
+      ],
+      "missing_values": [
+       "-1"
+      ],
+      "missing_range": [
+       "998",
+       "999"
+      ],
+      "values": [
+       "100",
+       "200",
+       null,
+       "400",
+       null,
+       null
+      ]
+     },
+     "score": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "F6.2",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "99.5"
+      ],
+      "missing_range": [
+       "-Inf",
+       "-1"
+      ],
+      "values": [
+       "1.25",
+       "2.5",
+       "3",
+       null,
+       "0",
+       "9.75"
+      ]
+     },
+     "three": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "F1.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [
+       "7",
+       "8",
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "upward": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "F2.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [
+       "90",
+       "Inf"
+      ],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "agree": {
+      "class": "haven_labelled_spss",
+      "text": false,
+      "format": "F1.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "No"
+       },
+       {
+        "code": "2",
+        "label": "Yes"
+       },
+       {
+        "code": "5",
+        "label": "Unsure"
+       },
+       {
+        "code": "9",
+        "label": "Refused"
+       }
+      ],
+      "missing_values": [
+       "9"
+      ],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "5",
+       null,
+       "2",
+       "1"
+      ]
+     },
+     "sex": {
+      "class": "haven_labelled_spss",
+      "text": true,
+      "format": "A1",
+      "label": "",
+      "labels": [
+       {
+        "code": "f",
+        "label": "female"
+       },
+       {
+        "code": "m",
+        "label": "male"
+       },
+       {
+        "code": "x",
+        "label": "not said"
+       }
+      ],
+      "missing_values": [
+       "x"
+      ],
+      "missing_range": [],
+      "values": [
+       "f",
+       "m",
+       "m",
+       "f",
+       "f",
+       "m"
+      ]
+     },
+     "town": {
+      "class": "haven_labelled_spss",
+      "text": true,
+      "format": "A30",
+      "label": "",
+      "labels": [
+       {
+        "code": "LON",
+        "label": "London"
+       },
+       {
+        "code": "PAR",
+        "label": "Paris"
+       },
+       {
+        "code": "none",
+        "label": "No town"
+       }
+      ],
+      "missing_values": [
+       "none"
+      ],
+      "missing_range": [],
+      "values": [
+       "LON",
+       "PAR",
+       "Rome, as the form has it",
+       "",
+       "LON",
+       "PAR"
+      ]
+     },
+     "code": {
+      "class": "haven_labelled_spss",
+      "text": true,
+      "format": "A3",
+      "label": "",
+      "labels": [
+       {
+        "code": "a",
+        "label": "first"
+       },
+       {
+        "code": "b",
+        "label": "second"
+       }
+      ],
+      "missing_values": [
+       "-",
+       "?",
+       "n/a"
+      ],
+      "missing_range": [],
+      "values": [
+       "a",
+       "b",
+       "c",
+       "a",
+       "b",
+       "zz"
+      ]
+     },
+     "day": {
+      "class": "Date",
+      "text": false,
+      "format": "EDATE10",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "20819",
+       null,
+       "0",
+       "1",
+       "2",
+       "3"
+      ]
+     }
+    }
+   }
+  },
+  "described.sav": {
+   "haven": {
+    "names": [
+     "id",
+     "x",
+     "flag",
+     "note",
+     "day",
+     "at",
+     "level",
+     "span"
+    ],
+    "rows": 8,
+    "variables": {
+     "id": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "Respondent",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "x": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.2",
+      "label": "Hourly wage, with \"quotes\" and é",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1.5",
+       "-0",
+       "0.10000000000000001",
+       null,
+       "123456789.12345679",
+       null,
+       "1.0000000000000001e+300",
+       "120"
+      ]
+     },
+     "flag": {
+      "class": "haven_labelled",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "0",
+        "label": "no"
+       },
+       {
+        "code": "1",
+        "label": "yes"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "0",
+       null,
+       "1",
+       "0",
+       "1",
+       null,
+       "0"
+      ]
+     },
+     "note": {
+      "class": "character",
+      "text": true,
+      "format": "A13",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "plain",
+       "with, comma",
+       "with \"quotes\"",
+       "two\nlines",
+       "",
+       "",
+       " padded",
+       "naïve café"
+      ]
+     },
+     "day": {
+      "class": "Date",
+      "text": false,
+      "format": "DATE11",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "19723",
+       null,
+       "-25567",
+       "2932896",
+       "1",
+       "-1",
+       "18000"
+      ]
+     },
+     "at": {
+      "class": "POSIXct",
+      "text": false,
+      "format": "DATETIME27.6",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       "1704067200",
+       null,
+       "1704067200.123455",
+       "-1",
+       "86400",
+       "1.9073486328125e-06",
+       "0.99999809265136719"
+      ]
+     },
+     "level": {
+      "class": "haven_labelled",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [
+       {
+        "code": "1",
+        "label": "low"
+       },
+       {
+        "code": "2",
+        "label": "mid"
+       },
+       {
+        "code": "3",
+        "label": "high"
+       }
+      ],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "1",
+       "3",
+       "2",
+       null,
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "span": {
+      "class": "hms",
+      "text": false,
+      "format": "TIME12.3",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": [
+       "0",
+       null,
+       "7203",
+       "10804.5",
+       "14406",
+       null,
+       "21609",
+       "25210.5"
+      ]
+     }
+    }
+   },
+   "foreign": {
+    "names": [
+     "id",
+     "x",
+     "flag",
+     "note",
+     "day",
+     "at",
+     "level",
+     "span"
+    ],
+    "rows": 8,
+    "variables": {
+     "id": {
+      "label": "Respondent",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ]
+     },
+     "x": {
+      "label": "Hourly wage, with \"quotes\" and é",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1.5",
+       "-0",
+       "0.10000000000000001",
+       null,
+       "123456789.12345679",
+       null,
+       "1.0000000000000001e+300",
+       "120"
+      ]
+     },
+     "flag": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "0",
+       null,
+       "1",
+       "0",
+       "1",
+       null,
+       "0"
+      ]
+     },
+     "note": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "plain",
+       "with, comma",
+       "with \"quotes\"",
+       "two\nlines",
+       "",
+       "",
+       " padded",
+       "naïve café"
+      ]
+     },
+     "day": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "12219379200",
+       "13923446400",
+       null,
+       "10010390400",
+       "265621593600",
+       "12219465600",
+       "12219292800",
+       "13774579200"
+      ]
+     },
+     "at": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "12219379200",
+       "13923446400",
+       null,
+       "13923446400.123455",
+       "12219379199",
+       "12219465600",
+       "12219379200.000002",
+       "12219379200.999998"
+      ]
+     },
+     "level": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "1",
+       "3",
+       "2",
+       null,
+       "3",
+       "1",
+       "2",
+       "3"
+      ]
+     },
+     "span": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": [
+       "0",
+       null,
+       "7203",
+       "10804.5",
+       "14406",
+       null,
+       "21609",
+       "25210.5"
+      ]
+     }
+    }
+   }
+  },
+  "empty.sav": {
+   "haven": {
+    "names": [
+     "id",
+     "name"
+    ],
+    "rows": 0,
+    "variables": {
+     "id": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": []
+     },
+     "name": {
+      "class": "character",
+      "text": true,
+      "format": "A1",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": []
+     }
+    }
+   },
+   "foreign": {
+    "names": [
+     "id",
+     "name"
+    ],
+    "rows": 0,
+    "variables": {
+     "id": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": []
+     },
+     "name": {
+      "label": "",
+      "missing_type": "none",
+      "missing_values": [],
+      "values": []
+     }
+    }
+   }
+  },
+  "empty.zsav": {
+   "haven": {
+    "names": [
+     "id",
+     "name"
+    ],
+    "rows": 0,
+    "variables": {
+     "id": {
+      "class": "numeric",
+      "text": false,
+      "format": "F8.0",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": []
+     },
+     "name": {
+      "class": "character",
+      "text": true,
+      "format": "A1",
+      "label": "",
+      "labels": [],
+      "missing_values": [],
+      "missing_range": [],
+      "values": []
+     }
+    }
+   }
+  }
+ }
+}

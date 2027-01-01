@@ -256,6 +256,47 @@ pub(crate) fn unpadded(bytes: &[u8]) -> &[u8] {
 
 // ----- the dictionary as the file holds it -----
 
+/// The kinds of format and the names SPSS gives them.
+const FORMATS: [(u8, &str); 37] = [
+    (1, "A"),
+    (2, "AHEX"),
+    (3, "COMMA"),
+    (4, "DOLLAR"),
+    (5, "F"),
+    (6, "IB"),
+    (7, "PIBHEX"),
+    (8, "P"),
+    (9, "PIB"),
+    (10, "PK"),
+    (11, "RB"),
+    (12, "RBHEX"),
+    (15, "Z"),
+    (16, "N"),
+    (17, "E"),
+    (20, "DATE"),
+    (21, "TIME"),
+    (22, "DATETIME"),
+    (23, "ADATE"),
+    (24, "JDATE"),
+    (25, "DTIME"),
+    (26, "WKDAY"),
+    (27, "MONTH"),
+    (28, "MOYR"),
+    (29, "QYR"),
+    (30, "WKYR"),
+    (31, "PCT"),
+    (32, "DOT"),
+    (33, "CCA"),
+    (34, "CCB"),
+    (35, "CCC"),
+    (36, "CCD"),
+    (37, "CCE"),
+    (38, "EDATE"),
+    (39, "SDATE"),
+    (40, "MTIME"),
+    (41, "YMDHMS"),
+];
+
 /// A print format: what it shows, in how many places, with how many decimals.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Format {
@@ -275,45 +316,22 @@ impl Format {
 
     /// The name SPSS gives the kind.
     fn name(self) -> Option<&'static str> {
-        Some(match self.kind {
-            1 => "A",
-            2 => "AHEX",
-            3 => "COMMA",
-            4 => "DOLLAR",
-            5 => "F",
-            6 => "IB",
-            7 => "PIBHEX",
-            8 => "P",
-            9 => "PIB",
-            10 => "PK",
-            11 => "RB",
-            12 => "RBHEX",
-            15 => "Z",
-            16 => "N",
-            17 => "E",
-            20 => "DATE",
-            21 => "TIME",
-            22 => "DATETIME",
-            23 => "ADATE",
-            24 => "JDATE",
-            25 => "DTIME",
-            26 => "WKDAY",
-            27 => "MONTH",
-            28 => "MOYR",
-            29 => "QYR",
-            30 => "WKYR",
-            31 => "PCT",
-            32 => "DOT",
-            33 => "CCA",
-            34 => "CCB",
-            35 => "CCC",
-            36 => "CCD",
-            37 => "CCE",
-            38 => "EDATE",
-            39 => "SDATE",
-            40 => "MTIME",
-            41 => "YMDHMS",
-            _ => return None,
+        FORMATS
+            .iter()
+            .find(|(kind, _)| *kind == self.kind)
+            .map(|(_, name)| *name)
+    }
+
+    /// The format a text names, as [`Format::text`] writes one.
+    pub(crate) fn parse(text: &str) -> Option<Format> {
+        let digits = text.find(|c: char| c.is_ascii_digit())?;
+        let (name, size) = text.split_at(digits);
+        let (kind, _) = FORMATS.iter().find(|(_, known)| *known == name)?;
+        let (width, decimals) = size.split_once('.').unwrap_or((size, "0"));
+        Some(Format {
+            kind: *kind,
+            width: width.parse().ok()?,
+            decimals: decimals.parse().ok()?,
         })
     }
 
@@ -330,7 +348,7 @@ impl Format {
 
 /// What a number counts, by its print format.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Counts {
+pub(crate) enum Counts {
     /// A number and nothing more.
     Plain,
     /// Seconds from 14 October 1582, shown as a day.
@@ -345,7 +363,7 @@ enum Counts {
     Period(Frequency),
 }
 
-fn counts(format: Format) -> Counts {
+pub(crate) fn counts(format: Format) -> Counts {
     match format.kind {
         20 | 23 | 24 | 38 | 39 => Counts::Day,
         30 => Counts::Week,
@@ -1437,6 +1455,31 @@ fn day_of(seconds: f64) -> Option<(i32, f64)> {
     Some((day as i32, seconds - days * DAY))
 }
 
+/// The microseconds of so many seconds, `None` beyond what a count of microseconds holds.
+/// The seconds are taken as the shortest decimal number that gives their double, rounded to
+/// the microsecond. A moment of today has a double for each two microseconds or so, and
+/// 0.123 of a second is written as the double nearest to it, which may lie nearer to the
+/// microsecond after: read by its shortest decimal number, it is 0.123 again.
+pub(crate) fn micros_of(seconds: f64) -> Option<i128> {
+    if !seconds.is_finite() || seconds.abs() >= 9.2e12 {
+        return None;
+    }
+    if seconds.fract() == 0.0 {
+        return Some(seconds as i128 * 1_000_000);
+    }
+    let text = format!("{}", seconds.abs());
+    let (whole, part) = text.split_once('.')?;
+    let mut micros = whole.parse::<i128>().ok()?;
+    let mut digits = part.bytes().map(|digit| i128::from(digit - b'0'));
+    for _ in 0..6 {
+        micros = micros * 10 + digits.next().unwrap_or(0);
+    }
+    if digits.next().is_some_and(|digit| digit >= 5) {
+        micros += 1;
+    }
+    Some(if seconds < 0.0 { -micros } else { micros })
+}
+
 fn numbers_column(variable: &Variable, values: Vec<f64>, met: &mut Met) -> Column {
     let rows = values.len();
     let missing_of = |values: &[f64]| {
@@ -1488,29 +1531,23 @@ fn numbers_column(variable: &Variable, values: Vec<f64>, met: &mut Met) -> Colum
             if seconds.is_nan() {
                 return None;
             }
-            // The whole seconds are exact; the part of a second is rounded to the
-            // microsecond.
-            let whole = seconds.floor();
-            let micros = ((seconds - whole) * 1e6).round();
-            let from_1970 = whole - DAYS_TO_1970 as f64 * DAY;
-            let moment = from_1970 * 1e6 + micros;
-            if !moment.is_finite() || moment.abs() >= 9.2e18 {
+            let moment = micros_of(*seconds)
+                .map(|micros| micros - i128::from(DAYS_TO_1970) * 86_400_000_000)
+                .and_then(|micros| i64::try_from(micros).ok());
+            if moment.is_none() {
                 met.beyond += 1;
-                return None;
             }
-            Some(from_1970 as i64 * 1_000_000 + micros as i64)
+            moment
         })),
         Counts::Span => Column::durations(values.iter().map(|seconds| {
             if seconds.is_nan() {
                 return None;
             }
-            let whole = seconds.floor();
-            let micros = ((seconds - whole) * 1e6).round();
-            if !whole.is_finite() || whole.abs() >= 9.2e12 {
+            let span = micros_of(*seconds).and_then(|micros| i64::try_from(micros).ok());
+            if span.is_none() {
                 met.beyond += 1;
-                return None;
             }
-            Some(whole as i64 * 1_000_000 + micros as i64)
+            span
         })),
         Counts::Period(frequency) => {
             let counts: Vec<Option<i64>> = (0..rows)
@@ -1752,4 +1789,64 @@ pub fn schema(
         .columns()
         .map(|(name, column)| (name.to_owned(), column.ty()))
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Format, micros_of};
+
+    #[test]
+    fn seconds_are_read_as_their_shortest_decimal_number_to_the_microsecond() {
+        assert_eq!(micros_of(0.0), Some(0));
+        assert_eq!(micros_of(-0.0), Some(0));
+        assert_eq!(micros_of(12.0), Some(12_000_000));
+        assert_eq!(micros_of(-12.0), Some(-12_000_000));
+        assert_eq!(micros_of(0.5), Some(500_000));
+        assert_eq!(micros_of(-1.5), Some(-1_500_000));
+        assert_eq!(micros_of(0.000_001), Some(1));
+        // The half of a microsecond goes away from nought, and less than the half towards it.
+        assert_eq!(micros_of(0.000_001_5), Some(2));
+        assert_eq!(micros_of(0.000_001_499), Some(1));
+        assert_eq!(micros_of(-0.000_001_5), Some(-2));
+        assert_eq!(micros_of(0.000_000_5), Some(1));
+        assert_eq!(micros_of(1e-7), Some(0));
+        assert_eq!(micros_of(0.999_999_5), Some(1_000_000));
+        // The double nearest to 14,018,186,096.002 seconds lies nearer to the microsecond
+        // after, and is read as the number it was written from.
+        let written = 14_018_186_096.002_f64;
+        assert_eq!(((written - written.floor()) * 1e6).round(), 2_001.0);
+        assert_eq!(micros_of(written), Some(14_018_186_096_002_000));
+        // The largest count a span of microseconds holds, and beyond it.
+        assert_eq!(micros_of(9.1e12), Some(9_100_000_000_000_000_000));
+        assert_eq!(micros_of(9.2e12), None);
+        assert_eq!(micros_of(-9.2e12), None);
+        assert_eq!(micros_of(f64::INFINITY), None);
+        assert_eq!(micros_of(f64::NAN), None);
+    }
+
+    #[test]
+    fn a_format_is_read_from_the_text_it_is_written_as() {
+        for (text, kind, width, decimals) in [
+            ("F8.2", 5, 8, 2),
+            ("F8", 5, 8, 0),
+            ("A12", 1, 12, 0),
+            ("DATE11", 20, 11, 0),
+            ("DATETIME23.2", 22, 23, 2),
+            ("YMDHMS19", 41, 19, 0),
+            ("COMMA9", 3, 9, 0),
+        ] {
+            let format = Format {
+                kind,
+                width,
+                decimals,
+            };
+            assert_eq!(Format::parse(text), Some(format), "{text}");
+            assert_eq!(format.text().as_deref(), Some(text));
+        }
+        for text in [
+            "", "F", "8", "f8", "F8.", "F.2", "F8.2.1", "WIDE9", "A256", "F-8", "F 8", "A12 ",
+        ] {
+            assert_eq!(Format::parse(text), None, "{text:?}");
+        }
+    }
 }
