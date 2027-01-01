@@ -4,13 +4,7 @@ expression: out
 ---
 frame(x = [1]).save("output/x.sav")
 ---
-error[Z0716]: `save` writes SPSS files from release 0.12.0. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
- --> scripts/main.zeff:1:21
-  |
-1 | frame(x = [1]).save("output/x.sav")
-  |                     ^^^^^^^^^^^^^^ SPSS arrives with release 0.12.0
-  |
-  = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
+note: saved output/x.sav, 1 row × 1 variable (line 1)
 
 frame(x = [1]).save("output/x")
 ---
@@ -30,11 +24,11 @@ error[Z0716]: `.docx` is not a format `save` writes
 1 | frame(x = [1]).save("output/x.docx")
   |                     ^^^^^^^^^^^^^^^ not a format of `save`
   |
-  = help: this release writes `.csv`, `.tsv`, `.parquet`, `.arrow`, `.xlsx` and `.dta`
+  = help: `save` writes `.csv`, `.tsv`, `.parquet`, `.arrow`, `.xlsx`, `.dta`, `.sav` and `.zsav`
 
 frame(x = [1]).save("x.csv", format: "json")
 ---
-error[Z0716]: `save` does not write JSON files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel and Stata
+error[Z0716]: `save` does not write JSON files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel, Stata and SPSS
  --> scripts/main.zeff:1:38
   |
 1 | frame(x = [1]).save("x.csv", format: "json")
@@ -44,7 +38,7 @@ error[Z0716]: `save` does not write JSON files, which `import` reads. It writes 
 
 frame(x = [1]).save("output/x.ods")
 ---
-error[Z0716]: `save` does not write OpenDocument files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel and Stata
+error[Z0716]: `save` does not write OpenDocument files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel, Stata and SPSS
  --> scripts/main.zeff:1:21
   |
 1 | frame(x = [1]).save("output/x.ods")
@@ -54,7 +48,7 @@ error[Z0716]: `save` does not write OpenDocument files, which `import` reads. It
 
 frame(x = [1]).save("output/x.jsonl")
 ---
-error[Z0716]: `save` does not write JSON files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel and Stata
+error[Z0716]: `save` does not write JSON files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel, Stata and SPSS
  --> scripts/main.zeff:1:21
   |
 1 | frame(x = [1]).save("output/x.jsonl")
@@ -64,7 +58,7 @@ error[Z0716]: `save` does not write JSON files, which `import` reads. It writes 
 
 frame(x = [1]).save("output/x.txt", format: "fwf")
 ---
-error[Z0716]: `save` does not write fixed-width files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel and Stata
+error[Z0716]: `save` does not write fixed-width files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel, Stata and SPSS
  --> scripts/main.zeff:1:45
   |
 1 | frame(x = [1]).save("output/x.txt", format: "fwf")
@@ -117,13 +111,7 @@ note: saved output/x.xlsx, 1 row × 1 variable (line 1)
 
 frame(x = [1]).save("output/x.csv", format: "sav")
 ---
-error[Z0716]: `save` writes SPSS files from release 0.12.0. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata
- --> scripts/main.zeff:1:45
-  |
-1 | frame(x = [1]).save("output/x.csv", format: "sav")
-  |                                             ^^^^^ SPSS arrives with release 0.12.0
-  |
-  = help: write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label
+note: saved output/x.csv, 1 row × 1 variable (line 1)
 
 frame(x = [1]).save("output/.csv")
 ---
@@ -198,3 +186,23 @@ error[Z0110]: `save` is allowed only in a script, not inside the function `keep`
 frame(x = [1]).save("output/x.csv")
 ---
 note: saved output/x.csv, 1 row × 1 variable (line 1)
+
+frame(x = [1]).save("output/x.csv", version: 117)
+---
+error[Z0401]: `version:` does not apply to a CSV file
+ --> scripts/main.zeff:1:46
+  |
+1 | frame(x = [1]).save("output/x.csv", version: 117)
+  |                                              ^^^ an option for Stata
+  |
+  = help: leave `version:` out. It names the version of a Stata file, `.dta`, and no other format has one to choose
+
+frame(x = [1]).save("output/x.xlsx", version: 118)
+---
+error[Z0401]: `version:` does not apply to an Excel workbook
+ --> scripts/main.zeff:1:47
+  |
+1 | frame(x = [1]).save("output/x.xlsx", version: 118)
+  |                                               ^^^ an option for Stata
+  |
+  = help: leave `version:` out. It names the version of a Stata file, `.dta`, and no other format has one to choose

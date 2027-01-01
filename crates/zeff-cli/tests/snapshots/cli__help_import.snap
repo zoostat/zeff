@@ -548,7 +548,7 @@ ACCURACY
     Exact: held to its reference exactly. Compared with Python 3.14.8 and R 4.6.0 (arrow 24.0.0, foreign
     0.8.91, haven 2.5.5, jsonlite 2.0.0, openxlsx 4.2.8.1, readr 2.2.0, readxl 1.5.0) on 235 datasets in
     38,690 comparisons, every one in agreement. Held to the output stored with its tests, in 2 cases. 117
-    edge cases are stored with what the function does on each. The 22 examples of this page give the same
+    edge cases are stored with what the function does on each. The 23 examples of this page give the same
     output on every target. Not run: rio, Stata (import delimited, import excel, use; its script is
     written).
 
@@ -792,3 +792,14 @@ EXAMPLES
       2       2   laevo-hyoscyamine
     note: zeff:sleep.xpt read as SAS: 2 rows × 2 variables. The file carries labels for 2 variables. Its data are labelled "The two drugs" (line 23)
     note: the file holds 2 tables: SLEEP and DRUGS. DRUGS is read, as `table:` names it (line 23)
+
+    // An SPSS file: each variable has the label and the value labels the file gives it. The file ships with
+    // Zeff, written as `save` writes one.
+    > import("zeff:sleep.sav").describe()
+    frame: 20 rows × 3 variables
+
+      variable   type        non-missing   missing   example
+      extra      Float                20         0   0.7
+      group      Int (lab)            20         0   dextro-hyoscyamine
+      id         Int                  20         0   1
+    note: zeff:sleep.sav read as SPSS: 20 rows × 3 variables. The file carries labels for 3 variables and value labels for 1 variable (line 24)

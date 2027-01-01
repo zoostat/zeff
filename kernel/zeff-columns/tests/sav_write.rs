@@ -879,7 +879,8 @@ fn each_departure_is_said_and_is_what_is_read_back() {
                 ("early_month", 1),
                 ("early_quarter", 1),
             ]),
-            periods: own(&["year", "daily"]),
+            period_days: own(&["daily"]),
+            period_years: own(&["year"]),
             labels_cut: own(&["described"]),
             value_labels_dropped: own(&[
                 "dated",

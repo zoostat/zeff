@@ -116,7 +116,10 @@ fn what_a_script_sees_of_a_parquet_file_it_saves() {
             "codes_does_not_apply",
             "dataset(sleep).save(\"s.pq\", codes: false)\n",
         ),
-        ("a_format_still_to_come", "dataset(sleep).save(\"s.sav\")\n"),
+        (
+            "a_format_that_is_read_and_not_written",
+            "dataset(sleep).save(\"s.ods\")\n",
+        ),
         ("no_extension", "dataset(sleep).save(\"sleep\")\n"),
     ];
     insta::assert_snapshot!(shown(&cases));

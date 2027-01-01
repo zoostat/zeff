@@ -16,8 +16,8 @@
 #![cfg(not(feature = "data-apart"))]
 
 use zeff_datasets::{
-    DataError, FIXED_FILES, JSON_FILES, SAS_FILES, SHIPPED, STATA_FILES, WORKBOOKS, ZIP_FILES,
-    file, files, table,
+    DataError, FIXED_FILES, JSON_FILES, SAS_FILES, SHIPPED, SPSS_FILES, STATA_FILES, WORKBOOKS,
+    ZIP_FILES, file, files, table,
 };
 use zeff_testkit::{root, run};
 
@@ -50,6 +50,7 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
             .then_some(["sas7bdat", "sas7bcat", "xpt"])
             .into_iter()
             .flatten();
+        let spss = SPSS_FILES.contains(&shipped.name).then_some("sav");
         for extension in ["csv", "arrow"]
             .into_iter()
             .chain(workbook)
@@ -58,6 +59,7 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
             .chain(fixed)
             .chain(zip)
             .chain(sas)
+            .chain(spss)
         {
             let bytes = file(&format!("{}.{extension}", shipped.name)).expect("a shipped file");
             let line = format!(
@@ -104,6 +106,7 @@ fn the_shipped_files_match_their_checksums_and_the_scripts_output() {
             "sleep.sas7bdat",
             "sleep.sas7bcat",
             "sleep.xpt",
+            "sleep.sav",
             "staff.csv",
             "staff.arrow",
             "wages.csv",
@@ -694,7 +697,7 @@ fn the_sample_data_file_reads_back_and_is_checked_by_its_checksums() {
     );
     // A file too few, a file too many, a file twice under another name.
     assert_eq!(
-        zeff_datasets::verify(&read[..17]),
+        zeff_datasets::verify(&read[..read.len() - 1]),
         Err(DataError::Missing("wages.arrow".to_string()))
     );
     let mut more = read.clone();
@@ -712,7 +715,7 @@ fn the_sample_data_file_reads_back_and_is_checked_by_its_checksums() {
     // Damaged: cut inside a file, a line that is not a file's, a length that is no number.
     assert_eq!(
         zeff_datasets::read_data_file(&data[..data.len() - 1]),
-        Err(DataError::Cut(18))
+        Err(DataError::Cut(19))
     );
     assert_eq!(
         zeff_datasets::read_data_file(b"zeff sample data 1\nfiles a.csv 0\n"),

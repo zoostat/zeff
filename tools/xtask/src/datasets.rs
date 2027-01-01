@@ -428,6 +428,21 @@ fn build_one(
             sas.push(format!("{}  {name}", zeff_hash::labelled(&held)));
         }
     }
+    // And those it serves as an SPSS file, packed by codes, as `save` writes a `.sav`.
+    let spss = if zeff_datasets::SPSS_FILES.contains(&dataset.name) {
+        let sav = zeff_columns::sav_write::write(&table, zeff_columns::sav_write::Packing::Codes)
+            .map_err(|e| format!("{}: {e:?}", dataset.name))?;
+        let path = folder.join(format!("{}.sav", dataset.name));
+        std::fs::write(&path, &sav).map_err(|e| format!("{}: {e}", path.display()))?;
+        println!("{}: {} bytes of SPSS", dataset.name, sav.len());
+        Some(format!(
+            "{}  {}.sav",
+            zeff_hash::labelled(&sav),
+            dataset.name
+        ))
+    } else {
+        None
+    };
     Ok((
         format!("{}  {}.csv", zeff_hash::labelled(&bytes), dataset.name),
         format!("{}  {}.arrow", zeff_hash::labelled(&ipc), dataset.name),
@@ -438,6 +453,7 @@ fn build_one(
             .chain(fixed)
             .chain(zip)
             .chain(sas)
+            .chain(spss)
             .collect(),
         zeff_datasets::facts_of(dataset.name, &table, bytes.len(), ipc.len()),
     ))

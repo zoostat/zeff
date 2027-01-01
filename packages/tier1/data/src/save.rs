@@ -13,8 +13,10 @@
 //! 8.7). An Excel workbook, `.xlsx`, is one sheet with the names in its first row, and a note
 //! says what it holds otherwise than the frame (step 21; `excel.rs`). A Stata file, `.dta`, is
 //! written in the version `version:` names, 118 unless given, with its labels, and a note
-//! says what it holds otherwise than the frame (step 22; `stata.rs`). The bytes written are the
-//! same on every target: the conformance report carries them.
+//! says what it holds otherwise than the frame (step 22; `stata.rs`). An SPSS file, `.sav` or
+//! `.zsav`, is written with its labels, its missing codes and its measurement levels, and a
+//! note says what it holds otherwise than the frame (release 0.12.0, step 10b; `spss.rs`). The
+//! bytes written are the same on every target: the conformance report carries them.
 
 use std::sync::Arc;
 use zeff_columns::{Column, ColumnType, Table, Value as Cell};
@@ -126,19 +128,13 @@ enum Format {
     Parquet,
     Xlsx,
     Dta,
+    Sav,
+    Zsav,
 }
 
 /// The version of the engine, which a kept file names under the profile's key `zeff.engine`.
 /// Every crate of the workspace has the engine's version.
 const ENGINE: &str = env!("CARGO_PKG_VERSION");
-
-/// A format of a later release, with the release that brings it.
-fn later(name: &str) -> Option<(&'static str, &'static str)> {
-    match name {
-        "sav" | "spss" => Some(("SPSS", "0.12.0")),
-        _ => None,
-    }
-}
 
 /// A format `import` reads and `save` does not write (open decision #370, item 5).
 fn read_only(name: &str) -> Option<&'static str> {
@@ -146,6 +142,9 @@ fn read_only(name: &str) -> Option<&'static str> {
         "json" | "jsonl" | "ndjson" => Some("JSON"),
         "ods" | "opendocument" => Some("OpenDocument"),
         "fwf" => Some("fixed-width"),
+        "por" => Some("SPSS portable"),
+        "sas7bdat" | "sas" => Some("SAS data"),
+        "xpt" | "xport" => Some("SAS transport"),
         _ => None,
     }
 }
@@ -191,27 +190,22 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         "parquet" | "pq" => Format::Parquet,
         "xlsx" | "excel" => Format::Xlsx,
         "dta" | "stata" => Format::Dta,
+        "sav" => Format::Sav,
+        "zsav" => Format::Zsav,
+        // The word for either layout: the extension says which.
+        "spss" if extension == "zsav" => Format::Zsav,
+        "spss" => Format::Sav,
         other => {
             let d = if let Some(what) = read_only(other) {
                 Diagnostic::error(
                     "Z0716",
-                    format!("`save` does not write {what} files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel and Stata"),
+                    format!("`save` does not write {what} files, which `import` reads. It writes CSV, TSV, Parquet, Arrow, Excel, Stata and SPSS"),
                 )
                 .primary(
                     if format_option.is_some() { ctx.span_of(2) } else { span },
                     format!("{what} is read, not written"),
                 )
                 .help("write `.parquet` or `.arrow`, which keep every type and label, `.xlsx` for a spreadsheet, or `.csv` for any program")
-            } else if let Some((what, release)) = later(other) {
-                Diagnostic::error(
-                    "Z0716",
-                    format!("`save` writes {what} files from release {release}. This release writes CSV, TSV, Arrow, Parquet, Excel and Stata"),
-                )
-                .primary(
-                    if format_option.is_some() { ctx.span_of(2) } else { span },
-                    format!("{what} arrives with release {release}"),
-                )
-                .help("write `.csv` or `.tsv` for now, or `.parquet` or `.arrow`, which keep every type and label")
             } else if other.is_empty() {
                 Diagnostic::error(
                     "Z0716",
@@ -235,24 +229,97 @@ pub fn save(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     if format_option.is_some() { ctx.span_of(2) } else { span },
                     "not a format of `save`",
                 )
-                .help("this release writes `.csv`, `.tsv`, `.parquet`, `.arrow`, `.xlsx` and `.dta`")
+                .help("`save` writes `.csv`, `.tsv`, `.parquet`, `.arrow`, `.xlsx`, `.dta`, `.sav` and `.zsav`")
             };
             return Err(fail(d.in_file(ctx.script)));
         }
     };
     let bom = matches!(args.get(3), Some(Value::Bool(true)));
     let codes = matches!(args.get(4), Some(Value::Bool(true)));
+    // `version:` names a version of a Stata file. No other format has one to choose, and an
+    // option that would change nothing is refused (an SPSS file says so in its own words,
+    // below). Until release 0.12.0, step 10b, it was taken and did nothing.
+    if args.get(5).is_some() {
+        let a_file = match format {
+            Format::Csv => Some("a CSV file"),
+            Format::Tsv => Some("a TSV file"),
+            Format::Arrow => Some("an Arrow file"),
+            Format::Parquet => Some("a Parquet file"),
+            Format::Xlsx => Some("an Excel workbook"),
+            Format::Dta | Format::Sav | Format::Zsav => None,
+        };
+        if let Some(a_file) = a_file {
+            return Err(fail(
+                Diagnostic::error("Z0401", format!("`version:` does not apply to {a_file}"))
+                    .in_file(ctx.script)
+                    .primary(ctx.span_of(5), "an option for Stata")
+                    .help("leave `version:` out. It names the version of a Stata file, `.dta`, and no other format has one to choose"),
+            ));
+        }
+    }
     let delim = match format {
         Format::Csv => b',',
         Format::Tsv => b'\t',
-        Format::Arrow | Format::Parquet | Format::Xlsx | Format::Dta => 0,
+        Format::Arrow
+        | Format::Parquet
+        | Format::Xlsx
+        | Format::Dta
+        | Format::Sav
+        | Format::Zsav => 0,
     };
     // Whether the file has its rows in another order than the frame: a panel in a Parquet
     // file, by unit and time.
     let mut by_panel = None;
     // What a workbook holds otherwise than the frame, said after the file is written.
     let mut departures = Vec::new();
-    let bytes = if let Format::Dta = format {
+    let bytes = if matches!(format, Format::Sav | Format::Zsav) {
+        // `bom:` and `codes:` say how text is written, and `version:` names a version of a
+        // Stata file. An SPSS file keeps a category as its codes with their labels, and has
+        // one layout.
+        for (at, name) in [(3, "bom"), (4, "codes"), (5, "version")] {
+            if args.get(at).is_some() {
+                return Err(fail(
+                    Diagnostic::error("Z0401", format!("`{name}:` does not apply to an SPSS file"))
+                        .in_file(ctx.script)
+                        .primary(
+                            ctx.span_of(at),
+                            match name {
+                                "bom" => "an option for CSV and TSV",
+                                "codes" => "an option for CSV, TSV and Excel",
+                                _ => "an option for Stata",
+                            },
+                        )
+                        .help(if name == "version" {
+                            "leave `version:` out. An SPSS file has one layout, and `.zsav` is the same packed smaller".to_owned()
+                        } else {
+                            format!(
+                                "leave `{name}:` out. An SPSS file keeps each number as it is, and a category as its codes with their labels"
+                            )
+                        }),
+                ));
+            }
+        }
+        frame.table.compact();
+        let packing = if let Format::Zsav = format {
+            zeff_columns::sav_write::Packing::Zlib
+        } else {
+            zeff_columns::sav_write::Packing::Codes
+        };
+        let refused = |refusal: zeff_columns::sav_write::Refusal| {
+            let (message, label, help) = crate::spss::refusal_words(&refusal);
+            let d = match refusal {
+                zeff_columns::sav_write::Refusal::Kind { .. } => {
+                    Diagnostic::error("Z0401", message).primary(ctx.span_of(0), label)
+                }
+                _ => Diagnostic::error("Z0707", format!("cannot write `{path}`: {message}"))
+                    .primary(span, label),
+            };
+            fail(d.help(help).in_file(ctx.script))
+        };
+        let checked = zeff_columns::sav_write::check(&frame.table).map_err(refused)?;
+        departures = crate::spss::departures_said(&checked);
+        zeff_columns::sav_write::write(&frame.table, packing).map_err(refused)?
+    } else if let Format::Dta = format {
         // `bom:` and `codes:` say how text is written. A Stata file keeps a category as its
         // codes with their labels, and nothing is left to choose.
         for (at, name) in [(3, "bom"), (4, "codes")] {

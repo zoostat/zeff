@@ -110,6 +110,11 @@ pub const ZIP_FILES: &[&str] = &["sleep"];
 /// takes their checksums.
 pub const SAS_FILES: &[&str] = &["sleep"];
 
+/// The datasets the `zeff:` root serves as an SPSS file too, `zeff:sleep.sav`, written by
+/// `build-datasets` as `save` writes one: the example of `import` reads it (release 0.12.0,
+/// step 10b).
+pub const SPSS_FILES: &[&str] = &["sleep"];
+
 /// Whether this build keeps the sample data apart.
 pub const APART: bool = cfg!(feature = "data-apart");
 
@@ -134,6 +139,7 @@ const INSIDE: &[(&str, &[u8])] = &[
     ("sleep.sas7bdat", include_bytes!("../data/sleep.sas7bdat")),
     ("sleep.sas7bcat", include_bytes!("../data/sleep.sas7bcat")),
     ("sleep.xpt", include_bytes!("../data/sleep.xpt")),
+    ("sleep.sav", include_bytes!("../data/sleep.sav")),
     ("staff.csv", include_bytes!("../data/staff.csv")),
     ("staff.arrow", include_bytes!("../data/staff.arrow")),
     ("wages.csv", include_bytes!("../data/wages.csv")),
@@ -196,6 +202,9 @@ pub fn files() -> Vec<String> {
                 })
                 .into_iter()
                 .flatten();
+            let spss = SPSS_FILES
+                .contains(&d.name)
+                .then(|| format!("{}.sav", d.name));
             [format!("{}.csv", d.name), format!("{}.arrow", d.name)]
                 .into_iter()
                 .chain(workbook)
@@ -204,6 +213,7 @@ pub fn files() -> Vec<String> {
                 .chain(fixed)
                 .chain(zip)
                 .chain(sas)
+                .chain(spss)
         })
         .collect()
 }

@@ -1392,7 +1392,7 @@ pub fn functions() -> Vec<Function> {
                 rest: None,
                 returns: "Nothing",
                 diagnostics: vec![
-                    DiagnosticDecl::new("Z0716", "a format of a later release, or none"),
+                    DiagnosticDecl::new("Z0716", "a format `save` does not write, or none"),
                     DiagnosticDecl::new(
                         "Z0707",
                         "a path in a data root, outside the project, in a folder that scripts do not write into, or in one that does not exist; in a browser, a Parquet file too large for its writer",

@@ -78,33 +78,15 @@ Step 4b (#299): completion after a dot offers a name bound further down the meth
 
 Step 7a: the three Parquet files and the Arrow file the nightly fuzzing kept are mended; a damaged page head that asked for two gigabytes is refused before any room is made (the released 0.11.0 takes 2.08 gigabytes on a file of 5,992 bytes, today's engine 22 megabytes); 36 planted faults caught. Step 7c: the footer of a Parquet file is walked as the Parquet crate will read it and refused where it claims more than its bytes can be; a file of 496 bytes that took 5.5 seconds is refused at once; 90 planted faults caught. Step 7d: a schema nested more than 64 groups deep is refused (12,000 levels stopped the released engine with a stack overflow); 19 planted faults caught. Step 7e: text in a Parquet file that is not text is refused (Z0612), where the released 0.11.0 read it without a word (S1, in the known issues as resolved). Step 8a: the kernel reads SPSS system files, `.sav` and `.zsav`, and agrees with `haven` on six files; a nominal or ordinal variable with a label for every value is a Category (#485); 100,000 columns become a table in under a tenth of a second where they took 19. Each ended on a green routine. **For the owner:** question 9, a fault confirmed on the released engine: the recommended patch 0.11.1, which would carry 7a, 7c, 7d and 7e, waits for your "Release 0.11.1"; #485 is yours to change.
 
-## 1 January 2027, release 0.12.0, step 8b: SPSS files in `import`
+## 1 January 2027, release 0.12.0, steps 8b and 8c (folded)
 
-**Done, but for the evening of fuzzing.** `import("data/survey.sav")` reads an SPSS system file, `.sav` or `.zsav`: labels, value labels, the values declared missing as `NA` with what was declared kept, dates and times by their formats, and a nominal or ordinal variable as a category where every value has a label (#485). The file's own encoding is read and said; `encoding:` overrules it. Notes say what was read as `NA`, what stayed codes and why, and which variable the file weights by. `zeff check` knows the columns before the run, the import cache keeps a copy, the help page says what is lost, and the conformance suite holds eleven readings to the same bytes on every target. The new fuzz target found a stop in the kernel of step 8a within a minute (a range of missing values with one end), mended and kept as a test. The decisions of the step are in `docs/decisions.md`.
-
-**Green.** The routine: 10 parts in 29.2 minutes beside two fuzz runs, 4,455 tests passed, 20 ignored, 510 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,614.0 kB as sent (72 per cent of its limit, 54.0 kB more than at step 7e, which is the SPSS reader), the readers' file unchanged at 1,908.3 kB, nothing asked of the host. Fifty-eight planted faults, every one caught after four new tests. CI of step 7e (d16f572a) is green in every job.
-
-**Open.** The fuzz target runs for three hours on the mended code; step 8b is ticked when it ends without a find. The Parquet run of step 7b is read when it ends.
-
-**Next.** Step 8c, `[engine]` (model 1 · high): SPSS portable files, `.por`.
+Step 8b: `import` reads an SPSS system file, `.sav` or `.zsav`, with its labels, value labels, the values declared missing as `NA`, dates and times, and a nominal or ordinal variable as a category where every value has a label (#485); the new fuzz target found a stop in the kernel of step 8a within a minute, mended and kept as a test; 58 planted faults caught; three hours of fuzzing, 19.4 million runs, nothing found; the engine's file for the browser grew by 54.0 kB. Step 8c: `import` reads an SPSS portable file, `.por`, each number the double nearest to what the file writes; seven files laid out by a script and held to `haven` and `foreign`; 144 planted faults, 143 caught and one that no file can reach; 11.9 kB more in the browser's file. Each ended on a green routine and a green CI.
 
 ## 1 January 2027, planning: the website's design
 
 **Done.** The website's home page is redrawn as a study the reader changes through its causal graph, and recorded as #486, for 1.0.0; it replaces the layout of #221. The line of #221 that says every estimate is checked against R and Stata is not used: no number has been compared with Stata. No code changed. The mockup and its plan are kept outside the repository.
 
 **For the owner.** Yours to change until 1.0.0: the study on the front page, the watermark (the design has none), and whether Zemp Studio is named.
-
-## 1 January 2027, release 0.12.0, step 8c: SPSS portable files
-
-**Done.** `import("data/survey.por")` reads an SPSS portable file, the older format written as text in lines of 80 characters with its numbers in base 30, into the same table as a system file: names, labels, print formats, value labels, the values declared missing, dates and notes. A file is known by its mark whatever its name. Each number is the double nearest to what the file writes, by whole-number arithmetic; on a file SPSS itself wrote, `haven` is one unit in the last place away in 20 numbers of 8,360 and `foreign` in 44. A file in EBCDIC is read through the table of characters it carries; one written as ASCII is read as Windows-1252 or by `encoding:`. The portable format keeps no level of measurement, so no Category is made. `haven` writes no portable file, so the seven test files are laid out by a script and held to what `haven` and `foreign` read from them; the checklist's line is corrected. The three files `foreign` ships were read where they lie, once, and are not copied.
-
-**Green.** The routine: 10 parts in 15.2 minutes beside a fuzz run, 4,481 tests passed, 20 ignored, 512 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,625.9 kB as sent (73 per cent of its limit, 11.9 kB more than at step 8b, which is the portable reader), the readers' file unchanged at 1,908.3 kB, nothing asked of the host. One hundred and forty-four planted faults: 143 caught after twelve new tests, and one that no file can reach. CI of step 8b (2b0c9228) is green in every job. The three-hour fuzz run of the SPSS target on the code of step 8b: 19.4 million runs, nothing found, so 8b is ticked.
-
-**Open.** 7b: the Parquet run on the code of step 7e ended after 28.9 million runs with nothing found (one input marked slow is the fuzz build's own cost on a Brotli page; the engine as released refuses the file in 0.06 seconds); the nightly run of 1 January is still to be read. The fuzz target of SPSS files, rebuilt with the portable reader and its seeds, runs for an evening.
-
-**For the owner.** Question 9 stands (the patch 0.11.1 would carry steps 7a, 7c, 7d and 7e). #485 is yours to change.
-
-**Next.** Step 9, `[engine]` (model 1 · high): the SAS reader, `.sas7bdat` and `.xpt`.
 
 ## 1 January 2027, release 0.12.0, step 9a: SAS data files in the kernel
 
@@ -183,3 +165,17 @@ Step 7a: the three Parquet files and the Arrow file the nightly fuzzing kept are
 **For the owner.** A `.sav` that Zeff wrote, opened in SPSS itself, would be the best witness; step 10b makes `save` write one.
 
 **Next.** Step 10b, `[engine]` (model 1 · high): SPSS in `save`.
+
+## 1 January 2027, release 0.12.0, step 10b: SPSS in `save`, and step 7b closed
+
+**Done.** `save` writes an SPSS file: `.sav`, or `.zsav` packed smaller, by the extension or by `format:`, with its labels, value labels, missing codes, formats and measurement levels. The note says in words what the file holds otherwise than the frame (a name changed, clock times in UTC, an infinity as missing, a missing text as empty, a day before 1582, and the rest of step 10a's list), and a frame the format cannot hold is refused in words. `save` now refuses by name only what it does not write: OpenDocument, JSON, fixed-width, SPSS portable and SAS files. `zeff:sleep.sav` ships, written as `save` writes it, and `import`'s help page reads it. `version:` is refused for every format but Stata; since 0.11.0 it was taken for the others and did nothing, which the release notes will list. The catalogue row of `save`, which said "SPSS from 1.1", is corrected and logged.
+
+**7b closed.** Both local fuzz runs ended clean (Arrow 26.8 million runs, Parquet 28.9 million) and the scheduled run of 1 January is green in its four jobs, so 7b is ticked. The three-hour run of the SAS target on the code of step 9e: 4,979,901 inputs, nothing found.
+
+**Green.** The routine: 10 parts in 17.6 minutes, 4,624 tests passed, 20 ignored, 521 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,690.7 kB as sent (74 per cent of its limit, 16.1 kB more than at step 10a, which is the writer now reached from `save`), the readers' file unchanged at 1,904.0 kB, nothing asked of the host. Seventy-one planted faults, every one caught after one new case. The conformance report holds the bytes of eight written files and of each read back, for the four targets; every frame of the suite goes through `.sav` and `.zsav` and comes back; the validation record has `save` on 4,420 comparisons with R over 36 files. The reference files rebuild to the same bytes. CI of step 10a (3d391dcd) is green in every job.
+
+**Open.** No SPSS has read a file Zeff wrote.
+
+**For the owner.** A `.sav` or `.zsav` that Zeff wrote, opened in SPSS itself, would be the best witness: `dataset(wages).save("wages.sav")` makes one. Question 9 stands (the patch 0.11.1 would carry steps 7a, 7c, 7d and 7e).
+
+**Next.** Step 11, `[engine]` (model 1 · high): Arrow files in the browser read through the readers' file.

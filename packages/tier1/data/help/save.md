@@ -1,7 +1,7 @@
 # save
 
 ## Summary
-Save as CSV, TSV, Parquet, Arrow, Excel or Stata, chosen by the extension
+Save as CSV, TSV, Parquet, Arrow, Excel, Stata or SPSS, chosen by the extension
 
 ## In brief
 - `d.save("wages.csv")`: a bare name goes to `output/`, as CSV by its extension.
@@ -11,9 +11,10 @@ Save as CSV, TSV, Parquet, Arrow, Excel or Stata, chosen by the extension
 - `d.save("wages.arrow")`: an Arrow file, which keeps the same and is not packed.
 - `d.save("wages.xlsx")`: an Excel workbook of one sheet, the names in its first row.
 - `d.save("wages.dta")`: a Stata file with its labels, of version 118 unless `version:` names another.
+- `d.save("wages.sav")`: an SPSS file with its labels, missing codes and measurement levels, and `wages.zsav` the same packed smaller.
 
 ## Description
-Writes the frame to a file of the project, as CSV, TSV, Parquet, Arrow, Excel or Stata by the
+Writes the frame to a file of the project, as CSV, TSV, Parquet, Arrow, Excel, Stata or SPSS by the
 path's extension or by `format:`. A bare name goes to `output/`, which is created when it does not exist. A path with
 a folder goes where it says, under `output/` or under a folder that `zeff.toml` declares writable
 with `writable = ["data/derived"]` under `[project]`. Any other path is refused (Z0707), so that a
@@ -59,6 +60,17 @@ missing value is `.`. The file is of version 118, which Stata 14 and later read,
 than the frame, and the Details list each case. R reads the file with `haven::read_dta`, and
 Stata opens it with `use`. `bom:` and `codes:` are refused for a Stata file too (Z0401).
 
+An SPSS file, `.sav`, has each variable with its label, the labels of its values, the values
+it declares missing and its measurement level. A `.zsav` file holds the same and is packed
+smaller, and SPSS 21 and later read it. A whole number is shown with no decimals and any other
+number with two. A text is as wide as its longest value. A category is its codes from 1, with
+its levels as their labels, and is nominal or ordinal by its order. A date, a datetime and a
+duration are a date, a date with a time and a time of SPSS, and a period by month or by
+quarter has the SPSS format of its kind. A missing value is the system-missing value of SPSS.
+The note names whatever the file holds otherwise than the frame, and the Details list each
+case. R reads the file with `haven::read_sav`, and SPSS opens it with `GET FILE`. `bom:`,
+`codes:` and `version:` are refused for an SPSS file (Z0401).
+
 What each format loses, a line for each:
 
 - CSV and TSV: the types, which `import` guesses again from the text, the labels, value labels
@@ -69,24 +81,26 @@ What each format loses, a line for each:
   declaration, and the values a cell cannot hold, which the Details list.
 - Stata: the units, a category's order and contrasts, the panel declaration, the codes of
   missing values, a name Stata cannot hold, and the values the Details list.
+- SPSS: the units, a category's contrasts, the panel declaration, the time zone of a datetime,
+  a name SPSS cannot hold, and the values and missing codes the Details list.
 
-OpenDocument, JSON and fixed-width files are read by `import` and not written, and are refused
-by name (Z0716). SPSS arrives with release 0.12.0 and is refused by name until then (Z0716). `save` is allowed in
+OpenDocument, JSON and fixed-width files, SPSS portable files (`.por`) and SAS files are read
+by `import` and not written, and are refused by name (Z0716). `save` is allowed in
 a script, not inside a function (Z0110).
 
 ## Arguments
 - data: The frame to write.
-- path: Where to write it: a bare name goes to `output/`. `.csv`, `.tsv`, `.parquet`, `.pq`, `.arrow`, `.feather`, `.xlsx` or `.dta` chooses the format.
-- format: `"csv"`, `"tsv"`, `"parquet"`, `"arrow"`, `"xlsx"` or `"dta"` when the path's extension does not say.
+- path: Where to write it: a bare name goes to `output/`. `.csv`, `.tsv`, `.parquet`, `.pq`, `.arrow`, `.feather`, `.xlsx`, `.dta`, `.sav` or `.zsav` chooses the format.
+- format: `"csv"`, `"tsv"`, `"parquet"`, `"arrow"`, `"xlsx"`, `"dta"`, `"sav"` or `"zsav"` when the path's extension does not say.
 - bom: Whether to start a CSV or TSV file with a byte-order mark, for a spreadsheet that expects one, false unless given.
 - codes: Whether to write a category to a CSV or TSV file or a workbook as its level's position rather than its label, false unless given.
-- version: The version of a Stata file, for `.dta` alone, 118 (Stata 14 and later) unless given. The others are 113 (Stata 8 and 9), 114 (Stata 10 and 11), 115 (Stata 12), 117 (Stata 13) and 119 (more than 32,767 variables).
+- version: The version of a Stata file, for `.dta` alone and refused for any other format (Z0401), 118 (Stata 14 and later) unless given. The others are 113 (Stata 8 and 9), 114 (Stata 10 and 11), 115 (Stata 12), 117 (Stata 13) and 119 (more than 32,767 variables).
 
 ## Value
 Nothing. A note says what was written, with the rows and variables.
 
 ## Missing values
-`NA` is written as an empty cell, in a column of any type, and reads back as `NA`. A text value that is itself `NA`, `.` or empty also reads back as missing, since the reader takes those cells so. An Arrow or a Parquet file marks each missing value as missing, so a text `NA` stays the text it is. In a workbook a missing value is a cell with nothing in it, and a row in which every value is missing is left out, as Excel leaves it out. R reads an empty text in a workbook as missing too. In a Stata file a missing number, date or category is `.`, the missing value of Stata. A missing text is written as an empty text, since a text of Stata has no missing value, and the note counts them.
+`NA` is written as an empty cell, in a column of any type, and reads back as `NA`. A text value that is itself `NA`, `.` or empty also reads back as missing, since the reader takes those cells so. An Arrow or a Parquet file marks each missing value as missing, so a text `NA` stays the text it is. In a workbook a missing value is a cell with nothing in it, and a row in which every value is missing is left out, as Excel leaves it out. R reads an empty text in a workbook as missing too. In a Stata file a missing number, date or category is `.`, the missing value of Stata. A missing text is written as an empty text, since a text of Stata has no missing value, and the note counts them. In an SPSS file a missing number, date or category is the system-missing value, which SPSS shows as a dot, and a missing text is an empty text there too, counted by the note. A value that a column declares missing with a code, as a file of SPSS does, was read as `NA` and is written as system-missing. The declaration itself is written again.
 
 ## Details
 Exact: the bytes are the same on every machine, and the conformance report carries them. A text
@@ -177,6 +191,57 @@ file keeps. It also reads a long text (`strL`) wrongly in two cases. In version 
 each long text as empty. In version 117 it gives a character outside ASCII as the bytes of
 Windows-1252.
 
+An SPSS file is written with settings that never change either: the least significant byte
+first, text in UTF-8, the date 1 January 1970 in place of a time stamp, and no file label. The
+same frame therefore gives the same bytes on every machine. A `.sav` is packed as SPSS
+packs a file it saves, with a small whole number in one byte in place of eight. A `.zsav` is the same file packed again with
+zlib at level 6, in blocks of 4,190,208 bytes. A whole number, true and false are shown as
+`F8.0`, or wider where a value needs it, and any other number as `F8.2`, with every digit
+kept. A text wider than 255 bytes is laid out in several pieces, as SPSS lays out a very
+long text. A date is `DATE11`, a datetime `DATETIME20` or wider where a value has parts of a
+second, and a duration `TIME`. A period by month is `MOYR8` and a period by quarter `QYR8`, each
+at its first day. What a column carries from an SPSS file is written again. That is its label, the
+labels of its values, its measurement level, and up to three values or a range that it
+declares missing. Its print format is written again too where it still suits the values.
+
+An SPSS file holds some values otherwise than the frame, and the note says which and where.
+
+- A name SPSS cannot hold is changed, and the note gives both names. A character SPSS does not
+  take in a name becomes `_`. A name that does not begin with a letter gets `v` before it,
+  and a word SPSS keeps for itself, such as `BY`, gets `_` after it. A name is cut to 64
+  bytes, and of two names that differ only in the case of their letters the second gets a
+  number.
+- A datetime is written as its clock time in UTC. A time with more digits than the number of
+  SPSS holds becomes the nearest time it holds.
+- An infinity is written as missing, and so is the one number SPSS uses for its missing value,
+  the lowest number a double holds.
+- A whole number beyond 2^53 in size becomes the nearest number a double holds.
+- A missing text is an empty text, and blanks at the end of a text are not kept.
+- A day before 14 October 1582, where the calendar of SPSS begins, is written as a count
+  below nought. `import` reads it back, and SPSS may not show it as a date.
+- A period by day is written as its dates and a period by year as the numbers of the years.
+- A variable label is cut to 255 bytes.
+- A label of a value is left out where its code is no value the variable has in SPSS: a text
+  code on a number, or one number written twice, as `1` and `1.0`.
+- A category keeps its levels and whether it is ordered. Its contrasts are not kept. A
+  category read with text codes, and with a missing value, is written as numbers from 1.
+- Missing codes are left out when SPSS cannot declare them: more than three values, two
+  ranges, a text longer than eight bytes, a code that is also a value of the column, or one
+  of Stata's `.a` to `.z`.
+- A column that is nominal or ordinal with a label on every value is read back by `import` as
+  a category, and the note names it.
+- The panel declaration is not written.
+
+Some frames are refused. A text of more than 32,767 bytes is, and a text that holds a NUL
+character, each with its row (Z0707). A label of a value longer than 255 bytes is refused
+too. SPSS has no format for a period by ISO week or by fiscal year. A frame with one
+is refused (Z0401), and so is one with a column of lists, records or binary data.
+
+No SPSS wrote or read a file in the checks of this function. Four readers read each file
+back, value for value: `import`, R's `haven` 2.5.5, R's `foreign` 0.8.91 for `.sav`, and a
+reader of the layout written for the checks. Each label, format and missing code was compared
+with the frame that was saved.
+
 ## A common mistake
 Giving a place on the computer outside the project. A script writes inside its project, so that running it never touches anything else:
 
@@ -191,6 +256,8 @@ Give a name, which goes to `output/`, or a path under `output/`: `dataset(sleep)
 | d.save("wages.xlsx") | writexl::write_xlsx(d, "output/wages.xlsx") | export excel using "output/wages.xlsx", firstrow(variables) replace |
 | d.save("wages.dta") | haven::write_dta(d, "output/wages.dta") | save "output/wages.dta", replace |
 | d.save("wages.dta", version: 117) | haven::write_dta(d, "output/wages.dta", version = 13) | saveold "output/wages.dta", version(13) replace |
+| d.save("wages.sav") | haven::write_sav(d, "output/wages.sav") | none built in |
+| d.save("wages.zsav") | haven::write_sav(d, "output/wages.zsav", compress = "zsav") | none built in |
 
 R's `write.csv` writes the row names as a first column unless `row.names = FALSE`, and a missing
 value as the text `NA` unless `na = ""`. Here a frame has no row names and a missing value is an
@@ -208,7 +275,15 @@ factor's levels in their order. Here the packing is gzip, and the levels in thei
 under the profile's keys. R's `writexl::write_xlsx` writes a workbook as `save` does, with the
 names in bold in the first row. It writes an infinity as the text `Inf`, which turns the column
 into text when it is read, and 1 January 1900 as the 2nd, a day late. Stata's `export excel`
-writes a workbook too, with `firstrow(variables)` for the names.
+writes a workbook too, with `firstrow(variables)` for the names. Stata reads an SPSS file
+with `import spss` and writes none. R's `haven::write_sav` writes one, and chooses `.zsav` by
+`compress = "zsav"` where `save` goes by the extension. `haven` 2.5.5 refuses a name SPSS
+cannot hold, and two names that differ only in the case of their letters. Here such a name is
+changed and the note says so. `haven` stamps the file with the time it was written, so the
+same data frame gives two different files. Here the bytes are the same each time. `haven`
+writes a text of 40,000 bytes as one variable of that width, beyond the 32,767 bytes of SPSS,
+and here it is refused. Both write an infinity as missing, a missing text as an empty text,
+and a factor or a category as codes with its levels as their labels.
 
 ## Related tasks
 - To read the file back, use `import`.
@@ -274,3 +349,17 @@ note: saved output/sleep_13.dta, 20 rows × 3 variables (line 16)
 >     .rename(`2026 sales` = x)
 >     .save("odd.dta")
 note: saved output/odd.dta, 2 rows × 3 variables. The name `2026 sales` is written as `_2026_sales`, which Stata can hold. Stata keeps no time zone, so `at` is written as clock times in UTC. 1 value in `2026 sales` is infinite or beyond the largest number Stata holds, and is written as missing. 1 missing text in `note` is written as empty text, as a text of Stata has no missing value (line 17)
+
+// An SPSS file with its labels and value labels.
+> sleep.save("sleep.sav")
+note: saved output/sleep.sav, 20 rows × 3 variables (line 20)
+
+// `.zsav` is the same file packed smaller, which SPSS 21 and later read.
+> sleep.save("sleep.zsav")
+note: saved output/sleep.zsav, 20 rows × 3 variables (line 21)
+
+// The cases the note names for an SPSS file: a name SPSS cannot hold, a datetime in UTC, an infinity, a missing text.
+> frame(at = [datetime("2026-01-31T09:30:00"), NA], x = [Inf, 1.5], note = ["late", NA])
+>     .rename(`2026 sales` = x)
+>     .save("odd.sav")
+note: saved output/odd.sav, 2 rows × 3 variables. The name `2026 sales` is written as `v2026_sales`, which SPSS can hold. SPSS keeps no time zone, so `at` is written as clock times in UTC. 1 value in `2026 sales` is infinite or otherwise beyond what an SPSS file holds, and is written as missing. 1 missing text in `note` is written as empty text, as a text of SPSS has no missing value (line 22)

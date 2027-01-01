@@ -1,12 +1,16 @@
 //! SPSS files in `save` (Language Reference, section 6.1, "Saving"; release 0.12.0, step 10).
 //!
-//! The kernel writes the file (`zeff_columns::sav_write`). This module keeps the tables the
-//! reference checks write.
+//! The kernel writes the file (`zeff_columns::sav_write`). This module says in the engine's
+//! words what an SPSS file cannot hold, and what it holds otherwise than the frame, and keeps
+//! the tables the reference checks write.
 
-use zeff_columns::sav_write::{self, Packing};
+use zeff_columns::sav_write::{
+    self, Departures, MAX_LABEL, MAX_TEXT, MAX_VALUE_LABEL, Packing, Refusal,
+};
 use zeff_columns::{
     Column, Contrast, Frequency, MetadataKey, Table, format_json_strings, format_value_labels,
 };
+use zeff_diagnostics::count;
 
 /// The bytes of a table as an SPSS file, as `save` writes one, the same on every machine: a
 /// `.zsav` where `packed`, and a `.sav` otherwise.
@@ -17,6 +21,259 @@ pub fn sav_bytes(table: &Table, packed: bool) -> Result<Vec<u8>, String> {
         Packing::Codes
     };
     sav_write::write(table, packing).map_err(|refusal| format!("{refusal:?}"))
+}
+
+/// A refusal in words: the message, the label under the call, and the help.
+pub fn refusal_words(refusal: &Refusal) -> (String, String, String) {
+    let kept = "save as `.parquet` or `.arrow`, which keep every type";
+    match refusal {
+        Refusal::Kind { column, kind } => (
+            format!("`{column}` is a column of {kind} that an SPSS file cannot hold"),
+            "a frame with a column SPSS has no type for".to_owned(),
+            match kind.as_str() {
+                "Period by week" => format!(
+                    "SPSS counts the weeks of a year from 1 January, and these are ISO weeks, so the weeks would not be the same. `drop({column})` before saving, or {kept}"
+                ),
+                "Period by fiscal year" => format!(
+                    "SPSS has no format for a fiscal year. `drop({column})` before saving, or {kept}"
+                ),
+                _ => format!("`drop({column})` before saving, or {kept}"),
+            },
+        ),
+        Refusal::Wide { eights, max } => (
+            format!(
+                "a row of the frame takes {} fields of eight bytes, and an SPSS file counts {} to a row",
+                count(*eights as u64),
+                count(*max as u64)
+            ),
+            "too wide for an SPSS file".to_owned(),
+            "`select` the variables wanted first, or save as `.parquet` or `.arrow`, which hold a frame of any width".to_owned(),
+        ),
+        Refusal::Text {
+            column,
+            row,
+            length,
+        } => (
+            format!(
+                "row {} of `{column}` holds a text of {} bytes, more than the {} a text of SPSS holds",
+                count(*row as u64),
+                count(*length as u64),
+                count(MAX_TEXT as u64)
+            ),
+            "a text too long for SPSS".to_owned(),
+            "shorten the text with `substr`, or save as `.parquet` or `.arrow`, which hold text of any length".to_owned(),
+        ),
+        Refusal::Nul { column, row } => (
+            format!(
+                "row {} of `{column}` holds a text with a NUL character, where a reader of an SPSS file ends a text",
+                count(*row as u64)
+            ),
+            "a text that would be cut short".to_owned(),
+            "take the character out of the text first, or save as `.parquet` or `.arrow`, which keep the text as it is".to_owned(),
+        ),
+        Refusal::ValueLabel { column, length } => (
+            format!(
+                "a label of a value of `{column}` is a text of {} bytes, more than the {} a value label of SPSS holds",
+                count(*length as u64),
+                count(MAX_VALUE_LABEL as u64)
+            ),
+            "a label too long for SPSS".to_owned(),
+            "save as `.parquet` or `.arrow`, which hold a label of any length".to_owned(),
+        ),
+    }
+}
+
+/// Names in backticks, joined as a list is said: `a`, `a` and `b`, `a`, `b` and `c`.
+fn names_said<S: AsRef<str>>(names: &[S]) -> String {
+    let quoted: Vec<String> = names.iter().map(|n| format!("`{}`", n.as_ref())).collect();
+    match quoted.split_last() {
+        None => String::new(),
+        Some((last, [])) => last.clone(),
+        Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
+    }
+}
+
+/// How many values, said: `1 value`, `3 values`.
+fn values(n: usize, one: &str, many: &str) -> String {
+    match n {
+        1 => format!("1 {one}"),
+        n => format!("{} {many}", count(n as u64)),
+    }
+}
+
+/// The sentences that follow "saved …" for an SPSS file: each thing it holds otherwise than
+/// the frame, then what it does not keep.
+pub fn departures_said(departures: &Departures) -> Vec<String> {
+    let mut out = Vec::new();
+    let total = |list: &[(String, usize)]| list.iter().map(|(_, n)| n).sum::<usize>();
+    let columns =
+        |list: &[(String, usize)]| names_said(&list.iter().map(|(n, _)| n).collect::<Vec<_>>());
+    let be = |n: usize| if n == 1 { "is" } else { "are" };
+    match departures.renamed.as_slice() {
+        [] => {}
+        [(from, to)] => out.push(format!(
+            "the name `{from}` is written as `{to}`, which SPSS can hold"
+        )),
+        renamed => {
+            let each: Vec<String> = renamed
+                .iter()
+                .map(|(from, to)| format!("`{from}` as `{to}`"))
+                .collect();
+            let (last, rest) = each.split_last().expect("two names or more");
+            out.push(format!(
+                "{} names are written as SPSS can hold them: {} and {last}",
+                count(renamed.len() as u64),
+                rest.join(", ")
+            ));
+        }
+    }
+    if !departures.datetimes.is_empty() {
+        out.push(format!(
+            "SPSS keeps no time zone, so {} {} written as clock times in UTC",
+            names_said(&departures.datetimes),
+            be(departures.datetimes.len())
+        ));
+    }
+    if !departures.moments_inexact.is_empty() {
+        let n = total(&departures.moments_inexact);
+        out.push(format!(
+            "{} in {} {} more digits than SPSS holds in a time, and {} written as the nearest {} it holds",
+            values(n, "time", "times"),
+            columns(&departures.moments_inexact),
+            if n == 1 { "has" } else { "have" },
+            be(n),
+            if n == 1 { "time" } else { "times" }
+        ));
+    }
+    if !departures.not_held.is_empty() {
+        let n = total(&departures.not_held);
+        out.push(format!(
+            "{} in {} {} infinite or otherwise beyond what an SPSS file holds, and {} written as missing",
+            values(n, "value", "values"),
+            columns(&departures.not_held),
+            be(n),
+            be(n)
+        ));
+    }
+    if !departures.inexact.is_empty() {
+        let n = total(&departures.inexact);
+        out.push(format!(
+            "{} in {} {} beyond 2^53 in size, which SPSS holds only to the nearest number it can",
+            values(n, "whole number", "whole numbers"),
+            columns(&departures.inexact),
+            be(n)
+        ));
+    }
+    if !departures.missing_text.is_empty() {
+        let n = total(&departures.missing_text);
+        out.push(format!(
+            "{} in {} {} written as empty text, as a text of SPSS has no missing value",
+            values(n, "missing text", "missing texts"),
+            columns(&departures.missing_text),
+            be(n)
+        ));
+    }
+    if !departures.blanks_lost.is_empty() {
+        let n = total(&departures.blanks_lost);
+        out.push(format!(
+            "{} in {} {} in blanks, which SPSS does not keep at the end of a text",
+            values(n, "text", "texts"),
+            columns(&departures.blanks_lost),
+            if n == 1 { "ends" } else { "end" }
+        ));
+    }
+    if !departures.out_of_calendar.is_empty() {
+        let n = total(&departures.out_of_calendar);
+        out.push(format!(
+            "{} in {} {} before 14 October 1582, where the calendar of SPSS begins, and {} written as {} below nought, which SPSS may not show as {}",
+            values(n, "value", "values"),
+            columns(&departures.out_of_calendar),
+            if n == 1 { "lies" } else { "lie" },
+            be(n),
+            if n == 1 { "a count" } else { "counts" },
+            if n == 1 { "a date" } else { "dates" }
+        ));
+    }
+    if !departures.period_days.is_empty() {
+        out.push(format!(
+            "SPSS has no period by day, so {} {} written as dates",
+            names_said(&departures.period_days),
+            be(departures.period_days.len())
+        ));
+    }
+    if !departures.period_years.is_empty() {
+        out.push(format!(
+            "SPSS has no period by year, so {} {} written as the numbers of the years",
+            names_said(&departures.period_years),
+            be(departures.period_years.len())
+        ));
+    }
+    if !departures.labels_cut.is_empty() {
+        out.push(format!(
+            "the {} of {} {} cut to the {MAX_LABEL} bytes a label of SPSS holds",
+            if departures.labels_cut.len() == 1 {
+                "label"
+            } else {
+                "labels"
+            },
+            names_said(&departures.labels_cut),
+            be(departures.labels_cut.len())
+        ));
+    }
+    if !departures.value_labels_dropped.is_empty() {
+        out.push(format!(
+            "the value labels of {} whose codes are no value of the variable in SPSS are not written",
+            names_said(&departures.value_labels_dropped)
+        ));
+    }
+    if !departures.category_settings.is_empty() {
+        out.push(format!(
+            "an SPSS file keeps the levels of a category and whether it is ordered, and not the contrasts of {}",
+            names_said(&departures.category_settings)
+        ));
+    }
+    if !departures.recoded.is_empty() {
+        let one = departures.recoded.len() == 1;
+        out.push(format!(
+            "{} {} a missing value, which a text of SPSS cannot be, so {} levels are written as the numbers from 1 with their labels and not as the text codes {} read with",
+            names_said(&departures.recoded),
+            if one { "has" } else { "have" },
+            if one { "its" } else { "their" },
+            if one { "it was" } else { "they were" }
+        ));
+    }
+    if !departures.no_levels.is_empty() {
+        let one = departures.no_levels.len() == 1;
+        out.push(format!(
+            "{} {} no level, and {} written as {} with no labels",
+            names_said(&departures.no_levels),
+            if one { "has" } else { "have" },
+            be(departures.no_levels.len()),
+            if one { "a number" } else { "numbers" }
+        ));
+    }
+    if !departures.missing_codes.is_empty() {
+        out.push(format!(
+            "the missing codes of {} are not written: SPSS declares three values at most, or a range and one value, and none that is a value of the variable",
+            names_said(&departures.missing_codes)
+        ));
+    }
+    if !departures.read_as_category.is_empty() {
+        let one = departures.read_as_category.len() == 1;
+        out.push(format!(
+            "{} {} nominal or ordinal with a label on every value, so `import` reads {} back as {}",
+            names_said(&departures.read_as_category),
+            be(departures.read_as_category.len()),
+            if one { "it" } else { "them" },
+            if one { "a category" } else { "categories" }
+        ));
+    }
+    if departures.panel {
+        out.push(
+            "the panel declaration is not written, and `.parquet` or `.arrow` keep it".to_owned(),
+        );
+    }
+    out
 }
 
 /// The days from 14 October 1582, where SPSS begins to count, to 1970.

@@ -729,3 +729,13 @@ frame: 2 rows × 2 variables
   2       2   laevo-hyoscyamine
 note: zeff:sleep.xpt read as SAS: 2 rows × 2 variables. The file carries labels for 2 variables. Its data are labelled "The two drugs" (line 23)
 note: the file holds 2 tables: SLEEP and DRUGS. DRUGS is read, as `table:` names it (line 23)
+
+// An SPSS file: each variable has the label and the value labels the file gives it. The file ships with Zeff, written as `save` writes one.
+> import("zeff:sleep.sav").describe()
+frame: 20 rows × 3 variables
+
+  variable   type        non-missing   missing   example
+  extra      Float                20         0   0.7
+  group      Int (lab)            20         0   dextro-hyoscyamine
+  id         Int                  20         0   1
+note: zeff:sleep.sav read as SPSS: 20 rows × 3 variables. The file carries labels for 3 variables and value labels for 1 variable (line 24)

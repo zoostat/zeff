@@ -107,8 +107,10 @@ pub struct Departures {
     pub moments_inexact: Vec<(String, usize)>,
     /// Days before 14 October 1582, where SPSS begins to count.
     pub out_of_calendar: Vec<(String, usize)>,
-    /// Periods of years, written as the numbers of the years, and of days, written as dates.
-    pub periods: Vec<String>,
+    /// Periods of days, written as dates.
+    pub period_days: Vec<String>,
+    /// Periods of years, written as the numbers of the years.
+    pub period_years: Vec<String>,
     /// The variable labels cut to the 255 bytes the format holds.
     pub labels_cut: Vec<String>,
     /// The columns some or all of whose value labels are not written.
@@ -637,7 +639,7 @@ fn plan(table: &Table) -> Result<(Vec<Planned>, Departures), Refusal> {
                         (numbers(values), print)
                     }
                     Frequency::Day => {
-                        out.periods.push(name.clone());
+                        out.period_days.push(name.clone());
                         let early = counted
                             .iter()
                             .flatten()
@@ -650,7 +652,7 @@ fn plan(table: &Table) -> Result<(Vec<Planned>, Departures), Refusal> {
                         (numbers(values), format_of(20, 11, 0))
                     }
                     Frequency::Year => {
-                        out.periods.push(name.clone());
+                        out.period_years.push(name.clone());
                         let years = counted
                             .iter()
                             .map(|count| count.map(|count| count.saturating_add(1970)))

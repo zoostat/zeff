@@ -131,7 +131,7 @@ Z07xx  Projects, paths, data roots, versions, resources and reproducibility
     Z0713  zeff.toml is wrong for Zeff
     Z0714  no such script in the project
     Z0715  no file at the path
-    Z0716  a path names no format, or a format not yet written
+    Z0716  a path names no format, or a format that is not written
     Z0717  an engine's archive cannot be installed
     Z0718  a file that a run has read would be overwritten
     Z0719  a path in a folder that scripts do not read

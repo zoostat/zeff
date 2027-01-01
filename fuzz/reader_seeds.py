@@ -103,6 +103,8 @@ def main(corpus):
         "tests/reference/sav/*.sav",
         "tests/reference/sav/*.zsav",
         "tests/reference/r/sav_files/*sav",
+        "tests/reference/exports/*.sav",
+        "tests/reference/exports/*.zsav",
         "tests/reference/por/*.por",
     ):
         seed("spss", name_of(path), bytes([0]) + read(path))

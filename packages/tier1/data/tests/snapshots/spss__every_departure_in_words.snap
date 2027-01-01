@@ -1,0 +1,41 @@
+---
+source: packages/tier1/data/tests/spss.rs
+expression: out
+---
+of one column
+    the name `2026 sales` is written as `@2026_sales`, which SPSS can hold
+    SPSS keeps no time zone, so `at` is written as clock times in UTC
+    1 time in `at` has more digits than SPSS holds in a time, and is written as the nearest time it holds
+    1 value in `x` is infinite or otherwise beyond what an SPSS file holds, and is written as missing
+    1 whole number in `big` is beyond 2^53 in size, which SPSS holds only to the nearest number it can
+    1 missing text in `s` is written as empty text, as a text of SPSS has no missing value
+    1 text in `s` ends in blanks, which SPSS does not keep at the end of a text
+    1 value in `day` lies before 14 October 1582, where the calendar of SPSS begins, and is written as a count below nought, which SPSS may not show as a date
+    SPSS has no period by day, so `daily` is written as dates
+    SPSS has no period by year, so `year` is written as the numbers of the years
+    the label of `x` is cut to the 255 bytes a label of SPSS holds
+    the value labels of `x` whose codes are no value of the variable in SPSS are not written
+    an SPSS file keeps the levels of a category and whether it is ordered, and not the contrasts of `g`
+    `g` has a missing value, which a text of SPSS cannot be, so its levels are written as the numbers from 1 with their labels and not as the text codes it was read with
+    `g` has no level, and is written as a number with no labels
+    the missing codes of `x` are not written: SPSS declares three values at most, or a range and one value, and none that is a value of the variable
+    `answer` is nominal or ordinal with a label on every value, so `import` reads it back as a category
+    the panel declaration is not written, and `.parquet` or `.arrow` keep it
+of several
+    3 names are written as SPSS can hold them: `2026 sales` as `@2026_sales`, `by` as `by_` and `a b` as `a_b`
+    SPSS keeps no time zone, so `at` and `then` are written as clock times in UTC
+    3 times in `at` and `then` have more digits than SPSS holds in a time, and are written as the nearest times it holds
+    1,201 values in `x` and `y` are infinite or otherwise beyond what an SPSS file holds, and are written as missing
+    3 whole numbers in `big` and `bigger` are beyond 2^53 in size, which SPSS holds only to the nearest number it can
+    7 missing texts in `s` and `t` are written as empty text, as a text of SPSS has no missing value
+    3 texts in `s` and `t` end in blanks, which SPSS does not keep at the end of a text
+    2 values in `day` and `at` lie before 14 October 1582, where the calendar of SPSS begins, and are written as counts below nought, which SPSS may not show as dates
+    SPSS has no period by day, so `daily` and `each_day` are written as dates
+    SPSS has no period by year, so `year` and `fiscal` are written as the numbers of the years
+    the labels of `x` and `y` are cut to the 255 bytes a label of SPSS holds
+    the value labels of `x`, `y` and `z` whose codes are no value of the variable in SPSS are not written
+    an SPSS file keeps the levels of a category and whether it is ordered, and not the contrasts of `g` and `h`
+    `g` and `h` have a missing value, which a text of SPSS cannot be, so their levels are written as the numbers from 1 with their labels and not as the text codes they were read with
+    `g` and `h` have no level, and are written as numbers with no labels
+    the missing codes of `x` and `y` are not written: SPSS declares three values at most, or a range and one value, and none that is a value of the variable
+    `answer` and `reply` are nominal or ordinal with a label on every value, so `import` reads them back as categories

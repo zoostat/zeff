@@ -118,10 +118,10 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "`.docx` is not a format `save` writes",
         ),
         (
-            "a format of a later release",
-            "frame(x = [1]).save(\"output/x.sav\")",
+            "a format that `import` reads and `save` does not write",
+            "frame(x = [1]).save(\"output/x.sas7bdat\")",
             "Z0716",
-            "This release writes CSV, TSV, Arrow, Parquet, Excel and Stata",
+            "`save` does not write SAS data files, which `import` reads",
         ),
         (
             "a path outside the project",
@@ -213,6 +213,8 @@ fn every_message() {
         "frame(x = [1]).save(\"output/nowhere/x.csv\")\n",
         "fn keep(d: Frame) -> Nothing {\n    d.save(\"output/x.csv\")\n}\nkeep(frame(x = [1]))\n",
         "frame(x = [1]).save(\"output/x.csv\")\n",
+        "frame(x = [1]).save(\"output/x.csv\", version: 117)\n",
+        "frame(x = [1]).save(\"output/x.xlsx\", version: 118)\n",
     ];
     let mut out = String::new();
     for script in scripts {
@@ -220,6 +222,45 @@ fn every_message() {
         out.push_str(&format!("{script}---\n{stdout}{stderr}\n"));
     }
     insta::assert_snapshot!("every_message", out);
+}
+
+/// `version:` names a version of a Stata file, and is refused for every other format, by the
+/// format's name, where it would change nothing (release 0.12.0, step 10b).
+#[test]
+fn version_is_refused_for_every_format_but_stata() {
+    for (path, said) in [
+        ("x.csv", Some("a CSV file")),
+        ("x.tsv", Some("a TSV file")),
+        ("x.arrow", Some("an Arrow file")),
+        ("x.parquet", Some("a Parquet file")),
+        ("x.xlsx", Some("an Excel workbook")),
+        ("x.sav", Some("an SPSS file")),
+        ("x.zsav", Some("an SPSS file")),
+        ("x.dta", None),
+    ] {
+        let script = format!("frame(x = [1]).save(\"{path}\", version: 117)\n");
+        let (code, _, stderr, files) = run_and_read(&script, &[path]);
+        match said {
+            Some(said) => {
+                assert_eq!(code, 1, "{path}: {stderr}");
+                assert!(
+                    stderr.starts_with(&format!(
+                        "error[Z0401]: `version:` does not apply to {said}\n"
+                    )),
+                    "{path}: {stderr}"
+                );
+                assert!(
+                    stderr.contains("^^^ an option for Stata"),
+                    "{path}: {stderr}"
+                );
+                assert_eq!(files[0].1, "(not written)", "{path}");
+            }
+            None => {
+                assert_eq!(code, 0, "{path}: {stderr}");
+                assert!(files[0].1 != "(not written)", "{path}");
+            }
+        }
+    }
 }
 
 proptest! {

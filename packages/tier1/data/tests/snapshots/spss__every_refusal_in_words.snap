@@ -1,0 +1,32 @@
+---
+source: packages/tier1/data/tests/spss.rs
+expression: out
+---
+Kind { column: "week", kind: "Period by week" }
+    `week` is a column of Period by week that an SPSS file cannot hold
+    ^ a frame with a column SPSS has no type for
+    = help: SPSS counts the weeks of a year from 1 January, and these are ISO weeks, so the weeks would not be the same. `drop(week)` before saving, or save as `.parquet` or `.arrow`, which keep every type
+Kind { column: "year", kind: "Period by fiscal year" }
+    `year` is a column of Period by fiscal year that an SPSS file cannot hold
+    ^ a frame with a column SPSS has no type for
+    = help: SPSS has no format for a fiscal year. `drop(year)` before saving, or save as `.parquet` or `.arrow`, which keep every type
+Kind { column: "items", kind: "List" }
+    `items` is a column of List that an SPSS file cannot hold
+    ^ a frame with a column SPSS has no type for
+    = help: `drop(items)` before saving, or save as `.parquet` or `.arrow`, which keep every type
+Wide { eights: 2147483648, max: 2147483647 }
+    a row of the frame takes 2,147,483,648 fields of eight bytes, and an SPSS file counts 2,147,483,647 to a row
+    ^ too wide for an SPSS file
+    = help: `select` the variables wanted first, or save as `.parquet` or `.arrow`, which hold a frame of any width
+Text { column: "note", row: 1204, length: 40000 }
+    row 1,204 of `note` holds a text of 40,000 bytes, more than the 32,767 a text of SPSS holds
+    ^ a text too long for SPSS
+    = help: shorten the text with `substr`, or save as `.parquet` or `.arrow`, which hold text of any length
+Nul { column: "note", row: 3 }
+    row 3 of `note` holds a text with a NUL character, where a reader of an SPSS file ends a text
+    ^ a text that would be cut short
+    = help: take the character out of the text first, or save as `.parquet` or `.arrow`, which keep the text as it is
+ValueLabel { column: "answer", length: 256 }
+    a label of a value of `answer` is a text of 256 bytes, more than the 255 a value label of SPSS holds
+    ^ a label too long for SPSS
+    = help: save as `.parquet` or `.arrow`, which hold a label of any length

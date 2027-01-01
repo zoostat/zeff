@@ -3044,6 +3044,41 @@ fn spss_portable_cases() -> Vec<Line> {
             lines.push(bytes(&format!("spss/portable/{name}"), &file(name)));
         }
     }
+    // SPSS files written (release 0.12.0, step 10b; Language Reference, section 6.1,
+    // "Saving"): a frame of every type, the shipped wages and sleep, and a frame of no rows,
+    // each saved as a `.sav`, packed by codes, and as a `.zsav`, packed by zlib; then each
+    // read back and saved as an Arrow file. The four targets prove the bytes identical,
+    // which holds the seconds of each date and time, the packing and the zlib blocks to one
+    // form.
+    let saved = "let s = frame(id = [1, 2, 3, 9007199254740993], x = [1.5, -0.0, 1e308, Inf], flag = [true, false, NA, true], note = [\"plain\", \"naïve café\", \"two\\nlines\", NA], day = [date(\"2024-01-01\"), date(\"1900-02-28\"), NA, date(\"1959-12-31\")], at = [datetime(\"2024-01-01T09:30:00.123456\"), NA, datetime(\"1969-12-31T23:59:59\"), datetime(\"1900-03-01T00:00:00\")], level = [\"low\", \"high\", \"mid\", NA], small = [100, -127, NA, 0], middle = [101, -32767, NA, 32740], large = [32741, -2147483647, NA, 2147483620]).add(level = category(level, levels: [\"low\", \"mid\", \"high\"])).label(x, \"A measure, in €\")\ns.save(\"sample.sav\")\ns.save(\"sample.zsav\")\ndataset(wages).save(\"wages.sav\")\ndataset(wages).save(\"wages.zsav\")\ndataset(sleep).save(\"sleep.sav\")\ndataset(sleep).save(\"sleep.zsav\")\ns.head(0).save(\"empty.sav\")\ns.head(0).save(\"empty.zsav\")\n";
+    let outcome = run_script(&fs, &project, "scripts/main.zeff", saved);
+    lines.push(text("spss/save/stdout", &outcome.output.stdout));
+    lines.push(text("spss/save/stderr", &outcome.output.stderr));
+    let written = [
+        "sample.sav",
+        "sample.zsav",
+        "wages.sav",
+        "wages.zsav",
+        "sleep.sav",
+        "sleep.zsav",
+        "empty.sav",
+        "empty.zsav",
+    ];
+    let mut read = String::new();
+    for name in written {
+        lines.push(bytes(&format!("spss/save/{name}"), &file(name)));
+        read.push_str(&format!(
+            "import(\"output/{name}\").save(\"back_{}.arrow\")\n",
+            name.replace('.', "_")
+        ));
+    }
+    let back = run_script(&fs, &project, "scripts/main.zeff", &read);
+    lines.push(text("spss/save/read/stdout", &back.output.stdout));
+    lines.push(text("spss/save/read/stderr", &back.output.stderr));
+    for name in written {
+        let arrow = format!("back_{}.arrow", name.replace('.', "_"));
+        lines.push(bytes(&format!("spss/save/read/{arrow}"), &file(&arrow)));
+    }
     lines
 }
 

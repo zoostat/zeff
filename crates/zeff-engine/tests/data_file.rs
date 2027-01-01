@@ -40,6 +40,7 @@ fn a_build_with_its_data_inside_writes_the_file_and_takes_none() {
             + zeff_datasets::FIXED_FILES.len()
             + zeff_datasets::ZIP_FILES.len()
             + 3 * zeff_datasets::SAS_FILES.len()
+            + zeff_datasets::SPSS_FILES.len()
     );
     assert_eq!(zeff_datasets::verify(&read), Ok(()));
     let carried: usize = read.iter().map(|(_, bytes)| bytes.len()).sum();

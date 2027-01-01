@@ -452,6 +452,7 @@ fn haven_reads_each_spss_file_zeff_wrote_value_by_value() {
     let reference = r_reference();
     let mut compared = 0usize;
     for (file, table) in reference_files() {
+        let before = compared;
         let read = &reference["files"][file]["haven"];
         let said = said(&table);
         let names = spss_names(table.names());
@@ -542,6 +543,12 @@ fn haven_reads_each_spss_file_zeff_wrote_value_by_value() {
             }
             compared += 5 + values.len();
         }
+        if compared > before {
+            zeff_validation::check("save", "r/sav_save.json", &format!("{file}, as haven reads it")).agreed(
+                "what R's haven reads from an SPSS file Zeff wrote: each number bit for bit, text, dates, times and spans of time, the display formats, the labels of variables and of values, the values and the range declared missing, and the departures the note names",
+                compared - before,
+            );
+        }
     }
     assert_eq!(compared, 1_336, "the comparisons with haven");
 }
@@ -551,6 +558,7 @@ fn foreign_reads_each_sav_file_zeff_wrote_value_by_value() {
     let reference = r_reference();
     let mut compared = 0usize;
     for (file, table) in reference_files() {
+        let before = compared;
         let read = &reference["files"][file]["foreign"];
         if file.ends_with(".zsav") {
             assert!(read.is_null(), "{file}: foreign reads no .zsav");
@@ -639,6 +647,12 @@ fn foreign_reads_each_sav_file_zeff_wrote_value_by_value() {
                 );
             }
             compared += 3 + values.len();
+        }
+        if compared > before {
+            zeff_validation::check("save", "r/sav_save.json", &format!("{file}, as foreign reads it")).agreed(
+                "what R's foreign, a reader written apart from haven's, reads from an SPSS file Zeff wrote: each number bit for bit, text of up to 255 bytes, the labels of variables, and what each variable declares missing",
+                compared - before,
+            );
         }
     }
     assert_eq!(compared, 582, "the comparisons with foreign");
@@ -779,7 +793,8 @@ fn the_writer_names_what_each_file_holds_otherwise() {
             datetimes: own(&["moment", "second", "micro"]),
             moments_inexact: counted(&[("micro", 5)]),
             out_of_calendar: counted(&[("day", 1)]),
-            periods: own(&["year", "daily"]),
+            period_days: own(&["daily"]),
+            period_years: own(&["year"]),
             labels_cut: own(&["rated"]),
             value_labels_dropped: own(&["rated", "dated"]),
             category_settings: own(&["contrasted"]),
