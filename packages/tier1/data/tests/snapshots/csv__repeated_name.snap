@@ -8,4 +8,5 @@ error[Z0605]: `data/wages.csv` has two columns called `wage` (positions 1 and 3)
 1 | let d = import("data/wages.csv")
   |         ^^^^^^ column names must be distinct
   |
-  = help: rename one of them in the file, or read without names (`header: false`) and rename afterwards
+  = help: rename one of them in the file, or name the columns in the call: `names: ["a", "b"]`, with a name for each column, replaces the names of the header
+  = help: for a file of many columns, `header: false, skip: 1` passes over the line of names and reads the columns as `v1`, `v2`, …

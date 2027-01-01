@@ -344,7 +344,7 @@ error[Z0401]: `names:` gives `a` twice
 1 | import("data/people.fwf", widths: [5, 3], names: ["a", "a"])
   |                                                  ^^^^^^^^^^ each name once
   |
-  = help: give each field a name of its own
+  = help: give each column a name of its own
 
 import("data/people.fwf", widths: [5], names: [" "])
 ---
@@ -354,7 +354,7 @@ error[Z0401]: `names:` holds an empty name
 1 | import("data/people.fwf", widths: [5], names: [" "])
   |                                               ^^^^^ a name of no characters
   |
-  = help: give each field a name
+  = help: give each column a name
 
 import("data/people.fwf", widths: [5], header: false)
 ---
@@ -386,15 +386,25 @@ error[Z0401]: `sheet:` does not apply to fixed-width text
   |
   = help: leave `sheet:` out. It chooses the cells of a workbook, and fixed-width text has no sheets
 
-import("zeff:sleep.csv", names: ["a", "b", "c"])
+import("zeff:sleep.dta", names: ["a", "b", "c"])
 ---
-error[Z0401]: `names:` takes a list of names for fixed-width text, not for delimited text
+error[Z0401]: `names:` takes a list of names for delimited and fixed-width text, not for a Stata file
  --> scripts/main.zeff:1:33
   |
-1 | import("zeff:sleep.csv", names: ["a", "b", "c"])
-  |                                 ^^^^^^^^^^^^^^^ names for the fields of fixed-width text
+1 | import("zeff:sleep.dta", names: ["a", "b", "c"])
+  |                                 ^^^^^^^^^^^^^^^ names for the columns of a text file
   |
   = help: write `names: keep` or `names: snake`, and rename columns after the import with `rename`
+
+import("data/people.fwf", widths: [5, 3], names: ["id", "Id"])
+---
+error[Z0401]: `names:` gives `id` and `Id`, which differ only in case
+ --> scripts/main.zeff:1:50
+  |
+1 | import("data/people.fwf", widths: [5, 3], names: ["id", "Id"])
+  |                                                  ^^^^^^^^^^^^ two names that would be confused
+  |
+  = help: names are case-sensitive, so give each a name that differs by more than its case
 
 import("zeff:sleep.fwf", widths: [6, 6, 6], names: ["extra", "group", "id"]).head(3).print()
 ---

@@ -223,9 +223,9 @@ fn convert_cell(
                 .map_or(Unreadable, |t| Done(Value::DateTime(t))),
             // An ISO date without a time is midnight, as a Date converted to DateTime is.
             None => match zeff_dates::parse_iso_datetime(s.trim()) {
-                Some(parsed) if parsed.had_offset => {
-                    Converted::Offset(Value::DateTime(parsed.micros))
-                }
+                // An offset other than zero moved the clock (W0702). `Z` and an offset of
+                // zero are UTC already, and the text is read as it stands (#459).
+                Some(parsed) if parsed.moved => Converted::Offset(Value::DateTime(parsed.micros)),
                 Some(parsed) => Done(Value::DateTime(parsed.micros)),
                 None => match zeff_dates::parse_iso_date(s.trim()) {
                     Some(days) => Done(Value::DateTime(zeff_dates::micros_of_days(days))),

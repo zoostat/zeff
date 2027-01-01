@@ -368,7 +368,9 @@ fn every_message_of_fixed_width_text_that_is_read() {
         "import(\"data/people.fwf\", widths: [5], header: false)\n".to_string(),
         "import(\"data/people.fwf\", widths: [5], delim: \";\")\n".to_string(),
         "import(\"data/people.fwf\", widths: [5], sheet: 1)\n".to_string(),
-        "import(\"zeff:sleep.csv\", names: [\"a\", \"b\", \"c\"])\n".to_string(),
+        // A list of names is for text, delimited or fixed-width, and no other file (#466).
+        "import(\"zeff:sleep.dta\", names: [\"a\", \"b\", \"c\"])\n".to_string(),
+        "import(\"data/people.fwf\", widths: [5, 3], names: [\"id\", \"Id\"])\n".to_string(),
         "import(\"zeff:sleep.fwf\", widths: [6, 6, 6], names: [\"extra\", \"group\", \"id\"]).head(3).print()\n".to_string(),
     ];
     let mut out = String::new();

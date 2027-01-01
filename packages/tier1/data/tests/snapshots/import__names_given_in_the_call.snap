@@ -1,0 +1,160 @@
+---
+source: packages/tier1/data/tests/import.rs
+expression: said
+---
+import("data/items.txt")
+--- exit 1
+error[Z0605]: `data/items.txt` has two columns called `RA1` (positions 1 and 2)
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/items.txt")
+  | ^^^^^^ column names must be distinct
+  |
+  = help: rename one of them in the file, or name the columns in the call: `names: ["a", "b"]`, with a name for each column, replaces the names of the header
+  = help: for a file of many columns, `header: false, skip: 1` passes over the line of names and reads the columns as `v1`, `v2`, …
+
+let d = import("data/items.txt", names: ["RA1", "RA2", "RA3"])
+d.print()
+d.mean(RA2)
+--- exit 0
+d: 2 rows × 3 variables
+
+      RA1   RA2   RA3
+  1     1     2     3
+  2     4     5     6
+3.5
+note: delimiter tab detected from the first line (line 1)
+
+import("data/items.txt", header: false, skip: 1)
+--- exit 0
+frame: 2 rows × 3 variables
+
+      v1   v2   v3
+  1    1    2    3
+  2    4    5    6
+note: delimiter tab detected from the first line (line 1)
+
+let d = import("data/bare.csv", header: false, names: ["low", "mid", "high"])
+d.print()
+--- exit 0
+d: 2 rows × 3 variables
+
+      low   mid   high
+  1     1     2      3
+  2     4     5      6
+
+import("data/items.txt", names: ["RA1", "RA2", "RA3"], types: {RA2: Float}).describe()
+--- exit 0
+frame: 2 rows × 3 variables
+
+  variable   type    non-missing   missing   example
+  RA1        Int               2         0   1
+  RA2        Float             2         0   2
+  RA3        Int               2         0   3
+note: delimiter tab detected from the first line (line 1)
+
+print("before")
+let d = import("data/items.txt", names: ["p", "q", "r"])
+d.mean(RA1)
+--- exit 1
+error[Z0101]: no variable `RA1` in `d`
+ --> scripts/main.zeff:3:8
+  |
+3 | d.mean(RA1)
+  |        ^^^ not a variable of d
+  |
+  = help: the variables of `d` are: p, q, r
+
+import("data/items.txt", names: ["RA1", "RA2"])
+--- exit 1
+error[Z0401]: `names:` gives 2 names, and `data/items.txt` has 3 columns
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/items.txt", names: ["RA1", "RA2"])
+  |                                 ^^^^^^^^^^^^^^ a name for each column
+  |
+  = help: give one name for each column, in the order of the columns. `header: false` reads them as `v1`, `v2`, … where the names are not wanted
+
+import("data/items.txt", names: ["a", "b", "c", "d"])
+--- exit 1
+error[Z0401]: `names:` gives 4 names, and `data/items.txt` has 3 columns
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/items.txt", names: ["a", "b", "c", "d"])
+  |                                 ^^^^^^^^^^^^^^^^^^^^ a name for each column
+  |
+  = help: give one name for each column, in the order of the columns. `header: false` reads them as `v1`, `v2`, … where the names are not wanted
+
+import("data/bare.csv", header: false, names: ["only"])
+--- exit 1
+error[Z0401]: `names:` gives 1 name, and `data/bare.csv` has 3 columns
+ --> scripts/main.zeff:1:47
+  |
+1 | import("data/bare.csv", header: false, names: ["only"])
+  |                                               ^^^^^^^^ a name for each column
+  |
+  = help: give one name for each column, in the order of the columns. `header: false` reads them as `v1`, `v2`, … where the names are not wanted
+
+import("data/one.csv", names: ["a", "b"])
+--- exit 1
+error[Z0401]: `names:` gives 2 names, and `data/one.csv` has 1 column
+ --> scripts/main.zeff:1:31
+  |
+1 | import("data/one.csv", names: ["a", "b"])
+  |                               ^^^^^^^^^^ a name for each column
+  |
+  = help: give one name for each column, in the order of the columns. `header: false` reads them as `v1`, `v2`, … where the names are not wanted
+
+import("data/one.csv", names: ["mark"]).sum(mark)
+--- exit 0
+9
+
+import("data/bare.csv", names: ["a", "b", "a"])
+--- exit 1
+error[Z0401]: `names:` gives `a` twice
+ --> scripts/main.zeff:1:32
+  |
+1 | import("data/bare.csv", names: ["a", "b", "a"])
+  |                                ^^^^^^^^^^^^^^^ each name once
+  |
+  = help: give each column a name of its own
+
+import("data/bare.csv", names: ["a", "b", "A"])
+--- exit 1
+error[Z0401]: `names:` gives `a` and `A`, which differ only in case
+ --> scripts/main.zeff:1:32
+  |
+1 | import("data/bare.csv", names: ["a", "b", "A"])
+  |                                ^^^^^^^^^^^^^^^ two names that would be confused
+  |
+  = help: names are case-sensitive, so give each a name that differs by more than its case
+
+import("data/bare.csv", names: ["a", "", "c"])
+--- exit 1
+error[Z0401]: `names:` holds an empty name
+ --> scripts/main.zeff:1:32
+  |
+1 | import("data/bare.csv", names: ["a", "", "c"])
+  |                                ^^^^^^^^^^^^^^ a name of no characters
+  |
+  = help: give each column a name
+
+import("data/items.txt", names: ["p", "q", "r"], types: {RA3: Float})
+--- exit 1
+error[Z0101]: no column `RA3` in `data/items.txt`
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/items.txt", names: ["p", "q", "r"], types: {RA3: Float})
+  | ^^^^^^ named in `types:`, but not in the file
+  |
+  = help: the file has: p, q, r
+
+import("zeff:sleep.dta", names: ["a", "b", "c"])
+--- exit 1
+error[Z0401]: `names:` takes a list of names for delimited and fixed-width text, not for a Stata file
+ --> scripts/main.zeff:1:33
+  |
+1 | import("zeff:sleep.dta", names: ["a", "b", "c"])
+  |                                 ^^^^^^^^^^^^^^^ names for the columns of a text file
+  |
+  = help: write `names: keep` or `names: snake`, and rename columns after the import with `rename`

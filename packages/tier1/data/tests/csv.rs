@@ -524,12 +524,56 @@ fn datetimes_with_offsets_are_converted_to_utc_with_a_warning() {
     let column = r.table.column("at").unwrap();
     let expected = parse_iso_datetime("2026-10-16T11:45:30").unwrap().micros;
     assert!((0..3).all(|i| column.get(i) == Some(V::DateTime(expected))));
-    assert_eq!(r.messages.len(), 1);
-    assert_eq!(r.messages[0].severity, Severity::Warning);
+    // The warning counts the value whose clock was moved, and that one alone. The value
+    // ending in `Z` is UTC already, and is noted (open decision #459).
+    assert_eq!(r.messages.len(), 2);
+    assert_eq!(r.messages[0].severity, Severity::Note);
+    assert_eq!(r.messages[1].severity, Severity::Warning);
     assert_eq!(
         notes(&r),
-        ["W0702 2 values of at had a time-zone offset and were converted to UTC"]
+        [
+            "1 value of at is marked as UTC, by `Z` or an offset of zero, and is read as it stands",
+            "W0702 1 value of at had a time-zone offset and was converted to UTC"
+        ]
     );
+}
+
+/// A file of times that all end in `Z`, or in an offset of zero however written, reads with
+/// a note and no warning: no clock was moved. At 0.11.0 each drew W0702.
+#[test]
+fn times_marked_as_utc_are_read_as_they_stand_with_a_note() {
+    let text = "at\n2026-10-16T11:45:30Z\n2026-10-16T11:45:30+00:00\n2026-10-16 11:45:30-00:00\n2026-10-16T11:45:30+0000\n2026-10-16T11:45:30z\n2026-10-16T11:45:30+00\nNA\n";
+    let r = read(text);
+    let column = r.table.column("at").unwrap();
+    let expected = parse_iso_datetime("2026-10-16T11:45:30").unwrap().micros;
+    assert!((0..6).all(|i| column.get(i) == Some(V::DateTime(expected))));
+    let said: Vec<String> = notes(&r)
+        .into_iter()
+        .filter(|note| !note.contains(" read as NA: "))
+        .collect();
+    assert_eq!(
+        said,
+        [
+            "6 values of at are marked as UTC, by `Z` or an offset of zero, and are read as they stand"
+        ]
+    );
+    assert!(r.messages.iter().all(|m| m.severity == Severity::Note));
+    // The smallest offset moves the clock, and is warned of; one value is said in the
+    // singular.
+    let r = read("at\n2026-10-16T11:45:30+00:01\n2026-10-16T11:44:30Z\n2026-10-16T11:44:30\n");
+    let column = r.table.column("at").unwrap();
+    let expected = parse_iso_datetime("2026-10-16T11:44:30").unwrap().micros;
+    assert!((0..3).all(|i| column.get(i) == Some(V::DateTime(expected))));
+    assert_eq!(
+        notes(&r),
+        [
+            "1 value of at is marked as UTC, by `Z` or an offset of zero, and is read as it stands",
+            "W0702 1 value of at had a time-zone offset and was converted to UTC"
+        ]
+    );
+    // Times with no mark of a zone say nothing, and a column declared by a format has no
+    // offset to read.
+    assert!(notes(&read("at\n2026-10-16T11:45:30\n2026-10-17 08:00\n")).is_empty());
 }
 
 #[test]

@@ -253,8 +253,15 @@ impl<'a> SchemaCache<'a> {
         let Some(fixed) = fixed_options(request) else {
             return SchemaLookup::Unknown;
         };
-        if request.names_list.is_some() && chosen.reader.format().name != "fwf" {
+        // A list of names is for delimited and fixed-width text (open decision #466), and
+        // for delimited text it goes to the reader of text, as the run gives it.
+        let delimited = chosen.reader.format().name == "csv";
+        if request.names_list.is_some() && !delimited && chosen.reader.format().name != "fwf" {
             return SchemaLookup::Unknown;
+        }
+        let mut text = text;
+        if delimited {
+            text.given = fixed.names.clone();
         }
         let records = match &request.records {
             Some(path) if path.trim().is_empty() || path.trim().split('.').any(str::is_empty) => {
@@ -385,8 +392,9 @@ fn fixed_options(request: &ImportRequest) -> Option<zeff_data::reader::FixedOpti
     };
     let names = match &request.names_list {
         Some(names) => {
-            let distinct: std::collections::BTreeSet<&str> =
-                names.iter().map(String::as_str).collect();
+            // Names given twice, or differing only in case, are the run's to refuse.
+            let distinct: std::collections::BTreeSet<String> =
+                names.iter().map(|name| name.to_lowercase()).collect();
             if names.iter().any(|n| n.trim().is_empty()) || distinct.len() != names.len() {
                 return None;
             }

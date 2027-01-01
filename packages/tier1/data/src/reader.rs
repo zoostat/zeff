@@ -21,7 +21,7 @@
 //! nothing either, as before this interface. A file whose first bytes are of another kind
 //! than the one chosen is refused (Z0612) and never guessed at.
 
-use crate::csv::{CsvOptions, csv_schema, read_csv};
+use crate::csv::{CsvError, CsvOptions, csv_schema, read_csv};
 use zeff_columns::{ColumnType, Table};
 use zeff_diagnostics::{Diagnostic, Span, did_you_mean};
 use zeff_registry::ParamSpec;
@@ -576,6 +576,16 @@ pub trait Reader: Sync {
 /// The reader of delimited text: CSV, TSV and text files (section 3.8, "CSV reading").
 pub struct Delimited;
 
+/// A refusal of delimited text as a message. A list of names of the wrong length is shown
+/// at `names:`, where the call writes it, and every other at the call.
+fn text_refusal(error: &CsvError, options: &ReadOptions, place: &Place<'_>) -> Diagnostic {
+    let span = match (error, options.fixed.names_span) {
+        (CsvError::NamesCount { .. }, Some(span)) => span,
+        _ => place.span,
+    };
+    error.diagnostic(place.path, span, place.file)
+}
+
 impl Reader for Delimited {
     fn format(&self) -> &'static Format {
         &FORMATS[0]
@@ -609,7 +619,7 @@ impl Reader for Delimited {
         place: &Place<'_>,
     ) -> Result<FileSchema, Box<Diagnostic>> {
         let (schema, messages) = csv_schema(bytes, &options.text)
-            .map_err(|e| Box::new(e.diagnostic(place.path, place.span, place.file)))?;
+            .map_err(|e| Box::new(text_refusal(&e, options, place)))?;
         Ok(FileSchema {
             columns: schema.names.into_iter().zip(schema.types).collect(),
             messages,
@@ -623,7 +633,7 @@ impl Reader for Delimited {
         place: &Place<'_>,
     ) -> Result<FileRead, Box<Diagnostic>> {
         let read = read_csv(bytes, &options.text)
-            .map_err(|e| Box::new(e.diagnostic(place.path, place.span, place.file)))?;
+            .map_err(|e| Box::new(text_refusal(&e, options, place)))?;
         Ok(FileRead {
             note: crate::import::format_note(
                 place.path,

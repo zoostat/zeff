@@ -1,0 +1,26 @@
+---
+source: packages/tier1/data/tests/import.rs
+expression: "format!(\"{stdout}---\\n{stderr}\")"
+---
+d: 3 rows × 6 variables
+
+      id   z                     zero                  east                  mixed                 plain
+  1    1   2026-03-01T10:00:00   2026-03-01T10:00:00   2026-03-01T08:00:00   2026-03-01T10:00:00   2026-03-01T10:00:00
+  2    2   2026-03-02T11:30:00   2026-03-02T11:30:00   2026-03-02T17:00:00   2026-03-02T10:30:00   2026-03-02T11:30:00
+  3    3   2026-03-03T12:00:00   2026-03-03T12:00:00   2026-03-03T06:30:00   2026-03-03T12:00:00   2026-03-03T12:00:00
+2026-03-01T10:00:00
+2026-03-01T10:00:00
+2026-03-01T08:00:00
+2026-03-01T10:00:00
+2026-03-01T13:00:00
+---
+note: data/times.csv read as CSV: 3 rows × 6 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 3 values of z are marked as UTC, by `Z` or an offset of zero, and are read as they stand (line 1)
+note: 3 values of zero are marked as UTC, by `Z` or an offset of zero, and are read as they stand (line 1)
+warning[W0702]: 3 values of east had a time-zone offset and were converted to UTC (line 1)
+note: 1 value of mixed is marked as UTC, by `Z` or an offset of zero, and is read as it stands (line 1)
+warning[W0702]: 1 value of mixed had a time-zone offset and was converted to UTC (line 1)
+warning[W0702]: 1 value had a time-zone offset and was converted to UTC (line 5)
+  = help: a DateTime has no zone in 1.0. The instant is kept, written in UTC
+warning[W0702]: a time-zone offset was applied to reach UTC (line 7)
+  = help: a DateTime has no zone in 1.0. The instant is kept, written in UTC

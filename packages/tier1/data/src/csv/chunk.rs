@@ -12,9 +12,9 @@
 
 use super::scan::Records;
 use super::{
-    Cell, CsvError, CsvOptions, GUESS_ROWS, NaValues, NotFitting, NumberFormat, TypeSpec, classify,
-    date_like_note, digits, escaped, missing_codes_note, normalisation_warning, parse_bool,
-    parse_float, parse_int, plain_decimal, row_and_line, shown,
+    Cell, CsvError, CsvOptions, GUESS_ROWS, NaValues, NotFitting, NumberFormat, Offsets, TypeSpec,
+    classify, date_like_note, digits, escaped, missing_codes_note, normalisation_warning,
+    offset_notes, parse_bool, parse_float, parse_int, plain_decimal, row_and_line, shown,
 };
 use zeff_columns::{Column, Missing};
 use zeff_dates::{DateFormat, parse_iso_date, parse_iso_datetime};
@@ -187,8 +187,9 @@ enum Values<'a> {
     DateTime {
         format: Option<&'a DateFormat>,
         values: Vec<i64>,
-        /// How many values had a time-zone offset (W0702).
-        offsets: usize,
+        /// How many values wrote their zone: as UTC, or with an offset that moved the
+        /// clock (W0702).
+        offsets: Offsets,
     },
 }
 
@@ -229,7 +230,7 @@ impl<'a> Piece<'a> {
             TypeSpec::DateTime(format) => Values::DateTime {
                 format: format.as_ref(),
                 values: Vec::new(),
-                offsets: 0,
+                offsets: Offsets::default(),
             },
         };
         Piece {
@@ -326,9 +327,7 @@ impl<'a> Piece<'a> {
                 let micros = match format {
                     Some(f) => f.parse_datetime(value),
                     None => parse_iso_datetime(value).map(|p| {
-                        if p.had_offset {
-                            *offsets += 1;
-                        }
+                        offsets.see(&p);
                         p.micros
                     }),
                 };
@@ -380,7 +379,7 @@ impl<'a> Piece<'a> {
                 values, offsets, ..
             } => {
                 values.clear();
-                *offsets = 0;
+                *offsets = Offsets::default();
             }
         }
     }
@@ -476,7 +475,7 @@ struct Whole {
     na_hits: Vec<usize>,
     codes: [usize; 3],
     nan: usize,
-    offsets: usize,
+    offsets: Offsets,
     /// The first decimal of a column guessed as whole numbers: its row and line in the data,
     /// counted from 0, and its text.
     widened: Option<Misfit>,
@@ -557,7 +556,7 @@ impl Join {
                 na_hits: Vec::new(),
                 codes: [0; 3],
                 nan: 0,
-                offsets: 0,
+                offsets: Offsets::default(),
                 widened: None,
                 misfit: None,
             })
@@ -665,7 +664,7 @@ impl Join {
                 ) => {
                     room(all, values.len(), progress);
                     all.extend_from_slice(values);
-                    whole.offsets += *offsets;
+                    whole.offsets.add(*offsets);
                 }
                 // A column's chunks are of the column's type.
                 _ => {}
@@ -822,18 +821,7 @@ impl Join {
                     shown(name)
                 )));
             }
-            if offsets > 0 {
-                messages.push(Diagnostic::warning(
-                    "W0702",
-                    format!(
-                        "{} {} of {} had a time-zone offset and {} converted to UTC",
-                        count(offsets as u64),
-                        if offsets == 1 { "value" } else { "values" },
-                        shown(name),
-                        if offsets == 1 { "was" } else { "were" }
-                    ),
-                ));
-            }
+            offset_notes(name, offsets, messages);
             columns.push((name.clone(), column));
         }
         Ok(columns)

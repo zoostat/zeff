@@ -46,8 +46,8 @@ number as it was, and a note names the first row that holds a decimal. `types: {
 the column to whole numbers, and there the decimal stops the run. Empty cells, `NA` and `.` are missing,
 and a note counts each of them in each column that has any. `na_values:` adds codes. `Inf` and `-Inf` are infinity. `NaN` becomes `NA` with a note. Dates are read
 only in the ISO form, or with the format `types:` gives. A column that looks like dates in another
-form is read as text, with a note that proposes the `types:` entry. Variable names are kept as the
-file has them unless `names: snake` turns them into valid snake_case names. A column with no
+form is read as text, with a note that proposes the `types:` entry. A time that ends in `Z` or in an offset of zero is UTC already and is read as it stands, with a note that counts such values. An offset other than zero, such as `+02:00`, is applied to reach UTC, with a warning that counts the values whose clock was moved (W0702). Variable names are kept as the
+file has them unless `names: snake` turns them into valid snake_case names, or `names:` gives a list that names the columns in the call. A column with no
 name, which R's `write.csv` writes for the row names, is named by its position, `v1` for the
 first, with a note. Every import prints one note saying what was read and what the format
 carries. A delimited file carries no labels, value labels or categories, so a 0/1 code or a
@@ -397,8 +397,8 @@ but the time of the next import.
   JSON file a number declared `Str` is the text the file writes, and a number declared `Int`
   is read from its digits, so that a long identifier keeps every digit.
 - names: Keep the names of the file, or turn each into a snake_case name and print the changes.
-  For fixed-width text, a list names the fields in their order, one name for each field read:
-  `names: ["id", "age", "income"]`. A list for any other file is refused (Z0401), and `rename`
+  A list names the columns in the call, one name for each, in their order:
+  `names: ["id", "age", "income"]`. For delimited text the list replaces the names of the header, so that a file whose header names two columns alike is read, and with `header: false` it names the columns of a file that has no line of names. For fixed-width text it names the fields read. A list with another number of names than the file has columns is refused with both counts, and so is a name given twice or two names that differ only in case (Z0401). A list for any other file is refused (Z0401), and `rename`
   changes names after the import.
 - thousands: The character between groups of three digits, which a number may carry: `"."` in a
   German file, `","` in an English one with quoted values such as `"1,234"`, `" "` in a French one.
@@ -432,6 +432,7 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("data/trial.xpt") | haven::read_xpt("data/trial.xpt") | import sasxport5 "data/trial.xpt", clear |
 | import("data/trial.xpt", table: "ADVERSE") | foreign::read.xport("data/trial.xpt")$ADVERSE | import sasxport5 "data/trial.xpt", member(adverse) clear |
 | import("data/api.json", records: "data.items") | jsonlite::fromJSON("data/api.json", flatten = TRUE)$data$items | — |
+| import("f.csv", header: false, names: ["id", "wage"]) | read.csv("f.csv", header = FALSE, col.names = c("id", "wage")) | import delimited id wage using "f.csv", varnames(nonames) clear |
 | import("f.txt", widths: [5, 2, 8], names: ["id", "age", "pay"]) | readr::read_fwf("f.txt", readr::fwf_widths(c(5, 2, 8), c("id", "age", "pay"))) | infix id 1-5 age 6-7 pay 8-15 using "f.txt", clear |
 | import("f.csv.gz") | read.csv(gzfile("f.csv.gz")) | — |
 | import("f.zip", file: "wages.csv") | read.csv(unz("f.zip", "wages.csv")) | unzipfile "f.zip", then import delimited "wages.csv", clear |
@@ -743,3 +744,13 @@ frame: 20 rows × 3 variables
   group      Int (lab)            20         0   dextro-hyoscyamine
   id         Int                  20         0   1
 note: zeff:sleep.sav read as SPSS: 20 rows × 3 variables. The file carries labels for 3 variables and value labels for 1 variable (line 24)
+
+// The names of the call in place of the header's: `names:` with a list gives one name for each column, in the order of the columns. A file whose header names two columns alike is read so.
+> import("zeff:sleep.csv", names: ["gain", "drug", "patient"]).head(3)
+frame: 3 rows × 3 variables
+
+      gain   drug   patient
+  1    0.7      1         1
+  2   -1.6      1         2
+  3   -0.2      1         3
+note: zeff:sleep.csv read as CSV: 20 rows × 3 variables, types guessed. CSV carries no labels, value labels or categories (line 25)

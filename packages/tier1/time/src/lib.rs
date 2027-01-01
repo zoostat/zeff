@@ -241,7 +241,8 @@ fn datetime(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
         });
     }
     if let Some(parsed) = parse_iso_datetime(text) {
-        if parsed.had_offset {
+        // `Z` and an offset of zero are UTC already, and move nothing (#459).
+        if parsed.moved {
             offset_applied(ctx);
         }
         return Ok(Value::DateTime(parsed.micros));

@@ -246,14 +246,32 @@ fn datetime_parses_what_as_posixct_parses() {
     for (i, o) in offsets.iter().enumerate() {
         assert_eq!(lines[i], o["utc"].as_str().unwrap(), "{}", o["text"]);
     }
-    assert_eq!(stderr.matches("offset was applied").count(), offsets.len());
+    // A text ending in `Z` is UTC already, and draws no warning (open decision #459).
+    let moved = offsets
+        .iter()
+        .filter(|o| !o["text"].as_str().unwrap().ends_with('Z'))
+        .count();
+    assert_eq!((offsets.len(), moved), (4, 3));
+    assert_eq!(stderr.matches("offset was applied").count(), moved);
+    // An offset of zero, however written, moves nothing; the smallest offset does.
+    let (lines, stderr) = printed(&[
+        "datetime(\"2026-10-16T09:30:00+00:00\")".to_string(),
+        "datetime(\"2026-10-16T09:30:00-00:00\")".to_string(),
+        "datetime(\"2026-10-16T09:30:00+0000\")".to_string(),
+        "datetime(\"2026-10-16T09:30:00z\")".to_string(),
+        "datetime(\"2026-10-16T09:30:00+00:01\")".to_string(),
+    ]);
+    assert_eq!(lines[..4], ["2026-10-16T09:30:00"; 4]);
+    assert_eq!(lines[4], "2026-10-16T09:29:00");
+    assert_eq!(stderr.matches("offset was applied").count(), 1, "{stderr}");
+    assert!(stderr.contains("reach UTC (line 5)"), "{stderr}");
     from_text("texts with a time-zone offset").agreed(
         "the instant in UTC, as R's as.POSIXct with the offset",
         offsets.len(),
     );
     from_text("edge cases").edge(
         "a text that ends in Z or in an offset (+02:00, -05:30, +0200)",
-        "the instant in UTC, and a warning that the offset was applied",
+        "the instant in UTC; a warning that the offset was applied where it is other than zero, and nothing said of `Z` or an offset of zero",
     );
 }
 

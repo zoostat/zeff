@@ -14,8 +14,8 @@ Parse text into a date and time
 Reads `s` as a date and time to the microsecond. Without `format:` the text must be ISO 8601:
 `2026-10-16T09:30`, `2026-10-16 09:30:00` or `2026-10-16T09:30:00.25`, with `T` or a space
 between the date and the time, seconds and a fraction optional, and a date alone read as midnight.
-A trailing `Z` or an offset such as `+02:00` is applied to reach UTC and counted in a warning
-(W0702), since a `DateTime` carries no zone in 1.0 (section 3.8 of the Language Reference). With
+An offset such as `+02:00` is applied to reach UTC and counted in a warning
+(W0702), since a `DateTime` carries no zone in 1.0 (section 3.8 of the Language Reference). A trailing `Z`, or an offset of zero, says the time is UTC already: it is read as it stands, and nothing is warned of. With
 `format:` the text must match the format, written as the C library's `strftime` writes it, with `%H`, `%M` and
 `%S` for the time beside the date directives of `date`. A format with no hour reads midnight.
 Text that does not read, or an impossible date or time, becomes `NA` with a warning (W0203).

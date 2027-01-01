@@ -5,7 +5,8 @@
 //! lines to skip. From 0.6.0 a fifth byte declares types for the first three columns (an Int, a
 //! Float, a Bool, text, a date or a date and time, in ISO 8601 or by one of the patterns of
 //! `import`'s `types:`), asks for snake names, or sets an encoding, so that the date parser's
-//! patterns, the naming rule and the decoders are reached from the reader.
+//! patterns, the naming rule and the decoders are reached from the reader. From 0.12.0 the
+//! fourth byte may also give names in the call, as `names:` with a list does.
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
@@ -74,6 +75,13 @@ fuzz_target!(|data: &[u8]| {
         options.skip = usize::from(d / 64);
         if d % 8 == 1 {
             options.na_values = vec!["-99".to_string(), "x".to_string()];
+        }
+        // Names given in the call, one to eight of them, with a header or without: a list of
+        // the file's length names its columns, and any other is refused.
+        if d % 8 == 4 || d % 8 == 5 {
+            let count = 1 + usize::from(d >> 3) % 8;
+            let names = ["p", "q", "r", "s", "t", "u", "v", "w"];
+            options.given = Some(names[..count].iter().map(|n| n.to_string()).collect());
         }
         rest = tail;
     }

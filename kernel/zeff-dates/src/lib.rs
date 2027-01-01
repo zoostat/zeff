@@ -469,8 +469,12 @@ fn iso_date_prefix(text: &str) -> Option<(i32, &str)> {
 pub struct ParsedDateTime {
     /// Microseconds since 1970-01-01 00:00:00 UTC.
     pub micros: i64,
-    /// Whether the text carried `Z` or an offset, which was applied to reach UTC (W0702).
+    /// Whether the text carried `Z` or an offset, which was applied to reach UTC.
     pub had_offset: bool,
+    /// Whether that offset was other than zero, so that the clock reads otherwise than the
+    /// text wrote it (W0702). `Z`, `+00:00` and `-00:00` are UTC already and move nothing
+    /// (open decision #459).
+    pub moved: bool,
 }
 
 /// `HH:MM`, `HH:MM:SS` or `HH:MM:SS.ffffff` (one to nine fraction digits, kept to the
@@ -544,11 +548,17 @@ pub fn parse_iso_datetime(text: &str) -> Option<ParsedDateTime> {
     let (time, rest) = time_prefix(rest)?;
     let mut micros = micros_from(days, time);
     let had_offset = !rest.is_empty();
+    let mut moved = false;
     if had_offset {
         let minutes_east = offset(rest)?;
         micros -= minutes_east * 60 * MICROS_PER_SECOND;
+        moved = minutes_east != 0;
     }
-    Some(ParsedDateTime { micros, had_offset })
+    Some(ParsedDateTime {
+        micros,
+        had_offset,
+        moved,
+    })
 }
 
 // ----- printing -----
@@ -1292,66 +1302,99 @@ mod tests {
             parse_iso_datetime("2026-10-16T13:45:30"),
             Some(ParsedDateTime {
                 micros: at(13, 45, 30),
-                had_offset: false
+                had_offset: false,
+                moved: false,
             })
         );
         assert_eq!(
             parse_iso_datetime("2026-10-16 13:45:30"),
             Some(ParsedDateTime {
                 micros: at(13, 45, 30),
-                had_offset: false
+                had_offset: false,
+                moved: false,
             })
         );
         assert_eq!(
             parse_iso_datetime("2026-10-16T13:45"),
             Some(ParsedDateTime {
                 micros: at(13, 45, 0),
-                had_offset: false
+                had_offset: false,
+                moved: false,
             })
         );
         assert_eq!(
             parse_iso_datetime("2026-10-16T13:45:30.5"),
             Some(ParsedDateTime {
                 micros: at(13, 45, 30) + 500_000,
-                had_offset: false
+                had_offset: false,
+                moved: false,
             })
         );
         assert_eq!(
             parse_iso_datetime("2026-10-16T13:45:30.123456789"),
             Some(ParsedDateTime {
                 micros: at(13, 45, 30) + 123_456,
-                had_offset: false
+                had_offset: false,
+                moved: false,
             })
         );
         assert_eq!(
             parse_iso_datetime("2026-10-16T13:45:30Z"),
             Some(ParsedDateTime {
                 micros: at(13, 45, 30),
-                had_offset: true
+                had_offset: true,
+                moved: false,
             })
         );
         assert_eq!(
             parse_iso_datetime("2026-10-16T13:45:30+02:00"),
             Some(ParsedDateTime {
                 micros: at(11, 45, 30),
-                had_offset: true
+                had_offset: true,
+                moved: true,
             })
         );
         assert_eq!(
             parse_iso_datetime("2026-10-16T13:45:30-0530"),
             Some(ParsedDateTime {
                 micros: at(19, 15, 30),
-                had_offset: true
+                had_offset: true,
+                moved: true,
             })
         );
         assert_eq!(
             parse_iso_datetime("2026-10-16T23:45:30-01"),
             Some(ParsedDateTime {
                 micros: at(24, 45, 30),
-                had_offset: true
+                had_offset: true,
+                moved: true,
             }),
             "the next day"
         );
+        // An offset of zero, however it is written, is UTC already and moves nothing.
+        for zero in ["Z", "z", "+00:00", "-00:00", "+0000", "-0000", "+00", "-00"] {
+            assert_eq!(
+                parse_iso_datetime(&format!("2026-10-16T13:45:30{zero}")),
+                Some(ParsedDateTime {
+                    micros: at(13, 45, 30),
+                    had_offset: true,
+                    moved: false,
+                }),
+                "{zero}"
+            );
+        }
+        // The smallest offsets either way do move it.
+        for (offset, minutes) in [("+00:01", -1), ("-00:01", 1), ("+0001", -1), ("-01", 60)] {
+            assert_eq!(
+                parse_iso_datetime(&format!("2026-10-16T13:45:30{offset}")),
+                Some(ParsedDateTime {
+                    micros: at(13, 45, 30) + minutes * 60 * MICROS_PER_SECOND,
+                    had_offset: true,
+                    moved: true,
+                }),
+                "{offset}"
+            );
+        }
         for bad in [
             "2026-10-16T24:00:00",
             "2026-10-16T13:60:00",

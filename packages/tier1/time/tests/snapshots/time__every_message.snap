@@ -43,8 +43,6 @@ error[Z0409]: `%Y-%m` is not a date format: the format has no year, month or day
 datetime("2026-10-16T09:30:00Z")
 ---
 2026-10-16T09:30:00
-warning[W0702]: a time-zone offset was applied to reach UTC (line 1)
-  = help: a DateTime has no zone in 1.0. The instant is kept, written in UTC
 
 datetime("2026-10-16T25:00")
 ---
@@ -113,7 +111,7 @@ frame: 3 rows × 2 variables
   1   2026-10-16T09:30:00Z        2026-10-16T09:30:00
   2   2026-10-16T09:30:00+02:00   2026-10-16T07:30:00
   3   no                          NA
-warning[W0702]: a time-zone offset was applied to reach UTC in 2 rows (line 2)
+warning[W0702]: a time-zone offset was applied to reach UTC in 1 row (line 2)
   = help: a DateTime has no zone in 1.0. The instant is kept, written in UTC
 warning[W0203]: text that is not a date and time in ISO 8601 became NA in 1 row (line 2)
   = help: `to(s, Date)` and `to(s, DateTime)` name the failing values. A format is written as `strftime` writes it, `format: "%d/%m/%Y"`

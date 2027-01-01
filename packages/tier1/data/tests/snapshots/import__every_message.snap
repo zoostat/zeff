@@ -30,7 +30,8 @@ note: sold looks like dates (16/10/2026, 04/05/2026, 01/01/2026) and was read as
 2
 1
 note: data/f.csv read as CSV: 2 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
-warning[W0702]: 2 values of at had a time-zone offset and were converted to UTC (line 1)
+note: 1 value of at is marked as UTC, by `Z` or an offset of zero, and is read as it stands (line 1)
+warning[W0702]: 1 value of at had a time-zone offset and was converted to UTC (line 1)
 
 ## normalisation_differs (exit 0)
 2
@@ -59,7 +60,8 @@ error[Z0605]: `data/f.csv` has two columns called `x` (positions 1 and 3)
 1 | let d = import("data/f.csv")
   |         ^^^^^^ column names must be distinct
   |
-  = help: rename one of them in the file, or read without names (`header: false`) and rename afterwards
+  = help: rename one of them in the file, or name the columns in the call: `names: ["a", "b"]`, with a name for each column, replaces the names of the header
+  = help: for a file of many columns, `header: false, skip: 1` passes over the line of names and reads the columns as `v1`, `v2`, …
 
 ## case_clash (exit 1)
 error[Z0605]: `data/f.csv` has columns `Wage` and `wage`, which differ only in case
@@ -68,7 +70,7 @@ error[Z0605]: `data/f.csv` has columns `Wage` and `wage`, which differ only in c
 1 | let d = import("data/f.csv")
   |         ^^^^^^ names are case-sensitive, so these would be confused
   |
-  = help: rename one of them in the file
+  = help: rename one of them in the file, or name the columns in the call: `names: ["a", "b"]`, with a name for each column, replaces the names of the header
 
 ## snake_clash (exit 1)
 error[Z0605]: `names: snake` would give both `Gross Sales` and `gross_sales` the name `gross_sales`

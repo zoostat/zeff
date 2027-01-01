@@ -92,45 +92,9 @@ Step 8b: `import` reads an SPSS system file, `.sav` or `.zsav`, with its labels,
 
 Step 9a: `zeff_columns::sas_read` reads a `.sas7bdat` into a table (files of 32 and of 64 bits, either order of bytes, rows plain or packed by either of SAS's two packings, names, labels, formats, short numbers, dates, times and periods, the special missing values); 16 built files on 5,703 comparisons and 17 files against `haven` 2.5.5 on 5,383; 267 planted faults, 266 caught and one that changes nothing. Step 9b: `zeff_columns::xpt_read` reads a SAS transport file, `.xpt`, of version 5 or 8 (numbers in the IBM form, each the nearest double, long names and labels, the 27 special missing values); 10 built files on 1,994 comparisons, 12 against `haven` on 1,203, and five files of R's library that `foreign` reads alike; 171 planted faults, 168 caught and three that change nothing. Both green in the routine and in CI. No file that SAS itself wrote with packed rows, or of version 8, is on this machine: one would be a welcome witness.
 
-## 1 January 2027, release 0.12.0, step 9c: SAS files read by `import`
+## 1 January 2027, release 0.12.0, steps 9c, 9d and 9e (folded)
 
-**Done.** `import` reads a SAS data file, `.sas7bdat`, and a SAS transport file, `.xpt`, by the extension, by `format: "sas"` or by the first bytes, with `encoding:` and `names:`. One note says what was read, and further notes count the special missing values, the dates beyond their type, a part of a day dropped, weeks read as days, the encoding a file names, and the tables of a transport file that holds several. Refusals carry their codes (Z0612, Z0608, Z0605), and packed rows that would unpack past a fifth of the memory budget are refused before one is unpacked (Z0704). `zeff check` knows the columns, the import cache keeps the copy, the help page and three pages of codes say what is read and what is lost, and a fuzz target joins the nightly group. Thirty reference files of both kinds, read through `import`, agree with their descriptions and with `haven` 2.5.5 in 15,897 comparisons, but for the departures named at 9a and 9b. A fault of step 9b was found and mended: a transport file cut inside the record that begins its second table was read with one or two rows too many (`docs/decisions.md`). Reading another table of a file by its name is recorded as #487 and is the new step 9e.
-
-**Green.** The routine: 10 parts in 10.9 minutes beside a fuzz run, 4,569 tests passed, 20 ignored, 517 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,655.5 kB as sent (73 per cent of its limit, 29.6 kB more than at step 8c), the readers' file 1,905.2 kB, nothing asked of the host. Eighty-nine planted faults: all caught after nine new tests. CI of step 9b: green.
-
-**Closed at step 9d.** The fuzz run of three hours on the SAS reader ended with nothing found, after 4,121,967 inputs, and CI of the step (cbc518d2) is green in every job, so 9c is ticked. **Open.** 7b: the nightly run of 1 January is still to be read. No file SAS wrote with packed rows, and no catalogue of formats (`.sas7bcat`), is on this machine.
-
-**For the owner.** As at 9b, and #487 is yours to change: the word `table:`, and whether it may also be a number.
-
-**Next.** Step 9d, `[engine]` (model 1 · high): the value labels of a formats catalogue.
-
-## 1 January 2027, release 0.12.0, step 9d: the value labels of a SAS catalogue of formats
-
-**Done.** `import("data/trial.sas7bdat", catalog: "data/formats.sas7bcat")` puts on each variable the value labels of the format it names, read from the catalogue of formats SAS keeps apart; a transport file takes the option too. The values stay codes, a note names the variables that took labels, and a file that is not a catalogue, or not a whole one, is refused (Z0612). The kernel reads a catalogue as R's `haven` does, in either order of bytes and for both sizes of machine. Fifteen catalogues laid out by script are held to what they were built with (1,243 comparisons) and to `haven` 2.5.5 (574 comparisons), but for three named departures. A pair ships for the help page's example, `zeff:sleep.sas7bdat` and `zeff:sleep.sas7bcat`. `zeff check` knows the columns whatever `catalog:` is given, and the import cache keeps a frame under the bytes of both files.
-
-**Green.** The routine: 10 parts in 15.7 minutes, 4,583 tests passed, 20 ignored, 518 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,670.1 kB as sent (73 per cent of its limit, 14.6 kB more than at step 9c), the readers' file 1,905.2 kB, nothing asked of the host. Ninety-one planted faults: all caught, after a first run judged against failing tests was thrown away, and six that a second run let through each got a built catalogue or a test. A fuzz run of an hour with a catalogue beside the data file: 2.1 million inputs, nothing found; a run of three hours is read at the next entry. CI of step 9c: green in every job.
-
-**Open.** No catalogue that SAS wrote is on this machine, and how a format over a range of values is held is not known; the help page says both. 7b: the nightly run of 1 January is still to be read.
-
-**For the owner.** As at 9c. A `.sas7bcat` of your own, above all one with a format over a range, would be a welcome witness.
-
-**Next.** Step 9e, `[engine]` (model 1 · high): `table:` for a SAS transport file of several tables.
-
-## 1 January 2027, release 0.12.0, step 9e: `table:` for a SAS transport file of several tables
-
-**Done.** `import("data/trial.xpt", table: "ADVERSE")` reads the table of that name from a SAS transport file that holds several, whatever the case of its letters. Without the option the first table is read, and the note that names the tables ends "`table:` names another". A name the file does not hold is refused at the option with the names it holds (Z0101); `table:` on a SAS data file or on any other kind of file is refused as an option that does not apply (Z0401), with a word on `sheet:` for a workbook. `zeff check` knows the columns of the table named and refuses a missing table before the run; each table has its own copy in the import cache. The row of SAS in section 6.1 is amended and logged. `zeff:sleep.xpt`, the `sleep` data with a second table DRUGS, ships for the example of the help page, so the `zeff:` root holds 18 files.
-
-**Green.** The routine: 10 parts in 42.9 minutes on a machine shared with another session's browser tests, 4,587 tests passed, 20 ignored, 518 programs. The web host's tests (16, 1 and 10 pass); the engine's file 3,667.0 kB as sent (73 per cent of its limit), the readers' file 1,905.2 kB, nothing asked of the host. Five tables against R's `foreign` in three spellings of each name (375 comparisons, in the validation record: `import` stands at 235 datasets, 38,690 comparisons, 22 examples). Thirty-seven planted faults: 35 caught at the first run, two survived, each got a test, and both are caught since. The reference files rebuild to the same bytes. CI of step 9d (89f20c80) is green in every job.
-
-**Fuzzing.** The run of three hours promised for step 9d's build was stopped after 70 minutes and 2,210,283 inputs, nothing found, to give way to a run on this step's build, which reads the same catalogues and names tables too. That run: 40 minutes, 894,083 inputs, nothing found. A longer run follows the commit and is read at step 10.
-
-**A false alarm, explained.** The Mac ran down to 1 per cent of its battery and slept from 12:12 to 13:17 (Indian time). The fuzz run under way reported a "timeout after 3,889 seconds", which is the sleep: the input it kept runs in 92 milliseconds. The file was removed and the run started again on mains power. The routine slept through the same hour and ended green.
-
-**Open.** 7b: the nightly run of 1 January is still to be read. As at 9d: no file SAS wrote with packed rows, no version-8 transport file SAS wrote, and no catalogue SAS wrote are on this machine.
-
-**For the owner.** #487 is yours to change: the word `table:`, and whether it may also be a number (`table: 2`), which the catalogue's usage already allows for and 0.12.0 refuses.
-
-**Next.** Step 10, `[engine]` (model 1 · high): SPSS in `save`.
+Step 9c: `import` reads a SAS data file, `.sas7bdat`, and a transport file, `.xpt`, by the extension, by `format: "sas"` or by the first bytes, with notes on what was read; the first table of a transport file is read and a note names them all (#487); 89 planted faults, all caught; a fuzz run of 4.1 million inputs found nothing. Step 9d: `catalog:` puts on each variable the value labels of the format it names, read from a catalogue of formats, `.sas7bcat`; 91 planted faults, all caught. Step 9e: `table:` reads the table of that name from a transport file of several, whatever the case of its letters, and a name the file does not hold is refused with the names it holds (Z0101); 375 comparisons with R's `foreign`; 37 planted faults. All green in the routine and in CI. The Mac slept for an hour on 1 per cent of its battery during 9e, and a fuzz "timeout" of that hour was the sleep. Still wanted as witnesses: a file SAS wrote with packed rows, a version-8 transport file, and a catalogue SAS wrote, above all one with a format over a range. #487 is the owner's to change: the word `table:`, and whether it may also be a number.
 
 ## 1 January 2027, release 0.12.0, step 10a: the writing of an SPSS file, in the kernel
 
@@ -179,3 +143,13 @@ Step 9a: `zeff_columns::sas_read` reads a `.sas7bdat` into a table (files of 32 
 **For the owner.** A short file with a wholly empty column now says so in a note, which files that read before did not have: the release notes will say it. Question 9 stands.
 
 **Next.** Step 12b, `[engine]` (model 1 · high): a time ending in `Z` read as UTC with a note, and `names:` with a list for delimited text (#459, #466).
+
+## 1 January 2027, release 0.12.0, step 12b: times that write their zone, and names given in the call
+
+**Done.** #459: a time that ends in `Z` or in an offset of zero is read as it stands, and `import` counts such values in a note; W0702 counts the values whose clock an offset moved, and those alone, in `import`, `to` and `datetime`. A file of UTC times no longer warns, and runs under `--deny-warnings`. #466: `names:` with a list names the columns of delimited text in the call, replacing the names of the header or, with `header: false`, naming the columns of a file without one; a list of another length is refused (Z0401) with both counts, at the list; the help of Z0605 writes the list, and `header: false, skip: 1` for a file of many columns. The check before a run knows the names of the call. The rows `DateTime` and CSV reading of section 3.8 and the row Import of section 4.1 are amended and logged, with the pages of W0702 and Z0605 and the help of `import`, `to` and `datetime`. Recorded: #491, the same list for workbooks, decided by the recommended option for step 12c.
+
+**Green.** The routine: 10 parts in 15.9 minutes, 4,641 tests passed, 20 ignored, 523 programs. Against R: 150 comparisons with `readr`, `data.table::fread` and base R on three made files, all exact. Fifty-nine planted faults, all caught. The large digests (6 pass). The web host's tests (16, 1 and 10 pass); the engine's file 3,679.0 kB as sent (74 per cent of its limit; 4 kB more before compression), the readers' file 1,904.1 kB. The fuzz target of delimited text, which now gives names in the call: 284,064 inputs in ten minutes, nothing found. A million times read in 0.16 s before and after. CI of step 12a (94f4f83b): green in every job.
+
+**For the owner.** Two choices made for you, yours to change: `to` and `datetime` say nothing of a text ending in `Z` (only the reader notes it), and #491. Question 9 stands.
+
+**Next.** Step 12c, `[engine]` (model 1 · high): files that are not text named by their first bytes, workbooks called damaged that are not, and `names:` with a list for a workbook (#464, #471, #491).

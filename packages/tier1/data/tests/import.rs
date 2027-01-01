@@ -326,6 +326,107 @@ fn a_column_with_no_value_in_its_first_rows_is_guessed_from_its_values() {
     );
 }
 
+/// Times that write their zone (open decision #459): a value ending in `Z` or in an offset of
+/// zero is UTC already and is read as it stands, with a note, and W0702 counts the values
+/// whose clock was moved, and those alone. A file whose times all end in `Z` runs clean
+/// under `--deny-warnings`' rule: it gives no warning.
+#[test]
+fn times_marked_as_utc_are_noted_and_only_a_moved_clock_is_warned_of() {
+    let text = "id,z,zero,east,mixed,plain\n\
+1,2026-03-01T10:00:00Z,2026-03-01T10:00:00+00:00,2026-03-01T10:00:00+02:00,2026-03-01T10:00:00Z,2026-03-01T10:00:00\n\
+2,2026-03-02T11:30:00Z,2026-03-02T11:30:00-00:00,2026-03-02T11:30:00-05:30,2026-03-02T11:30:00+01:00,2026-03-02T11:30:00\n\
+3,2026-03-03T12:00:00z,2026-03-03T12:00:00+0000,2026-03-03T12:00:00+0530,2026-03-03T12:00:00,2026-03-03T12:00:00\n";
+    let files: [(&str, &[u8]); 2] = [
+        ("data/times.csv", text.as_bytes()),
+        (
+            "data/utc.csv",
+            b"id,at\n1,2026-03-01T10:00:00Z\n2,2026-03-02T11:30:00Z\n",
+        ),
+    ];
+    let (code, stdout, stderr) = go_with(
+        &files,
+        "let d = import(\"data/times.csv\")\nd.print()\nto(\"2026-03-01T10:00:00Z\", DateTime)\nto(\"2026-03-01T10:00:00+00:00\", DateTime)\nto(\"2026-03-01T10:00:00+02:00\", DateTime)\ndatetime(\"2026-03-01T10:00:00-00:00\")\ndatetime(\"2026-03-01T10:00:00-03:00\")\n",
+    );
+    assert_eq!(code, 0, "{stderr}");
+    insta::assert_snapshot!(
+        "times_that_write_their_zone",
+        format!("{stdout}---\n{stderr}")
+    );
+    // The warning is given for the columns with an offset that moves the clock, for the one
+    // text `to` moved and the one `datetime` moved, and for nothing marked as UTC.
+    assert_eq!(stderr.matches("warning[W0702]").count(), 4, "{stderr}");
+    assert!(!stderr.contains("of z had"), "{stderr}");
+    assert!(!stderr.contains("of zero had"), "{stderr}");
+
+    // A file whose times all end in `Z`: a note, and no warning at all.
+    let (code, stdout, stderr) = go_with(&files, "let d = import(\"data/utc.csv\")\nd.max(at)\n");
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(stdout, "2026-03-02T11:30:00\n");
+    assert!(!stderr.contains("warning"), "{stderr}");
+    assert!(
+        stderr.contains("note: 2 values of at are marked as UTC, by `Z` or an offset of zero, and are read as they stand (line 1)\n"),
+        "{stderr}"
+    );
+    edge(
+        "edge cases",
+        "times ending in `Z` or in an offset of zero",
+        "read as they stand with a note; W0702 counts only the values an offset other than zero moved, in import, `to` and `datetime`",
+    );
+}
+
+/// Names given in the call (open decision #466): a list of `names:` replaces the names of a
+/// header, which may then name two columns alike, or names the columns of a file read with
+/// `header: false`; the check before the run knows the names; a list of another length is
+/// refused with both counts.
+#[test]
+fn names_given_in_the_call_name_the_columns_of_delimited_text() {
+    let files: [(&str, &[u8]); 3] = [
+        ("data/items.txt", b"RA1\tRA1\tRA3\n1\t2\t3\n4\t5\t6\n"),
+        ("data/bare.csv", b"1,2,3\n4,5,6\n"),
+        ("data/one.csv", b"score\n4\n5\n"),
+    ];
+    let mut said = String::new();
+    for script in [
+        // The file of the decision: refused as it stands, with the way out in the help.
+        "import(\"data/items.txt\")\n",
+        "let d = import(\"data/items.txt\", names: [\"RA1\", \"RA2\", \"RA3\"])\nd.print()\nd.mean(RA2)\n",
+        // The other way out that the help writes.
+        "import(\"data/items.txt\", header: false, skip: 1)\n",
+        // A file with no line of names.
+        "let d = import(\"data/bare.csv\", header: false, names: [\"low\", \"mid\", \"high\"])\nd.print()\n",
+        // With `types:`: the names of the call are the names a type is declared by.
+        "import(\"data/items.txt\", names: [\"RA1\", \"RA2\", \"RA3\"], types: {RA2: Float}).describe()\n",
+        // The check before the run knows the names, so a wrong one stops the script before
+        // anything is printed.
+        "print(\"before\")\nlet d = import(\"data/items.txt\", names: [\"p\", \"q\", \"r\"])\nd.mean(RA1)\n",
+        // Refusals: a list too short and too long, with and without a header, a name twice,
+        // two that differ in case, a name of the header no longer there, and a list for a
+        // file that is no text.
+        "import(\"data/items.txt\", names: [\"RA1\", \"RA2\"])\n",
+        "import(\"data/items.txt\", names: [\"a\", \"b\", \"c\", \"d\"])\n",
+        "import(\"data/bare.csv\", header: false, names: [\"only\"])\n",
+        "import(\"data/one.csv\", names: [\"a\", \"b\"])\n",
+        "import(\"data/one.csv\", names: [\"mark\"]).sum(mark)\n",
+        "import(\"data/bare.csv\", names: [\"a\", \"b\", \"a\"])\n",
+        "import(\"data/bare.csv\", names: [\"a\", \"b\", \"A\"])\n",
+        "import(\"data/bare.csv\", names: [\"a\", \"\", \"c\"])\n",
+        "import(\"data/items.txt\", names: [\"p\", \"q\", \"r\"], types: {RA3: Float})\n",
+        "import(\"zeff:sleep.dta\", names: [\"a\", \"b\", \"c\"])\n",
+    ] {
+        let (code, stdout, stderr) = go_with(&files, script);
+        said.push_str(&format!(
+            "{script}--- exit {code}\n{stdout}{}\n",
+            without_format_notes(&stderr)
+        ));
+    }
+    insta::assert_snapshot!("names_given_in_the_call", said);
+    edge(
+        "edge cases",
+        "`names:` with a list for delimited text",
+        "replaces the names of the header, or names the columns of a file read with `header: false`; a list of another length is refused, Z0401, with both counts",
+    );
+}
+
 #[test]
 fn the_guess_boundary_file_needs_its_declaration() {
     let (code, stdout, stderr) = go("let d = import(\"data/guess_boundary.csv\")\n");

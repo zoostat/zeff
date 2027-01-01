@@ -16,8 +16,8 @@ positions, counted from 1. Text becomes a Date or a DateTime from ISO 8601 (`"20
 impossible date such as `"2026-02-30"` converts to nothing. A Date becomes a DateTime at midnight,
 and a DateTime a Date by dropping the time. A date or time becomes text in ISO 8601. A value that cannot convert
 becomes `NA` with a warning giving the count and up to three failing values (W0203). A number
-with a fraction given to Int becomes `NA` with W0202. Date-and-time text that carries `Z` or an
-offset is converted to UTC and counted (W0702). Given a column, `to` converts row by row and
+with a fraction given to Int becomes `NA` with W0202. Date-and-time text that carries an
+offset, such as `+02:00`, is converted to UTC and counted (W0702), and text that ends in `Z` or in an offset of zero is UTC already and is read as it stands. Given a column, `to` converts row by row and
 returns a column of the type. `Category` needs a column. `to(x, List)` is of another kind. It takes a column and gives the list of its values, each as a value of the column's type, so that
 a column can be handed to a function of lists or walked in a loop. One value out of a column is
 `x[i]`, `first(x)` or `last(x)`, and needs no list. `to(t, Frame)` gives the frame behind a

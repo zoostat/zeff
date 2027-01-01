@@ -335,6 +335,17 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
         let width = records.first().map_or(0, |r| r.fields.len());
         ((1..=width).map(|i| format!("v{i}")).collect(), &records[..])
     };
+    // The names `names:` gives, where it gives a list (open decision #466).
+    let originals = match &options.given {
+        Some(given) if given.len() != originals.len() => {
+            return Err(CsvError::NamesCount {
+                given: given.len(),
+                found: originals.len(),
+            });
+        }
+        Some(given) => given.clone(),
+        None => originals,
+    };
     let names = name_columns(&originals, options, &mut messages)?;
 
     for record in data {
@@ -559,7 +570,7 @@ fn build_column(
     let mut na_hits: BTreeMap<usize, usize> = BTreeMap::new();
     let mut codes = [0usize; 3];
     let mut nan_count = 0usize;
-    let mut offsets = 0usize;
+    let (mut utc, mut moved) = (0usize, 0usize);
     let does_not_fit = |record: &Record, value: &str| CsvError::DoesNotFit {
         row: record.row,
         line: record.line,
@@ -710,8 +721,11 @@ fn build_column(
                         let micros = match format {
                             Some(f) => f.parse_datetime(v),
                             None => parse_iso_datetime(v).map(|p| {
-                                if p.had_offset {
-                                    offsets += 1;
+                                // Marked as UTC, or moved to it (open decision #459).
+                                if p.moved {
+                                    moved += 1;
+                                } else if p.had_offset {
+                                    utc += 1;
                                 }
                                 p.micros
                             }),
@@ -748,18 +762,7 @@ fn build_column(
             shown(name)
         )));
     }
-    if offsets > 0 {
-        messages.push(Diagnostic::warning(
-            "W0702",
-            format!(
-                "{} {} of {} had a time-zone offset and {} converted to UTC",
-                count(offsets as u64),
-                if offsets == 1 { "value" } else { "values" },
-                shown(name),
-                if offsets == 1 { "was" } else { "were" }
-            ),
-        ));
-    }
+    offset_notes(name, Offsets { utc, moved }, messages);
     Ok(column)
 }
 
@@ -1114,6 +1117,189 @@ mod held {
                 }
             }
         }
+    }
+
+    /// Times that write their zone (open decision #459): the values marked as UTC and the
+    /// values moved are counted alike by both readers, in one chunk or many, in short files
+    /// and in files whose marks lie beyond the rows a type is guessed from.
+    #[test]
+    fn times_that_write_their_zone_read_alike() {
+        let short: Vec<&[u8]> = vec![
+            b"at\n2026-10-16T11:45:30Z\n",
+            b"at\n2026-10-16T11:45:30+00:00\n2026-10-16T11:45:30-00:00\n",
+            b"at\n2026-10-16T11:45:30+02:00\n",
+            b"at\n2026-10-16T13:45:30+02:00\n2026-10-16T11:45:30\n2026-10-16T11:45:30Z\n",
+            b"at,to\n2026-10-16T11:45:30Z,2026-10-16T11:45:30-05:30\n2026-10-16 11:45:30z,2026-10-16T11:45:30+0000\nNA,\n",
+            b"at\n2026-10-16T11:45:30Z\n2026-10-16T11:45:30+00:01\nnot a time\n",
+            b"at\n2026-10-16T11:45:30+00\n2026-10-16T11:45:30-00\n2026-10-16T11:45:30-01\n",
+        ];
+        for bytes in short {
+            for options in variants() {
+                if let Err(what) = agree(bytes, &options, &chunk_sizes(bytes.len())) {
+                    panic!("{what}");
+                }
+            }
+        }
+        // 1,300 rows, the mark changing with the row, so that every chunk and the rows
+        // after the guess hold each kind, and a last row that moves the clock alone.
+        for marks in [
+            &["Z", "+00:00", "", "+02:00", "-00:00", "-05:30", "+0000"][..],
+            &["Z", "+00:00", "-00:00"][..],
+            &["+01:00"][..],
+            &["", "", "", "Z"][..],
+        ] {
+            let mut text = String::from("id,at\n");
+            for row in 0..1_300usize {
+                text.push_str(&format!(
+                    "{row},2026-03-{:02}T{:02}:15:00{}\n",
+                    1 + row % 28,
+                    row % 24,
+                    marks[row % marks.len()]
+                ));
+            }
+            text.push_str("1300,2026-03-01T00:00:00+09:30\n");
+            let bytes = text.as_bytes();
+            let sizes = [1, 7, 64, 257, 4096, 30_000, bytes.len(), CHUNK_BYTES];
+            if let Err(what) = agree(bytes, &CsvOptions::default(), &sizes) {
+                panic!("{what}");
+            }
+            // The counts are those of the text: a mark of UTC, or an offset that moves.
+            let read = super::super::read_csv(bytes, &CsvOptions::default()).unwrap();
+            let utc = (0..1_300)
+                .filter(|row| {
+                    matches!(
+                        marks[row % marks.len()],
+                        "Z" | "+00:00" | "-00:00" | "+0000"
+                    )
+                })
+                .count();
+            let moved = 1
+                + (0..1_300)
+                    .filter(|row| {
+                        matches!(marks[row % marks.len()], "+02:00" | "-05:30" | "+01:00")
+                    })
+                    .count();
+            let said: Vec<&str> = read.messages.iter().map(|m| m.message.as_str()).collect();
+            let mut expected = Vec::new();
+            if utc > 0 {
+                expected.push(format!(
+                    "{} values of at are marked as UTC, by `Z` or an offset of zero, and are read as they stand",
+                    zeff_diagnostics::count(utc as u64)
+                ));
+            }
+            expected.push(format!(
+                "{} {} of at had a time-zone offset and {} converted to UTC",
+                zeff_diagnostics::count(moved as u64),
+                if moved == 1 { "value" } else { "values" },
+                if moved == 1 { "was" } else { "were" }
+            ));
+            assert_eq!(said, expected);
+        }
+    }
+
+    /// Names given in the call (open decision #466): they stand in place of the header's
+    /// names, or name the columns of a file without a header, alike in both readers; a list
+    /// of another length, a name twice and two names that differ in case are refused alike,
+    /// and so is every fault of the file met with them.
+    #[test]
+    fn names_given_in_the_call_read_alike() {
+        let files: Vec<&[u8]> = vec![
+            b"",
+            b"\n",
+            b"a",
+            b"a,b\n",
+            b"a,b\n1,2\n",
+            b"a,a\n1,2\n3,4\n",
+            b"a,A\n1,2\n",
+            b",\n1,2\n",
+            b"a,b,c\n1,2,3\n4,5,6\n",
+            b"RA1\tRA1\tRA3\n1\t2\t3\n4\t5\t6\n",
+            b"a,b\n1,2\n3\n",
+            b"a,b\n1,2,3\n",
+            b"First Name,Last Name\nx,y\n",
+            b"1,2\n3,4\n",
+            b"a;b\n1,5;2\n",
+            b"a,b\n\"x\ny\",2\n",
+            b"a,b\n1,north\n2,\n",
+        ];
+        let lists: Vec<Vec<&str>> = vec![
+            vec!["p"],
+            vec!["p", "q"],
+            vec!["p", "q", "r"],
+            vec!["p", "p"],
+            vec!["p", "P"],
+            vec!["b", "a"],
+            vec!["First Name", "last"],
+            vec!["v2", "v1"],
+            vec!["", "q"],
+            vec![],
+        ];
+        for bytes in files {
+            for list in &lists {
+                for options in variants() {
+                    let options = CsvOptions {
+                        given: Some(list.iter().map(|name| name.to_string()).collect()),
+                        ..options
+                    };
+                    if let Err(what) = agree(bytes, &options, &chunk_sizes(bytes.len())) {
+                        panic!("{what}");
+                    }
+                }
+            }
+        }
+        // What the list does, said once outright.
+        let names = |bytes: &[u8], list: &[&str], header: bool| {
+            let options = CsvOptions {
+                header,
+                given: Some(list.iter().map(|name| name.to_string()).collect()),
+                ..CsvOptions::default()
+            };
+            super::super::read_csv(bytes, &options)
+                .map(|read| (read.schema.names, read.table.rows()))
+        };
+        let words = |list: &[&str]| list.iter().map(|name| name.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            names(b"a,a\n1,2\n3,4\n", &["p", "q"], true),
+            Ok((words(&["p", "q"]), 2))
+        );
+        assert_eq!(
+            names(b"a,a\n1,2\n3,4\n", &["p", "q"], false),
+            Ok((words(&["p", "q"]), 3))
+        );
+        assert_eq!(
+            names(b"a,a\n1,2\n", &["p"], true),
+            Err(CsvError::NamesCount { given: 1, found: 2 })
+        );
+        assert_eq!(
+            names(b"a,a\n1,2\n", &["p", "q", "r"], false),
+            Err(CsvError::NamesCount { given: 3, found: 2 })
+        );
+        assert_eq!(
+            names(b"a,b\n1,2\n", &["p", "p"], true),
+            Err(CsvError::RepeatedName {
+                name: "p".into(),
+                positions: (1, 2)
+            })
+        );
+        assert_eq!(
+            names(b"a,b\n1,2\n", &["p", "P"], true),
+            Err(CsvError::CaseClash {
+                first: "p".into(),
+                second: "P".into()
+            })
+        );
+        // An empty file has no columns to name: it is refused as an empty file is.
+        assert_eq!(names(b"", &["p"], true), Err(CsvError::NoHeader));
+        // The list's length is a fault of the names, and is reported before a fault of the
+        // rows, as a name given twice by the header is.
+        assert_eq!(
+            names(b"a,b\n1,2\n3\n", &["p"], true),
+            Err(CsvError::NamesCount { given: 1, found: 2 })
+        );
+        assert!(matches!(
+            names(b"a,b\n1,2\n3\n", &["p", "q"], true),
+            Err(CsvError::FieldCount { .. })
+        ));
     }
 
     /// Values beyond the 1,000 rows a type is guessed from, where the join has work to do: a
@@ -1777,7 +1963,11 @@ mod held {
                 "2024-03-{:02}T{:02}:30:00{}",
                 1 + draw.below(28),
                 draw.below(24),
-                draw.pick(&["", "", "Z", "+02:00"])
+                // No mark, a mark of UTC in each way it is written, and offsets that move
+                // the clock (open decision #459).
+                draw.pick(&[
+                    "", "", "", "Z", "Z", "+02:00", "+00:00", "-00:00", "+0000", "-05:30", "+00",
+                ])
             ),
             7 => format!(
                 "{:02}/{:02}/20{:02}",
@@ -1981,8 +2171,20 @@ mod held {
             6 => TypeSpec::Date(DateFormat::new("%d/%m/%Y").ok()),
             _ => TypeSpec::DateTime(DateFormat::new("%Y-%m-%dT%H:%M:%S").ok()),
         };
+        // Names given in the call, now and then (open decision #466): mostly a name for
+        // each column, at times one too many, a name twice, or two that differ in case.
+        let given: Option<Vec<String>> = match draw.below(14) {
+            0 | 1 => Some(&["p", "q", "r", "s"][..columns]),
+            2 => Some(&["p", "q", "r", "s", "t"][..columns + 1]),
+            3 => Some(&["p", "p", "r", "s"][..columns]),
+            4 => Some(&["p", "P", "r", "s"][..columns]),
+            _ => None,
+        }
+        .map(|names| names.iter().map(|name| name.to_string()).collect());
         // The columns a type is declared for: mostly ones the file has.
-        let named = if header {
+        let named = if given.is_some() {
+            ["p", "q", "r"]
+        } else if header {
             ["a", "b", "c"]
         } else {
             ["v1", "v2", "v3"]
@@ -2002,6 +2204,7 @@ mod held {
             na_values,
             types,
             names,
+            given,
             quote,
             numbers,
             encoding: None,

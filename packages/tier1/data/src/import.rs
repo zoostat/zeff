@@ -337,15 +337,18 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     {
         chosen.reader = &crate::fixed::FixedWidth;
     }
-    // `names:` as a list names the fields of fixed-width text, and no other file's columns.
-    if matches!(args.get(NAMES), Some(Value::List(_))) && chosen.reader.format().name != "fwf" {
+    // `names:` as a list names the columns of delimited text and the fields of fixed-width
+    // text, and no other file's columns (open decision #466).
+    let listed_names = matches!(args.get(NAMES), Some(Value::List(_)));
+    let delimited = chosen.reader.format().name == crate::reader::DELIMITED;
+    if listed_names && !delimited && chosen.reader.format().name != "fwf" {
         return Err(fail(
             Diagnostic::error(
                 "Z0401",
-                format!("`names:` takes a list of names for fixed-width text, not for {}", chosen.reader.format().what),
+                format!("`names:` takes a list of names for delimited and fixed-width text, not for {}", chosen.reader.format().what),
             )
             .in_file(ctx.script)
-            .primary(ctx.span_of(NAMES), "names for the fields of fixed-width text")
+            .primary(ctx.span_of(NAMES), "names for the columns of a text file")
             .help("write `names: keep` or `names: snake`, and rename columns after the import with `rename`"),
         ));
     }
@@ -492,6 +495,10 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         _ => JsonOptions::default(),
     };
     let fixed = fixed_options(ctx, &args)?;
+    // For delimited text the list of `names:` goes to the reader of text itself.
+    if delimited {
+        options.given = fixed.names.clone();
+    }
     let mut options = ReadOptions {
         text: options,
         columns,
@@ -729,7 +736,7 @@ fn fixed_options(ctx: &CallContext<'_>, args: &Args) -> Result<FixedOptions, Fai
                     NAMES,
                     "`names:` holds an empty name".to_string(),
                     "a name of no characters",
-                    "give each field a name",
+                    "give each column a name",
                 ));
             }
             if names.contains(name) {
@@ -737,7 +744,20 @@ fn fixed_options(ctx: &CallContext<'_>, args: &Args) -> Result<FixedOptions, Fai
                     NAMES,
                     format!("`names:` gives `{name}` twice"),
                     "each name once",
-                    "give each field a name of its own",
+                    "give each column a name of its own",
+                ));
+            }
+            // Two names that differ only in case would be confused, as two of a header's
+            // would (Z0605): the list is the call's, so it is refused here, as the call's.
+            if let Some(other) = names
+                .iter()
+                .find(|other| other.to_lowercase() == name.to_lowercase())
+            {
+                return Err(refuse(
+                    NAMES,
+                    format!("`names:` gives `{other}` and `{name}`, which differ only in case"),
+                    "two names that would be confused",
+                    "names are case-sensitive, so give each a name that differs by more than its case",
                 ));
             }
             names.push(name.clone());

@@ -261,8 +261,14 @@ fn times_agree_with_r() {
         "the date and time read, and the day left when it is converted on to Date, as R's as.POSIXct and as.Date",
         agreed,
     );
-    // `Z` or an offset is applied to reach UTC and counted (W0702).
+    // An offset is applied to reach UTC and counted (W0702). A text ending in `Z` is UTC
+    // already: it is read as it stands, and nothing is said (open decision #459).
     let offsets = json["offsets"].as_array().unwrap();
+    let moved = offsets
+        .iter()
+        .filter(|o| !o["text"].as_str().unwrap().ends_with('Z'))
+        .count();
+    assert_eq!((offsets.len(), moved), (4, 3));
     let expressions: Vec<String> = offsets
         .iter()
         .map(|o| format!("to(\"{}\", DateTime)", o["text"].as_str().unwrap()))
@@ -273,16 +279,26 @@ fn times_agree_with_r() {
     }
     assert_eq!(
         stderr.matches("had a time-zone offset").count(),
-        offsets.len(),
+        moved,
         "{stderr}"
     );
+    // The warnings are those of the lines with an offset other than zero.
+    for (i, o) in offsets.iter().enumerate() {
+        let warned = stderr.contains(&format!("converted to UTC (line {})", i + 1));
+        assert_eq!(
+            warned,
+            !o["text"].as_str().unwrap().ends_with('Z'),
+            "{}",
+            o["text"]
+        );
+    }
     record("to", "texts with a time-zone offset, to DateTime").agreed(
         "the instant in UTC, as R's as.POSIXct with the offset",
         offsets.len(),
     );
     record("to", "edge cases").edge(
         "a text that ends in Z or in an offset, to DateTime",
-        "the instant in UTC, and a warning that the text had a time-zone offset",
+        "the instant in UTC; a warning that the text had a time-zone offset where the offset is other than zero, and nothing said of `Z` or an offset of zero, which move no clock",
     );
     // A date to a time is midnight; a fraction of a second is kept to the microsecond.
     let (lines, stderr) = printed(&[

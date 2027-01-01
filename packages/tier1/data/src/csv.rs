@@ -104,6 +104,10 @@ pub struct CsvOptions {
     /// Types declared for columns, by name.
     pub types: Vec<(String, TypeSpec)>,
     pub names: NameRule,
+    /// The names `names:` gives as a list, one for each column: they replace the names of
+    /// the header, or name the columns of a file read with `header: false` (open decision
+    /// #466).
+    pub given: Option<Vec<String>>,
     /// The quote character, as one ASCII character; `None` reads every character literally.
     pub quote: Option<u8>,
     /// The decimal mark (`.`), and the digit-grouping separator a number may carry (none).
@@ -121,6 +125,7 @@ impl Default for CsvOptions {
             na_values: Vec::new(),
             types: Vec::new(),
             names: NameRule::Keep,
+            given: None,
             quote: Some(b'"'),
             numbers: NumberFormat::default(),
             encoding: None,
@@ -241,6 +246,8 @@ pub enum CsvError {
     },
     /// Two columns differ only in case (Z0605).
     CaseClash { first: String, second: String },
+    /// `names:` gives a list of another length than the file has columns (Z0401).
+    NamesCount { given: usize, found: usize },
     /// `names: snake` would give two columns one name (Z0605).
     SnakeClash {
         first: String,
@@ -344,6 +351,62 @@ pub(crate) fn late_notes(
             count(many.len() as u64),
             listed(many)
         ))),
+    }
+}
+
+/// How many values of a column of dates and times wrote their zone: those marked as UTC, by
+/// `Z` or an offset of zero, which are read as they stand, and those with another offset,
+/// whose clock was moved to reach UTC (open decision #459).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct Offsets {
+    pub(crate) utc: usize,
+    pub(crate) moved: usize,
+}
+
+impl Offsets {
+    pub(crate) fn see(&mut self, parsed: &zeff_dates::ParsedDateTime) {
+        if parsed.moved {
+            self.moved += 1;
+        } else if parsed.had_offset {
+            self.utc += 1;
+        }
+    }
+
+    pub(crate) fn add(&mut self, more: Offsets) {
+        self.utc += more.utc;
+        self.moved += more.moved;
+    }
+}
+
+/// What is said of the zones a column's values wrote: a note counting those marked as UTC,
+/// and the warning W0702 counting those whose clock was moved, and those alone.
+pub(crate) fn offset_notes(name: &str, offsets: Offsets, messages: &mut Vec<Diagnostic>) {
+    let Offsets { utc, moved } = offsets;
+    if utc > 0 {
+        messages.push(Diagnostic::plain_note(if utc == 1 {
+            format!(
+                "1 value of {} is marked as UTC, by `Z` or an offset of zero, and is read as it stands",
+                shown(name)
+            )
+        } else {
+            format!(
+                "{} values of {} are marked as UTC, by `Z` or an offset of zero, and are read as they stand",
+                count(utc as u64),
+                shown(name)
+            )
+        }));
+    }
+    if moved > 0 {
+        messages.push(Diagnostic::warning(
+            "W0702",
+            format!(
+                "{} {} of {} had a time-zone offset and {} converted to UTC",
+                count(moved as u64),
+                if moved == 1 { "value" } else { "values" },
+                shown(name),
+                if moved == 1 { "was" } else { "were" }
+            ),
+        ));
     }
 }
 
@@ -1237,7 +1300,15 @@ fn read_numbered(
         )
     };
     let mut renamed: Vec<Diagnostic> = Vec::new();
-    let names = name_columns(&originals, options, &mut renamed);
+    // The names `names:` gives stand in place of the header's, which may then hold a name
+    // twice; a list of the wrong length is refused after any fault of the walk.
+    let (originals, names) = match originals_or_given(originals.clone(), options) {
+        Ok(originals) => {
+            let names = name_columns(&originals, options, &mut renamed);
+            (originals, names)
+        }
+        Err(refusal) => (originals, Err(refusal)),
+    };
 
     // Declared types.
     let mut declared: BTreeMap<usize, TypeSpec> = BTreeMap::new();
@@ -1478,6 +1549,28 @@ fn read_numbered(
     })
 }
 
+/// How a file whose header names two columns alike is read, in the two help lines of Z0605
+/// (open decision #466).
+const NAMES_IN_THE_CALL: &str = "rename one of them in the file, or name the columns in the call: `names: [\"a\", \"b\"]`, with a name for each column, replaces the names of the header";
+const NAMES_PASSED_OVER: &str = "for a file of many columns, `header: false, skip: 1` passes over the line of names and reads the columns as `v1`, `v2`, …";
+
+/// The names the columns start from: those of the header, or `v1`, `v2`, … in a file without
+/// one, unless `names:` gives a list, which stands in their place when it has a name for
+/// each column and is refused when it has not.
+pub(crate) fn originals_or_given(
+    originals: Vec<String>,
+    options: &CsvOptions,
+) -> Result<Vec<String>, CsvError> {
+    match &options.given {
+        None => Ok(originals),
+        Some(given) if given.len() == originals.len() => Ok(given.clone()),
+        Some(given) => Err(CsvError::NamesCount {
+            given: given.len(),
+            found: originals.len(),
+        }),
+    }
+}
+
 /// The column names after the name rule, checked for emptiness, repeats and case clashes.
 pub(crate) fn name_columns(
     originals: &[String],
@@ -1698,10 +1791,14 @@ impl CsvError {
                 .help("the first row names the columns. A file without one is read with `header: false`"),
             CsvError::RepeatedName { name, positions } => Diagnostic::error("Z0605", format!("`{path}` has two columns called `{name}` (positions {} and {})", positions.0, positions.1))
                 .primary(span, "column names must be distinct")
-                .help("rename one of them in the file, or read without names (`header: false`) and rename afterwards"),
+                .help(NAMES_IN_THE_CALL)
+                .help(NAMES_PASSED_OVER),
             CsvError::CaseClash { first, second } => Diagnostic::error("Z0605", format!("`{path}` has columns `{first}` and `{second}`, which differ only in case"))
                 .primary(span, "names are case-sensitive, so these would be confused")
-                .help("rename one of them in the file"),
+                .help(NAMES_IN_THE_CALL),
+            CsvError::NamesCount { given, found } => Diagnostic::error("Z0401", format!("`names:` gives {} {}, and `{path}` has {} {}", count(*given as u64), if *given == 1 { "name" } else { "names" }, count(*found as u64), if *found == 1 { "column" } else { "columns" }))
+                .primary(span, "a name for each column")
+                .help("give one name for each column, in the order of the columns. `header: false` reads them as `v1`, `v2`, … where the names are not wanted"),
             CsvError::SnakeClash { first, second, snake } => Diagnostic::error("Z0605", format!("`names: snake` would give both `{first}` and `{second}` the name `{snake}`"))
                 .primary(span, "two columns, one name")
                 .help("rename one of them in the file, or keep the original names with `names: keep`"),
