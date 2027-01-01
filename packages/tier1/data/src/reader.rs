@@ -195,11 +195,13 @@ pub enum Kind {
     /// A file of a format of section 6.1.
     Format(&'static Format),
     /// A file that holds no table `import` reads: what it is, with its article, what to do
-    /// about it, and whether it is a packed file, which may hold a data file.
+    /// about it, whether it is a packed file, which may hold a data file, and whether it is
+    /// a file of data of a kind that `import` does not read (open decision #464).
     Other {
         what: &'static str,
         advice: &'static str,
         packed: bool,
+        data: bool,
     },
 }
 
@@ -216,6 +218,92 @@ impl Kind {
 const UNPACK: &str = "unpack it and import the file inside";
 const NO_TABLE: &str =
     "`import` reads tables of data. Export the table as CSV from the program that made the file";
+/// The advice for files of data that `import` does not read (open decision #464).
+const GRIDDED: &str = "`import` does not read gridded data in this release. Write the values wanted as a CSV table with a program that reads the file";
+const DBASE: &str =
+    "`import` does not read dBase tables. A spreadsheet program opens one and saves it as CSV";
+const SHAPEFILE: &str = "`import` reads shapefiles from release 2.4. The table of its attributes is the `.dbf` file beside it, which a spreadsheet program opens and saves as CSV";
+const PROGRAM: &str = "a program holds no table of data. Check the path";
+
+/// The bytes at the start of a file that are looked at to tell text from a file of another
+/// kind (open decision #464).
+pub const TEXT_BLOCK: usize = 64 * 1024;
+
+/// A byte that no text holds, met in the first block of a file: the byte, and its place in
+/// the file counted from 1.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotText {
+    pub byte: u8,
+    pub at: usize,
+}
+
+/// The first byte of the first block of a file that no text holds: a NUL byte, or a control
+/// character other than tab, line feed, carriage return and form feed. `None` for a file
+/// that may be text. A file that begins with the byte-order mark of UTF-16 is text in which
+/// every other byte may be nothing, and is not judged. A text file of DOS ends with Ctrl-Z,
+/// and the Ctrl-Z characters that end the file are the reader's to pass over (open decision
+/// #492).
+pub fn not_text(bytes: &[u8]) -> Option<NotText> {
+    if bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) {
+        return None;
+    }
+    let block = &bytes[..bytes.len().min(TEXT_BLOCK)];
+    let at = block
+        .iter()
+        .position(|&byte| byte < 0x20 && !matches!(byte, b'\t' | b'\n' | b'\r' | 0x0C))?;
+    if bytes[at..].iter().all(|&byte| byte == 0x1A) {
+        return None;
+    }
+    Some(NotText {
+        byte: block[at],
+        at: at + 1,
+    })
+}
+
+/// Whether a file begins as a dBase table does: the number of the version, the day it was
+/// last changed (the year from 1900, the month and the day), the count of its records, the
+/// lengths of its header and of one record, and two bytes kept for later that are nothing,
+/// which no text holds. In the versions whose header ends where the fields do, the header
+/// is 32 bytes, 32 for each field and a closing byte.
+fn begins_dbase(bytes: &[u8]) -> bool {
+    if bytes.len() < 32 {
+        return false;
+    }
+    let plain = matches!(bytes[0], 0x03 | 0x83 | 0x8B | 0xCB | 0xF5 | 0xFB);
+    let other = matches!(
+        bytes[0],
+        0x04 | 0x05 | 0x30 | 0x31 | 0x32 | 0x43 | 0x63 | 0x8C
+    );
+    let header = usize::from(u16::from_le_bytes([bytes[8], bytes[9]]));
+    let record = usize::from(u16::from_le_bytes([bytes[10], bytes[11]]));
+    (plain || other)
+        && (1..=12).contains(&bytes[2])
+        && (1..=31).contains(&bytes[3])
+        && header >= 65
+        && record >= 2
+        && bytes[12] == 0
+        && bytes[13] == 0
+        && (!plain || (header % 32 == 1 && bytes.get(header - 1).is_none_or(|&end| end == 0x0D)))
+}
+
+/// Whether a file begins as a program does: a Windows program (`MZ`, and `PE` where its
+/// header says the newer header stands), a program of Linux (ELF), or one of macOS (Mach-O,
+/// of either order of bytes, or several in one file).
+fn begins_program(bytes: &[u8]) -> bool {
+    let windows = bytes.len() >= 64 && bytes.starts_with(b"MZ") && {
+        let at = u32::from_le_bytes([bytes[60], bytes[61], bytes[62], bytes[63]]) as usize;
+        bytes.get(at..at.saturating_add(4)) == Some(b"PE\0\0".as_slice())
+    };
+    let marks: [&[u8]; 6] = [
+        b"\x7FELF",
+        b"\xCF\xFA\xED\xFE",
+        b"\xCE\xFA\xED\xFE",
+        b"\xFE\xED\xFA\xCF",
+        b"\xFE\xED\xFA\xCE",
+        b"\xCA\xFE\xBA\xBE",
+    ];
+    windows || marks.iter().any(|mark| bytes.starts_with(mark))
+}
 
 /// Whether the names of the files in a zip archive hold `needle`. The names stand in each
 /// file's own header, the first of them at the start of the archive, and in the directory at
@@ -241,7 +329,8 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
         Some(Kind::Other {
             what,
             advice,
-            packed: advice != NO_TABLE,
+            packed: advice == UNPACK,
+            data: matches!(advice, GRIDDED | DBASE | SHAPEFILE),
         })
     };
     if bytes.starts_with(b"PK\x03\x04") {
@@ -340,6 +429,26 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
     if bytes.len() >= 262 && &bytes[257..262] == b"ustar" {
         return other("a tar archive", UNPACK);
     }
+    // A shapefile, or the index beside it: the number 9994 with its high byte first, five
+    // numbers that are nothing, the length of the file, and the version, 1000, low byte first.
+    if bytes.len() >= 32
+        && bytes.starts_with(&[0, 0, 0x27, 0x0A])
+        && bytes[4..24].iter().all(|&b| b == 0)
+        && bytes[28..32] == [0xE8, 0x03, 0, 0]
+    {
+        return other("a shapefile", SHAPEFILE);
+    }
+    if begins_dbase(bytes) {
+        return other("a dBase table", DBASE);
+    }
+    // A netCDF file of the classic kind: the mark and the number of its layout, 1, 2 or 5.
+    // One of the fourth version is an HDF5 file, and is named as that.
+    if bytes.len() >= 4 && bytes.starts_with(b"CDF") && matches!(bytes[3], 1 | 2 | 5) {
+        return other("a netCDF file", GRIDDED);
+    }
+    if begins_program(bytes) {
+        return other("a program", PROGRAM);
+    }
     let marks: [(&[u8], &str, &str); 11] = [
         (b"\x1F\x8B", "a gzip-compressed file", UNPACK),
         (b"\xFD7zXZ\0", "an xz-compressed file", UNPACK),
@@ -351,7 +460,7 @@ pub fn kind_of_bytes(bytes: &[u8]) -> Option<Kind> {
         (b"\x89PNG\r\n\x1A\n", "a PNG image", NO_TABLE),
         (b"GIF87a", "a GIF image", NO_TABLE),
         (b"GIF89a", "a GIF image", NO_TABLE),
-        (b"\x89HDF\r\n\x1A\n", "an HDF5 file", NO_TABLE),
+        (b"\x89HDF\r\n\x1A\n", "an HDF5 file", GRIDDED),
     ];
     marks
         .iter()
@@ -578,12 +687,50 @@ pub struct Delimited;
 
 /// A refusal of delimited text as a message. A list of names of the wrong length is shown
 /// at `names:`, where the call writes it, and every other at the call.
-fn text_refusal(error: &CsvError, options: &ReadOptions, place: &Place<'_>) -> Diagnostic {
+pub(crate) fn text_refusal(
+    error: &CsvError,
+    bytes: &[u8],
+    options: &ReadOptions,
+    place: &Place<'_>,
+) -> Diagnostic {
     let span = match (error, options.fixed.names_span) {
         (CsvError::NamesCount { .. }, Some(span)) => span,
         _ => place.span,
     };
-    error.diagnostic(place.path, span, place.file)
+    let said = error.diagnostic(place.path, span, place.file);
+    // The advice to name an encoding is for a file that may be text. One that holds a byte
+    // no text holds, read as text because `format:` says so, is told that instead (open
+    // decision #464): named an encoding, it would be read as a table of junk.
+    match (error, not_text(bytes)) {
+        (CsvError::NotUtf8 { .. }, Some(found)) => {
+            Diagnostic::error("Z0608", said.message.clone())
+                .in_file(place.file)
+                .primary(span, "the file is not text")
+                .help(format!(
+                    "byte {} of the file is {}, which text does not hold: it is a file of another kind, and naming an encoding does not read it",
+                    zeff_diagnostics::count(found.at as u64),
+                    byte_named(found.byte)
+                ))
+        }
+        // A file that begins with the byte-order mark of UTF-16 is told its encoding: read
+        // as Windows-1252, as the usual advice proposes, it would be a table of junk.
+        (CsvError::NotUtf8 { .. }, None) => {
+            let sixteen = if bytes.starts_with(&[0xFF, 0xFE]) {
+                "utf-16le"
+            } else if bytes.starts_with(&[0xFE, 0xFF]) {
+                "utf-16be"
+            } else {
+                return said;
+            };
+            Diagnostic::error("Z0608", said.message.clone())
+                .in_file(place.file)
+                .primary(span, "the file must be UTF-8, or name its encoding")
+                .help(format!(
+                    "the file begins with the byte-order mark of UTF-16: read it with `encoding: \"{sixteen}\"`, or save it as UTF-8 from the program that made it"
+                ))
+        }
+        _ => said,
+    }
 }
 
 impl Reader for Delimited {
@@ -619,7 +766,7 @@ impl Reader for Delimited {
         place: &Place<'_>,
     ) -> Result<FileSchema, Box<Diagnostic>> {
         let (schema, messages) = csv_schema(bytes, &options.text)
-            .map_err(|e| Box::new(text_refusal(&e, options, place)))?;
+            .map_err(|e| Box::new(text_refusal(&e, bytes, options, place)))?;
         Ok(FileSchema {
             columns: schema.names.into_iter().zip(schema.types).collect(),
             messages,
@@ -633,7 +780,9 @@ impl Reader for Delimited {
         place: &Place<'_>,
     ) -> Result<FileRead, Box<Diagnostic>> {
         let read = read_csv(bytes, &options.text)
-            .map_err(|e| Box::new(text_refusal(&e, options, place)))?;
+            .map_err(|e| Box::new(text_refusal(&e, bytes, options, place)))?;
+        let mut messages = read.messages;
+        messages.extend(read_all_the_same(bytes, options));
         Ok(FileRead {
             note: crate::import::format_note(
                 place.path,
@@ -642,7 +791,7 @@ impl Reader for Delimited {
                 read.delim,
             ),
             table: read.table,
-            messages: read.messages,
+            messages,
         })
     }
 }
@@ -751,6 +900,9 @@ pub enum Refused {
         found: Kind,
         chosen: &'static Format,
     },
+    /// The file is to be read as text, and its first block holds a byte that no text holds
+    /// (Z0612; open decision #464). Its first bytes are of no kind the reader knows.
+    NotText { found: NotText },
 }
 
 /// Choose the reader of a file: `format:` when it is given, or else the extension, or else,
@@ -790,6 +942,51 @@ pub fn choose(path: &str, given: Option<&str>, bytes: &[u8]) -> Result<Chosen, R
         named: given.map(|word| word.trim().trim_start_matches('.').to_lowercase()),
         extension: extension_of(path),
     })
+}
+
+/// The refusal of a file that is to be read as text and is not text (open decision #464):
+/// asked where no `format:` names the reader, so that `format: "csv"` reads a file of text
+/// that holds such a byte, and not of a file in UTF-16, in which every other byte may be
+/// nothing. The kinds the reader knows by their first bytes were refused before this is asked.
+pub fn refuse_what_is_not_text(
+    chosen: &Chosen,
+    given: Option<&str>,
+    encoding: Option<&'static encoding_rs::Encoding>,
+    bytes: &[u8],
+) -> Result<(), Refused> {
+    let sixteen = encoding.is_some_and(|encoding| {
+        encoding == encoding_rs::UTF_16LE || encoding == encoding_rs::UTF_16BE
+    });
+    if given.is_some() || sixteen || !matches!(chosen.reader.format().name, DELIMITED | "fwf") {
+        return Ok(());
+    }
+    match not_text(bytes) {
+        Some(found) => Err(Refused::NotText { found }),
+        None => Ok(()),
+    }
+}
+
+/// The note of a file read as text that holds a byte no text holds (open decision #464):
+/// such a file reaches a reader of text only where `format:` names it text. A file in
+/// UTF-16 holds such bytes in its letters, and nothing is said of it.
+pub(crate) fn read_all_the_same(bytes: &[u8], options: &ReadOptions) -> Option<Diagnostic> {
+    let sixteen = options.text.encoding.is_some_and(|encoding| {
+        encoding == encoding_rs::UTF_16LE || encoding == encoding_rs::UTF_16BE
+    });
+    let found = not_text(bytes).filter(|_| !sixteen)?;
+    Some(Diagnostic::plain_note(format!(
+        "byte {} of the file is {}, which text does not hold. The file is read as text because `format:` names it so",
+        zeff_diagnostics::count(found.at as u64),
+        byte_named(found.byte)
+    )))
+}
+
+/// A byte that no text holds, as a message names it.
+pub(crate) fn byte_named(byte: u8) -> String {
+    match byte {
+        0 => "a NUL byte".to_string(),
+        byte => format!("the control character 0x{byte:02X}"),
+    }
 }
 
 /// The formats this release reads, as a message lists them: `delimited text`, then the labels
@@ -877,6 +1074,14 @@ impl Refused {
                     ) => {
                         format!("`{path}` is {what}, which `import` does not unpack")
                     }
+                    (
+                        Kind::Other {
+                            data: true, what, ..
+                        },
+                        _,
+                    ) => {
+                        format!("`{path}` is {what}, which `import` does not read")
+                    }
                     (Kind::Other { what, .. }, true) => {
                         format!("`{path}` is {what}, not a data file")
                     }
@@ -899,6 +1104,23 @@ impl Refused {
                     Kind::Other { advice, .. } => d.help(*advice),
                 }
             }
+            Refused::NotText { found } => Diagnostic::error(
+                "Z0612",
+                format!("`{path}` is not a text file"),
+            )
+            .primary(
+                path_span,
+                format!(
+                    "byte {} is {}, which text does not hold",
+                    zeff_diagnostics::count(found.at as u64),
+                    byte_named(found.byte)
+                ),
+            )
+            .help(format!(
+                "its first bytes are of no kind `import` knows. This release reads {}",
+                read_now()
+            ))
+            .help("if the file is text all the same, name its format: `format: \"csv\"`, or `format: \"fwf\"` for fixed-width text"),
         };
         d.in_file(file)
     }
@@ -1013,6 +1235,398 @@ mod tests {
             // No such file is the delimited reader's, whatever it is called.
             assert_eq!(Delimited.sniff(Some("csv"), bytes), Sniff::No, "{what}");
         }
+    }
+
+    /// The first bytes of a dBase table of one field: the version, 31 December 2026, two
+    /// records, the lengths of the header and of a record, the field, and the closing byte.
+    /// `extra` bytes stand between the field and the first record, as Visual FoxPro has them.
+    fn dbase(version: u8, extra: usize) -> Vec<u8> {
+        let header = 32 + 32 + 1 + extra;
+        let mut bytes = vec![version, 126, 12, 31, 2, 0, 0, 0];
+        bytes.extend((header as u16).to_le_bytes());
+        bytes.extend(9u16.to_le_bytes());
+        bytes.resize(32, 0);
+        bytes.extend(b"RAIN\0\0\0\0\0\0\0N\0\0\0\0\x08\x02");
+        bytes.resize(64, 0);
+        bytes.push(0x0D);
+        bytes.resize(header, 0);
+        bytes.extend(b"    2.50   11.25\x1A");
+        bytes
+    }
+
+    /// The hundred bytes a shapefile begins with: the number 9994, five numbers that are
+    /// nothing, the length of the file in words, the version, the kind of shape and its box.
+    fn shapefile() -> Vec<u8> {
+        let mut bytes = vec![0, 0, 0x27, 0x0A];
+        bytes.resize(24, 0);
+        bytes.extend(50u32.to_be_bytes());
+        bytes.extend(1000u32.to_le_bytes());
+        bytes.extend(1u32.to_le_bytes());
+        bytes.resize(100, 0);
+        bytes
+    }
+
+    /// A Windows program: the old header, which says where the new one stands, and the new.
+    fn windows_program(new_header: &[u8]) -> Vec<u8> {
+        let mut bytes = b"MZ\x90\0\x03\0\0\0\x04\0\0\0\xFF\xFF\0\0".to_vec();
+        bytes.resize(60, 0);
+        bytes.extend(128u32.to_le_bytes());
+        bytes.resize(128, 0);
+        bytes.extend(new_header);
+        bytes
+    }
+
+    /// The kinds of file that open decision #464 met, each read as text before it: a dBase
+    /// table, a shapefile, a netCDF file and a program are named by their first bytes.
+    #[test]
+    fn files_of_data_that_import_does_not_read_and_programs_are_known() {
+        let cases: Vec<(Vec<u8>, &str, bool)> = vec![
+            (dbase(0x03, 0), "a dBase table", true),
+            (dbase(0x83, 0), "a dBase table", true),
+            (dbase(0x8B, 0), "a dBase table", true),
+            (dbase(0xF5, 0), "a dBase table", true),
+            // Visual FoxPro, whose header holds 263 bytes more.
+            (dbase(0x30, 263), "a dBase table", true),
+            (dbase(0x31, 263), "a dBase table", true),
+            // A header alone, cut before its closing byte.
+            (dbase(0x03, 0)[..40].to_vec(), "a dBase table", true),
+            // The shortest record there is: the mark of a deleted row and one character.
+            (
+                {
+                    let mut short = dbase(0x03, 0);
+                    short[10] = 2;
+                    short
+                },
+                "a dBase table",
+                true,
+            ),
+            // The shortest header of Visual FoxPro's kind that the rule takes.
+            (
+                {
+                    let mut short = dbase(0x30, 263);
+                    short[8..10].copy_from_slice(&65u16.to_le_bytes());
+                    short
+                },
+                "a dBase table",
+                true,
+            ),
+            (shapefile(), "a shapefile", true),
+            (shapefile()[..32].to_vec(), "a shapefile", true),
+            (b"CDF\x01\0\0\0\0".to_vec(), "a netCDF file", true),
+            (b"CDF\x02\0\0\0\0".to_vec(), "a netCDF file", true),
+            (b"CDF\x05\0\0\0\0".to_vec(), "a netCDF file", true),
+            (b"CDF\x01".to_vec(), "a netCDF file", true),
+            (b"\x89HDF\r\n\x1A\n\0".to_vec(), "an HDF5 file", true),
+            (windows_program(b"PE\0\0\x64\x86"), "a program", false),
+            (b"\x7FELF\x02\x01\x01\0".to_vec(), "a program", false),
+            (b"\xCF\xFA\xED\xFE\x0C\0\0\x01".to_vec(), "a program", false),
+            (b"\xCE\xFA\xED\xFE\x07\0\0\0".to_vec(), "a program", false),
+            (b"\xFE\xED\xFA\xCF\x01\0\0\x0C".to_vec(), "a program", false),
+            (b"\xFE\xED\xFA\xCE\0\0\0\x12".to_vec(), "a program", false),
+            (b"\xCA\xFE\xBA\xBE\0\0\0\x02".to_vec(), "a program", false),
+        ];
+        for (bytes, what, is_data) in &cases {
+            match kind_of_bytes(bytes) {
+                Some(Kind::Other {
+                    what: found,
+                    packed,
+                    data,
+                    ..
+                }) => {
+                    assert_eq!((found, packed, data), (*what, false, *is_data), "{bytes:?}");
+                }
+                other => panic!("{what}: {other:?}"),
+            }
+            assert_eq!(Delimited.sniff(Some("csv"), bytes), Sniff::No, "{what}");
+        }
+        // A packed file is not a file of data, and a picture holds no table.
+        assert!(matches!(
+            kind_of_bytes(b"\x1F\x8B\x08\0"),
+            Some(Kind::Other {
+                packed: true,
+                data: false,
+                ..
+            })
+        ));
+        assert!(matches!(
+            kind_of_bytes(b"%PDF-1.7\n"),
+            Some(Kind::Other {
+                packed: false,
+                data: false,
+                ..
+            })
+        ));
+
+        // What is nearly one of them, and is not.
+        let mut near: Vec<(Vec<u8>, &str)> = Vec::new();
+        for (at, byte, why) in [
+            (0usize, 0x01u8, "a version no dBase has"),
+            (0, 0x02, "dBase II, whose header is another"),
+            (2, 0, "month 0"),
+            (2, 13, "month 13"),
+            (3, 0, "day 0"),
+            (3, 32, "day 32"),
+            (8, 64, "a header too short for one field"),
+            (8, 66, "a header that is not 32 bytes a field and one more"),
+            (10, 1, "a record of one byte, which has no field"),
+            (12, 1, "a byte kept for later that is not nothing"),
+            (13, 0x20, "the other such byte"),
+            (64, 0x20, "no closing byte where the header ends"),
+        ] {
+            let mut bytes = dbase(0x03, 0);
+            bytes[at] = byte;
+            near.push((bytes, why));
+        }
+        near.push((dbase(0x03, 0)[..31].to_vec(), "31 bytes of a dBase header"));
+        {
+            // A header of Visual FoxPro's kind too short for one field.
+            let mut short = dbase(0x30, 263);
+            short[8..10].copy_from_slice(&64u16.to_le_bytes());
+            near.push((short, "a header of 64 bytes in a version with a longer one"));
+            // A header cut short, whose length is not 32 bytes a field and one more: there
+            // is no closing byte to look at, and the length alone says it is none.
+            let mut cut = dbase(0x03, 0)[..40].to_vec();
+            cut[8] = 66;
+            near.push((
+                cut,
+                "a header cut short whose length is not one more than 32s",
+            ));
+            let mut cut = dbase(0x03, 0)[..40].to_vec();
+            cut[8] = 96;
+            near.push((cut, "a header cut short of a whole number of 32s"));
+        }
+        for (at, byte, why) in [
+            (3usize, 0x0Bu8, "9995"),
+            (2, 0x0A, "9994 with its low byte first"),
+            (10, 1, "a number that should be nothing"),
+            (28, 0xE9, "version 1001"),
+            (31, 1, "a version past 1000"),
+        ] {
+            let mut bytes = shapefile();
+            bytes[at] = byte;
+            near.push((bytes, why));
+        }
+        near.push((shapefile()[..31].to_vec(), "31 bytes of a shapefile"));
+        near.push((b"CDF".to_vec(), "the mark of netCDF alone"));
+        near.push((b"CDF\x03\0\0".to_vec(), "a layout netCDF does not have"));
+        near.push((b"CDF\0\0\0".to_vec(), "layout 0"));
+        near.push((b"CDF\x04\0\0".to_vec(), "layout 4"));
+        near.push((b"CDF\x06\0\0".to_vec(), "layout 6"));
+        near.push((
+            windows_program(b"NE\0\0"),
+            "a program of DOS, with no new header",
+        ));
+        near.push((windows_program(b"PE\0\x01"), "a new header that is not one"));
+        near.push((
+            windows_program(b"PE\0\0")[..63].to_vec(),
+            "63 bytes of a program",
+        ));
+        near.push((
+            windows_program(b"PE\0\0")[..130].to_vec(),
+            "a program cut in its new header",
+        ));
+        {
+            // The place of the new header past the end of the file, and at the largest number.
+            let mut far = windows_program(b"PE\0\0");
+            far[60..64].copy_from_slice(&u32::MAX.to_le_bytes());
+            near.push((far, "a new header placed past the file"));
+        }
+        near.push((b"\x7FELG".to_vec(), "not ELF"));
+        near.push((b"\xCF\xFA\xED".to_vec(), "three bytes of Mach-O"));
+        for (bytes, why) in &near {
+            assert_eq!(kind_of_bytes(bytes), None, "{why}");
+        }
+
+        // Text that begins as each does: no text file is taken for one of them.
+        let texts: [&[u8]; 12] = [
+            b"MZ,x\n1,2\n",
+            b"MZ\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n",
+            b"CDF,x\n1,2\n",
+            b"CDF\n1\n2\n",
+            b"CDF\t1\n2\t3\n",
+            b"CDF\r\n1\r\n",
+            // A name of two characters and an empty line, which begin as a dBase table's
+            // version, year, month and day do.
+            b"c1\n\nvalue one,value two\nthree,four\nfive,six\nseven,eight\n",
+            b"0a\n\n1234567890123456789012345678901234567890\n",
+            b"Ca\t\t1234567890123456789012345678901234567890\n",
+            b"\x7FELF is how a program of Linux begins".as_slice().split_at(1).1,
+            b"ELF,x\n1,2\n",
+            b"PE,MZ\n1,2\n",
+        ];
+        for text in texts {
+            assert_eq!(
+                kind_of_bytes(text),
+                None,
+                "{:?}",
+                String::from_utf8_lossy(text)
+            );
+            assert_eq!(not_text(text), None);
+        }
+    }
+
+    /// The rule of open decision #464: a NUL byte, or a control character other than tab,
+    /// line feed, carriage return and form feed, in the first 64 KB says that a file is not
+    /// text, unless it begins with a byte-order mark of UTF-16.
+    #[test]
+    fn a_byte_that_no_text_holds_in_the_first_block_says_the_file_is_not_text() {
+        // Each byte below a space, after eight bytes of text.
+        for byte in 0u8..0x20 {
+            let mut bytes = b"id,wage\n".to_vec();
+            bytes.push(byte);
+            bytes.extend(b"1,2\n");
+            let found = not_text(&bytes);
+            if matches!(byte, b'\t' | b'\n' | b'\r' | 0x0C) {
+                assert_eq!(found, None, "{byte:#04x}");
+            } else {
+                assert_eq!(found, Some(NotText { byte, at: 9 }), "{byte:#04x}");
+            }
+        }
+        // Every other byte may stand in text: letters, the bytes of UTF-8 and of the
+        // one-byte encodings, and DEL.
+        let rest: Vec<u8> = (0x20u8..=0xFF).collect();
+        assert_eq!(not_text(&rest), None);
+        assert_eq!(not_text(b""), None);
+        assert_eq!(not_text(b"\xEF\xBB\xBFid,wage\n1,2\n"), None);
+        // The first such byte is the one named, counted from 1.
+        assert_eq!(not_text(b"\0"), Some(NotText { byte: 0, at: 1 }));
+        assert_eq!(
+            not_text(b"ab\x1B\0\x01"),
+            Some(NotText { byte: 0x1B, at: 3 })
+        );
+        // A file that begins with a byte-order mark of UTF-16 is not judged, in either order
+        // of bytes, and a mark anywhere else changes nothing.
+        assert_eq!(not_text(b"\xFF\xFEi\0d\0\n\0"), None);
+        assert_eq!(not_text(b"\xFE\xFF\0i\0d\0\n"), None);
+        assert_eq!(not_text(b"i\xFF\xFE\0d"), Some(NotText { byte: 0, at: 4 }));
+        assert_eq!(not_text(b"\xFFi\0"), Some(NotText { byte: 0, at: 3 }));
+        assert_eq!(not_text(b"\xFEi\0"), Some(NotText { byte: 0, at: 3 }));
+        // The Ctrl-Z characters that end the file are how a text file of DOS ends, and are
+        // the reader's to pass over (#492). Anywhere else Ctrl-Z is a control character as
+        // another is.
+        assert_eq!(not_text(b"a,b\n1,2\n\x1A"), None);
+        assert_eq!(not_text(b"a,b\n1,2\x1A"), None);
+        assert_eq!(not_text(b"\x1A"), None);
+        assert_eq!(not_text(b"a,b\n\x1A\x1A"), None);
+        assert_eq!(not_text(b"a,b\n\x1A\x1A\x1A\x1A"), None);
+        assert_eq!(
+            not_text(b"a,b\n\x1A1,2\n"),
+            Some(NotText { byte: 0x1A, at: 5 })
+        );
+        assert_eq!(
+            not_text(b"a,b\n\x1A\x1A1"),
+            Some(NotText { byte: 0x1A, at: 5 })
+        );
+        assert_eq!(
+            not_text(b"a,b\n\x1A\0\x1A"),
+            Some(NotText { byte: 0x1A, at: 5 })
+        );
+        assert_eq!(
+            not_text(b"a,b\n\x1A\x1A\0"),
+            Some(NotText { byte: 0x1A, at: 5 })
+        );
+        assert_eq!(
+            not_text(b"a,b\n\x1A\n"),
+            Some(NotText { byte: 0x1A, at: 5 })
+        );
+        assert_eq!(not_text(b"a,b\n\0"), Some(NotText { byte: 0, at: 5 }));
+        // The first block is 64 KB: its last byte is looked at, and the byte after it is not.
+        let mut long = vec![b'x'; TEXT_BLOCK + 10];
+        assert_eq!(not_text(&long), None);
+        long[TEXT_BLOCK] = 0;
+        assert_eq!(not_text(&long), None);
+        long[TEXT_BLOCK - 1] = 0;
+        assert_eq!(
+            not_text(&long),
+            Some(NotText {
+                byte: 0,
+                at: TEXT_BLOCK
+            })
+        );
+        // A Ctrl-Z that ends the first block of a longer file does not end the file, unless
+        // every byte after it is one too.
+        let mut long = vec![b'x'; TEXT_BLOCK + 10];
+        long[TEXT_BLOCK - 1] = 0x1A;
+        assert_eq!(
+            not_text(&long),
+            Some(NotText {
+                byte: 0x1A,
+                at: TEXT_BLOCK
+            })
+        );
+        long[TEXT_BLOCK..].fill(0x1A);
+        assert_eq!(not_text(&long), None);
+        long[TEXT_BLOCK + 9] = b'x';
+        assert_eq!(
+            not_text(&long),
+            Some(NotText {
+                byte: 0x1A,
+                at: TEXT_BLOCK
+            })
+        );
+        long.truncate(TEXT_BLOCK);
+        assert_eq!(not_text(&long), None);
+        assert_eq!(TEXT_BLOCK, 65_536);
+    }
+
+    /// The rule is asked of a file that is to be read as text with no `format:` to say so,
+    /// and not of a file in UTF-16 or of a file another reader reads.
+    #[test]
+    fn what_is_not_text_is_refused_unless_the_call_says_it_is_text() {
+        let binary: &[u8] = b"id,wage\n1,\x002\n";
+        let asked = |path: &str, given: Option<&str>, encoding: Option<&str>, bytes: &[u8]| {
+            let chosen = choose(path, given, bytes).unwrap();
+            let encoding =
+                encoding.map(|label| encoding_rs::Encoding::for_label(label.as_bytes()).unwrap());
+            refuse_what_is_not_text(&chosen, given, encoding, bytes)
+        };
+        let refused = Err(Refused::NotText {
+            found: NotText { byte: 0, at: 11 },
+        });
+        // Read as text by the extension, by an extension that is no format's, by none at
+        // all, and as fixed-width text.
+        for path in [
+            "f.csv", "f.tsv", "f.txt", "f.dat", "f", "f.fwf", "f.nc", "f.dbf",
+        ] {
+            assert_eq!(asked(path, None, None, binary), refused, "{path}");
+            assert_eq!(asked(path, None, None, b"id,wage\n1,2\n"), Ok(()), "{path}");
+        }
+        // An encoding is no way out, since a file that is not text would be read as junk,
+        // but for UTF-16, whose letters hold such bytes.
+        for encoding in ["windows-1252", "utf-8", "iso-8859-15", "shift_jis"] {
+            assert_eq!(
+                asked("f.csv", None, Some(encoding), binary),
+                refused,
+                "{encoding}"
+            );
+        }
+        for encoding in ["utf-16le", "utf-16be", "utf-16"] {
+            assert_eq!(
+                asked("f.csv", None, Some(encoding), binary),
+                Ok(()),
+                "{encoding}"
+            );
+        }
+        // `format:` says the file is text, and it is read as text.
+        for given in ["csv", "tsv", "fwf", "txt"] {
+            assert_eq!(asked("f.dat", Some(given), None, binary), Ok(()), "{given}");
+        }
+        // A file another reader reads is that reader's to judge.
+        assert_eq!(asked("f.json", None, None, binary), Ok(()));
+        assert_eq!(asked("f.csv", Some("json"), None, binary), Ok(()));
+        // The message.
+        let said = Refused::NotText {
+            found: NotText {
+                byte: 0x1B,
+                at: 1_234,
+            },
+        }
+        .diagnostic("data/f.dat", Span::new(0, 6), None, "scripts/main.zeff");
+        assert_eq!(said.code, "Z0612");
+        assert_eq!(said.message, "`data/f.dat` is not a text file");
+        assert_eq!(byte_named(0), "a NUL byte");
+        assert_eq!(byte_named(0x1B), "the control character 0x1B");
+        assert_eq!(byte_named(0x07), "the control character 0x07");
     }
 
     #[test]

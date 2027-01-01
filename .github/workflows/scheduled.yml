@@ -261,7 +261,7 @@ jobs:
           for module in samples/user_functions/functions/*.zeff; do
             { cat "$module"; printf '\000'; cat samples/user_functions/scripts/main.zeff; } > "fuzz/corpus/checker/project_$(basename "$module")"
           done
-          for file in tests/datasets/*.csv samples/data_cleaning/data/staff_de.csv samples/panel/data/*.csv tests/reference/data/event_panel.csv tests/reference/r/import_late/late_text.csv tests/reference/r/import_zones_names/times.csv tests/reference/r/import_zones_names/items.txt; do
+          for file in tests/datasets/*.csv samples/data_cleaning/data/staff_de.csv samples/panel/data/*.csv tests/reference/data/event_panel.csv tests/reference/r/import_late/late_text.csv tests/reference/r/import_zones_names/times.csv tests/reference/r/import_zones_names/items.txt tests/reference/r/import_text_end/*.csv; do
             # Five option bytes (delimiter detected, quote `"`, decimal `.`, header, no declared
             # types) before the file.
             { printf '\000\001\000\000\000'; cat "$file"; } > "fuzz/corpus/csv/$(basename "$file")"
@@ -271,6 +271,14 @@ jobs:
           # reads the file as one without a header.
           { printf '\000\001\000\054\000'; cat tests/reference/r/import_zones_names/items.txt; } > fuzz/corpus/csv/items_names.txt
           { printf '\000\001\000\055\000'; cat tests/reference/r/import_zones_names/items.txt; } > fuzz/corpus/csv/items_names_bare.txt
+          # Files of kinds `import` names and does not read, and a text file that ends with the
+          # Ctrl-Z of DOS, each sent on as `import` sends a file: under the name `data/file.csv`
+          # (the first byte, 010 in octal) and under a name with no extension (034).
+          mkdir -p fuzz/corpus/packed
+          for file in tests/reference/kinds/*.dbf tests/reference/kinds/*.sh? tests/reference/kinds/*.nc tests/reference/r/import_text_end/dos_one.csv; do
+            { printf '\010'; cat "$file"; } > "fuzz/corpus/packed/csv_$(basename "$file")"
+            { printf '\034'; cat "$file"; } > "fuzz/corpus/packed/bare_$(basename "$file")"
+          done
           # Conversations with the language server on the sample scripts, in the target's two forms.
           python3 -I fuzz/lsp_seeds.py fuzz/corpus/lsp
           # The files the tests of each reader read, and a small replication package, each as

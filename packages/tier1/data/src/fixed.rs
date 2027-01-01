@@ -80,6 +80,7 @@ impl Reader for FixedWidth {
             .map_err(|e| Box::new(e.diagnostic(place.path, place.span, place.file)))?;
         let mut messages = facts.notes();
         messages.extend(read.messages);
+        messages.extend(crate::reader::read_all_the_same(bytes, options));
         let rows = read.table.rows();
         let cols = read.table.n_cols();
         Ok(FileRead {
@@ -125,6 +126,8 @@ struct Facts {
     last: usize,
     /// A byte-order mark taken off.
     bom: bool,
+    /// The Ctrl-Z characters that end a file of DOS, passed over.
+    dos_end: usize,
 }
 
 impl Facts {
@@ -134,6 +137,9 @@ impl Facts {
             notes.push(Diagnostic::plain_note(
                 "a byte-order mark at the start of the file was removed",
             ));
+        }
+        if self.dos_end > 0 {
+            notes.push(crate::csv::dos_end_note(self.dos_end));
         }
         if self.beyond > 0 {
             notes.push(Diagnostic::plain_note(format!(
@@ -233,14 +239,19 @@ fn cut(
         None => (1..=fields.len()).map(|i| format!("v{i}")).collect(),
     };
     let decoded = decode(bytes, &options.text)
-        .map_err(|e| Box::new(e.diagnostic(path, place.span, place.file)))?;
+        .map_err(|e| Box::new(crate::reader::text_refusal(&e, bytes, options, place)))?;
     let text = std::str::from_utf8(&decoded).map_err(|e| {
         let line = decoded[..e.valid_up_to()]
             .iter()
             .filter(|&&b| b == b'\n')
             .count()
             + 1;
-        Box::new(CsvError::NotUtf8 { line }.diagnostic(path, place.span, place.file))
+        Box::new(crate::reader::text_refusal(
+            &CsvError::NotUtf8 { line },
+            bytes,
+            options,
+            place,
+        ))
     })?;
     let mut facts = Facts::default();
     let text = match text.strip_prefix('\u{feff}') {
@@ -250,6 +261,9 @@ fn cut(
         }
         None => text,
     };
+    let whole = text.len();
+    let text = text.trim_end_matches('\u{1A}');
+    facts.dos_end = whole - text.len();
     let last = fields.iter().map(|&(_, end)| end).max().unwrap_or(0);
     facts.last = last + 1;
     let mut out = String::with_capacity(text.len() + text.len() / 4 + 64);

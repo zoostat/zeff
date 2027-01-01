@@ -1,0 +1,127 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "note": "data.table::fread; every value is text or a whole number"
+ },
+ "files": [
+  {
+   "file": "plain.csv",
+   "ended": 0,
+   "names": [
+    "id",
+    "wage",
+    "firm"
+   ],
+   "rows": 3,
+   "id": 6,
+   "wage": 775,
+   "firm": [
+    "north",
+    "south",
+    "east"
+   ]
+  },
+  {
+   "file": "dos_one.csv",
+   "ended": 1,
+   "names": [
+    "id",
+    "wage",
+    "firm"
+   ],
+   "rows": 3,
+   "id": 6,
+   "wage": 775,
+   "firm": [
+    "north",
+    "south",
+    "east"
+   ]
+  },
+  {
+   "file": "one_after_line.csv",
+   "ended": 1,
+   "names": [
+    "id",
+    "wage",
+    "firm"
+   ],
+   "rows": 3,
+   "id": 6,
+   "wage": 775,
+   "firm": [
+    "north",
+    "south",
+    "east"
+   ]
+  },
+  {
+   "file": "one_after_value.csv",
+   "ended": 1,
+   "names": [
+    "id",
+    "wage",
+    "firm"
+   ],
+   "rows": 3,
+   "id": 6,
+   "wage": 775,
+   "firm": [
+    "north",
+    "south",
+    "east"
+   ]
+  },
+  {
+   "file": "two_after_value.csv",
+   "ended": 2,
+   "names": [
+    "id",
+    "wage",
+    "firm"
+   ],
+   "rows": 3,
+   "id": 6,
+   "wage": 775,
+   "firm": [
+    "north",
+    "south",
+    "east"
+   ]
+  },
+  {
+   "file": "three_after_line.csv",
+   "ended": 3,
+   "names": [
+    "id",
+    "wage",
+    "firm"
+   ],
+   "rows": 3,
+   "id": 6,
+   "wage": 775,
+   "firm": [
+    "north",
+    "south",
+    "east"
+   ]
+  },
+  {
+   "file": "block.csv",
+   "ended": 80,
+   "names": [
+    "id",
+    "wage",
+    "firm"
+   ],
+   "rows": 3,
+   "id": 6,
+   "wage": 775,
+   "firm": [
+    "north",
+    "south",
+    "east"
+   ]
+  }
+ ]
+}

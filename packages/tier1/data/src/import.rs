@@ -329,6 +329,9 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         })?;
     let bytes = &opened.bytes;
     let mut chosen = choose(&opened.name, given.as_deref(), bytes).map_err(|r| refused(ctx, r))?;
+    // A file to be read as text that holds a byte no text holds is of another kind (#464).
+    crate::reader::refuse_what_is_not_text(&chosen, given.as_deref(), options.encoding, bytes)
+        .map_err(|r| refused(ctx, r))?;
     // A text file read with `widths:` or `positions:` is fixed-width text, whatever its
     // extension, unless `format:` names another format (#414).
     if given.is_none()

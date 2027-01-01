@@ -410,6 +410,26 @@ pub(crate) fn offset_notes(name: &str, offsets: Offsets, messages: &mut Vec<Diag
     }
 }
 
+/// A file without the Ctrl-Z characters that end it, and their count. A text file of DOS
+/// ends with one, and a file of CP/M is filled with them to a whole block: they are the end
+/// of the file and no part of its last value (open decision #492).
+pub(crate) fn without_dos_end(body: &[u8]) -> (&[u8], usize) {
+    let kept = body.iter().rposition(|&b| b != 0x1A).map_or(0, |at| at + 1);
+    (&body[..kept], body.len() - kept)
+}
+
+/// The note of the Ctrl-Z characters passed over at the end of a file.
+pub(crate) fn dos_end_note(passed: usize) -> Diagnostic {
+    Diagnostic::plain_note(match passed {
+        1 => "the file ends with a Ctrl-Z character, which ends a text file of DOS and is not read"
+            .to_string(),
+        n => format!(
+            "the file ends with {} Ctrl-Z characters, which end a text file of DOS and are not read",
+            count(n as u64)
+        ),
+    })
+}
+
 /// The records of a file as text, for the reference tests and for tools: the byte-order mark is
 /// removed, blank lines are skipped, and the fields of every row are returned in order.
 pub fn parse_records(bytes: &[u8], delim: u8) -> Result<Vec<Vec<String>>, CsvError> {
@@ -448,6 +468,7 @@ pub fn parse_records_with(
 ) -> Result<Vec<Vec<String>>, CsvError> {
     let decoded = decode(bytes, options)?;
     let body = decoded.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&decoded);
+    let (body, _) = without_dos_end(body);
     let delim = options
         .delim
         .or_else(|| detect_delimiter(body, options.quote))
@@ -1238,6 +1259,10 @@ fn read_numbered(
         }
         None => bytes,
     };
+    let (body, passed) = without_dos_end(body);
+    if passed > 0 {
+        messages.push(dos_end_note(passed));
+    }
     let body = &body[skip_lines(body, options.skip)..];
 
     // With a decimal comma the comma cannot be the delimiter: `;` is the default then.

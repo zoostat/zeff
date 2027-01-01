@@ -1140,6 +1140,209 @@ fn a_file_that_is_not_text_is_named_by_its_first_bytes() {
     insta::assert_snapshot!("format_unknown", all);
 }
 
+/// A file of data of a kind that `import` does not read, and a program, are named by their
+/// first bytes, and a file of no kind the reader knows that holds a byte no text holds is
+/// not read as text (open decision #464). Before release 0.12.0 each of these was read as
+/// delimited text, and gave a table of junk or "not valid UTF-8" with the advice to name an
+/// encoding. The files of `tests/reference/kinds` were written by R's packages, and the
+/// program is the test itself.
+#[test]
+fn a_file_of_data_that_is_not_read_and_a_file_that_is_not_text_are_refused() {
+    let kept = |name: &str| std::fs::read(root().join("tests/reference/kinds").join(name)).unwrap();
+    let program = std::fs::read(std::env::current_exe().unwrap()).unwrap();
+    let mut windows = b"MZ\x90\0\x03\0\0\0\x04\0\0\0\xFF\xFF\0\0".to_vec();
+    windows.resize(60, 0);
+    windows.extend(128u32.to_le_bytes());
+    windows.resize(128, 0);
+    windows.extend(b"PE\0\0\x64\x86\x06\0");
+    let mut late = b"id,wage\n".to_vec();
+    late.extend(b"1,23.5\n".repeat(9_500));
+    late.extend(b"2,\x0019\n");
+    assert!(late.len() > 65_536 + 100);
+    let mut early = late.clone();
+    early[65_535] = 0x01;
+    let owned: Vec<(&str, Vec<u8>)> = vec![
+        ("data/table.dbf", kept("table.dbf")),
+        ("data/points.shp", kept("points.shp")),
+        ("data/points.shx", kept("points.shx")),
+        ("data/points.dbf", kept("points.dbf")),
+        ("data/grid_classic.nc", kept("grid_classic.nc")),
+        ("data/grid_hdf5.nc", kept("grid_hdf5.nc")),
+        ("data/wide.nc", b"CDF\x02\0\0\0\0\0\0\0\x0A".to_vec()),
+        ("data/zeff", program.clone()),
+        ("data/setup.exe", windows),
+        // Each under the name of a CSV file, and with no extension at all.
+        ("data/table.csv", kept("table.dbf")),
+        ("data/points.csv", kept("points.shp")),
+        ("data/grid.csv", kept("grid_classic.nc")),
+        ("data/program.csv", program),
+        ("data/grid", kept("grid_classic.nc")),
+        // Files of no kind the reader knows.
+        ("data/nul.csv", b"id,wage\n1,2\x003\n".to_vec()),
+        ("data/escape.txt", b"id,wage\n1,\x1B[1m23\n".to_vec()),
+        ("data/bell.dat", b"\x07id wage\n".to_vec()),
+        ("data/noext", b"\0\0\0\x0Cabc\n".to_vec()),
+        ("data/fixed.txt", b"1\x00023.5\n2 19.0\n".to_vec()),
+        ("data/not_utf8.dat", b"id,wage\n1,\x00\xFF\n".to_vec()),
+        ("data/early.csv", early),
+        // Text: a byte that no text holds past the first 64 KB, a form feed, the Ctrl-Z
+        // that ends a file of DOS, text in another encoding, and UTF-16.
+        ("data/late.csv", late),
+        ("data/form_feed.csv", b"id,wage\n1,2\n\x0C".to_vec()),
+        ("data/dos.csv", b"id,wage\r\n1,2\r\n\x1A".to_vec()),
+        (
+            "data/dos_block.csv",
+            b"id,wage\n1,2\n3,4\x1A\x1A\x1A".to_vec(),
+        ),
+        ("data/dos_fixed.txt", b"12\r\n34\r\n\x1A".to_vec()),
+        ("data/ctrl_z_inside.csv", b"id,name\n1,a\x1Ab\n".to_vec()),
+        ("data/ctrl_z_line.csv", b"id,wage\n1,2\n\x1A\n".to_vec()),
+        ("data/latin.csv", b"name,wage\nJ\xF6rg,23.5\n".to_vec()),
+        ("data/utf16le.csv", b"\xFF\xFEx\0\n\x001\0\n\0".to_vec()),
+        ("data/utf16be.csv", b"\xFE\xFF\0x\0\n\x001\0\n".to_vec()),
+        // UTF-16 without its mark, which only `encoding:` tells from a file that is not text.
+        ("data/utf16_bare.csv", b"x\0\n\x001\0\n\x003\0\n\0".to_vec()),
+        (
+            "data/utf16_fixed.txt",
+            b"\xFF\xFE1\x002\0\n\x003\x004\0\n\0".to_vec(),
+        ),
+        ("data/not_utf8_fixed.dat", b"1\x00\xFF\n2 3\n".to_vec()),
+        ("data/dos_fixed_block.txt", b"12\n34\n\x1A\x1A\x1A".to_vec()),
+    ];
+    let files: Vec<(&str, &[u8])> = owned.iter().map(|(n, b)| (*n, b.as_slice())).collect();
+    let mut all = String::new();
+    // Refused, Z0612, by the check before the run: nothing is printed but the refusal.
+    for script in [
+        "import(\"data/table.dbf\")\n",
+        "import(\"data/points.shp\")\n",
+        "import(\"data/points.shx\")\n",
+        "import(\"data/points.dbf\")\n",
+        "import(\"data/grid_classic.nc\")\n",
+        "import(\"data/grid_hdf5.nc\")\n",
+        "import(\"data/wide.nc\")\n",
+        "import(\"data/zeff\")\n",
+        "import(\"data/setup.exe\")\n",
+        "import(\"data/table.csv\")\n",
+        "import(\"data/points.csv\")\n",
+        "import(\"data/grid.csv\")\n",
+        "import(\"data/program.csv\")\n",
+        "import(\"data/grid\")\n",
+        // Neither `format:` nor an encoding reads a file of a kind that is known.
+        "import(\"data/table.dbf\", format: \"csv\")\n",
+        "import(\"data/grid.csv\", encoding: \"windows-1252\")\n",
+        "import(\"data/points.shp\", format: \"parquet\")\n",
+        "import(\"data/grid\", widths: [2, 2])\n",
+        // A path that is computed is refused by the run in the same words as by the check.
+        "let path = \"data/table.dbf\"\nimport(path)\n",
+        // No kind the reader knows, and not text: the byte is named.
+        "import(\"data/nul.csv\")\n",
+        "import(\"data/escape.txt\")\n",
+        "import(\"data/bell.dat\")\n",
+        "import(\"data/noext\")\n",
+        "import(\"data/early.csv\")\n",
+        "import(\"data/fixed.txt\", widths: [1, 5])\n",
+        "import(\"data/nul.csv\", encoding: \"windows-1252\")\n",
+        "import(\"data/nul.csv\", delim: \",\")\n",
+        "let path = \"data/nul.csv\"\nimport(path)\n",
+        // A Ctrl-Z that does not end the file is a control character as another is.
+        "import(\"data/ctrl_z_inside.csv\")\n",
+        "import(\"data/ctrl_z_line.csv\")\n",
+        // UTF-16 without its mark and without its encoding.
+        "import(\"data/utf16_bare.csv\")\n",
+    ] {
+        let (code, stdout, stderr) = go_with(&files, script);
+        assert_eq!(code, 1, "{script}{stderr}");
+        assert_eq!(stdout, "", "{script}");
+        assert!(stderr.starts_with("error[Z0612]: "), "{script}{stderr}");
+        assert!(!stderr.contains("UTF-8"), "{script}{stderr}");
+        let advice = stderr.lines().filter(|l| l.contains("= help: "));
+        assert!(advice.clone().count() >= 1, "{script}{stderr}");
+        assert!(
+            advice.into_iter().all(|l| !l.contains("encoding")),
+            "{script}{stderr}"
+        );
+        all.push_str(&format!(
+            "> {}{stderr}\n",
+            script.replace('\n', "\n> ").trim_end_matches("> ")
+        ));
+    }
+    // The program is named the same whatever the machine the test runs on.
+    assert!(all.contains("error[Z0612]: `data/zeff` is a program, not a data file\n"));
+    edge(
+        "edge cases",
+        "a file of data of a kind that is not read, under its own name, the name of a CSV file and no extension: a dBase table, a shapefile and its index, a netCDF file of each layout, an HDF5 file, as R's packages wrote them; a program of this machine and one of Windows",
+        "refused, Z0612, named by its first bytes, with the release that reads it where one is planned; never read as text, whatever `format:` or `encoding:` says",
+    );
+    edge(
+        "edge cases",
+        "a file of no kind the reader knows whose first 64 KB hold a NUL byte or a control character other than tab, line feed, carriage return and form feed",
+        "refused, Z0612, \"is not a text file\", naming the byte and its place; never Z0608 with the advice to name an encoding",
+    );
+    // `format:` says that a file is text, and it is read with a note of the byte. Where it
+    // is not UTF-8 either, Z0608 says that it is not text, and names no encoding.
+    for script in [
+        "import(\"data/nul.csv\", format: \"csv\").print()\n",
+        "import(\"data/escape.txt\", format: \"csv\").n_rows()\n",
+        "import(\"data/fixed.txt\", format: \"fwf\", widths: [1, 5]).n_rows()\n",
+        "import(\"data/not_utf8.dat\", format: \"csv\")\n",
+        "import(\"data/not_utf8.dat\", format: \"csv\", encoding: \"utf-8\")\n",
+        "import(\"data/not_utf8_fixed.dat\", format: \"fwf\", widths: [1, 2])\n",
+        // Text, which the rule leaves alone.
+        "import(\"data/late.csv\").n_rows()\n",
+        "import(\"data/form_feed.csv\").n_rows()\n",
+        "import(\"data/dos.csv\").print()\n",
+        "import(\"data/dos_block.csv\").sum(wage)\n",
+        "import(\"data/dos_fixed.txt\", widths: [1, 1]).sum(v2)\n",
+        "import(\"data/ctrl_z_inside.csv\", format: \"csv\").n_rows()\n",
+        "import(\"data/latin.csv\")\n",
+        "import(\"data/latin.csv\", encoding: \"windows-1252\").n_rows()\n",
+        "import(\"data/utf16le.csv\")\n",
+        "import(\"data/utf16be.csv\")\n",
+        "import(\"data/utf16le.csv\", encoding: \"utf-16le\").mean(x)\n",
+        "import(\"data/utf16be.csv\", encoding: \"utf-16be\").mean(x)\n",
+        "import(\"data/utf16le.csv\", encoding: \"utf-16be\")\n",
+        // The mark says what the file is, whatever encoding the call names wrongly, and in
+        // fixed-width text as in delimited.
+        "import(\"data/utf16le.csv\", encoding: \"utf-8\")\n",
+        "import(\"data/utf16_fixed.txt\", widths: [1, 1])\n",
+        "import(\"data/utf16_fixed.txt\", widths: [1, 1], encoding: \"utf-16le\").sum(v2)\n",
+        // UTF-16 without its mark is read where `encoding:` names it, and nothing is said of
+        // the bytes its letters hold. Without the encoding it is not text.
+        "import(\"data/utf16_bare.csv\", encoding: \"utf-16le\").sum(x)\n",
+        "import(\"data/dos_fixed_block.txt\", widths: [1, 1]).sum(v2)\n",
+    ] {
+        let (_, stdout, stderr) = go_with(&files, script);
+        assert!(!stderr.contains("Z0612"), "{script}{stderr}");
+        all.push_str(&format!(
+            "> {}{stdout}{stderr}\n",
+            script.replace('\n', "\n> ").trim_end_matches("> ")
+        ));
+    }
+    edge(
+        "edge cases",
+        "a file that holds a byte no text holds, read with `format: \"csv\"` or `format: \"fwf\"`",
+        "read as text, with a note of the byte and its place; where it is not UTF-8 either, Z0608 says it is not text and does not advise an encoding",
+    );
+    edge(
+        "edge cases",
+        "text with such a byte past its first 64 KB, a form feed, text in Windows-1252, and UTF-16 of either order of bytes with its mark",
+        "read as text, or Z0608 as before: UTF-16 is advised its own encoding, by the mark the file begins with",
+    );
+    edge(
+        "edge cases",
+        "a text file that ends with the Ctrl-Z characters of DOS, one or several, after a line break or after the last value, delimited or of fixed width (open decision #492)",
+        "read as the file without them, with a note of their count; a Ctrl-Z anywhere else is a control character, and the file is not text unless `format:` names it so",
+    );
+    // UTF-16 read by its encoding says nothing of a byte that text does not hold.
+    let (code, stdout, stderr) = go_with(
+        &files,
+        "import(\"data/utf16_bare.csv\", encoding: \"utf-16le\").sum(x)\n",
+    );
+    assert_eq!((code, stdout.as_str()), (0, "4\n"), "{stderr}");
+    assert!(!stderr.contains("does not hold"), "{stderr}");
+    insta::assert_snapshot!("kinds_not_read_and_not_text", all);
+}
+
 /// Text that is not UTF-8 is still what it was: Z0608, with the encoding to name.
 #[test]
 fn text_in_another_encoding_is_not_taken_for_another_kind_of_file() {

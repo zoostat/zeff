@@ -1,0 +1,125 @@
+---
+source: crates/zeff-engine/tests/schemas.rs
+expression: all
+---
+> import("data/table.dbf")
+error[Z0612]: `data/table.dbf` is a dBase table, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/table.dbf")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read dBase tables. A spreadsheet program opens one and saves it as CSV
+----
+> import("data/points.csv")
+error[Z0612]: `data/points.csv` is a shapefile, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/points.csv")
+  |        ^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads shapefiles from release 2.4. The table of its attributes is the `.dbf` file beside it, which a spreadsheet program opens and saves as CSV
+----
+> import("data/grid.nc", format: "csv")
+error[Z0612]: `data/grid.nc` is a netCDF file, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/grid.nc", format: "csv")
+  |        ^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read gridded data in this release. Write the values wanted as a CSV table with a program that reads the file
+----
+> import("data/nul.csv")
+error[Z0612]: `data/nul.csv` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/nul.csv")
+  |        ^^^^^^^^^^^^^^ byte 12 is a NUL byte, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+----
+> import("data/nul.csv", encoding: "windows-1252")
+error[Z0612]: `data/nul.csv` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/nul.csv", encoding: "windows-1252")
+  |        ^^^^^^^^^^^^^^ byte 12 is a NUL byte, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+----
+> import("data/fixed.txt", widths: [1, 5])
+error[Z0612]: `data/fixed.txt` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/fixed.txt", widths: [1, 5])
+  |        ^^^^^^^^^^^^^^^^ byte 2 is the control character 0x1B, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+----
+> import("data/inside.csv")
+error[Z0612]: `data/inside.csv` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/inside.csv")
+  |        ^^^^^^^^^^^^^^^^^ byte 12 is the control character 0x1A, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+----
+> import("data/nul.csv", format: "csv").mean(wag)
+error[Z0101]: no variable `wag` in `the frame`
+ --> scripts/main.zeff:1:44
+  |
+1 | import("data/nul.csv", format: "csv").mean(wag)
+  |                                            ^^^ not a variable of the frame
+  |
+  = help: did you mean `wage`? If you meant a category level, write it in quotes: `"wage"`
+----
+> import("data/fixed.txt", format: "fwf", widths: [1, 5]).mean(v3)
+error[Z0101]: no variable `v3` in `the frame`
+ --> scripts/main.zeff:1:62
+  |
+1 | import("data/fixed.txt", format: "fwf", widths: [1, 5]).mean(v3)
+  |                                                              ^^ not a variable of the frame
+  |
+  = help: did you mean `v1`? If you meant a category level, write it in quotes: `"v1"`
+----
+> import("data/utf16.csv", encoding: "utf-16le").mean(y)
+error[Z0101]: no variable `y` in `the frame`
+ --> scripts/main.zeff:1:53
+  |
+1 | import("data/utf16.csv", encoding: "utf-16le").mean(y)
+  |                                                     ^ not a variable of the frame
+  |
+  = help: the variables of `the frame` are: x
+----
+> import("data/inside.csv", format: "csv").mean(nam)
+error[Z0101]: no variable `nam` in `the frame`
+ --> scripts/main.zeff:1:47
+  |
+1 | import("data/inside.csv", format: "csv").mean(nam)
+  |                                               ^^^ not a variable of the frame
+  |
+  = help: did you mean `name`? If you meant a category level, write it in quotes: `"name"`
+----
+> import("data/dos.csv").mean(wag)
+error[Z0101]: no variable `wag` in `the frame`
+ --> scripts/main.zeff:1:29
+  |
+1 | import("data/dos.csv").mean(wag)
+  |                             ^^^ not a variable of the frame
+  |
+  = help: did you mean `wage`? If you meant a category level, write it in quotes: `"wage"`
+----
+> import("data/dos.txt", widths: [1, 1]).mean(v3)
+error[Z0101]: no variable `v3` in `the frame`
+ --> scripts/main.zeff:1:45
+  |
+1 | import("data/dos.txt", widths: [1, 1]).mean(v3)
+  |                                             ^^ not a variable of the frame
+  |
+  = help: did you mean `v1`? If you meant a category level, write it in quotes: `"v1"`
+----

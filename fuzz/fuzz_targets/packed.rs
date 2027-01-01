@@ -18,7 +18,7 @@ mod reading;
 use libfuzzer_sys::fuzz_target;
 use std::io::Write;
 use zeff_data::packed::open;
-use zeff_data::reader::{ReadOptions, choose};
+use zeff_data::reader::{ReadOptions, Refused, TEXT_BLOCK, choose, refuse_what_is_not_text};
 
 /// The most a file may unpack to here: 64 KiB.
 const LIMIT: u64 = 1 << 16;
@@ -98,6 +98,19 @@ fuzz_target!(|data: &[u8]| {
         let Ok(chosen) = choose(&opened.name, given, &opened.bytes) else {
             return;
         };
+        // A file to be read as text that is not text is refused before its reader is asked
+        // (open decision #464): the byte named is the byte at the place named, within the
+        // first block, and no text holds it. The reader is asked all the same, since
+        // `format:` sends it such a file.
+        if let Err(refused) = refuse_what_is_not_text(&chosen, given, None, &opened.bytes) {
+            let Refused::NotText { found } = refused else {
+                panic!("a file that is not text is refused as something else");
+            };
+            assert!(found.at >= 1 && found.at <= TEXT_BLOCK);
+            assert_eq!(opened.bytes[found.at - 1], found.byte);
+            assert!(found.byte < 0x20 && !matches!(found.byte, b'\t' | b'\n' | b'\r' | 0x0C));
+            assert!(given.is_none());
+        }
         let mut options = ReadOptions::default();
         chosen.settle(&mut options);
         reading::ask(chosen.reader, &opened.name, &opened.bytes, &options);

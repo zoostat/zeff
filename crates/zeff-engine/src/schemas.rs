@@ -243,6 +243,15 @@ impl<'a> SchemaCache<'a> {
                 ));
             }
         };
+        // A file to be read as text that is not text is refused as the run refuses it (#464).
+        if let Err(refused) = zeff_data::reader::refuse_what_is_not_text(
+            &chosen,
+            request.format.as_deref(),
+            text.encoding,
+            bytes,
+        ) {
+            return SchemaLookup::Problem(refused.diagnostic(&request.path, AT_PATH, None, ""));
+        }
         // Text read with `widths:` or `positions:` is fixed-width text, as the run reads it.
         let fixed_asked = request.widths.is_some() || request.positions.is_some();
         if request.format.is_none() && chosen.reader.format().name == "csv" && fixed_asked {

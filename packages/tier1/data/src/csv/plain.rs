@@ -279,6 +279,16 @@ fn read(bytes: &[u8], options: &CsvOptions, full: bool) -> Result<CsvRead, CsvEr
         }
         None => bytes,
     };
+    // The Ctrl-Z characters that end a file of DOS, counted from the end by a walk of this
+    // reader's own.
+    let mut end = body.len();
+    while end > 0 && body[end - 1] == 0x1A {
+        end -= 1;
+    }
+    if end < body.len() {
+        messages.push(super::dos_end_note(body.len() - end));
+    }
+    let body = &body[..end];
     let body = &body[skip_lines(body, options.skip)..];
 
     // With a decimal comma the comma cannot be the delimiter: `;` is the default then.
@@ -789,6 +799,11 @@ pub(super) fn parse_records_with(
 ) -> Result<Vec<Vec<String>>, CsvError> {
     let decoded = decode(bytes, options)?;
     let body = decoded.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&decoded);
+    let mut end = body.len();
+    while end > 0 && body[end - 1] == 0x1A {
+        end -= 1;
+    }
+    let body = &body[..end];
     let delim = options
         .delim
         .or_else(|| detect_delimiter(body, options.quote))
@@ -1120,6 +1135,105 @@ mod held {
     }
 
     /// Times that write their zone (open decision #459): the values marked as UTC and the
+    /// A file that ends with the Ctrl-Z characters of DOS (open decision #492) reads, by both
+    /// readers and at every chunk size, as the file without them reads, with one note more:
+    /// the same frame or the same refusal, whatever the file ends with before them. A Ctrl-Z
+    /// anywhere else is a character of the value it stands in.
+    #[test]
+    fn a_file_that_ends_with_ctrl_z_reads_as_the_file_without_it() {
+        let files: Vec<&[u8]> = vec![
+            b"id,wage\n1,2\n",
+            b"id,wage\r\n1,2\r\n",
+            b"id,wage\n1,2",
+            b"id,wage\n1,2\n\n\n",
+            b"id,wage\n",
+            b"id,wage",
+            b"",
+            b"\n",
+            b"\xEF\xBB\xBFid,wage\n1,2\n",
+            b"\xEF\xBB\xBF",
+            b"id;wage\n1;2,5\n3;x\n",
+            b"id,name\n1,\"a\nb\"\n2,\"c\"",
+            b"id,name\n1,\"never closed\n",
+            b"id,name\n1,\"closed\"x\n",
+            b"id,wage\n1,2,3\n",
+            b"a,a\n1,2\n",
+            b"at\n2026-10-16T11:45:30Z\n2026-10-16T11:45:30+02:00",
+            b"name\nJ\xF6rg\n",
+            b"id\twage\n1\t2\n",
+        ];
+        let without_note = |read: Result<CsvRead, CsvError>, passed: usize| {
+            read.map(|mut read| {
+                let note = super::super::dos_end_note(passed).message;
+                let at = read
+                    .messages
+                    .iter()
+                    .position(|m| m.message == note)
+                    .unwrap_or_else(|| panic!("no note of {passed} Ctrl-Z"));
+                read.messages.remove(at);
+                assert!(read.messages.iter().all(|m| !m.message.contains("Ctrl-Z")));
+                read
+            })
+        };
+        for base in files {
+            for passed in 1..=3usize {
+                let mut bytes = base.to_vec();
+                bytes.resize(base.len() + passed, 0x1A);
+                for options in variants() {
+                    if let Err(what) = agree(&bytes, &options, &chunk_sizes(bytes.len())) {
+                        panic!("{what}");
+                    }
+                    let plain = frame(super::read_csv(base, &options));
+                    let ended = super::read_csv(&bytes, &options);
+                    let ended = match plain {
+                        Ok(_) => frame(without_note(ended, passed)),
+                        Err(_) => frame(ended),
+                    };
+                    assert_eq!(ended, plain, "{:?}", String::from_utf8_lossy(&bytes));
+                    assert_eq!(
+                        super::parse_records_with(&bytes, &options),
+                        super::parse_records_with(base, &options)
+                    );
+                }
+            }
+        }
+        // The count in the note, and its two forms.
+        assert_eq!(
+            super::super::dos_end_note(1).message,
+            "the file ends with a Ctrl-Z character, which ends a text file of DOS and is not read"
+        );
+        assert_eq!(
+            super::super::dos_end_note(1_200).message,
+            "the file ends with 1,200 Ctrl-Z characters, which end a text file of DOS and are not read"
+        );
+        assert_eq!(super::super::without_dos_end(b""), (&b""[..], 0));
+        assert_eq!(super::super::without_dos_end(b"\x1A"), (&b""[..], 1));
+        assert_eq!(super::super::without_dos_end(b"\x1A\x1A"), (&b""[..], 2));
+        assert_eq!(super::super::without_dos_end(b"a\x1A"), (&b"a"[..], 1));
+        assert_eq!(super::super::without_dos_end(b"\x1Aa"), (&b"\x1Aa"[..], 0));
+        assert_eq!(
+            super::super::without_dos_end(b"a\x1Ab\x1A\x1A"),
+            (&b"a\x1Ab"[..], 2)
+        );
+        // A Ctrl-Z before the end is kept in its value, by both readers: before a line
+        // break, inside quotes, and between values.
+        for bytes in [
+            &b"id,name\n1,a\x1A\n"[..],
+            b"id,name\n1,\"a\x1A\"\n",
+            b"name\n\x1A\n",
+            b"id,name\n1,a\x1Ab\n2,c\x1A",
+        ] {
+            for options in variants() {
+                if let Err(what) = agree(bytes, &options, &chunk_sizes(bytes.len())) {
+                    panic!("{what}");
+                }
+            }
+            let read = super::read_csv(bytes, &CsvOptions::default()).unwrap();
+            let text = format!("{:?}", read.table.columns().collect::<Vec<_>>());
+            assert!(text.contains("\\u{1a}"), "{text}");
+        }
+    }
+
     /// values moved are counted alike by both readers, in one chunk or many, in short files
     /// and in files whose marks lie beyond the rows a type is guessed from.
     #[test]
@@ -2062,6 +2176,10 @@ mod held {
         if draw.below(5) == 0 {
             let cut = text.len() - line_end.len();
             text.truncate(cut);
+        }
+        // The Ctrl-Z characters that end a file of DOS, after a line break or a value.
+        if draw.below(12) == 0 {
+            text.resize(text.len() + 1 + draw.below(3) as usize, 0x1A);
         }
         text
     }

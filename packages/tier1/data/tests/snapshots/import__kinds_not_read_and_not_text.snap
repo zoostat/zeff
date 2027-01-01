@@ -1,0 +1,458 @@
+---
+source: packages/tier1/data/tests/import.rs
+expression: all
+---
+> import("data/table.dbf")
+error[Z0612]: `data/table.dbf` is a dBase table, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/table.dbf")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read dBase tables. A spreadsheet program opens one and saves it as CSV
+
+> import("data/points.shp")
+error[Z0612]: `data/points.shp` is a shapefile, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/points.shp")
+  |        ^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads shapefiles from release 2.4. The table of its attributes is the `.dbf` file beside it, which a spreadsheet program opens and saves as CSV
+
+> import("data/points.shx")
+error[Z0612]: `data/points.shx` is a shapefile, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/points.shx")
+  |        ^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads shapefiles from release 2.4. The table of its attributes is the `.dbf` file beside it, which a spreadsheet program opens and saves as CSV
+
+> import("data/points.dbf")
+error[Z0612]: `data/points.dbf` is a dBase table, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/points.dbf")
+  |        ^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read dBase tables. A spreadsheet program opens one and saves it as CSV
+
+> import("data/grid_classic.nc")
+error[Z0612]: `data/grid_classic.nc` is a netCDF file, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/grid_classic.nc")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read gridded data in this release. Write the values wanted as a CSV table with a program that reads the file
+
+> import("data/grid_hdf5.nc")
+error[Z0612]: `data/grid_hdf5.nc` is an HDF5 file, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/grid_hdf5.nc")
+  |        ^^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read gridded data in this release. Write the values wanted as a CSV table with a program that reads the file
+
+> import("data/wide.nc")
+error[Z0612]: `data/wide.nc` is a netCDF file, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/wide.nc")
+  |        ^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read gridded data in this release. Write the values wanted as a CSV table with a program that reads the file
+
+> import("data/zeff")
+error[Z0612]: `data/zeff` is a program, not a data file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/zeff")
+  |        ^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: a program holds no table of data. Check the path
+
+> import("data/setup.exe")
+error[Z0612]: `data/setup.exe` is a program, not a data file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/setup.exe")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: a program holds no table of data. Check the path
+
+> import("data/table.csv")
+error[Z0612]: `data/table.csv` is a dBase table, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/table.csv")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read dBase tables. A spreadsheet program opens one and saves it as CSV
+
+> import("data/points.csv")
+error[Z0612]: `data/points.csv` is a shapefile, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/points.csv")
+  |        ^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads shapefiles from release 2.4. The table of its attributes is the `.dbf` file beside it, which a spreadsheet program opens and saves as CSV
+
+> import("data/grid.csv")
+error[Z0612]: `data/grid.csv` is a netCDF file, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/grid.csv")
+  |        ^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read gridded data in this release. Write the values wanted as a CSV table with a program that reads the file
+
+> import("data/program.csv")
+error[Z0612]: `data/program.csv` is a program, not a data file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/program.csv")
+  |        ^^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: a program holds no table of data. Check the path
+
+> import("data/grid")
+error[Z0612]: `data/grid` is a netCDF file, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/grid")
+  |        ^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read gridded data in this release. Write the values wanted as a CSV table with a program that reads the file
+
+> import("data/table.dbf", format: "csv")
+error[Z0612]: `data/table.dbf` is a dBase table, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/table.dbf", format: "csv")
+  |        ^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read dBase tables. A spreadsheet program opens one and saves it as CSV
+
+> import("data/grid.csv", encoding: "windows-1252")
+error[Z0612]: `data/grid.csv` is a netCDF file, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/grid.csv", encoding: "windows-1252")
+  |        ^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read gridded data in this release. Write the values wanted as a CSV table with a program that reads the file
+
+> import("data/points.shp", format: "parquet")
+error[Z0612]: `data/points.shp` is a shapefile, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/points.shp", format: "parquet")
+  |        ^^^^^^^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` reads shapefiles from release 2.4. The table of its attributes is the `.dbf` file beside it, which a spreadsheet program opens and saves as CSV
+
+> import("data/grid", widths: [2, 2])
+error[Z0612]: `data/grid` is a netCDF file, which `import` does not read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/grid", widths: [2, 2])
+  |        ^^^^^^^^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read gridded data in this release. Write the values wanted as a CSV table with a program that reads the file
+
+> let path = "data/table.dbf"
+> import(path)
+error[Z0612]: `data/table.dbf` is a dBase table, which `import` does not read
+ --> scripts/main.zeff:2:8
+  |
+2 | import(path)
+  |        ^^^^ its first bytes say what it is
+  |
+  = help: `import` does not read dBase tables. A spreadsheet program opens one and saves it as CSV
+
+> import("data/nul.csv")
+error[Z0612]: `data/nul.csv` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/nul.csv")
+  |        ^^^^^^^^^^^^^^ byte 12 is a NUL byte, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/escape.txt")
+error[Z0612]: `data/escape.txt` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/escape.txt")
+  |        ^^^^^^^^^^^^^^^^^ byte 11 is the control character 0x1B, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/bell.dat")
+error[Z0612]: `data/bell.dat` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/bell.dat")
+  |        ^^^^^^^^^^^^^^^ byte 1 is the control character 0x07, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/noext")
+error[Z0612]: `data/noext` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/noext")
+  |        ^^^^^^^^^^^^ byte 1 is a NUL byte, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/early.csv")
+error[Z0612]: `data/early.csv` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/early.csv")
+  |        ^^^^^^^^^^^^^^^^ byte 65,536 is the control character 0x01, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/fixed.txt", widths: [1, 5])
+error[Z0612]: `data/fixed.txt` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/fixed.txt", widths: [1, 5])
+  |        ^^^^^^^^^^^^^^^^ byte 2 is a NUL byte, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/nul.csv", encoding: "windows-1252")
+error[Z0612]: `data/nul.csv` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/nul.csv", encoding: "windows-1252")
+  |        ^^^^^^^^^^^^^^ byte 12 is a NUL byte, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/nul.csv", delim: ",")
+error[Z0612]: `data/nul.csv` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/nul.csv", delim: ",")
+  |        ^^^^^^^^^^^^^^ byte 12 is a NUL byte, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> let path = "data/nul.csv"
+> import(path)
+error[Z0612]: `data/nul.csv` is not a text file
+ --> scripts/main.zeff:2:8
+  |
+2 | import(path)
+  |        ^^^^ byte 12 is a NUL byte, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/ctrl_z_inside.csv")
+error[Z0612]: `data/ctrl_z_inside.csv` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/ctrl_z_inside.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^ byte 12 is the control character 0x1A, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/ctrl_z_line.csv")
+error[Z0612]: `data/ctrl_z_line.csv` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/ctrl_z_line.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^^ byte 13 is the control character 0x1A, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/utf16_bare.csv")
+error[Z0612]: `data/utf16_bare.csv` is not a text file
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/utf16_bare.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^^ byte 2 is a NUL byte, which text does not hold
+  |
+  = help: its first bytes are of no kind `import` knows. This release reads delimited text, fixed-width text, Excel, OpenDocument, Parquet, Arrow, Stata, JSON, SPSS and SAS
+  = help: if the file is text all the same, name its format: `format: "csv"`, or `format: "fwf"` for fixed-width text
+
+> import("data/nul.csv", format: "csv").print()
+frame: 1 row × 2 variables
+
+      id   wage
+  1    1   2 3
+note: data/nul.csv read as CSV: 1 row × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: byte 12 of the file is a NUL byte, which text does not hold. The file is read as text because `format:` names it so (line 1)
+
+> import("data/escape.txt", format: "csv").n_rows()
+1
+note: data/escape.txt read as CSV: 1 row × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: byte 11 of the file is the control character 0x1B, which text does not hold. The file is read as text because `format:` names it so (line 1)
+
+> import("data/fixed.txt", format: "fwf", widths: [1, 5]).n_rows()
+2
+note: data/fixed.txt read as fixed-width text: 2 rows × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+note: 1 line holds text past the last field, from character 7, which is not read. The first is line 1 (line 1)
+note: byte 2 of the file is a NUL byte, which text does not hold. The file is read as text because `format:` names it so (line 1)
+
+> import("data/not_utf8.dat", format: "csv")
+error[Z0608]: line 2 of `data/not_utf8.dat` is not valid UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/not_utf8.dat", format: "csv")
+  | ^^^^^^ the file is not text
+  |
+  = help: byte 11 of the file is a NUL byte, which text does not hold: it is a file of another kind, and naming an encoding does not read it
+
+> import("data/not_utf8.dat", format: "csv", encoding: "utf-8")
+error[Z0608]: line 2 of `data/not_utf8.dat` is not valid UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/not_utf8.dat", format: "csv", encoding: "utf-8")
+  | ^^^^^^ the file is not text
+  |
+  = help: byte 11 of the file is a NUL byte, which text does not hold: it is a file of another kind, and naming an encoding does not read it
+
+> import("data/not_utf8_fixed.dat", format: "fwf", widths: [1, 2])
+error[Z0608]: line 1 of `data/not_utf8_fixed.dat` is not valid UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/not_utf8_fixed.dat", format: "fwf", widths: [1, 2])
+  | ^^^^^^ the file is not text
+  |
+  = help: byte 2 of the file is a NUL byte, which text does not hold: it is a file of another kind, and naming an encoding does not read it
+
+> import("data/late.csv").n_rows()
+error[Z0606]: data row 9,501 (line 9,502) of `data/late.csv` has text in a numeric column
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/late.csv").n_rows()
+  | ^^^^^^ column `wage` read as Float from the first 1,000 rows, and data row 9,501 holds " 19"
+  |
+  = help: declare it with `types: {wage: Str}`, add " 19" to `na_values:`, or fix the file
+
+> import("data/form_feed.csv").n_rows()
+1
+note: data/form_feed.csv read as CSV: 1 row × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: 1 blank line skipped (line 1)
+
+> import("data/dos.csv").print()
+frame: 1 row × 2 variables
+
+      id   wage
+  1    1      2
+note: data/dos.csv read as CSV: 1 row × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: the file ends with a Ctrl-Z character, which ends a text file of DOS and is not read (line 1)
+
+> import("data/dos_block.csv").sum(wage)
+6
+note: data/dos_block.csv read as CSV: 2 rows × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: the file ends with 3 Ctrl-Z characters, which end a text file of DOS and are not read (line 1)
+
+> import("data/dos_fixed.txt", widths: [1, 1]).sum(v2)
+6
+note: data/dos_fixed.txt read as fixed-width text: 2 rows × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+note: the file ends with a Ctrl-Z character, which ends a text file of DOS and is not read (line 1)
+
+> import("data/ctrl_z_inside.csv", format: "csv").n_rows()
+1
+note: data/ctrl_z_inside.csv read as CSV: 1 row × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: byte 12 of the file is the control character 0x1A, which text does not hold. The file is read as text because `format:` names it so (line 1)
+
+> import("data/latin.csv")
+error[Z0608]: line 2 of `data/latin.csv` is not valid UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/latin.csv")
+  | ^^^^^^ the file must be UTF-8, or name its encoding
+  |
+  = help: name the file's encoding, as in `encoding: "windows-1252"` (the names of the WHATWG list), or save it as UTF-8 from the program that made it
+
+> import("data/latin.csv", encoding: "windows-1252").n_rows()
+1
+note: data/latin.csv read as CSV: 1 row × 2 variables, types guessed. CSV carries no labels, value labels or categories (line 1)
+
+> import("data/utf16le.csv")
+error[Z0608]: line 1 of `data/utf16le.csv` is not valid UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/utf16le.csv")
+  | ^^^^^^ the file must be UTF-8, or name its encoding
+  |
+  = help: the file begins with the byte-order mark of UTF-16: read it with `encoding: "utf-16le"`, or save it as UTF-8 from the program that made it
+
+> import("data/utf16be.csv")
+error[Z0608]: line 1 of `data/utf16be.csv` is not valid UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/utf16be.csv")
+  | ^^^^^^ the file must be UTF-8, or name its encoding
+  |
+  = help: the file begins with the byte-order mark of UTF-16: read it with `encoding: "utf-16be"`, or save it as UTF-8 from the program that made it
+
+> import("data/utf16le.csv", encoding: "utf-16le").mean(x)
+1
+note: data/utf16le.csv read as CSV: 1 row × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: a byte-order mark at the start of the file was removed (line 1)
+
+> import("data/utf16be.csv", encoding: "utf-16be").mean(x)
+1
+note: data/utf16be.csv read as CSV: 1 row × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
+note: a byte-order mark at the start of the file was removed (line 1)
+
+> import("data/utf16le.csv", encoding: "utf-16be")
+frame: 0 rows × 1 variable
+
+     ￾砀਀㄀਀
+note: data/utf16le.csv read as CSV: 0 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
+
+> import("data/utf16le.csv", encoding: "utf-8")
+error[Z0608]: line 1 of `data/utf16le.csv` is not valid UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/utf16le.csv", encoding: "utf-8")
+  | ^^^^^^ the file must be UTF-8, or name its encoding
+  |
+  = help: the file begins with the byte-order mark of UTF-16: read it with `encoding: "utf-16le"`, or save it as UTF-8 from the program that made it
+
+> import("data/utf16_fixed.txt", widths: [1, 1])
+error[Z0608]: line 1 of `data/utf16_fixed.txt` is not valid UTF-8
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/utf16_fixed.txt", widths: [1, 1])
+  | ^^^^^^ the file must be UTF-8, or name its encoding
+  |
+  = help: the file begins with the byte-order mark of UTF-16: read it with `encoding: "utf-16le"`, or save it as UTF-8 from the program that made it
+
+> import("data/utf16_fixed.txt", widths: [1, 1], encoding: "utf-16le").sum(v2)
+6
+note: data/utf16_fixed.txt read as fixed-width text: 2 rows × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+note: a byte-order mark at the start of the file was removed (line 1)
+
+> import("data/utf16_bare.csv", encoding: "utf-16le").sum(x)
+4
+note: data/utf16_bare.csv read as CSV: 2 rows × 1 variable, types guessed. CSV carries no labels, value labels or categories (line 1)
+
+> import("data/dos_fixed_block.txt", widths: [1, 1]).sum(v2)
+6
+note: data/dos_fixed_block.txt read as fixed-width text: 2 rows × 2 variables, the fields cut at the widths given, types guessed. Fixed-width text carries no labels, value labels or categories (line 1)
+note: the file ends with 3 Ctrl-Z characters, which end a text file of DOS and are not read (line 1)

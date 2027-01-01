@@ -26,7 +26,11 @@ Read a data file into a frame
 Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
 (`import("lfs:wages.parquet")`) and chooses the reader from the extension, or from `format:`
 when the extension does not say. A file is also known by its first bytes. An Excel workbook or a
-PDF that is named `wages.csv` is refused by its real kind (Z0612), and never read as text. This release reads
+PDF that is named `wages.csv` is refused by its real kind (Z0612), and never read as text. So are a program
+and a file of data of a kind this release does not read: a dBase table, a shapefile, a netCDF or an HDF5 file.
+A file of no kind that is known is looked at before it is read as text. Where its first 64 KB hold a NUL byte,
+or a control character other than tab, line feed, carriage return and form feed, it is not text and is refused (Z0612).
+The Ctrl-Z characters that end a text file of DOS are passed over, with a note. This release reads
 delimited text, Excel and OpenDocument workbooks, Arrow files, Parquet files, Stata files, SPSS files, SAS files, JSON files and fixed-width text. Delimited text is CSV, TSV and text files, following RFC 4180. The delimiter is detected from the
 first line when it is `;` or a tab, and every option of a delimited file is offered. They are another quote character or none (`quote:`), a decimal comma (`decimal: ","`, which makes `;` the usual
 delimiter), grouped digits (`thousands: "."`), and a file that is not UTF-8 (`encoding:
@@ -322,7 +326,8 @@ but the time of the next import.
 - format: The format, when the extension does not say it or says another. `"csv"` reads delimited
   text, and `"tsv"` reads it with tabs unless `delim:` is given. A format is named by the extension
   its files usually have. A word that is no format is refused (Z0401), and so is a format that a
-  later release reads (Z0612).
+  later release reads (Z0612). A file of text that holds a stray control character is read with
+  `format: "csv"`, or `format: "fwf"` for fixed-width text, and a note names the byte.
 - file: The file of a zip archive to read, by its name in the archive: `file: "wages.csv"`. A
   file in a folder of the archive may be named by its path, `file: "data/wages.csv"`, or by its
   name alone where no other file has it. Needed where the archive holds several files, and

@@ -234,6 +234,86 @@ fn the_check_refuses_a_file_no_reader_reads() {
     assert_eq!(text.matches(";format=").count(), 3, "{text}");
 }
 
+/// The check refuses a file that is not text as the run refuses it (open decision #464;
+/// release 0.12.0, step 12c): a file of data of a kind `import` does not read, by its first
+/// bytes, and a file of no known kind that holds a byte no text holds. `format:` and UTF-16
+/// are the ways out at the check as at the run, and a text file that ends with the Ctrl-Z of
+/// DOS is text, whose columns the check knows (#492). Nothing of a refused file is cached.
+#[test]
+fn the_check_refuses_a_file_that_is_not_text() {
+    let fs = MemoryFileSystem::new();
+    fs.set_clock(1_000);
+    let project = project(&fs);
+    let kept = |name: &str| {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/reference/kinds")
+            .join(name);
+        std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    };
+    fs.add_file("/p/data/table.dbf", kept("table.dbf"));
+    fs.add_file("/p/data/points.csv", kept("points.shp"));
+    fs.add_file("/p/data/grid.nc", kept("grid_classic.nc"));
+    fs.add_file("/p/data/nul.csv", b"id,wage\n1,2\x003\n".as_slice());
+    fs.add_file("/p/data/fixed.txt", b"1\x1B23.5\n2 19.0\n".as_slice());
+    fs.add_file("/p/data/utf16.csv", b"\xFF\xFEx\0\n\x001\0\n\0".as_slice());
+    fs.add_file("/p/data/dos.csv", b"id,wage\r\n1,2\r\n\x1A".as_slice());
+    fs.add_file("/p/data/dos.txt", b"12\n34\n\x1A\x1A".as_slice());
+    fs.add_file("/p/data/inside.csv", b"id,name\n1,a\x1Ab\n".as_slice());
+    let scripts = [
+        "import(\"data/table.dbf\")\n",
+        "import(\"data/points.csv\")\n",
+        "import(\"data/grid.nc\", format: \"csv\")\n",
+        "import(\"data/nul.csv\")\n",
+        "import(\"data/nul.csv\", encoding: \"windows-1252\")\n",
+        "import(\"data/fixed.txt\", widths: [1, 5])\n",
+        "import(\"data/inside.csv\")\n",
+        // The ways out: the columns are known to the check, and a wrong name is found.
+        "import(\"data/nul.csv\", format: \"csv\").mean(wag)\n",
+        "import(\"data/fixed.txt\", format: \"fwf\", widths: [1, 5]).mean(v3)\n",
+        "import(\"data/utf16.csv\", encoding: \"utf-16le\").mean(y)\n",
+        "import(\"data/inside.csv\", format: \"csv\").mean(nam)\n",
+        // A text file of DOS is text.
+        "import(\"data/dos.csv\").mean(wag)\n",
+        "import(\"data/dos.txt\", widths: [1, 1]).mean(v3)\n",
+    ];
+    let mut all = String::new();
+    for (i, script) in scripts.iter().enumerate() {
+        all.push_str(&format!("> {script}"));
+        let messages = check(&fs, &project, script);
+        assert_eq!(messages.len(), 1, "{script}{messages:?}");
+        // The first seven are refused as the files they are, and the rest read: the one
+        // fault of each is the name that no column has.
+        let code = if i < 7 {
+            "error[Z0612]"
+        } else {
+            "error[Z0101]"
+        };
+        assert!(messages[0].starts_with(code), "{script}{messages:?}");
+        for message in messages {
+            all.push_str(&message);
+            if !message.ends_with('\n') {
+                all.push('\n');
+            }
+        }
+        all.push_str("----\n");
+    }
+    insta::assert_snapshot!("not_text_at_the_check", all);
+    let text = fs
+        .read_to_string(&Path::new("/p").join(CACHE_FILE))
+        .expect("the cache was written");
+    for refused in ["table.dbf", "points.csv", "grid.nc"] {
+        assert!(!text.contains(refused), "{refused}: {text}");
+    }
+    // Each file that was read is cached under the options it was read with, and none
+    // without them: the refused readings of the same files left nothing.
+    assert_eq!(text.matches("data/nul.csv").count(), 1, "{text}");
+    assert_eq!(text.matches("data/fixed.txt").count(), 1, "{text}");
+    assert_eq!(text.matches("data/inside.csv").count(), 1, "{text}");
+    assert_eq!(text.matches("data/utf16.csv").count(), 1, "{text}");
+    assert_eq!(text.matches("data/dos.csv").count(), 1, "{text}");
+    assert_eq!(text.matches("data/dos.txt").count(), 1, "{text}");
+}
+
 /// The sample projects checked with the cache cold and then warm: the same diagnostics, and a
 /// cache written for every file imported.
 #[test]
