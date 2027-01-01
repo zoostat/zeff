@@ -138,6 +138,12 @@ Step 4b (#299): completion after a dot offers a name bound further down the meth
 
 **Next.** Step 8c, `[engine]` (model 1 · high): SPSS portable files, `.por`.
 
+## 1 January 2027, planning: the website's design
+
+**Done.** The website's home page is redrawn as a study the reader changes through its causal graph, and recorded as #486, for 1.0.0; it replaces the layout of #221. The line of #221 that says every estimate is checked against R and Stata is not used: no number has been compared with Stata. No code changed. The mockup and its plan are kept outside the repository.
+
+**For the owner.** Yours to change until 1.0.0: the study on the front page, the watermark (the design has none), and whether Zemp Studio is named.
+
 ## 1 January 2027, release 0.12.0, step 8c: SPSS portable files
 
 **Done.** `import("data/survey.por")` reads an SPSS portable file, the older format written as text in lines of 80 characters with its numbers in base 30, into the same table as a system file: names, labels, print formats, value labels, the values declared missing, dates and notes. A file is known by its mark whatever its name. Each number is the double nearest to what the file writes, by whole-number arithmetic; on a file SPSS itself wrote, `haven` is one unit in the last place away in 20 numbers of 8,360 and `foreign` in 44. A file in EBCDIC is read through the table of characters it carries; one written as ASCII is read as Windows-1252 or by `encoding:`. The portable format keeps no level of measurement, so no Category is made. `haven` writes no portable file, so the seven test files are laid out by a script and held to what `haven` and `foreign` read from them; the checklist's line is corrected. The three files `foreign` ships were read where they lie, once, and are not copied.
