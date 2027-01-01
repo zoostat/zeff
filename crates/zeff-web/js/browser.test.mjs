@@ -62,7 +62,7 @@ const served = () => ({
   ),
   // The files the page reads through the readers' file.
   ...Object.fromEntries(
-    ["r_frame_snappy.parquet", "damaged_page.parquet"]
+    ["r_frame_snappy.parquet", "damaged_page.parquet", "r_frame_plain.arrow", "damaged_batch_1.arrow"]
       .map((name) => [name, path.join(browserFiles ?? "", "readers/files", name)])
       .filter(([, file]) => fs.existsSync(file))
       .map(([name, file]) => [`/files/readers/files/${name}`, [file, "application/octet-stream"]]),
@@ -210,5 +210,12 @@ test(
     assert.deepEqual(page.readers.damaged, native("damaged_page.parquet"));
     assert.match(page.readers.damaged.stderr, /a page of the file is not as the format says/);
     assert.deepEqual(page.readers.again, page.readers.read);
+    // An Arrow file is read through the readers' file too (release 0.12.0, step 11), and one
+    // with a batch on which the Arrow reader stops ends the readers and not the engine.
+    assert.deepEqual(page.readers.arrow, native("r_frame_plain.arrow"));
+    assert.equal(page.readers.arrow.exit_code, 0);
+    assert.deepEqual(page.readers.damaged_batch, native("damaged_batch_1.arrow"));
+    assert.match(page.readers.damaged_batch.stderr, /a batch of the file is not as the format says/);
+    assert.deepEqual(page.readers.arrow_again, page.readers.arrow);
   },
 );

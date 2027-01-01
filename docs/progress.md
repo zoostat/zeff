@@ -88,29 +88,9 @@ Step 8b: `import` reads an SPSS system file, `.sav` or `.zsav`, with its labels,
 
 **For the owner.** Yours to change until 1.0.0: the study on the front page, the watermark (the design has none), and whether Zemp Studio is named.
 
-## 1 January 2027, release 0.12.0, step 9a: SAS data files in the kernel
+## 1 January 2027, release 0.12.0, steps 9a and 9b (folded)
 
-**Done.** Step 9 is split in four (9a to 9d, `docs/decisions.md`). 9a: `zeff_columns::sas_read` reads a `.sas7bdat` into a table: files of 32 and of 64 bits, either order of bytes, rows plain or packed by either of SAS's two packings, names, labels, formats, numbers kept in fewer than eight bytes, dates, times, moments and periods by the names of their formats, and the special missing values `._` and `.A` to `.Z` as `NA` with those met kept in `missing_codes`. It is not yet behind `import`; that is 9c. Sixteen files laid out by a script agree with their descriptions in 5,703 comparisons and with `haven` 2.5.5 in 5,383, but for seven departures each named in the test; the one file here that SAS itself wrote (`iris`, shipped by `haven` under MIT, with its source note) reads as 150 rows of 5. The SPSS fuzz run of step 8c is read at the next entry.
-
-**Green.** The routine: 10 parts in 19.4 minutes beside a fuzz run, 4,522 tests passed, 20 ignored, 514 programs. The reader is not yet reached from `import`, so the browser's engine file is measured at 9c. Two hundred and sixty-seven planted faults: 266 caught after eighteen new tests and two rules tightened (a row that begins as the subheader of counts does was lost; a row could be said longer than a page has room for), one changes nothing. The two properties held at 76,800 cases each.
-
-**Open.** 7b: the nightly run of 1 January is still to be read. A file SAS wrote with packed rows there is none on this machine; the packings rest on built files that `haven` unpacks alike.
-
-**For the owner.** Question 9 stands (the patch 0.11.1 would carry steps 7a, 7c, 7d and 7e). #485 is yours to change. If you have a `.sas7bdat` of your own written with `COMPRESS=YES` or `COMPRESS=BINARY`, it would be a welcome third witness at step 9c.
-
-**Next.** Step 9b, `[engine]` (model 1 · high): SAS transport files, `.xpt`.
-
-## 1 January 2027, release 0.12.0, step 9b: SAS transport files in the kernel
-
-**Done.** `zeff_columns::xpt_read` reads a SAS transport file, `.xpt`, of version 5 or 8 into a table: numbers in the IBM form, each read as the double nearest to it; names of 8 and of 32 characters, labels of 40 and longer, formats, dates, times and periods as at 9a; the missing value and the 27 special ones; the first table of a file or the one asked for by name, with the names of all. It is not yet behind `import`; that is 9c. Ten files laid out by a script agree with their descriptions in 1,994 comparisons, and twelve (those and two `haven` wrote) with `haven` 2.5.5 in 1,203, but for departures each named and counted in the test: `haven` cuts 18 numbers that lie nearer the double above, gives the two greatest as infinite, reads the later tables of a file as rows of the first, and refuses two layouts the reader takes. The five transport files the R library ships, three written by SAS, were read once where they lie and agree with `foreign` in every value; they carry no note of their terms and are not copied (`docs/decisions.md`).
-
-**Green.** The routine: 10 parts in 16.4 minutes, 4,553 tests passed, 20 ignored, 516 programs. One hundred and seventy-one planted faults: 168 caught after seven new tests and one refusal made exact, three change nothing. The two properties held at 76,800 cases each. The SPSS fuzz run of step 8c: 34.4 million runs in three hours with nothing found. CI of step 9a: green.
-
-**Open.** 7b: the nightly run of 1 January is still to be read. No file of version 8 that SAS wrote is on this machine, so the number of columns in six digits and the number of rows said rest on the published layout and on `haven`'s files.
-
-**For the owner.** As at 9a. A `.xpt` of version 8 written by SAS itself would be a welcome witness at step 9c.
-
-**Next.** Step 9c, `[engine]` (model 1 · high): both SAS readers behind `import`.
+Step 9a: `zeff_columns::sas_read` reads a `.sas7bdat` into a table (files of 32 and of 64 bits, either order of bytes, rows plain or packed by either of SAS's two packings, names, labels, formats, short numbers, dates, times and periods, the special missing values); 16 built files on 5,703 comparisons and 17 files against `haven` 2.5.5 on 5,383; 267 planted faults, 266 caught and one that changes nothing. Step 9b: `zeff_columns::xpt_read` reads a SAS transport file, `.xpt`, of version 5 or 8 (numbers in the IBM form, each the nearest double, long names and labels, the 27 special missing values); 10 built files on 1,994 comparisons, 12 against `haven` on 1,203, and five files of R's library that `foreign` reads alike; 171 planted faults, 168 caught and three that change nothing. Both green in the routine and in CI. No file that SAS itself wrote with packed rows, or of version 8, is on this machine: one would be a welcome witness.
 
 ## 1 January 2027, release 0.12.0, step 9c: SAS files read by `import`
 
@@ -179,3 +159,13 @@ Step 8b: `import` reads an SPSS system file, `.sav` or `.zsav`, with its labels,
 **For the owner.** A `.sav` or `.zsav` that Zeff wrote, opened in SPSS itself, would be the best witness: `dataset(wages).save("wages.sav")` makes one. Question 9 stands (the patch 0.11.1 would carry steps 7a, 7c, 7d and 7e).
 
 **Next.** Step 11, `[engine]` (model 1 · high): Arrow files in the browser read through the readers' file.
+
+## 1 January 2027, release 0.12.0, step 11: Arrow files in the browser read through the readers' file
+
+**Done.** In the build for the browser every Arrow file a script imports is read by the readers' file, as Parquet files and workbooks are (#454): its names, its names and types, and its table are each asked there, by two new questions and the one that a file packed with zstd already used. A stop of the Arrow reader on a damaged batch ends the readers and not the engine, which refuses the file with Z0612 in the native words. The copies the engine keeps, the sample datasets and the tables of a stored result stay with the engine, and the engine's own folders never ask for the readers. An Arrow file imported before the readers have come is told so (Z0723), where at 0.11.0 only one packed with zstd waited. The known issue of 0.11.0 is closed (`docs/known_issues.md`), and two sentences of the specification that listed what the readers' file reads are corrected (`docs/spec_changes.md`).
+
+**Green.** The routine: 10 parts in 29.6 minutes, 4,625 tests passed, 20 ignored, 521 programs (the tests took twice their usual time after the kernel changed; the build folder is measured before step 12). The web host's tests (16, 1 and 10 pass): forty-eight files read through the real readers' file, each held to the native engine in its output, its messages, its frame and the file it wrote; every Arrow file of the R reference, the damaged file the nightly fuzzing found, and three files on each of which the Arrow reader stops in another way, with the engine going on after each. The engine's file is 3,672.8 kB as sent (73 per cent of its limit, 17.9 kB less than at step 10b), the readers' file 1,903.2 kB, nothing asked of the host. An import of 18,412 rows takes 79 ms where it took 68, and one of 400,000 rows 164 ms where it took 136. Thirty planted faults, all caught after two new checks. CI of step 10b is read with this step's.
+
+**For the owner.** In Zemp Lite an Arrow file now waits for the readers in the first seconds after it is added, as a Parquet file does: the release notes will say it. Question 9 stands.
+
+**Next.** Step 12, `[engine]` (model 1 · high): files read right, as the tests against R found.

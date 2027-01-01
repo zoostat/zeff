@@ -219,7 +219,7 @@ impl Project {
 /// Whether `part`, the first part of a path from the project folder, names one of the two
 /// folders the engine keeps for itself, in any case: on a system that does not tell `.ZEFF`
 /// from `.zeff` they are one folder.
-fn engines_folder(part: &str) -> Option<&'static str> {
+pub(crate) fn engines_folder(part: &str) -> Option<&'static str> {
     [".zeff", ".zemp"]
         .into_iter()
         .find(|kept| part.eq_ignore_ascii_case(kept))

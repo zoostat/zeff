@@ -210,7 +210,8 @@ pub fn forget_readers() -> String {
 }
 
 /// Whether a file of the project is one the readers' file reads, while the engine is still
-/// without it: a Parquet file, by its name or by its first bytes.
+/// without it: a Parquet file, an Arrow file or a workbook, by its name or by its first
+/// bytes, and not a file of the folders the engine keeps for itself.
 pub fn readers_wanted(path: &str, bytes: &[u8]) -> bool {
     zeff_engine::readers_file::wanted(path, bytes)
 }

@@ -187,7 +187,24 @@ try {
     await put("damaged_page.parquet");
     const damaged = await run("damaged_page.parquet");
     const again = await run("r_frame_snappy.parquet");
-    seen.readers = { waiting: before.waiting, wanted, early, read, damaged, again };
+    // An Arrow file, which the readers' file reads too, one with a batch on which the Arrow
+    // reader stops, and the first again.
+    await put("r_frame_plain.arrow");
+    const arrow = await run("r_frame_plain.arrow");
+    await put("damaged_batch_1.arrow");
+    const damaged_batch = await run("damaged_batch_1.arrow");
+    const arrow_again = await run("r_frame_plain.arrow");
+    seen.readers = {
+      waiting: before.waiting,
+      wanted,
+      early,
+      read,
+      damaged,
+      again,
+      arrow,
+      damaged_batch,
+      arrow_again,
+    };
     worker.terminate();
   }
 } catch (error) {

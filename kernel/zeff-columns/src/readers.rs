@@ -87,6 +87,12 @@ const WORKBOOK_WRITE: u8 = 7;
 /// the facts and the table, or the refusal.
 const WORKBOOK_READ: u8 = 8;
 
+/// The names of the columns of an Arrow file, and the names and types of all of them or of
+/// those asked for (release 0.12.0, step 11): with [`ARROW_READ`], what `import` asks of an
+/// Arrow file, each answered by the readers' file so that a stop ends there.
+const ARROW_NAMES: u8 = 9;
+const ARROW_SCHEMA: u8 = 10;
+
 /// The first byte of an answer.
 const GIVEN: u8 = 0;
 const REFUSED: u8 = 1;
@@ -517,6 +523,19 @@ pub fn answer(question: &[u8], file: &[u8]) -> Vec<u8> {
                 ipc::read_file_columns_here(file, columns).map_err(ReadError::Columns)?;
             put_contents(out, &contents).map_err(ReadError::Columns)
         }),
+        ARROW_NAMES => given(|out| {
+            out.texts(&ipc::file_names_here(file).map_err(ReadError::Columns)?);
+            Ok(())
+        }),
+        ARROW_SCHEMA => given(|out| {
+            let columns = match columns {
+                None => ipc::file_schema_here(file),
+                Some(asked) => ipc::file_schema_columns_here(file, asked),
+            }
+            .map_err(ReadError::Columns)?;
+            put_columns(out, &columns);
+            Ok(())
+        }),
         PARQUET_WRITE => {
             let Some(engine) = input.maybe() else {
                 return refused(&unreadable("question"));
@@ -945,7 +964,21 @@ pub(crate) fn workbook_read(
     }
 }
 
-/// An Arrow file that the engine's own file cannot unpack, asked of the readers' file.
+/// A refusal of the readers' file in the words of the Arrow reader: a stop is a batch that is
+/// not as the format says, as the native engine says where it catches one.
+fn arrow_refusal(error: ReadError) -> IpcError {
+    match error {
+        ReadError::Columns(error) => error,
+        ReadError::Damaged(detail) if detail == STOPPED => {
+            IpcError::Malformed(STOPPED_BATCH.to_owned())
+        }
+        ReadError::Damaged(detail) => IpcError::Malformed(detail),
+        other => IpcError::Malformed(other.to_string()),
+    }
+}
+
+/// [`ipc::read_file_columns`], asked of the readers' file: every Arrow file a script imports
+/// in the browser's build, and a file packed with zstd wherever the engine meets one.
 pub(crate) fn arrow_read(
     file: &[u8],
     columns: Option<&[String]>,
@@ -953,14 +986,24 @@ pub(crate) fn arrow_read(
     ask(ARROW_READ, columns, file, |input| {
         Some(take_contents(input)?.map_err(ReadError::Columns))
     })
-    .map_err(|error| match error {
-        ReadError::Columns(error) => error,
-        ReadError::Damaged(detail) if detail == STOPPED => {
-            IpcError::Malformed(STOPPED_BATCH.to_owned())
-        }
-        ReadError::Damaged(detail) => IpcError::Malformed(detail),
-        other => IpcError::Malformed(other.to_string()),
+    .map_err(arrow_refusal)
+}
+
+/// [`ipc::file_names`], asked of the readers' file.
+pub(crate) fn arrow_names(file: &[u8]) -> Result<Vec<String>, IpcError> {
+    ask(ARROW_NAMES, None, file, |mut input| input.texts().map(Ok)).map_err(arrow_refusal)
+}
+
+/// [`ipc::file_schema`] where `columns` is `None`, and [`ipc::file_schema_columns`] where it
+/// names some, asked of the readers' file.
+pub(crate) fn arrow_schema(
+    file: &[u8],
+    columns: Option<&[String]>,
+) -> Result<Vec<(String, ColumnType)>, IpcError> {
+    ask(ARROW_SCHEMA, columns, file, |mut input| {
+        take_columns(&mut input).map(Ok)
     })
+    .map_err(arrow_refusal)
 }
 
 fn packings(input: &mut In<'_>) -> Option<Vec<&'static str>> {
@@ -1169,20 +1212,58 @@ mod tests {
             assert!(parquet_read(file, None).is_err());
         }
 
-        // The Arrow files, of which the browser's engine sends only those packed with zstd.
+        // The Arrow files, every one of which the browser's engine sends (release 0.12.0,
+        // step 11): the names, the schema whole and of some columns, and the table.
         let arrow = reference_files("arrow_files");
         assert!(arrow.iter().any(|(name, _)| name == "r_frame_zstd.arrow"));
+        assert!(arrow.len() >= 10, "{} Arrow files", arrow.len());
+        let mut read_whole = 0;
         for (name, file) in &arrow {
             let whole = ipc::read_file_columns_here(file, None);
             assert_eq!(arrow_read(file, None), whole, "{name}");
-            if let Ok(whole) = whole {
-                let last = vec![whole.table.names()[whole.table.names().len() - 1].clone()];
-                assert_eq!(
-                    arrow_read(file, Some(&last)),
-                    ipc::read_file_columns_here(file, Some(&last)),
-                    "{name}"
-                );
-            }
+            assert_eq!(arrow_names(file), ipc::file_names_here(file), "{name}");
+            assert_eq!(
+                arrow_schema(file, None),
+                ipc::file_schema_here(file),
+                "{name}"
+            );
+            let Ok(names) = ipc::file_names_here(file) else {
+                continue;
+            };
+            read_whole += usize::from(whole.is_ok());
+            // Its last column and its first, in that order, and with a name it has not.
+            let mut some = vec![names[names.len() - 1].clone(), names[0].clone()];
+            some.dedup();
+            assert_eq!(
+                arrow_read(file, Some(&some)),
+                ipc::read_file_columns_here(file, Some(&some)),
+                "{name}"
+            );
+            assert_eq!(
+                arrow_schema(file, Some(&some)),
+                ipc::file_schema_columns_here(file, &some),
+                "{name}"
+            );
+            some.push("no such column".to_owned());
+            let refused = ipc::file_schema_columns_here(file, &some);
+            assert!(refused.is_err(), "{name}");
+            assert_eq!(arrow_schema(file, Some(&some)), refused, "{name}");
+            assert_eq!(
+                arrow_read(file, Some(&some)),
+                ipc::read_file_columns_here(file, Some(&some)),
+                "{name}"
+            );
+        }
+        assert!(read_whole >= 6, "{read_whole} files read whole");
+        // A file that is no Arrow file, one of no bytes, and one cut short.
+        for file in [&b"ARROW1"[..], b"", &arrow[0].1[..arrow[0].1.len() / 2]] {
+            assert_eq!(
+                arrow_read(file, None),
+                ipc::read_file_columns_here(file, None)
+            );
+            assert_eq!(arrow_names(file), ipc::file_names_here(file));
+            assert_eq!(arrow_schema(file, None), ipc::file_schema_here(file));
+            assert!(arrow_read(file, None).is_err());
         }
 
         // A Parquet file written: the table goes to the readers' file, and the file's bytes
@@ -1206,10 +1287,10 @@ mod tests {
         let stopped = ReadError::Damaged(STOPPED.to_owned());
         assert_eq!(parquet_read(file, None), Err(stopped.clone()));
         assert_eq!(parquet_names(file), Err(stopped));
-        assert_eq!(
-            arrow_read(file, None),
-            Err(IpcError::Malformed(STOPPED_BATCH.to_owned()))
-        );
+        let stopped_batch = IpcError::Malformed(STOPPED_BATCH.to_owned());
+        assert_eq!(arrow_read(file, None), Err(stopped_batch.clone()));
+        assert_eq!(arrow_names(file), Err(stopped_batch.clone()));
+        assert_eq!(arrow_schema(file, None), Err(stopped_batch));
         // The readers ended otherwise.
         connect(Some(ends));
         assert_eq!(
@@ -1217,6 +1298,8 @@ mod tests {
             Err(ReadError::Columns(IpcError::NoRoom))
         );
         assert_eq!(arrow_read(file, None), Err(IpcError::NoRoom));
+        assert_eq!(arrow_names(file), Err(IpcError::NoRoom));
+        assert_eq!(arrow_schema(file, None), Err(IpcError::NoRoom));
         assert_eq!(parquet_write(&table, None), Err(IpcError::NoRoom));
         // An answer that is none is a refusal, and never a table.
         connect(Some(garbles));
@@ -1229,6 +1312,8 @@ mod tests {
             Err(ReadError::Columns(IpcError::NoReaders))
         );
         assert_eq!(arrow_read(file, None), Err(IpcError::NoReaders));
+        assert_eq!(arrow_names(file), Err(IpcError::NoReaders));
+        assert_eq!(arrow_schema(file, None), Err(IpcError::NoReaders));
         assert_eq!(parquet_write(&table, None), Err(IpcError::NoReaders));
         assert_eq!(waiting(), cfg!(feature = "readers-apart"));
     }

@@ -971,15 +971,23 @@ test("the readers' file is asked for by name, refused from another build, and th
       name: before.name,
       path: null,
     });
-    // An Arrow file packed with zstd is theirs too, which only its reading tells. An Arrow
-    // file as the engine writes it, and a file of text, are read without them.
-    put("r_frame_zstd.arrow");
-    const packed = await run('let d = import("data/r_frame_zstd.arrow")\n');
-    assert.match(
-      packed.stderr,
-      /^error\[Z0723\]: the reader of Arrow files packed with zstd has not arrived yet\n/,
-    );
-    assert.equal((await next("readers_wanted")).path, null);
+    // An Arrow file is theirs too, however it is packed (release 0.12.0, step 11; open
+    // decision #454): a stop of the Arrow reader on a damaged batch then ends the readers
+    // and not the engine. The interface is told when such a file is put into the project,
+    // and a script that imports it sooner is told that the readers have not arrived.
+    for (const name of ["r_frame_zstd.arrow", "r_frame_plain.arrow"]) {
+      put(name);
+      assert.deepEqual(await next("readers_wanted"), {
+        type: "readers_wanted",
+        name: before.name,
+        path: `data/${name}`,
+      });
+      const early_arrow = await run(`print("before")\nlet d = import("data/${name}")\nprint(d.n_rows())\n`);
+      assert.equal(early_arrow.exit_code, 1, name);
+      assert.equal(early_arrow.stdout, "before\n", name);
+      assert.match(early_arrow.stderr, /^error\[Z0723\]: the reader of Arrow files has not arrived yet\n/, name);
+      assert.equal((await next("readers_wanted")).path, null);
+    }
     // The writer of Parquet files travels with the readers: `save` writes nothing before
     // they have come, and the interface is asked for them.
     const unsaved = await run('print("before")\nframe(x = [1, 2]).save("early.parquet")\n');
@@ -992,11 +1000,23 @@ test("the readers' file is asked for by name, refused from another build, and th
       path: "output/early.parquet",
       bytes: null,
     });
+    // An Arrow file is written by the engine itself, and a file of text is read by it:
+    // neither waits. The Arrow file the script wrote is read back by the readers, like any
+    // other.
     const own = await run(
-      'frame(x = [1, 2]).save("own.arrow")\nprint(import("output/own.arrow").n_rows() + import("data/plain.csv").n_rows())\n',
+      'frame(x = [1, 2]).save("own.arrow")\nprint(import("data/plain.csv").n_rows() + 20)\n',
     );
     assert.equal(own.exit_code, 0, own.stderr);
-    assert.equal(own.stdout, "3\n");
+    assert.equal(own.stdout, "21\n");
+    const saved_own = await ask({ type: "written", path: "output/own.arrow" }, "written");
+    assert.ok(saved_own.bytes !== null && saved_own.bytes.length > 0);
+    const back = await run('print("before")\nprint(import("output/own.arrow").n_rows())\n');
+    assert.equal(back.exit_code, 1);
+    assert.equal(back.stdout, "before\n");
+    // The file is of an earlier run, which a warning says first (W0704).
+    assert.match(back.stderr, /\nerror\[Z0723\]: the reader of Arrow files has not arrived yet\n/);
+    assert.equal(back.statements[1].error.code, "Z0723");
+    assert.equal((await next("readers_wanted")).path, null);
 
     // The file of another build, whole: its readers are not this engine's. Nothing is taken.
     const other = readFileSync(path.join(files, expected.other));
@@ -1057,9 +1077,29 @@ test("the readers' file is asked for by name, refused from another build, and th
     }
   };
   for (const written of expected.cases) await same(written);
-  // Two Parquet files and an Excel workbook.
-  assert.equal(expected.cases.filter((written) => written.written !== null).length, 3);
+  // Two Parquet files, an Excel workbook and an Arrow file.
+  assert.equal(expected.cases.filter((written) => written.written !== null).length, 4);
   assert.ok(expected.cases.some((written) => written.written?.path === "output/book.xlsx"));
+  assert.ok(expected.cases.some((written) => written.written?.path === "output/own.arrow"));
+  // Every Arrow file of the reference was read through the readers' file, and three with a
+  // batch on which the Arrow reader stops, each in another way. The engine went on after
+  // each, and said of each what the native engine says.
+  const arrow = expected.cases.filter((written) => /\.(arrow|arrows|feather)$/.test(written.name));
+  assert.ok(arrow.length >= 19, `${arrow.length} cases of Arrow files`);
+  // The damaged file the nightly fuzzing found is refused by a check of the reader, in the
+  // reader's own words, which cross from the readers' file as they are.
+  const nightly = arrow.find((written) => written.name === "nightly_2026_12_29.arrow");
+  assert.equal(nightly.exit_code, 1);
+  assert.match(nightly.stderr, /^error\[Z0612\]: /);
+  assert.match(nightly.stderr, /negative fixed size/);
+  assert.ok(arrow.filter((written) => written.exit_code === 0 && written.frame !== null).length >= 10);
+  const stopped = arrow.filter((written) => /^damaged_batch_\d\.arrow$/.test(written.name));
+  assert.equal(stopped.length, 3);
+  for (const written of stopped) {
+    assert.equal(written.exit_code, 1, written.name);
+    assert.match(written.stderr, /^error\[Z0612\]: `data\/damaged_batch_\d\.arrow` is not a whole Arrow file\n/);
+    assert.match(written.stderr, /= help: the Arrow reader says: a batch of the file is not as the format says\n/);
+  }
   const last = expected.cases.at(-1);
   assert.equal(last.name, "damaged_page.parquet");
   assert.match(last.stderr, /= help: the Parquet reader says: a page of the file is not as the format says\n/);

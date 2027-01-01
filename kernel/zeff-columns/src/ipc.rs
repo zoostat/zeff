@@ -1122,7 +1122,10 @@ fn schema_and_batches(
 /// (the fuzz target of the reader met it at once, release 0.11.0, step 66). A damaged file is
 /// the user's to hear of as a damaged file, and not as a fault of the engine, so the stop is
 /// caught here. Nothing outlives the reading but its result, so nothing is left half done.
-/// In the browser's build a stop cannot be caught, and such a file ends the engine there.
+///
+/// In the browser's build a stop cannot be caught. There the files a script imports are read
+/// by the readers' file of the build, whose stop the engine is told of ([`APART`]; release
+/// 0.12.0, step 11; open decision #454).
 fn or_damaged<T>(reading: impl FnOnce() -> Result<T, IpcError>) -> Result<T, IpcError> {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(reading)).unwrap_or_else(|_| {
         Err(IpcError::Malformed(
@@ -1131,19 +1134,58 @@ fn or_damaged<T>(reading: impl FnOnce() -> Result<T, IpcError>) -> Result<T, Ipc
     })
 }
 
+/// Whether the Arrow files a script imports are read by the readers' file of the build, and
+/// not by the engine's own file (Engine and Project Specification, section 2.1; open decision
+/// #454; release 0.12.0, step 11). The engine built for the browser cannot catch a stop of the
+/// Arrow crate on a damaged batch, and the readers' file can be stopped without the engine
+/// ending. So there [`file_schema`], [`file_names`], [`file_schema_columns`] and
+/// [`read_file_columns`], which are what `import` asks of an Arrow file, are each a question
+/// to the readers' file. The copies the engine keeps of its own frames are read by
+/// [`read_copy`] and [`read`], and the tables of a stored result by [`read_file`]: those are
+/// files the engine wrote, and they stay with the engine.
+const APART: bool = cfg!(feature = "readers-apart");
+
 /// The names and types of the columns of an Arrow file, from its schema alone.
 pub fn file_schema(bytes: &[u8]) -> Result<Vec<(String, ColumnType)>, IpcError> {
+    if APART {
+        return crate::readers::arrow_schema(bytes, None);
+    }
+    file_schema_here(bytes)
+}
+
+/// [`file_schema`] by the reader of this file: what the native engine and the readers' file
+/// run.
+pub(crate) fn file_schema_here(bytes: &[u8]) -> Result<Vec<(String, ColumnType)>, IpcError> {
     or_damaged(|| schema_columns(schema_of(bytes)?.as_ref()))
 }
 
 /// The names of the columns of an Arrow file, in its order. A column of a type Zeff has none
 /// for is named like any other, since it is only refused when it is read.
 pub fn file_names(bytes: &[u8]) -> Result<Vec<String>, IpcError> {
+    if APART {
+        return crate::readers::arrow_names(bytes);
+    }
+    file_names_here(bytes)
+}
+
+/// [`file_names`] by the reader of this file.
+pub(crate) fn file_names_here(bytes: &[u8]) -> Result<Vec<String>, IpcError> {
     or_damaged(|| Ok(schema_names(schema_of(bytes)?.as_ref())))
 }
 
 /// The names and types of the columns `columns` names, in the order it names them.
 pub fn file_schema_columns(
+    bytes: &[u8],
+    columns: &[String],
+) -> Result<Vec<(String, ColumnType)>, IpcError> {
+    if APART {
+        return crate::readers::arrow_schema(bytes, Some(columns));
+    }
+    file_schema_columns_here(bytes, columns)
+}
+
+/// [`file_schema_columns`] by the reader of this file.
+pub(crate) fn file_schema_columns_here(
     bytes: &[u8],
     columns: &[String],
 ) -> Result<Vec<(String, ColumnType)>, IpcError> {
@@ -1234,27 +1276,34 @@ fn declared_type(field: &Field) -> Option<ColumnType> {
     fits.then_some(ty)
 }
 
-/// A table from an Arrow file, whoever wrote it. A column an engine wrote comes back as it
-/// was, with its metadata. A column of another tool is read by its Arrow type.
-pub fn read_file(bytes: &[u8]) -> Result<FileContents, IpcError> {
-    read_file_columns(bytes, None)
-}
-
-/// As [`read_file`], with every column or only those `columns` names, in the order it names
-/// them.
+/// A table from an Arrow file the engine wrote, as the tables of a stored result are: a
+/// column an engine wrote comes back as it was, with its metadata. It is read by the engine's
+/// own file in every build. A file a script imports is read by [`read_file_columns`].
 ///
 /// The engine built for the browser does not unpack zstd in its own file. A file packed with
-/// it is read there by the readers' file of the build (`crate::readers`).
+/// it, which no engine writes, is read there by the readers' file of the build
+/// (`crate::readers`).
+pub fn read_file(bytes: &[u8]) -> Result<FileContents, IpcError> {
+    match read_file_columns_here(bytes, None) {
+        Err(IpcError::Compression(_)) if APART => crate::readers::arrow_read(bytes, None),
+        read => read,
+    }
+}
+
+/// A table from an Arrow file a script imports, whoever wrote it, with every column or only
+/// those `columns` names, in the order it names them. A column an engine wrote comes back as
+/// it was, with its metadata. A column of another tool is read by its Arrow type.
+///
+/// In the engine built for the browser the file is read by the readers' file of the build
+/// ([`APART`]), so that a stop on a damaged batch ends the readers and not the engine.
 pub fn read_file_columns(
     bytes: &[u8],
     columns: Option<&[String]>,
 ) -> Result<FileContents, IpcError> {
-    match read_file_columns_here(bytes, columns) {
-        Err(IpcError::Compression(_)) if cfg!(feature = "readers-apart") => {
-            crate::readers::arrow_read(bytes, columns)
-        }
-        read => read,
+    if APART {
+        return crate::readers::arrow_read(bytes, columns);
     }
+    read_file_columns_here(bytes, columns)
 }
 
 /// [`read_file_columns`] by the reader of this file: what the native engine and the readers'

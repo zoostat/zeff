@@ -42,13 +42,6 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
   `type:` cuts at these quantiles. The quantile under `weights:` compares exactly, with no
   allowance. Type 7, the default, is R's to the bit. One rule for the eight types is proposed for
   0.12.0 (open decision #446). (Since 0.2.0; found at 0.11.0.)
-- **A damaged Arrow file can end the engine in a browser.** On a computer a file of Arrow that
-  is not as the format says is refused as damaged (Z0612), a stop inside the Arrow crate among
-  the refusals. The engine built for the browser cannot catch such a stop: it ends, and the page
-  starts it again. Parquet files and workbooks are read there by the readers' file, whose stop
-  the engine does catch, and an Arrow file is not. No result is wrong. The browser's engine
-  reads Arrow files through the readers' file from 0.12.0 (open decision #454). (Since 0.11.0,
-  the release that reads Arrow files. Found by the new fuzz target.)
 - **An estimator written as a project function is told its outcome twice.** Handed
   `union ~ educ + exper`, a function can fit the same terms on a working outcome with
   `with_outcome`, and cannot read which variable the outcome is, so its caller names it beside
@@ -865,6 +858,20 @@ is never listed here as accepted: it is fixed or the function is withdrawn.
 
 ## Resolved at 0.12.0
 
+- **A damaged Arrow file could end the engine in a browser.** On a computer an Arrow file
+  that is not as the format says is refused as damaged (Z0612), a stop inside the Arrow crate
+  among the refusals. The engine built for the browser cannot catch such a stop: it ended, and
+  the page started it again. From 0.12.0 the browser's engine reads every Arrow file a script
+  imports through the readers' file, as it reads Parquet files and workbooks (open decision
+  #454; step 11). A stop ends the readers, which the page starts again, and the engine refuses
+  the file with Z0612 in the words of the native engine, "a batch of the file is not as the
+  format says". Three files, each with one byte changed so that the crate stops in one of the
+  three ways it does, are read in the tests of the browser's build, and the engine goes on
+  after each. An Arrow file imported in a browser before the readers have come is now told so
+  (Z0723), as a Parquet file is: at 0.11.0 only an Arrow file packed with zstd waited for
+  them. The copies the engine keeps of its own frames and results stay with the engine. No
+  result was wrong. (Since 0.11.0, the release that reads Arrow files. Found by the fuzz
+  target of that release.)
 - **A damaged Parquet file could be read with text that is no text.** The Parquet crate
   checks that the text of a column is UTF-8 only where the Parquet schema marks the column as
   text. In a file where that mark was gone, and the Arrow schema the file carries still said

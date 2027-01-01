@@ -268,8 +268,23 @@ pub fn forget() {
 /// without it. A host that is told so fetches the readers' file before a script asks for the
 /// file. `path` is the file's path in the project and `bytes` what it holds.
 pub fn wanted(path: &str, bytes: &[u8]) -> bool {
-    waiting()
-        && zeff_data::reader::choose(path, None, bytes).is_ok_and(|chosen| chosen.reader.apart())
+    waiting() && read_apart(path, bytes)
+}
+
+/// Whether `import` reads the file at `path` of a project through the readers' file, where
+/// the build has one: a file of a format whose reader travels there, and not one of the two
+/// folders the engine keeps for itself. No script imports from those folders, and the Arrow
+/// files in them are the engine's own copies of frames, which the engine's own file reads in
+/// every build (release 0.12.0, step 11). A project put back from its files gives the engine
+/// many of them, and none is a reason to fetch the readers.
+fn read_apart(path: &str, bytes: &[u8]) -> bool {
+    let first = path
+        .split(['/', '\\'])
+        .find(|part| !part.is_empty() && *part != ".");
+    if first.is_some_and(|part| crate::paths::engines_folder(part).is_some()) {
+        return false;
+    }
+    zeff_data::reader::choose(path, None, bytes).is_ok_and(|chosen| chosen.reader.apart())
 }
 
 #[cfg(test)]
@@ -404,6 +419,42 @@ mod tests {
         }
         assert_eq!(supply(&file, none), Err(Refused::Inside));
         assert!(!wanted("data/w.parquet", b"PAR1"));
+    }
+
+    #[test]
+    fn the_files_the_readers_read_are_told_from_the_engines_own() {
+        let arrow = b"ARROW1\0\0";
+        for (path, bytes, theirs) in [
+            ("data/w.parquet", &b"PAR1"[..], true),
+            ("data/w.arrow", arrow, true),
+            // By its first bytes, whatever it is called, and by its name, whatever it holds.
+            ("data/w.bin", arrow, true),
+            ("data/stream.arrow", b"", true),
+            ("output/own.arrow", arrow, true),
+            ("./data/w.arrow", arrow, true),
+            ("data/book.xlsx", b"PK\x03\x04", true),
+            ("data/w.csv", b"x\n1\n", false),
+            // The engine's own copies, and what Zemp keeps, in any case of the folder's name.
+            (
+                ".zeff/cache/imports/95bf187aaa4421343b71a96bb909f12d.arrow",
+                arrow,
+                false,
+            ),
+            (".zeff/cache/results/0a/t.arrow", arrow, false),
+            ("./.zeff/cache/imports/a.arrow", arrow, false),
+            (".ZEFF/cache/imports/a.arrow", arrow, false),
+            (".zemp/views/a.parquet", b"PAR1", false),
+            // A folder that only begins like the engine's is the project's own.
+            (".zeffs/a.arrow", arrow, true),
+            ("data/.zeff/a.arrow", arrow, true),
+        ] {
+            assert_eq!(read_apart(path, bytes), theirs, "{path}");
+            assert_eq!(
+                wanted(path, bytes),
+                theirs && cfg!(feature = "readers-apart"),
+                "{path}"
+            );
+        }
     }
 
     #[test]

@@ -156,7 +156,7 @@ pub(crate) fn refusal(
             format!(
                 "the reader of {} has not arrived yet",
                 match label {
-                    "Arrow" => "Arrow files packed with zstd",
+                    "Arrow" => "Arrow files",
                     _ => "Parquet files",
                 }
             ),
@@ -276,6 +276,13 @@ impl Reader for ArrowFile {
 
     fn options(&self) -> &'static [OptionSpec] {
         COLUMNS_OPTION
+    }
+
+    /// The engine built for the browser reads an Arrow file through its readers' file, so
+    /// that a stop of the Arrow crate on a damaged batch ends the readers and not the engine
+    /// (release 0.12.0, step 11; open decision #454).
+    fn apart(&self) -> bool {
+        true
     }
 
     /// Of the cleaning options, an Arrow file takes `names:`. Its values have their types and

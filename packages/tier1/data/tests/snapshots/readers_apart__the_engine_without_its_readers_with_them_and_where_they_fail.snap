@@ -27,7 +27,7 @@ error[Z0723]: the reader of Parquet files has not arrived yet
 === an Arrow file packed with zstd (exit 1) ===
 before
 --- stderr ---
-error[Z0723]: the reader of Arrow files packed with zstd has not arrived yet
+error[Z0723]: the reader of Arrow files has not arrived yet
  --> scripts/main.zeff:2:9
   |
 2 | let d = import("data/z.arrow")
@@ -35,20 +35,37 @@ error[Z0723]: the reader of Arrow files packed with zstd has not arrived yet
   |
   = help: the readers of some formats travel apart from the engine, and are fetched the first time such a file is imported. Run the script again when they are here
 
-=== its names and types are known all the same, from its footer (exit 1) ===
+=== its names and types are not known before the readers either: the check passes (exit 1) ===
 --- stderr ---
-error[Z0101]: no variable `eye` in `d`
- --> scripts/main.zeff:2:14
+error[Z0723]: the reader of Arrow files has not arrived yet
+ --> scripts/main.zeff:1:9
   |
-2 | print(d.mean(eye))
-  |              ^^^ not a variable of d
+1 | let d = import("data/z.arrow")
+  |         ^^^^^^ read by the readers' file, which is fetched after the start
   |
-  = help: the variables of `d` are: i, x, s, b, f, o, d, t and 5 more
+  = help: the readers of some formats travel apart from the engine, and are fetched the first time such a file is imported. Run the script again when they are here
 
-=== an Arrow file packed with LZ4 needs no readers (exit 0) ===
-7
+=== an Arrow file packed with LZ4 waits for the readers too, as every Arrow file does (exit 1) ===
+before
 --- stderr ---
-note: data/l.arrow read as Arrow: 7 rows × 2 variables of the file's 13, types as the file gives them. These carry no labels, value labels or categories (line 1)
+error[Z0723]: the reader of Arrow files has not arrived yet
+ --> scripts/main.zeff:2:9
+  |
+2 | let d = import("data/l.arrow", columns: [i, s])
+  |         ^^^^^^ read by the readers' file, which is fetched after the start
+  |
+  = help: the readers of some formats travel apart from the engine, and are fetched the first time such a file is imported. Run the script again when they are here
+
+=== and one that is not packed (exit 1) ===
+before
+--- stderr ---
+error[Z0723]: the reader of Arrow files has not arrived yet
+ --> scripts/main.zeff:2:9
+  |
+2 | let d = import("data/p.arrow")
+  |         ^^^^^^ read by the readers' file, which is fetched after the start
+  |
+  = help: the readers of some formats travel apart from the engine, and are fetched the first time such a file is imported. Run the script again when they are here
 
 === a Parquet file saved before the writer has come: nothing is written (exit 1) ===
 before
@@ -93,11 +110,21 @@ error[Z0723]: the reader of OpenDocument files has not arrived yet
   |
   = help: the readers of some formats travel apart from the engine, and are fetched the first time such a file is imported. Run the script again when they are here
 
-=== an Arrow file is written by the engine itself (exit 0) ===
-20
+=== an Arrow file is written by the engine itself, and read back by the readers (exit 1) ===
+saved
 --- stderr ---
 note: saved output/s.arrow, 20 rows × 3 variables (line 1)
-note: output/s.arrow read as Arrow: 20 rows × 3 variables, types as the file gives them. The file carries labels for 3 variables and value labels for 1 variable (line 2)
+error[Z0723]: the reader of Arrow files has not arrived yet
+ --> scripts/main.zeff:3:1
+  |
+3 | import("output/s.arrow").n_rows()
+  | ^^^^^^ read by the readers' file, which is fetched after the start
+  |
+  = help: the readers of some formats travel apart from the engine, and are fetched the first time such a file is imported. Run the script again when they are here
+
+=== a shipped dataset is the engine's own file, and needs no readers (exit 0) ===
+20
+--- stderr ---
 
 ##### with the readers
 === a Parquet file (exit 0) ===
@@ -221,6 +248,137 @@ frame: 2 rows × 3 variables
 note: saved output/s.xlsx, 20 rows × 3 variables. A workbook keeps no variable labels or value labels, and `.parquet` or `.arrow` keep every one (line 1)
 note: output/s.xlsx read as Excel: 20 rows × 3 variables from its one sheet `Sheet1`, cells A1:C21. A workbook carries no labels, value labels or categories (line 2)
 
+=== an Arrow file that is not packed (exit 0) ===
+7
+d: 7 rows × 13 variables
+
+  variable   type       non-missing   missing   example
+  i          Int                  6         1   1
+  x          Float                5         2   1.5
+  s          Str                  6         1   a
+  b          Bool                 5         2   true
+  f          Category             6         1   lo (3 levels)
+  o          Category             6         1   lo (3 levels)
+  d          Date                 6         1   2024-01-31
+  t          DateTime             6         1   2024-01-31T09:30:00
+  p          DateTime             6         1   2024-01-31T08:30:00
+  dt         Duration             6         1   00:01:30
+  l          List                 6         1   <list 3>
+  r          Record               7         0   <record 2>
+  raw        Bytes                6         1   <bytes 3 B>
+--- stderr ---
+note: data/p.arrow read as Arrow: 7 rows × 13 variables, types as the file gives them. The file carries 2 categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+note: p holds times of the zone Europe/Paris. The instants are kept, and are shown in UTC (line 1)
+
+=== one packed with LZ4, some of its columns by a range of the file's order (exit 0) ===
+frame: 7 rows × 3 variables
+
+      s                     i        x
+  1   a                     1      1.5
+  2   NA                   NA       NA
+  3   ç                     3       NA
+  4               -2147483647     -Inf
+  5   two
+lines             0      0.1
+  6    padded               7   1e+300
+  7   NA                    8        0
+--- stderr ---
+note: data/l.arrow read as Arrow: 7 rows × 3 variables of the file's 13, types as the file gives them. These carry no labels, value labels or categories (line 1)
+note: 1 value of x read as NA from NaN (line 1)
+
+=== a column an Arrow file has not (exit 1) ===
+--- stderr ---
+error[Z0101]: no column `ss` in `data/p.arrow`
+ --> scripts/main.zeff:1:41
+  |
+1 | let d = import("data/p.arrow", columns: [i, ss])
+  |                                         ^^^^^^^ named in `columns:`, but not in the file
+  |
+  = help: did you mean `s`?
+
+=== a variable it has not, which the check knows from the readers (exit 1) ===
+--- stderr ---
+error[Z0101]: no variable `eye` in `d`
+ --> scripts/main.zeff:2:14
+  |
+2 | print(d.mean(eye))
+  |              ^^^ not a variable of d
+  |
+  = help: the variables of `d` are: i, x, s, b, f, o, d, t and 5 more
+
+=== a variable of the file that `columns:` left out, which the check knows too (exit 1) ===
+--- stderr ---
+error[Z0101]: no variable `b` in `d`
+ --> scripts/main.zeff:4:14
+  |
+4 | print(d.mean(b))
+  |              ^ not a variable of d
+  |
+  = help: the variables of `d` are: s, i, x
+
+=== an Arrow file saved and read back, with its panel and its labels (exit 0) ===
+frame: 20 rows × 3 variables, panel id × group
+
+  variable   type        non-missing   missing   example
+  extra      Float                20         0   0.7
+  group      Int (lab)            20         0   dextro-hyoscyamine
+  id         Int                  20         0   1
+--- stderr ---
+note: saved output/s.arrow, 20 rows × 3 variables (line 1)
+note: output/s.arrow read as Arrow: 20 rows × 3 variables, types as the file gives them. The file carries labels for 3 variables, value labels for 1 variable and a panel declaration (id, group) (line 2)
+
+##### what is asked of the readers for an Arrow file
+=== an Arrow file, whole (exit 0) ===
+7
+--- asked of the readers ---
+the names and types of an Arrow file
+the table of an Arrow file
+
+=== the same script again (exit 0) ===
+7
+--- asked of the readers ---
+the table of an Arrow file
+
+=== some of its columns (exit 0) ===
+3
+--- asked of the readers ---
+the names of an Arrow file
+the names and types of an Arrow file
+the names of an Arrow file
+the table of an Arrow file
+
+=== an Arrow file saved and read back (exit 0) ===
+20
+--- asked of the readers ---
+the table of an Arrow file
+
+=== a fit on a sample dataset (exit 0) ===
+reg: extra ~ group
+N = 20
+standard errors: classical
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)    -0.8300      1.3425     -0.62     0.544   [-3.6506, 1.9906]
+  group           1.5800      0.8491      1.86     0.079   [-0.2039, 3.3639]
+
+R² 0.161, adjusted R² 0.115
+--- asked of the readers ---
+nothing
+
+=== the fit again, from the result the engine stored (exit 0) ===
+reg: extra ~ group
+N = 20
+standard errors: classical
+
+  term          estimate   std.error   t value   p value   95% CI
+  (intercept)    -0.8300      1.3425     -0.62     0.544   [-3.6506, 1.9906]
+  group           1.5800      0.8491      1.86     0.079   [-0.2039, 3.3639]
+
+R² 0.161, adjusted R² 0.115
+--- asked of the readers ---
+nothing
+
 ##### where a reader stops on what the file holds
 === a Parquet file (exit 1) ===
 --- stderr ---
@@ -261,6 +419,28 @@ error[Z0612]: `data/m.xlsx` is not a whole file of an Excel workbook
   |
   = help: save the file again from the program that made it
   = help: the Excel reader says: a page of the file is not as the format says
+
+=== an Arrow file read (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/p.arrow` is not a whole Arrow file
+ --> scripts/main.zeff:2:9
+  |
+2 | let d = import("data/p.arrow")
+  |         ^^^^^^ the file is damaged, cut short, or not an Arrow file
+  |
+  = help: write the file again from the program that made it
+  = help: the Arrow reader says: a batch of the file is not as the format says
+
+=== some columns of an Arrow file, whose names are asked first (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/p.arrow` is not a whole Arrow file
+ --> scripts/main.zeff:2:9
+  |
+2 | let d = import("data/p.arrow", columns: [i])
+  |         ^^^^^^ the file is damaged, cut short, or not an Arrow file
+  |
+  = help: write the file again from the program that made it
+  = help: the Arrow reader says: a batch of the file is not as the format says
 
 ##### where the readers run out of memory
 === a Parquet file (exit 1) ===
@@ -304,3 +484,23 @@ error[Z0612]: `data/m.xlsx` could not be read, as the reader ran out of memory
   |         ^^^^^^ too large to read here
   |
   = help: read part of the sheet with `range:`, or read the file with the `zeff` program on a computer
+
+=== an Arrow file read (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/p.arrow` could not be read, as the reader ran out of memory
+ --> scripts/main.zeff:2:9
+  |
+2 | let d = import("data/p.arrow")
+  |         ^^^^^^ too large to read here
+  |
+  = help: read fewer of its columns with `columns:`, or read the file with the `zeff` program on a computer
+
+=== some columns of an Arrow file, whose names are asked first (exit 1) ===
+--- stderr ---
+error[Z0612]: `data/p.arrow` could not be read, as the reader ran out of memory
+ --> scripts/main.zeff:2:9
+  |
+2 | let d = import("data/p.arrow", columns: [i])
+  |         ^^^^^^ too large to read here
+  |
+  = help: read fewer of its columns with `columns:`, or read the file with the `zeff` program on a computer

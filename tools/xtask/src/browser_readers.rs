@@ -4,7 +4,11 @@
 //! The readers' file itself, finished from the module the compiler wrote and named as the
 //! engine asks for it. The same module as the file of another build, which the tests give to
 //! be refused. And the proof the tests need: every Parquet file R wrote for the reference
-//! (`tests/reference/r/parquet_files`), an Arrow file packed with zstd, a Parquet file
+//! (`tests/reference/r/parquet_files`), every Arrow file R wrote
+//! (`tests/reference/r/arrow_files`; release 0.12.0, step 11, from which the browser's engine
+//! reads every Arrow file a script imports through the readers' file), the damaged Arrow
+//! file the nightly fuzzing found, three Arrow files
+//! each with a batch on which the Arrow crate stops in its own way, a Parquet file
 //! with a damaged page, and two workbooks of `tests/reference/r/workbooks`, each with what this build prints of it and the frame it reads, as the
 //! Arrow stream the host gives an interface. This build has its readers inside. The worker's
 //! tests read the same files through the readers' file and must be given the same, byte for
@@ -54,6 +58,16 @@ const STOPS_IN_EVERY_BUILD: [&str; 3] = [
     "Decoder for dict should have been set",
 ];
 
+/// What the Arrow crate says where it stops on a damaged batch, in every build (release
+/// 0.12.0, step 11): each byte of three reference files was changed in two ways, in a build
+/// with its debugging checks and in one without, and the same 4,057 changes stopped the
+/// crate in both, in these three ways.
+const BATCH_STOPS_IN_EVERY_BUILD: [&str; 3] = [
+    "the offset of the new Buffer cannot exceed the existing length",
+    "buffer not large enough",
+    "assertion failed: prefix.is_empty() && suffix.is_empty()",
+];
+
 /// What the reader last said as it stopped.
 static LAST_STOP: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
 
@@ -76,6 +90,34 @@ fn with_a_damaged_page(bytes: &[u8]) -> Option<Vec<u8>> {
                 .iter()
                 .any(|known| said.contains(known))
             {
+                return Some(damaged);
+            }
+        }
+    }
+    None
+}
+
+/// An Arrow file with one byte changed so that the Arrow crate stops on a batch of it with
+/// `stop` among its words: the first such change of `bytes`, looking from its start. The
+/// native reader catches the stop and says the batch is not as the format says. The
+/// readers' file ends there, and the host tells the engine, which must say the same.
+fn with_a_damaged_batch(bytes: &[u8], stop: &str) -> Option<Vec<u8>> {
+    let stopped = zeff_columns::IpcError::Malformed(
+        "a batch of the file is not as the format says".to_owned(),
+    );
+    for place in 0..bytes.len() {
+        for change in [0x01u8, 0xff] {
+            let mut damaged = bytes.to_vec();
+            damaged[place] ^= change;
+            LAST_STOP.lock().ok()?.clear();
+            if zeff_columns::read_arrow_file_columns(&damaged, None)
+                .as_ref()
+                .err()
+                != Some(&stopped)
+            {
+                continue;
+            }
+            if LAST_STOP.lock().ok()?.contains(stop) {
                 return Some(damaged);
             }
         }
@@ -150,21 +192,99 @@ fn cases(root: &Path) -> Result<Vec<Case>, String> {
         script: "let d = import(\"data/r_frame_snappy.parquet\")\nd.mean(eye)\n".to_owned(),
         saves: None,
     });
-    // An Arrow file packed with zstd, which the engine's own file for the browser does not
-    // unpack.
+    // Every Arrow file R wrote (release 0.12.0, step 11): the browser's engine reads each
+    // through the readers' file, whether it is packed with zstd, which the engine's own file
+    // does not unpack, with LZ4, or not at all. Some are refused, and the refusal is the
+    // native engine's.
+    let arrow_folder = root.join("tests/reference/r/arrow_files");
+    let mut arrow_names: Vec<String> = std::fs::read_dir(&arrow_folder)
+        .map_err(|error| format!("cannot read {}: {error}", arrow_folder.display()))?
+        .flatten()
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| {
+            name.ends_with(".arrow") || name.ends_with(".arrows") || name.ends_with(".feather")
+        })
+        .collect();
+    arrow_names.sort();
+    if arrow_names.len() < 10 {
+        return Err(format!(
+            "{} Arrow files in {}, fewer than the ten of the reference",
+            arrow_names.len(),
+            arrow_folder.display()
+        ));
+    }
+    let arrow_file = |name: &str| read(&arrow_folder.join(name));
+    for name in &arrow_names {
+        cases.push(Case {
+            name: name.clone(),
+            bytes: arrow_file(name)?,
+            script: whole(name),
+            saves: None,
+        });
+    }
+    // `columns:` asks the readers' file for the names, and reads only the columns named:
+    // of a file packed with zstd, and by a range of one that is not packed.
     let arrow = "r_frame_zstd.arrow";
     cases.push(Case {
         name: arrow.to_owned(),
-        bytes: read(&root.join("tests/reference/r/arrow_files").join(arrow))?,
-        script: whole(arrow),
-        saves: None,
-    });
-    cases.push(Case {
-        name: arrow.to_owned(),
-        bytes: read(&root.join("tests/reference/r/arrow_files").join(arrow))?,
+        bytes: arrow_file(arrow)?,
         script: format!("let d = import(\"data/{arrow}\", columns: [s, i])\nd\n"),
         saves: None,
     });
+    let plain = "r_frame_plain.arrow";
+    cases.push(Case {
+        name: plain.to_owned(),
+        bytes: arrow_file(plain)?,
+        script: format!("let d = import(\"data/{plain}\", columns: [s, i..x, raw])\nd\n"),
+        saves: None,
+    });
+    cases.push(Case {
+        name: plain.to_owned(),
+        bytes: arrow_file(plain)?,
+        script: format!("let d = import(\"data/{plain}\", columns: [i, ss])\n"),
+        saves: None,
+    });
+    // What the checker asks before a run: the file's schema, with a variable it lacks.
+    cases.push(Case {
+        name: plain.to_owned(),
+        bytes: arrow_file(plain)?,
+        script: format!("let d = import(\"data/{plain}\")\nd.mean(eye)\n"),
+        saves: None,
+    });
+    // An Arrow file the engine writes, with a category, a label and a panel, read back
+    // through the readers' file as the frame that was saved.
+    cases.push(Case {
+        name: plain.to_owned(),
+        bytes: arrow_file(plain)?,
+        script: "let p = frame(firm = [\"b\", \"a\", \"b\", \"a\"], year = [2002, 2002, 2001, 2001], sales = [4.0, NA, 3.0, 1.0], size = [\"mid\", \"low\", \"mid\", NA]).add(size = category(size, levels: [\"low\", \"mid\", \"high\"], ordered: true)).label(sales, \"Net sales\").panel(firm, year)\np.save(\"own.arrow\")\nlet d = import(\"output/own.arrow\")\nd\nd.describe()\n".to_owned(),
+        saves: Some("output/own.arrow"),
+    });
+    // The Arrow file the nightly fuzzing found on 29 December 2026, kept with the kernel's
+    // tests: a list of a negative fixed size in a file of no rows, which the reader refuses.
+    // The refusal is made in the readers' file and said by the engine in the native words.
+    let nightly = "nightly_2026_12_29.arrow";
+    cases.push(Case {
+        name: nightly.to_owned(),
+        bytes: read(&root.join("kernel/zeff-columns/tests/damaged").join(nightly))?,
+        script: whole(nightly),
+        saves: None,
+    });
+    // A batch on which the Arrow crate stops, in each of the three ways it does.
+    for (number, stop) in BATCH_STOPS_IN_EVERY_BUILD.iter().enumerate() {
+        let damaged = [plain, "r_frame.arrow", "r_chunks.arrow"]
+            .iter()
+            .find_map(|name| with_a_damaged_batch(&arrow_file(name).ok()?, stop))
+            .ok_or_else(|| {
+                format!("no change of one byte makes the Arrow crate stop with \"{stop}\"")
+            })?;
+        let name = format!("damaged_batch_{}.arrow", number + 1);
+        cases.push(Case {
+            script: whole(&name),
+            name,
+            bytes: damaged,
+            saves: None,
+        });
+    }
     // Parquet files written (step 20): the writer travels in the readers' file too. A file
     // R wrote is read, saved and read back, and a panel a script builds is saved by unit and
     // time. The file each run writes must be the native engine's, byte for byte.
