@@ -518,6 +518,126 @@ fn a_run_says_the_same_from_a_copy_wherever_the_import_stands() {
     }
 }
 
+/// Several files read by one `import` (release 0.12.0, step 14a; open decision #421): each
+/// file keeps its own copy, and a run that takes every file from its copy says what a run
+/// that parses them says, the refusals among it.
+#[test]
+fn the_files_of_one_import_are_each_kept_and_say_the_same_from_their_copies() {
+    let files: [(&str, &str); 4] = [
+        (
+            "/p/data/sales/jan.csv",
+            "id,sales,region\n1,10,north\n2,NaN,south\n",
+        ),
+        ("/p/data/sales/feb.csv", "id;sales;region\n3;30,5;north\n"),
+        ("/p/data/sales/mar.csv", "id,sales,bonus\n5,50,1\n6,60,0\n"),
+        (
+            "/p/data/sales/notes.json",
+            "{\"rows\": [{\"id\": 7, \"sales\": 1.5}]}",
+        ),
+    ];
+    let (fs, project) = project(true);
+    let (plain, plain_project) = self::project(false);
+    for (path, text) in files {
+        fs.add_file(path, text);
+        plain.add_file(path, text);
+    }
+    let stack = "let d = import(\"data/sales/*\", decimal: \",\", records: \"rows\")\nprint(d)\nd.describe()\n";
+    let first = run(&fs, &project, stack);
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    assert!(first.output.imports_from_copies.is_empty());
+    let second = run(&fs, &project, stack);
+    assert_eq!(
+        second.output.imports_from_copies,
+        [
+            "data/sales/feb.csv",
+            "data/sales/jan.csv",
+            "data/sales/mar.csv",
+            "data/sales/notes.json"
+        ]
+    );
+    let fresh = run(&plain, &plain_project, stack);
+    assert_eq!(printed(&first), printed(&fresh));
+    assert_eq!(printed(&second), printed(&fresh));
+    // The same files at another line, as a list in another order: the copies serve, and
+    // the notes of each file stand under its name at the new line.
+    let listed = "print(1)\nlet d = import([\"data/sales/mar.csv\", \"data/sales/jan.csv\", \"data/sales/feb.csv\", \"data/sales/notes.json\"], records: \"rows\", decimal: \",\")\nprint(d)\n";
+    let third = run(&fs, &project, listed);
+    assert_eq!(third.output.imports_from_copies.len(), 4);
+    assert_eq!(
+        printed(&third),
+        printed(&run(&plain, &plain_project, listed))
+    );
+    assert!(
+        third.output.stderr.contains(
+            "note: `data/sales/feb.csv`, delimiter `;` detected from the first line (line 2)"
+        ),
+        "{}",
+        third.output.stderr
+    );
+    // A file read alone is another import than the same file read as one of several, which
+    // passes over the options of other formats: neither serves the other.
+    let alone = "let d = import(\"data/sales/mar.csv\", decimal: \",\")\nprint(d)\n";
+    let by_itself = run(&fs, &project, alone);
+    assert!(by_itself.output.imports_from_copies.is_empty());
+    assert_eq!(
+        run(&fs, &project, alone).output.imports_from_copies,
+        ["data/sales/mar.csv"]
+    );
+    // The copy kept of a file of the stack was read with `records:` passed over. The same
+    // call for that file alone is refused, as it is without a copy.
+    let with_another = "import(\"data/sales/mar.csv\", decimal: \",\", records: \"rows\")\n";
+    let refused = run(&fs, &project, with_another);
+    assert_eq!(refused.exit_code, 1);
+    assert!(refused.output.imports_from_copies.is_empty());
+    assert_eq!(
+        printed(&refused),
+        printed(&run(&plain, &plain_project, with_another))
+    );
+    // An option that no file takes is refused from the copies as from the files, and so is
+    // a variable of two types.
+    for refused in [
+        "import(\"data/sales/*.csv\", decimal: \",\", sheet: 2)\n",
+        "import(\"data/sales/*\", records: \"rows\")\n",
+    ] {
+        let parsed = run(&fs, &project, refused);
+        assert_eq!(parsed.exit_code, 1, "{refused}");
+        let again = run(&fs, &project, refused);
+        assert_eq!(printed(&again), printed(&parsed), "{refused}");
+        assert_eq!(
+            printed(&again),
+            printed(&run(&plain, &plain_project, refused)),
+            "{refused}"
+        );
+    }
+    // One file changes: it alone is parsed again, and the stack holds its new rows.
+    fs.add_file(
+        "/p/data/sales/mar.csv",
+        "id,sales,bonus\n5,50,1\n6,60,0\n8,80,1\n",
+    );
+    plain.add_file(
+        "/p/data/sales/mar.csv",
+        "id,sales,bonus\n5,50,1\n6,60,0\n8,80,1\n",
+    );
+    let changed = run(&fs, &project, stack);
+    assert_eq!(
+        changed.output.imports_from_copies,
+        [
+            "data/sales/feb.csv",
+            "data/sales/jan.csv",
+            "data/sales/notes.json"
+        ]
+    );
+    assert_eq!(
+        printed(&changed),
+        printed(&run(&plain, &plain_project, stack))
+    );
+    assert!(
+        changed.output.stdout.contains("d: 7 rows × 6 variables"),
+        "{}",
+        changed.output.stdout
+    );
+}
+
 /// The texts a property's file may hold, and the options an import of it may be given.
 const TEXTS: [&str; 4] = [
     "id,wage,town\n1,12.5,Agra\n2,,Pune\n3,7,\n",

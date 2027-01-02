@@ -298,7 +298,7 @@ fn the_boundaries_say_their_code_and_their_reason() {
             "a column of another type in each frame",
             "let a = frame(id = [1, 2], year = [2010, 2011])\nlet b = frame(id = [3], year = [\"2012\"])\na.append(b)",
             "Z0609",
-            "`year` is a column of Int in a and of Str in b",
+            "`year` is a column of Int in `a`, the frame `append` is called on, and of Str in `b`, the frame given to it",
         ),
         (
             "to_long",

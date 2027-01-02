@@ -288,6 +288,48 @@ fn zeff_check_passes_a_sound_script() {
     let o = zeff(&project, &["check"]);
     assert_eq!(code(&o), 0, "{}", err(&o));
     assert_eq!(err(&o), "checked scripts/main.zeff: no problems\n");
+    // A pattern names the files that are there when the script runs, with the file in
+    // place or not, and the check says that and not that a file is missing. So does a
+    // pattern among the files that ship with Zeff. A list of paths is read at the run, and
+    // nothing is said of it.
+    for (path, said) in [
+        ("\"data/*.csv\"", Some("`data/*.csv`")),
+        ("\"data/none/*.csv\"", Some("`data/none/*.csv`")),
+        ("\"zeff:sleep.??v\"", Some("`zeff:sleep.??v`")),
+        ("[\"data/wages.csv\", \"data/wages.csv\"]", None),
+    ] {
+        std::fs::write(
+            project.join("scripts/main.zeff"),
+            format!("let wages = import({path})\nwages.mean(wage)\n"),
+        )
+        .unwrap();
+        let o = zeff(&project, &["check"]);
+        assert_eq!(code(&o), 0, "{}", err(&o));
+        let text = err(&o);
+        match said {
+            Some(said) => assert!(
+                text.starts_with(&format!(
+                    "note: {said} is checked at run time: a pattern is matched against the folder as it stands when the script runs, so the variables of this frame are checked when the script runs\n"
+                )),
+                "{text}"
+            ),
+            None => assert_eq!(text, "checked scripts/main.zeff: no problems\n"),
+        }
+        assert!(!text.contains("does not exist"), "{text}");
+    }
+    // A pattern that points outside the project is refused by the check, as a file is.
+    std::fs::write(
+        project.join("scripts/main.zeff"),
+        "let wages = import(\"../*.csv\")\n",
+    )
+    .unwrap();
+    let o = zeff(&project, &["check"]);
+    assert_eq!(code(&o), 1, "{}", err(&o));
+    assert!(
+        err(&o).starts_with("error[Z0701]: path `../*.csv` is outside the project\n"),
+        "{}",
+        err(&o)
+    );
 }
 
 /// The schema pass (release 0.6.0, step 20): a misspelt variable in the last line of a long

@@ -842,7 +842,8 @@ pub fn reader_of(format: &Format) -> Option<&'static dyn Reader> {
 /// one parameter.
 pub fn import_params() -> Vec<ParamSpec> {
     let mut params = vec![
-        ParamSpec::required("path", "Str"),
+        // One file, a pattern, or a list of paths (open decision #421).
+        ParamSpec::required("path", "Str | List<Str> | Column<Str>"),
         ParamSpec::option("format", "Str"),
         // The file of a zip archive to read, for every reader (#117, #415).
         ParamSpec::option("file", "Str"),
@@ -853,6 +854,8 @@ pub fn import_params() -> Vec<ParamSpec> {
             params.push(option.param());
         }
     }
+    // The most files one call reads, where the path names several (open decision #421).
+    params.push(ParamSpec::option("max_files", "Int"));
     params
 }
 
@@ -2085,7 +2088,8 @@ mod tests {
                 "na_values",
                 "types",
                 "names",
-                "thousands"
+                "thousands",
+                "max_files"
             ]
         );
         assert_eq!(position("path"), 0);
@@ -2095,6 +2099,7 @@ mod tests {
         assert_eq!(position("catalog"), 14);
         assert_eq!(position("table"), 15);
         assert_eq!(position("thousands"), 20);
+        assert_eq!(position("max_files"), 21);
         // Every reader has a format of the table, and no two read one format.
         let mut formats = std::collections::BTreeSet::new();
         for reader in readers() {

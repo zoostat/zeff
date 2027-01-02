@@ -35,6 +35,7 @@ const NA_VALUES: usize = 17;
 const TYPES: usize = 18;
 const NAMES: usize = 19;
 const THOUSANDS: usize = 20;
+pub(crate) const MAX_FILES: usize = 21;
 
 /// The frame an earlier import of the file `path` with the same options left as a copy, with
 /// what that import said, said again at the places of this call. `read` says that the file
@@ -45,7 +46,7 @@ fn from_copy(
     options_key: &str,
     path_span: zeff_diagnostics::Span,
     read: bool,
-) -> Option<Value> {
+) -> Option<FileRead> {
     let (table, said) = ctx
         .files
         .import_kept(path, options_key, path_span, ctx.script, read)?;
@@ -61,17 +62,46 @@ fn from_copy(
         },
         ctx.script,
     )?;
-    ctx.message(Diagnostic::plain_note(said.note));
-    for message in said.messages {
-        ctx.message(message);
-    }
-    Some(Value::Frame(Frame::new(table)))
+    Some(FileRead {
+        reader: crate::many::reader_said(&said.note),
+        table,
+        note: said.note,
+        messages: said.messages,
+    })
+}
+
+/// One file as `import` read it: its table, the note that names its format, what its reader
+/// said after that, and the reader, where it is known.
+pub(crate) struct FileRead {
+    pub table: zeff_columns::Table,
+    pub note: String,
+    pub messages: Vec<Diagnostic>,
+    pub reader: Option<&'static dyn crate::reader::Reader>,
 }
 
 pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
-    let Some(Value::Str(path)) = args.take(PATH) else {
-        return Err(internal(ctx, "import was called without a path"));
-    };
+    match crate::many::named(ctx, &mut args)? {
+        crate::many::Named::One(path) => {
+            let read = import_file(ctx, path, &args, false)?;
+            ctx.message(Diagnostic::plain_note(read.note));
+            for message in read.messages {
+                ctx.message(message);
+            }
+            Ok(Value::Frame(Frame::new(read.table)))
+        }
+        crate::many::Named::Many(files) => crate::many::stacked(ctx, files, &args),
+    }
+}
+
+/// One file read, with what is to be said of it left to the caller. Where the file is one
+/// of `many`, an option that its reader does not take is passed over for this file, as it
+/// is meant for the files of another format (open decision #421, point 2).
+pub(crate) fn import_file(
+    ctx: &mut CallContext<'_>,
+    path: String,
+    args: &Args,
+    many: bool,
+) -> Result<FileRead, Fail> {
     let mut options = CsvOptions::default();
 
     if let Some(Value::Str(delim)) = args.get(DELIM) {
@@ -284,6 +314,11 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                 .map(|value| format!("{}={value:?}\n", param.name))
         })
         .collect();
+    // A file read as one of many passes over the options of other formats, which a file
+    // read alone refuses: the two are not one import, and keep their copies apart.
+    if many {
+        options_key.push_str("one of many\n");
+    }
     // The catalogue of formats a SAS file is read with is a second file. It is read before
     // a copy is looked for, and the copy is known by the catalogue's bytes too, so a
     // catalogue that has changed is read again with the data.
@@ -346,7 +381,7 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     let listed_names = matches!(args.get(NAMES), Some(Value::List(_)));
     let delimited = chosen.reader.format().name == crate::reader::DELIMITED;
     let of_sheet = crate::reader::is_workbook(chosen.reader.format());
-    if listed_names && !delimited && !of_sheet && chosen.reader.format().name != "fwf" {
+    if listed_names && !many && !delimited && !of_sheet && chosen.reader.format().name != "fwf" {
         return Err(fail(
             Diagnostic::error(
                 "Z0401",
@@ -359,7 +394,7 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     }
     // An option the reader chosen does not take is refused by name, never passed over.
     for (at, param) in import_params().iter().enumerate().skip(FILE + 1) {
-        if args.get(at).is_none() {
+        if args.get(at).is_none() || many {
             continue;
         }
         if let Some(owners) = not_taken(chosen.reader, param.name) {
@@ -428,7 +463,7 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     }
     // The columns asked for, as the file names them. The reader finds them in the file, a
     // range among them by the order of the file's columns, and takes each once.
-    let columns = match crate::verbs::vars_of(&args, COLUMNS) {
+    let columns = match crate::verbs::vars_of(args, COLUMNS) {
         names if names.is_empty() && args.get(COLUMNS).is_none() => None,
         names => {
             let span = ctx.span_of(COLUMNS);
@@ -499,7 +534,7 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
         }
         _ => JsonOptions::default(),
     };
-    let fixed = fixed_options(ctx, &args)?;
+    let fixed = fixed_options(ctx, args)?;
     // For delimited text and for a workbook the list of `names:` goes to the reader itself.
     if delimited || of_sheet {
         options.given = fixed.names.clone();
@@ -551,10 +586,11 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
                 .map(|at| format!("arg{at}"))
         }),
     };
-    ctx.message(Diagnostic::plain_note(note));
-    for message in read.messages {
-        ctx.message(message);
-    }
+    debug_assert!(
+        crate::many::reader_said(&note)
+            .is_some_and(|said| said.format().name == chosen.reader.format().name),
+        "the note does not name its reader: {note}"
+    );
     // Every reader fills the `source` key (section 4.3, rule 3) with the path and the BLAKE3 hash
     // of the file's bytes, the hash the run record will carry (Engine Specification, section 8.3,
     // point 10).
@@ -580,7 +616,12 @@ pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> 
     if let Some(said) = said {
         ctx.files.keep_import(&path, &options_key, &table, &said);
     }
-    Ok(Value::Frame(Frame::new(table)))
+    Ok(FileRead {
+        table,
+        note,
+        messages: read.messages,
+        reader: Some(chosen.reader),
+    })
 }
 
 /// `widths:`, `positions:` and `names:` given as a list, for fixed-width text (#414): each
@@ -851,9 +892,10 @@ mod tests {
             ("types", TYPES),
             ("names", NAMES),
             ("thousands", THOUSANDS),
+            ("max_files", MAX_FILES),
         ] {
             assert_eq!(position(name), at, "{name}");
         }
-        assert_eq!(crate::reader::import_params().len(), 21);
+        assert_eq!(crate::reader::import_params().len(), 22);
     }
 }

@@ -1,0 +1,380 @@
+---
+source: packages/tier1/data/tests/import_many.rs
+expression: out
+---
+let d = import("data/sales/*.csv")
+print(d)
+d.describe()
+---
+d: 6 rows × 5 variables
+
+      file                 id   sales   region   bonus
+  1   data/sales/feb.csv    3    30.5   north       NA
+  2   data/sales/feb.csv    4      40   east        NA
+  3   data/sales/jan.csv    1      10   north       NA
+  4   data/sales/jan.csv    2      20   south       NA
+  5   data/sales/mar.csv    5      50   NA           1
+  6   data/sales/mar.csv    6      60   NA           0
+d: 6 rows × 5 variables
+
+  variable   type    non-missing   missing   example
+  file       Str               6         0   data/sales/feb.csv
+  id         Int               6         0   3
+  sales      Float             6         0   30.5
+  region     Str               4         2   north
+  bonus      Int               2         4   1
+note: 3 files stacked into 6 rows × 5 variables, the first of them `file`: `data/sales/feb.csv` (CSV, 2 rows), `data/sales/jan.csv` (CSV, 2 rows), `data/sales/mar.csv` (text delimited by `;`, 2 rows) (line 1)
+note: a variable that a file lacks is NA in the rows of that file: `region` is not in `data/sales/mar.csv`, `bonus` is in `data/sales/mar.csv` alone (line 1)
+note: `data/sales/mar.csv`, delimiter `;` detected from the first line (line 1)
+
+let d = import(["data/sales/jan.csv", "data/sales/mar.csv"])
+print(d)
+---
+d: 4 rows × 5 variables
+
+      file                 id   sales   region   bonus
+  1   data/sales/jan.csv    1      10   north       NA
+  2   data/sales/jan.csv    2      20   south       NA
+  3   data/sales/mar.csv    5      50   NA           1
+  4   data/sales/mar.csv    6      60   NA           0
+note: 2 files stacked into 4 rows × 5 variables, the first of them `file`: `data/sales/jan.csv` (CSV, 2 rows), `data/sales/mar.csv` (text delimited by `;`, 2 rows) (line 1)
+note: a variable that a file lacks is NA in the rows of that file: `region` is in `data/sales/jan.csv` alone, `bonus` is in `data/sales/mar.csv` alone (line 1)
+note: `data/sales/mar.csv`, delimiter `;` detected from the first line (line 1)
+
+let d = import(["zeff:sleep.csv", "zeff:sleep.sav", "zeff:sleep.dta"])
+d.describe()
+d.tail(2)
+---
+d: 60 rows × 4 variables
+
+  variable   type        non-missing   missing   example
+  file       Str                  60         0   zeff:sleep.csv
+  extra      Float                60         0   0.7
+  group      Int (lab)            60         0   dextro-hyoscyamine
+  id         Int                  60         0   1
+frame: 2 rows × 4 variables
+
+      file             extra   group               id
+  1   zeff:sleep.dta     4.6   laevo-hyoscyamine    9
+  2   zeff:sleep.dta     3.4   laevo-hyoscyamine   10
+note: 3 files stacked into 60 rows × 4 variables, the first of them `file`: `zeff:sleep.csv` (CSV, 20 rows), `zeff:sleep.sav` (SPSS, 20 rows), `zeff:sleep.dta` (Stata, version 118, 20 rows) (line 1)
+
+let d = import("data/t/*book.*")
+d.n_rows()
+---
+1
+note: 1 file stacked into 1 row × 3 variables, the first of them `file`: `data/t/book.csv` (CSV, 1 row) (line 1)
+note: `data/t/~$book.xlsx` is not read: a name that begins with `~$` is the file Excel keeps beside a workbook that is open (line 1)
+
+import("data/sales/*.xlsx")
+---
+error[Z0715]: no file matches `data/sales/*.xlsx`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/sales/*.xlsx")
+  |        ^^^^^^^^^^^^^^^^^^^ a pattern that matches no file
+  |
+  = help: the folder holds 3 files, such as `data/sales/feb.csv`, and none of them has such a name
+
+import("data/sales/*.CSV")
+---
+error[Z0715]: no file matches `data/sales/*.CSV`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/sales/*.CSV")
+  |        ^^^^^^^^^^^^^^^^^^ a pattern that matches no file
+  |
+  = help: 3 files match the pattern but for the case of letters, as `data/sales/feb.csv` does. A pattern matches a name letter for letter
+
+import("data/sales/J*.csv")
+---
+error[Z0715]: no file matches `data/sales/J*.csv`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/sales/J*.csv")
+  |        ^^^^^^^^^^^^^^^^^^^ a pattern that matches no file
+  |
+  = help: 1 file matches the pattern but for the case of letters, as `data/sales/jan.csv` does. A pattern matches a name letter for letter
+
+import("data/empty/*")
+---
+error[Z0715]: no file matches `data/empty/*`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/empty/*")
+  |        ^^^^^^^^^^^^^^ a pattern that matches no file
+  |
+  = help: 1 file matches the pattern but for a first dot, as `data/empty/.keep` does. A name that begins with a dot is matched only by a pattern that begins with one
+
+import("data/t/*.xlsx")
+---
+error[Z0715]: no file matches `data/t/*.xlsx`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/t/*.xlsx")
+  |        ^^^^^^^^^^^^^^^ a pattern that matches no file
+  |
+  = help: `data/t/~$book.xlsx` fits the pattern and is not read, since a name that begins with `~$` is the file Excel keeps beside a workbook that is open
+
+import("data/t/c?.csv")
+---
+error[Z0715]: no file matches `data/t/c?.csv`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/t/c?.csv")
+  |        ^^^^^^^^^^^^^^^ a pattern that matches no file
+  |
+  = help: the folder holds 5 files, such as `data/t/book.csv`, and none of them has such a name
+
+import("data/bare/*.csv")
+---
+error[Z0715]: no file matches `data/bare/*.csv`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/bare/*.csv")
+  |        ^^^^^^^^^^^^^^^^^ a pattern that matches no file
+  |
+  = help: the folder holds 1 file, `data/bare/only.txt`, and its name does not fit
+
+import("data/caps/r*.csv")
+---
+error[Z0715]: no file matches `data/caps/r*.csv`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/caps/r*.csv")
+  |        ^^^^^^^^^^^^^^^^^^ a pattern that matches no file
+  |
+  = help: 1 file matches the pattern but for the case of letters, as `data/caps/Report.csv` does. A pattern matches a name letter for letter
+
+import("data/folders/*.csv")
+---
+error[Z0715]: no file matches `data/folders/*.csv`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/folders/*.csv")
+  |        ^^^^^^^^^^^^^^^^^^^^ a pattern that matches no file
+  |
+  = help: the folder holds no file
+
+import(frame(path = ["data/sales/jan.csv", NA]).values(path))
+---
+error[Z0401]: the list of paths holds an NA
+ --> scripts/main.zeff:1:8
+  |
+1 | import(frame(path = ["data/sales/jan.csv", NA]).values(path))
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a path
+  |
+  = help: write each file's path as text, as in `import(["data/a.csv", "data/b.csv"])`
+
+import(["zeff:sleep.sav", "zeff:sleep.dta"], delim: ";")
+---
+error[Z0401]: `delim:` applies to none of the 2 files
+ --> scripts/main.zeff:1:53
+  |
+1 | import(["zeff:sleep.sav", "zeff:sleep.dta"], delim: ";")
+  |                                                     ^^^ an option for files of another format
+  |
+  = help: leave `delim:` out. An option that belongs to one format is applied to the files of that format, and no file here is of one that takes it
+
+import("nowhere/*.csv")
+---
+error[Z0715]: no folder `nowhere` in the project
+ --> scripts/main.zeff:1:8
+  |
+1 | import("nowhere/*.csv")
+  |        ^^^^^^^^^^^^^^^ the folder is not there
+  |
+  = help: the pattern `*.csv` is matched against the files of `nowhere`, and no such folder is there
+
+import("data/*/jan.csv")
+---
+error[Z0401]: the pattern `data/*/jan.csv` has a `*` or a `?` in the name of a folder
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/*/jan.csv")
+  |        ^^^^^^^^^^^^^^^^ a pattern in a folder's name
+  |
+  = help: a pattern stands in the name of the file, and is matched in one folder. Give the files of several folders as a list of paths
+
+import("../*.csv")
+---
+error[Z0701]: path `../*.csv` is outside the project
+ --> scripts/main.zeff:1:8
+  |
+1 | import("../*.csv")
+  |        ^^^^^^^^^^ projects read only their own files and declared data roots
+  |
+  = help: declare the folder under [data] in zeff.toml and write `import("shared:*.csv")`, or copy the file into data/
+
+import("data/sales/jan.csv", max_files: 3)
+---
+error[Z0401]: `max_files:` does not apply to an import of one file
+ --> scripts/main.zeff:1:41
+  |
+1 | import("data/sales/jan.csv", max_files: 3)
+  |                                         ^ a limit on several files
+  |
+  = help: leave `max_files:` out. It raises the count of files that a pattern or a list of paths may name
+
+import("data/sales/*.csv", max_files: 2)
+---
+error[Z0704]: `data/sales/*.csv` matches 3 files, and this `import` reads at most 2
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/sales/*.csv", max_files: 2)
+  |        ^^^^^^^^^^^^^^^^^^ more files than one call reads
+  |
+  = help: `max_files: 3` lets the call read them all. The frames of all the files are in memory together
+
+import("data/sales/*.csv", max_files: 0)
+---
+error[Z0401]: `max_files:` cannot be 0
+ --> scripts/main.zeff:1:39
+  |
+1 | import("data/sales/*.csv", max_files: 0)
+  |                                       ^ a count of files
+  |
+  = help: write the most files the call may read, 1 or more, as in `max_files: 5000`
+
+import("data/sales/*.csv", sheet: 2)
+---
+error[Z0401]: `sheet:` applies to none of the 3 files
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/sales/*.csv", sheet: 2)
+  |                                   ^ an option for files of another format
+  |
+  = help: leave `sheet:` out. An option that belongs to one format is applied to the files of that format, and no file here is of one that takes it
+
+import(["data/sales/jan.csv", "data/t/text.csv"])
+---
+error[Z0609]: `id` is read as Int in `data/sales/jan.csv` and as Str in `data/t/text.csv`
+ --> scripts/main.zeff:1:8
+  |
+1 | import(["data/sales/jan.csv", "data/t/text.csv"])
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ files that give one variable two types
+  |
+  = help: the rows of one variable have one type. Declare the type for the text files with `types:`, as in `types: {id: Str}`, or read the files of each type apart, convert one with `to` and `append` them
+
+import(["data/sales/jan.csv", "data/t/file.csv"])
+---
+error[Z0605]: `data/t/file.csv` has a variable called `File`, and `file` is the variable that says which file each row is from
+ --> scripts/main.zeff:1:8
+  |
+1 | import(["data/sales/jan.csv", "data/t/file.csv"])
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a file with a variable of that name
+  |
+  = help: rename the variable in the file, or read that file by itself, `rename` the variable and `append` the frame
+
+import(["data/sales/jan.csv", "data/t/case.csv"])
+---
+error[Z0605]: `id` in `data/sales/jan.csv` and `ID` in `data/t/case.csv` differ only in the case of their letters
+ --> scripts/main.zeff:1:8
+  |
+1 | import(["data/sales/jan.csv", "data/t/case.csv"])
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ two names that differ in case alone
+  |
+  = help: variables are matched by name, letter for letter. `names: snake` writes the names of every file in small letters
+
+import(["data/sales/jan.csv", "data/sales/jan.csv"])
+---
+error[Z0401]: the list of paths names `data/sales/jan.csv` twice
+ --> scripts/main.zeff:1:8
+  |
+1 | import(["data/sales/jan.csv", "data/sales/jan.csv"])
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ one file twice
+  |
+  = help: each file is read once. To stack a frame on itself, `append` it
+
+import(["data/sales/jan.csv", "data/sales/*.csv"])
+---
+error[Z0401]: `data/sales/*.csv`, in the list of paths, is a pattern
+ --> scripts/main.zeff:1:8
+  |
+1 | import(["data/sales/jan.csv", "data/sales/*.csv"])
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a pattern inside a list
+  |
+  = help: a list names each file in full. Give the pattern by itself, as in `import("data/*.csv")`
+
+import(["data/sales/jan.csv", "data/sales/nope.csv"])
+---
+error[Z0715]: no file `data/sales/nope.csv` in the project
+ --> scripts/main.zeff:1:8
+  |
+1 | import(["data/sales/jan.csv", "data/sales/nope.csv"])
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the file is not there
+  |
+  = help: put the file in the project and write its path from the project folder, as in `data/nope.csv`
+
+import(["data/sales/jan.csv", NA])
+---
+error[Z0401]: the list of paths holds an NA
+ --> scripts/main.zeff:1:8
+  |
+1 | import(["data/sales/jan.csv", NA])
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^ not a path
+  |
+  = help: write each file's path as text, as in `import(["data/a.csv", "data/b.csv"])`
+
+import([])
+---
+error[Z0401]: the list of paths is empty
+ --> scripts/main.zeff:1:8
+  |
+1 | import([])
+  |        ^^ no file to read
+  |
+  = help: name at least one file, as in `import(["data/a.csv", "data/b.csv"])`
+
+import([1, 2])
+---
+error[Z0401]: `path` of `import` must be a Str, List<Str> or Column<Str>, but this is a List<Int>
+ --> scripts/main.zeff:1:8
+  |
+1 | import([1, 2])
+  |        ^^^^^^ a List<Int>
+  |
+  = help: usage: `import(path, format: Str, file: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, widths: List, positions: List, sheet: Str | Int, range: Str, columns: Vars, records: Str, catalog: Str, table: Str, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake | List<Str> = keep, thousands: Str, max_files: Int)`
+
+import(frame(path = [1, 2]).values(path))
+---
+error[Z0401]: the list of paths holds values of type Int
+ --> scripts/main.zeff:1:8
+  |
+1 | import(frame(path = [1, 2]).values(path))
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not a path
+  |
+  = help: write each file's path as text, as in `import(["data/a.csv", "data/b.csv"])`
+
+import("zeff:sleep.*")
+---
+error[Z0401]: `zeff:sleep.fwf` is read as fixed-width text, which needs `widths:` or `positions:`
+ --> scripts/main.zeff:1:1
+  |
+1 | import("zeff:sleep.*")
+  | ^^^^^^ no places to cut the fields at
+  |
+  = help: give the width of each field, as in `widths: [4, 10, 8]`, or the first and last character of each, as in `positions: [[1, 4], [5, 14]]`
+  = help: `zeff:sleep.fwf` is one of the 10 files that `zeff:sleep.*` matches
+
+let a = frame(id = [1, 2], year = [2010, 2011])
+let b = frame(id = [3], year = ["2012"])
+a.append(b)
+---
+error[Z0609]: `year` is a column of Int in `a`, the frame `append` is called on, and of Str in `b`, the frame given to it
+ --> scripts/main.zeff:3:10
+  |
+3 | a.append(b)
+  |          ^ a column of another type
+  |
+  = help: the rows of one column have one type. Convert one side first with `to`, or `drop` the column from one frame
+
+frame(id = [1], d = [date("2020-01-01")]).append(frame(id = [2], d = ["2020-01-02"]))
+---
+error[Z0609]: `d` is a column of Date in the frame `append` is called on and of Str in the frame given to it
+ --> scripts/main.zeff:1:50
+  |
+1 | frame(id = [1], d = [date("2020-01-01")]).append(frame(id = [2], d = ["2020-01-02"]))
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a column of another type
+  |
+  = help: the rows of one column have one type. Convert one side first with `to`, or `drop` the column from one frame

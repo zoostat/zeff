@@ -6,7 +6,7 @@ let a = frame(id = [1, 2], year = [2010, 2011])
 let b = frame(id = [3], year = ["2012"])
 a.append(b)
 ---
-error[Z0609]: `year` is a column of Int in a and of Str in b
+error[Z0609]: `year` is a column of Int in `a`, the frame `append` is called on, and of Str in `b`, the frame given to it
  --> scripts/main.zeff:3:10
   |
 3 | a.append(b)
@@ -16,7 +16,7 @@ error[Z0609]: `year` is a column of Int in a and of Str in b
 
 frame(id = [1], d = [date("2020-01-01")]).append(frame(id = [2], d = ["2020-01-02"]))
 ---
-error[Z0609]: `d` is a column of Date in the frame and of Str in the frame
+error[Z0609]: `d` is a column of Date in the frame `append` is called on and of Str in the frame given to it
  --> scripts/main.zeff:1:50
   |
 1 | frame(id = [1], d = [date("2020-01-01")]).append(frame(id = [2], d = ["2020-01-02"]))

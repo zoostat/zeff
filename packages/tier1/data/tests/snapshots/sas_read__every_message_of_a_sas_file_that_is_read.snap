@@ -384,7 +384,7 @@ error[Z0401]: `table` of `import` must be a Str, but this is an Int
 1 | import("data/three.xpt", table: 2)
   |                                 ^ an Int
   |
-  = help: usage: `import(path, format: Str, file: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, widths: List, positions: List, sheet: Str | Int, range: Str, columns: Vars, records: Str, catalog: Str, table: Str, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake | List<Str> = keep, thousands: Str)`
+  = help: usage: `import(path, format: Str, file: Str, delim: Str, quote: Str, decimal: Str, header: Bool = true, skip: Int = 0, widths: List, positions: List, sheet: Str | Int, range: Str, columns: Vars, records: Str, catalog: Str, table: Str, encoding: Str = "utf-8", na_values: List, types: Record, names: keep | snake | List<Str> = keep, thousands: Str, max_files: Int)`
 
 import("data/built.sas7bdat", table: "BUILT")
 ---

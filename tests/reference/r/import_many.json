@@ -1,0 +1,462 @@
+{
+ "reference": {
+  "software": "R version 4.6.0 (2026-04-24)",
+  "note": "readr::read_csv(files, id =), data.table::rbindlist(lapply(files, fread), fill = TRUE, idcol =) and dplyr::bind_rows(.id =); every number is a short decimal that a double holds exactly"
+ },
+ "files": {
+  "same": [
+   "y2023.csv",
+   "y2024.csv",
+   "y2025.csv"
+  ],
+  "differing": [
+   "a.csv",
+   "b.csv",
+   "c.csv"
+  ],
+  "empty": [
+   "e1.csv",
+   "e2.csv"
+  ],
+  "clash": [
+   "t1.csv",
+   "t2.csv"
+  ]
+ },
+ "same": {
+  "readr": {
+   "names": [
+    "file",
+    "id",
+    "region",
+    "sales"
+   ],
+   "rows": 5,
+   "classes": {
+    "file": "character",
+    "id": "numeric",
+    "region": "character",
+    "sales": "numeric"
+   },
+   "values": {
+    "file": [
+     "y2023.csv",
+     "y2023.csv",
+     "y2024.csv",
+     "y2024.csv",
+     "y2025.csv"
+    ],
+    "id": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "region": [
+     "north",
+     "south",
+     "north",
+     "NA",
+     "east, far"
+    ],
+    "sales": [
+     "10",
+     "20",
+     "30.5",
+     "40",
+     "NA"
+    ]
+   }
+  },
+  "data_table": {
+   "names": [
+    "file",
+    "id",
+    "region",
+    "sales"
+   ],
+   "rows": 5,
+   "classes": {
+    "file": "character",
+    "id": "integer",
+    "region": "character",
+    "sales": "numeric"
+   },
+   "values": {
+    "file": [
+     "y2023.csv",
+     "y2023.csv",
+     "y2024.csv",
+     "y2024.csv",
+     "y2025.csv"
+    ],
+    "id": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "region": [
+     "north",
+     "south",
+     "north",
+     "NA",
+     "east, far"
+    ],
+    "sales": [
+     "10",
+     "20",
+     "30.5",
+     "40",
+     "NA"
+    ]
+   }
+  },
+  "dplyr": {
+   "names": [
+    "file",
+    "id",
+    "region",
+    "sales"
+   ],
+   "rows": 5,
+   "classes": {
+    "file": "character",
+    "id": "numeric",
+    "region": "character",
+    "sales": "numeric"
+   },
+   "values": {
+    "file": [
+     "y2023.csv",
+     "y2023.csv",
+     "y2024.csv",
+     "y2024.csv",
+     "y2025.csv"
+    ],
+    "id": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "region": [
+     "north",
+     "south",
+     "north",
+     "NA",
+     "east, far"
+    ],
+    "sales": [
+     "10",
+     "20",
+     "30.5",
+     "40",
+     "NA"
+    ]
+   }
+  }
+ },
+ "differing": {
+  "readr_refuses": true,
+  "data_table": {
+   "names": [
+    "file",
+    "id",
+    "sales",
+    "region",
+    "bonus",
+    "extra"
+   ],
+   "rows": 5,
+   "classes": {
+    "file": "character",
+    "id": "integer",
+    "sales": "numeric",
+    "region": "character",
+    "bonus": "numeric",
+    "extra": "character"
+   },
+   "values": {
+    "file": [
+     "a.csv",
+     "a.csv",
+     "b.csv",
+     "c.csv",
+     "c.csv"
+    ],
+    "id": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "sales": [
+     "10",
+     "20",
+     "NA",
+     "40.25",
+     "NA"
+    ],
+    "region": [
+     "north",
+     "south",
+     "east",
+     "NA",
+     "NA"
+    ],
+    "bonus": [
+     "NA",
+     "NA",
+     "1.5",
+     "NA",
+     "NA"
+    ],
+    "extra": [
+     "NA",
+     "NA",
+     "NA",
+     "x",
+     "y"
+    ]
+   }
+  },
+  "dplyr": {
+   "names": [
+    "file",
+    "id",
+    "sales",
+    "region",
+    "bonus",
+    "extra"
+   ],
+   "rows": 5,
+   "classes": {
+    "file": "character",
+    "id": "numeric",
+    "sales": "numeric",
+    "region": "character",
+    "bonus": "numeric",
+    "extra": "character"
+   },
+   "values": {
+    "file": [
+     "a.csv",
+     "a.csv",
+     "b.csv",
+     "c.csv",
+     "c.csv"
+    ],
+    "id": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "sales": [
+     "10",
+     "20",
+     "NA",
+     "40.25",
+     "NA"
+    ],
+    "region": [
+     "north",
+     "south",
+     "east",
+     "NA",
+     "NA"
+    ],
+    "bonus": [
+     "NA",
+     "NA",
+     "1.5",
+     "NA",
+     "NA"
+    ],
+    "extra": [
+     "NA",
+     "NA",
+     "NA",
+     "x",
+     "y"
+    ]
+   }
+  }
+ },
+ "empty": {
+  "readr": {
+   "names": [
+    "file",
+    "id",
+    "score",
+    "day"
+   ],
+   "rows": 3,
+   "classes": {
+    "file": "character",
+    "id": "numeric",
+    "score": "numeric",
+    "day": "Date"
+   },
+   "values": {
+    "file": [
+     "e1.csv",
+     "e1.csv",
+     "e2.csv"
+    ],
+    "id": [
+     "1",
+     "2",
+     "3"
+    ],
+    "score": [
+     "NA",
+     "NA",
+     "2.5"
+    ],
+    "day": [
+     "NA",
+     "NA",
+     "2026-01-02"
+    ]
+   }
+  },
+  "data_table": {
+   "names": [
+    "file",
+    "id",
+    "score",
+    "day"
+   ],
+   "rows": 3,
+   "classes": {
+    "file": "character",
+    "id": "integer",
+    "score": "numeric",
+    "day": "Date"
+   },
+   "values": {
+    "file": [
+     "e1.csv",
+     "e1.csv",
+     "e2.csv"
+    ],
+    "id": [
+     "1",
+     "2",
+     "3"
+    ],
+    "score": [
+     "NA",
+     "NA",
+     "2.5"
+    ],
+    "day": [
+     "NA",
+     "NA",
+     "2026-01-02"
+    ]
+   }
+  },
+  "dplyr": {
+   "names": [
+    "file",
+    "id",
+    "score",
+    "day"
+   ],
+   "rows": 3,
+   "classes": {
+    "file": "character",
+    "id": "numeric",
+    "score": "numeric",
+    "day": "Date"
+   },
+   "values": {
+    "file": [
+     "e1.csv",
+     "e1.csv",
+     "e2.csv"
+    ],
+    "id": [
+     "1",
+     "2",
+     "3"
+    ],
+    "score": [
+     "NA",
+     "NA",
+     "2.5"
+    ],
+    "day": [
+     "NA",
+     "NA",
+     "2026-01-02"
+    ]
+   }
+  }
+ },
+ "clash": {
+  "readr": {
+   "names": [
+    "file",
+    "id",
+    "code"
+   ],
+   "rows": 2,
+   "classes": {
+    "file": "character",
+    "id": "numeric",
+    "code": "character"
+   },
+   "values": {
+    "file": [
+     "t1.csv",
+     "t2.csv"
+    ],
+    "id": [
+     "1",
+     "2"
+    ],
+    "code": [
+     "7",
+     "A7"
+    ]
+   }
+  },
+  "data_table": {
+   "names": [
+    "file",
+    "id",
+    "code"
+   ],
+   "rows": 2,
+   "classes": {
+    "file": "character",
+    "id": "integer",
+    "code": "character"
+   },
+   "values": {
+    "file": [
+     "t1.csv",
+     "t2.csv"
+    ],
+    "id": [
+     "1",
+     "2"
+    ],
+    "code": [
+     "7",
+     "A7"
+    ]
+   }
+  },
+  "dplyr_refuses": true
+ }
+}

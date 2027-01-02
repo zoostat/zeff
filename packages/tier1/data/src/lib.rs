@@ -14,6 +14,7 @@ mod kept;
 pub mod kinds;
 pub mod labels;
 pub mod look;
+pub mod many;
 pub mod merge;
 pub mod names;
 pub mod packed;

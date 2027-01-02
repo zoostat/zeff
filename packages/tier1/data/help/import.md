@@ -21,6 +21,8 @@ Read a data file into a frame
 - `import("data/api.json", records: "data.items")`: the records of a JSON file, where they lie inside an object.
 - `import("data/census.txt", widths: [5, 2, -3, 8], names: ["id", "age", "income"])`: fixed-width text, each field cut at the same characters of every line.
 - `import("data/tables.zip", file: "wages.csv")`: one file of a zip archive, and `import("data/wages.csv.gz")` a file packed with gzip, each read as the file inside.
+- `import("data/sales/*.csv")`: every file of a folder whose name fits the pattern, stacked under a first variable `file` that holds each row's file.
+- `import(["data/2025.xlsx", "data/2026.csv"])`: the files of a list, of any formats, stacked in the order of the list.
 
 ## Description
 Reads a file in the project (`import("data/wages.csv")`) or in a declared data root
@@ -40,6 +42,23 @@ then a file of one of them is refused, and the message names the release that re
 page is not read, since it changes without notice. The note of every import
 names what was read by its delimiter: CSV for commas, TSV for tabs, and text delimited by
 another character, with the character.
+
+Several files are read by one call where `path` is a pattern or a list of paths. Each file is
+read as it would be alone, by the reader its own name or first bytes choose, so a CSV file, a
+workbook and a Stata file may stand in one call. An option that belongs to one format, such as
+`delim:` or `sheet:`, is applied to the files of that format, and an option that no file takes is
+refused (Z0401). The frames are stacked under a first variable, `file`, which holds the path of
+the file each row came from. A file that has a variable of that name is refused (Z0605).
+Variables are matched by name. A variable that some files lack is `NA` in the rows of those
+files, and a note names them. Whole numbers in one file and decimals in another stack as
+decimals. A variable that is read as two other types, such as numbers in one file and text in
+another, is refused with the files of each type (Z0609), and is never turned into text in
+silence. A file in which the variable holds no value takes the type of the others. A variable
+keeps the label of the first file that gives it one, with a note where another file labels it
+otherwise. Value labels are put together, and a code that two files label in two ways is refused
+(Z0609). A panel that every file declares alike is the panel of the stack. The note lists each file with its format and its rows, and what a reader says of its
+own file follows under the file's name. One call reads at most 1,000 files unless `max_files:`
+raises the limit.
 
 The type of each column is guessed from its first 1,000 rows: Bool, Int, Float, Date (ISO 8601),
 DateTime or Str. A column with no value in those rows is guessed from its first 1,000 values,
@@ -330,7 +349,11 @@ but the time of the next import.
 - path: The file, written with `/` from the project folder, or `root:file` for a data root. A path
   outside the project is refused (Z0701), and one that differs only in case from the file's real
   name is refused with the real spelling (Z0702). A data root's folder comes from `[roots]` in
-  `~/.zeff/config.toml`, and a root that would open too much is refused (Z0720).
+  `~/.zeff/config.toml`, and a root that would open too much is refused (Z0720). Several files are
+  named by a pattern or by a list. In a pattern `*` stands for any run of characters in the name
+  of the file and `?` for one, as in `"data/sales/*.csv"`. The files of that one folder whose names
+  fit are read in the order of their names, and a pattern that fits no file is refused (Z0715). A
+  list of paths, or a text column of them, is read in its own order.
 - format: The format, when the extension does not say it or says another. `"csv"` reads delimited
   text, and `"tsv"` reads it with tabs unless `delim:` is given. A format is named by the extension
   its files usually have. A word that is no format is refused (Z0401), and so is a format that a
@@ -416,9 +439,13 @@ but the time of the next import.
 - thousands: The character between groups of three digits, which a number may carry: `"."` in a
   German file, `","` in an English one with quoted values such as `"1,234"`, `" "` in a French one.
   Digits grouped any other way are text. It cannot be the decimal mark.
+- max_files: The most files the call may read where `path` names several. One call reads at most
+  1,000 files, and a pattern or a list that names more is refused with the count (Z0704).
+  `max_files: 5000` raises the limit. It is refused for an import of one file (Z0401).
 
 ## Value
-A `Frame` with one column per variable of the file.
+A `Frame` with one column per variable of the file. Where `path` names several files, the rows
+of all of them with one column per variable of any file, after a first column `file`.
 
 ## Missing values
 An empty cell, `NA` and `.` are read as missing in a column of any type. A note counts, in each column that has any, how many cells each of them turned into `NA`. A `.` is Stata's missing value, and a column of dots is better seen than taken in silence. `na_values:` adds the codes a file uses for a missing value, such as `-99`, and a note counts the values each code turned into `NA`. `NaN` in a column of numbers becomes `NA` with a note. Nothing else becomes `NA`: a value that does not fit the type of its column stops the import and names the row (Z0606). A line break inside the value is written `\n`, as `na_values:` takes it. An Arrow or Parquet file marks its missing values itself, and they are read as `NA` with no note. `NaN` in such a file is read as `NA` with a note of how many.
@@ -449,6 +476,19 @@ Write the name as it is: `import("zeff:wages.csv")`. A file of the project is wr
 | import("f.txt", widths: [5, 2, 8], names: ["id", "age", "pay"]) | readr::read_fwf("f.txt", readr::fwf_widths(c(5, 2, 8), c("id", "age", "pay"))) | infix id 1-5 age 6-7 pay 8-15 using "f.txt", clear |
 | import("f.csv.gz") | read.csv(gzfile("f.csv.gz")) | — |
 | import("f.zip", file: "wages.csv") | read.csv(unz("f.zip", "wages.csv")) | unzipfile "f.zip", then import delimited "wages.csv", clear |
+| import("data/sales/*.csv") | readr::read_csv(Sys.glob("data/sales/*.csv"), id = "file") | — |
+| import(["a.csv", "b.csv"]) | data.table::rbindlist(lapply(c(a = "a.csv", b = "b.csv"), data.table::fread), fill = TRUE, idcol = "file") | append using a b, generate(file), for Stata files |
+
+Several files are stacked in R by three routes. `readr::read_csv` takes a vector of files only
+where every file names the same variables. `data.table::rbindlist(fill = TRUE)` and
+`dplyr::bind_rows` match the variables by name and fill what a file lacks with `NA`, as
+`import` does. A variable with no value in one file takes the type of the other files in all
+three, and here. A variable that is a number in one file and text in another becomes text in
+`readr` and in `data.table`, and nothing is said. Here it is refused with the files of each
+type (Z0609), as `dplyr::bind_rows` refuses it, and `types:` declares the one type wanted.
+None of the three reads files of several formats in one call. Stata's `append using` stacks
+Stata files, and its `generate()` marks the file of each row by a number, where `file` holds
+the path.
 
 R's `read.csv` reads a column of numbers that holds one stray word as text, the whole column,
 and says nothing. Stata's `import delimited` makes it a string variable. Here the type guessed
@@ -777,3 +817,18 @@ frame: 3 rows × 4 variables
   2      2   Agriculture      5   1957-07-02
   3      3   Agriculture      3   1998-11-07
 note: zeff:firms.xlsx read as Excel: 400 rows × 4 variables from its one sheet `Sheet1`, cells A1:D401. A workbook carries no labels, value labels or categories (line 26)
+
+// Two files of two formats in one call, stacked under `file`. The SPSS file gives the labels, which the CSV file cannot carry.
+> import(["zeff:sleep.csv", "zeff:sleep.sav"]).tail(3)
+frame: 3 rows × 4 variables
+
+      file             extra   group               id
+  1   zeff:sleep.sav     1.6   laevo-hyoscyamine    8
+  2   zeff:sleep.sav     4.6   laevo-hyoscyamine    9
+  3   zeff:sleep.sav     3.4   laevo-hyoscyamine   10
+note: 2 files stacked into 40 rows × 4 variables, the first of them `file`: `zeff:sleep.csv` (CSV, 20 rows), `zeff:sleep.sav` (SPSS, 20 rows) (line 27)
+
+// Every file whose name fits a pattern, and the most files the call may read.
+> import("zeff:sleep.??v", max_files: 2).n_rows()
+40
+note: 2 files stacked into 40 rows × 4 variables, the first of them `file`: `zeff:sleep.csv` (CSV, 20 rows), `zeff:sleep.sav` (SPSS, 20 rows) (line 28)

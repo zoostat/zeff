@@ -33,7 +33,7 @@ Exact: values are moved, not computed. An Int beside a Float is the same number 
 Stacking frames in which one column has two types, as when an identifier was read as a number in one file and as text in the other:
 
 > this_year.append(frame(firm = ["3"], revenue = [5.5]))
-error[Z0609]: `firm` is a column of Int in this_year and of Str in the frame
+error[Z0609]: `firm` is a column of Int in `this_year`, the frame `append` is called on, and of Str in the frame given to it
   = help: the rows of one column have one type. Convert one side first with `to`, or `drop` the column from one frame
 
 Convert one side first with `to`, so that the column has one type in both.

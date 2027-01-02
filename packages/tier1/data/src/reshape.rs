@@ -59,7 +59,7 @@ fn joins(a: ColumnType, b: ColumnType) -> bool {
 /// The values of several columns stacked, each column's rows in turn (`None` for a column that
 /// is absent, giving `n` rows of `NA`): a category's levels the union in first-seen order,
 /// everything else through the language's values, the first column's metadata kept.
-fn stack(parts: &[(Option<&Column>, usize)], ty: ColumnType) -> Option<Column> {
+pub(crate) fn stack(parts: &[(Option<&Column>, usize)], ty: ColumnType) -> Option<Column> {
     let total: usize = parts.iter().map(|(_, n)| n).sum();
     // An opaque column has no values in the language: its storage is stacked as it is.
     if let ColumnType::Opaque(_) = ty {
@@ -134,12 +134,23 @@ pub fn append(ctx: &mut CallContext<'_>, args: Args) -> Result<Value, Fail> {
                     return Err(fail(
                         Diagnostic::error(
                             "Z0609",
+                            // Each side is said by what it is to the call, and by its
+                            // name where it has one: two frames that are not named are
+                            // told apart all the same (open decision #421, point 9).
                             format!(
                                 "`{name}` is a column of {} in {} and of {} in {}",
                                 l.ty().name(),
-                                left.shown_name(),
+                                match &left.name {
+                                    Some(frame) => {
+                                        format!("`{frame}`, the frame `append` is called on,")
+                                    }
+                                    None => "the frame `append` is called on".to_string(),
+                                },
                                 r.ty().name(),
-                                right.shown_name()
+                                match &right.name {
+                                    Some(frame) => format!("`{frame}`, the frame given to it"),
+                                    None => "the frame given to it".to_string(),
+                                }
                             ),
                         )
                         .in_file(ctx.script)

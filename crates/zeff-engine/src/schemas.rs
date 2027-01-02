@@ -427,8 +427,19 @@ fn fixed_options(request: &ImportRequest) -> Option<zeff_data::reader::FixedOpti
 
 impl Schemas for SchemaCache<'_> {
     fn import(&self, request: &ImportRequest) -> SchemaLookup {
+        // A pattern names the files that are there when the call runs (open decision #421),
+        // so what it reads is known then, and the columns of the last run stand in until it.
+        let pattern = || {
+            SchemaLookup::RunTime(
+                "a pattern is matched against the folder as it stands when the script runs"
+                    .to_string(),
+            )
+        };
         // The `zeff:` data root: the shipped files, known at compile time.
         if let Some(name) = request.path.strip_prefix("zeff:") {
+            if zeff_data::many::is_pattern(name) {
+                return pattern();
+            }
             // In a build that keeps the sample data apart, until they arrive: the run reads
             // the file or says that it has not come.
             if zeff_datasets::waiting() {
@@ -464,6 +475,10 @@ impl Schemas for SchemaCache<'_> {
                 ));
             }
         };
+        // A pattern that points outside the project is refused above, as a file there is.
+        if zeff_data::many::is_pattern(&request.path) {
+            return pattern();
+        }
         if self.fs.is_dir(&path) {
             return SchemaLookup::Unknown;
         }

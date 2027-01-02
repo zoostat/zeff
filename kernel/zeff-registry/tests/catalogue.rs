@@ -213,7 +213,8 @@ fn the_parameters_of_a_usage() {
             "na_values",
             "types",
             "names",
-            "thousands"
+            "thousands",
+            "max_files"
         ]
     );
     // A formula parameter is written as a formula in the usage (`y ~ x`), so its name is not

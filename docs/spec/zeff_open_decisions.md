@@ -9756,6 +9756,8 @@ W13's other half, `import(path, format: "lines")`, stays after 1.0 as #351 place
 
 all of this logged.
 
+*Built.* Points 1 to 5, the limit and the refusal of a pattern that matches no file (point 6), and `append`'s message (point 9) at step 14a of release 0.12.0, on 2 January 2027, with the specification amended as above. The step split in two, and step 14b builds the rest: the total of the files against the memory budget (point 6), the members of a zip archive by a pattern (point 7), and what `verify` reports when a folder gains a file (point 8). What the step settled where this entry is silent is in `docs/decisions.md` under the same date: a name that begins with a dot, the lock file of an open workbook, names that differ only in case, a variable with no value in one file, the missing codes, and a panel that every file declares.
+
 ### 422. The room of the cache on disk: the limit, where it is set, and what goes first
 
 Raised on 20 December 2026 at release 0.11.0, step 30c. Section 8.3, point 7, of the Engine and Project Specification says of the result cache: "when space runs short, the least recently used results are removed first". Three things it leaves open, and the engine cannot be built without them:

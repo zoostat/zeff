@@ -110,7 +110,7 @@ Z06xx  Data: import, merge, reshape
     Z0606  a value that does not fit its column's type
     Z0607  a row with the wrong shape
     Z0608  a file that is not UTF-8
-    Z0609  a column of two types across an append
+    Z0609  a column of two types across an append or the files of one import
     Z0610  stub columns that to_long cannot turn into rows
     Z0611  two rows for one cell of to_wide
     Z0612  a file `import` does not read, or one that is not what its name says
