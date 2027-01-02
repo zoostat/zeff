@@ -505,6 +505,7 @@ pub(crate) fn finished(
         note: note(label, place.path, &table, in_file),
         table,
         messages,
+        engine: contents.engine,
     })
 }
 

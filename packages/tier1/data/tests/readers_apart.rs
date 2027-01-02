@@ -303,6 +303,21 @@ fn the_engine_without_its_readers_with_them_and_where_they_fail() {
         Ok(&own)
     );
     assert_eq!(*ASKED.lock().unwrap(), [5]);
+    // The engine a saved file names comes back from the readers with the table, for an
+    // Arrow file and for a Parquet file, so that the frame read in a browser is known as it
+    // is elsewhere: by its path alone (open decision #475).
+    assert_eq!(own.engine, None);
+    let named = zeff_columns::write_arrow_file_by(&own.table, "0.11.0").expect("written");
+    let through = zeff_columns::read_arrow_file_columns(&named, None).expect("read");
+    assert_eq!(through.engine.as_deref(), Some("0.11.0"));
+    assert_eq!(through.table, own.table);
+    let as_parquet = zeff_data::parquet::parquet_bytes(&own.table, "0.11.0").expect("written");
+    let through = zeff_columns::parquet::read(&as_parquet, None).expect("read");
+    assert_eq!(through.contents.engine.as_deref(), Some("0.11.0"));
+    let of_r =
+        zeff_columns::parquet::read(&r_file("parquet_files", "r_frame_snappy.parquet"), None)
+            .expect("read");
+    assert_eq!(of_r.contents.engine, None);
 
     let read = [
         (

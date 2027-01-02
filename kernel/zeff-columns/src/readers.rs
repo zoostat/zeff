@@ -458,13 +458,19 @@ fn take_asked(input: &mut In<'_>) -> Option<Option<Vec<String>>> {
 /// writes.
 fn put_contents(out: &mut Out, contents: &FileContents) -> Result<(), IpcError> {
     put_changes(out, &contents.changes);
+    out.maybe(contents.engine.as_deref());
     out.rest(&ipc::write(&contents.table)?);
     Ok(())
 }
 
 fn take_contents(mut input: In<'_>) -> Option<Result<FileContents, IpcError>> {
     let changes = take_changes(&mut input)?;
-    Some(ipc::read(input.rest()).map(|table| FileContents { table, changes }))
+    let engine = input.maybe()?;
+    Some(ipc::read(input.rest()).map(|table| FileContents {
+        table,
+        changes,
+        engine,
+    }))
 }
 
 /// An answer that was begun and then met a refusal is written again from its start.

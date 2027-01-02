@@ -418,6 +418,25 @@ pub fn differences_of(first: &Record, second: &Record, sides: Sides) -> Vec<Diff
             ],
         ));
     }
+    if first.order != second.order {
+        let listed = |order: &[String]| match order {
+            [] => "in no order".to_string(),
+            scripts => format!("in the order {}", scripts.join(", ")),
+        };
+        let as_json = |order: &[String]| Json::Array(order.iter().map(Json::text).collect());
+        found.push(Difference::new(
+            "script",
+            format!(
+                "The project listed its scripts {}.",
+                then(&listed(&first.order), &listed(&second.order))
+            ),
+            vec![
+                ("what", Json::text("order")),
+                ("first", as_json(&first.order)),
+                ("second", as_json(&second.order)),
+            ],
+        ));
+    }
 
     // The options.
     if first.asked != second.asked {

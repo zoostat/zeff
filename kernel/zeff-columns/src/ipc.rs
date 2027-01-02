@@ -1005,6 +1005,9 @@ fn file_of(table: &Table, layout: Layout<'_>) -> Result<Vec<u8>, IpcError> {
 pub struct FileContents {
     pub table: Table,
     pub changes: Vec<(String, Change)>,
+    /// The engine the file names as its writer, under the profile's key `zeff.engine`: a file
+    /// that `save` wrote names one, and a file of another tool names none.
+    pub engine: Option<String>,
 }
 
 /// An error of the Arrow crate while reading a file. What it says of buffers it was not built
@@ -1372,6 +1375,7 @@ pub(crate) fn contents_from_batches(
     Ok(FileContents {
         table: table.with_metadata(frame_metadata(schema)),
         changes,
+        engine: schema.metadata().get(ENGINE).cloned(),
     })
 }
 

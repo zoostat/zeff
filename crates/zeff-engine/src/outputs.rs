@@ -10,7 +10,8 @@
 //!
 //! A script that reads a file another script writes is joined to it through the file: it
 //! has to run after the other, which nothing in `scripts/` says. `zeff check` names each such
-//! pair from the data manifest (W0710).
+//! pair from the data manifest (W0710), but for a pair that `run` of `zeff.toml` lists with
+//! the writer first (open decision #395).
 //!
 //! The files of `output/` whose names begin with a dot (`.gitkeep`, `.DS_Store`) are no
 //! output and are passed over.
@@ -154,24 +155,31 @@ pub fn warnings(fs: &dyn FileSystem, project: &Project) -> Vec<Diagnostic> {
             ),
         );
     }
+    // The order the project lists in `zeff.toml` (open decision #395): two scripts listed
+    // with the writer first are run in that order by `zeff run`, and nothing is said of them.
+    let listed = &project.manifest.run;
+    let place = |script: &str| listed.iter().position(|s| s == script);
     let (manifest, _) = DataManifest::load(fs, root);
     for file in &manifest.files {
         let Some(writer) = &file.written_by else {
             continue;
         };
         for reader in file.read_by.iter().filter(|reader| *reader != writer) {
-            warnings.push(
-                Diagnostic::warning(
-                    "W0710",
-                    format!(
-                        "`{reader}` reads `{}`, which `{writer}` writes",
-                        file.path
-                    ),
-                )
-                .help(format!(
-                    "the two scripts are joined through the file: run `{writer}` before `{reader}`, so that `{reader}` reads what `{writer}` makes now"
-                )),
+            let message = format!("`{reader}` reads `{}`, which `{writer}` writes", file.path);
+            let joined = format!(
+                "the two scripts are joined through the file: run `{writer}` before `{reader}`, so that `{reader}` reads what `{writer}` makes now"
             );
+            let help = match (place(writer), place(reader)) {
+                (Some(writes), Some(reads)) if writes < reads => continue,
+                (Some(_), Some(_)) => format!(
+                    "`run` in `zeff.toml` lists `{reader}` before `{writer}`, so `zeff run` runs it before its file is made. List `{writer}` first"
+                ),
+                _ if listed.is_empty() => joined,
+                _ => format!(
+                    "{joined}. List both under `run` in `zeff.toml`, `{writer}` first, and `zeff run` runs them in that order"
+                ),
+            };
+            warnings.push(Diagnostic::warning("W0710", message).help(help));
         }
     }
     warnings

@@ -101,6 +101,7 @@ impl Reader for StataFile {
             note: note(&facts, place.path, &table),
             table,
             messages,
+            engine: None,
         })
     }
 }

@@ -609,16 +609,23 @@ pub(crate) fn import_file(
     // A file of a zip archive is known by the archive's hash and its own (#117). Where the
     // files hashed the bytes as they read them, that hash is the one written, so that a large
     // file is hashed once.
-    let of_the_file = match ctx.files.hash_read(&path) {
+    // A file that `save` wrote names the engine that wrote it, so its bytes and their hash
+    // change with the engine. Its frame is known by the path alone, and equal frames have
+    // equal hashes under every engine (open decision #475). The run record has the hash of
+    // the file, as of every file read.
+    let of_the_file = || match ctx.files.hash_read(&path) {
         Some(hash) => format!("{}:{hash}", zeff_hash::ALGORITHM),
         None => zeff_hash::labelled(&packed_bytes),
     };
-    let source = match &opened.packing {
-        Some(Packing::Zip(member)) => format!(
-            "{path} {of_the_file}, file {member} {}",
+    let source = match (&opened.packing, &read.engine) {
+        (Some(Packing::Zip(member)), Some(_)) => format!("{path}, file {member}"),
+        (Some(Packing::Zip(member)), None) => format!(
+            "{path} {}, file {member} {}",
+            of_the_file(),
             zeff_hash::labelled(bytes)
         ),
-        _ => format!("{path} {of_the_file}"),
+        (_, Some(_)) => path.clone(),
+        (_, None) => format!("{path} {}", of_the_file()),
     };
     let table = read.table.with_source(&source);
     // The file's bytes are let go before the copy is kept: the frame holds nothing of them,

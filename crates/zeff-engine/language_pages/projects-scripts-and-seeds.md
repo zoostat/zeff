@@ -23,6 +23,7 @@ Column<Float>: 3 values
 
 ## Rules worth knowing
 - `zeff run` runs `scripts/main.zeff`, or the script named. Each script is a program of its own, and scripts do not include one another.
+- A project of several scripts lists them in `zeff.toml`, in the order they run: `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`. `zeff run` with no script named then runs each in turn and stops at the first that fails.
 - Paths are written from the project's folder, with `/` on every system: `import("data/wages.csv")`. A file outside the project is refused unless its folder is declared in `zeff.toml`.
 - `save` and `export` write into `output/`, and into a folder that `zeff.toml` declares with `writable = ["data/derived"]`. They write nowhere else, and never over a file that a run has read.
 - `seed(n)` stands once, before anything draws. A second one, or one after a draw, is an error.
@@ -34,6 +35,7 @@ Column<Float>: 3 values
 | seed(42) | set.seed(42) | set seed 42 |
 | import("data/wages.csv") | read.csv("data/wages.csv") | import delimited data/wages.csv |
 | zeff run | Rscript scripts/main.R | stata -b do main.do |
+| run = [...] in zeff.toml | a master script of source() calls | a master do-file of do commands |
 
 R and Stata read and write wherever a path points and run on whatever version is installed. A project fixes both: the files it may touch, and the engine that runs it.
 

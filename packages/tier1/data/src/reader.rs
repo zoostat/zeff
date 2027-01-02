@@ -637,6 +637,10 @@ pub struct FileRead {
     pub note: String,
     /// Further notes and warnings, without a position.
     pub messages: Vec<Diagnostic>,
+    /// The engine the file names as its writer, which an Arrow or a Parquet file that `save`
+    /// wrote does. The bytes of such a file change with the engine that writes them, and so
+    /// does their hash (open decision #475).
+    pub engine: Option<String>,
 }
 
 /// A reader of one format (section 6.1, "Readers"). It is given the file's bytes and never
@@ -796,6 +800,7 @@ impl Reader for Delimited {
             ),
             table: read.table,
             messages,
+            engine: None,
         })
     }
 }

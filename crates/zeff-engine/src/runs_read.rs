@@ -358,6 +358,16 @@ pub fn list_json(runs: &[Run], script: Option<&str>) -> String {
     .line()
 }
 
+/// The place of a run's script in the order of the project's scripts, and the order: `2 of
+/// 3: scripts/clean.zeff, scripts/fit.zeff, scripts/report.zeff`.
+pub fn order_text(record: &Record) -> String {
+    let scripts = record.order.join(", ");
+    match record.order.iter().position(|s| *s == record.script) {
+        Some(at) => format!("{} of {}: {scripts}", at + 1, record.order.len()),
+        None => format!("not among the {} listed: {scripts}", record.order.len()),
+    }
+}
+
 /// A call as the text names it, by its package: `regress.reg with se:, weights:`. A function
 /// whose name holds its package's already, `dist.normal`, is named as it is.
 fn call_text(call: &CallMade) -> String {
@@ -543,6 +553,10 @@ fn record_text(name: &str, record: &Record, this_year: Option<&str>) -> String {
         "script".to_string(),
         format!("its text was {}", short_hash(&record.script_hash)),
     ]);
+    // Its place among the project's scripts, where the project lists them in their order.
+    if !record.order.is_empty() {
+        about.push(vec!["order".to_string(), order_text(record)]);
+    }
     out.push_str(&table(&about, "  "));
 
     if !record.seeds.is_empty() {

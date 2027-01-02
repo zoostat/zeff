@@ -1,0 +1,226 @@
+---
+source: crates/zeff-engine/tests/script_order.rs
+expression: text
+---
+--- not_a_list ---
+run = "scripts/main.zeff"
+
+error[Z0713]: `run` in [project] must be a list of scripts
+ --> zeff.toml:5:7
+  |
+5 | run = "scripts/main.zeff"
+  |       ^^^^^^^^^^^^^^^^^^^ this is text
+  |
+  = help: write `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- not_text ---
+run = ["scripts/a.zeff", 2]
+
+error[Z0713]: a script of `run` must be text
+ --> zeff.toml:5:26
+  |
+5 | run = ["scripts/a.zeff", 2]
+  |                          ^ this is a whole number
+  |
+  = help: write it between quotation marks. To list scripts, write `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- an_empty_list ---
+run = []
+
+error[Z0713]: `run` in [project] lists no script
+ --> zeff.toml:5:7
+  |
+5 | run = []
+  |       ^^ an empty list
+  |
+  = help: list the scripts in the order they run, or leave `run` out, and `zeff run` alone runs `scripts/main.zeff`. To list them, write `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- an_empty_name ---
+run = [""]
+
+error[Z0713]: a script of `run` needs a name
+ --> zeff.toml:5:8
+  |
+5 | run = [""]
+  |        ^^ cannot be listed
+  |
+  = help: list each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- twice ---
+run = ["scripts/a.zeff", "scripts/b.zeff", "scripts//a.zeff"]
+
+error[Z0713]: `run` lists `scripts/a.zeff` twice
+ --> zeff.toml:5:44
+  |
+5 | run = ["scripts/a.zeff", "scripts/b.zeff", "scripts//a.zeff"]
+  |                                            ^^^^^^^^^^^^^^^^^ listed before
+  |
+  = help: a script has one place in the order. To run its statements again, put them in a script of their own
+
+--- not_a_script ---
+run = ["scripts/a.R"]
+
+error[Z0713]: `scripts/a.R` of `run` is not a script
+ --> zeff.toml:5:8
+  |
+5 | run = ["scripts/a.R"]
+  |        ^^^^^^^^^^^^^ cannot be listed
+  |
+  = help: the name of a script ends in `.zeff`. List each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- a_name_of_the_ending_alone ---
+run = ["scripts/.zeff"]
+
+error[Z0713]: `scripts/.zeff` of `run` is not a script
+ --> zeff.toml:5:8
+  |
+5 | run = ["scripts/.zeff"]
+  |        ^^^^^^^^^^^^^^^ cannot be listed
+  |
+  = help: the name of a script ends in `.zeff`. List each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- a_folder ---
+run = ["scripts/"]
+
+error[Z0713]: `scripts/` of `run` is not a script
+ --> zeff.toml:5:8
+  |
+5 | run = ["scripts/"]
+  |        ^^^^^^^^^^ cannot be listed
+  |
+  = help: the name of a script ends in `.zeff`. List each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- not_in_scripts ---
+run = ["main.zeff"]
+
+error[Z0713]: the script `main.zeff` of `run` is not in `scripts/`
+ --> zeff.toml:5:8
+  |
+5 | run = ["main.zeff"]
+  |        ^^^^^^^^^^^ cannot be listed
+  |
+  = help: the scripts of a project live in `scripts/`. List each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- in_another_folder ---
+run = ["functions/a.zeff"]
+
+error[Z0713]: the script `functions/a.zeff` of `run` is not in `scripts/`
+ --> zeff.toml:5:8
+  |
+5 | run = ["functions/a.zeff"]
+  |        ^^^^^^^^^^^^^^^^^^ cannot be listed
+  |
+  = help: the scripts of a project live in `scripts/`. List each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- in_a_folder_of_another_case ---
+run = ["Scripts/a.zeff"]
+
+error[Z0713]: the script `Scripts/a.zeff` of `run` is not in `scripts/`
+ --> zeff.toml:5:8
+  |
+5 | run = ["Scripts/a.zeff"]
+  |        ^^^^^^^^^^^^^^^^ cannot be listed
+  |
+  = help: the scripts of a project live in `scripts/`. List each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- climbing ---
+run = ["scripts/../other/a.zeff"]
+
+error[Z0713]: the script `scripts/../other/a.zeff` of `run` is not named from the project folder
+ --> zeff.toml:5:8
+  |
+5 | run = ["scripts/../other/a.zeff"]
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^^ cannot be listed
+  |
+  = help: list each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- a_dot_among_the_parts ---
+run = ["scripts/./a.zeff"]
+
+error[Z0713]: the script `scripts/./a.zeff` of `run` is not named from the project folder
+ --> zeff.toml:5:8
+  |
+5 | run = ["scripts/./a.zeff"]
+  |        ^^^^^^^^^^^^^^^^^^ cannot be listed
+  |
+  = help: list each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- from_the_disk ---
+run = ["/p/scripts/a.zeff"]
+
+error[Z0713]: the script `/p/scripts/a.zeff` of `run` is not named from the project folder
+ --> zeff.toml:5:8
+  |
+5 | run = ["/p/scripts/a.zeff"]
+  |        ^^^^^^^^^^^^^^^^^^^ cannot be listed
+  |
+  = help: list each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- from_the_home_folder ---
+run = ["~/p/scripts/a.zeff"]
+
+error[Z0713]: the script `~/p/scripts/a.zeff` of `run` is not named from the project folder
+ --> zeff.toml:5:8
+  |
+5 | run = ["~/p/scripts/a.zeff"]
+  |        ^^^^^^^^^^^^^^^^^^^^ cannot be listed
+  |
+  = help: list each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- a_data_root ---
+run = ["lfs:scripts/a.zeff"]
+
+error[Z0713]: the script `lfs:scripts/a.zeff` of `run` is not named from the project folder
+ --> zeff.toml:5:8
+  |
+5 | run = ["lfs:scripts/a.zeff"]
+  |        ^^^^^^^^^^^^^^^^^^^^ cannot be listed
+  |
+  = help: list each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+
+--- a_backslash ---
+run = ["scripts\\a.zeff"]
+
+error[Z0713]: the script `scripts\a.zeff` of `run` uses `\`
+ --> zeff.toml:5:8
+  |
+5 | run = ["scripts\\a.zeff"]
+  |        ^^^^^^^^^^^^^^^^^ cannot be listed
+  |
+  = help: write `/` between folders, on every system
+
+--- several_at_once ---
+run = ["scripts/a.zeff", "a.zeff", 3, "scripts/a.zeff"]
+
+error[Z0713]: the script `a.zeff` of `run` is not in `scripts/`
+ --> zeff.toml:5:26
+  |
+5 | run = ["scripts/a.zeff", "a.zeff", 3, "scripts/a.zeff"]
+  |                          ^^^^^^^^ cannot be listed
+  |
+  = help: the scripts of a project live in `scripts/`. List each script by its path from the project folder, as in `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+error[Z0713]: a script of `run` must be text
+ --> zeff.toml:5:36
+  |
+5 | run = ["scripts/a.zeff", "a.zeff", 3, "scripts/a.zeff"]
+  |                                    ^ this is a whole number
+  |
+  = help: write it between quotation marks. To list scripts, write `run = ["scripts/clean.zeff", "scripts/fit.zeff"]`
+error[Z0713]: `run` lists `scripts/a.zeff` twice
+ --> zeff.toml:5:39
+  |
+5 | run = ["scripts/a.zeff", "a.zeff", 3, "scripts/a.zeff"]
+  |                                       ^^^^^^^^^^^^^^^^ listed before
+  |
+  = help: a script has one place in the order. To run its statements again, put them in a script of their own
+
+--- a_key_near_it ---
+runs = ["scripts/a.zeff"]
+
+error[Z0713]: unknown key `runs` in [project]
+ --> zeff.toml:5:1
+  |
+5 | runs = ["scripts/a.zeff"]
+  | ^^^^ not a setting of Zeff
+  |
+  = help: did you mean `run`?

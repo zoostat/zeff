@@ -349,8 +349,9 @@ fn unpack_folder(
 }
 
 /// The scripts in the order they run: a script after every script whose record wrote a file
-/// its own record read, and by name among those free to run. `Err` with the scripts of a
-/// circle.
+/// its own record read, and among those free to run the first of `recorded`, which has the
+/// scripts the project lists in their order and then the rest by name. `Err` with the
+/// scripts of a circle.
 fn in_order(recorded: Vec<Recorded>) -> Result<Vec<Recorded>, Vec<String>> {
     let mut waiting = recorded;
     for at in 0..waiting.len() {
@@ -557,7 +558,9 @@ pub fn verify_with(
         }
     }
     named.sort();
-    let recorded = replication::latest(fs, &project.root, &named);
+    let mut recorded = replication::latest(fs, &project.root, &named);
+    // The order the package's `zeff.toml` lists, among the scripts free to run.
+    replication::as_listed(&mut recorded, &project.manifest.run);
     if recorded.is_empty() {
         return Err(one(format!(
             "`{shown}` is not a replication package: it holds no record of a whole run of a script"

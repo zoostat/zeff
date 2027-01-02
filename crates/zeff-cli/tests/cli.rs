@@ -5889,3 +5889,474 @@ fn zeff_cite_gives_the_references_of_the_projects_runs() {
         assert!(err(&o).contains(said), "{args:?}: {}", err(&o));
     }
 }
+
+const ORDER_CLEAN: &str = "scripts/z_clean.zeff";
+const ORDER_FIT: &str = "scripts/m_fit.zeff";
+const ORDER_REPORT: &str = "scripts/a_report.zeff";
+const ORDER_CLEAN_TEXT: &str = "let raw = import(\"data/wages.csv\")\nprint(\"clean\")\nraw.where(!is_missing(hours)).save(\"clean.csv\")\n";
+const ORDER_FIT_TEXT: &str = "let d = import(\"output/clean.csv\")\nprint(\"fit\")\nd.aggregate(mean_wage = mean(wage)).save(\"means.csv\")\n";
+const ORDER_REPORT_TEXT: &str =
+    "let m = import(\"output/means.csv\")\nprint(\"report\", m.n_rows())\n";
+
+/// A project of three scripts, each reading what the one before it writes, whose `zeff.toml`
+/// lists them in their order (open decision #395). By their names the last would be first.
+/// The project has no `scripts/main.zeff`.
+fn three_scripts() -> (tempfile::TempDir, std::path::PathBuf) {
+    let (dir, project) = demo();
+    std::fs::write(project.join("data/wages.csv"), WAGES).unwrap();
+    std::fs::remove_file(project.join("scripts/main.zeff")).unwrap();
+    std::fs::write(project.join(ORDER_CLEAN), ORDER_CLEAN_TEXT).unwrap();
+    std::fs::write(project.join(ORDER_FIT), ORDER_FIT_TEXT).unwrap();
+    std::fs::write(project.join(ORDER_REPORT), ORDER_REPORT_TEXT).unwrap();
+    list_scripts(&project, &[ORDER_CLEAN, ORDER_FIT, ORDER_REPORT]);
+    (dir, project)
+}
+
+/// `run` of `zeff.toml` set to `scripts`, in place of what it was.
+fn list_scripts(project: &Path, scripts: &[&str]) {
+    let file = project.join("zeff.toml");
+    let written = std::fs::read_to_string(&file).unwrap();
+    let mut lines: Vec<String> = written
+        .lines()
+        .filter(|line| !line.starts_with("run = "))
+        .map(str::to_string)
+        .collect();
+    let at = lines
+        .iter()
+        .position(|line| line.starts_with("edition = "))
+        .expect("the project file names its edition");
+    let listed: Vec<String> = scripts.iter().map(|s| format!("\"{s}\"")).collect();
+    lines.insert(at + 1, format!("run = [{}]", listed.join(", ")));
+    std::fs::write(&file, lines.join("\n") + "\n").unwrap();
+}
+
+/// The lines of standard error that `zeff run` itself writes for a project that lists its
+/// scripts: the line that names each script as it begins, and the line of a stop.
+fn order_lines(o: &Output) -> Vec<String> {
+    String::from_utf8_lossy(&o.stderr)
+        .lines()
+        .filter(|line| line.starts_with("script ") || line.starts_with("stopped "))
+        .map(str::to_string)
+        .collect()
+}
+
+/// The runs the project has recorded, each by its script, in the order they were made.
+fn scripts_recorded(project: &Path) -> Vec<String> {
+    let folder = project.join(".zeff/runs");
+    let Ok(read) = std::fs::read_dir(&folder) else {
+        return Vec::new();
+    };
+    let mut names: Vec<String> = read
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+        .iter()
+        .filter_map(|name| std::fs::read_to_string(folder.join(name).join("run.json")).ok())
+        .map(|text| {
+            zeff_engine::run_record::Record::read(&text)
+                .expect("the record reads")
+                .script
+        })
+        .collect()
+}
+
+/// `zeff run` with no script named runs the scripts `zeff.toml` lists, in the order listed,
+/// each a run of its own with its own record (open decision #395).
+#[test]
+fn zeff_run_runs_the_scripts_the_project_lists_in_their_order() {
+    let (_dir, project) = three_scripts();
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(out(&o), "clean\nfit\nreport 1\n");
+    assert_eq!(
+        order_lines(&o),
+        [
+            format!("script 1 of 3: {ORDER_CLEAN}"),
+            format!("script 2 of 3: {ORDER_FIT}"),
+            format!("script 3 of 3: {ORDER_REPORT}"),
+        ]
+    );
+    // Each script is named before anything it says, and ends with the line of its record.
+    let said = String::from_utf8_lossy(&o.stderr).into_owned();
+    let lines: Vec<&str> = said.lines().collect();
+    assert_eq!(lines[0], format!("script 1 of 3: {ORDER_CLEAN}"));
+    let second = lines
+        .iter()
+        .position(|line| *line == format!("script 2 of 3: {ORDER_FIT}"))
+        .unwrap();
+    assert!(lines[second - 1].starts_with("run recorded: "), "{said}");
+    assert!(
+        lines[lines.len() - 1].starts_with("run recorded: "),
+        "{said}"
+    );
+    assert_eq!(said.matches("run recorded: ").count(), 3, "{said}");
+    assert_eq!(
+        scripts_recorded(&project),
+        [ORDER_CLEAN, ORDER_FIT, ORDER_REPORT]
+    );
+    // The bindings of one script are not the next one's: each is a program of its own.
+    std::fs::write(project.join(ORDER_FIT), "print(raw.n_rows())\n").unwrap();
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 1);
+    assert!(err(&o).contains("error[Z0101]"), "{}", err(&o));
+    std::fs::write(project.join(ORDER_FIT), ORDER_FIT_TEXT).unwrap();
+    // The options given apply to each script.
+    let o = zeff(&project, &["run", "--quiet"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert!(!err(&o).contains("note: "), "{}", err(&o));
+    assert_eq!(order_lines(&o).len(), 3);
+    // A script that is named is run alone, as in any project, listed or not.
+    let o = zeff(&project, &["run", ORDER_REPORT]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(out(&o), "report 1\n");
+    assert_eq!(order_lines(&o), Vec::<String>::new());
+    std::fs::write(project.join("scripts/main.zeff"), "print(\"main\")\n").unwrap();
+    let o = zeff(&project, &["run", "scripts/main.zeff"]);
+    assert_eq!(out(&o), "main\n");
+    // And `scripts/main.zeff` is no part of `zeff run` alone unless it is listed.
+    let o = zeff(&project, &["run"]);
+    assert_eq!(out(&o), "clean\nfit\nreport 1\n");
+    // The record of each run holds the order, and `zeff runs show` gives the script's place.
+    let record = record_of(&project, &o);
+    assert_eq!(record.script, ORDER_CLEAN);
+    assert_eq!(record.order, [ORDER_CLEAN, ORDER_FIT, ORDER_REPORT]);
+    let o = zeff(&project, &["runs", "show"]);
+    assert!(
+        out(&o).contains(&format!(
+            "\n  order    3 of 3: {ORDER_CLEAN}, {ORDER_FIT}, {ORDER_REPORT}\n"
+        )),
+        "{}",
+        out(&o)
+    );
+    // A list of one script runs that script.
+    list_scripts(&project, &[ORDER_REPORT]);
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(out(&o), "report 1\n");
+    assert_eq!(order_lines(&o), [format!("script 1 of 1: {ORDER_REPORT}")]);
+}
+
+/// The first script that fails ends the command with its exit code, and the scripts after
+/// it are not run.
+#[test]
+fn zeff_run_stops_at_the_first_listed_script_that_fails() {
+    let (_dir, project) = three_scripts();
+    std::fs::write(
+        project.join(ORDER_FIT),
+        "print(\"fit\")\nlet d = import(\"output/clean.csv\")\nd.mean(wge)\n",
+    )
+    .unwrap();
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 1);
+    // The script is refused by its check, before its first statement.
+    assert_eq!(out(&o), "clean\n");
+    assert!(
+        err(&o).contains("error[Z0101]: no variable `wge`"),
+        "{}",
+        err(&o)
+    );
+    assert_eq!(
+        order_lines(&o),
+        [
+            format!("script 1 of 3: {ORDER_CLEAN}"),
+            format!("script 2 of 3: {ORDER_FIT}"),
+            format!("stopped at script 2 of 3, {ORDER_FIT}. Not run: {ORDER_REPORT}"),
+        ]
+    );
+    // The line of the stop is the last, after the record of the run that failed.
+    let said = String::from_utf8_lossy(&o.stderr).into_owned();
+    let lines: Vec<&str> = said.lines().collect();
+    assert!(
+        lines[lines.len() - 1].starts_with("stopped at script 2 of 3"),
+        "{said}"
+    );
+    assert!(
+        lines[lines.len() - 2].starts_with("run recorded: "),
+        "{said}"
+    );
+    assert_eq!(scripts_recorded(&project), [ORDER_CLEAN, ORDER_FIT]);
+    assert!(!project.join("output/means.csv").exists());
+    // The first that fails: both of the others are named as not run.
+    std::fs::write(project.join(ORDER_CLEAN), "print(1 +)\n").unwrap();
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(out(&o), "");
+    assert_eq!(
+        order_lines(&o),
+        [
+            format!("script 1 of 3: {ORDER_CLEAN}"),
+            format!(
+                "stopped at script 1 of 3, {ORDER_CLEAN}. Not run: {ORDER_FIT}, {ORDER_REPORT}"
+            ),
+        ]
+    );
+    // The last that fails leaves none to name.
+    std::fs::write(project.join(ORDER_CLEAN), ORDER_CLEAN_TEXT).unwrap();
+    std::fs::write(project.join(ORDER_FIT), ORDER_FIT_TEXT).unwrap();
+    std::fs::write(project.join(ORDER_REPORT), "print(nothing_here)\n").unwrap();
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(out(&o), "clean\nfit\n");
+    assert_eq!(order_lines(&o).len(), 3, "{:?}", order_lines(&o));
+    assert!(
+        order_lines(&o)
+            .iter()
+            .all(|line| line.starts_with("script "))
+    );
+    // A warning refused ends the command too, with the exit code of a warning refused.
+    std::fs::write(project.join(ORDER_REPORT), ORDER_REPORT_TEXT).unwrap();
+    std::fs::write(
+        project.join(ORDER_FIT),
+        format!("let a = log(0)\n{ORDER_FIT_TEXT}"),
+    )
+    .unwrap();
+    let o = zeff(&project, &["run", "--deny-warnings"]);
+    assert_eq!(code(&o), 3, "{}", err(&o));
+    assert_eq!(out(&o), "clean\n");
+    assert_eq!(
+        order_lines(&o).last().unwrap(),
+        &format!("stopped at script 2 of 3, {ORDER_FIT}. Not run: {ORDER_REPORT}")
+    );
+    // Allowed, the warning stops nothing.
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(out(&o), "clean\nfit\nreport 1\n");
+}
+
+/// A script the list names that is not in the project is said before any script runs, and
+/// every such script at once.
+#[test]
+fn zeff_run_looks_for_every_listed_script_before_the_first_runs() {
+    let (_dir, project) = three_scripts();
+    std::fs::remove_file(project.join(ORDER_REPORT)).unwrap();
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(out(&o), "");
+    assert_eq!(
+        err(&o),
+        format!(
+            "error[Z0714]: no script `{ORDER_REPORT}` in the project\n  = help: `run` in `zeff.toml` lists it. Put the script in `scripts/` under that name, or take it from the list\n"
+        )
+    );
+    assert_eq!(scripts_recorded(&project), Vec::<String>::new());
+    assert!(!project.join("output").join("clean.csv").exists());
+    std::fs::remove_file(project.join(ORDER_CLEAN)).unwrap();
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(err(&o).matches("error[Z0714]").count(), 2, "{}", err(&o));
+    assert!(
+        err(&o).contains(&format!("help: `run` in `zeff.toml` lists it. Put the script in `scripts/` under that name, or take it from the list\n\nerror[Z0714]: no script `{ORDER_REPORT}`")),
+        "{}",
+        err(&o)
+    );
+    // `zeff check` says the same, and checks the script that is there.
+    let o = zeff(&project, &["check"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(err(&o).matches("error[Z0714]").count(), 2, "{}", err(&o));
+    assert!(
+        err(&o).contains(
+            "or take it from the list\n\nnote: `output/clean.csv` is checked at run time"
+        ) && err(&o).ends_with(&format!("\nchecked {ORDER_FIT}: no problems\n")),
+        "{}",
+        err(&o)
+    );
+    // A script named that is not there is told where `zeff run` alone looks.
+    let o = zeff(&project, &["run", "scripts/none.zeff"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(
+        err(&o),
+        "error[Z0714]: no script `scripts/none.zeff` in the project\n  = help: scripts live in `scripts/`. `zeff run` and `zeff check` alone take the scripts that `run` lists in `zeff.toml`\n"
+    );
+    // A list that cannot be read is an error of the project file, and nothing runs.
+    list_scripts(&project, &[ORDER_FIT, ORDER_FIT]);
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 1);
+    assert!(
+        err(&o).starts_with(&format!("error[Z0713]: `run` lists `{ORDER_FIT}` twice\n")),
+        "{}",
+        err(&o)
+    );
+}
+
+/// Under `--format json` each listed script gives its own object, one to a line, in the
+/// order listed, and no line names the scripts on standard error.
+#[test]
+fn zeff_run_gives_each_listed_script_as_data() {
+    let (_dir, project) = three_scripts();
+    let o = zeff(&project, &["run", "--format", "json"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(err(&o), "");
+    let text = out(&o);
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 3, "{text}");
+    for (line, script) in lines.iter().zip([ORDER_CLEAN, ORDER_FIT, ORDER_REPORT]) {
+        assert!(
+            line.starts_with(&format!("{{\"script\": \"{script}\", \"exit_code\": 0, ")),
+            "{line}"
+        );
+    }
+    // A script that fails is the last object, and nothing more is said of the stop.
+    std::fs::write(project.join(ORDER_FIT), "print(nothing_here)\n").unwrap();
+    let o = zeff(&project, &["run", "--format", "json"]);
+    assert_eq!(code(&o), 1);
+    assert_eq!(err(&o), "");
+    let text = out(&o);
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 2, "{text}");
+    assert!(
+        lines[1].starts_with(&format!(
+            "{{\"script\": \"{ORDER_FIT}\", \"exit_code\": 1, "
+        )),
+        "{text}"
+    );
+}
+
+/// `zeff check` with no script named checks every script the project lists, in the order
+/// listed. What it finds in the project as a whole is said once, after the last script, and
+/// two scripts joined through a file are not named where the list runs the writer first.
+#[test]
+fn zeff_check_checks_the_scripts_the_project_lists() {
+    let (_dir, project) = three_scripts();
+    let o = zeff(&project, &["run", "--quiet"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let o = zeff(&project, &["check"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(
+        err(&o),
+        format!(
+            "checked {ORDER_CLEAN}: no problems\n\nchecked {ORDER_FIT}: no problems\n\nchecked {ORDER_REPORT}: no problems\n"
+        )
+    );
+    // A script that is named is checked alone.
+    let o = zeff(&project, &["check", ORDER_FIT]);
+    assert_eq!(err(&o), format!("checked {ORDER_FIT}: no problems\n"));
+    // An error in one script is exit code 1, and the scripts after it are still checked.
+    std::fs::write(project.join(ORDER_FIT), "print(nothing_here)\n").unwrap();
+    let o = zeff(&project, &["check"]);
+    assert_eq!(code(&o), 1);
+    let said = err(&o);
+    assert!(
+        said.starts_with(&format!(
+            "checked {ORDER_CLEAN}: no problems\n\nerror[Z0101]"
+        )),
+        "{said}"
+    );
+    assert!(
+        said.contains(&format!("\n{ORDER_FIT}: 1 error, 0 warnings\n\n")),
+        "{said}"
+    );
+    assert!(
+        said.ends_with(&format!("checked {ORDER_REPORT}: no problems\n")),
+        "{said}"
+    );
+    std::fs::write(project.join(ORDER_FIT), ORDER_FIT_TEXT).unwrap();
+    // A file of `output/` that no run wrote is named once, with the last script.
+    std::fs::write(project.join("output/stray.csv"), "a\n1\n").unwrap();
+    let o = zeff(&project, &["check"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let said = err(&o);
+    assert_eq!(said.matches("warning[W0709]").count(), 1, "{said}");
+    assert!(
+        said.starts_with(&format!(
+            "checked {ORDER_CLEAN}: no problems\n\nchecked {ORDER_FIT}: no problems\n\nwarning[W0709]: `output/stray.csv`"
+        )),
+        "{said}"
+    );
+    assert!(
+        said.ends_with(&format!("\n{ORDER_REPORT}: 0 errors, 1 warning\n")),
+        "{said}"
+    );
+    // Refused, the warning is exit code 3; beside an error in another script, 1.
+    let o = zeff(&project, &["check", "--deny-warnings"]);
+    assert_eq!(code(&o), 3, "{}", err(&o));
+    std::fs::write(project.join(ORDER_CLEAN), "print(nothing_here)\n").unwrap();
+    let o = zeff(&project, &["check", "--deny-warnings"]);
+    assert_eq!(code(&o), 1, "{}", err(&o));
+    std::fs::write(project.join(ORDER_CLEAN), ORDER_CLEAN_TEXT).unwrap();
+    std::fs::remove_file(project.join("output/stray.csv")).unwrap();
+    // As data: an array for each script, in the order listed.
+    let o = zeff(&project, &["check", "--format", "json"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert_eq!(out(&o), "[\n]\n[\n]\n[\n]\n");
+    assert_eq!(err(&o), "");
+
+    // The joins. With no list, each script that reads another's file is named (W0710).
+    let listed = std::fs::read_to_string(project.join("zeff.toml")).unwrap();
+    let unlisted: String = listed
+        .lines()
+        .filter(|line| !line.starts_with("run = "))
+        .map(|line| format!("{line}\n"))
+        .collect();
+    std::fs::write(project.join("zeff.toml"), unlisted).unwrap();
+    let o = zeff(&project, &["check", ORDER_FIT]);
+    let said = err(&o);
+    assert_eq!(said.matches("warning[W0710]").count(), 2, "{said}");
+    assert!(
+        said.contains(&format!(
+            "warning[W0710]: `{ORDER_FIT}` reads `output/clean.csv`, which `{ORDER_CLEAN}` writes\n  = help: the two scripts are joined through the file: run `{ORDER_CLEAN}` before `{ORDER_FIT}`, so that `{ORDER_FIT}` reads what `{ORDER_CLEAN}` makes now\n"
+        )),
+        "{said}"
+    );
+    // Listed with a reader before its writer, that pair is named with the list's fault.
+    list_scripts(&project, &[ORDER_FIT, ORDER_CLEAN, ORDER_REPORT]);
+    let o = zeff(&project, &["check", ORDER_FIT]);
+    let said = err(&o);
+    assert_eq!(said.matches("warning[W0710]").count(), 1, "{said}");
+    assert!(
+        said.contains(&format!(
+            "warning[W0710]: `{ORDER_FIT}` reads `output/clean.csv`, which `{ORDER_CLEAN}` writes\n  = help: `run` in `zeff.toml` lists `{ORDER_FIT}` before `{ORDER_CLEAN}`, so `zeff run` runs it before its file is made. List `{ORDER_CLEAN}` first\n"
+        )),
+        "{said}"
+    );
+    // With one of a pair not listed, the pair is named, and the list is the way to say it.
+    list_scripts(&project, &[ORDER_CLEAN, ORDER_FIT]);
+    let o = zeff(&project, &["check", ORDER_FIT]);
+    let said = err(&o);
+    assert_eq!(said.matches("warning[W0710]").count(), 1, "{said}");
+    assert!(
+        said.contains(&format!(
+            "warning[W0710]: `{ORDER_REPORT}` reads `output/means.csv`, which `{ORDER_FIT}` writes\n  = help: the two scripts are joined through the file: run `{ORDER_FIT}` before `{ORDER_REPORT}`, so that `{ORDER_REPORT}` reads what `{ORDER_FIT}` makes now. List both under `run` in `zeff.toml`, `{ORDER_FIT}` first, and `zeff run` runs them in that order\n"
+        )),
+        "{said}"
+    );
+}
+
+/// The round trip of a project that lists its scripts, through the program: `zeff run` runs
+/// them from nothing, the package is made, and `zeff verify` finds it identical, its scripts
+/// run in the order listed.
+#[test]
+fn a_project_that_lists_its_scripts_is_packaged_and_verified() {
+    let (_dir, project) = three_scripts();
+    let o = zeff(&project, &["run"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let o = zeff(&project, &["export", "replication"]);
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    assert!(
+        out(&o).contains(&format!(
+            "  scripts  {ORDER_CLEAN}, then {ORDER_FIT}, then {ORDER_REPORT}\n"
+        )),
+        "{}",
+        out(&o)
+    );
+    let o = zeff(&project, &["verify", "replication.zip"]);
+    assert_eq!(code(&o), 0, "{}{}", out(&o), err(&o));
+    let said = format!("{}{}", out(&o), err(&o));
+    assert!(said.starts_with("identical\n"), "{said}");
+    let at = |script: &str| said.find(&format!("  same     {script}: ")).expect("named");
+    assert!(
+        at(ORDER_CLEAN) < at(ORDER_FIT) && at(ORDER_FIT) < at(ORDER_REPORT),
+        "{said}"
+    );
+    // A list that runs a reader before its writer is no package.
+    list_scripts(&project, &[ORDER_FIT, ORDER_CLEAN, ORDER_REPORT]);
+    let o = zeff(&project, &["export", "replication"]);
+    assert_eq!(code(&o), 1);
+    assert!(
+        err(&o).contains(&format!(
+            "`run` in `zeff.toml` lists `{ORDER_FIT}` before `{ORDER_CLEAN}`, and `{ORDER_FIT}` read `output/clean.csv`, which `{ORDER_CLEAN}` wrote."
+        )),
+        "{}",
+        err(&o)
+    );
+}

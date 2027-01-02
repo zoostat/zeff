@@ -124,6 +124,7 @@ impl Reader for SpssFile {
             note: note(&facts, place.path, &table),
             table,
             messages,
+            engine: None,
         })
     }
 }

@@ -266,6 +266,7 @@ fn read(
         note: note(&facts, format, path, &table),
         table,
         messages,
+        engine: None,
     })
 }
 

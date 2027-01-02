@@ -50,6 +50,7 @@ fn a_file_laid_out_by_hand_is_read_as_it_was_built() {
             table,
             note,
             messages,
+            ..
         } = read(&content, None);
         seen.insert((
             described["line_ends"].as_str().unwrap().to_owned(),

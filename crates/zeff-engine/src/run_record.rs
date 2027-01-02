@@ -330,6 +330,10 @@ pub struct Record {
     /// Each change the script made to the files and folders of the project, in the order
     /// made. Empty in a record made before release 0.12.0.
     pub changes: Vec<FileChange>,
+    /// The scripts of the project in the order they run, as `run` of `zeff.toml` listed them
+    /// when the run was made (open decision #395). Empty for a project that lists none, and
+    /// its record then has no member `order`, as before release 0.12.0.
+    pub order: Vec<String>,
     /// Every distinct call of a built-in function in the script and in the project's
     /// functions, for `zeff audit`.
     pub calls: Vec<CallMade>,
@@ -350,6 +354,10 @@ pub struct Record {
 
 /// The member that holds the most memory the program that made the run held.
 pub const PEAK_MEMORY: &str = "peak_memory_bytes";
+
+/// The member that holds the order of the project's scripts, in the record of a project that
+/// lists one.
+pub const ORDER: &str = "order";
 
 impl Record {
     /// The most memory the program that made the run held at one moment, in bytes.
@@ -631,6 +639,7 @@ impl Record {
                     earlier: change.earlier,
                 })
                 .collect(),
+            order: project.manifest.run.clone(),
             calls: crate::runs::calls_of(program, script, registry),
             cites: crate::bibliography::cites_of(program, script, registry),
             statements,
@@ -919,6 +928,13 @@ impl Record {
                 ),
             ),
         ];
+        // The order of the project's scripts, where the project lists one.
+        if !self.order.is_empty() {
+            members.push((
+                ORDER,
+                Json::Array(self.order.iter().map(Json::text).collect()),
+            ));
+        }
         for (name, value) in &self.reserved {
             members.push((name.as_str(), value.clone()));
         }
@@ -1039,6 +1055,11 @@ impl Record {
                         earlier: change.get("earlier")?.as_bool()?,
                     })
                 })?,
+                None => Vec::new(),
+            },
+            // Only in the record of a project that lists its scripts in their order.
+            order: match json.get(ORDER) {
+                Some(_) => list_at(&json, ORDER, |script| script.as_str().map(str::to_string))?,
                 None => Vec::new(),
             },
             calls: list_at(&json, "calls", call_read)?,

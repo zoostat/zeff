@@ -190,6 +190,7 @@ fn a_file_of_each_version_is_read_as_it_was_built() {
             table,
             note,
             messages,
+            ..
         } = read(&content, None);
         let version = described["version"].as_u64().unwrap();
         versions.push(version as u16);

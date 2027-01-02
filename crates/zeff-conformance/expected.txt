@@ -1077,7 +1077,7 @@ replication/stdout 487051647a560bea
 replication/stderr 0561e8b142ce5c0d
 replication/exit_code a8c7f832281a39c5
 # replication/exit_code bits 0000000000000000
-replication/results 746b9ddf9e897572
+replication/results afc7432ea32b1350
 replication/output/analysis.parquet 554fcd45100950c7
 help/examples cbf29ce484222325
 nist/lls/Norris/stdout 33354fb215beecb1

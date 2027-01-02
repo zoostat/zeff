@@ -727,3 +727,94 @@ fn package_bytes(lab: &Lab, project: &Project, messages: Messages) -> Vec<u8> {
     write(&lab.fs, &package, out).expect("written");
     lab.fs.read(out).unwrap()
 }
+
+/// The project file of a project that lists its scripts in their order.
+fn listing(scripts: &[&str]) -> String {
+    let listed: Vec<String> = scripts.iter().map(|s| format!("\"{s}\"")).collect();
+    format!(
+        "[project]\nname = \"p\"\nzeff = \"{VERSION}\"\nedition = \"preview\"\nrun = [{}]\n",
+        listed.join(", ")
+    )
+}
+
+/// A project that lists its scripts in their order (open decision #395): the package gives
+/// them in that order, on its first page too, where the names alone would give another. A
+/// script the project does not list comes after those it lists.
+#[test]
+fn the_scripts_of_a_package_are_in_the_order_the_project_lists() {
+    const WRITES: &str = "scripts/z_clean.zeff";
+    const READS: &str = "scripts/m_report.zeff";
+    const ALONE: &str = "scripts/a_alone.zeff";
+    const EXTRA: &str = "scripts/0_extra.zeff";
+    let made = |project_file: &str| {
+        let lab = Lab::with(project_file);
+        lab.run(ALONE, "print(1)\n");
+        lab.run(EXTRA, "print(2)\n");
+        lab.run(
+            WRITES,
+            "let w = import(\"data/wages.csv\")\nw.save(\"output/clean.csv\")\n",
+        );
+        lab.run(READS, REPORT_TEXT);
+        lab
+    };
+    let order = |package: &Package| -> Vec<String> {
+        package.scripts.iter().map(|s| s.script.clone()).collect()
+    };
+    let lab = made(&listing(&[WRITES, READS, ALONE]));
+    let package = lab.package(Data::Checksums).expect("the package is made");
+    assert_eq!(order(&package), [WRITES, READS, ALONE, EXTRA]);
+    // The first page gives the commands in the same order.
+    let page = &package.first_page;
+    let at = |script: &str| {
+        page.find(&format!("    zeff run {script}\n"))
+            .unwrap_or_else(|| panic!("the page does not name {script}: {page}"))
+    };
+    assert!(
+        at(WRITES) < at(READS) && at(READS) < at(ALONE) && at(ALONE) < at(EXTRA),
+        "{page}"
+    );
+    // The records of the package hold the order.
+    assert!(
+        package
+            .scripts
+            .iter()
+            .all(|s| s.record.order == [WRITES, READS, ALONE])
+    );
+    // The same scripts with no list: by name among those free to run.
+    let lab = made(&listing(&[WRITES]).replace("run = ", "# run = "));
+    let package = lab.package(Data::Checksums).expect("the package is made");
+    assert_eq!(order(&package), [EXTRA, ALONE, WRITES, READS]);
+    assert!(package.scripts.iter().all(|s| s.record.order.is_empty()));
+}
+
+/// A list that puts a script before the script that writes for it cannot be run from
+/// nothing by `zeff run`, and no package is made of it. A script that is not listed may
+/// write for one that is.
+#[test]
+fn an_order_that_reads_a_file_before_it_is_written_is_refused() {
+    const WRITES: &str = "scripts/clean.zeff";
+    const READS: &str = "scripts/report.zeff";
+    let made = |scripts: &[&str]| {
+        let lab = Lab::with(&listing(scripts));
+        lab.run(WRITES, CLEAN_TEXT);
+        lab.run(READS, REPORT_TEXT);
+        lab
+    };
+    let refused = made(&[READS, "scripts/other.zeff", WRITES])
+        .package(Data::Checksums)
+        .unwrap_err();
+    assert_eq!(
+        refused,
+        [
+            "`run` in `zeff.toml` lists `scripts/report.zeff` before `scripts/clean.zeff`, and `scripts/report.zeff` read `output/clean.csv`, which `scripts/clean.zeff` wrote. In that order a run from nothing does not find the file. List `scripts/clean.zeff` first, run the scripts with `zeff run`, then export"
+        ]
+    );
+    // In the order that runs, and with the writer or the reader alone listed, it is made.
+    for scripts in [&[WRITES, READS][..], &[READS], &[WRITES]] {
+        let package = made(scripts)
+            .package(Data::Checksums)
+            .expect("the package is made");
+        let order: Vec<&str> = package.scripts.iter().map(|s| s.script.as_str()).collect();
+        assert_eq!(order, [WRITES, READS], "{scripts:?}");
+    }
+}

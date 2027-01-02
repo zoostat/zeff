@@ -117,6 +117,7 @@ impl Reader for SasFile {
             note: note(&said, place.path, &table),
             table,
             messages,
+            engine: None,
         })
     }
 }

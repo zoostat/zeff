@@ -9,6 +9,7 @@
 //! memory = "3.5GB"        # optional
 //! cache = "10GB"          # optional
 //! network = false         # optional
+//! run = ["scripts/clean.zeff", "scripts/fit.zeff"]   # optional: the scripts, in their order
 //!
 //! [data]
 //! lfs = {}                     # its folder on each machine: `~/.zeff/config.toml`, [roots]
@@ -68,12 +69,57 @@ pub struct Manifest {
     /// "Writes"; open decision #231, L1): each a path from the project folder, its parts as
     /// written, without a `/` at either end.
     pub writable: Vec<String>,
+    /// The scripts of the project in the order they run (section 2, "Several scripts"; open
+    /// decision #395): each a path from the project folder, as `zeff run` takes one. Empty
+    /// where the project lists none, and `zeff run` alone then runs `scripts/main.zeff`.
+    pub run: Vec<String>,
     pub data_roots: Vec<DataRoot>,
 }
 
-const PROJECT_KEYS: [&str; 7] = [
-    "name", "zeff", "edition", "memory", "cache", "network", "writable",
+const PROJECT_KEYS: [&str; 8] = [
+    "name", "zeff", "edition", "memory", "cache", "network", "writable", "run",
 ];
+
+/// The key of `[project]` that lists the scripts in their order.
+pub const RUN: &str = "run";
+
+/// Why a path cannot be listed under `run`; `None` for one that can.
+fn unlisted_script(text: &str) -> Option<(String, String)> {
+    const AS: &str = "each script by its path from the project folder, as in `run = [\"scripts/clean.zeff\", \"scripts/fit.zeff\"]`";
+    let example = format!("list {AS}");
+    if text.trim().is_empty() {
+        return Some(("a script of `run` needs a name".into(), example));
+    }
+    if text.contains('\\') {
+        return Some((
+            format!("the script `{text}` of `run` uses `\\`"),
+            "write `/` between folders, on every system".into(),
+        ));
+    }
+    let parts: Vec<&str> = text.split('/').filter(|p| !p.is_empty()).collect();
+    if machine_path(text)
+        || text.contains(':')
+        || parts.iter().any(|part| *part == ".." || *part == ".")
+    {
+        return Some((
+            format!("the script `{text}` of `run` is not named from the project folder"),
+            example,
+        ));
+    }
+    if !text.ends_with(".zeff") || parts.last().is_none_or(|name| *name == ".zeff") {
+        return Some((
+            format!("`{text}` of `run` is not a script"),
+            format!("the name of a script ends in `.zeff`. List {AS}"),
+        ));
+    }
+    if parts.len() < 2 || parts[0] != "scripts" {
+        return Some((
+            format!("the script `{text}` of `run` is not in `scripts/`"),
+            format!("the scripts of a project live in `scripts/`. List {AS}"),
+        ));
+    }
+    None
+}
 
 /// The folders at the top of a project that no script writes into, whatever `writable` says
 /// (open decision #231, L2): the scripts, the project's functions and the engine's own two.
@@ -189,6 +235,7 @@ struct Project {
     cache: Option<String>,
     network: bool,
     writable: Vec<String>,
+    run: Vec<String>,
 }
 
 struct Parser<'a> {
@@ -346,6 +393,7 @@ impl Parser<'_> {
             },
         };
         let writable = self.writable(table);
+        let run = self.run(table);
         for key in ["name", "zeff", "edition"] {
             if !table.contains_key(key) {
                 self.content(
@@ -373,7 +421,73 @@ impl Parser<'_> {
             cache: cache.map(|c| c.0),
             network: network?,
             writable: writable?,
+            run: run?,
         })
+    }
+
+    /// `run` of `[project]`: the scripts in the order they run (open decision #395). Each is
+    /// kept with its parts joined by `/`. A list is of one script at least, and names none
+    /// twice, since a script has one place in the order.
+    fn run(&mut self, table: &DeTable<'_>) -> Option<Vec<String>> {
+        let Some((_, value)) = table.get_key_value(RUN) else {
+            return Some(Vec::new());
+        };
+        let example = "write `run = [\"scripts/clean.zeff\", \"scripts/fit.zeff\"]`";
+        let DeValue::Array(items) = value.get_ref() else {
+            self.content(
+                "`run` in [project] must be a list of scripts",
+                span_of(value),
+                format!("this is {}", kind(value.get_ref())),
+                Some(example.into()),
+            );
+            return None;
+        };
+        if items.is_empty() {
+            self.content(
+                "`run` in [project] lists no script",
+                span_of(value),
+                "an empty list",
+                Some(format!(
+                    "list the scripts in the order they run, or leave `run` out, and `zeff run` alone runs `scripts/main.zeff`. To list them, {example}"
+                )),
+            );
+            return None;
+        }
+        let mut scripts: Vec<String> = Vec::new();
+        for item in items {
+            let DeValue::String(text) = item.get_ref() else {
+                self.content(
+                    "a script of `run` must be text",
+                    span_of(item),
+                    format!("this is {}", kind(item.get_ref())),
+                    Some(format!(
+                        "write it between quotation marks. To list scripts, {example}"
+                    )),
+                );
+                continue;
+            };
+            if let Some((message, help)) = unlisted_script(text) {
+                self.content(message, span_of(item), "cannot be listed", Some(help));
+                continue;
+            }
+            let script = text
+                .split('/')
+                .filter(|p| !p.is_empty())
+                .collect::<Vec<&str>>()
+                .join("/");
+            if scripts.contains(&script) {
+                self.content(
+                    format!("`run` lists `{script}` twice"),
+                    span_of(item),
+                    "listed before",
+                    Some("a script has one place in the order. To run its statements again, put them in a script of their own".into()),
+                );
+                continue;
+            }
+            scripts.push(script);
+        }
+        // A fault in the list is an error said above, and the file is refused for it.
+        Some(scripts)
     }
 
     /// `writable` of `[project]`: a list of folders of the project (section 2, "Writes"). Each
@@ -658,6 +772,7 @@ pub fn parse_manifest(file: &str, text: &str) -> Result<Manifest, Diagnostics> {
             cache: project.cache,
             network: project.network,
             writable: project.writable,
+            run: project.run,
             data_roots,
         }),
         None => Err(parser.found),

@@ -1964,7 +1964,11 @@ fn script_of(
     };
     if !fs.is_file(&path) {
         let d = Diagnostic::error("Z0714", format!("no script `{shown}` in the project")).help(
-            "scripts live in `scripts/`. `zeff run` and `zeff check` alone use `scripts/main.zeff`",
+            if project.manifest.run.is_empty() {
+                "scripts live in `scripts/`. `zeff run` and `zeff check` alone use `scripts/main.zeff`"
+            } else {
+                "scripts live in `scripts/`. `zeff run` and `zeff check` alone take the scripts that `run` lists in `zeff.toml`"
+            },
         );
         command.messages.show(err, &d, &Sources::new());
         return Err(1);
@@ -2008,9 +2012,94 @@ fn emit(command: &Command<'_, '_>, outcome: &Outcome, out: &mut dyn Write, err: 
     let _ = err.write_all(command.messages.text(&outcome.output.stderr).as_bytes());
 }
 
+/// The project of a command given no script, where its `zeff.toml` lists its scripts in their
+/// order under `run` (open decision #395). `Ok(None)` where it lists none, and the command
+/// then works on `scripts/main.zeff` as it always did. `Err` with the exit code once a
+/// problem of the project has been reported.
+fn project_with_order(
+    command: &Command<'_, '_>,
+    script: Option<&str>,
+    err: &mut dyn Write,
+) -> Result<Option<Project>, i32> {
+    if script.is_some() {
+        return Ok(None);
+    }
+    let project = open_project(command.fs, &command.cwd, command.messages, err)?;
+    Ok((!project.manifest.run.is_empty()).then_some(project))
+}
+
+/// Whether every script `run` lists is a file of the project. Each that is not is said
+/// (Z0714), before any script runs.
+fn listed_are_there(command: &Command<'_, '_>, project: &Project, err: &mut dyn Write) -> bool {
+    let mut there = true;
+    for script in &project.manifest.run {
+        let found = project
+            .resolve_read(command.fs, script)
+            .is_ok_and(|path| command.fs.is_file(&path));
+        if found {
+            continue;
+        }
+        if !there {
+            let _ = writeln!(err);
+        }
+        there = false;
+        let d = Diagnostic::error("Z0714", format!("no script `{script}` in the project")).help(
+            "`run` in `zeff.toml` lists it. Put the script in `scripts/` under that name, or take it from the list",
+        );
+        command.messages.show(err, &d, &Sources::new());
+    }
+    there
+}
+
 /// `zeff run [script]`: what the script prints goes to standard output, diagnostics to standard
 /// error, and the exit code is that of Language Reference section 3.8.
+///
+/// With no script named, in a project that lists its scripts under `run` of `zeff.toml`, the
+/// scripts run in turn, in the order listed (open decision #395). Each is a whole run of its
+/// own, with its own bindings and its own record, and the options given apply to each. The
+/// first that fails ends the command with its exit code, and the scripts after it are not
+/// run. A line on standard error names each script as it begins. Under `--format json` there
+/// is no such line, and each script gives its own object, one to a line.
 fn run_command(
+    command: &Command<'_, '_>,
+    script: Option<&str>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let project = match project_with_order(command, script, err) {
+        Ok(Some(project)) => project,
+        Ok(None) => return run_one(command, script, out, err),
+        Err(code) => return code,
+    };
+    if !listed_are_there(command, &project, err) {
+        return 1;
+    }
+    let scripts = &project.manifest.run;
+    let as_json = command.settings.format == Format::Json;
+    for (at, script) in scripts.iter().enumerate() {
+        if !as_json {
+            let _ = writeln!(err, "script {} of {}: {script}", at + 1, scripts.len());
+        }
+        let code = run_one(command, Some(script), out, err);
+        if code != 0 {
+            let rest = &scripts[at + 1..];
+            if !as_json && !rest.is_empty() {
+                let _ = writeln!(
+                    err,
+                    "stopped at script {} of {}, {script}. Not run: {}",
+                    at + 1,
+                    scripts.len(),
+                    rest.join(", ")
+                );
+            }
+            return code;
+        }
+    }
+    0
+}
+
+/// The run of one script, as `zeff run <script>` makes it.
+fn run_one(
     command: &Command<'_, '_>,
     script: Option<&str>,
     out: &mut dyn Write,
@@ -2296,9 +2385,59 @@ fn changed_said(changed: &[String]) -> Option<String> {
 /// line, and nothing is said on standard error; the exit code is the same. With
 /// `--deny-warnings` a warning that no pragma allows is reported as an error, and the exit code
 /// is 3 when such warnings are the only errors (section 11.1).
+///
+/// With no script named, in a project that lists its scripts under `run` of `zeff.toml`, every
+/// script listed is checked, in the order listed (open decision #395), and what is said of
+/// the project as a whole is said once, after the last. The exit code is 1 where a script has
+/// an error or is not there, and otherwise 3 where a warning was refused.
 fn check_command(
     command: &Command<'_, '_>,
     script: Option<&str>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let project = match project_with_order(command, script, err) {
+        Ok(Some(project)) => project,
+        Ok(None) => return check_one(command, script, true, out, err),
+        Err(code) => return code,
+    };
+    let there = listed_are_there(command, &project, err);
+    let scripts: Vec<&String> = project
+        .manifest
+        .run
+        .iter()
+        .filter(|script| {
+            project
+                .resolve_read(command.fs, script)
+                .is_ok_and(|path| command.fs.is_file(&path))
+        })
+        .collect();
+    let mut codes = vec![if there { 0 } else { 1 }];
+    for (at, script) in scripts.iter().enumerate() {
+        if (at > 0 || !there) && command.settings.format != Format::Json {
+            let _ = writeln!(err);
+        }
+        codes.push(check_one(
+            command,
+            Some(script),
+            at + 1 == scripts.len(),
+            out,
+            err,
+        ));
+    }
+    // The gravest: the engine itself, then an error, then a warning refused.
+    [2, 1, 3]
+        .into_iter()
+        .find(|code| codes.contains(code))
+        .unwrap_or(0)
+}
+
+/// The check of one script, as `zeff check <script>` makes it. `whole` says whether what is
+/// found in the project as a whole, and not in this script, is said too.
+fn check_one(
+    command: &Command<'_, '_>,
+    script: Option<&str>,
+    whole: bool,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
@@ -2321,13 +2460,18 @@ fn check_command(
     let (mut errors, mut warnings, mut refused) = (0usize, 0usize, 0usize);
     // After the script's own messages, what the project's folder holds that a run would
     // stumble on (open decision #231, L17 and L18): a project inside it, a sync's copy.
-    let folder = zeff_engine::folder::folder_warnings(command.fs, &project.root);
+    // Nothing of the project as a whole is looked for where it is not to be said.
+    let of_the_project = |find: &dyn Fn() -> Vec<Diagnostic>| {
+        if whole { find() } else { Vec::new() }
+    };
+    let folder =
+        of_the_project(&|| zeff_engine::folder::folder_warnings(command.fs, &project.root));
     // Then the project's data against its manifest (L11): a file that is missing, and a
     // file that is not the one listed.
-    let data = zeff_engine::data_manifest::warnings(command.fs, &project);
+    let data = of_the_project(&|| zeff_engine::data_manifest::warnings(command.fs, &project));
     // Then its outputs (L9, L10): a file of `output/` that no script's latest run wrote, and
     // a script that reads a file another script writes.
-    let outputs = zeff_engine::outputs::warnings(command.fs, &project);
+    let outputs = of_the_project(&|| zeff_engine::outputs::warnings(command.fs, &project));
     let diagnostics: Vec<Diagnostic> = in_project
         .checked
         .diagnostics

@@ -1126,3 +1126,81 @@ fn a_folder_read_by_a_pattern_that_gains_a_file_differs() {
     assert_eq!(report.verdict, Verdict::Differs);
     insta::assert_snapshot!("a_file_changed_in_a_folder", sentences(&report).join("\n"));
 }
+
+/// The project file of a project that lists its scripts in their order.
+fn listing(scripts: &[&str]) -> String {
+    let listed: Vec<String> = scripts.iter().map(|s| format!("\"{s}\"")).collect();
+    format!(
+        "[project]\nname = \"p\"\nzeff = \"{VERSION}\"\nedition = \"preview\"\nrun = [{}]\n",
+        listed.join(", ")
+    )
+}
+
+/// A project of three scripts that lists them in their order (open decision #395): its
+/// package is verified as identical with the scripts run in the order listed, where their
+/// names alone would run them in another. A script the project does not list runs after
+/// those it lists. The order is one among the scripts free to run, so a script still runs
+/// after the script that writes for it.
+#[test]
+fn a_project_of_three_scripts_is_verified_in_the_order_it_lists() {
+    const PREPARE: &str = "scripts/z_prepare.zeff";
+    const FIT: &str = "scripts/m_fit.zeff";
+    const DESCRIBE: &str = "scripts/a_describe.zeff";
+    const EXTRA: &str = "scripts/0_extra.zeff";
+    let made = |project_file: &str| {
+        let lab = Lab::with(project_file);
+        // The author ran them in no order of note: the order is the project's, not the runs'.
+        lab.run(DESCRIBE, APART_TEXT);
+        lab.run(EXTRA, "print(1)\n");
+        lab.run(PREPARE, CLEAN_TEXT);
+        lab.run(FIT, REPORT_TEXT);
+        lab.export(Data::Checksums, Messages::Full);
+        lab
+    };
+    let order_of = |lab: &Lab| -> Vec<String> {
+        let report = lab.verify();
+        assert_eq!(sentences(&report), Vec::<String>::new());
+        assert_eq!(report.verdict, Verdict::Identical);
+        report.scripts.iter().map(|s| s.script.clone()).collect()
+    };
+    // Listed: the three in their order, then the script that is not listed.
+    let lab = made(&listing(&[PREPARE, FIT, DESCRIBE]));
+    assert_eq!(order_of(&lab), [PREPARE, FIT, DESCRIBE, EXTRA]);
+    // Another list, another order: the script that reads no other's file is first here.
+    let lab = made(&listing(&[DESCRIBE, PREPARE, FIT]));
+    assert_eq!(order_of(&lab), [DESCRIBE, PREPARE, FIT, EXTRA]);
+    // A list of one script puts that script first, and the rest follow by name.
+    let lab = made(&listing(&[PREPARE]));
+    assert_eq!(order_of(&lab), [PREPARE, EXTRA, DESCRIBE, FIT]);
+    // No list: by name among those free to run, as before.
+    let lab = made(&listing(&[PREPARE, FIT, DESCRIBE]).replace("run = ", "# run = "));
+    assert_eq!(order_of(&lab), [EXTRA, DESCRIBE, PREPARE, FIT]);
+
+    // A package whose list was turned by hand after it was made: the script that reads still
+    // runs after the script that writes for it, and each new run says that the order it was
+    // made under is not the author's.
+    let lab = Lab::with(&listing(&[PREPARE, FIT, DESCRIBE]));
+    lab.run(PREPARE, CLEAN_TEXT);
+    lab.run(FIT, REPORT_TEXT);
+    lab.run(DESCRIBE, APART_TEXT);
+    let bytes = lab.export(Data::Checksums, Messages::Full);
+    tampered(&lab, &bytes, |all| {
+        let file = all
+            .iter_mut()
+            .find(|(name, _)| name == "zeff.toml")
+            .expect("the project file");
+        file.1 = listing(&[FIT, DESCRIBE, PREPARE]).into_bytes();
+    });
+    let report = lab.verify_with(ZIP, &[], false).expect("verified");
+    let order: Vec<&str> = report.scripts.iter().map(|s| s.script.as_str()).collect();
+    assert_eq!(order, [DESCRIBE, PREPARE, FIT]);
+    assert_eq!(report.verdict, Verdict::Differs);
+    let said = sentences(&report);
+    assert_eq!(said.len(), 3, "{said:?}");
+    assert!(
+        said.iter().all(|s| s.ends_with(&format!(
+            "The project listed its scripts in the order {PREPARE}, {FIT}, {DESCRIBE}, then in the order {FIT}, {DESCRIBE}, {PREPARE}."
+        ))),
+        "{said:?}"
+    );
+}

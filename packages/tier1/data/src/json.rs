@@ -226,6 +226,7 @@ impl Reader for JsonFile {
             note: note(&facts, path, &table),
             table,
             messages,
+            engine: None,
         })
     }
 }

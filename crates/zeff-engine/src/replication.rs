@@ -221,6 +221,19 @@ pub(crate) fn can_be_named(name: &str) -> bool {
             .all(|part| !part.is_empty() && part != "." && part != "..")
 }
 
+/// `recorded`, which is in the order of the scripts' names, with the scripts the project
+/// lists under `run` of `zeff.toml` first and in the list's order (open decision #395). The
+/// order the scripts run in is taken among these: a script after every script that writes
+/// for it, and the first of these among those free to run.
+pub(crate) fn as_listed(recorded: &mut [Recorded], listed: &[String]) {
+    recorded.sort_by_key(|kept| {
+        listed
+            .iter()
+            .position(|script| *script == kept.script)
+            .unwrap_or(listed.len())
+    });
+}
+
 /// The latest whole run of each script of `scripts`, as this release records one.
 pub(crate) fn latest(fs: &dyn FileSystem, root: &Path, scripts: &[String]) -> Vec<Recorded> {
     let runs = runs_read::all(fs, root);
@@ -452,6 +465,7 @@ pub fn package(
     let scripts = script_files(fs, project, &["scripts"]).unwrap_or_default();
     let carried = script_files(fs, project, &["functions", "scripts"]).unwrap_or_default();
     let mut recorded = latest(fs, root, &scripts);
+    as_listed(&mut recorded, &project.manifest.run);
     if recorded.is_empty() {
         return Err(vec![
             "no script of the project has a recorded whole run, and a package is made from the records. Run each script with `zeff run`, then export".to_string(),
@@ -633,11 +647,25 @@ pub fn package(
             }
         }
     }
+    // The order `zeff.toml` lists is the order `zeff run` runs the scripts in, so a script
+    // listed before the script that writes for it would not find its file in a run from
+    // nothing.
+    let place = |script: &str| project.manifest.run.iter().position(|s| s == script);
+    for (reader, writer, file) in &joins {
+        let script = &recorded[*reader].script;
+        if let (Some(reads), Some(writes)) = (place(script), place(writer))
+            && reads < writes
+        {
+            errors.push(format!(
+                "`run` in `zeff.toml` lists `{script}` before `{writer}`, and `{script}` read `{file}`, which `{writer}` wrote. In that order a run from nothing does not find the file. List `{writer}` first, run the scripts with `zeff run`, then export"
+            ));
+        }
+    }
     for (reader, writer, file) in joins {
         recorded[reader].after.push((writer, file));
     }
-    // The order the scripts run in: a script after every script that writes for it, and by
-    // name among those free to run.
+    // The order the scripts run in: a script after every script that writes for it, and
+    // among those free to run the first that `zeff.toml` lists, then the first by name.
     let mut ordered: Vec<Recorded> = Vec::new();
     let mut waiting = recorded;
     while !waiting.is_empty() {

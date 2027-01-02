@@ -175,14 +175,52 @@ fn agrees_with_the_page(record: &Record, page: &BTreeMap<String, BTreeSet<String
     let mut objects = Vec::new();
     objects_of(&record.json(), "", &mut objects);
     for (path, members) in &objects {
-        let published = page
+        let mut published = page
             .get(path)
-            .unwrap_or_else(|| panic!("the page has no table for `{path}`"));
-        assert_eq!(members, published, "the members of `{path}`");
+            .unwrap_or_else(|| panic!("the page has no table for `{path}`"))
+            .clone();
+        // `order` is the one member that only some records have: those of a project that
+        // lists its scripts (open decision #395).
+        if path.is_empty() && record.order.is_empty() {
+            assert!(published.remove("order"), "the page names `order`");
+        }
+        assert_eq!(members, &published, "the members of `{path}`");
     }
     // And it reads back as itself, which a member of the wrong type would not.
     assert_eq!(Record::read(&record.text()).as_ref(), Some(record));
     objects.into_iter().map(|(path, _)| path).collect()
+}
+
+/// The record of a project that lists its scripts has every member the page names, `order`
+/// among them, and a record without the list has every member but that one.
+#[test]
+fn the_record_of_a_project_that_lists_its_scripts_agrees_with_the_page() {
+    let (fs, project) = a_project(Some(A_SUNDAY));
+    let page = members_of_the_page();
+    let (_, plain) = recorded(&fs, &project, "print(1)\n");
+    assert!(plain.order.is_empty());
+    assert!(!plain.text().contains("\"order\""));
+    agrees_with_the_page(&plain, &page);
+    let toml = fs
+        .read_to_string(Path::new("/p/zeff.toml"))
+        .expect("the project file");
+    fs.add_file(
+        "/p/zeff.toml",
+        toml.replacen(
+            "edition = \"preview\"\n",
+            "edition = \"preview\"\nrun = [\"scripts/main.zeff\", \"scripts/second.zeff\"]\n",
+            1,
+        ),
+    );
+    let project = Project::open(&fs, Path::new("/p")).expect("the project opens");
+    let (_, listed) = recorded(&fs, &project, "print(1)\n");
+    assert_eq!(listed.order, ["scripts/main.zeff", "scripts/second.zeff"]);
+    assert!(
+        listed
+            .text()
+            .contains("  \"order\": [\"scripts/main.zeff\", \"scripts/second.zeff\"],\n")
+    );
+    agrees_with_the_page(&listed, &page);
 }
 
 /// The record of the script that touches every part, as its file holds it.

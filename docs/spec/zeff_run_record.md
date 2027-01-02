@@ -46,6 +46,7 @@ Until Zeff 1.0 the language is in its preview edition, and so is this record: a 
 | `read` | list | Every file the run read (section 8) |
 | `wrote` | list | Every file the run wrote (section 8) |
 | `changes` | list | Every change the script made to a file or a folder of the project (section 8) |
+| `order` | list of text | Only in the record of a project that lists its scripts in their order: the scripts as `run` of `zeff.toml` listed them when the run was made, each by its path from the project folder (open decision #395). A project that lists none has no such member |
 | `calls` | list | Every distinct call of a built-in function (section 9) |
 | `cites` | list | What those calls rest on, for a bibliography: the datasets named and the options a reference is tied to (section 9) |
 | `statements` | list | Each statement of the script (section 10) |
@@ -253,7 +254,7 @@ One item for each statement of the script, in order, whether it ran or not. A st
 | `drew` | true or false | Whether it drew from the run's stream of random numbers |
 | `loops` | list | Each loop it ran, with its passes, as said below; empty for a statement that ran none, and for one whose result came from the cache, which ran nothing |
 
-The result of a statement is the value a `let` binds or an expression gives. A statement that gives nothing and prints, as `print(fit)` does, has for its result the value it printed, and where it printed several, the list of them in the order printed. Its hash is the hash of a result of the Zeff result schema (`zeff_result_schema.md`, section 1), which is taken of the value's public files and names no machine and no engine: the same script on the same data gives the same hash wherever it runs.
+The result of a statement is the value a `let` binds or an expression gives. A statement that gives nothing and prints, as `print(fit)` does, has for its result the value it printed, and where it printed several, the list of them in the order printed. Its hash is the hash of a result of the Zeff result schema (`zeff_result_schema.md`, section 1), which is taken of the value's public files and names no machine and no engine: the same script on the same data gives the same hash wherever it runs. That holds for a frame read from an Arrow or a Parquet file that `save` wrote, though the file names the engine that wrote it and its own hash changes with the engine: the frame knows such a file by its path alone (open decision #475).
 
 - A statement that gives nothing and prints nothing has no result: a file saved, a seed set, an `assert`. Nor has a statement that failed or did not run, or a value nested deeper than the schema holds.
 - A frame or a fit that a `let` binds is printed under its name, and the name is part of the value. `let v = w` is then another result than `w`, with the same table.
@@ -400,7 +401,7 @@ Those releases kept a smaller, provisional record for `zeff audit`: one file `.z
 ## 15. What a reader may rely on
 
 - One record for every run, under a name that sorts in the order of the runs.
-- Every member of sections 2 to 11 present, with the type its row gives; but `changes`, which a record made before release 0.12.0 does not have.
+- Every member of sections 2 to 11 present, with the type its row gives; but `changes`, which a record made before release 0.12.0 does not have, and `order`, which only the record of a project that lists its scripts has.
 - A hash that names its algorithm, and that is the same for the same bytes on every machine.
 - `messages`, `silenced`, `read`, `wrote`, `changes` as a run from nothing would make them (section 8), `calls`, `cites` and `statements` without their times the same for two runs of the same script on the same files, engine and options, whatever the machine, where the script sets its seed if it draws and does not read the clock.
 - Nothing of the data beyond what a message quotes and what a loop's passes keep (section 10): what a loop variable held, in a few words, and the fields of `iterate`'s state. No other value of a result, and no row of a frame. A record in a replication package made with `--messages codes` holds neither of the two (section 6).

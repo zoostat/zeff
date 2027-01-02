@@ -99,6 +99,7 @@ impl Reader for FixedWidth {
             ),
             table: read.table,
             messages,
+            engine: None,
         })
     }
 }
