@@ -638,6 +638,100 @@ fn the_files_of_one_import_are_each_kept_and_say_the_same_from_their_copies() {
     );
 }
 
+/// The files of a zip archive that `file:` names by a pattern (release 0.12.0, step 14b):
+/// each is kept as a copy of its own, and a later run says of each what the first said.
+#[test]
+fn the_files_of_an_archive_are_each_kept_and_say_the_same_from_their_copies() {
+    let archive = |mar: &[u8]| {
+        zeff_columns::packed::zip_of(&[
+            ("jan.csv", b"id,sales,region\n1,10,north\n2,NaN,south\n"),
+            ("feb.csv", b"id;sales;region\n3;30,5;north\n"),
+            ("mar.csv", mar),
+            ("notes.json", b"{\"rows\": [{\"id\": 7, \"sales\": 1.5}]}"),
+        ])
+        .unwrap()
+    };
+    let first_archive = archive(b"id,sales,bonus\n5,50,1\n6,60,0\n");
+    let (fs, project) = project(true);
+    let (plain, plain_project) = self::project(false);
+    fs.add_file("/p/data/year.zip", &first_archive);
+    plain.add_file("/p/data/year.zip", &first_archive);
+    let stack = "let d = import(\"data/year.zip\", file: \"*\", decimal: \",\", records: \"rows\")\nprint(d)\nd.describe()\n";
+    let first = run(&fs, &project, stack);
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    assert!(first.output.imports_from_copies.is_empty());
+    assert!(
+        first.output.stdout.contains("d: 6 rows × 6 variables"),
+        "{}",
+        first.output.stdout
+    );
+    let second = run(&fs, &project, stack);
+    // The run's record knows a copy by the file of the project it was made from, which is
+    // the archive for each of its files.
+    assert_eq!(second.output.imports_from_copies, ["data/year.zip"; 4]);
+    let fresh = run(&plain, &plain_project, stack);
+    assert_eq!(printed(&first), printed(&fresh));
+    assert_eq!(printed(&second), printed(&fresh));
+    assert!(
+        second.output.stderr.contains(
+            "note: `data/year.zip/feb.csv`, delimiter `;` detected from the first line (line 1)"
+        ),
+        "{}",
+        second.output.stderr
+    );
+    // One file of the archive alone, by its name: another import than the same file as one
+    // of several, so neither serves the other, and each says the same with and without.
+    let alone = "print(1)\nlet d = import(\"data/year.zip\", file: \"mar.csv\")\nprint(d)\n";
+    let by_itself = run(&fs, &project, alone);
+    assert!(by_itself.output.imports_from_copies.is_empty());
+    assert_eq!(
+        printed(&by_itself),
+        printed(&run(&plain, &plain_project, alone))
+    );
+    // Fewer files of the archive: the copies serve.
+    let fewer = "let d = import(\"data/year.zip\", file: \"*.csv\", decimal: \",\", records: \"rows\")\nprint(d)\n";
+    let some = run(&fs, &project, fewer);
+    assert_eq!(some.output.imports_from_copies.len(), 3);
+    assert_eq!(printed(&some), printed(&run(&plain, &plain_project, fewer)));
+    // A refusal is the same from the copies as from the files.
+    for refused in [
+        "import(\"data/year.zip\", file: \"*\", records: \"rows\")\n",
+        "import(\"data/year.zip\", file: \"*.csv\", decimal: \",\", sheet: 2)\n",
+    ] {
+        let parsed = run(&fs, &project, refused);
+        assert_eq!(parsed.exit_code, 1, "{refused}");
+        let again = run(&fs, &project, refused);
+        assert_eq!(printed(&again), printed(&parsed), "{refused}");
+        assert_eq!(
+            printed(&again),
+            printed(&run(&plain, &plain_project, refused)),
+            "{refused}"
+        );
+    }
+    // The archive packed again with one file changed: the stack holds its new rows, as a
+    // run with no copies gives it.
+    let second_archive = archive(b"id,sales,bonus\n5,50,1\n6,60,0\n8,80,1\n");
+    fs.add_file("/p/data/year.zip", &second_archive);
+    plain.add_file("/p/data/year.zip", &second_archive);
+    let changed = run(&fs, &project, stack);
+    assert_eq!(
+        printed(&changed),
+        printed(&run(&plain, &plain_project, stack))
+    );
+    assert!(
+        changed.output.stdout.contains("d: 7 rows × 6 variables"),
+        "{}",
+        changed.output.stdout
+    );
+    // A copy is known by the archive it came out of, so none served this time, and the
+    // next run has the four again.
+    assert!(changed.output.imports_from_copies.is_empty());
+    assert_eq!(
+        run(&fs, &project, stack).output.imports_from_copies.len(),
+        4
+    );
+}
+
 /// The texts a property's file may hold, and the options an import of it may be given.
 const TEXTS: [&str; 4] = [
     "id,wage,town\n1,12.5,Agra\n2,,Pune\n3,7,\n",

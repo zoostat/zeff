@@ -1,0 +1,8 @@
+---
+source: crates/zeff-engine/tests/data_manifest.rs
+expression: outcome.output.stderr
+---
+warning[W0707]: `data/sales/mar.csv` is missing: the data manifest lists it, 19 B, and `data/sales/*.csv` matched it when `scripts/sales.zeff` last ran (line 1)
+  = help: put the file at `data/sales/mar.csv`. `zeff check` then compares it with the hash the manifest holds, blake3:426ca57b74fa
+  = help: a pattern reads the files that are there, so the run goes on without this one
+note: 2 files stacked into 3 rows × 3 variables, the first of them `file`: `data/sales/feb.csv` (CSV, 1 row), `data/sales/jan.csv` (CSV, 2 rows) (line 1)

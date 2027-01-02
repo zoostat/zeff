@@ -17,6 +17,7 @@ pub const CEILING: u64 = u32::MAX as u64;
 
 const GZIP: &str = "a gzip-compressed file";
 const ZIP: &str = "a zip archive";
+const AS_WORKBOOK: &str = "read as a workbook, by its name or by `format:`";
 
 /// How a file was packed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -224,13 +225,41 @@ pub fn open<'a>(
         });
     }
     if member.is_some() {
-        return Err(Unpack::NotAnArchive(kind_of_bytes(bytes).map(|k| k.what())));
+        return Err(not_an_archive(path, bytes, given));
     }
     workbook_within(bytes, limit, None)?;
     Ok(Opened {
         name: path.to_string(),
         bytes: Cow::Borrowed(bytes),
         packing: None,
+    })
+}
+
+/// The files of the zip archive at `path`, whose bytes are `bytes`, for a `file:` that names
+/// several of them by a pattern (open decision #421, point 7). A file that is no zip archive
+/// of files is refused as [`open`] refuses it for a `file:` that names one.
+pub(crate) fn members_of(
+    path: &str,
+    bytes: &[u8],
+    given: Option<&str>,
+) -> Result<Vec<packed::Member>, Unpack> {
+    if is_archive(bytes) && !names_a_workbook(path, given) {
+        return packed::members(bytes).map_err(|error| Unpack::Failed {
+            what: ZIP,
+            member: None,
+            error,
+        });
+    }
+    Err(not_an_archive(path, bytes, given))
+}
+
+/// What a file is that `file:` cannot look into. A zip archive that its name or `format:`
+/// calls a workbook is read as one, and is said to be.
+fn not_an_archive(path: &str, bytes: &[u8], given: Option<&str>) -> Unpack {
+    Unpack::NotAnArchive(if is_archive(bytes) && names_a_workbook(path, given) {
+        Some(AS_WORKBOOK)
+    } else {
+        kind_of_bytes(bytes).map(|k| k.what())
     })
 }
 
@@ -250,7 +279,7 @@ pub(crate) fn size_text(bytes: u64) -> String {
 
 /// The names of an archive's files as a message lists them: each in backticks, the first
 /// twelve, then how many more.
-fn listed(names: &[String]) -> String {
+pub(crate) fn listed(names: &[String]) -> String {
     const SHOWN: usize = 12;
     let shown: Vec<String> = names.iter().take(SHOWN).map(|n| format!("`{n}`")).collect();
     let mut text = match shown.as_slice() {

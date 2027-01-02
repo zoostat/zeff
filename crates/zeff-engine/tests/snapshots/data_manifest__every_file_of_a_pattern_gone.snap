@@ -1,0 +1,12 @@
+---
+source: crates/zeff-engine/tests/data_manifest.rs
+expression: outcome.output.stderr
+---
+error[Z0715]: no file matches `data/sales/*.csv`
+ --> scripts/sales.zeff:1:16
+  |
+1 | let d = import("data/sales/*.csv")
+  |                ^^^^^^^^^^^^^^^^^^ a pattern that matches no file
+  |
+  = help: the folder holds 1 file, `data/sales/notes.txt`, and its name does not fit
+  = help: the data manifest lists 2 files that the pattern matched when `scripts/sales.zeff` last ran, such as `data/sales/apr.csv`. `zeff check` says of each what to do about it

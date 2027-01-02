@@ -16,8 +16,11 @@
 //!   files differ. Value labels are put together, and one code labelled in two ways is
 //!   refused (Z0609).
 //! - One call reads at most 1,000 files unless `max_files:` says otherwise (Z0704).
+//! - `file:` of a zip archive takes a pattern in the same way: the files of the archive that
+//!   it names are stacked under the same rules, each known in `file` by the archive's path and
+//!   its own (`data/2025.zip/jan.csv`).
 
-use crate::import::{FileRead, MAX_FILES, import_file};
+use crate::import::{FILE as FILE_OPTION, FORMAT, FileRead, MAX_FILES, import_file};
 use crate::reader::{Reader, import_params, not_taken, readers};
 use zeff_columns::{Column, ColumnType, MetadataKey, Table, Value as Cell};
 use zeff_core::runtime::{Args, CallContext, Fail, fail};
@@ -39,12 +42,91 @@ pub(crate) enum Named {
 
 /// The files of one call, in the order they are read.
 pub(crate) struct Files {
+    /// Each file as the stack names it: its path, and for a file of a zip archive the
+    /// archive's path and the file's own in it, joined by `/` (`data/2025.zip/jan.csv`).
     pub paths: Vec<String>,
-    /// The pattern they were found by, or none for a list.
+    /// The pattern the path of the call is, or none for a list or for one archive.
     pub pattern: Option<String>,
     /// The lock files of an open workbook that the pattern matched and that are not read.
     pub passed: Vec<String>,
+    /// Where `file:` is a pattern: the files of archives that it names.
+    pub inside: Option<Inside>,
 }
+
+/// The files of zip archives that a pattern in `file:` names.
+pub(crate) struct Inside {
+    /// The pattern of `file:`.
+    pub pattern: String,
+    /// The archives in words, as a message says where the pattern was matched: one archive
+    /// in backticks, or the archives of a pattern or of a list.
+    pub within: String,
+    /// What the path of the call named, as the frame's source says it.
+    pub asked: String,
+    /// The archives in the order read, each with its bytes, which are read once.
+    pub archives: Vec<(String, Vec<u8>)>,
+    /// For each file of the stack, its archive by its place among them and its name there.
+    pub of: Vec<(usize, String)>,
+}
+
+impl Files {
+    /// The words that say what found the files, as in "one of the 3 files that ...": none
+    /// for a list, whose files the script names itself.
+    fn found_by(&self) -> Option<String> {
+        match (&self.inside, &self.pattern) {
+            (Some(inside), _) => Some(format!("`{}` matches in {}", inside.pattern, inside.within)),
+            (None, Some(pattern)) => Some(format!("`{pattern}` matches")),
+            (None, None) => None,
+        }
+    }
+
+    /// The words that open the refusal of more files than the limit.
+    fn counted(&self) -> String {
+        let files = files_counted(self.paths.len());
+        match (&self.inside, &self.pattern) {
+            (Some(inside), _) => {
+                format!("`{}` matches {files} in {}", inside.pattern, inside.within)
+            }
+            (None, Some(pattern)) => format!("`{pattern}` matches {files}"),
+            (None, None) => format!("the list of paths names {files}"),
+        }
+    }
+
+    /// What was asked for, as the frame's source says it.
+    fn asked(&self) -> String {
+        match (&self.inside, &self.pattern) {
+            (Some(inside), _) => format!("{}, file: {}", inside.asked, inside.pattern),
+            (None, Some(pattern)) => pattern.clone(),
+            (None, None) => "a list of paths".to_string(),
+        }
+    }
+}
+
+/// Whether a file of an archive is named by the pattern of `file:`. A pattern with no `/` is
+/// matched against the name of the file, in whichever folder of the archive it lies. A
+/// pattern with one is matched against the whole path, folder by folder, and a `*` or a `?`
+/// never stands for a `/`.
+pub(crate) fn member_matches(pattern: &str, name: &str) -> bool {
+    if !pattern.contains('/') {
+        return matches(pattern, name.rsplit('/').next().unwrap_or(name));
+    }
+    let (wanted, parts): (Vec<&str>, Vec<&str>) =
+        (pattern.split('/').collect(), name.split('/').collect());
+    wanted.len() == parts.len()
+        && wanted
+            .iter()
+            .zip(&parts)
+            .all(|(pattern, part)| matches(pattern, part))
+}
+
+/// What the memory budget knows an archive by whose files are read by a pattern: no copy is
+/// kept of the archive itself, so it is always judged as a file to be read.
+const ARCHIVE: &str = "the files of an archive\n";
+
+/// The most that files read together may take of a memory budget, as a part of it: each is
+/// kept as text while its columns are built, which is at most five times its size (rule 1 of
+/// the budget), and the frames of all stand while the stack is built beside them, which is
+/// at most the columns once more, four times.
+pub const PARTS_OF_BUDGET: u64 = 9;
 
 /// Whether `name` is matched by `pattern`, in which `*` stands for any run of characters,
 /// none among them, and `?` for one. Every other character stands for itself, letter for
@@ -116,10 +198,11 @@ fn listed(names: &[&str], most: usize) -> String {
 /// the limit on their count kept.
 pub(crate) fn named(ctx: &mut CallContext<'_>, args: &mut Args) -> Result<Named, Fail> {
     let span = ctx.span_of(0);
+    let script = ctx.script;
     let refuse = |code: &str, message: String, label: &str, help: String| {
         fail(
             Diagnostic::error(code, message)
-                .in_file(ctx.script)
+                .in_file(script)
                 .primary(span, label)
                 .help(help),
         )
@@ -136,7 +219,13 @@ pub(crate) fn named(ctx: &mut CallContext<'_>, args: &mut Args) -> Result<Named,
         }
         _ => None,
     };
-    let files = match args.take(0) {
+    // `file:` as a pattern names several files of each archive.
+    let inside = match args.get(FILE_OPTION) {
+        Some(Value::Str(member)) if is_pattern(member) => Some(member.clone()),
+        _ => None,
+    };
+    let mut one_archive = false;
+    let mut files = match args.take(0) {
         Some(Value::Str(path)) => {
             let name = last_part(&path);
             let folder = &path[..path.len() - name.len()];
@@ -149,21 +238,31 @@ pub(crate) fn named(ctx: &mut CallContext<'_>, args: &mut Args) -> Result<Named,
                 ));
             }
             if !name.contains(['*', '?']) {
-                if most.is_some() {
-                    return Err(fail(
-                        Diagnostic::error(
-                            "Z0401",
-                            "`max_files:` does not apply to an import of one file",
-                        )
-                        .in_file(ctx.script)
-                        .primary(ctx.span_of(MAX_FILES), "a limit on several files")
-                        .help("leave `max_files:` out. It raises the count of files that a pattern or a list of paths may name"),
-                    ));
+                if inside.is_none() {
+                    if most.is_some() {
+                        return Err(fail(
+                            Diagnostic::error(
+                                "Z0401",
+                                "`max_files:` does not apply to an import of one file",
+                            )
+                            .in_file(ctx.script)
+                            .primary(ctx.span_of(MAX_FILES), "a limit on several files")
+                            .help("leave `max_files:` out. It raises the count of files that a pattern or a list of paths may name"),
+                        ));
+                    }
+                    return Ok(Named::One(path));
                 }
-                return Ok(Named::One(path));
-            }
-            // The folder is listed as a script may list it, and its files matched by name.
-            let held = ctx
+                // One archive, whose files `file:` names by a pattern.
+                one_archive = true;
+                Files {
+                    paths: vec![path],
+                    pattern: None,
+                    passed: Vec::new(),
+                    inside: None,
+                }
+            } else {
+                // The folder is listed as a script may list it, and its files matched by name.
+                let held = ctx
                 .files
                 .list(
                     folder.strip_suffix('/').unwrap_or(folder),
@@ -182,78 +281,137 @@ pub(crate) fn named(ctx: &mut CallContext<'_>, args: &mut Args) -> Result<Named,
                     }
                     failed
                 })?;
-            let names: Vec<&str> = held
-                .iter()
-                .filter(|entry| !entry.folder)
-                .map(|entry| entry.path.as_str())
-                .collect();
-            let (mut paths, mut passed) = (Vec::new(), Vec::new());
-            for found in names.iter().filter(|found| matches(name, last_part(found))) {
-                // The file Excel keeps beside a workbook that is open is no workbook.
-                if last_part(found).starts_with("~$") && !name.starts_with("~$") {
-                    passed.push(found.to_string());
-                } else {
-                    paths.push(found.to_string());
-                }
-            }
-            if paths.is_empty() {
-                // What is nearest to the pattern among the files of the folder says why
-                // nothing was found: a lock file, a first dot, or the case of a letter.
-                let lower = name.to_lowercase();
-                let dotted: Vec<&str> = names
+                let names: Vec<&str> = held
                     .iter()
-                    .copied()
-                    .filter(|found| fits(name, last_part(found)))
+                    .filter(|entry| !entry.folder)
+                    .map(|entry| entry.path.as_str())
                     .collect();
-                let but_for_case: Vec<&str> = names
-                    .iter()
-                    .copied()
-                    .filter(|found| matches(&lower, &last_part(found).to_lowercase()))
+                let (paths, passed) = matched(&names, name);
+                // The files that the pattern matched when the script last ran, by the data
+                // manifest, and that are not there now. A pattern reads what is there, so a
+                // file that has gone would otherwise go unsaid.
+                let gone: Vec<zeff_core::runtime::Needed> = ctx
+                    .files
+                    .needed_by(ctx.script)
+                    .into_iter()
+                    .filter(|needed| {
+                        let theirs = last_part(&needed.path);
+                        needed.path[..needed.path.len() - theirs.len()] == *folder
+                            && matches(name, theirs)
+                            && !names.contains(&needed.path.as_str())
+                    })
                     .collect();
-                let so_many = |found: &[&str]| {
-                    if found.len() == 1 {
-                        "1 file matches".to_string()
-                    } else {
-                        format!("{} match", files_counted(found.len()))
-                    }
-                };
-                let help = if let Some(first) = passed.first() {
-                    format!(
-                        "`{first}` fits the pattern and is not read, since a name that begins with `~$` is the file Excel keeps beside a workbook that is open"
-                    )
-                } else if let Some(first) = dotted.first() {
-                    format!(
-                        "{} the pattern but for a first dot, as `{first}` does. A name that begins with a dot is matched only by a pattern that begins with one",
-                        so_many(&dotted)
-                    )
-                } else if let Some(first) = but_for_case.first() {
-                    format!(
-                        "{} the pattern but for the case of letters, as `{first}` does. A pattern matches a name letter for letter",
-                        so_many(&but_for_case)
-                    )
-                } else {
-                    match names.as_slice() {
-                        [] => "the folder holds no file".to_string(),
-                        [one] => {
-                            format!("the folder holds 1 file, `{one}`, and its name does not fit")
+                if paths.is_empty() {
+                    // What is nearest to the pattern among the files of the folder says why
+                    // nothing was found: a lock file, a first dot, or the case of a letter.
+                    let lower = name.to_lowercase();
+                    let dotted: Vec<&str> = names
+                        .iter()
+                        .copied()
+                        .filter(|found| fits(name, last_part(found)))
+                        .collect();
+                    let but_for_case: Vec<&str> = names
+                        .iter()
+                        .copied()
+                        .filter(|found| matches(&lower, &last_part(found).to_lowercase()))
+                        .collect();
+                    let so_many = |found: &[&str]| {
+                        if found.len() == 1 {
+                            "1 file matches".to_string()
+                        } else {
+                            format!("{} match", files_counted(found.len()))
                         }
-                        [first, ..] => format!(
-                            "the folder holds {}, such as `{first}`, and none of them has such a name",
-                            files_counted(names.len())
-                        ),
+                    };
+                    let help = if let Some(first) = passed.first() {
+                        format!(
+                            "`{first}` fits the pattern and is not read, since a name that begins with `~$` is the file Excel keeps beside a workbook that is open"
+                        )
+                    } else if let Some(first) = dotted.first() {
+                        format!(
+                            "{} the pattern but for a first dot, as `{first}` does. A name that begins with a dot is matched only by a pattern that begins with one",
+                            so_many(&dotted)
+                        )
+                    } else if let Some(first) = but_for_case.first() {
+                        format!(
+                            "{} the pattern but for the case of letters, as `{first}` does. A pattern matches a name letter for letter",
+                            so_many(&but_for_case)
+                        )
+                    } else {
+                        match names.as_slice() {
+                            [] => "the folder holds no file".to_string(),
+                            [one] => {
+                                format!(
+                                    "the folder holds 1 file, `{one}`, and its name does not fit"
+                                )
+                            }
+                            [first, ..] => format!(
+                                "the folder holds {}, such as `{first}`, and none of them has such a name",
+                                files_counted(names.len())
+                            ),
+                        }
+                    };
+                    let mut failed = refuse(
+                        "Z0715",
+                        format!("no file matches `{path}`"),
+                        "a pattern that matches no file",
+                        help,
+                    );
+                    if let Some(first) = gone.first() {
+                        failed.help.push(format!(
+                            "the data manifest lists {} that the pattern matched when `{}` last ran, {}. `zeff check` says of each what to do about it",
+                            files_counted(gone.len()),
+                            ctx.script,
+                            if gone.len() == 1 {
+                                format!("`{}`", first.path)
+                            } else {
+                                format!("such as `{}`", first.path)
+                            }
+                        ));
                     }
-                };
-                return Err(refuse(
-                    "Z0715",
-                    format!("no file matches `{path}`"),
-                    "a pattern that matches no file",
-                    help,
-                ));
-            }
-            Files {
-                paths,
-                pattern: Some(path),
-                passed,
+                    return Err(failed);
+                }
+                match gone.as_slice() {
+                    [] => {}
+                    [one] => ctx.message(
+                        Diagnostic::warning(
+                            "W0707",
+                            format!(
+                                "`{}` is missing: the data manifest lists it, {}, and `{path}` matched it when `{}` last ran",
+                                one.path,
+                                crate::packed::size_text(one.size),
+                                ctx.script
+                            ),
+                        )
+                        .in_file(ctx.script)
+                        .primary(span, "a pattern that matches fewer files than before")
+                        .help(one.help.clone())
+                        .help("a pattern reads the files that are there, so the run goes on without this one"),
+                    ),
+                    several => {
+                        let named: Vec<&str> = several.iter().map(|n| n.path.as_str()).collect();
+                        ctx.message(
+                            Diagnostic::warning(
+                                "W0707",
+                                format!(
+                                    "{} that `{path}` matched when `{}` last ran are missing: {}",
+                                    files_counted(several.len()),
+                                    ctx.script,
+                                    listed(&named, 3)
+                                ),
+                            )
+                            .in_file(ctx.script)
+                            .primary(span, "a pattern that matches fewer files than before")
+                            .help("the data manifest lists each with its size and its hash, and `zeff check` names them one by one")
+                            .help("a pattern reads the files that are there, so the run goes on without these"),
+                        );
+                    }
+                }
+                Files {
+                    paths,
+                    pattern: Some(path),
+                    passed,
+                    inside: None,
+                }
             }
         }
         Some(list @ (Value::List(_) | Value::Column(_))) => {
@@ -331,6 +489,7 @@ pub(crate) fn named(ctx: &mut CallContext<'_>, args: &mut Args) -> Result<Named,
                 paths,
                 pattern: None,
                 passed: Vec::new(),
+                inside: None,
             }
         }
         _ => {
@@ -345,16 +504,12 @@ pub(crate) fn named(ctx: &mut CallContext<'_>, args: &mut Args) -> Result<Named,
         }
     };
     let limit = most.unwrap_or(LIMIT);
-    if files.paths.len() > limit {
-        let named = match &files.pattern {
-            Some(pattern) => format!("`{pattern}` matches"),
-            None => "the list of paths names".to_string(),
-        };
-        return Err(refuse(
+    let too_many = |files: &Files| {
+        refuse(
             "Z0704",
             format!(
-                "{named} {}, and this `import` reads at most {}",
-                files_counted(files.paths.len()),
+                "{}, and this `import` reads at most {}",
+                files.counted(),
                 count(limit as u64)
             ),
             "more files than one call reads",
@@ -362,7 +517,111 @@ pub(crate) fn named(ctx: &mut CallContext<'_>, args: &mut Args) -> Result<Named,
                 "`max_files: {}` lets the call read them all. The frames of all the files are in memory together",
                 files.paths.len()
             ),
-        ));
+        )
+    };
+    if files.paths.len() > limit {
+        return Err(too_many(&files));
+    }
+    // A pattern in `file:` names the files of each archive, in the order of their names
+    // there. Each archive is read once, here, and its bytes serve every file of it.
+    if let Some(pattern) = inside {
+        let file_span = ctx.span_of(FILE_OPTION);
+        let given = match args.get(FORMAT) {
+            Some(Value::Str(word)) => Some(word.clone()),
+            _ => None,
+        };
+        let budget = ctx.files.unpack_limit();
+        let mut found = Inside {
+            within: match (&files.pattern, one_archive) {
+                (Some(pattern), _) => format!("the archives that `{pattern}` matches"),
+                (None, true) => format!("`{}`", files.paths[0]),
+                (None, false) => "the archives of the list".to_string(),
+            },
+            asked: match (&files.pattern, one_archive) {
+                (Some(pattern), _) => pattern.clone(),
+                (None, true) => files.paths[0].clone(),
+                (None, false) => "a list of paths".to_string(),
+            },
+            pattern,
+            archives: Vec::with_capacity(files.paths.len()),
+            of: Vec::new(),
+        };
+        let mut shown: Vec<String> = Vec::new();
+        let mut unpacked: u64 = 0;
+        for (at, path) in files.paths.iter().enumerate() {
+            // The archive is judged against the memory budget once, here, and not again
+            // for each of its files.
+            ctx.files.before_parse(path, ARCHIVE, false)?;
+            let bytes = ctx.files.read(path, span, ctx.script)?;
+            let mut members =
+                crate::packed::members_of(path, &bytes, given.as_deref()).map_err(|unpack| {
+                    fail(unpack.diagnostic(path, span, Some(file_span), ctx.script, budget))
+                })?;
+            members.sort_by(|a, b| a.name.cmp(&b.name));
+            let before = shown.len();
+            for member in members
+                .iter()
+                .filter(|member| member_matches(&found.pattern, &member.name))
+            {
+                shown.push(format!("{path}/{}", member.name));
+                found.of.push((at, member.name.clone()));
+                unpacked = unpacked.saturating_add(member.size);
+            }
+            if shown.len() == before {
+                let names: Vec<String> = members.into_iter().map(|m| m.name).collect();
+                return Err(fail(
+                    Diagnostic::error(
+                        "Z0715",
+                        format!("no file in `{path}` matches `{}`", found.pattern),
+                    )
+                    .in_file(ctx.script)
+                    .primary(file_span, "a pattern that matches no file of the archive")
+                    .help(if names.is_empty() {
+                        "the archive holds no file".to_string()
+                    } else {
+                        format!(
+                            "the archive holds {}. A pattern matches a name letter for letter, and a name that begins with a dot only where the pattern begins with one",
+                            crate::packed::listed(&names)
+                        )
+                    }),
+                ));
+            }
+            found.archives.push((path.clone(), bytes));
+        }
+        files.paths = shown;
+        files.inside = Some(found);
+        if files.paths.len() > limit {
+            return Err(too_many(&files));
+        }
+        // The files unpacked together stay under the memory budget, as one file unpacked
+        // does (#415, #421 point 6).
+        if let Some(fifth) = budget {
+            let budget = fifth.saturating_mul(5);
+            let room = budget / PARTS_OF_BUDGET;
+            if unpacked > room {
+                // Two sizes that print alike are given to the byte.
+                let size_text = crate::packed::size_text;
+                let (needed, allowed) = if size_text(unpacked) == size_text(room) {
+                    (format!("{unpacked} bytes"), format!("{room} bytes"))
+                } else {
+                    (size_text(unpacked), size_text(room))
+                };
+                return Err(fail(
+                    Diagnostic::error(
+                        "Z0704",
+                        format!(
+                            "the {} that {} unpack to {needed} together, more than {allowed}, a ninth of this run's memory budget of {}",
+                            files_counted(files.paths.len()),
+                            files.found_by().unwrap_or_default(),
+                            size_text(budget)
+                        ),
+                    )
+                    .in_file(ctx.script)
+                    .primary(file_span, "unpacked past the limit")
+                    .help("files read together may need nine times their size, five while each is read and four more for the stack of their frames. Raise the budget with `--memory` or with `memory =` in `zeff.toml`, or name fewer files"),
+                ));
+            }
+        }
     }
     Ok(Named::Many(files))
 }
@@ -391,6 +650,43 @@ fn format_said(note: &str) -> &str {
     note.split_once(" read as ")
         .and_then(|(_, rest)| rest.split(':').next())
         .unwrap_or("a file")
+}
+
+/// The files among `names` that the pattern `name` matches, and the lock files of an open
+/// workbook among them, which are passed over unless the pattern asks for such a name.
+fn matched(names: &[&str], name: &str) -> (Vec<String>, Vec<String>) {
+    let (mut paths, mut passed) = (Vec::new(), Vec::new());
+    for found in names.iter().filter(|found| matches(name, last_part(found))) {
+        // The file Excel keeps beside a workbook that is open is no workbook.
+        if last_part(found).starts_with("~$") && !name.starts_with("~$") {
+            passed.push(found.to_string());
+        } else {
+            paths.push(found.to_string());
+        }
+    }
+    (paths, passed)
+}
+
+/// The files that the pattern `path` names as its folder stands, in the order they are read,
+/// for a caller that only asks, as the memory budget does before the call. Nothing is
+/// refused here: a pattern that cannot be matched names no file, and the call says why.
+pub fn files_now(files: &dyn zeff_core::runtime::Files, path: &str) -> Vec<String> {
+    let name = last_part(path);
+    let folder = &path[..path.len() - name.len()];
+    let Ok(held) = files.list(
+        folder.strip_suffix('/').unwrap_or(folder),
+        false,
+        zeff_diagnostics::Span::new(0, 0),
+        "",
+    ) else {
+        return Vec::new();
+    };
+    let names: Vec<&str> = held
+        .iter()
+        .filter(|entry| !entry.folder)
+        .map(|entry| entry.path.as_str())
+        .collect();
+    matched(&names, name).0
 }
 
 /// Whether a path is a pattern and not the name of one file: it holds a `*` or a `?`. What
@@ -507,12 +803,24 @@ pub(crate) fn stacked(ctx: &mut CallContext<'_>, files: Files, args: &Args) -> R
         )
     };
     let mut reads: Vec<FileRead> = Vec::with_capacity(files.paths.len());
-    for path in &files.paths {
-        let read = import_file(ctx, path.clone(), args, true).map_err(|mut failed| {
+    let found_by = files.found_by();
+    for (at, path) in files.paths.iter().enumerate() {
+        let read = match &files.inside {
+            // A file of an archive is read as `file:` with its name reads it.
+            Some(inside) => {
+                let (archive, member) = &inside.of[at];
+                let (archive, bytes) = &inside.archives[*archive];
+                let mut of_one = args.clone();
+                of_one.values[FILE_OPTION] = Some(Value::Str(member.clone()));
+                import_file(ctx, archive.clone(), &of_one, true, Some(bytes))
+            }
+            None => import_file(ctx, path.clone(), args, true, None),
+        }
+        .map_err(|mut failed| {
             // A file that the script does not name is said to be one the pattern found.
-            if let Some(pattern) = &files.pattern {
+            if let Some(found_by) = &found_by {
                 failed.help.push(format!(
-                    "`{path}` is one of the {} that `{pattern}` matches",
+                    "`{path}` is one of the {} that {found_by}",
                     files_counted(files.paths.len())
                 ));
             }
@@ -611,6 +919,34 @@ pub(crate) fn stacked(ctx: &mut CallContext<'_>, files: Files, args: &Args) -> R
     let file_column = zeff_core::lift::collect_column(&file_values)
         .unwrap_or_else(|| Column::missing(ColumnType::Str, total));
     drop(file_values);
+    // The frames of the files stand together while the stack is built beside them: their
+    // variables once more, and `file`. The sizes are known now, so a stack that is past the
+    // run's memory budget by itself is refused here and not found out by the machine.
+    if let Some(fifth) = ctx.files.unpack_limit() {
+        let budget = fifth.saturating_mul(5);
+        let mut seen = std::collections::HashSet::new();
+        let frames = reads.iter().fold(0u64, |sum, read| {
+            sum.saturating_add(read.table.bytes_not_in(&mut seen) as u64)
+        });
+        let of_file = Table::new(vec![(FILE.to_string(), file_column.clone())])
+            .map(|table| table.bytes_not_in(&mut std::collections::HashSet::new()) as u64)
+            .unwrap_or(0);
+        let stack = frames.saturating_add(of_file);
+        if frames.saturating_add(stack) > budget {
+            return Err(refuse(
+                "Z0704",
+                format!(
+                    "the frames of the {} take {} of memory together and their stack {} more, with the variable `file`, and the memory budget of this run is {}",
+                    files_counted(paths.len()),
+                    crate::packed::size_text(frames),
+                    crate::packed::size_text(stack),
+                    crate::packed::size_text(budget)
+                ),
+                "not stacked",
+                "the frames of all the files stand in memory while the stack is built beside them. Read fewer columns with `columns:`, name fewer files, or raise the budget with `--memory` or with `memory =` in `zeff.toml`".to_string(),
+            ));
+        }
+    }
     columns.push((FILE.to_string(), file_column));
 
     let mut lacking: Vec<String> = Vec::new();
@@ -870,7 +1206,7 @@ pub(crate) fn stacked(ctx: &mut CallContext<'_>, files: Files, args: &Args) -> R
     // answered, and one hash of what each was.
     let source = format!(
         "{}, {} {}",
-        files.pattern.as_deref().unwrap_or("a list of paths"),
+        files.asked(),
         files_counted(paths.len()),
         zeff_hash::labelled(sources.join("\n").as_bytes())
     );
@@ -1027,6 +1363,44 @@ mod tests {
                 at: 3
             }
         );
+    }
+
+    #[test]
+    fn a_pattern_matches_a_file_of_an_archive_by_name_or_by_its_whole_path() {
+        for (pattern, name, fits) in [
+            // With no `/`, the name alone, in any folder.
+            ("*.csv", "jan.csv", true),
+            ("*.csv", "2025/jan.csv", true),
+            ("*.csv", "a/b/jan.csv", true),
+            ("jan.*", "2025/jan.csv", true),
+            ("*.csv", "2025/jan.txt", false),
+            ("2025*", "2025/jan.csv", false),
+            ("*", "2025/jan.csv", true),
+            // A first dot, in the name and in a folder.
+            ("*.csv", ".jan.csv", false),
+            ("*.csv", "2025/.jan.csv", false),
+            (".*", "2025/.jan.csv", true),
+            // With a `/`, the whole path, folder by folder.
+            ("2025/*.csv", "2025/jan.csv", true),
+            ("2025/*.csv", "jan.csv", false),
+            ("2025/*.csv", "2025/q1/jan.csv", false),
+            ("*/*.csv", "2025/jan.csv", true),
+            ("*/*.csv", "jan.csv", false),
+            ("*/*.csv", "a/b/jan.csv", false),
+            ("20??/jan.csv", "2025/jan.csv", true),
+            ("20??/jan.csv", "20/25/jan.csv", false),
+            ("*/jan.csv", ".old/jan.csv", false),
+            (".*/jan.csv", ".old/jan.csv", true),
+            ("a/*/c.csv", "a/b/c.csv", true),
+            ("a/*/c.csv", "a/c.csv", false),
+            ("2025/*", "2025/q1/jan.csv", false),
+            ("*/*", "a/b/c.csv", false),
+            ("*/*", "a/c.csv", true),
+            ("/*.csv", "jan.csv", false),
+            ("*.csv/", "jan.csv", false),
+        ] {
+            assert_eq!(member_matches(pattern, name), fits, "{pattern} {name}");
+        }
     }
 
     #[test]

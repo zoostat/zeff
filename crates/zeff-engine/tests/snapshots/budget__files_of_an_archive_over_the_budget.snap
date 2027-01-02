@@ -1,0 +1,11 @@
+---
+source: crates/zeff-engine/tests/budget.rs
+expression: out.output.stderr
+---
+error[Z0704]: the 10 files that `m?.csv` matches in `data/m.zip` unpack to 1.1 MB together, more than 500.0 kB, a ninth of this run's memory budget of 4.5 MB
+ --> scripts/main.zeff:1:36
+  |
+1 | let d = import("data/m.zip", file: "m?.csv")
+  |                                    ^^^^^^^^ unpacked past the limit
+  |
+  = help: files read together may need nine times their size, five while each is read and four more for the stack of their frames. Raise the budget with `--memory` or with `memory =` in `zeff.toml`, or name fewer files

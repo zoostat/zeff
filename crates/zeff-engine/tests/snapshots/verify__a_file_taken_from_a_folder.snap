@@ -1,0 +1,11 @@
+---
+source: crates/zeff-engine/tests/verify.rs
+expression: "sentences(&report).join(\"\\n\")"
+---
+scripts/months.zeff: data/sales/feb.csv was read by the author's run alone.
+scripts/months.zeff: The result of `d` (line 1) differs: Frame 3 × 3 (blake3:5fd7dcfc2c86), then Frame 2 × 3 (blake3:92b8ab04d810).
+scripts/months.zeff: What the statement at line 2 printed differs: blake3:49124bf4f7f3, then blake3:b9a1a3183dd3.
+scripts/months.zeff: What the statement at line 3 printed differs: blake3:2e114683b69c, then blake3:7fab1a6f5dcc.
+scripts/months.zeff: The author's run alone said note at line 1: 2 files stacked into 3 rows × 3 variables, the first of them `file`: `data/sales/feb.csv` (CSV, 1 row), `data/sales/jan.csv` (CSV, 2 rows)
+scripts/months.zeff: The new run alone said warning[W0707] at line 1: `data/sales/feb.csv` is missing: the data manifest lists it, 14 B, and `data/sales/*.csv` matched it when `scripts/months.zeff` last ran
+scripts/months.zeff: The new run alone said note at line 1: 1 file stacked into 2 rows × 3 variables, the first of them `file`: `data/sales/jan.csv` (CSV, 2 rows)

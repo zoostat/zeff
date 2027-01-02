@@ -1,0 +1,11 @@
+---
+source: crates/zeff-engine/tests/budget.rs
+expression: out.output.stderr
+---
+error[Z0704]: the frames of the 3 files take 240.3 kB of memory together and their stack 1.0 MB more, with the variable `file`, and the memory budget of this run is 700.0 kB
+ --> scripts/main.zeff:2:16
+  |
+2 | let d = import("data/n/*.csv")
+  |                ^^^^^^^^^^^^^^ not stacked
+  |
+  = help: the frames of all the files stand in memory while the stack is built beside them. Read fewer columns with `columns:`, name fewer files, or raise the budget with `--memory` or with `memory =` in `zeff.toml`

@@ -1,0 +1,10 @@
+---
+source: crates/zeff-engine/tests/verify.rs
+expression: "sentences(&report).join(\"\\n\")"
+---
+scripts/months.zeff: data/sales/mar.csv was read by the new run alone.
+scripts/months.zeff: The result of `d` (line 1) differs: Frame 3 × 3 (blake3:5fd7dcfc2c86), then Frame 4 × 3 (blake3:20ea312ce960).
+scripts/months.zeff: What the statement at line 2 printed differs: blake3:49124bf4f7f3, then blake3:0051fb8f5c82.
+scripts/months.zeff: What the statement at line 3 printed differs: blake3:2e114683b69c, then blake3:60e1d60014c4.
+scripts/months.zeff: The author's run alone said note at line 1: 2 files stacked into 3 rows × 3 variables, the first of them `file`: `data/sales/feb.csv` (CSV, 1 row), `data/sales/jan.csv` (CSV, 2 rows)
+scripts/months.zeff: The new run alone said note at line 1: 3 files stacked into 4 rows × 3 variables, the first of them `file`: `data/sales/feb.csv` (CSV, 1 row), `data/sales/jan.csv` (CSV, 2 rows), `data/sales/mar.csv` (CSV, 1 row)

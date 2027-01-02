@@ -640,6 +640,10 @@ impl<'a> Interpreter<'a> {
         // An import that a copy of an earlier parse may serve is judged when it is made,
         // with its options in hand (`ImportRoom`): what it adds, and whether it waits.
         let mut imports: Vec<(String, u64, bool)> = Vec::new();
+        // The files that one import reads together, by a pattern or a list written out, are
+        // judged here by what they hold between them, whether or not copies are kept: the
+        // reading, and the stack of their frames.
+        let mut together: Vec<(String, Vec<String>)> = Vec::new();
         for path in crate::budget::imported(statement) {
             if let Some(size) = self.files.size(path) {
                 let (bytes, part) = crate::budget::import_part(path, size);
@@ -648,6 +652,39 @@ impl<'a> Interpreter<'a> {
                 ways.push(crate::budget::IMPORT_WAY);
                 let waits = self.import_room.is_some() && self.files.import_may_be_kept(path);
                 imports.push((path.to_string(), bytes, waits));
+            } else if zeff_data::many::is_pattern(path) {
+                together.push((
+                    format!("that `{path}` matches"),
+                    zeff_data::many::files_now(self.files, path),
+                ));
+            }
+        }
+        for list in crate::budget::imported_lists(statement) {
+            together.push((
+                "of the list".to_string(),
+                list.into_iter().map(str::to_string).collect(),
+            ));
+        }
+        for (named, files) in together {
+            let sizes: Vec<u64> = files
+                .iter()
+                .filter_map(|file| self.files.size(file))
+                .collect();
+            if sizes.is_empty() {
+                continue;
+            }
+            let total = sizes
+                .iter()
+                .fold(0u64, |sum, size| sum.saturating_add(*size));
+            let ways_of = [crate::budget::IMPORT_WAY, crate::budget::STACK_WAY];
+            for ((bytes, part), way) in crate::budget::stack_parts(&named, sizes.len(), total)
+                .into_iter()
+                .zip(ways_of)
+            {
+                step = step.saturating_add(bytes);
+                parts.push(part);
+                ways.push(way);
+                imports.push((named.clone(), bytes, false));
             }
         }
         // Rule 2: a loop over a range written out. The range is walked, so the loop holds one

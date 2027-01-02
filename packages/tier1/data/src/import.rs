@@ -15,8 +15,8 @@ use zeff_diagnostics::{Diagnostic, count};
 /// The positions of `import`'s parameters, which `reader::import_params` puts together from
 /// the readers' options (a test below holds the two to one another).
 const PATH: usize = 0;
-const FORMAT: usize = 1;
-const FILE: usize = 2;
+pub(crate) const FORMAT: usize = 1;
+pub(crate) const FILE: usize = 2;
 const DELIM: usize = 3;
 const QUOTE: usize = 4;
 const DECIMAL: usize = 5;
@@ -82,7 +82,7 @@ pub(crate) struct FileRead {
 pub fn import(ctx: &mut CallContext<'_>, mut args: Args) -> Result<Value, Fail> {
     match crate::many::named(ctx, &mut args)? {
         crate::many::Named::One(path) => {
-            let read = import_file(ctx, path, &args, false)?;
+            let read = import_file(ctx, path, &args, false, None)?;
             ctx.message(Diagnostic::plain_note(read.note));
             for message in read.messages {
                 ctx.message(message);
@@ -101,6 +101,7 @@ pub(crate) fn import_file(
     path: String,
     args: &Args,
     many: bool,
+    held: Option<&[u8]>,
 ) -> Result<FileRead, Fail> {
     let mut options = CsvOptions::default();
 
@@ -342,14 +343,25 @@ pub(crate) fn import_file(
     if let Some(frame) = from_copy(ctx, &path, &options_key, path_span, false) {
         return Ok(frame);
     }
-    ctx.files.before_parse(&path, &options_key, false)?;
-    let packed_bytes = ctx.files.read(&path, path_span, ctx.script)?;
+    // An archive read for several of its files has been judged against the memory budget
+    // already, once.
+    if held.is_none() {
+        ctx.files.before_parse(&path, &options_key, false)?;
+    }
+    // An archive whose files are read one after another has been read once, and its bytes
+    // are in hand for each of them.
+    let packed_bytes: std::borrow::Cow<'_, [u8]> = match held {
+        Some(bytes) => std::borrow::Cow::Borrowed(bytes),
+        None => std::borrow::Cow::Owned(ctx.files.read(&path, path_span, ctx.script)?),
+    };
     // Asked again of the bytes that were read: a file whose times have changed and whose
     // bytes have not is known only now, and its copy still spares the parse.
     if let Some(frame) = from_copy(ctx, &path, &options_key, path_span, true) {
         return Ok(frame);
     }
-    ctx.files.before_parse(&path, &options_key, true)?;
+    if held.is_none() {
+        ctx.files.before_parse(&path, &options_key, true)?;
+    }
     // A file packed with gzip, or a zip archive of files, is unpacked first, and its reader
     // chosen by the name of the file inside (#117, #415).
     let member = match args.get(FILE) {

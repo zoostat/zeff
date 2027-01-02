@@ -1,0 +1,7 @@
+---
+source: crates/zeff-engine/tests/verify.rs
+expression: "sentences(&report).join(\"\\n\")"
+---
+scripts/months.zeff: data/sales/jan.csv changed between the runs: 19 B (blake3:531310a85df8), then 19 B (blake3:c924a4d93b2d).
+scripts/months.zeff: The result of `d` (line 1) differs: Frame 3 × 3 (blake3:5fd7dcfc2c86), then Frame 3 × 3 (blake3:8e99bf490179).
+scripts/months.zeff: What the statement at line 3 printed differs: blake3:2e114683b69c, then blake3:74255bcb6a48.

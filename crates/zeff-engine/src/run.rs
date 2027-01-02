@@ -558,6 +558,20 @@ impl Files for ProjectFiles<'_> {
             .map(|budget| budget / crate::budget::IMPORT_FACTOR)
     }
 
+    fn needed_by(&self, script: &str) -> Vec<zeff_core::runtime::Needed> {
+        let (manifest, _) = crate::data_manifest::DataManifest::load(self.fs, &self.project.root);
+        manifest
+            .files
+            .iter()
+            .filter(|file| file.read_by.iter().any(|reader| reader == script))
+            .map(|file| zeff_core::runtime::Needed {
+                path: file.path.clone(),
+                size: file.bytes,
+                help: crate::data_manifest::missing_help(file, false),
+            })
+            .collect()
+    }
+
     fn size(&self, written: &str) -> Option<u64> {
         if let Some(name) = written.strip_prefix("zeff:") {
             return zeff_datasets::file(name).map(|bytes| bytes.len() as u64);

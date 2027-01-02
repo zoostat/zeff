@@ -3,7 +3,7 @@
 
 use std::path::Path;
 use zeff_engine::VERSION;
-use zeff_engine::fs::MemoryFileSystem;
+use zeff_engine::fs::{FileSystem, MemoryFileSystem};
 use zeff_engine::interpreter::MemoryNote;
 use zeff_engine::project::Project;
 use zeff_engine::run::{Outcome, RunOptions, run_script_with};
@@ -362,4 +362,466 @@ fn packed_rows_of_a_sas_file_past_a_fifth_of_the_budget_are_refused() {
     );
     assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
     assert_eq!(out.output.stdout, "400\n");
+}
+
+/// Two thousand rows of eight whole numbers of six digits as a CSV file, the numbers drawn
+/// by a rule that begins at `from`, so that the text does not pack to nothing: 112,016 bytes
+/// of text, and a frame of 128,000 bytes, eight to a number.
+fn eight_columns(from: u64) -> String {
+    let mut text = String::from("a,b,c,d,e,f,g,h\n");
+    let mut state = from
+        .wrapping_mul(2_862_933_555_777_941_757)
+        .wrapping_add(3_037_000_493);
+    for _ in 0..2_000 {
+        let row: Vec<String> = (0..8)
+            .map(|_| {
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1_442_695_040_888_963_407);
+                (100_000 + (state >> 33) % 900_000).to_string()
+            })
+            .collect();
+        text.push_str(&row.join(","));
+        text.push('\n');
+    }
+    text
+}
+
+fn with_memory(memory: u64) -> RunOptions {
+    RunOptions {
+        memory: Some(memory),
+        ..RunOptions::default()
+    }
+}
+
+/// The files that one `import` reads together, by a pattern or by a list written out, are
+/// judged before the call by what they hold between them (open decision #421, point 6): five
+/// times their size while each is read, as one file is, and four times more for the stack of
+/// their frames. Each file here is well within the budget by itself.
+#[test]
+fn the_files_of_one_import_are_judged_by_what_they_hold_together() {
+    use zeff_engine::budget::size_text;
+    let texts = [eight_columns(1), eight_columns(2), eight_columns(3)];
+    let total: u64 = texts.iter().map(|text| text.len() as u64).sum();
+    assert_eq!(total, 3 * 112_016);
+    let a_project = |copies: bool| {
+        let (fs, project) = project(None);
+        for (name, text) in ["a", "b", "c"].iter().zip(&texts) {
+            fs.add_file(format!("/p/data/m/{name}.csv"), text);
+        }
+        // The file Excel keeps beside an open workbook is not read, and is not counted.
+        fs.add_file("/p/data/m/~$open.csv", eight_columns(9));
+        if copies {
+            fs.keep_copies();
+        }
+        (fs, project)
+    };
+    let by_pattern = "print(\"start\")\nlet d = import(\"data/m/*.csv\")\nprint(d.n_rows())\n";
+    let by_list = "print(\"start\")\nlet d = import([\"data/m/a.csv\", \"data/m/b.csv\", \"data/m/c.csv\"])\nprint(d.n_rows())\n";
+    for (script, named) in [
+        (by_pattern, "that `data/m/*.csv` matches"),
+        (by_list, "of the list"),
+    ] {
+        let (fs, project) = a_project(false);
+        let exact = run_script_with(
+            &fs,
+            &project,
+            "scripts/main.zeff",
+            script,
+            &with_memory(9 * total),
+        );
+        assert_eq!(exact.exit_code, 0, "{}", exact.output.stderr);
+        assert_eq!(exact.output.stdout, "start\n6000\n");
+        let short = run_script_with(
+            &fs,
+            &project,
+            "scripts/main.zeff",
+            script,
+            &with_memory(9 * total - 1),
+        );
+        assert_eq!(short.exit_code, 1);
+        // The statement before it ran, and no file was read.
+        assert_eq!(short.output.stdout, "start\n");
+        let said = &short.output.stderr;
+        assert!(!said.contains("stacked"), "{said}");
+        assert!(
+            said.starts_with(&format!(
+                "error[Z0704]: this statement may need {} bytes of memory, more than the budget of {} bytes\n",
+                9 * total,
+                9 * total - 1
+            )),
+            "{said}"
+        );
+        assert!(
+            said.contains(&format!(
+                "the estimate is an upper bound, of 0 B the run keeps and {} to read the 3 files {named}, {} together and {} for the stack of their frames\n",
+                size_text(5 * total),
+                size_text(total),
+                size_text(4 * total)
+            )),
+            "{said}"
+        );
+        assert!(
+            said.contains("= help: read fewer columns with `columns:`, or name fewer files, or raise the budget with `--memory` or `memory` in zeff.toml"),
+            "{said}"
+        );
+        // One file of the three is within the same budget by itself.
+        let one = run_script_with(
+            &fs,
+            &project,
+            "scripts/main.zeff",
+            "let d = import(\"data/m/a.csv\")\nprint(d.n_rows())\n",
+            &with_memory(9 * total - 1),
+        );
+        assert_eq!(one.exit_code, 0, "{}", one.output.stderr);
+    }
+    let (fs, project) = a_project(false);
+    let short = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        by_pattern,
+        &with_memory(9 * total - 1),
+    );
+    insta::assert_snapshot!("files_together_over_the_budget", short.output.stderr);
+
+    // The files are judged alike where the run keeps copies of what it imports, whether a
+    // copy is there yet or not: what a run is refused does not turn on an earlier run.
+    let (fs, project) = a_project(true);
+    let first = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        by_pattern,
+        &RunOptions::default(),
+    );
+    assert_eq!(first.exit_code, 0, "{}", first.output.stderr);
+    let again = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        by_pattern,
+        &with_memory(9 * total - 1),
+    );
+    assert_eq!(again.exit_code, 1);
+    assert_eq!(again.output.stderr, short.output.stderr);
+    let again = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        by_pattern,
+        &with_memory(9 * total),
+    );
+    assert_eq!(again.exit_code, 0, "{}", again.output.stderr);
+    assert_eq!(again.output.stdout, "start\n6000\n");
+
+    // A pattern that the statement does not write out is not judged before the call, as a
+    // file so named is not.
+    let (fs, project) = a_project(false);
+    let computed = "let p = \"data/m/*.csv\"\nlet d = import(p)\nprint(d.n_rows())\n";
+    let out = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        computed,
+        &with_memory(9 * total - 1),
+    );
+    assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+    assert_eq!(out.output.stdout, "6000\n");
+    // One file that a pattern matches is said as one.
+    let one = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        "let d = import(\"data/m/a*.csv\")\n",
+        &with_memory(9 * 112_016 - 1),
+    );
+    assert!(
+        one.output.stderr.contains(
+            "560.1 kB to read the 1 file that `data/m/a*.csv` matches, 112.0 kB together and 448.1 kB for the stack of their frames\n"
+        ),
+        "{}",
+        one.output.stderr
+    );
+    // Two imports in one statement: the second is counted where the first names no file.
+    let two = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        "print(\"start\")\nlet d = import(\"data/m/*.tsv\").append(import([\"data/m/a.csv\", \"data/m/b.csv\", \"data/m/c.csv\"]))\n",
+        &with_memory(9 * total - 1),
+    );
+    assert_eq!(two.output.stdout, "start\n");
+    assert!(
+        two.output
+            .stderr
+            .starts_with("error[Z0704]: this statement may need "),
+        "{}",
+        two.output.stderr
+    );
+    // A pattern that matches no file is the call's to refuse, and not the budget's.
+    let none = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        "let d = import(\"data/m/*.tsv\")\n",
+        &with_memory(1_000),
+    );
+    assert!(
+        none.output.stderr.starts_with("error[Z0715]"),
+        "{}",
+        none.output.stderr
+    );
+}
+
+/// Rule 1 counts what a file's columns take by the text of the file, and the variable `file`
+/// is of no file. Files of one short column make a stack that is mostly that variable. Once
+/// the files are read the sizes are known, and a stack that is past the budget by itself is
+/// refused then.
+#[test]
+fn a_stack_that_cannot_fit_is_refused_when_its_size_is_known() {
+    let text = one_digit_column();
+    let a_project = || {
+        let (fs, project) = project(None);
+        for name in ["a", "b", "c"] {
+            fs.add_file(format!("/p/data/n/{name}.csv"), &text);
+        }
+        (fs, project)
+    };
+    let script = "print(\"start\")\nlet d = import(\"data/n/*.csv\")\nprint(d.n_rows())\n";
+    // The estimate before the call is nine times 60,006 bytes, which 700 kB holds.
+    let (fs, project) = a_project();
+    let out = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        script,
+        &with_memory(700_000),
+    );
+    assert_eq!(out.exit_code, 1);
+    assert_eq!(out.output.stdout, "start\n");
+    insta::assert_snapshot!("a_stack_over_the_budget", out.output.stderr);
+    // What the run keeps of the stack says how much was needed: the frames of the files,
+    // 240,000 bytes of numbers and a little beside, and the stack beside them.
+    let (fs, project) = a_project();
+    let free = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        script,
+        &RunOptions::default(),
+    );
+    assert_eq!(free.exit_code, 0, "{}", free.output.stderr);
+    let stack = free
+        .output
+        .memory
+        .iter()
+        .find_map(|note| match note {
+            MemoryNote::Bound {
+                name, own, kept, ..
+            } if name == "d" => Some((own + kept) as u64),
+            _ => None,
+        })
+        .expect("the frame is bound");
+    for (budget, runs) in [(250_000 + stack, true), (230_000 + stack, false)] {
+        let (fs, project) = a_project();
+        let out = run_script_with(
+            &fs,
+            &project,
+            "scripts/main.zeff",
+            script,
+            &with_memory(budget),
+        );
+        assert_eq!(out.exit_code == 0, runs, "{budget}: {}", out.output.stderr);
+        if runs {
+            assert_eq!(out.output.stdout, "start\n30000\n");
+        } else {
+            assert!(
+                out.output.stderr.starts_with("error[Z0704]: the frames of the 3 files take 240.3 kB of memory together and their stack 1.0 MB more, with the variable `file`, and the memory budget of this run is 1.2 MB\n"),
+                "{}",
+                out.output.stderr
+            );
+        }
+    }
+}
+
+/// The files of a zip archive that `file:` names by a pattern are held to the budget by
+/// what they unpack to together (open decisions #415 and #421, points 6 and 7), and the
+/// archive itself is judged once, however many of its files are read.
+#[test]
+fn the_files_of_an_archive_are_judged_together_and_the_archive_once() {
+    let texts: Vec<String> = (0..10).map(eight_columns).collect();
+    let files: Vec<(String, &[u8])> = texts
+        .iter()
+        .enumerate()
+        .map(|(at, text)| (format!("m{at}.csv"), text.as_bytes()))
+        .collect();
+    let borrowed: Vec<(&str, &[u8])> = files
+        .iter()
+        .map(|(name, bytes)| (name.as_str(), *bytes))
+        .collect();
+    let archive = zeff_columns::packed::zip_of(&borrowed).unwrap();
+    let unpacked: u64 = texts.iter().map(|text| text.len() as u64).sum();
+    let packed = archive.len() as u64;
+    // The archive is judged once, five times its size. Judged once for each of its ten
+    // files it would be past the budget that holds the files unpacked.
+    assert!(
+        5 * packed <= 9 * unpacked && 10 * 5 * packed > 9 * unpacked,
+        "{packed} {unpacked}"
+    );
+    let a_project = || {
+        let (fs, project) = project(None);
+        fs.add_file("/p/data/m.zip", &archive);
+        fs.keep_copies();
+        (fs, project)
+    };
+    let script = "let d = import(\"data/m.zip\", file: \"m?.csv\")\nprint(d.n_rows())\n";
+    // Within the budget: with no copy yet, and again with the copies of the first run.
+    let (fs, project) = a_project();
+    for _ in 0..2 {
+        let out = run_script_with(
+            &fs,
+            &project,
+            "scripts/main.zeff",
+            script,
+            &with_memory(9 * unpacked),
+        );
+        assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+        assert_eq!(out.output.stdout, "20000\n");
+    }
+    assert!(
+        !fs.list(Path::new("/p/.zeff/cache/imports"))
+            .unwrap_or_default()
+            .is_empty()
+    );
+    // One byte less, and the files unpack to more than a ninth of it.
+    let (fs, project) = a_project();
+    let out = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        script,
+        &with_memory(9 * unpacked - 1),
+    );
+    assert_eq!(out.exit_code, 1);
+    assert_eq!(out.output.stdout, "");
+    assert!(
+        out.output.stderr.starts_with(&format!(
+            "error[Z0704]: the 10 files that `m?.csv` matches in `data/m.zip` unpack to {unpacked} bytes together, more than {} bytes, a ninth of this run's memory budget of 10.1 MB\n",
+            unpacked - 1
+        )),
+        "{}",
+        out.output.stderr
+    );
+    let out = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        script,
+        &with_memory(4_500_000),
+    );
+    assert_eq!(out.exit_code, 1);
+    insta::assert_snapshot!("files_of_an_archive_over_the_budget", out.output.stderr);
+
+    // A run that read one file of the archive left a copy of it, so the archive may be
+    // served by a copy, and its import waits. The pattern's files have no copies yet. The
+    // archive is still judged once, and not once for each file read out of it.
+    let (fs, project) = a_project();
+    let alone = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        "let d = import(\"data/m.zip\", file: \"m0.csv\")\nprint(d.n_rows())\n",
+        &RunOptions::default(),
+    );
+    assert_eq!(alone.output.stdout, "2000\n", "{}", alone.output.stderr);
+    let out = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        script,
+        &with_memory(9 * unpacked),
+    );
+    assert_eq!(out.exit_code, 0, "{}", out.output.stderr);
+    assert_eq!(out.output.stdout, "20000\n");
+
+    // The archive is judged with what the run already keeps, as any file is, and alike
+    // whether or not the run keeps copies. Each statement here reads the archive again and
+    // keeps its stack. With copies, every statement after the first waits for a copy that
+    // may serve, and the archive is still judged before it is read.
+    let lines: Vec<String> = (0..12)
+        .map(|at| format!("let d{at} = import(\"data/m.zip\", file: \"m?.csv\")\nprint({at})\n"))
+        .collect();
+    // A frame is freed after its last use, so each is used once more at the end.
+    let uses: Vec<String> = (0..12).map(|at| format!("d{at}.n_rows()")).collect();
+    let many = format!("{}print({})\n", lines.concat(), uses.join(" + "));
+    let stopped = |copies: bool| {
+        let (fs, project) = self::project(None);
+        fs.add_file("/p/data/m.zip", &archive);
+        if copies {
+            fs.keep_copies();
+        }
+        let out = run_script_with(
+            &fs,
+            &project,
+            "scripts/main.zeff",
+            &many,
+            &with_memory(9 * unpacked),
+        );
+        assert_eq!(out.exit_code, 1, "{}", out.output.stdout);
+        assert!(
+            out.output
+                .stderr
+                .contains("error[Z0704]: this statement may need "),
+            "{}",
+            out.output.stderr
+        );
+        out.output.stdout
+    };
+    let without = stopped(false);
+    assert!(without.starts_with("0\n1\n"), "{without}");
+    assert_eq!(stopped(true), without);
+}
+
+/// A packed file among the files of a pattern is stopped as it unpacks, as it is alone, and
+/// the message says which of the pattern's files it is.
+#[test]
+fn a_packed_file_of_a_pattern_is_stopped_as_it_unpacks() {
+    let zeros = std::fs::read(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/reference/packed/zeros.csv.gz"),
+    )
+    .unwrap();
+    let (fs, project) = project(None);
+    fs.add_file("/p/data/g/zeros.csv.gz", &zeros);
+    fs.add_file("/p/data/g/a.csv", "x\n1\n2\n");
+    let out = run_script_with(
+        &fs,
+        &project,
+        "scripts/main.zeff",
+        "let d = import(\"data/g/*\")\nprint(d.n_rows())\n",
+        &with_memory(5_000_000),
+    );
+    assert_eq!(out.exit_code, 1);
+    assert!(
+        out.output.stderr.starts_with(
+            "error[Z0704]: `data/g/zeros.csv.gz` unpacks to more than 1.0 MB, a fifth of this run's memory budget of 5.0 MB\n"
+        ),
+        "{}",
+        out.output.stderr
+    );
+    assert!(
+        out.output.stderr.contains(
+            "= help: `data/g/zeros.csv.gz` is one of the 2 files that `data/g/*` matches\n"
+        ),
+        "{}",
+        out.output.stderr
+    );
+}
+
+#[test]
+fn the_parts_of_the_budget_for_files_read_together_agree() {
+    assert_eq!(
+        zeff_data::many::PARTS_OF_BUDGET,
+        zeff_engine::budget::IMPORT_FACTOR + zeff_engine::budget::STACK_FACTOR
+    );
 }

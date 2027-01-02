@@ -21,7 +21,7 @@ Read a data file into a frame
 - `import("data/api.json", records: "data.items")`: the records of a JSON file, where they lie inside an object.
 - `import("data/census.txt", widths: [5, 2, -3, 8], names: ["id", "age", "income"])`: fixed-width text, each field cut at the same characters of every line.
 - `import("data/tables.zip", file: "wages.csv")`: one file of a zip archive, and `import("data/wages.csv.gz")` a file packed with gzip, each read as the file inside.
-- `import("data/sales/*.csv")`: every file of a folder whose name fits the pattern, stacked under a first variable `file` that holds each row's file.
+- `import("data/sales/*.csv")`: every file of a folder whose name fits the pattern, stacked under a first variable `file` that holds each row's file. `import("data/2025.zip", file: "*.csv")` does the same for the files of a zip archive.
 - `import(["data/2025.xlsx", "data/2026.csv"])`: the files of a list, of any formats, stacked in the order of the list.
 
 ## Description
@@ -59,6 +59,27 @@ otherwise. Value labels are put together, and a code that two files label in two
 (Z0609). A panel that every file declares alike is the panel of the stack. The note lists each file with its format and its rows, and what a reader says of its
 own file follows under the file's name. One call reads at most 1,000 files unless `max_files:`
 raises the limit.
+
+The files of a zip archive are named by a pattern in `file:`, as in
+`import("data/2025.zip", file: "*.csv")`. A pattern with no `/` is matched against the name of
+each file, in whichever folder of the archive it lies, and a pattern with one against the whole
+path in the archive, folder by folder. The files are read in the order of their paths and
+stacked as the files of a folder are. The variable `file` holds the path of the archive and then
+that of the file, `data/2025.zip/jan.csv`. Where `path` names several archives, each gives its
+files, and an archive in which no file fits is refused (Z0715).
+
+Files read together are counted against the memory budget together (Z0704). The files of a
+pattern, or of a list written out in the script, are counted before the call. They count at nine
+times their size between them: five while each is read, as one file is, and four more for the
+stack of their frames. The
+files of an archive may unpack to a ninth of the budget between them. Once the files are read
+their sizes are known, and a stack that does not fit in the budget beside the frames it is made
+of is refused then.
+
+A pattern reads the files that are there when the script runs. The run record keeps each file
+read with its hash, so `zeff runs diff` and `zeff verify` say which file came to the folder or
+went from it between two runs. A file that the pattern matched when the script last ran and
+that is gone is named by a warning (W0707), and the run goes on with the files that are there.
 
 The type of each column is guessed from its first 1,000 rows: Bool, Int, Float, Date (ISO 8601),
 DateTime or Str. A column with no value in those rows is guessed from its first 1,000 values,
@@ -324,8 +345,8 @@ differently (Z0605). Of the options, a JSON file takes `format:`, `records:`, `e
 A packed file is read as the file inside it. A file packed with gzip, `.gz`, is unpacked and
 read by the reader its name without `.gz` chooses, so that `wages.csv.gz` is read as CSV. A gzip
 file of several parts one after another, as `cat` joins them, is read whole. A zip archive,
-`.zip`, of one file is read as that file, and of several files as the one `file:` names. Without
-it the message lists them. The folders of an archive, and the folder `__MACOSX` that the Mac adds
+`.zip`, of one file is read as that file, and of several files as the one `file:` names, or as
+those a pattern in `file:` names, stacked. Without it the message lists them. The folders of an archive, and the folder `__MACOSX` that the Mac adds
 beside its files, are passed over. Both are known by their first bytes, whatever their names, and
 every option applies to the file inside. Unpacking stops at a fifth of the memory budget, since a
 file read as text may need five times its size while its columns are built (Z0704), or at
@@ -363,7 +384,11 @@ but the time of the next import.
   file in a folder of the archive may be named by its path, `file: "data/wages.csv"`, or by its
   name alone where no other file has it. Needed where the archive holds several files, and
   refused for a file that is not a zip archive (Z0401). A name the archive does not have is
-  refused with the files it holds (Z0401).
+  refused with the files it holds (Z0401). A pattern, with `*` or `?`, names several files of the
+  archive, which are stacked under a first variable `file` as the files of a folder are:
+  `file: "*.csv"`. A pattern with no `/` is matched against the name of each file, in whichever
+  folder it lies, and one with a `/` against the whole path. A pattern that fits no file of the
+  archive is refused with the files it holds (Z0715).
 - delim: The delimiter, one character. When omitted, `,` is used, or `;` or a tab when the first
   line has one of them and no comma.
 - quote: The quote character, one character, `"` by default. A quoted value may hold the
@@ -439,7 +464,7 @@ but the time of the next import.
 - thousands: The character between groups of three digits, which a number may carry: `"."` in a
   German file, `","` in an English one with quoted values such as `"1,234"`, `" "` in a French one.
   Digits grouped any other way are text. It cannot be the decimal mark.
-- max_files: The most files the call may read where `path` names several. One call reads at most
+- max_files: The most files the call may read where `path`, or a pattern in `file:`, names several. One call reads at most
   1,000 files, and a pattern or a list that names more is refused with the count (Z0704).
   `max_files: 5000` raises the limit. It is refused for an import of one file (Z0401).
 
@@ -832,3 +857,13 @@ note: 2 files stacked into 40 rows × 4 variables, the first of them `file`: `ze
 > import("zeff:sleep.??v", max_files: 2).n_rows()
 40
 note: 2 files stacked into 40 rows × 4 variables, the first of them `file`: `zeff:sleep.csv` (CSV, 20 rows), `zeff:sleep.sav` (SPSS, 20 rows) (line 28)
+
+// The files of a zip archive whose names fit a pattern in `file:`. The variable `file` holds the archive and then the file. `records:` is for the JSON file, and the CSV file passes it over.
+> import("zeff:sleep.zip", file: "sleep.*", records: "rows").tail(3)
+frame: 3 rows × 4 variables
+
+      file                        extra   group   id
+  1   zeff:sleep.zip/sleep.json     1.6       2    8
+  2   zeff:sleep.zip/sleep.json     4.6       2    9
+  3   zeff:sleep.zip/sleep.json     3.4       2   10
+note: 2 files stacked into 40 rows × 4 variables, the first of them `file`: `zeff:sleep.zip/sleep.csv` (CSV, 20 rows), `zeff:sleep.zip/sleep.json` (JSON, 20 rows) (line 29)

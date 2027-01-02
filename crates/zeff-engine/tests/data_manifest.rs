@@ -387,3 +387,194 @@ fn a_file_of_a_data_root_that_changed_is_marked_in_the_record() {
     assert!(third.output.roots_changed.is_empty());
     assert!(record.read.iter().all(|file| !file.changed));
 }
+
+/// A pattern reads the files that are there (open decision #421, point 8). The record keeps
+/// each file it read by its hash, and so does the manifest. A file that the pattern matched
+/// when the script last ran and that has gone is named by `zeff check`, as any file the
+/// manifest lists is, and by the run itself, which would otherwise read fewer rows and say
+/// nothing.
+#[test]
+fn a_file_of_a_pattern_that_has_gone_is_said_by_the_run() {
+    const SALES: &str = "scripts/sales.zeff";
+    const TEXT: &str = "let d = import(\"data/sales/*.csv\")\nprint(d.n_rows())\n";
+    let (fs, project) = a_project();
+    fs.add_file("/p/scripts/sales.zeff", TEXT);
+    let months = [
+        ("jan", "id,sales\n1,10\n2,20\n"),
+        ("feb", "id,sales\n3,30\n"),
+        ("mar", "id,sales\n4,40\n5,50\n"),
+    ];
+    let put = |name: &str| {
+        let text = months.iter().find(|(month, _)| *month == name).unwrap().1;
+        fs.add_file(format!("/p/data/sales/{name}.csv"), text);
+    };
+    let take = |name: &str| {
+        fs.remove_file(Path::new(&format!("/p/data/sales/{name}.csv")))
+            .expect("the file goes");
+    };
+    for (name, _) in months {
+        put(name);
+    }
+    // A file of the folder that the pattern does not match is none of its files.
+    fs.add_file("/p/data/sales/notes.txt", "not data\n");
+
+    // The first run: nothing is missing, the record has each file with its hash, in the
+    // order read, and the manifest lists them.
+    let (outcome, record) = run(&fs, &project, SALES, TEXT);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout, "5\n");
+    assert!(
+        !outcome.output.stderr.contains("W0707"),
+        "{}",
+        outcome.output.stderr
+    );
+    let read: Vec<(&str, u64)> = record
+        .read
+        .iter()
+        .map(|file| (file.path.as_str(), file.bytes))
+        .collect();
+    assert_eq!(
+        read,
+        [
+            ("data/sales/feb.csv", 14),
+            ("data/sales/jan.csv", 19),
+            ("data/sales/mar.csv", 19)
+        ]
+    );
+    let mut hashes: Vec<&str> = record.read.iter().map(|file| file.hash.as_str()).collect();
+    assert!(
+        hashes
+            .iter()
+            .all(|hash| hash.starts_with("blake3:") && hash.len() == 71)
+    );
+    hashes.dedup();
+    assert_eq!(hashes.len(), 3);
+    let listed = |fs: &MemoryFileSystem| -> Vec<String> {
+        DataManifest::read(&manifest(fs))
+            .expect("a manifest")
+            .files
+            .iter()
+            .filter(|file| file.read_by.iter().any(|reader| reader == SALES))
+            .map(|file| file.path.clone())
+            .collect()
+    };
+    assert_eq!(
+        listed(&fs),
+        [
+            "data/sales/feb.csv",
+            "data/sales/jan.csv",
+            "data/sales/mar.csv"
+        ]
+    );
+
+    // One file gone. `zeff check` names it, and so does the run, which goes on.
+    take("mar");
+    assert!(
+        said(&fs, &project).contains(
+            "W0707: `data/sales/mar.csv` is missing: the data manifest lists it, 19 B, read by `scripts/sales.zeff`\n"
+        ),
+        "{}",
+        said(&fs, &project)
+    );
+    let (outcome, _) = run(&fs, &project, SALES, TEXT);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout, "3\n");
+    insta::assert_snapshot!("a_file_of_a_pattern_gone", outcome.output.stderr);
+    // The run ended well, so the manifest follows it, and the next run has nothing to say.
+    assert_eq!(listed(&fs), ["data/sales/feb.csv", "data/sales/jan.csv"]);
+    let (outcome, _) = run(&fs, &project, SALES, TEXT);
+    assert!(
+        !outcome.output.stderr.contains("W0707"),
+        "{}",
+        outcome.output.stderr
+    );
+
+    // Two files gone are said together. A file that came to the folder is read without a
+    // word, as it is the pattern's to find.
+    put("mar");
+    fs.add_file("/p/data/sales/apr.csv", "id,sales\n6,60\n");
+    let (outcome, _) = run(&fs, &project, SALES, TEXT);
+    assert_eq!(outcome.output.stdout, "6\n");
+    assert!(
+        !outcome.output.stderr.contains("W0707"),
+        "{}",
+        outcome.output.stderr
+    );
+    take("jan");
+    take("mar");
+    let (outcome, _) = run(&fs, &project, SALES, TEXT);
+    assert_eq!(outcome.exit_code, 0, "{}", outcome.output.stderr);
+    assert_eq!(outcome.output.stdout, "2\n");
+    insta::assert_snapshot!("two_files_of_a_pattern_gone", outcome.output.stderr);
+
+    // Every file gone: the pattern matches nothing, which stops the run, and the help says
+    // what the manifest knows. A run that failed takes nothing from the manifest.
+    take("apr");
+    take("feb");
+    let (outcome, _) = run(&fs, &project, SALES, TEXT);
+    assert_eq!(outcome.exit_code, 1);
+    insta::assert_snapshot!("every_file_of_a_pattern_gone", outcome.output.stderr);
+    assert_eq!(listed(&fs), ["data/sales/apr.csv", "data/sales/feb.csv"]);
+
+    // A file that another pattern of the same folder read is not this pattern's to miss,
+    // and a script that has not run before has nothing to miss.
+    put("jan");
+    put("feb");
+    let other = "let d = import(\"data/sales/j*.csv\")\nprint(d.n_rows())\n";
+    fs.add_file("/p/scripts/other.zeff", other);
+    let (outcome, _) = run(&fs, &project, "scripts/other.zeff", other);
+    assert_eq!(outcome.output.stdout, "2\n");
+    assert!(
+        !outcome.output.stderr.contains("W0707"),
+        "{}",
+        outcome.output.stderr
+    );
+    let (outcome, _) = run(
+        &fs,
+        &project,
+        SALES,
+        "let d = import(\"data/sales/j*.csv\")\nprint(d.n_rows())\n",
+    );
+    assert_eq!(outcome.output.stdout, "2\n");
+    assert!(
+        !outcome.output.stderr.contains("W0707"),
+        "{}",
+        outcome.output.stderr
+    );
+
+    // A file of another folder that this script read, and reads no longer, is not the
+    // pattern's to miss, though its name fits.
+    fs.add_file("/p/data/other/extra.csv", "id,sales\n9,90\n");
+    let both = "let a = import(\"data/other/extra.csv\")\nlet d = import(\"data/sales/*.csv\")\nprint(d.n_rows())\n";
+    let (outcome, _) = run(&fs, &project, SALES, both);
+    assert_eq!(outcome.output.stdout, "3\n", "{}", outcome.output.stderr);
+    fs.remove_file(Path::new("/p/data/other/extra.csv"))
+        .expect("the file goes");
+    let (outcome, _) = run(&fs, &project, SALES, TEXT);
+    assert_eq!(outcome.output.stdout, "3\n");
+    assert!(
+        !outcome.output.stderr.contains("W0707"),
+        "{}",
+        outcome.output.stderr
+    );
+
+    // A file of the folder that another script read alone is that script's to miss, and
+    // `zeff check` names it. This script never read it.
+    fs.add_file("/p/data/sales/once.csv", "id,sales\n8,80\n");
+    let once = "let d = import(\"data/sales/once.csv\")\nprint(d.n_rows())\n";
+    let (outcome, _) = run(&fs, &project, "scripts/other.zeff", once);
+    assert_eq!(outcome.output.stdout, "1\n", "{}", outcome.output.stderr);
+    take("once");
+    let (outcome, _) = run(&fs, &project, SALES, TEXT);
+    assert_eq!(outcome.output.stdout, "3\n");
+    assert!(
+        !outcome.output.stderr.contains("W0707"),
+        "{}",
+        outcome.output.stderr
+    );
+    assert!(
+        said(&fs, &project).contains("W0707: `data/sales/once.csv` is missing"),
+        "{}",
+        said(&fs, &project)
+    );
+}

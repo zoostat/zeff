@@ -1,0 +1,205 @@
+---
+source: packages/tier1/data/tests/import_many_packed.rs
+expression: out
+---
+let d = import("data/year.zip", file: "*.csv")
+print(d)
+---
+d: 6 rows × 5 variables
+
+      file                    id   sales   region   bonus
+  1   data/year.zip/feb.csv    3    30.5   north       NA
+  2   data/year.zip/feb.csv    4      40   east        NA
+  3   data/year.zip/jan.csv    1      10   north       NA
+  4   data/year.zip/jan.csv    2      20   south       NA
+  5   data/year.zip/mar.csv    5      50   NA           1
+  6   data/year.zip/mar.csv    6      60   NA           0
+note: 3 files stacked into 6 rows × 5 variables, the first of them `file`: `data/year.zip/feb.csv` (CSV, 2 rows), `data/year.zip/jan.csv` (CSV, 2 rows), `data/year.zip/mar.csv` (text delimited by `;`, 2 rows) (line 1)
+note: a variable that a file lacks is NA in the rows of that file: `region` is not in `data/year.zip/mar.csv`, `bonus` is in `data/year.zip/mar.csv` alone (line 1)
+note: `data/year.zip/mar.csv`, delimiter `;` detected from the first line (line 1)
+
+import("data/year.zip", file: "*.xlsx")
+---
+error[Z0715]: no file in `data/year.zip` matches `*.xlsx`
+ --> scripts/main.zeff:1:31
+  |
+1 | import("data/year.zip", file: "*.xlsx")
+  |                               ^^^^^^^^ a pattern that matches no file of the archive
+  |
+  = help: the archive holds `feb.csv`, `jan.csv` and `mar.csv`. A pattern matches a name letter for letter, and a name that begins with a dot only where the pattern begins with one
+
+import("data/texts.zip", file: "d*.csv")
+---
+error[Z0715]: no file in `data/texts.zip` matches `d*.csv`
+ --> scripts/main.zeff:1:32
+  |
+1 | import("data/texts.zip", file: "d*.csv")
+  |                                ^^^^^^^^ a pattern that matches no file of the archive
+  |
+  = help: the archive holds `Data.csv` and `notes.txt`. A pattern matches a name letter for letter, and a name that begins with a dot only where the pattern begins with one
+
+import("data/none.zip", file: "*")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `data/none.zip` is not one
+ --> scripts/main.zeff:1:31
+  |
+1 | import("data/none.zip", file: "*")
+  |                               ^^^ not a zip archive of files
+  |
+  = help: leave `file:` out
+
+import("data/jan.csv", file: "*.csv")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `data/jan.csv` is not one
+ --> scripts/main.zeff:1:30
+  |
+1 | import("data/jan.csv", file: "*.csv")
+  |                              ^^^^^^^ not a zip archive of files
+  |
+  = help: leave `file:` out
+
+import("data/sleep.csv.gz", file: "*.csv")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `data/sleep.csv.gz` is a gzip-compressed file
+ --> scripts/main.zeff:1:35
+  |
+1 | import("data/sleep.csv.gz", file: "*.csv")
+  |                                   ^^^^^^^ not a zip archive of files
+  |
+  = help: leave `file:` out. A gzip-compressed file holds one file, which is read without it
+
+import("data/firms.xlsx", file: "*.xml")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `data/firms.xlsx` is an Excel workbook
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/firms.xlsx", file: "*.xml")
+  |                                 ^^^^^^^ not a zip archive of files
+  |
+  = help: leave `file:` out, and choose a sheet with `sheet:`
+
+import("data/cut.zip", file: "*.csv")
+---
+error[Z0612]: `data/cut.zip` is a zip archive that has no directory of its files that can be read
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/cut.zip", file: "*.csv")
+  |        ^^^^^^^^^^^^^^ damaged
+  |
+  = help: the file was cut short or changed after it was packed. Copy it again from where it came, or import the file before it was packed
+
+import("data/year.zip", file: "*.csv", max_files: 2)
+---
+error[Z0704]: `*.csv` matches 3 files in `data/year.zip`, and this `import` reads at most 2
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/year.zip", file: "*.csv", max_files: 2)
+  |        ^^^^^^^^^^^^^^^ more files than one call reads
+  |
+  = help: `max_files: 3` lets the call read them all. The frames of all the files are in memory together
+
+import("data/clash.zip", file: "?.csv")
+---
+error[Z0609]: `id` is read as Int in `data/clash.zip/a.csv` and as Str in `data/clash.zip/b.csv`
+ --> scripts/main.zeff:1:8
+  |
+1 | import("data/clash.zip", file: "?.csv")
+  |        ^^^^^^^^^^^^^^^^ files that give one variable two types
+  |
+  = help: the rows of one variable have one type. Declare the type for the text files with `types:`, as in `types: {id: Str}`, or read the files of each type apart, convert one with `to` and `append` them
+
+import("data/bad.zip", file: "*")
+---
+error[Z0612]: `data/bad.zip` is not an SPSS file
+ --> scripts/main.zeff:1:1
+  |
+1 | import("data/bad.zip", file: "*")
+  | ^^^^^^ it begins neither as an SPSS system file nor as a portable file does
+  |
+  = help: a file of delimited text is read with `format: "csv"`, whatever its name. An SPSS system file, `.sav` or `.zsav`, is written by SPSS, by PSPP, or by R's `haven::write_sav`, and a portable file, `.por`, by SPSS or by PSPP
+  = help: `data/bad.zip/b.sav` is one of the 2 files that `*` matches in `data/bad.zip`
+
+import("data/two/*.zip", file: "*.csv").n_rows()
+---
+8
+note: 4 files stacked into 8 rows × 5 variables, the first of them `file`: `data/two/q1.zip/feb.csv` (CSV, 2 rows), `data/two/q1.zip/jan.csv` (CSV, 2 rows), `data/two/q1.zip/mar.csv` (text delimited by `;`, 2 rows), `data/two/q2.zip/Data.csv` (CSV, 2 rows) (line 1)
+note: a variable that a file lacks is NA in the rows of that file: `region` is not in `data/two/q1.zip/mar.csv`, `bonus` is in `data/two/q1.zip/mar.csv` alone (line 1)
+note: `data/two/q1.zip/mar.csv`, delimiter `;` detected from the first line (line 1)
+
+import("data/two/*.zip", file: "j*.csv")
+---
+error[Z0715]: no file in `data/two/q2.zip` matches `j*.csv`
+ --> scripts/main.zeff:1:32
+  |
+1 | import("data/two/*.zip", file: "j*.csv")
+  |                                ^^^^^^^^ a pattern that matches no file of the archive
+  |
+  = help: the archive holds `Data.csv` and `notes.txt`. A pattern matches a name letter for letter, and a name that begins with a dot only where the pattern begins with one
+
+import(["data/year.zip", "data/jan.csv"], file: "*.csv")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `data/jan.csv` is not one
+ --> scripts/main.zeff:1:49
+  |
+1 | import(["data/year.zip", "data/jan.csv"], file: "*.csv")
+  |                                                 ^^^^^^^ not a zip archive of files
+  |
+  = help: leave `file:` out
+
+import("data/two/*.zip", file: "jan.csv")
+---
+error[Z0401]: `data/two/q2.zip` holds no file `jan.csv`
+ --> scripts/main.zeff:1:32
+  |
+1 | import("data/two/*.zip", file: "jan.csv")
+  |                                ^^^^^^^^^ not in the archive
+  |
+  = help: the archive holds `notes.txt` and `Data.csv`
+  = help: `data/two/q2.zip` is one of the 2 files that `data/two/*.zip` matches
+
+import("data/year.zip", file: "*.csv", sheet: 2)
+---
+error[Z0401]: `sheet:` applies to none of the 3 files
+ --> scripts/main.zeff:1:47
+  |
+1 | import("data/year.zip", file: "*.csv", sheet: 2)
+  |                                               ^ an option for files of another format
+  |
+  = help: leave `sheet:` out. An option that belongs to one format is applied to the files of that format, and no file here is of one that takes it
+
+import("data/named.xlsx", file: "*.csv")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `data/named.xlsx` is read as a workbook, by its name or by `format:`
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/named.xlsx", file: "*.csv")
+  |                                 ^^^^^^^ not a zip archive of files
+  |
+  = help: leave `file:` out
+
+import("data/year.zip", file: "*.csv", format: "xlsx")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `data/year.zip` is read as a workbook, by its name or by `format:`
+ --> scripts/main.zeff:1:31
+  |
+1 | import("data/year.zip", file: "*.csv", format: "xlsx")
+  |                               ^^^^^^^ not a zip archive of files
+  |
+  = help: leave `file:` out
+
+import("data/named.xlsx", file: "jan.csv")
+---
+error[Z0401]: `file:` names a file inside a zip archive, and `data/named.xlsx` is read as a workbook, by its name or by `format:`
+ --> scripts/main.zeff:1:33
+  |
+1 | import("data/named.xlsx", file: "jan.csv")
+  |                                 ^^^^^^^^^ not a zip archive of files
+  |
+  = help: leave `file:` out
+
+import("data/named.xlsx", file: "*.csv", format: "csv").n_rows()
+---
+6
+note: 3 files stacked into 6 rows × 5 variables, the first of them `file`: `data/named.xlsx/feb.csv` (CSV, 2 rows), `data/named.xlsx/jan.csv` (CSV, 2 rows), `data/named.xlsx/mar.csv` (text delimited by `;`, 2 rows) (line 1)
+note: a variable that a file lacks is NA in the rows of that file: `region` is not in `data/named.xlsx/mar.csv`, `bonus` is in `data/named.xlsx/mar.csv` alone (line 1)
+note: `data/named.xlsx/mar.csv`, delimiter `;` detected from the first line (line 1)

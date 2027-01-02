@@ -1067,3 +1067,62 @@ fn a_run_whose_statements_have_keys_is_run_again_with_keys() {
     assert_eq!(sentences(&report), Vec::<String>::new());
     assert_eq!(report.verdict, Verdict::Identical);
 }
+
+/// A script that reads a folder by a pattern reads what is there (open decision #421, point
+/// 8). Its record keeps each file it read by its hash, and the package carries each. So the
+/// package is verified as identical while the folder is as its author had it, and a file
+/// that has come to the folder, or gone from it, is said.
+#[test]
+fn a_folder_read_by_a_pattern_that_gains_a_file_differs() {
+    const MONTHS: &str = "scripts/months.zeff";
+    const MONTHS_TEXT: &str =
+        "let d = import(\"data/sales/*.csv\")\nprint(d.n_rows())\nprint(d.sum(sales))\n";
+    let lab = Lab::new();
+    lab.fs
+        .add_file("/p/data/sales/jan.csv", "id,sales\n1,10\n2,20\n");
+    lab.fs.add_file("/p/data/sales/feb.csv", "id,sales\n3,30\n");
+    lab.run(MONTHS, MONTHS_TEXT);
+    let bytes = lab.export(Data::Checksums, Messages::Full);
+    let held: Vec<String> = entries(&bytes)
+        .into_iter()
+        .map(|(name, _)| name)
+        .filter(|name| name.starts_with("data/sales/"))
+        .collect();
+    assert_eq!(held, ["data/sales/feb.csv", "data/sales/jan.csv"]);
+    let report = lab.verify();
+    assert_eq!(sentences(&report), Vec::<String>::new());
+    assert_eq!(report.verdict, Verdict::Identical);
+
+    // A file added to the folder: the pattern finds it, and the new run is not the author's.
+    tampered(&lab, &bytes, |all| {
+        all.push((
+            "data/sales/mar.csv".to_string(),
+            b"id,sales\n4,40\n".to_vec(),
+        ));
+    });
+    let report = lab.verify();
+    assert_eq!(report.verdict, Verdict::Differs);
+    assert_eq!(report.verdict.exit_code(), 1);
+    insta::assert_snapshot!("a_file_added_to_a_folder", sentences(&report).join("\n"));
+
+    // A file taken from the folder: the run goes on with the files that are there, and is
+    // not the author's either.
+    tampered(&lab, &bytes, |all| {
+        all.retain(|(name, _)| name != "data/sales/feb.csv")
+    });
+    let report = lab.verify();
+    assert_eq!(report.verdict, Verdict::Differs);
+    insta::assert_snapshot!("a_file_taken_from_a_folder", sentences(&report).join("\n"));
+
+    // A file of the folder changed.
+    tampered(&lab, &bytes, |all| {
+        let file = all
+            .iter_mut()
+            .find(|(name, _)| name == "data/sales/jan.csv")
+            .unwrap();
+        file.1 = b"id,sales\n1,10\n2,25\n".to_vec();
+    });
+    let report = lab.verify();
+    assert_eq!(report.verdict, Verdict::Differs);
+    insta::assert_snapshot!("a_file_changed_in_a_folder", sentences(&report).join("\n"));
+}

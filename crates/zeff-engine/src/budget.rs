@@ -78,6 +78,42 @@ pub fn import_part(path: &str, size: u64) -> (u64, String) {
 /// What the reader of the message can do about rule 1's part.
 pub const IMPORT_WAY: &str = "read fewer columns with `columns:`";
 
+/// Rule 1 for the files that one `import` reads together (open decision #421, point 6). Each
+/// is read as one file is, so the files take five times their size between them at most.
+/// Their frames then stand together while the stack is built beside them, and the stack is
+/// their columns once more, which rule 1 puts at four times the files at most.
+pub const STACK_FACTOR: u64 = 4;
+
+/// The two parts of rule 1 for `n` files read together that hold `total` bytes between them:
+/// the reading and the stack, each with its bytes and the words of the message. `named` says
+/// which files, after the word "files": `that `data/*.csv` matches`, or `of the list`.
+pub fn stack_parts(named: &str, n: usize, total: u64) -> [(u64, String); 2] {
+    let reading = total.saturating_mul(IMPORT_FACTOR);
+    let stack = total.saturating_mul(STACK_FACTOR);
+    let files = if n == 1 {
+        "1 file".to_string()
+    } else {
+        format!("{} files", zeff_diagnostics::count(n as u64))
+    };
+    [
+        (
+            reading,
+            format!(
+                "{} to read the {files} {named}, {} together",
+                size_text(reading),
+                size_text(total)
+            ),
+        ),
+        (
+            stack,
+            format!("{} for the stack of their frames", size_text(stack)),
+        ),
+    ]
+}
+
+/// What the reader of the message can do about the stack's part.
+pub const STACK_WAY: &str = "name fewer files";
+
 /// The error of a statement whose estimate passes the budget (Z0704): the estimate, the
 /// budget, what the run keeps, each part of what the statement may add, and what can be done
 /// about each.
@@ -282,6 +318,28 @@ pub fn imported(statement: &Statement) -> Vec<&str> {
                 kind: ExprKind::Str(path),
                 ..
             })) => Some(path.as_str()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The lists of files a statement imports together, as the script writes them: the first
+/// argument of each `import` among its calls, where it is a list of texts written out.
+pub fn imported_lists(statement: &Statement) -> Vec<Vec<&str>> {
+    calls_of(statement)
+        .into_iter()
+        .filter(|call| call.name == "import")
+        .filter_map(|call| match call.args.first() {
+            Some(Some(Expr {
+                kind: ExprKind::List(items),
+                ..
+            })) => items
+                .iter()
+                .map(|item| match &item.kind {
+                    ExprKind::Str(path) => Some(path.as_str()),
+                    _ => None,
+                })
+                .collect::<Option<Vec<&str>>>(),
             _ => None,
         })
         .collect()

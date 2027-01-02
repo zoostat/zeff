@@ -82,6 +82,15 @@ fn no_project(what: String, span: Span, script: &str) -> Fail {
 
 /// The engine's files, as a function sees them: a path written in a script, read by the path rules
 /// of the project; a refusal comes back as the diagnostic to show, positioned at the path.
+/// A file that the data manifest lists as read by a script: its path as the script writes
+/// it, its size in bytes, and what to do where it is not there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Needed {
+    pub path: String,
+    pub size: u64,
+    pub help: String,
+}
+
 pub trait Files {
     /// The files and folders under the folder `written`, the project folder for an empty
     /// path, and with `recursive` those of every folder below it too (open decision #393,
@@ -146,6 +155,15 @@ pub trait Files {
             .in_file(script)
             .primary(span, "nowhere to write"),
         ))
+    }
+
+    /// The files that the project's data manifest lists as read by the script `script` at
+    /// its last run (Engine and Project Specification, section 2, "Data manifest"). An
+    /// `import` of a pattern reads the files that are there, and asks this to say which of
+    /// those it read before have gone (open decision #421, point 8). Empty for a run with no
+    /// project or no manifest.
+    fn needed_by(&self, _script: &str) -> Vec<Needed> {
+        Vec::new()
     }
 
     /// The size in bytes of a file a script names, where it can be known without reading it:
