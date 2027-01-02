@@ -153,3 +153,11 @@ Step 12 was split in four as it was met. 12a (#458): a column whose first 1,000 
 **For the owner.** Yours to change, each decided by the step where #395 is silent and listed in `docs/decisions.md`: the key is named `run`; a listed script lies in `scripts/`, is listed once, and a list is not empty; the two lines `zeff run` prints (`script 2 of 3: ...` and `stopped at script 2 of 3, .... Not run: ...`); one object a line for each script under `--format json`; `zeff check` alone checks every listed script; `order` is in the record only where a project lists its scripts; a list that reads before it writes is refused at the export; W0704 still says, under an ordered run, that a file read was written by an earlier run. Zemp Lite's use of the order is left to its release. For the release notes: the key `run`, the record's member `order`, and that the hash of a statement reading back a file Zeff saved changes once between 0.11.0 and 0.12.0. Question 9 stands.
 
 **Next.** Step 16, `[engine]` (model 1 · high): reducers of an expression, values out of a table, tables as frames (#291, #294, #418 A5, #465, #482).
+
+## 2 January 2027, planning: reliability, structural equations, path diagrams, plots edited by hand and matrices
+
+**Done.** Recorded in the register, with no code changed: the reasons to choose Zeff and Zemp on the website's home page (#486, amended); one printed check of reliability, validity and common method variance (#488); what factor analysis and structural equation models print, and six steps more (#489); the path diagram, with its colours, its movable parts and the exact answer to whether a model can be estimated (#490); plots edited by hand, after 1.0 and in Zemp Desktop only (#493); the twenty-seven matrix functions (#494). Steps by release are now 57 at 0.13.0, 58 at 0.14.0, 44 at 0.15.0, 51 at 0.16.0 and 59 at 0.17.0. Release 0.12.0 is as it was.
+
+**Left for the openings.** At 0.13.0: whether `rank` carries both its meanings or the matrix's is named `matrix_rank`, and the Language Reference, section 4.3, point 5, with the catalogue, brought into line with #494. At 0.17.0: the unit of `at:` in `path_plot`.
+
+**Next.** Unchanged: step 16 of 0.12.0, `[engine]` (model 1 · high).
